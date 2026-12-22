@@ -1,5 +1,6 @@
 import IGBlueprint.S62TerminalData
 import IGBlueprint.RealReadings
+import IGBlueprint.Lib.N62_4RootCheck
 
 set_option autoImplicit false
 noncomputable section
@@ -19,6 +20,6 @@ theorem n62_4 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (k : ℝ) (A B :
       (A x).X.life = ⊤ → (B x).X.life = ⊤ →
       ∀ r F G, sharedSector k r s (A x) (B x) F G →
         commonTerminal r (A x) (B x) F G := by
-  sorry
+  exact IGBlueprint.Lib.N62_4.terminal_comparison P k A B hk hP ha hb
 
 end IGBlueprint

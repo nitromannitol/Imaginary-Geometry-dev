@@ -14,32 +14,6 @@ namespace IGBlueprint.Lib.N27_4
 
 open IGBlueprint IGBlueprint.Lib InteractingSLE
 
-/-- The map of a measurable family of compact sets, read at the grid approximation of a measurable
-real point. -/
-theorem measurable_hullMap_approx {Ω : Type} [MeasurableSpace Ω] {K : Ω → Set ℂ}
-    (hKm : Restart.IsDyadicHitMeasurable K) (hKc : ∀ ω, IsCompact (K ω))
-    (hKp : ∀ ω, IsPreconnected (K ω ∪ Restart.lowerHalf)) {z : Ω → ℝ} (hz : Measurable z) (n : ℕ) :
-    Measurable fun ω => hullMap (K ω) (approxPt (z ω) n) := by
-  have hS : (Set.range (gridPt n)).Countable := countable_range_gridPt n
-  haveI := hS.to_subtype
-  let g : Ω → Set.range (gridPt n) := fun ω => ⟨gridPt n (z ω : ℂ), mem_range_self _⟩
-  have hg : Measurable g :=
-    ((measurable_gridPt n).comp (Complex.measurable_ofReal.comp hz)).subtype_mk
-  let H₁ : Set.range (gridPt n) × Ω → ℂ := fun p =>
-    hullMap (K p.2) ((p.1.1.re : ℂ) + ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * Complex.I)
-  have hH₁ : Measurable H₁ := measurable_from_prod_countable_right fun w =>
-    measurable_hullMap hKm hKc hKp
-      ((w.1.re : ℂ) + ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * Complex.I)
-  have h3 : Measurable fun ω => H₁ (g ω, ω) := hH₁.comp (hg.prodMk measurable_id)
-  have h4 : (fun ω => hullMap (K ω) (approxPt (z ω) n)) = fun ω => H₁ (g ω, ω) := by
-    funext ω
-    change _ = hullMap (K ω) (((gridPt n (z ω : ℂ)).re : ℂ) +
-      ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * Complex.I)
-    unfold approxPt
-    rfl
-  rw [h4]
-  exact h3
-
 theorem measurable_returnRead {Ω : Type} [MeasurableSpace Ω] {Q : Ω → Stage}
     (hQ : Measurable Q) (sq : ℝ≥0) {z : Ω → ℝ} (hz : Measurable z) :
     ∃ sel : Ω → ℝ, Measurable sel ∧ ∀ ω, Continuous (Q ω).η → (Q ω).η 0 = 0 →
@@ -92,8 +66,27 @@ theorem measurable_returnRead {Ω : Type} [MeasurableSpace Ω] {Q : Ω → Stage
   have hstep : ∀ n : ℕ, Measurable fun ω =>
       (hullMap (K ω) (approxPt (z ω) n)).re - (Q ω).W sq := by
     intro n
-    exact (Complex.measurable_re.comp (measurable_hullMap_approx hKm hKc hKp hz n)).sub
-      ((N1_1.measurable_stage_W sq).comp hQ)
+    have hS : (Set.range (gridPt n)).Countable := countable_range_gridPt n
+    haveI := hS.to_subtype
+    let g : Ω → Set.range (gridPt n) := fun ω => ⟨gridPt n (z ω : ℂ), mem_range_self _⟩
+    have hg : Measurable g :=
+      ((measurable_gridPt n).comp (Complex.measurable_ofReal.comp hz)).subtype_mk
+    let H₁ : Set.range (gridPt n) × Ω → ℂ := fun p =>
+      hullMap (K p.2) ((p.1.1.re : ℂ) + ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * Complex.I)
+    have hH₁ : Measurable H₁ := measurable_from_prod_countable_right fun w =>
+      measurable_hullMap hKm hKc hKp
+        ((w.1.re : ℂ) + ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * Complex.I)
+    have h3 : Measurable fun ω => H₁ (g ω, ω) := hH₁.comp (hg.prodMk measurable_id)
+    have h4 : (fun ω => hullMap (K ω) (approxPt (z ω) n)) = fun ω => H₁ (g ω, ω) := by
+      funext ω
+      change _ = hullMap (K ω) (((gridPt n (z ω : ℂ)).re : ℂ) +
+        ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * Complex.I)
+      unfold approxPt
+      rfl
+    have h2 : Measurable fun ω => hullMap (K ω) (approxPt (z ω) n) := by
+      rw [h4]
+      exact h3
+    exact (Complex.measurable_re.comp h2).sub ((N1_1.measurable_stage_W sq).comp hQ)
   refine ⟨fun ω => boundaryRead (K ω) ((Q ω).W sq) (z ω), ?_, fun ω hc h0 => ?_⟩
   · exact (StronglyMeasurable.limUnder (l := atTop)
       (f := fun n ω => (hullMap (K ω) (approxPt (z ω) n)).re - (Q ω).W sq)
