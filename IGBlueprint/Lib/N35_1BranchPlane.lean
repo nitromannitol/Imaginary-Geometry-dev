@@ -107,7 +107,7 @@ theorem exhausts_of {U : Window} (hc : IsConnected (points U)) (h0 : 0 ∈ point
     Exhausts U (exhauster U) :=
   Classical.epsilon_spec (exists_exhausts hc h0)
 
-theorem chi_two_pos : 0 < chi 2 := by
+private theorem chi_two_pos : 0 < chi 2 := by
   have h2 : 0 < Real.sqrt 2 := Real.sqrt_pos.2 two_pos
   have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt two_pos.le
   have h : 2 / Real.sqrt 2 = Real.sqrt 2 := by
@@ -234,7 +234,7 @@ theorem branch_sample {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {U : Win
   have hpd := N25_1.properData_around hb hcon htop hz (θ * (Seed.flow 2 0 0).σ)
   have hlaw := hray.2.2
   dsimp only at hlaw
-  rw [if_neg (show (Background.proper U m).U ≠ ⊤ from htop)] at hlaw
+  rw [ite_eq_right (show (Background.proper U m).U ≠ ⊤ from htop)] at hlaw
   obtain ⟨G, hG, hmax, hplane⟩ := branch_graph _ _ hpd n
   refine ⟨G, hG, ?_, hplane⟩
   rw [show maximal (Seed.flow 2 0 0) (around (Background.proper U m).U (w i))
