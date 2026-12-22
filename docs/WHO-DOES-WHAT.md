@@ -64,7 +64,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.3 | since 15:51; truth test and steps; your 34.4 and our 44.2, 48.2 as hypotheses |
 | 62.5 | since 15:52; truth test and steps; 27.6 and 62.1 as hypotheses |
 | 39.4 | since 15:53; all inputs are proved |
-| 62.2 | finished in Lean except for its input 62.1; 27.6 is not needed; true as written |
 | 57.2 | since 15:57; truth test and steps; 34.4, 47.2, 50.2 and 51.1 as hypotheses |
 | 59.1 | since 15:58; truth test and steps; your 42.2 and our 47.2, 47.3 as hypotheses |
 | 60.1 | finished in Lean except for its inputs 35.3 and 47.2; 34.4, 42.2 and 51.1 are not needed; true as written |
@@ -89,6 +88,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 60.4 | since 16:31; truth test and steps; 47.2, 60.1 and 60.3 as hypotheses |
 | 62.1 | proved in Lean (no open inputs; 27.6, 51.1 and 57.2 are not needed); comes to `main` soon |
 | 63.1 | since 16:34; truth test and steps; your 34.4 and our 47.2, 50.2, 62.8 as hypotheses |
+| 62.2 | proved in Lean from 62.1 and 25.6; comes to `main` soon |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
