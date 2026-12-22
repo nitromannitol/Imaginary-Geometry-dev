@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 13:49 US Eastern, by group L.
+Last change: 2026-12-22, 13:51 US Eastern, by group L.
 
 ## Rules
 
@@ -26,9 +26,10 @@ from (the state of 18 December). They still have to be compiled against the pres
 this is a claim, not a merged proof. The transfer has started.
 
 - State `open` here: 9.5, 9.6, 9.7, 9.8, 10.3, 10.4, 10.8, 11.1, 12.1, 13.1, 13.2, 13.3, 15.8, 16.1,
-  17.1, 17.3, 19.1, 19.3, 19.4, 19.5, 25.4, 25.7, 26.4, 26.5, 29.9, 29.12, 29.14, 29.15, 29.16,
-  30.1, 30.2, 30.3, 30.4, 30.5, 31.1, 31.2, 31.3, 31.5, 31.6, 31.7, 31.8, 31.9, 32.1, 32.2, 32.3,
-  33.1, 35.4, 36.1, 37.1, 38.1, 38.2, 38.3, 38.4, 38.5, 38.6, 40.1, 40.2, 41.1, 43.1, 43.6, 73.1.
+  17.1, 17.3, 18.1, 19.1, 19.3, 19.4, 19.5, 25.4, 25.7, 26.4, 26.5, 29.9, 29.12, 29.14, 29.15,
+  29.16, 30.1, 30.2, 30.3, 30.4, 30.5, 31.1, 31.2, 31.3, 31.5, 31.6, 31.7, 31.8, 31.9, 32.1, 32.2,
+  32.3, 33.1, 35.4, 36.1, 37.1, 38.1, 38.2, 38.3, 38.4, 38.5, 38.6, 40.1, 40.2, 41.1, 43.1, 43.6,
+  73.1.
 - State `written` here: 16.2, 19.2.
 - State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 10.6, 10.7, 14.2, 15.5, 15.7,
   27.3, 27.4, 27.5, 28.3, 29.1, 29.2, 29.5.
@@ -40,7 +41,6 @@ this is a claim, not a merged proof. The transfer has started.
 | Node | State |
 |---|---|
 | 10.9 | in work; most of its steps are proved |
-| 18.1 | in work; the statement follows in Lean from two limit statements, both in work |
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
 | 34.5 | finished in Lean up to the two inputs 34.3 and 34.4 of group A (34.2 is proved on `main`) |
 | 10.10, 13.4 | next, as their inputs are finished |
@@ -53,7 +53,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 45.1 | in work since 13:05; it follows in Lean from nine steps and needs no open node |
 | 43.4 | since 13:18: truth test and reduction to steps in the wording of `main`, with 43.3 and 27.6 as hypotheses |
 | 77.3 | false as written: the negation is proved in Lean, see the issue; the first clause is in work, the second and third wait for the text on `main` |
-| 11.2 | in work since 13:15; true as written, follows in Lean from four steps, all in work |
+| 11.2 | in work since 13:15; true as written, follows in Lean from two steps, both in work |
 | 36.2 | since 13:22: truth test and reduction to steps, with 34.3, 34.4, 34.5 and 35.3 as hypotheses |
 | 43.5 | since 13:31: truth test and reduction to steps in the wording of `main`, with 27.6, 43.3 and 43.4 as hypotheses |
 | 56.7 | in work since 13:32 |
