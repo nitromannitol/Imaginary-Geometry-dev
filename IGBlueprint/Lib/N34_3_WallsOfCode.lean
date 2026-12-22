@@ -206,9 +206,9 @@ theorem measurable_valsOf : Measurable valsOf :=
   measurable_pi_iff.2 fun q =>
     (N24_5.measurable_rayU q).prodMk ((N24_5.measurable_rayX q).prodMk (N24_5.measurable_rayη q))
 
-def rayA (v : Vals) : Ray := (rayOfVals v).sequence
+def seqOfVals (v : Vals) : Ray := (rayOfVals v).sequence
 
-theorem measurable_rayA : Measurable rayA :=
+theorem measurable_seqOfVals : Measurable seqOfVals :=
   N29_2Seq.measurable_sequence.comp (measurable_rayOfVals.subtype_mk (h := rayOfVals_good))
 
 def rayVals (a : Ray) : ℕ → Vals := fun n => valsOf (a n)
@@ -565,17 +565,17 @@ abbrev CodeSpace := (Vals × Vals) × (ℚ → Sph)
 
 def codeSet (G : Set Ray) (Λ : ℚ → Ray → ℂ) (fL fR : (ℕ → Curve) → Ray) : Set CodeSpace :=
   {s | (valsOf (rayOfVals s.1.1) = s.1.1 ∧ valsOf (rayOfVals s.1.2) = s.1.2) ∧
-    (rayA s.1.1 ∈ G ∧ rayA s.1.2 ∈ G) ∧
-    (∀ q : ℚ, (rayOfVals s.1.1).η q = Complex.exp (Λ q (rayA s.1.1)) ∧
-      (rayOfVals s.1.2).η q = Complex.exp (Λ q (rayA s.1.2))) ∧
-    (∀ q : ℚ, (∃ N, ∀ n ≥ N, rayVals (rayA s.1.1) n q = s.1.1 q) ∧
-      (∃ N, ∀ n ≥ N, rayVals (rayA s.1.2) n q = s.1.2 q)) ∧
-    rayVals (fL (geomV s.1.1)) = rayVals (rayA s.1.1) ∧
-    (∃ m : ℤ, rayVals (rayA s.1.2) = fun n => shiftVals m (rayVals (fR (geomV s.1.2)) n)) ∧
+    (seqOfVals s.1.1 ∈ G ∧ seqOfVals s.1.2 ∈ G) ∧
+    (∀ q : ℚ, (rayOfVals s.1.1).η q = Complex.exp (Λ q (seqOfVals s.1.1)) ∧
+      (rayOfVals s.1.2).η q = Complex.exp (Λ q (seqOfVals s.1.2))) ∧
+    (∀ q : ℚ, (∃ N, ∀ n ≥ N, rayVals (seqOfVals s.1.1) n q = s.1.1 q) ∧
+      (∃ N, ∀ n ≥ N, rayVals (seqOfVals s.1.2) n q = s.1.2 q)) ∧
+    rayVals (fL (geomV s.1.1)) = rayVals (seqOfVals s.1.1) ∧
+    (∃ m : ℤ, rayVals (seqOfVals s.1.2) = fun n => shiftVals m (rayVals (fR (geomV s.1.2)) n)) ∧
     closure (range fun q : {q : ℚ // 0 < Side.right.sign * (q : ℝ)} => s.2 q)
-      = closure (range fun t : ℚ => packed (Λ t (rayA s.1.2))) ∧
+      = closure (range fun t : ℚ => packed (Λ t (seqOfVals s.1.2))) ∧
     closure (range fun q : {q : ℚ // 0 < Side.left.sign * (q : ℝ)} => s.2 q)
-      = closure (range fun t : ℚ => packed (Λ t (rayA s.1.1)))}
+      = closure (range fun t : ℚ => packed (Λ t (seqOfVals s.1.1)))}
 
 theorem measurable_shiftVals (m : ℤ) : Measurable (shiftVals m) :=
   measurable_pi_iff.2 fun q =>
@@ -589,8 +589,8 @@ theorem measurableSet_codeSet {G : Set Ray} {Λ : ℚ → Ray → ℂ} {fL fR : 
   have h2 : Measurable fun s : CodeSpace => s.1.2 := measurable_fst.snd
   have hr1 := measurable_rayOfVals.comp h1
   have hr2 := measurable_rayOfVals.comp h2
-  have ha1 := measurable_rayA.comp h1
-  have ha2 := measurable_rayA.comp h2
+  have ha1 := measurable_seqOfVals.comp h1
+  have ha2 := measurable_seqOfVals.comp h2
   have hv : ∀ {f : CodeSpace → Ray}, Measurable f → Measurable fun s => rayVals (f s) :=
     fun hf => measurable_rayVals.comp hf
   have hpk : ∀ (t : ℚ) {f : CodeSpace → Ray}, Measurable f →
@@ -672,31 +672,31 @@ theorem codeSet_injOn {G : Set Ray} {Λ : ℚ → Ray → ℂ} {fL fR : (ℕ →
   obtain ⟨⟨k01, k02⟩, ⟨g1, g2⟩, k3, k4, hB, ⟨m, hC⟩, D2, D1⟩ := hs
   obtain ⟨⟨k01', k02'⟩, ⟨g1', g2'⟩, k3', k4', hB', ⟨m', hC'⟩, D2', D1'⟩ := hs'
   dsimp only at *
-  have hlift : ∀ {v : Vals}, rayA v ∈ G → (∀ q : ℚ, (rayOfVals v).η q
-      = Complex.exp (Λ q (rayA v))) → Lifts (rayOfVals v) (Ray.logPath ⊤ (rayA v)) := by
+  have hlift : ∀ {v : Vals}, seqOfVals v ∈ G → (∀ q : ℚ, (rayOfVals v).η q
+      = Complex.exp (Λ q (seqOfVals v))) → Lifts (rayOfVals v) (Ray.logPath ⊤ (seqOfVals v)) := by
     intro v hv h3
     exact lifts_of (hG _ hv).1 fun q => by rw [h3 q, (hG _ hv).2 q]
   have l1 := hlift g1 fun q => (k3 q).1
   have l2 := hlift g2 fun q => (k3 q).2
   have l1' := hlift g1' fun q => (k3' q).1
   have l2' := hlift g2' fun q => (k3' q).2
-  have hrange : ∀ {a a' : Vals}, rayA a ∈ G → rayA a' ∈ G →
-      Lifts (rayOfVals a) (Ray.logPath ⊤ (rayA a)) →
-      Lifts (rayOfVals a') (Ray.logPath ⊤ (rayA a')) →
-      (closure (range fun t : ℚ => packed (Λ t (rayA a)))
-        = closure (range fun t : ℚ => packed (Λ t (rayA a')))) →
-      range (Ray.logPath ⊤ (rayA a)) = range (Ray.logPath ⊤ (rayA a')) := by
+  have hrange : ∀ {a a' : Vals}, seqOfVals a ∈ G → seqOfVals a' ∈ G →
+      Lifts (rayOfVals a) (Ray.logPath ⊤ (seqOfVals a)) →
+      Lifts (rayOfVals a') (Ray.logPath ⊤ (seqOfVals a')) →
+      (closure (range fun t : ℚ => packed (Λ t (seqOfVals a)))
+        = closure (range fun t : ℚ => packed (Λ t (seqOfVals a')))) →
+      range (Ray.logPath ⊤ (seqOfVals a)) = range (Ray.logPath ⊤ (seqOfVals a')) := by
     intro a a' ha ha' l l' he
-    have e1 : ∀ {b : Vals}, rayA b ∈ G → Lifts (rayOfVals b) (Ray.logPath ⊤ (rayA b)) →
-        closure (range fun t : ℚ => packed (Λ t (rayA b)))
-          = closure (range fun t : ℝ => packed (Ray.logPath ⊤ (rayA b) t)) := by
+    have e1 : ∀ {b : Vals}, seqOfVals b ∈ G → Lifts (rayOfVals b) (Ray.logPath ⊤ (seqOfVals b)) →
+        closure (range fun t : ℚ => packed (Λ t (seqOfVals b)))
+          = closure (range fun t : ℝ => packed (Ray.logPath ⊤ (seqOfVals b) t)) := by
       intro b hb lb
-      have : (fun t : ℚ => packed (Λ t (rayA b)))
-          = fun t : ℚ => packed (Ray.logPath ⊤ (rayA b) t) := by
+      have : (fun t : ℚ => packed (Λ t (seqOfVals b)))
+          = fun t : ℚ => packed (Ray.logPath ⊤ (seqOfVals b) t) := by
         funext t
         rw [(hG _ hb).2 t]
       rw [this]
-      exact closure_range_rat (g := fun t : ℝ => packed (Ray.logPath ⊤ (rayA b) t))
+      exact closure_range_rat (g := fun t : ℝ => packed (Ray.logPath ⊤ (seqOfVals b) t))
         (continuous_packed.comp lb.cont)
     rw [e1 ha l, e1 ha' l'] at he
     exact range_eq_of_packed
@@ -704,15 +704,15 @@ theorem codeSet_injOn {G : Set Ray} {Λ : ℚ → Ray → ℂ} {fL fR : (ℕ →
       (isClosedEmbedding_path l'.cont l'.path_injective l'.bot l'.top).isClosed_range he
   have r1 := hrange g1 g1' l1 l1' (D1.symm.trans D1')
   have r2 := hrange g2 g2' l2 l2' (D2.symm.trans D2')
-  have geo : ∀ {a a' : Vals}, Lifts (rayOfVals a) (Ray.logPath ⊤ (rayA a)) →
-      Lifts (rayOfVals a') (Ray.logPath ⊤ (rayA a')) →
-      range (Ray.logPath ⊤ (rayA a)) = range (Ray.logPath ⊤ (rayA a')) → geomV a = geomV a' := by
+  have geo : ∀ {a a' : Vals}, Lifts (rayOfVals a) (Ray.logPath ⊤ (seqOfVals a)) →
+      Lifts (rayOfVals a') (Ray.logPath ⊤ (seqOfVals a')) →
+      range (Ray.logPath ⊤ (seqOfVals a)) = range (Ray.logPath ⊤ (seqOfVals a')) → geomV a = geomV a' := by
     intro a a' l l' hr
     rw [geomV_eq l.tip, geomV_eq l'.tip, geometry_sequence l.tip, geometry_sequence l'.tip]
     funext n
     exact (geometry_eq_of_range l l' (rayOfVals_planeCont a) (rayOfVals_planeCont a') hr n).symm
   have h1 : v1 = u1 := by
-    have e : rayVals (rayA v1) = rayVals (rayA u1) := by
+    have e : rayVals (seqOfVals v1) = rayVals (seqOfVals u1) := by
       rw [← hB, ← hB', geo l1 l1' r1]
     funext q
     obtain ⟨N, hN⟩ := (k4 q).1
@@ -720,7 +720,7 @@ theorem codeSet_injOn {G : Set Ray} {Λ : ℚ → Ray → ℂ} {fL fR : (ℕ →
     rw [← hN _ (le_max_left N N'), ← hN' _ (le_max_right N N'), e]
   have h2 : v2 = u2 := by
     have eg : geomV v2 = geomV u2 := geo l2 l2' r2
-    have e : rayVals (rayA v2) = fun n => shiftVals (m - m') (rayVals (rayA u2) n) := by
+    have e : rayVals (seqOfVals v2) = fun n => shiftVals (m - m') (rayVals (seqOfVals u2) n) := by
       rw [hC, hC', eg]
       funext n
       rw [shiftVals_shiftVals, sub_add_cancel]
@@ -729,8 +729,8 @@ theorem codeSet_injOn {G : Set Ray} {Λ : ℚ → Ray → ℂ} {fL fR : (ℕ →
       obtain ⟨N, hN⟩ := (k4 q).2
       obtain ⟨N', hN'⟩ := (k4' q).2
       rw [← hN _ (le_max_left N N'), e]
-      show (((rayVals (rayA u2) (max N N') q).1 + ((m - m' : ℤ) : ℝ) * fullTurn,
-        (rayVals (rayA u2) (max N N') q).2) : ℝ × ℝ × ℂ) = _
+      show (((rayVals (seqOfVals u2) (max N N') q).1 + ((m - m' : ℤ) : ℝ) * fullTurn,
+        (rayVals (seqOfVals u2) (max N N') q).2) : ℝ × ℝ × ℂ) = _
       rw [hN' _ (le_max_right N N')]
       rfl
     set j := m - m' with hj
@@ -741,10 +741,10 @@ theorem codeSet_injOn {G : Set Ray} {Λ : ℚ → Ray → ℂ} {fL fR : (ℕ →
     have hray : rayOfVals v2 = e'.addIndex j := by
       conv_lhs => rw [hv, ← k02']
       rw [← valsOf_addIndex, rayOfVals_valsOf hgood]
-    have hA : rayA v2 = Ray.addIndex (rayA u2) j := by
-      unfold rayA
+    have hA : seqOfVals v2 = Ray.addIndex (seqOfVals u2) j := by
+      unfold seqOfVals
       rw [hray, ← he', PlaneTurn.sequence_addIndex]
-    have h0 : deck j (Ray.logPath ⊤ (rayA u2) 0) ∈ range (Ray.logPath ⊤ (rayA u2)) := by
+    have h0 : deck j (Ray.logPath ⊤ (seqOfVals u2) 0) ∈ range (Ray.logPath ⊤ (seqOfVals u2)) := by
       rw [← r2, hA]
       exact ⟨0, N27_1.TurnShift.logPath_addIndex _ _ _ _⟩
     obtain ⟨t, ht⟩ := h0
@@ -840,11 +840,11 @@ theorem wallsOfCode (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField)
     (measurable_snd.comp measurable_subtype_coe).measurableEmbedding
       fun a b hab => Subtype.ext (codeSet_injOn hG1 a.2 b.2 hab)
   have hgm : Measurable fun s : codeSet G Λ fL fR =>
-      ((rayA (s : CodeSpace).1.1, rayA (s : CodeSpace).1.2) : Walls) :=
-    (measurable_rayA.comp (measurable_fst.comp (measurable_fst.comp measurable_subtype_coe))).prodMk
-      (measurable_rayA.comp (measurable_snd.comp (measurable_fst.comp measurable_subtype_coe)))
+      ((seqOfVals (s : CodeSpace).1.1, seqOfVals (s : CodeSpace).1.2) : Walls) :=
+    (measurable_seqOfVals.comp (measurable_fst.comp (measurable_fst.comp measurable_subtype_coe))).prodMk
+      (measurable_seqOfVals.comp (measurable_snd.comp (measurable_fst.comp measurable_subtype_coe)))
   obtain ⟨Φ0, hΦ0, hΦg⟩ := hπ.exists_measurable_extend hgm
-    (fun _ => ⟨(rayA fun _ => 0, rayA fun _ => 0)⟩)
+    (fun _ => ⟨(seqOfVals fun _ => 0, seqOfVals fun _ => 0)⟩)
   refine ⟨fun c => Φ0 fun q => c.2.1 (pt ((q : ℝ) : ℂ)), hΦ0.comp (measurable_pi_iff.2 fun q =>
     (measurable_pi_apply _).comp (measurable_fst.comp measurable_snd)), ?_⟩
   filter_upwards [hg, ae_sample hgood hsl hQ, ae_sample hgood hsr hQ, haeL, haeR] with x hx hS1
@@ -875,11 +875,11 @@ theorem wallsOfCode (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField)
   have good2 : E2 ∈ N24_5.Good := good g2 X2 _
   have tip1 : N29_1.TipProps E1 := tip t1 _
   have tip2 : N29_1.TipProps E2 := tip t2 _
-  have hA1 : rayA (valsOf E1) = E1.sequence := by
-    unfold rayA
+  have hA1 : seqOfVals (valsOf E1) = E1.sequence := by
+    unfold seqOfVals
     rw [rayOfVals_valsOf good1]
-  have hA2 : rayA (valsOf E2) = E2.sequence := by
-    unfold rayA
+  have hA2 : seqOfVals (valsOf E2) = E2.sequence := by
+    unfold seqOfVals
     rw [rayOfVals_valsOf good2]
   have hgeo1 : geomV (valsOf E1) = Ray.geometry ⊤ 0 (L x) := by
     rw [geomV_eq (by rw [rayOfVals_valsOf good1]; exact tip1), rayOfVals_valsOf good1, hi1,
@@ -982,7 +982,7 @@ theorem wallsOfCode (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField)
       rw [hd1]
       simp [deck]
   have hfinal := congrFun hΦg ⟨_, hmemS⟩
-  change Φ0 wq = (rayA (valsOf E1), rayA (valsOf E2)) at hfinal
+  change Φ0 wq = (seqOfVals (valsOf E1), seqOfVals (valsOf E2)) at hfinal
   change Φ0 (fun q : ℚ => l.chartCode.2.1 (pt ((q : ℝ) : ℂ))) = _
   rw [hwq, hfinal, hA1, hA2, ← hd1, ← hd2]
 
