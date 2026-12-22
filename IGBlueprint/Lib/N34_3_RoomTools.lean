@@ -1,4 +1,4 @@
-import IGBlueprint.S34Cells
+import IGBlueprint.S34CellsData
 import IGBlueprint.S32Walls
 import IGBlueprint.Lib.N34_3_LensShift
 import IGBlueprint.Lib.N34_3_SepTools
@@ -23,14 +23,13 @@ theorem logSecants_deck (I : Set ℝ) (v : ℝ → ℂ) (g : ℤ) :
   unfold logSecants liftedSecants
   simp only [e]
 
-/-- A calibrated incident lens moves with its walls by whole turns. -/
-theorem shift_calibrated (a c a' c' : Passage) (g : ℤ) (ha : ProperLine a) (hc : ProperLine c)
+/-- The translated lens is calibrated on the translated walls. -/
+theorem shiftLens_calibrated (a c a' c' : Passage) (g : ℤ) (ha : ProperLine a) (hc : ProperLine c)
     (hd : Disjoint (range a.pos) (range c.pos))
     (ea : ∀ t, a'.pos t = deck g (a.pos t)) (ec : ∀ t, c'.pos t = deck g (c.pos t))
     (haI : a'.I = a.I) (haa : a'.arg = a.arg) (hcI : c'.I = c.I) (hca : c'.arg = c.arg)
     (l : Lens) (h : l.incident a c) (hcal : l.calibrated a c) :
-    ∃ l' : Lens, l'.incident a' c' ∧ l'.calibrated a' c' := by
-  refine ⟨shiftLens g l, shiftLens_incident l a c a' c' g ha hc hd ea ec h, ?_⟩
+    (shiftLens g l).calibrated a' c' := by
   obtain ⟨he, hx⟩ := entry_exit ha hc hd h.1 h.2.2
   have hb := (walls_iff_banks ha hc he hx).1 h.2.2
   have key : ∀ (w w' : Passage) (e : Side), (∀ t, w'.pos t = deck g (w.pos t)) → w'.I = w.I →
@@ -58,6 +57,16 @@ theorem shift_calibrated (a c a' c' : Passage) (g : ℤ) (ha : ProperLine a) (hc
     rw [harg]
     exact hag s (hI ▸ hs) t (hI ▸ ht) hst x hxr y hyr (read x hxr s hxs) (read y hyr t hyt)
   exact ⟨key a a' .right ea haI haa hb.1 hcal.1, key c c' .left ec hcI hca hb.2 hcal.2⟩
+
+/-- A calibrated incident lens moves with its walls by whole turns. -/
+theorem shift_calibrated (a c a' c' : Passage) (g : ℤ) (ha : ProperLine a) (hc : ProperLine c)
+    (hd : Disjoint (range a.pos) (range c.pos))
+    (ea : ∀ t, a'.pos t = deck g (a.pos t)) (ec : ∀ t, c'.pos t = deck g (c.pos t))
+    (haI : a'.I = a.I) (haa : a'.arg = a.arg) (hcI : c'.I = c.I) (hca : c'.arg = c.arg)
+    (l : Lens) (h : l.incident a c) (hcal : l.calibrated a c) :
+    ∃ l' : Lens, l'.incident a' c' ∧ l'.calibrated a' c' :=
+  ⟨shiftLens g l, shiftLens_incident l a c a' c' g ha hc hd ea ec h,
+    shiftLens_calibrated a c a' c' g ha hc hd ea ec haI haa hcI hca l h hcal⟩
 
 /-- A dilation of the half plane gives the listed normalization. -/
 theorem scaled_calibrated (a c : Passage) (l : Lens) (h : l.incident a c)
