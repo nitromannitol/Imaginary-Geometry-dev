@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N27_1CorridorFit
 import IGBlueprint.Lib.N4_6FieldCompose
 import IGBlueprint.Lib.N25_2FieldMeas
+import IGBlueprint.Lib.N26_2R
 
 /-! Node 27.1 (board draft, igc-c2), interface I-c(map): the per-slice corridor clauses of
 `Route.wallTrial_of_fieldRoute_ae` from a corridor chart.
@@ -8,8 +9,11 @@ import IGBlueprint.Lib.N25_2FieldMeas
 `corridor_of_chart` gives `C.fits V`, `C.matched q w m` and the measurability of the corridor coordinate
 field for `C = ⟨hWin, obs, x, y, f, a⟩`. The input is a conformal bijection `f : H → D` onto a corridor
 `D ⊆ V` with a lift `a` of `arg f'`. It also needs boundary limits outside `V` along the contact intervals
-(the prime-end collars) and boundary limits of the slice mean `m ∘ f` and of `a` there, matching the
-word heights. The mean need not be constant (`matched_of_tendsto` generalises `matched_of_limits`).
+(the prime-end collars) and `matched` itself. `matched_of_offMark` proves `matched` from a boundary
+limit of `m ∘ f − χ·a` equal to the word heights off the tip, plus, at the tip mark `0` (a mark of every
+word), harmonicity and a log bound of the difference with the word mean on a half disk (node 26.2).
+Only the combination `m ∘ f − χ·a` has to converge: at the tip the flanks are not smooth. The mean
+need not be constant.
 
 `bank_turn` is the contact turn at a bank contact. If `f` maps `H` above the bank `Im = b` and extends
 continuously to real contact points with values on the bank, then the lift tends to one integer turn
@@ -87,6 +91,60 @@ theorem matched_of_tendsto {C : Corridor} {q : ℝ} {w : Word} {m : ℂ → ℝ}
   rw [hh, sub_self] at hlim
   exact hlim
 
+/-- **`matched` from the combined limit.** Only `m ∘ f − χ·a` needs a boundary limit, equal to the
+word height off the marks. At the tip contact the flanks are not smooth, so `m ∘ f` and the lift need
+not converge separately; their combination is the boundary reading of the slice mean in the chart. -/
+theorem matched_of_tendsto_sub {C : Corridor} {q : ℝ} {w : Word} {m : ℂ → ℝ}
+    (h : ∀ x ∈ C.contacts, ∃ r > 0, ∀ t ∈ Ioo (x - r) (x + r), ∃ L : ℝ,
+      Tendsto (fun z => m (C.f z) - chi q * C.a z) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 L) ∧
+      t ∉ w.marks ∧ w.heights q t = L) :
+    C.matched q w m := by
+  intro x hx
+  obtain ⟨r, hr, hx'⟩ := h x hx
+  refine ⟨r, hr, fun t ht => ?_⟩
+  obtain ⟨L, hL, hmk, hh⟩ := hx' t ht
+  have hmean : Tendsto (w.mean q) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 (w.heights q t)) :=
+    (N4_1.mean_spec' q w).2.2 t hmk
+  have hlim := hL.sub hmean
+  rw [hh, sub_self] at hlim
+  exact hlim
+
+/-- Off the marks, the combined limit gives the matched limit at one point. -/
+theorem tendsto_matched_of_tendsto {f : ℂ → ℂ} {a : ℂ → ℝ} {q : ℝ} {w : Word} {m : ℂ → ℝ}
+    {t L : ℝ} (hL : Tendsto (fun z => m (f z) - chi q * a z) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 L))
+    (hmk : t ∉ w.marks) (hh : w.heights q t = L) :
+    Tendsto (fun z => m (f z) - chi q * a z - w.mean q z) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 0) := by
+  have hmean : Tendsto (w.mean q) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 (w.heights q t)) :=
+    (N4_1.mean_spec' q w).2.2 t hmk
+  have hlim := hL.sub hmean
+  rw [hh, sub_self] at hlim
+  exact hlim
+
+/-- **`matched` with the tip mark.** `0` is a mark of every word (`forceJumpSet` inserts it), and the
+tip contact contains it. Away from `0` the contact points avoid the marks and carry the combined limit.
+At `0`, the difference with the word mean is harmonic and log-bounded on a half disk. Node 26.2's
+removable access (`N26_2.removable_access`) then gives the limit `0` there too. -/
+theorem matched_of_offMark {C : Corridor} {q : ℝ} {w : Word} {m : ℂ → ℝ} {r₀ : ℝ} (hr₀ : 0 < r₀)
+    (hoff : ∀ x ∈ C.contacts, ∃ r > 0, ∀ t ∈ Ioo (x - r) (x + r), t ≠ 0 → t ∉ w.marks ∧
+      ∃ L : ℝ, Tendsto (fun z => m (C.f z) - chi q * C.a z) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 L) ∧
+        w.heights q t = L)
+    (h0 : ∀ t ∈ Ioo (-r₀) r₀, t ≠ 0 → t ∉ w.marks ∧
+      ∃ L : ℝ, Tendsto (fun z => m (C.f z) - chi q * C.a z) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 L) ∧
+        w.heights q t = L)
+    (hD : Harmonic (halfDisk r₀) (fun z => m (C.f z) - chi q * C.a z - w.mean q z))
+    (hb : N26_2.chartBound (fun z => m (C.f z) - chi q * C.a z - w.mean q z) r₀) :
+    C.matched q w m := by
+  intro x hx
+  obtain ⟨r, hr, hx'⟩ := hoff x hx
+  refine ⟨r, hr, fun t ht => ?_⟩
+  by_cases ht0 : t = 0
+  · subst ht0
+    refine (N26_2.removable_access r₀ hr₀ _ hD hb 0 ⟨by linarith, hr₀⟩ fun x' hx' hne => ?_).1
+    obtain ⟨hmk, L, hL, hh⟩ := h0 x' hx' hne
+    exact tendsto_matched_of_tendsto hL hmk hh
+  · obtain ⟨hmk, L, hL, hh⟩ := hx' t ht ht0
+    exact tendsto_matched_of_tendsto hL hmk hh
+
 /-- **I-c from a corridor chart.** The corridor clauses of the field route for
 `C = ⟨hWin, obs, x, y, f, a⟩`: `fits`, `matched` for the slice mean `m`, and measurability of the
 coordinate field. -/
@@ -100,14 +158,11 @@ theorem corridor_of_chart {V obs : Window} {f : ℂ → ℂ} {a : ℂ → ℝ} {
     (hy : y ∈ interior (Corridor.mk hWin obs x y f a).contacts)
     (hlim : ∀ u ∈ (Corridor.mk hWin obs x y f a).contacts, ∃ r : ℝ, 0 < r ∧
       ∀ t ∈ Ioo (u - r) (u + r), ∃ q' ∉ points V, Tendsto f (𝓝[IGBlueprint.H] (t : ℂ)) (𝓝 q'))
-    (hmt : ∀ u ∈ (Corridor.mk hWin obs x y f a).contacts, ∃ r > 0, ∀ t ∈ Ioo (u - r) (u + r),
-      ∃ M A : ℝ, Tendsto (fun z => m (f z)) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 M) ∧
-        Tendsto a (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 A) ∧
-        t ∉ w.marks ∧ w.heights q t = M - chi q * A) :
+    (hmatch : (Corridor.mk hWin obs x y f a).matched q w m) :
     (Corridor.mk hWin obs x y f a).fits V ∧ (Corridor.mk hWin obs x y f a).matched q w m ∧
       Measurable (coordField (U := V) obs f a (chi q)) := by
   refine ⟨fits_of_halfPlane hV hf.1 hf.2.injOn (fun z hz => hDV (hf.2.mapsTo hz)) ha hobs hcpt
-    hobsH hxy hx hy hlim, matched_of_tendsto hmt, ?_⟩
+    hobsH hxy hx hy hlim, hmatch, ?_⟩
   exact measurable_coordField (chi q) (hf.1.mono hobsH) (hf.2.injOn.mono hobsH)
     (fun z hz => hDV (hf.2.mapsTo (hobsH hz))) (ha.1.mono hobsH)
 
@@ -124,16 +179,12 @@ theorem corridor_of_crosscut {V : Window} {f g : ℂ → ℂ} {a : ℂ → ℝ} 
       Metric.ball (u : ℂ) δ ∩ IGBlueprint.H ⊆ g '' Metric.ball 0 1)
     (hlim : ∀ u ∈ (Corridor.mk hWin ⟨g '' Metric.ball 0 1, hgo⟩ 0 x f a).contacts, ∃ r : ℝ, 0 < r ∧
       ∀ t ∈ Ioo (u - r) (u + r), ∃ q' ∉ points V, Tendsto f (𝓝[IGBlueprint.H] (t : ℂ)) (𝓝 q'))
-    (hmt : ∀ u ∈ (Corridor.mk hWin ⟨g '' Metric.ball 0 1, hgo⟩ 0 x f a).contacts, ∃ r > 0,
-      ∀ t ∈ Ioo (u - r) (u + r),
-      ∃ M A : ℝ, Tendsto (fun z => m (f z)) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 M) ∧
-        Tendsto a (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 A) ∧
-        t ∉ w.marks ∧ w.heights q t = M - chi q * A) :
+    (hmatch : (Corridor.mk hWin ⟨g '' Metric.ball 0 1, hgo⟩ 0 x f a).matched q w m) :
     (Corridor.mk hWin ⟨g '' Metric.ball 0 1, hgo⟩ 0 x f a).fits V ∧
       (Corridor.mk hWin ⟨g '' Metric.ball 0 1, hgo⟩ 0 x f a).matched q w m ∧
       Measurable (coordField (U := V) ⟨g '' Metric.ball 0 1, hgo⟩ f a (chi q)) := by
   obtain ⟨hreg, hcpt, hsub, h0, hxc⟩ := obs_of_crosscut hgc hgo hgH hcol hWin f a
-  exact corridor_of_chart hV hf hDV ha hreg hcpt hsub hx0.symm h0 hxc hlim hmt
+  exact corridor_of_chart hV hf hDV ha hreg hcpt hsub hx0.symm h0 hxc hlim hmatch
 
 end CorridorPlace
 
