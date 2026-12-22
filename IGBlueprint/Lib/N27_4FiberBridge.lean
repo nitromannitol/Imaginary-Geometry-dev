@@ -1,6 +1,6 @@
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S05
-import IGBlueprint.S25Fields
+import IGBlueprint.S25FieldsData
 import IGBlueprint.S25Bank
 import IGBlueprint.Lib.N25_2GffLaw
 import IGBlueprint.Lib.N26_2Hvalue

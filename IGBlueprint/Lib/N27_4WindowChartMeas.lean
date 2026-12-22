@@ -1,5 +1,5 @@
 import InteractingSLE.Foundations.Loewner.HullKernel
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S25Bank
 import IGBlueprint.Windows
 import IGBlueprint.Gauges

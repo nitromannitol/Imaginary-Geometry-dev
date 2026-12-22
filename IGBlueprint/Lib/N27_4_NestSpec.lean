@@ -1,4 +1,4 @@
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.Lib.N27_4MushroomCap
 import IGBlueprint.Lib.N27_4BridgeCorridor
 

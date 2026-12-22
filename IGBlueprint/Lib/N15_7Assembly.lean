@@ -1,3 +1,4 @@
+import IGBlueprint.S06
 import IGBlueprint.Lib.N15_7MissInterval
 import IGBlueprint.Lib.N15_7OverOne
 import IGBlueprint.Lib.N15_7Chamber

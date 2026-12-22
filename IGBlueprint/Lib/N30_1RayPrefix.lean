@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N30_1PrefixParts
-import IGBlueprint.S30Access
+import IGBlueprint.S30AccessData
 
 /-! Identify the actual stopped ray prefix with the raw representative
 used in compact logarithmic subdivision. Translations are applied

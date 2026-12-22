@@ -1,8 +1,8 @@
 import IGBlueprint.Lib.N27_4StdCoupling
 import IGBlueprint.Lib.N4_6ClockAlive
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S05
-import IGBlueprint.S25Fields
+import IGBlueprint.S25FieldsData
 import IGBlueprint.Lib.N62_4StageGraph
 import IGBlueprint.Lib.N4_1Mk
 import IGBlueprint.Lib.N61_1U

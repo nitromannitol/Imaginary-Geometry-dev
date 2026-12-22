@@ -1,5 +1,7 @@
+import IGBlueprint.S25FieldsData
 import IGBlueprint.Gauges
 import IGBlueprint.Lib.N25_2Two
+import IGBlueprint.Lib.N25_3
 
 set_option autoImplicit false
 noncomputable section
@@ -8,9 +10,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-def ballWin (z : ℂ) (R : ℝ) := win (Metric.ball z R)
-def remote (R : ℝ) := win {z : ℂ | R < ‖z‖}
-
 /-- 25.2. Equivalence in a fixed interior window and variation
 convergence on fixed balls under arbitrary containing exhaustions. -/
 theorem n25_2 (g : Gauge) (hg : g.plane) :
@@ -35,10 +34,7 @@ theorem n25_3 (b : Background) (P : Measure Ω) (h : Ω → Fld b.U)
     ∀ (n : ℕ) (A : Ω → Fin n → Window), IndependentOver P h A →
       (∀ i, (∀ᵐ x ∂P, b.allowed (A x i)) ∧ Containment b P h (fun x => A x i)) →
         Containment b P h (fun x => leaveOpen b.U (A x)) := by
-  sorry
-
-def singleWall (b : Background) (K : Window) :=
-  b.allowed K ∧ IsConnected (b.wall K) ∧ (b.wall K).Nontrivial
+  exact Lib.N25_3.n25_3 b P h hb hp hh
 
 /-- 25.4. The excluded set is F₁ minus F₂. The closure test
 includes the case of an empty difference. -/
