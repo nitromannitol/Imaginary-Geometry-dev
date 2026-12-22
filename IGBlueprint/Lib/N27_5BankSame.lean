@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N27_5BankDefs
 import IGBlueprint.Lib.N27_5BankBoundary
+import IGBlueprint.Lib.N27_5BankOuter
 import IGBlueprint.Lib.N27_5Germ
 import IGBlueprint.Lib.N5_2
 import IGBlueprint.Lib.N30_1ArcSphereChart
@@ -62,7 +63,7 @@ theorem freshData {u : Passage} {z : ℂ} {s : ℝ} (hf : u.fresh s) : Nonempty 
 /-- Past a short interval around `x0`, the line up to time `q` stays away from
 the point at time `x0`. -/
 theorem FreshData.far {u : Passage} {z : ℂ} {s : ℝ} (h : FreshData u z s) {q x0 e1 e2 : ℝ}
-    (hq : q < s + h.d) (he1 : s - h.d < e1) (he2 : e2 < s) (hx0 : x0 ∈ Ioo e1 e2)
+    (hq : q < s + h.d) (he1 : s - h.d < e1) (he2 : e2 < s + h.d) (hx0 : x0 ∈ Ioo e1 e2)
     (hx : dist (u.pos x0) (u.pos s) < h.r / 2) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∀ t ∈ u.I, t ≤ q → t ∉ Ioo e1 e2 → ρ ≤ dist (u.pos t) (u.pos x0) := by
   have hx0I : x0 ∈ Icc (s - h.d) (s + h.d) :=
@@ -282,6 +283,7 @@ theorem exists_arc_chart {w : ℝ → ℂ} (hwc : ContinuousOn w (Icc 0 1))
       ∀ K : Set ℂ, IsClosed K → IsPreconnected K → (∃ z ∈ K, z ∉ ball (qpt c) (ρ : ℝ)) →
         K ∩ ball (qpt c) (ρ : ℝ) = w '' Icc 0 1 ∩ ball (qpt c) (ρ : ℝ) →
         ∃ (a : ℚ × ℚ) (rot sc : ℚ), 0 < sc ∧ qpt a ∈ ball (qpt c) (ρ : ℝ) \ K ∧
+          p ∈ closure (connectedComponentIn (ball (qpt c) (ρ : ℝ) \ K) (qpt a)) ∧
           ∃ g : ℝ → ℂ, ContinuousOn g (Ioo (-1) 1) ∧ InjOn g (Ioo (-1) 1) ∧
             (∀ x ∈ Ioo (-1 : ℝ) 1, g x ∈ arcInt w ∧ g x ∈ ball (qpt c) (ρ : ℝ)) ∧
             bankChart (ball (qpt c) (ρ : ℝ) \ K) 1 (bankMap K ⟨c, ρ, a, rot, sc⟩) ∧
@@ -431,7 +433,7 @@ theorem exists_arc_chart {w : ℝ → ℂ} (hwc : ContinuousOn w (Icc 0 1))
     have hDu : F u ∈ D := hFD u hun.le (hun.trans_le (min_le_left _ _))
     rw [← e]
     exact ⟨harcu, hDu, harcK _ harcu hDu⟩
-  obtain ⟨rot, sc, hsc, σ, hσc, hσi, hσ, hlim⟩ := exists_boundary_chart hVo hφs.1 hφs.2.1 hgc hgi
+  obtain ⟨rot, sc, hsc, σ, hσc, hσi, hσ, hlim, -⟩ := exists_boundary_chart hVo hφs.1 hφs.2.1 hgc hgi
     hgd hgm hζ1 hOn (fun v hv h1 h2 => (hVD h2).2 (hflat v hv h1).2.2)
   have hsc' : (0 : ℝ) < sc := by exact_mod_cast hsc
   have hσS : MapsTo σ (Ioo (-1) 1) (closedBall (0 : ℂ) 1) := fun x hx =>
@@ -448,7 +450,24 @@ theorem exists_arc_chart {w : ℝ → ℂ} (hwc : ContinuousOn w (Icc 0 1))
   have hmaps : MapsTo (bankMap K ⟨c, ρ, a, rot, sc⟩) (halfDisk 1) (D \ K) := by
     rw [hbm]
     exact fun v hv => hVD (hφs.2.1.mapsTo (hmob hv))
-  refine ⟨a, rot, sc, hsc, haD, fun x => g (σ x), hgc.comp hσc hσS,
+  have hpcl : p ∈ closure V := by
+    have h0 : (0 : ℂ) ∈ closure C := by
+      have ht : Tendsto (fun y : ℝ => (y : ℂ) * Complex.I) (𝓝[>] 0) (𝓝 0) := by
+        have h : Continuous fun y : ℝ => (y : ℂ) * Complex.I := by fun_prop
+        have h' := h.tendsto 0
+        rw [Complex.ofReal_zero, zero_mul] at h'
+        exact h'.mono_left nhdsWithin_le_nhds
+      refine mem_closure_of_tendsto ht ?_
+      filter_upwards [Ioo_mem_nhdsGT hδ] with y hy
+      refine ⟨?_, show 0 < ((y : ℂ) * Complex.I).im by simp [hy.1]⟩
+      rw [mem_ball_zero_iff, norm_mul, Complex.norm_I, mul_one, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_pos hy.1]
+      exact hy.2
+    have h1 : F 0 ∈ closure W :=
+      image_closure_subset_closure_image F.continuous (mem_image_of_mem F h0)
+    rw [hF0] at h1
+    exact closure_mono hWV h1
+  refine ⟨a, rot, sc, hsc, haD, hpcl, fun x => g (σ x), hgc.comp hσc hσS,
     fun x hx y hy e => hσi hx hy (hgi (hσS hx) (hσS hy) e),
     fun x hx => ⟨(hflat _ (hσ x hx).1 (hσ x hx).2).1, (hflat _ (hσ x hx).1 (hσ x hx).2).2.1⟩,
     ⟨one_pos, ?_, ?_, hmaps, ?_⟩, htend⟩
@@ -624,6 +643,88 @@ theorem exists_time_change {f g : ℝ → ℂ} {u0 s v0 t : ℝ} (hu : u0 < s) (
 
 /-! ### The theorem -/
 
+/-- The anchor of a chart next to the line just after a fresh contact lies in the
+unbounded component of the complement of the past. -/
+theorem anchor_outer_of_fresh {X : Type} [MeasurableSpace X] (d : View X) (x : X)
+    (hx : LineReg d x) (m : ℤ) (u : Passage) (hu_def : u = d.line x m) {s : ℝ}
+    (A : FreshData u d.l.z s) {q : ℚ}
+    (hsq : s < q) (hqd : (q : ℝ) < s + A.d) {x0 : ℝ} (hx0 : x0 ∈ Ioo (s - A.d) q)
+    (hnear : ∀ r ∈ Icc x0 (q : ℝ), dist (u.pos r) (u.pos s) < A.r / 2)
+    {V : Set ℂ} (hV : IsPreconnected V) (hVK : V ⊆ (history d x q)ᶜ)
+    (hVp : u.pos x0 ∈ closure V) {a : ℂ} (ha : a ∈ V) :
+    ¬ Bornology.IsBounded (connectedComponentIn (history d x q)ᶜ a) := by
+  have hpu : u.pos = (d.line x 0).pos := by rw [hu_def]; exact pos_deck _ _ _ _ _ m
+  have hIu : u.I = (d.line x 0).I := by rw [hu_def]; rfl
+  have hqI : (q : ℝ) ∈ u.I := A.sub ⟨by linarith [A.d0], hqd.le⟩
+  have hul : Iic (q : ℝ) ⊆ u.I := by rw [hIu]; exact hx.2.1 _ (hIu ▸ hqI)
+  have huc : ContinuousOn u.pos (Iic (q : ℝ)) := by
+    rw [hpu]; exact hx.1.mono (show Iic (q : ℝ) ⊆ (d.line x 0).I by rw [← hIu]; exact hul)
+  set e : ℝ := s - A.d with he
+  have heq : e < q := by linarith [A.d0]
+  set R : Set ℂ := closure (u.pos '' Iic e) with hR
+  set w : ℝ → ℂ := fun z => u.pos (e + (q - e) * z) with hw
+  have haff : MapsTo (fun z : ℝ => e + (q - e) * z) (Icc 0 1) (Icc e q) := fun z hz =>
+    ⟨by nlinarith [hz.1], by nlinarith [hz.2]⟩
+  have hsub : Icc e (q : ℝ) ⊆ Icc (s - A.d) (s + A.d) := Icc_subset_Icc le_rfl hqd.le
+  have hwc : ContinuousOn w (Icc 0 1) := (A.cont.mono hsub).comp (by fun_prop) haff
+  have hwi : InjOn w (Icc 0 1) := by
+    intro z hz z' hz' h
+    have h1 := A.inj (hsub (haff hz)) (hsub (haff hz')) h
+    have h2 : ((q : ℝ) - e) * z = ((q : ℝ) - e) * z' := by linarith
+    exact mul_left_cancel₀ (by linarith : (q : ℝ) - e ≠ 0) h2
+  have hinv : ∀ r : ℝ, (q - e) * ((r - e) / (q - e)) = r - e := fun r => by
+    have : (q : ℝ) - e ≠ 0 := by linarith
+    field_simp
+  have hwimg : w '' Icc 0 1 = u.pos '' Icc e q := by
+    have h : (fun z : ℝ => e + (q - e) * z) '' Icc 0 1 = Icc e q := by
+      apply Subset.antisymm haff.image_subset
+      intro r hr
+      refine ⟨(r - e) / (q - e), ⟨div_nonneg (by linarith [hr.1]) (by linarith), ?_⟩, ?_⟩
+      · rw [div_le_one (by linarith)]; linarith [hr.2]
+      · change e + (q - e) * ((r - e) / (q - e)) = r
+        rw [hinv]; ring
+    rw [← h, image_image]
+  have hH : history d x q = R ∪ w '' Icc 0 1 := by
+    have h1 : history d x q = closure (u.pos '' Iic (q : ℝ)) := by
+      unfold history
+      rw [← hpu, ← hIu, inter_eq_right.2 hul]
+    have h2 : Iic (q : ℝ) = Iic e ∪ Icc e q := (Iic_union_Icc_eq_Iic heq.le).symm
+    have h3 : IsClosed (u.pos '' Icc e q) :=
+      (isCompact_Icc.image_of_continuousOn (huc.mono Icc_subset_Iic_self)).isClosed
+    rw [h1, hwimg, h2, image_union, closure_union, h3.closure_eq]
+  set z0 : ℝ := (x0 - e) / (q - e) with hz0
+  have hz0I : z0 ∈ Ioo (0 : ℝ) 1 :=
+    ⟨div_pos (by linarith [hx0.1]) (by linarith),
+      (div_lt_one (by linarith)).2 (by linarith [hx0.2])⟩
+  have hwz0 : w z0 = u.pos x0 := by
+    change u.pos (e + (q - e) * ((x0 - e) / (q - e))) = u.pos x0
+    rw [hinv]; congr 1; ring
+  have hw1 : w 1 = (d.line x 0).pos q := by
+    change u.pos (e + (q - e) * 1) = _
+    rw [← hpu]; congr 1; ring
+  have hfar : R ⊆ {y | A.r ≤ dist y (u.pos s)} := by
+    refine closure_minimal ?_ (isClosed_le continuous_const (continuous_id.dist continuous_const))
+    rintro _ ⟨t, ht, rfl⟩
+    have ht' : t ≤ e := ht
+    exact A.away t (hul (ht'.trans heq.le)) (by linarith [A.d0]) fun h => by linarith [h.1]
+  have hfree : ∀ z ∈ Icc z0 1, w z ∉ R := by
+    intro z hz h
+    have h0 : (q - e) * z0 = x0 - e := hinv x0
+    have hm : e + (q - e) * z ∈ Icc x0 (q : ℝ) := by
+      have h1 := mul_le_mul_of_nonneg_left hz.1 (show 0 ≤ (q : ℝ) - e by linarith)
+      have h2 := mul_le_mul_of_nonneg_left hz.2 (show 0 ≤ (q : ℝ) - e by linarith)
+      exact ⟨by linarith, by linarith⟩
+    have h1 : A.r ≤ dist (w z) (u.pos s) := hfar h
+    have h2 : dist (w z) (u.pos s) < A.r / 2 := hnear _ hm
+    linarith [A.r0]
+  rw [hH] at hVK ⊢
+  refine arc_anchor_outer hwc hwi isClosed_closure hz0I hfree hV hVK (hwz0 ▸ hVp) ha
+    fun r hr => ?_
+  obtain ⟨z, hz, hzK, hzu⟩ := hx.2.2.2.2.2 q (by rw [← hIu]; exact hqI) r hr
+  rw [hH] at hzK hzu
+  exact ⟨z, hw1 ▸ hz, hzK, hzu⟩
+
+set_option maxHeartbeats 1000000 in
 theorem geometry_same {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] (O : Window)
     (a : View X) (b : View Y) (x : X) (y : Y) (hx : LineReg a x) (hy : LineReg b y)
     (m n : ℤ) (s t u0 v0 : ℝ)
@@ -665,9 +766,23 @@ theorem geometry_same {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] (O : 
       (hvc.mono (Icc_subset_Iic_self.trans (hvl t htI))) A.d0 B.d0
       (A.inj.mono (Icc_subset_Icc le_rfl (by linarith [A.d0])))
       (B.inj.mono (Icc_subset_Icc le_rfl (by linarith [B.d0]))) he hst
+  -- windows around the meeting
+  have huat : ContinuousAt u.pos s := A.cont.continuousAt
+    (Icc_mem_nhds (by linarith [A.d0]) (by linarith [A.d0]))
+  have hvat : ContinuousAt v.pos t := B.cont.continuousAt
+    (Icc_mem_nhds (by linarith [B.d0]) (by linarith [B.d0]))
+  obtain ⟨κ0, hκ0, hκ0s⟩ := Metric.eventually_nhds_iff.1
+    ((huat.tendsto.eventually (O.isOpen.mem_nhds hO)).and
+      (huat.tendsto.eventually (ball_mem_nhds _ (half_pos A.r0))))
+  obtain ⟨κ1, hκ1, hκ1s⟩ := Metric.eventually_nhds_iff.1
+    (hvat.tendsto.eventually (ball_mem_nhds _ (half_pos B.r0)))
+  have hnearu : ∀ r : ℝ, |r - s| < κ0 → u.pos r ∈ points O ∧ dist (u.pos r) (u.pos s) < A.r / 2 :=
+    fun r hr => hκ0s (by rwa [Real.dist_eq])
+  have hnearv : ∀ r : ℝ, |r - t| < κ1 → dist (v.pos r) (v.pos t) < B.r / 2 :=
+    fun r hr => hκ1s (by rwa [Real.dist_eq])
   -- the time `x0` near `s`
-  set lo : ℝ := max x1 (max u0 (s - A.d)) with hlo
-  have hlos : lo < s := max_lt hx1s (max_lt hu (by linarith [A.d0]))
+  set lo : ℝ := max (max x1 (max u0 (s - A.d))) (s - κ0) with hlo
+  have hlos : lo < s := max_lt (max_lt hx1s (max_lt hu (by linarith [A.d0]))) (by linarith)
   have hμt : Tendsto μ (𝓝[<] s) (𝓝 t) := by
     have h := (hμc s (right_mem_Icc.2 hx1s.le)).tendsto
     rw [hμs] at h
@@ -677,23 +792,29 @@ theorem geometry_same {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] (O : 
       (right_mem_Icc.2 hx1s.le) : ContinuousWithinAt u.pos (Icc x1 s) s).mono_left
       (nhdsWithin_le_iff.2 (Icc_mem_nhdsLT hx1s))) |> fun h => h
   have hev : ∀ᶠ z in 𝓝[<] s, z ∈ Ioo lo s ∧ u.pos z ∈ points O ∧
-      dist (u.pos z) (u.pos s) < min (A.r / 2) (B.r / 2) ∧ μ z ∈ Ioi (max v0 (t - B.d)) := by
+      dist (u.pos z) (u.pos s) < min (A.r / 2) (B.r / 2) ∧
+      μ z ∈ Ioi (max (max v0 (t - B.d)) (t - κ1)) := by
     have h1 : ∀ᶠ z in 𝓝[<] s, z ∈ Ioo lo s := Ioo_mem_nhdsLT hlos
     have h2 : ∀ᶠ z in 𝓝[<] s, u.pos z ∈ points O := hut.eventually (O.isOpen.mem_nhds hO)
     have h3 : ∀ᶠ z in 𝓝[<] s, dist (u.pos z) (u.pos s) < min (A.r / 2) (B.r / 2) :=
       hut.eventually (ball_mem_nhds _ (lt_min (half_pos A.r0) (half_pos B.r0)))
-    have h4 : ∀ᶠ z in 𝓝[<] s, μ z ∈ Ioi (max v0 (t - B.d)) :=
-      hμt.eventually (Ioi_mem_nhds (max_lt hv (by linarith [B.d0])))
+    have h4 : ∀ᶠ z in 𝓝[<] s, μ z ∈ Ioi (max (max v0 (t - B.d)) (t - κ1)) :=
+      hμt.eventually (Ioi_mem_nhds (max_lt (max_lt hv (by linarith [B.d0])) (by linarith)))
     filter_upwards [h1, h2, h3, h4] with z z1 z2 z3 z4
     exact ⟨z1, z2, z3, z4⟩
   obtain ⟨x0, hx0, hx0O, hx0d, hx0μ⟩ := hev.exists
-  have hx0I : x0 ∈ Icc x1 s := ⟨(le_max_left _ _).trans hx0.1.le, hx0.2.le⟩
-  have hx0x1 : x1 < x0 := lt_of_le_of_lt (le_max_left _ _) hx0.1
+  have hx1lo : x1 ≤ lo := (le_max_left _ _).trans (le_max_left _ _)
+  have hu0lo : u0 ≤ lo := ((le_max_left _ _).trans (le_max_right _ _)).trans (le_max_left _ _)
+  have hdlo : s - A.d ≤ lo :=
+    ((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_left _ _)
+  have hκlo : s - κ0 ≤ lo := le_max_right _ _
+  have hx0I : x0 ∈ Icc x1 s := ⟨hx1lo.trans hx0.1.le, hx0.2.le⟩
+  have hx0x1 : x1 < x0 := lt_of_le_of_lt hx1lo hx0.1
   -- a short interval around `x0`
   have hμx0 : ContinuousAt μ x0 := hμc.continuousAt (Icc_mem_nhds hx0x1 hx0.2)
-  have hevz : ∀ᶠ z in 𝓝 x0, z ∈ Ioo lo s ∧ μ z ∈ Ioi (max v0 (t - B.d)) := by
+  have hevz : ∀ᶠ z in 𝓝 x0, z ∈ Ioo lo s ∧ μ z ∈ Ioi (max (max v0 (t - B.d)) (t - κ1)) := by
     have h1 : ∀ᶠ z in 𝓝 x0, z ∈ Ioo lo s := isOpen_Ioo.mem_nhds hx0
-    have h2 : ∀ᶠ z in 𝓝 x0, μ z ∈ Ioi (max v0 (t - B.d)) :=
+    have h2 : ∀ᶠ z in 𝓝 x0, μ z ∈ Ioi (max (max v0 (t - B.d)) (t - κ1)) :=
       hμx0.tendsto.eventually (Ioi_mem_nhds hx0μ)
     filter_upwards [h1, h2] with z z1 z2 using ⟨z1, z2⟩
   obtain ⟨ε, hε, hεs⟩ := Metric.eventually_nhds_iff.1 hevz
@@ -707,10 +828,10 @@ theorem geometry_same {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] (O : 
   have he2s := hεs (y := e2) (by
     rw [Real.dist_eq, show e2 - x0 = ε / 2 by ring, abs_of_pos (half_pos hε)]
     exact half_lt_self hε)
-  have he1x1 : x1 < e1 := lt_of_le_of_lt (le_max_left _ _) he1s.1.1
-  have he1u0 : u0 < e1 := lt_of_le_of_lt ((le_max_left _ _).trans (le_max_right _ _)) he1s.1.1
-  have he1d : s - A.d < e1 :=
-    lt_of_le_of_lt ((le_max_right _ _).trans (le_max_right _ _)) he1s.1.1
+  have he1x1 : x1 < e1 := lt_of_le_of_lt hx1lo he1s.1.1
+  have he1u0 : u0 < e1 := lt_of_le_of_lt hu0lo he1s.1.1
+  have he1d : s - A.d < e1 := lt_of_le_of_lt hdlo he1s.1.1
+  have he1κ : s - κ0 < e1 := lt_of_le_of_lt hκlo he1s.1.1
   have he2s' : e2 < s := he2s.1.2
   have hsube : Icc e1 e2 ⊆ Icc x1 s := Icc_subset_Icc he1x1.le he2s'.le
   set c1 : ℝ := μ e1 with hc1_def
@@ -719,22 +840,34 @@ theorem geometry_same {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] (O : 
   have he1m : e1 ∈ Icc x1 s := hsube (left_mem_Icc.2 he12.le)
   have he2m : e2 ∈ Icc x1 s := hsube (right_mem_Icc.2 he12.le)
   have hy0c : y0 ∈ Ioo c1 c2 := ⟨hμm he1m hx0I hx0e.1, hμm hx0I he2m hx0e.2⟩
-  have hc1v : v0 < c1 := lt_of_le_of_lt (le_max_left _ _) he1s.2
-  have hc1d : t - B.d < c1 := lt_of_le_of_lt (le_max_right _ _) he1s.2
+  have hc1v : v0 < c1 :=
+    lt_of_le_of_lt ((le_max_left _ _).trans (le_max_left _ _)) he1s.2
+  have hc1d : t - B.d < c1 :=
+    lt_of_le_of_lt ((le_max_right _ _).trans (le_max_left _ _)) he1s.2
+  have hc1κ : t - κ1 < c1 := lt_of_le_of_lt (le_max_right _ _) he1s.2
+  have hmapu : MapsTo u.pos (Icc e1 s) (points O) := fun r hr =>
+    (hnearu r (abs_lt.2 ⟨by linarith [hr.1], by linarith [hr.2]⟩)).1
   have hc2t : c2 < t := by
     rw [← hμs]; exact hμm he2m (right_mem_Icc.2 hx1s.le) he2s'
   have hc12 : c1 < c2 := hy0c.1.trans hy0c.2
   set p : ℂ := u.pos x0 with hp_def
   have hpv0 : v.pos y0 = p := hμ x0 hx0I
   -- the two rational times
-  obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show s < s + A.d by linarith [A.d0])
-  obtain ⟨q', hq'1, hq'2⟩ := exists_rat_btwn (show t < t + B.d by linarith [B.d0])
+  obtain ⟨q, hq1, hqm⟩ := exists_rat_btwn (show s < min (s + A.d) (s + κ0) from
+    lt_min (by linarith [A.d0]) (by linarith))
+  obtain ⟨q', hq'1, hq'm⟩ := exists_rat_btwn (show t < min (t + B.d) (t + κ1) from
+    lt_min (by linarith [B.d0]) (by linarith))
+  have hq2 : (q : ℝ) < s + A.d := hqm.trans_le (min_le_left _ _)
+  have hqκ : (q : ℝ) < s + κ0 := hqm.trans_le (min_le_right _ _)
+  have hq'2 : (q' : ℝ) < t + B.d := hq'm.trans_le (min_le_left _ _)
+  have hq'κ : (q' : ℝ) < t + κ1 := hq'm.trans_le (min_le_right _ _)
   have hqI : (q : ℝ) ∈ u.I := A.sub ⟨by linarith [A.d0], hq2.le⟩
   have hq'I : (q' : ℝ) ∈ v.I := B.sub ⟨by linarith [B.d0], hq'2.le⟩
   -- the lines stay away from `p` except near `x0`
-  obtain ⟨ρa, hρa, hfarA⟩ := A.far (x0 := x0) (e1 := e1) (e2 := e2) hq2 he1d he2s' hx0e
-    (hx0d.trans_le (min_le_left _ _))
-  obtain ⟨ρb, hρb, hfarB⟩ := B.far (x0 := y0) (e1 := c1) (e2 := c2) hq'2 hc1d hc2t hy0c
+  obtain ⟨ρa, hρa, hfarA⟩ := A.far (x0 := x0) (e1 := e1) (e2 := e2) hq2 he1d
+    (he2s'.trans (by linarith [A.d0])) hx0e (hx0d.trans_le (min_le_left _ _))
+  obtain ⟨ρb, hρb, hfarB⟩ := B.far (x0 := y0) (e1 := c1) (e2 := c2) hq'2 hc1d
+    (hc2t.trans (by linarith [B.d0])) hy0c
     (by rw [hpv0, ← hst]; exact hx0d.trans_le (min_le_right _ _))
   -- the arc
   set w : ℝ → ℂ := fun z => u.pos (e1 + (e2 - e1) * z) with hw_def
@@ -862,7 +995,7 @@ theorem geometry_same {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] (O : 
       rw [hpa.2.2.2.2, hpb.2.2.2.2, hμimg]
     rw [← sdiff_self_inter, ← sdiff_self_inter (s := D) (t := history b y q'), inter_comm, h,
       inter_comm]
-  obtain ⟨an, rot, sc, hsc, haD, g, hgc, hgi, hgw, hbank, hlim⟩ :=
+  obtain ⟨an, rot, sc, hsc, haD, hpcl, g, hgc, hgi, hgw, hbank, hlim⟩ :=
     hchart (history a x q) hpa.1 hpa.2.1 ⟨a.l.z, hpa.2.2.1, hpa.2.2.2.1⟩ hKD
   set i : BankIndex := ⟨c, ρ, an, rot, sc⟩ with hi_def
   have hbm : bankMap (history a x q) i = bankMap (history b y q') i := by
@@ -965,8 +1098,46 @@ theorem geometry_same {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] (O : 
     · exact h' hrD
   -- assemble the two configurations
   have hgD : ∀ z ∈ Ioo (-1 : ℝ) 1, g z ∈ D := fun z hz => (hgw z hz).2
+  -- the anchor is seen from outside
+  set V : Set ℂ := connectedComponentIn (D \ history a x q) (qpt an) with hV
+  have haV : qpt an ∈ V := mem_connectedComponentIn haD
+  have hVa : V ⊆ (history a x q)ᶜ :=
+    (connectedComponentIn_subset _ _).trans fun w hw => hw.2
+  have hVb : V ⊆ (history b y q')ᶜ := by
+    refine (connectedComponentIn_subset _ _).trans fun w hw => ?_
+    rw [hKK] at hw
+    exact hw.2
+  have houtA := anchor_outer_of_fresh a x hx m u hu_def (s := s) A (q := q) hq1 hq2 (x0 := x0)
+    ⟨he1d.trans hx0e.1, hx0.2.trans hq1⟩ (fun r hr =>
+      (hnearu r (abs_lt.2 ⟨by linarith [hr.1, he1κ.trans hx0e.1],
+        by linarith [hr.2]⟩)).2)
+    isPreconnected_connectedComponentIn hVa hpcl haV
+  have hy0t : y0 < t := hy0c.2.trans hc2t
+  have houtB := anchor_outer_of_fresh b y hy n v hv_def (s := t) B (q := q') hq'1 hq'2 (x0 := y0)
+    ⟨hc1d.trans hy0c.1, hy0t.trans hq'1⟩ (fun r hr =>
+      hnearv r (abs_lt.2 ⟨by linarith [hr.1, hc1κ.trans hy0c.1], by linarith [hr.2]⟩))
+    isPreconnected_connectedComponentIn hVb
+    (show v.pos y0 ∈ closure V by rw [hpv0]; exact hpcl) haV
+  have hmapv : MapsTo v.pos (Icc c1 t) (points O) := by
+    intro r hr
+    have h1 : μ '' Icc e1 s = Icc c1 t := by
+      apply Subset.antisymm
+      · rintro _ ⟨z, hz, rfl⟩
+        have hz' : z ∈ Icc x1 s := ⟨he1x1.le.trans hz.1, hz.2⟩
+        refine ⟨hμm.monotoneOn he1m hz' hz.1, ?_⟩
+        rw [← hμs]
+        exact hμm.monotoneOn hz' (right_mem_Icc.2 hx1s.le) hz.2
+      · have h := intermediate_value_Icc (he12.trans he2s').le
+          (hμc.mono (Icc_subset_Icc he1x1.le le_rfl))
+        rwa [hμs] at h
+    rw [← h1] at hr
+    obtain ⟨z, hz, rfl⟩ := hr
+    rw [hμ z ⟨he1x1.le.trans hz.1, hz.2⟩]
+    exact hmapu hz
+  have hsc0 : (0 : ℝ) < i.sc := by exact_mod_cast hsc
   have hcfgA : Config a O x q i m dir e1 s τ := by
-    refine ⟨⟨fun w hw => (hDO hw).1.1, ?_, hqI, ?_, hpa.2.2.2.1⟩, ?_, s, ?_, hm⟩
+    refine ⟨⟨fun w hw => (hDO hw).1.1, ?_, hqI, ?_, hpa.2.2.2.1, hsc0, houtA⟩, ?_, hmapu,
+      s, ?_, hm⟩
     · refine ⟨hbank.1, hbank.2.1, hbank.2.2.1, fun v hv => ⟨(hDO (hbank.2.2.2.1 hv).1).1.2,
         (hbank.2.2.2.1 hv).2⟩, fun z hz L hL hLc => ?_⟩
       have hgK : g z ∈ history a x q := by
@@ -989,7 +1160,8 @@ theorem geometry_same {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] (O : 
       · rw [hτp z hz]; exact hlim z hz
     · exact ⟨(he12.trans he2s').le, le_rfl⟩
   have hcfgB : Config b O y q' i n dir c1 t τ' := by
-    refine ⟨⟨fun w hw => (hDO hw).1.1, ?_, hq'I, ?_, hpb.2.2.2.1⟩, ?_, t, ?_, hn⟩
+    refine ⟨⟨fun w hw => (hDO hw).1.1, ?_, hq'I, ?_, hpb.2.2.2.1, hsc0, houtB⟩, ?_, hmapv,
+      t, ?_, hn⟩
     · rw [← hbm]
       refine ⟨hbank.1, hbank.2.1, hbank.2.2.1, fun v' hv => ⟨(hDO (hbank.2.2.2.1 hv).1).2,
         (hKK ▸ hbank.2.2.2.1 hv : _ ∈ D \ history b y q').2⟩, fun z hz L hL hLc => ?_⟩
