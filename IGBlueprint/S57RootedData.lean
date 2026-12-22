@@ -13,7 +13,7 @@ def rootedComponents (K : ℝ) (s : Side) (u : ℂ) :=
   let v := -u⁻¹
   let P := s.rootLaw K
   let h := rootSigned K 0
-  lowerProper K w v ∧ HasLawOn P h (w.field K) ∧
+  earlyBanks K w v ∧ HasLawOn P h (w.field K) ∧
   ∀ᵐ g ∂P,
     let X := fullLift K w v (h g)
     let Z := rootBanks K s u g

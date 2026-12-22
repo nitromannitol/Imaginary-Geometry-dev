@@ -30,7 +30,7 @@ local instance : PolishSpace C(K,Sph) := by
 /-! ### The arc of the pass under the pass law -/
 
 /-- The integral against the pass law is the value of the finished walk. -/
-theorem integral_passLaw {k : ℝ} (s : Side) (u : Wall) {F : Curve → ℝ} (hF : Measurable F) :
+theorem integral_passLaw_measurable {k : ℝ} (s : Side) (u : Wall) {F : Curve → ℝ} (hF : Measurable F) :
     ∫ c, F c ∂passLaw k s u =
       passValue k s (u.steps.length + 1) (arcTest F) (start8 (passWord k s u)) := by
   unfold passLaw
@@ -314,7 +314,7 @@ theorem ae_bottom {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (hb : w.
     intro n
     have hv := changeBottom_valid hw (ha n).1 (ha n).2
     haveI := isProbabilityMeasure_passLaw hk .left (w.changeBottom (a n))
-    have h := integral_passLaw (k := k) .left (w.changeBottom (a n))
+    have h := integral_passLaw_measurable (k := k) .left (w.changeBottom (a n))
       (F := fun _ => (1 : ℝ)) measurable_const
     have e : (w.changeBottom (a n)).steps.length + 1 = w.steps.length + 2 := by
       show ((a n, 2 * w.bottom) :: w.steps).length + 1 = _
@@ -324,7 +324,7 @@ theorem ae_bottom {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (hb : w.
     simp
   simp only [h1] at hlim
   have h2 := tendsto_nhds_unique tendsto_const_nhds hlim
-  rw [← integral_passLaw .left w hfm, hfdef, integral_indicator_one hEm] at h2
+  rw [← integral_passLaw_measurable .left w hfm, hfdef, integral_indicator_one hEm] at h2
   haveI := isProbabilityMeasure_passLaw hk .left w
   refine (mem_ae_iff_prob_eq_one hEm).2 ?_
   rw [measureReal_def] at h2
@@ -527,12 +527,12 @@ theorem tendsto_obs {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (hb : 
     (fun x => by rw [← Real.norm_eq_abs]; exact φ.norm_coe_le_norm _)
     (fun n x => by rw [← Real.norm_eq_abs]; exact φ.norm_coe_le_norm _)
     (endLimit_obs hb a φ)
-  rw [integral_passLaw .left w hf]
+  rw [integral_passLaw_measurable .left w hf]
   refine hlim.congr fun n => ?_
   have e : (w.changeBottom (a n)).steps.length + 1 = w.steps.length + 2 := by
     show ((a n, 2 * w.bottom) :: w.steps).length + 1 = _
     rfl
-  rw [integral_passLaw .left _ (hg n), e]
+  rw [integral_passLaw_measurable .left _ (hg n), e]
 
 /-- **The up pass with a small bottom insertion matches the old pass.** -/
 theorem upMatch {k : ℝ} (hk : ordinary k) (_hs : SmallFirst k) : UpMatch k := by
