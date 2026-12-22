@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 11:52 US Eastern, by group L.
+Last change: 2026-12-22, 11:55 US Eastern, by group L.
 
 ## Rules
 
@@ -27,7 +27,7 @@ this is a claim, not a merged proof. The transfer has started.
 
 - State `open` here: 9.5, 9.6, 9.7, 9.8, 10.3, 10.4, 10.7, 10.8, 12.1, 13.1, 13.2, 13.3, 15.8, 16.1,
   17.1, 17.3, 25.4, 25.7, 26.4, 26.5, 28.2, 29.9, 29.12, 29.14, 29.15, 29.16, 30.1, 30.2, 30.3,
-  31.1, 31.3, 31.5, 31.6, 32.1, 40.1, 43.1, 73.1.
+  31.1, 31.3, 31.5, 31.6, 31.7, 32.1, 40.1, 43.1, 73.1.
 - State `written` here: 16.2, 28.3, 29.1, 29.2, 29.5.
 - State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 10.6, 14.2, 15.5, 15.7, 27.3,
   27.4, 27.5.
@@ -39,16 +39,15 @@ this is a claim, not a merged proof. The transfer has started.
 | Node | State |
 |---|---|
 | 10.7, 28.2, 28.3 | proved; compiling against the present `main` now and pushed first, as the owner of the repository asked on 22 December |
-| 19.1 | in work, in the repaired form of group A |
+| 19.1, 19.3 | in work; 19.1 in the repaired form of group A, 19.3 from it |
 | 10.9, 18.1, 31.8 | partly done, continued from the late afternoon of 22 December |
 | 11.1 | in the repaired form of 22 December; reduced to nine pieces, three of them proved; continued from the late afternoon |
 | 30.4, 30.5 | in work; 30.4 lacks one step, of whose five parts two are proved; 30.5 lacks three steps |
 | 31.2 | proved from 30.5, which is its only open input |
-| 31.7 | in work, lacks one step |
 | 32.2 | in work; 32.1 is proved |
 | 33.1 | in work; needs 19.3, which needs 19.1 |
 | 40.2 | in work, with the jointly measurable readers of group A |
-| 10.10, 13.4, 19.3, 31.9, 32.3 | next, as their inputs are finished |
+| 10.10, 13.4, 31.9, 32.3 | next, as their inputs are finished |
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
