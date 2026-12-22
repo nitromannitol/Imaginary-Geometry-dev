@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 16:28 US Eastern, by group L.
+Last change: 2026-12-22, 16:31 US Eastern, by group L.
 
 ## Rules
 
@@ -72,7 +72,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 51.1 | finished in Lean except for its inputs 35.3 and 49.2, so in effect your 34.3, 34.4 and 35.3; true as written |
 | 61.2 | since 16:04; truth test and steps; 47.2, 51.1, 58.1 and 60.1 as hypotheses |
 | 58.1 | finished in Lean except for its input: it follows from 35.3 alone; 43.4, 47.2 and 51.1 are not needed; true as written |
-| 49.4 | since 16:15; truth test and steps; your 35.3, 42.2 and our 48.3, 51.1, 51.3 as hypotheses |
 | 54.3 | proved in Lean (no open inputs); comes to `main` with the next batch |
 | 62.6 | since 16:18; truth test and steps; 27.6, 62.1 and 62.5 as hypotheses |
 | 60.2 | proved in Lean: it needs only your `N35_3.diskField35`; comes to `main` with the next batch |
@@ -87,6 +86,8 @@ this is a claim, not a merged proof. The transfer has started.
 | 63.6 | since 16:25; truth test and steps; 62.1, 62.5 and 62.7 as hypotheses |
 | 44.3 | finished in Lean except for its input 44.2; true as written |
 | 50.2 | since 16:28; truth test and steps; your 34.4 and 42.2 and our 36.2, 47.2, 48.1, 48.3, 48.4, 49.5 as hypotheses |
+| 49.4 | finished in Lean except for its inputs 35.3 and 51.3; 42.2, 48.3 and 51.1 are not needed; true as written |
+| 60.4 | since 16:31; truth test and steps; 47.2, 60.1 and 60.3 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
