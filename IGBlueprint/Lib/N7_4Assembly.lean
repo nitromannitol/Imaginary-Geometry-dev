@@ -1,3 +1,9 @@
+import IGBlueprint.Updates
+import IGBlueprint.S03
+import IGBlueprint.Lib.N7_1
+import IGBlueprint.Lib.N7_1Core
+import IGBlueprint.Lib.N7_2Root
+import IGBlueprint.Lib.N7_3
 import IGBlueprint.Lib.N7_4PassChart
 import IGBlueprint.Lib.N7_4OnePass
 import IGBlueprint.Lib.N7_4TwoWall
@@ -2113,5 +2119,3 @@ theorem n7_4_of_exchange {k : ℝ} {p : Profile} {remWall : Side → Wall → Cu
   exact n7_4_of_balanced he (h72 p hp) hbal
 
 end IGBlueprint.Lib.N7_4
-
-

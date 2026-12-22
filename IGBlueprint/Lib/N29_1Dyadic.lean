@@ -1,4 +1,4 @@
-import IGBlueprint.S28Graph
+import IGBlueprint.S28GraphData
 import IGBlueprint.Lib.N25_2Pin
 import IGBlueprint.Lib.N21_2Unique
 

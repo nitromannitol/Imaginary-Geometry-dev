@@ -1,5 +1,5 @@
-import IGBlueprint.S19
-import IGBlueprint.S24Window
+import IGBlueprint.S19Data
+import IGBlueprint.S24WindowData
 
 set_option autoImplicit false
 noncomputable section

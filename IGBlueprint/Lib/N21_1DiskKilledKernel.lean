@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N25_2Markov
 import IGBlueprint.Lib.N21_1DiskMarginal
 
 set_option autoImplicit false

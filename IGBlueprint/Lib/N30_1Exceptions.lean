@@ -1,4 +1,4 @@
-import IGBlueprint.S30Access
+import IGBlueprint.S30AccessData
 import IGBlueprint.Lib.N30_1CircularFiber
 
 /-! Finitely many exceptional physical points give the finite exceptional prime ends in 30.1. -/

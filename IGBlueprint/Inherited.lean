@@ -1,4 +1,4 @@
-import IGBlueprint.S37Two
+import IGBlueprint.S37TwoData
 import IGBlueprint.S04Local
 
 set_option autoImplicit false

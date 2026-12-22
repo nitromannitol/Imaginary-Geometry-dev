@@ -1,5 +1,5 @@
-import IGBlueprint.S31Inverse
-import IGBlueprint.S37Two
+import IGBlueprint.S31InverseData
+import IGBlueprint.S37TwoData
 import IGBlueprint.Walk
 
 set_option autoImplicit false

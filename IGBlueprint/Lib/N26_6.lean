@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N26_2R
 import IGBlueprint.Lib.N26_6Base
-import IGBlueprint.S24Window
+import IGBlueprint.S24WindowData
 
 /-!
 # Node 26.6, first part: the reduction and the transverse profile

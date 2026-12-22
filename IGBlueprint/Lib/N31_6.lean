@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.ArcTurn
-import IGBlueprint.S28Graph
+import IGBlueprint.S28GraphData
 
 /-!
 # Node 31.6: the winding of a walk from the lifts of its four arms

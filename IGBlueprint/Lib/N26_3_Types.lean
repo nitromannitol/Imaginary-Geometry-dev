@@ -1,5 +1,6 @@
 import IGBlueprint.Capacity
-import IGBlueprint.S24Coordinate
+import IGBlueprint.S22Data
+import IGBlueprint.S24Data
 import IGBlueprint.Lib.N26_1Root
 import IGBlueprint.Lib.N30_2PairLaw
 import IGBlueprint.Lib.N30_2AmbientMean
