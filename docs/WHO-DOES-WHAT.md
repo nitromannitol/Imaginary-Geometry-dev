@@ -39,11 +39,14 @@ this is a claim, not a merged proof. The transfer has started.
 | Node | State |
 |---|---|
 | 10.7, 28.2, 28.3 | proved; compiling against the present `main` now and pushed first, as the owner of the repository asked on 22 December |
-| 10.9, 18.1, 31.8 | partly done, continued from the late afternoon of 22 December |
+| 31.8 | in work; its inputs are proved |
+| 10.9, 18.1 | partly done, continued from the late afternoon of 22 December |
 | 11.1 | in work, in the repaired form of 22 December; reduced to nine pieces, three of them proved |
 | 32.3 | in work; it follows in Lean from eight steps, three of them proved; 32.2 is proved |
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
 | 35.4, 36.1, 43.2 | since 12:25: truth test and reduction to steps, with the open inputs as hypotheses; 34.4 and 35.3 stay with group A |
+| 19.4, 38.1 | in work since 12:28; their inputs 19.1 and 19.3 are proved |
+| 34.5 | since 12:28: truth test and reduction to steps, with 32.3, 34.3 and 34.4 as hypotheses |
 | 33.1 | in work, ten of eleven steps proved |
 | 40.2 | in work, with the jointly measurable readers of group A |
 | 10.10, 13.4, 31.9 | next, as their inputs are finished |
