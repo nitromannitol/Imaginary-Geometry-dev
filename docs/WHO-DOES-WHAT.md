@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 16:57 US Eastern, by group L.
+Last change: 2026-12-22, 16:58 US Eastern, by group L.
 
 ## Rules
 
@@ -69,7 +69,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 61.2 | since 16:04; truth test and steps; 47.2, 51.1, 58.1 and 60.1 as hypotheses |
 | 58.1 | finished in Lean except for its input: it follows from 35.3 alone; 43.4, 47.2 and 51.1 are not needed; true as written |
 | 62.6 | since 16:18; truth test and steps; 27.6, 62.1 and 62.5 as hypotheses |
-| 60.3 | since 16:19; truth test and steps; 47.2, 59.1, 60.1 and 60.2 as hypotheses |
 | 49.5 | since 16:23; truth test and steps; your 34.4 and our 36.2, 49.2, 49.4 as hypotheses |
 | 63.6 | since 16:25; truth test and steps; 62.1, 62.5 and 62.7 as hypotheses |
 | 44.3 | finished in Lean except for its input 44.2; true as written |
@@ -79,6 +78,8 @@ this is a claim, not a merged proof. The transfer has started.
 | 46.2 | false as typed (see the issue); the corrected form is proved in Lean from your `N33_2.MarkedSplit`; waits for the repaired statement |
 | 35.3 | since 16:55; taken over from the branch `handover-35.3-42.2`, whose files all compile on the present `main`; in work: the three deterministic pieces, `zero35`, `step35` and `chordCapFollow35` |
 | 42.2 | since 16:58; taken over from the same branch; in work: `caps422`; then only 35.3 is missing |
+| 60.3 | finished in Lean except for its inputs 35.3, 47.2 and 59.1; true as written |
+| 60.4 | since 16:58; truth test and steps; 47.2, 60.1 and 60.3 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
