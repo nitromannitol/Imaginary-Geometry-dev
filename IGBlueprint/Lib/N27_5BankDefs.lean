@@ -48,9 +48,12 @@ variable {Ω : Type} [MeasurableSpace Ω]
 def history (d : View Ω) (x : Ω) (q : ℚ) : Set ℂ :=
   closure ((d.line x 0).pos '' ((d.line x 0).I ∩ Iic (q : ℝ)))
 
+/-- The anchor lies off the past and the start of the line outside the disk,
+so the pocket is simply connected. -/
 def Adm (d : View Ω) (O : Window) (x : Ω) (q : ℚ) (i : BankIndex) : Prop :=
   i.disk ⊆ points O ∧
-    bankChart (points d.b.U \ history d x q) 1 (bankMap (history d x q) i)
+    bankChart (points d.b.U \ history d x q) 1 (bankMap (history d x q) i) ∧
+    (q : ℝ) ∈ (d.line x 0).I ∧ qpt i.a ∈ i.disk \ history d x q ∧ d.l.z ∉ i.disk
 
 /-- The flat side of the chart runs once along the traversal times `s0` to `s1`,
 in the direction `dir`, and these times are isolated in the past at time `q`. -/
@@ -100,9 +103,10 @@ def BankData (d : View Ω) (O : Window) (k : ℝ) (x : Ω) (m : ℤ) (dir : Bool
   ∃ Λ : ℂ → ℂ → ℝ, ChordLift f Λ ∧
     (∀ z ∈ Ioo (-1 : ℝ) 1, ∀ z' ∈ Ioo (-1 : ℝ) 1, z < z' →
       Λ z z' = argSel (d.line x m) dir τ z z') ∧
-    ∀ ψ : ℝ → ℝ, smoothReal ψ → HasCompactSupport ψ → tsupport ψ ⊆ Ioo (-1) 1 →
-      Tendsto (fun n => pullAdd (hCap 1) f (fun _ => 0) (d.read O x) (bankTest (hCap 1) ψ n)
-        - ∫ z, (chi k * Λ z z + bankConst k (d.line x m) dir) * testFn ψ n z) atTop (𝓝 0)
+    Tendsto (fun n =>
+      pullAdd (hCap 1) f (fun _ => 0) (d.read O x) (bankTest (hCap 1) (bumpIn (Ioo (1/2) 1)) n)
+        - ∫ z, (chi k * Λ z z + bankConst k (d.line x m) dir) * testFn (bumpIn (Ioo (1/2) 1)) n z)
+      atTop (𝓝 0)
 
 /-- The secant angle of a traversal is a continuous lift near the diagonal. On a
 long secant the stored representative may jump by a full turn. -/
