@@ -1,4 +1,4 @@
-import IGBlueprint.S29Lifts
+import IGBlueprint.S29LiftsData
 
 set_option autoImplicit false
 noncomputable section

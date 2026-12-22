@@ -1,5 +1,5 @@
 import IGBlueprint.S75WindingData
-import IGBlueprint.S29Lifts
+import IGBlueprint.S29LiftsData
 import IGBlueprint.S26CounterexampleData
 
 set_option autoImplicit false
