@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N29_1ContactBase
+import IGBlueprint.Lib.N29_1ContactRule
 import IGBlueprint.Lib.N29_1ShareAssembly
 
 set_option autoImplicit false
