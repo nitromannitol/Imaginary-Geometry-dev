@@ -36,7 +36,7 @@ structure Trace (F : ℝ → Sph) : Prop where
 /-- The branch of `r` read in the half plane from `u`. -/
 def path (u : ℂ) (r : Radial) : ℝ → Sph := fun x => diskToHalf u (pt (r.tip x.toNNReal))
 
-theorem diskToHalf_mem_half {u : ℂ} (hu : u ∈ H) {x : ℂ} (hx : ‖x‖ < 1) :
+private theorem diskToHalf_mem_half {u : ℂ} (hu : u ∈ H) {x : ℂ} (hx : ‖x‖ < 1) :
     diskToHalf u (pt x) ∈ half := by
   have h1 : x ≠ 1 := by
     rintro rfl
