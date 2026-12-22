@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 14:28 US Eastern, by group L.
+Last change: 2026-12-22, 14:37 US Eastern, by group L.
 
 ## Rules
 
@@ -55,9 +55,9 @@ this is a claim, not a merged proof. The transfer has started.
 | 37.2 | since 13:58: truth test and reduction to steps, with 34.5 as hypothesis |
 | 11.3 | in work since 14:05 |
 | 49.1 | since 14:12: truth test and reduction to steps, with 34.4, 34.5 and 36.2 as hypotheses |
-| 49.3 | since 14:15: truth test and reduction to steps, with 43.4 and 47.2 as hypotheses |
+| 49.3 | in work since 14:15; true as written; it follows in Lean from a few steps, most of them proved, and from your theorem `N35_3.diskField35`; it does not need 43.4 or 47.2 |
 | 52.1 | since 14:20: truth test and reduction to steps, with 34.4, 43.5 and 47.2 as hypotheses |
-| 42.3 | since 14:22: truth test and reduction to steps, with 42.2 of group A as hypothesis |
+| 42.3 | in work since 14:22; true as written; it follows in Lean from seven steps and does not need 42.2 |
 | 49.2 | since 14:22: truth test and reduction to steps, with 35.3, 36.2 and 49.1 as hypotheses |
 | 39.3 | in work since 14:28 |
 
