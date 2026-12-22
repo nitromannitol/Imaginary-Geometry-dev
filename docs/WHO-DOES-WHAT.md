@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 17:54 US Eastern, by group L.
+Last change: 2026-12-22, 17:56 US Eastern, by group L.
 
 ## Rules
 
@@ -78,7 +78,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 64.4 | since 17:26; truth test and steps; the open inputs as hypotheses |
 | 64.2 | since 17:27; truth test and steps; the open inputs as hypotheses |
 | 42.4 | finished in Lean except for its inputs: it follows from 40.4 and 42.2; true as written |
-| 48.6 | since 17:27; truth test and steps; 40.4, 42.4, 46.1 as hypotheses |
+| 48.6 | finished in Lean except for its input 40.4 (42.2 is on `main`); 46.1 is not needed; true as written |
 | 65.1 | since 17:27; truth test and steps; the open inputs as hypotheses |
 | 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
 | 64.1 | proved (strict) and compiled on top of `main`; the push waits for your merge |
@@ -87,6 +87,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 65.3 | since 17:46; truth test and steps; the open inputs as hypotheses |
 | 65.4 | since 17:49; truth test and steps; the open inputs as hypotheses |
 | 67.1 | since 17:54; truth test and steps; the open inputs as hypotheses |
+| 47.4 | since 17:59; truth test and steps; 47.3 as a hypothesis |
 | 65.2 | since 17:31; truth test and steps; the open inputs as hypotheses |
 | 60.4 | finished in Lean except for its inputs: it follows from 47.2 and 59.1; true as written |
 
