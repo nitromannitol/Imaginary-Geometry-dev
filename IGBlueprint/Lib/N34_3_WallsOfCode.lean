@@ -30,7 +30,7 @@ open IGBlueprint IGBlueprint.Lib N29_7 N29_7.Recover
 variable {Ω : Type} [MeasurableSpace Ω]
 
 /-- The ground ray of one sampled curve is recovered from its stopped geometry. -/
-theorem recover_ray {p : Seed} (hp : p.good) (hk : p.q < 4) {P : Measure Ω} [IsProbabilityMeasure P]
+theorem recover_sampled_ray {p : Seed} (hp : p.good) (hk : p.q < 4) {P : Measure Ω} [IsProbabilityMeasure P]
     {z : ℂ} {θ : ℝ} {h : Ω → PlaneField} {γ : Ω → Ray}
     (hS : RaySample (.plane p.r) p P z θ h γ) :
     Recovers P (fun x => Ray.geometry ⊤ 0 (γ x)) (fun x => (γ x).ground) := by
@@ -824,8 +824,8 @@ theorem wallsOfCode (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField)
     filter_upwards [(N21_3.rayLaw_planeLaw _ hgood).2.1, N29_1.ae_logProps hgood hq, hGae]
       with e h1 h2 h3
     exact ⟨⟨h1.1, h1.2.1, h2.toTipProps⟩, h3⟩
-  obtain ⟨fL, hfL, haeL⟩ := (recover_ray hgood hq hsl).2
-  obtain ⟨fR, hfR, haeR⟩ := (recover_ray hgood hq hsr).2
+  obtain ⟨fL, hfL, haeL⟩ := (recover_sampled_ray hgood hq hsl).2
+  obtain ⟨fR, hfR, haeR⟩ := (recover_sampled_ray hgood hq hsr).2
   have hSm : MeasurableSet (codeSet G Λ fL fR) := measurableSet_codeSet hGm hΛ hfL hfR
   haveI : SecondCountableTopology Sph := CurveBorel.sph_secondCountable
   haveI : BorelSpace Sph := ⟨rfl⟩
