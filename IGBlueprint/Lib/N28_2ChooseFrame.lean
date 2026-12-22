@@ -128,13 +128,14 @@ theorem choose_frame {p : Seed} {R : N27_5.Test} (hp : p.good) (hk : p.q < 4)
       (Fit c → ∀ x ∈ A, ContinuousOn (d.line x (m q)).pos (d.line x (m q)).I ∧
         ∀ f y, (f,y) ∈ B →
           restrictField (codeDisk c) f = restrictField (codeDisk c) (d.read O x) →
-          ∀ s, (d.line x (m q)).fresh s → (d.line x (m q)).pos s ∈ points (codeDisk c) →
-            d.l.marked d.b.U (d.γ x) s (m q) →
+          ∀ s, (d.line x (m q)).localArc s → (d.line x (m q)).pos s ∈ points (codeDisk c) →
+            (∃ᶠ s' in 𝓝[<] s, (d.line x (m q)).fresh s' ∧
+              d.l.marked d.b.U (d.γ x) s' (m q)) →
             Appears (codeDisk c) V (z q) y q (d.line x (m q)) s →
               HitCopy p.q V z θ y q (d.line x (m q)) s) := by
     intro q c
     by_cases hc : Fit c
-    · obtain ⟨A, B, h1, h2, h3⟩ := hitBanks_local hf hB (entrance p) inferInstance hV
+    · obtain ⟨A, B, h1, h2, h3⟩ := hitBanks_near hf hB (entrance p) inferInstance hV
         ((hsub c hc).trans hOVle) (hsub c hc) d hdv (m q) he q
       exact ⟨A, B, h1, h2, fun _ => h3⟩
     · exact ⟨univ, univ, ae_of_all _ fun _ => mem_univ _,
@@ -182,7 +183,7 @@ theorem choose_frame {p : Seed} {R : N27_5.Test} (hp : p.good) (hk : p.q < 4)
       exact hy
     · exact ae_of_all _ fun _ h => (hc h).elim
   filter_upwards [ae_all_iff.2 fun q => ae_all_iff.2 (hfB q), happ] with y hyB hyA
-  intro i hi q D s hD hDO hfr hpos hmark hvis
+  intro i hi q D s hD hDO hfr hpos hvis
   obtain ⟨c, hc0, rfl⟩ := hD.exists_code
   have hc : Fit c := ⟨hc0, hDO⟩
   have hline : d.line x (m q) = strand p x i (m q) := by
@@ -198,13 +199,14 @@ theorem choose_frame {p : Seed} {R : N27_5.Test} (hp : p.good) (hk : p.q < 4)
     rw [hNc c hc]
     exact hxL q c hc s hvis')
   have hcopy := (hAB q c hc x (hxA q c)).2 f y (hyB q c) (hNc c hc) s
-    (by rw [hline]; exact hfr) ?_ ?_ hap
+    (by rw [hline]; exact (hxR.strand i (m q)).2.2 s) ?_ ?_ hap
   · rw [hline] at hcopy
     exact hcopy
   · rw [hline, (hxR.strand i (m q)).2.1, ← hxR.point i s]
     exact hpos
-  · change l.marked ⊤ (S x) s (m q)
+  · refine hfr.mono fun s' h => ⟨by rw [hline]; exact h.1, ?_⟩
+    change l.marked ⊤ (S x) s' (m q)
     rw [hxS i hi]
-    exact hmark
+    exact h.2
 
 end IGBlueprint.Lib.N28_2
