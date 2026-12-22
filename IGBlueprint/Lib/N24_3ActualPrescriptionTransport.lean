@@ -13,21 +13,28 @@ namespace IGBlueprint.Lib.N24_3
 open IGBlueprint IGBlueprint.Lib N21_3 N23_1 N20_0 N22_1 N21_2
 attribute [local instance] N21_3.ncSigma N21_3.ncBorel
 
-/-- The raw mapped proper exit law on actual marked paths and
-chart-written regular fields. The source's exact 22.1 uniqueness
-is used for the completed deterministic-capacity right germ. -/
-theorem actual_map_proper_exit_prescription {c : InteriorChart} (hc : c.good)
+/-- The raw mapped proper exit law, keeping the physical chart
+history, the image-tip identity and the exact full real marks of
+the same maps `R` and clock `σ`. -/
+theorem actual_map_proper_exit_prescription_marked {c : InteriorChart} (hc : c.good)
     {k : ℝ} (hk : flowing k) {m : ℂ→ℝ} (hm : properData c.U m)
     {V : Window} (hV : exitWindow V c.U)
     (hUnique : ∃! J : Measure (ExitPair c.U),ExitPrescription (Seed.flow k 0 0) m V J)
     {J : Measure (ExitPair c.U)} (hJ : ExitPrescription (Seed.flow k 0 0) m V J) :
-    ∃ W : ℂ≃ₜℂ,∃ R S : PlaneRay→ PlaneRay,Measurable R ∧ Measurable S ∧
+    ∃ W : ℂ≃ₜℂ,∃ O : Set ℂ,IsOpen O ∧ closure (points V)⊆O ∧ EqOn W c.f O ∧
+      ∃ R S : PlaneRay→ PlaneRay,Measurable R ∧ Measurable S ∧
       ExitPrescription (Seed.flow k 0 0) (c.imageMean k m) (c.image V)
         (J.map (fun x=>(R x.1,c.write k x.2))) ∧
       (∀ᵐ x∂J,∃ σ : ℝ≃oℝ,
         (R x.1).exitTime (c.image V)=σ (x.1.exitTime V) ∧
-        ∀ u,(R x.1).η u=W (x.1.η (min (x.1.exitTime V) (σ.symm u)))) ∧
-      (∀ᵐ x∂J,S (R x.1)=x.1) ∧ EqOn W c.f (closure (points V)) := by
+        (∀ u,(R x.1).η u=W (x.1.η (min (x.1.exitTime V) (σ.symm u)))) ∧
+        ∃ A C : ℝ→ℂ→ℂ,
+          PhysicalChartHistory x.1 (R x.1) (x.1.exitTime V) σ W c O A C ∧
+          (∀ s≤x.1.exitTime V,((R x.1).U (σ s),(R x.1).X (σ s))=imageMark (fun t=>t+closedArgument
+            (relativeArgument x.1 (R x.1) s (σ s) W (totalChartArgument c) (A s)) (cis t))
+              (x.1.U s) (x.1.X s)) ∧
+          ∀ s≤x.1.exitTime V,A s (cis ((x.1.inward s).W 0))=cis (-(R x.1).U (σ s))) ∧
+      (∀ᵐ x∂J,S (R x.1)=x.1) := by
   let p := Seed.flow k 0 0
   let P := J.map Prod.fst
   obtain ⟨W,O,hO,hVO,hOc,hOUc,hWFc,hOconn,-⟩ :=
@@ -84,7 +91,7 @@ theorem actual_map_proper_exit_prescription {c : InteriorChart} (hc : c.good)
   have hGeom : ∀ᵐ x∂J,let y := R x.1;let t := y.exitTime (c.image V);
       y.stoppedAt (c.image V) ∧ y.admissibleTo t ∧ (p.ρ=0→ y.passiveTo t) := by
     filter_upwards [exit_continuous hJ,hJ.2.1] with x hx hy
-    obtain ⟨hyc,hyGood,hraw,hyg,hyAbs,hBack,hInv,hCoh,hPass,σ,hσ,hη,hGround⟩ :=
+    obtain ⟨hyc,hyGood,hraw,hyg,hyAbs,hBack,hInv,hCoh,hPass,σ,hσ,hη,hGround,-⟩ :=
       hImage_data x.1 hx hy.1 hy.2.1
     have hT := (hσ _ le_rfl).1
     have hStop := stopped_chart_of_order_clock hWindow hy.1 σ.symm
@@ -189,7 +196,7 @@ theorem actual_map_proper_exit_prescription {c : InteriorChart} (hc : c.good)
       let t := τ (R x.1)
       let T := x.1.exitTime V
       let e := x.1
-      obtain ⟨hyc,hyGood,hraw,hyg,hyAbs,hBack,hInv,hCoh,hPass,σ,hσ,hη,hGround⟩ :=
+      obtain ⟨hyc,hyGood,hraw,hyg,hyAbs,hBack,hInv,hCoh,hPass,σ,hσ,hη,hGround,-⟩ :=
         hImage_data e hx hy.1 hy.2.1
       have hsT : s≤T := hb
       have hθs : θ (e,s)=t := by
@@ -284,7 +291,7 @@ theorem actual_map_proper_exit_prescription {c : InteriorChart} (hc : c.good)
     (measurable_id.prodMk (measurable_exitTime_version (c.image V)))
   have hInv : ∀ᵐ x∂J,S (R x.1)=x.1 := by
     filter_upwards [exit_continuous hJ,hJ.2.1] with x hx hy
-    obtain ⟨hyc,hyGood,hraw,hyg,hyAbs,hBack,hInv,hCoh,hPass,σ,hσ,hη,hGround⟩ :=
+    obtain ⟨hyc,hyGood,hraw,hyg,hyAbs,hBack,hInv,hCoh,hPass,σ,hσ,hη,hGround,-⟩ :=
       hImage_data x.1 hx hy.1 hy.2.1
     have hT := (hσ _ le_rfl).1
     have hStop := stopped_chart_of_order_clock hWindow hy.1 σ.symm
@@ -293,13 +300,35 @@ theorem actual_map_proper_exit_prescription {c : InteriorChart} (hc : c.good)
     have h : S (R x.1)=x.1.absolute (x.1.exitTime V) := by
       simpa [S,R,planeContinuous,hx,hyc,hStop.2] using hInv
     exact h.trans hAbs
-  refine ⟨W,R,S,hR,hS,hQ,?_,hInv,hWF.mono hVO⟩
+  refine ⟨W,O,hO,hVO,hWF,R,S,hR,hS,hQ,?_,hInv⟩
   filter_upwards [exit_continuous hJ,hJ.2.1] with x hx hy
-  obtain ⟨-, -, -, -, hyAbs, -, -, -, -, σ,hσ,hη,-⟩ := hImage_data x.1 hx hy.1 hy.2.1
+  obtain ⟨-, -, -, -, hyAbs, -, -, -, -, σ,hσ,hη,-,A,C,hAC,hMarks,htip⟩ := hImage_data x.1 hx hy.1 hy.2.1
   have hT := (hσ _ le_rfl).1
   have hStop := stopped_chart_of_order_clock hWindow hy.1 σ.symm
     (by rw [←hT,σ.symm_apply_apply]) hη hyAbs
-  exact ⟨σ,by simpa [R,planeContinuous,hx,←hT] using hStop.2,
-    by simpa [R,planeContinuous,hx] using hη⟩
+  have hRx : R x.1=markedTransport W θ B (x.1,x.1.exitTime V) := by simp [R,planeContinuous,hx]
+  rw [hRx]
+  exact ⟨σ,by simpa [←hT] using hStop.2,hη,A,C,hAC,hMarks,htip⟩
+
+
+/-- The same transport without the marked data. -/
+theorem actual_map_proper_exit_prescription {c : InteriorChart} (hc : c.good)
+    {k : ℝ} (hk : flowing k) {m : ℂ→ℝ} (hm : properData c.U m)
+    {V : Window} (hV : exitWindow V c.U)
+    (hUnique : ∃! J : Measure (ExitPair c.U),ExitPrescription (Seed.flow k 0 0) m V J)
+    {J : Measure (ExitPair c.U)} (hJ : ExitPrescription (Seed.flow k 0 0) m V J) :
+    ∃ W : ℂ≃ₜℂ,∃ R S : PlaneRay→ PlaneRay,Measurable R ∧ Measurable S ∧
+      ExitPrescription (Seed.flow k 0 0) (c.imageMean k m) (c.image V)
+        (J.map (fun x=>(R x.1,c.write k x.2))) ∧
+      (∀ᵐ x∂J,∃ σ : ℝ≃oℝ,
+        (R x.1).exitTime (c.image V)=σ (x.1.exitTime V) ∧
+        ∀ u,(R x.1).η u=W (x.1.η (min (x.1.exitTime V) (σ.symm u)))) ∧
+      (∀ᵐ x∂J,S (R x.1)=x.1) ∧ EqOn W c.f (closure (points V)) := by
+  obtain ⟨W,O,-,hVO,hWF,R,S,hR,hS,hQ,hPath,hInv⟩ :=
+    actual_map_proper_exit_prescription_marked hc hk hm hV hUnique hJ
+  refine ⟨W,R,S,hR,hS,hQ,?_,hInv,hWF.mono hVO⟩
+  filter_upwards [hPath] with x hx
+  obtain ⟨σ,h1,h2,-⟩ := hx
+  exact ⟨σ,h1,h2⟩
 
 end IGBlueprint.Lib.N24_3
