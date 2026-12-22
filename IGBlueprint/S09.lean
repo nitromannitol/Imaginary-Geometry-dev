@@ -3,6 +3,9 @@ import IGBlueprint.Lib.N10_1MarkedTail
 import IGBlueprint.Updates
 import IGBlueprint.S03
 import IGBlueprint.Lib.N9_1_Four
+import IGBlueprint.Lib.N9_3_BothTails
+import IGBlueprint.Lib.N9_3_Radius
+import IGBlueprint.Lib.N9_3_StationaryCap
 
 set_option autoImplicit false
 noncomputable section
@@ -33,7 +36,9 @@ theorem n9_3 (k : ℝ) (hk : ordinary k) (n : ℕ) (B : ℝ) (hB : 0 ≤ B)
       ∀ μ, p.stationary k μ → ∀ x : ℝ, x ≠ 0 →
         (∀ h ∈ Ioo 0 δ, μ.real (approaches x h) < ε) ∧
         μ.real {c | M < sideD c x} < ε := by
-  sorry
+  obtain ⟨C, a, hC, ha, hcap⟩ := Lib.N9_3.StationaryCap k hk n B hB
+  obtain ⟨q, hq, hsmall⟩ := Lib.N9_3.Radius hC ha hε
+  exact Lib.N9_3.BothTails k hk n B hB ε hε hq hsmall (hcap q hq)
 
 /-- 9.4. IG II, Theorem 1.5. The four rates are arbitrary. Bijection
 of the stationary classes makes no use of later uniqueness. -/
