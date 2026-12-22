@@ -204,10 +204,11 @@ theorem same_read {k : ℝ} {a u : Passage} {s w l r l' r' : ℝ} {φ : ℝ → 
   rw [h3]
   linear_combination hzero
 
-theorem hitBanks {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB : Banks k)
+/-- The disk of the test lies in the helper disk and in the window of the view. The
+helper disk itself need not lie in that window. -/
+theorem hitBanks_local {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB : Banks k)
     (P : Measure Ω) (hp : IsProbabilityMeasure P)
-    {O D U : Window} (hD : Disk D) (hU : Disk U) (hDU : insideCompactly D U)
-    (hUO : insideCompactly U O) (d : View Ω) (hd : d.valid P k O) (m : ℤ)
+    {O D U : Window} (hU : Disk U) (hDsubU : D ≤ U) (hDO : D ≤ O) (d : View Ω) (hd : d.valid P k O) (m : ℤ)
     {z : List2} {θ : Fin 2 → ℝ} {μ : Measure (Fld U × Draw)} {Q : Kernel (Fld U) Draw}
     (he : Ensemble k U z θ μ Q) (i : Fin 2) :
     ∃ A : Set Ω, ∃ B : Set (Fld U × Draw),
@@ -239,8 +240,6 @@ theorem hitBanks {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB
     simp [Seed.flow]
     linarith [hk.2]
   have hq : (Seed.flow k 0 0).q < 4 := by simpa [Seed.flow] using hk.2
-  have hDsubU : D ≤ U := fun w hw => hDU.2 (subset_closure hw)
-  have hUsubO : U ≤ O := fun w hw => hUO.2 (subset_closure hw)
   have hOb : O ≤ d.b.U := hd.2.2.2.2.2.1
   have hover : d.l.«over» O := hd.2.2.2.2.2.2
   -- the auxiliary samples are regular
@@ -283,7 +282,7 @@ theorem hitBanks {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB
       have : w ∈ ball (ce c.1.1) (c.1.2 : ℝ) := hVp ▸ hw
       exact hc.2.1 (ball_subset_closedBall this)
     have hVU : V ≤ U := hVD.trans hDsubU
-    have hVO : V ≤ O := hVU.trans hUsubO
+    have hVO : V ≤ O := hVD.trans hDO
     let vb : View (Fld U × Draw) := ⟨bg, .flow k 0 0,
       ⟨z i c.2.1, turnLog (ce c.1.1) (z i c.2.1) c.1.2 j'⟩, θ i, Prod.fst,
       fun p => p.2 (i, c.2.1, c.2.2)⟩
@@ -301,7 +300,7 @@ theorem hitBanks {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB
         show Sheet.field vb.l V (.flow k 0 0) p.1 = restrictField V p.1
         unfold Sheet.field
         rw [flow_insertion hk, N25_2.regular_zero, add_zero]
-      rw [h1, h2, ← N21_2.restrictField_trans hVD (hDsubU.trans hUsubO) (d.read O x), ← hread,
+      rw [h1, h2, ← N21_2.restrictField_trans hVD hDO (d.read O x), ← hread,
         N21_2.restrictField_trans hVD hDsubU]
     have h0 : ∀ v : ℂ, deck 0 v = v := fun v => by simp [deck]
     exact (hAB x hx p hp' hread' m 0 s w ⟨hfr, hfr', hmeet⟩ (hVp.symm ▸ hpos) hmark
@@ -407,5 +406,21 @@ theorem hitBanks {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB
       hmark hufr hmeet hj' hsame
     exact ⟨j, n, w, hufr, hmeet.symm,
       same_read hφ hls hsr rfl haI hcont huI huc hlrI hI' hfr.1 hufr.1 hmatch⟩
+
+theorem hitBanks {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB : Banks k)
+    (P : Measure Ω) (hp : IsProbabilityMeasure P)
+    {O D U : Window} (hD : Disk D) (hU : Disk U) (hDU : insideCompactly D U)
+    (hUO : insideCompactly U O) (d : View Ω) (hd : d.valid P k O) (m : ℤ)
+    {z : List2} {θ : Fin 2 → ℝ} {μ : Measure (Fld U × Draw)} {Q : Kernel (Fld U) Draw}
+    (he : Ensemble k U z θ μ Q) (i : Fin 2) :
+    ∃ A : Set Ω, ∃ B : Set (Fld U × Draw),
+      (∀ᵐ x ∂P, x ∈ A) ∧ (∀ᵐ f ∂diskLaw0 U, ∀ᵐ y ∂Q f, (f,y) ∈ B) ∧
+      ∀ x ∈ A, ContinuousOn (d.line x m).pos (d.line x m).I ∧
+        ∀ f y, (f,y) ∈ B → restrictField D f = restrictField D (d.read O x) →
+          ∀ s, (d.line x m).fresh s → (d.line x m).pos s ∈ points D →
+            d.l.marked d.b.U (d.γ x) s m → Appears D U (z i) y i (d.line x m) s →
+              HitCopy k U z θ y i (d.line x m) s := by
+  exact hitBanks_local hk hB P hp hU (fun _ hw => hDU.2 (subset_closure hw))
+    (fun _ hw => hUO.2 (subset_closure (hDU.2 (subset_closure hw)))) d hd m he i
 
 end IGBlueprint.Lib.N27_5
