@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 16:41 US Eastern, by group A.
+Last change: 2026-12-22, 16:44 US Eastern, by group L.
 
 ## Rules
 
@@ -54,7 +54,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 62.8 | since 15:02; true as written; it follows in Lean from six steps, two proved, four in work; 59.1 is not needed, and it uses your theorem on common charts from 62.4 |
 | 47.2 | in work since 13:51; it follows in Lean from 35.3, 42.2 and 17 steps; 16 of them are proved, the last one is in work |
 | 47.3 | not true as written when a continuation is a single point: see the issue; the corrected form is in work |
-| 46.2 | since 15:05; not true as written (it is on your list of statements to repair); we prove the form in which the remainder is read up to null sets; 43.5 is not needed |
 | 49.2 | finished in Lean except for your 34.3, 34.4 and 35.3; true as written |
 | 62.7 | finished in Lean except for its input 62.5; true as written on `main` |
 | 37.4 | since 15:07; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
@@ -90,6 +89,8 @@ this is a claim, not a merged proof. The transfer has started.
 | 62.2 | proved in Lean from 62.1 and 25.6; comes to `main` soon |
 | 76.1 | proved in Lean (no open inputs), in your wording; comes to `main` soon |
 | 63.2 | since 16:39; truth test and steps; 62.8 and 63.1 as hypotheses |
+| 46.2 | false as typed (see the issue); the corrected form is proved in Lean from your `N33_2.MarkedSplit`; waits for the repaired statement |
+| 61.3 | since 16:44; truth test and steps; your 35.3 and our 47.2, 50.2, 51.1, 58.1, 61.2 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
