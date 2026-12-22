@@ -1,4 +1,5 @@
 import IGBlueprint.OutwardAssertions
+import IGBlueprint.Lib.N42_1Strict
 
 set_option autoImplicit false
 noncomputable section
@@ -16,6 +17,6 @@ theorem n42_1 (k : ℝ) (b : Steps) (u : BoundaryPlan)
     Sampler sampleStage ∧ (∀ᵐ h ∂b.law, Outward.works k b u h) ∧
     Outward.cutLaw k b (Outward.result k b u) ∧
     ∀ n, Outward.cutLaw k b (fun h => Outward.atStage k b u h n) := by
-  sorry
+  exact Lib.N42_1Strict.n42_1_strict k b u hk hb hu ha
 
 end IGBlueprint
