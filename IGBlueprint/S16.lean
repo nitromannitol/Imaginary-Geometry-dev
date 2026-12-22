@@ -1,5 +1,6 @@
 import IGBlueprint.Derivatives
 import IGBlueprint.Lib.N16_2
+import IGBlueprint.Lib.N16_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -13,7 +14,7 @@ including lists with possible threshold. The chart exchange is -1/z. -/
 theorem n16_1 (K a b : ℝ) (hK : narrow K) (ha : -2 < a) (hb : -2 < b)
     (h : min a b < crit K) :
     ∀ w : Word, w.ordered → reverseLaw (adjLaw K a b) ≠ chordal K w := by
-  sorry
+  exact Lib.N16_1Fin.n16_1 K a b hK ha hb h
 
 /-- 16.2. The obstruction holds also in the anticonformal convention. -/
 theorem n16_2 :

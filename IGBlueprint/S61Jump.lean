@@ -1,5 +1,6 @@
 import IGBlueprint.S61JumpData
 import IGBlueprint.Lib.N61_1After
+import IGBlueprint.Lib.N61_4Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -35,6 +36,6 @@ theorem n61_4 (K : ℝ) (w : Word) (L : Set Candidate) (hK : narrow K)
     (hw : w.branching K) (hc : L.Countable) (hl : ∀ c ∈ L, c.valid K w) :
     ∀ᵐ g ∂w.field K, ∀ c ∈ L, c.available K w g →
       nullPinches (c.originalArm K w g) := by
-  sorry
+  exact Lib.N61_4Fin.n61_4 K w L hK hw hc hl
 
 end IGBlueprint

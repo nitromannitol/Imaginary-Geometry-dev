@@ -1,5 +1,6 @@
 import IGBlueprint.S31SamplesData
 import IGBlueprint.Lib.N31_4
+import IGBlueprint.Lib.N31_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -17,7 +18,7 @@ theorem n31_3 (P : Measure Ω) (m : ℂ → ℝ) (k θ : ℝ) (z w : ℕ → ℂ
     Recovers P (a.observedAt z) (a.additional w) ∧
     (range w = dyadicSeeds U → ∀ b : TreeSample U Ω, b.valid P m k θ z w →
       a.observedAt z =ᵐ[P] b.observedAt z → ∀ᵐ x ∂P, a.heightTest b w k x) := by
-  sorry
+  exact Lib.N31_3Fin.n31_3 P m k θ z w a ha
 
 /-- 31.4. A random constant, with arbitrary dependence on the fields. -/
 theorem n31_4 (P : Measure Ω) (m : ℂ → ℝ) (hu : properMean U m)

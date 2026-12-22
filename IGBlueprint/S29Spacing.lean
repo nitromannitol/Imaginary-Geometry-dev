@@ -1,4 +1,6 @@
 import IGBlueprint.S29SpacingData
+import IGBlueprint.Lib.N29_14Fin
+import IGBlueprint.Lib.N29_15Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -18,7 +20,7 @@ theorem n29_14 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
       ∃ l : Lens, l.based p 0 (γ x 0) ∧
       (∀ j : Lens, j.based p 0 (γ x 0) → j.dom = l.dom) ∧
       twoRegions (l.transit p (2*π) (γ x 2)) (l.transit p π (γ x 1)) := by
-  sorry
+  exact Lib.N29_14Fin.n29_14 P h γ hg
 
 /-- 29.15. Include equality in the nonintersection region and
 require simplicity also at n = 1. -/
@@ -34,6 +36,6 @@ theorem n29_15 (n : ℕ) (hn : 1 ≤ n) :
     StrictMonoOn (spacingValue n) (Ioo 0 4) ∧
     (∀ α, (∃ k, flowing k ∧ α = spacingValue n k) ↔ α < (n : ℝ)/2) ∧
     spacingValue n (8/((n : ℝ)+2)) = 0 := by
-  sorry
+  exact Lib.N29_15Fin.n29_15 n hn
 
 end IGBlueprint
