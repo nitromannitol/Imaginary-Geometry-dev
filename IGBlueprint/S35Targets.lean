@@ -1,4 +1,5 @@
 import IGBlueprint.S35TargetsData
+import IGBlueprint.Lib.N35_3Fin
 import IGBlueprint.Lib.N35_4Fin
 
 set_option autoImplicit false
@@ -21,7 +22,7 @@ theorem n35_3 (K : ℝ) (w : Word) (hK : 4 < K) (hw : w.branching K)
     ∀ v ∈ closure half, ∀ u ∈ closure half, u ≠ v →
       ∀ᵐ h ∂w.field K, agreeToSplit U (f v) (f u)
         ((targetBranch K w v h).map f) ((targetBranch K w u h).map f) := by
-  sorry
+  exact Lib.N35_3.n35_3 K w hK hw U x y f hf
 
 /-- 35.4. Stage.path includes the threshold value. Zero area is
 claimed in the original open domain, even for a thick boundary. -/

@@ -169,7 +169,7 @@ node	declaration	title	file	state	external_theorems
 34.5	IGBlueprint.n34_5	Projection of the ordinary plane contour	IGBlueprint/S34Projection.lean	open	
 35.1	IGBlueprint.n35_1	Round exterior inverse at two	IGBlueprint/S35Fusion.lean	open	
 35.2	IGBlueprint.n35_2	Global radial word and final fusion	IGBlueprint/S35Fusion.lean	strict	
-35.3	IGBlueprint.n35_3	Interior targets of a finite chordal word	IGBlueprint/S35Targets.lean	open	
+35.3	IGBlueprint.n35_3	Interior targets of a finite chordal word	IGBlueprint/S35Targets.lean	strict	
 35.4	IGBlueprint.n35_4	Interior polarity below eight	IGBlueprint/S35Targets.lean	strict	
 36.1	IGBlueprint.n36_1	Incident graph at an open wall	IGBlueprint/S36Incident.lean	strict	
 36.2	IGBlueprint.n36_2	Unweighted Jordan filling in IV 1.16	IGBlueprint/S36Jordan.lean	open	
@@ -187,14 +187,14 @@ node	declaration	title	file	state	external_theorems
 39.1	IGBlueprint.n39_1	Ends accessible at bounded condenser capacity	IGBlueprint/S39Ends.lean	strict	
 39.2	IGBlueprint.n39_2	A blocking pocket at two	IGBlueprint/S39Trial.lean	strict	
 39.3	IGBlueprint.n39_3	Stability under a small-capacity obstacle	IGBlueprint/S39Trial.lean	strict	
-39.4	IGBlueprint.n39_4	Bounded-domain inverse at two	IGBlueprint/S39Trial.lean	open	
+39.4	IGBlueprint.n39_4	Bounded-domain inverse at two	IGBlueprint/S39Trial.lean	strict	
 40.1	IGBlueprint.n40_1	Changing the stopping dictionary at fresh tips	IGBlueprint/S40Dictionary.lean	strict	
 40.2	IGBlueprint.n40_2	Lift of a finite strict program	IGBlueprint/S40Programs.lean	strict	
 40.3	IGBlueprint.n40_3	Confinement through a switch at contact	IGBlueprint/S40Programs.lean	strict	
 40.4	IGBlueprint.n40_4	Switched graph in each occupied component	IGBlueprint/S40Gaps.lean	open	
 41.1	IGBlueprint.n41_1	The circular word at full collision	IGBlueprint/S41Collision.lean	strict	
 42.1	IGBlueprint.n42_1	Continuing an ordinary boundary word	IGBlueprint/S42Continuation.lean	strict	
-42.2	IGBlueprint.n42_2	First hit of a stopped boundary word	IGBlueprint/S42First.lean	open	
+42.2	IGBlueprint.n42_2	First hit of a stopped boundary word	IGBlueprint/S42First.lean	strict	
 42.3	IGBlueprint.n42_3	Exhaustion with the first angle fixed	IGBlueprint/S42First.lean	strict	
 42.4	IGBlueprint.n42_4	Strict words through all occupied disks	IGBlueprint/S42Occupied.lean	open	
 43.1	IGBlueprint.n43_1	Interior representative of a crosscut	IGBlueprint/S43Landing.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
