@@ -1,4 +1,5 @@
 import IGBlueprint.S28ReturnsData
+import IGBlueprint.Lib.N28_2Proof
 
 set_option autoImplicit false
 noncomputable section
@@ -23,6 +24,6 @@ theorem n28_2 (p : Seed) (hp : p.good) (hk : p.q < 4) (hc : p.ρ < avoid p.q) :
         a.pairedAt c s t → a.pos s ∈ points O →
         l.marked b.U (γ x 0) s m → l.marked b.U (γ x 1) t n →
           LocalRule p.q T (l.field O p (h x)) a c s t := by
-  sorry
+  exact Lib.N28_2Proof.n28_2 p hp hk hc
 
 end IGBlueprint
