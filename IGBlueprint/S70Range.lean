@@ -11,11 +11,10 @@ namespace IGBlueprint
 and the full directed lift across the junctions. -/
 theorem n70_1 (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
     (hK : narrow K) (hw : w.branching K) (hu : u ∈ H) (hD : D.forProfile w u) :
-    ∀ᵐ g ∂w.field K, ∀ J : SlitJourney, J.ofAccess K w u g →
-      (∀ s, J.assemble D K w u g (HitProgram.extreme s) = geometricBanks K w u g s) ∧
-      (∀ p ∈ HitProgram.dictionary D ∪ range HitProgram.extreme,
-        let A := J.assemble D K w u g p
-        A.Simple ∧ programLift u (fromCenter D K w u p g) A) := by
+    ∀ᵐ g ∂w.field K, lowerFirstGenuine K w u g →
+      ∃ (J : SlitJourney) (W : HitProgram → Curve), J.realized D K w u g W ∧
+        (∀ s, J.assemble D K u g W (HitProgram.extreme s) = geometricBanks K w u g s) ∧
+        ∀ p ∈ lowList D, J.assemble D K u g W p = W p := by
   sorry
 
 /-- 70.2. The strict rational letters and their own tests

@@ -1,4 +1,3 @@
-import IGBlueprint.S27Common
 import IGBlueprint.Lib.N27_5Defs
 
 /-! The helper ensemble used to compare two views (Node 27.5, capture). -/

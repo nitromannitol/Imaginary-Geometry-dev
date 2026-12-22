@@ -1,4 +1,4 @@
-import IGBlueprint.S29Lifts
+import IGBlueprint.S29LiftsData
 import IGBlueprint.Lib.N34_3_LensShift
 import IGBlueprint.Lib.N30_1ArcSphereChart
 import IGBlueprint.Lib.N24_5RayCore

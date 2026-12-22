@@ -1,4 +1,4 @@
-import IGBlueprint.S29Lifts
+import IGBlueprint.S29LiftsData
 import IGBlueprint.S29ConesData
 import IGBlueprint.LensFields
 import IGBlueprint.S31NetsData

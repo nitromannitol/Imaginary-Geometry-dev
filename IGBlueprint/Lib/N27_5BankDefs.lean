@@ -49,11 +49,14 @@ def history (d : View Ω) (x : Ω) (q : ℚ) : Set ℂ :=
   closure ((d.line x 0).pos '' ((d.line x 0).I ∩ Iic (q : ℝ)))
 
 /-- The anchor lies off the past and the start of the line outside the disk,
-so the pocket is simply connected. -/
+so the pocket is simply connected. The scale is positive and the anchor lies
+in the unbounded complementary component of the past: the chart shows a side
+which is seen from outside at time `q`. -/
 def Adm (d : View Ω) (O : Window) (x : Ω) (q : ℚ) (i : BankIndex) : Prop :=
   i.disk ⊆ points O ∧
     bankChart (points d.b.U \ history d x q) 1 (bankMap (history d x q) i) ∧
-    (q : ℝ) ∈ (d.line x 0).I ∧ qpt i.a ∈ i.disk \ history d x q ∧ d.l.z ∉ i.disk
+    (q : ℝ) ∈ (d.line x 0).I ∧ qpt i.a ∈ i.disk \ history d x q ∧ d.l.z ∉ i.disk ∧ (0 : ℝ) < i.sc ∧
+    ¬ Bornology.IsBounded (connectedComponentIn (history d x q)ᶜ (qpt i.a))
 
 /-- The flat side of the chart runs once along the traversal times `s0` to `s1`,
 in the direction `dir`, and these times are isolated in the past at time `q`. -/
@@ -70,6 +73,7 @@ def Config (d : View Ω) (O : Window) (x : Ω) (q : ℚ) (i : BankIndex) (m : �
     (dir : Bool) (s0 s1 : ℝ) (τ : ℝ → ℝ) : Prop :=
   Adm d O x q i ∧
     OnArc (bankMap (history d x q) i) (d.line x m) dir s0 s1 (q : ℝ) τ ∧
+    MapsTo (d.line x m).pos (Icc s0 s1) (points O) ∧
     ∃ s ∈ Icc s0 s1, d.l.marked d.b.U (d.γ x) s m
 
 def flat : Set ℂ := (fun x : ℝ => (x : ℂ)) '' Ioo (-1) 1
@@ -109,9 +113,11 @@ def BankData (d : View Ω) (O : Window) (k : ℝ) (x : Ω) (m : ℤ) (dir : Bool
       atTop (𝓝 0)
 
 /-- The secant angle of a traversal is a continuous lift near the diagonal. On a
-long secant the stored representative may jump by a full turn. -/
+long secant the stored representative may jump by a full turn. The line can
+touch itself, where a secant has no angle. -/
 def LocalLift (u : Passage) : Prop :=
-  (∀ s ∈ u.I, ∀ t ∈ u.I, s < t → ArgOf (u.arg s t) (u.pos t - u.pos s)) ∧
+  (∀ s ∈ u.I, ∀ t ∈ u.I, s < t → u.pos s ≠ u.pos t →
+      ArgOf (u.arg s t) (u.pos t - u.pos s)) ∧
     ∀ w ∈ u.I, ∃ ε : ℝ, 0 < ε ∧
       ContinuousOn (Function.uncurry u.arg) (secantDomain u.I ∩ Metric.ball (w, w) ε)
 
@@ -120,6 +126,9 @@ def LineReg (d : View Ω) (x : Ω) : Prop :=
     (∀ t ∈ (d.line x 0).I, Iic t ⊆ (d.line x 0).I) ∧
     MapsTo (d.line x 0).pos (d.line x 0).I (points d.b.U) ∧
     Tendsto (d.line x 0).pos atBot (𝓝 d.l.z) ∧
-    ∀ m : ℤ, LocalLift (d.line x m)
+    (∀ m : ℤ, LocalLift (d.line x m)) ∧
+    ∀ q : ℚ, (q : ℝ) ∈ (d.line x 0).I → ∀ r : ℝ, 0 < r →
+      ∃ z ∈ Metric.ball ((d.line x 0).pos q) r, z ∉ history d x q ∧
+        ¬ Bornology.IsBounded (connectedComponentIn (history d x q)ᶜ z)
 
 end IGBlueprint.Lib.N27_5
