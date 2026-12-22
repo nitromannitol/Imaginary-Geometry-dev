@@ -71,7 +71,7 @@ def layer (a : Arrival) (j : ℕ) :=
 
 def word (a : Arrival) (j : ℕ) := (a.data j).word a.k 0 0
 
-def chord (a : Arrival) (j : ℕ) := graphPath a.k (a.word j) (a.layer j)
+def chord (a : Arrival) (j : ℕ) := jointGraph ((a.k,a.word j),a.layer j)
 
 def inSlit (a : Arrival) (j : ℕ) :=
   if j < a.turns then (a.chord j).map (targetMap (-a.width)) else a.chord j
@@ -92,7 +92,7 @@ def attempt (a : Arrival) (s : Side) :=
   let b := a.singleData s
   let h := shift (a.viewed s) (s.sign*a.cornerShift s)
   let v := a.singleWord s
-  if v.legal then graphPath a.k v h else
+  if v.legal then jointGraph ((a.k,v),h) else
     (Outward.result a.k b [foreverTurn 0 .right] h).state.past
 
 def singleArc (a : Arrival) (s : Side) := (a.attempt s).map (a.place s)

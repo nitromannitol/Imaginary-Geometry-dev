@@ -64,7 +64,7 @@ def ConeComparison.valid {p : ConeProfile} {x : DiskPair} {t : ℝ≥0}
   let A := x.1.arc t
   IsOpen (points B.overlap) ∧ A.openTrace ⊆ onSphere B.overlap ∧
     B.chord.map B.chart = A ∧ B.banks.ordered B.chord ∧ B.word.legal ∧
-    B.chord = (graphPath p.K B.word B.field).through {B.chord.finish} ∧
+    B.chord = (jointGraph ((p.K,B.word),B.field)).through {B.chord.finish} ∧
     coordField B.overlap (localCoord (InverseOn B.chart (closure half))) B.θ
       (chi p.K) B.field = restrictField B.overlap (p.signed x)
 

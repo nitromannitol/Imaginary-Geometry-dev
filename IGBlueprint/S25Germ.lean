@@ -1,4 +1,5 @@
 import IGBlueprint.Schedules
+import IGBlueprint.Lib.N25_1Root
 
 set_option autoImplicit false
 noncomputable section
@@ -57,6 +58,7 @@ theorem n25_1 (b : Background) (k : ℝ) (P : Measure Ω) (n l : ℕ)
     (γ : Ω → Fin n → Ray) (s : Ω → Schedule n l)
     (hf : OrdinaryFamily b k P z θ h γ) (ha : Schedule.adapted b.U z P γ s .all) :
     ∀ d : Disclosure, SurveyKernel b P h z γ s d := by
-  sorry
+  intro d
+  exact Lib.N25_1.n25_1_of_n22_1 b k P n l z θ h γ s hf ha Lib.N25_1.n22_1_hyp d
 
 end IGBlueprint
