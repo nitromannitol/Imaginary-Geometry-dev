@@ -393,7 +393,8 @@ private theorem im_small {u v : ℂ} {p : ℂ} (hu : u ∈ ball p (1 / 4)) (hv :
   rw [Complex.sub_im] at h'
   linarith [Real.pi_gt_three]
 
-private theorem chart_exp (z p : ℂ) :
+/-- The exponential about `z` is a chart on a ball of radius `1/4`. -/
+theorem chart_exp (z p : ℂ) :
     Chart (fun u => Complex.exp u + z) expTurn (ball p (1 / 4)) := by
   have hinj : InjOn (fun u => Complex.exp u + z) (ball p (1 / 4)) := by
     intro u hu v hv h
