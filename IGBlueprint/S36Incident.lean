@@ -1,4 +1,5 @@
 import IGBlueprint.S36IncidentData
+import IGBlueprint.Lib.N36_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -24,6 +25,6 @@ theorem n36_1 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (k : ℝ)
         A.freshAt B s t → A.pos s ∈ points O →
         l.marked d.U (γ x) s m → j.marked c.U (δ x) t n →
         A.onSide B s t e → atOpenBank k T (l.field O p (h x)) A B s t e := by
-  sorry
+  exact Lib.N36_1Fin.n36_1 P k O d c p q l j θ φ h g γ δ hk hp ha hb T ht
 
 end IGBlueprint

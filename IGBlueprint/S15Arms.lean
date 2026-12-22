@@ -3,6 +3,7 @@ import IGBlueprint.Arms
 import IGBlueprint.Lib.N15_6S
 import IGBlueprint.Lib.N15_5Root
 import IGBlueprint.Lib.N15_7Root
+import IGBlueprint.Lib.N15_8Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -45,6 +46,6 @@ theorem n15_8 (K : ℝ) (hK : narrow K) (z : ℝ) :
     HasLawOn (stripGff k) (stripGraphPair k z) (stripArms k) ∧
     (stripArms k).map reflectArms = stripArms k ∧
     ∀ᵐ a ∂stripArms k, reflectionPockets a := by
-  sorry
+  exact Lib.N15_8Fin.n15_8 K hK z
 
 end IGBlueprint

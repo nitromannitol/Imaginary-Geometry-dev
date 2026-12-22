@@ -2,6 +2,10 @@ import IGBlueprint.S19Data
 import IGBlueprint.S17Refine
 import IGBlueprint.S03
 import IGBlueprint.Lib.N19_2
+import IGBlueprint.Lib.N19_3Fin
+import IGBlueprint.Lib.N19_4Fin
+import IGBlueprint.Lib.N19_5Fin
+import IGBlueprint.Lib.N19_1RepMain
 
 set_option autoImplicit false
 noncomputable section
@@ -19,7 +23,7 @@ theorem n19_1 (K : ℝ) (hK : 8 ≤ K) (w : Word) (hw : w.filling K) (s : Side)
     ∃ A : Curve → WideSplit, AEMeasurable A μ ∧
       (∀ᵐ c ∂μ, (A c).divides w x s ∧ (A c).traversed c) ∧
       Conditional μ A id (fun a P => a.childLaws w K P) := by
-  sorry
+  exact Lib.N19_1Rep.n19_1_rep K hK w hw s x hx hfree
 
 /-- 19.2. Filling of the full closed Jordan domain. -/
 theorem n19_2 (K : ℝ) (hK : 8 ≤ K) (w : Word) (hw : w.filling K)
@@ -42,16 +46,16 @@ increments in reverse order therefore keep their sign. -/
 theorem n19_3 (K : ℝ) (hK : 8 ≤ K) (w : Word) (hw : w.filling K) (hn : w.nonneg)
     (U : Region) (x y : Sph) (f : SphereMap) (hf : StripChart f U x y) :
     backwards (chordIn f K w) = chordIn (f ∘ exchange) K (w.complement K) := by
-  sorry
+  exact Lib.N19_3Fin.n19_3 K hK w hw hn U x y f hf
 
 /-- 19.4. Ordinary adjacent chords at strictly super-eight variance. -/
 theorem n19_4 (K a b : ℝ) (hK : 8 < K) (ha : -2 < a) (hb : -2 < b) :
     antiSymmetric (adjLaw K a b) ↔ a = K/4-2 ∧ b = K/4-2 := by
-  sorry
+  exact Lib.N19_4Fin.n19_4 K a b hK ha hb
 
 /-- 19.5. At the endpoint, every pair of nonnegative weights qualifies. -/
 theorem n19_5 (a b : ℝ) (ha : -2 < a) (hb : -2 < b) :
     antiSymmetric (adjLaw 8 a b) ↔ 0 ≤ a ∧ 0 ≤ b := by
-  sorry
+  exact Lib.N19_5Fin.n19_5 a b ha hb
 
 end IGBlueprint
