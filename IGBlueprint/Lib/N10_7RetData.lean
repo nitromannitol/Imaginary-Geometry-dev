@@ -107,7 +107,8 @@ theorem exit_data {a : Stage} (hg : a.generated) (hW : Continuous a.W) (hW0 : a.
       IsOpen {y : ℂ | y ∈ H ∧ r < ‖exitMap a τ y‖} ∧
       IsConnected {y : ℂ | y ∈ H ∧ r < ‖exitMap a τ y‖} ∧
       (∀ M : ℝ, ∃ y ∈ {y : ℂ | y ∈ H ∧ r < ‖exitMap a τ y‖}, M < ‖y‖) ∧
-      (0 : ℂ) ∈ closure {y : ℂ | y ∈ H ∧ r < ‖exitMap a τ y‖} := by
+      (0 : ℂ) ∈ closure {y : ℂ | y ∈ H ∧ r < ‖exitMap a τ y‖} ∧
+      EqOn (exitMap a τ) (a.unzip τ) H := by
   obtain ⟨V, η, hV, hV0, hLT, hη, hVW⟩ := exit_trace hg hW hW0 hτ0 hτ
   have hτR : (0 : ℝ) ≤ τ := τ.2
   have hrd : Continuous a.toDrive.realDriver := hW.comp continuous_real_toNNReal
@@ -304,6 +305,6 @@ theorem exit_data {a : Stage} (hg : a.generated) (hW : Continuous a.W) (hW0 : a.
     rw [hx0] at hlim
     exact mem_closure_of_tendsto hlim (Eventually.of_forall fun n => hyB (φ n))
   rw [hF]
-  exact ⟨hFd, hFc, hFi, hmaps, htip, hdispbar, hBo, hBc, hBfar, h0cl⟩
+  exact ⟨hFd, hFc, hFi, hmaps, htip, hdispbar, hBo, hBc, hBfar, h0cl, by rw [hunz]; exact heq⟩
 
 end IGBlueprint.Lib.N10_7
