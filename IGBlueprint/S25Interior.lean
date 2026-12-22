@@ -2,6 +2,11 @@ import IGBlueprint.S25InteriorData
 import IGBlueprint.InteriorTests
 import IGBlueprint.RayFamilies
 import IGBlueprint.Boundary
+import IGBlueprint.Lib.N23_1Strict
+import IGBlueprint.Lib.N25_6InteriorComplete
+import IGBlueprint.Lib.N25_6Tested
+import IGBlueprint.Lib.N25_6RootAssembly
+import IGBlueprint.Lib.N25_6ProperSeed
 
 set_option autoImplicit false
 noncomputable section
@@ -23,6 +28,9 @@ theorem n25_6 (k : ℝ) (hk : flowing k) :
         (limUnder (𝓝[>] x) d.value - limUnder (𝓝[<] x) d.value)/lam k ≤ -2 ∧
         (∃ s F α, Aimed k z y.1 x s F α) ∧
         ∀ s F α, Aimed k z y.1 x s F α → terminalTest k d x α := by
-  sorry
+  have hi := Lib.N25_6.interior_complete (k := k) hk.1
+  exact ⟨hi, Lib.N25_6.corridor_comparison k hk,
+    Lib.N25_6.terminal_complete hk hi
+      (Lib.N23_1Strict.n23_1_strict (Seed.flow k 0 0) (Lib.N25_6.ordinary_seed_good hk) hk.2).2.1⟩
 
 end IGBlueprint
