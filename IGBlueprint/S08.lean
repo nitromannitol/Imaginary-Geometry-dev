@@ -1,6 +1,7 @@
 import IGBlueprint.S08Data
 import IGBlueprint.Updates
 import IGBlueprint.Lib.N8_1_n8_1_strict
+import IGBlueprint.Lib.N8_3_n8_3_strict
 
 set_option autoImplicit false
 noncomputable section
@@ -40,7 +41,7 @@ theorem n8_3 (k : ℝ) (hk : ordinary k) (w : Word) (v : ℕ → Word) (L : ℕ 
       JoinedStages k w (fun n => (v n).lastLeft (L n)) J ∧ Tendsto ε atTop (𝓝 0) ∧
       HighProb J (fun n p => p.1.life < ⊤ → Align (ε n) p.1 p.2) ∧
       ∀ B, Beyond w B → HighProb J (fun n p => p.1.life = ⊤ → CommonCut B (L n) p.1 p.2) := by
-  sorry
+  exact IGBlueprint.Lib.N8_3.Root.n8_3_strict k hk w v L hw hd ht hL hb
 
 /-- 8.4. No restriction at the far end. -/
 theorem n8_4 (k : ℝ) (hk : ordinary k) (M : Curve) (hm : Middle M)
