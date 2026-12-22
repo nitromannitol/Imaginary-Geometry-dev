@@ -1,6 +1,6 @@
 import IGBlueprint.RegularStarts
-import IGBlueprint.S41Collision
-import IGBlueprint.S42Occupied
+import IGBlueprint.S41CollisionData
+import IGBlueprint.S42OccupiedData
 
 set_option autoImplicit false
 noncomputable section

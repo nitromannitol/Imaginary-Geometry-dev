@@ -1,8 +1,5 @@
+import IGBlueprint.S71SummaryData
 import Mathlib.MeasureTheory.Measure.Stieltjes
-import IGBlueprint.S70Range
-import IGBlueprint.S53Dual
-import IGBlueprint.S44Order
-import IGBlueprint.S68Order
 import IGBlueprint.HydroCuts
 
 set_option autoImplicit false
@@ -12,19 +9,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-def correctedFill (K : ℝ) (w : Word) : HGraph :=
-  if K < 8 then treeFill K w else highFill K w
-
-def actualAreaReverse (K : ℝ) (w : Word) (U : Window) (f : SphereMap) :=
-  let j := w.complement K
-  HasLawOn (w.field K) (exchangeSigned K) (j.field K) ∧
-    ∀ᵐ g ∂w.field K,
-      let A := correctedFill K w g
-      let B := correctedFill K j (exchangeSigned K g)
-      B.map exchange = A.rev ∧
-        EqOn (areaPath U (B.map (f ∘ exchange)))
-          (fun t => areaPath U (A.map f) (areaLength U-t)) (Icc 0 (areaLength U))
-
 /-- Combining the proper, whole-plane and area-clock forms.
 The projection at each target has its own probability-one event. -/
 theorem n71_1 (K : ℝ) (hK : 4 < K) :
@@ -45,17 +29,6 @@ theorem n71_1 (K : ℝ) (hK : 4 < K) :
         (w.filling K → highFill K w =ᵐ[w.field K] graphPath K w)) := by
   sorry
 
-def areaPrefix (U : Window) (f : SphereMap) (A : Curve) (t : ℝ) :=
-  Curve.ofFun fun s => InverseOn f (closure half) (areaPath U (A.map f) (s*t))
-
-def projectionValue (A : Curve) (u : Sph) :=
-  if u ∈ half then
-    -Real.log (Classical.epsilon fun r =>
-      InteractingSLE.IsConformalRadius (pt ⁻¹' A.survivor half u 1) (value u) r)
-  else
-    let B := if u = pole then A else A.map (targetMap (value u).re)
-    B.halfCut.cap 1
-
 /-- The singular measure is tested on every compact preterminal
 time interval so an infinite terminal capacity is allowed. -/
 theorem n71_2 (K : ℝ) (w : Word) (U : Window) (f : SphereMap) (a b : Sph)
@@ -69,9 +42,6 @@ theorem n71_2 (K : ℝ) (w : Word) (U : Window) (f : SphereMap) (a b : Sph)
         (F.measure.restrict (Ioo 0 t)).MutuallySingular volume) ∧
       (K = 8 → w = .bare → u = pole → StrictMonoOn C (Ioo 0 T)) := by
   sorry
-
-def oppositeBank (Z : BankPair) : BankPair :=
-  fun s => if s = .left then Z .right else (Z .left).map (coverShift 1)
 
 /-- The opposite band at six has genuinely open unoccupied
 disks and the uncentered zero ray enters them near the target. -/
@@ -91,9 +61,6 @@ theorem n71_3 (u : ℂ) (hu : u ∈ H) :
         IsComp (half \ (coverIn u '' Z.rim)) V ∧
         Disjoint V ((X.map (diskToHalf u)).trace) ∧ (V ∩ A.trace).Nonempty := by
   sorry
-
-def doublePeriodSeed : Seed :=
-  ⟨dual 8, (4*π*chi (dual 8))/lam (dual 8)-2, 0⟩
 
 /-- These are the two literal angles of the counterexample,
 represented by their real lifts in the complementary sector. -/
@@ -125,8 +92,6 @@ theorem n71_6 :
     backwards (chordal 12 (.adjacent 0 2)) = inChart exchange (chordal 12 (.adjacent 0 2)) ∧
     chordal 12 (.adjacent 0 2) ≠ chordal 12 (.adjacent 2 0) := by
   sorry
-
-def withZeroJumps : Word := ⟨[(0,3),(-1,0)],[(0,3),(1,0)]⟩
 
 theorem n71_7 :
     let w := Word.adjacent 3 3

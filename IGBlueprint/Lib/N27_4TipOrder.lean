@@ -12,7 +12,7 @@ import IGBlueprint.Lib.N15_6
 import IGBlueprint.Lib.N27_4FiberBridge
 import InteractingSLE.Spec.Restart.ChartMeasRandom
 import InteractingSLE.Spec.Sec7.Aux57
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.Lib.N29_3R
 import IGBlueprint.Lib.N29_3M
 import IGBlueprint.Lib.N27_4TwoSlitCutActive

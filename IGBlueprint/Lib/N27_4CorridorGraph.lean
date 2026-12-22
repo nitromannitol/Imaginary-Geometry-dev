@@ -1,4 +1,4 @@
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S04Local
 import IGBlueprint.Lib.N5_2FixedGraph
 import IGBlueprint.Lib.N5_2L
@@ -6,7 +6,7 @@ import IGBlueprint.Lib.N27_4GateReady
 import IGBlueprint.Lib.N27_4Corridor
 import IGBlueprint.Lib.N27_4SingleTipLimit
 import IGBlueprint.S05
-import IGBlueprint.S25Fields
+import IGBlueprint.S25FieldsData
 import IGBlueprint.S25Bank
 import IGBlueprint.Lib.N27_4LocalRef
 import IGBlueprint.Lib.N27_4Secant

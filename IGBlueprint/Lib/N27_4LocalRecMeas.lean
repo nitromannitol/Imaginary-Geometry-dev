@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N27_4_CurveDecoder
 import IGBlueprint.Lib.N27_4_CapBasics
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S04Local
 import IGBlueprint.Lib.N1_2Mark
 import IGBlueprint.Lib.N4_5X

@@ -1,7 +1,7 @@
 import InteractingSLE.Spec.Supplement.CollarActivity
 import IGBlueprint.Lib.N4_6LiftDense
 import IGBlueprint.Lib.N4_1Transfer
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S05
 import IGBlueprint.Lib.N27_4RefPair
 import IGBlueprint.Lib.N27_4CutEvent

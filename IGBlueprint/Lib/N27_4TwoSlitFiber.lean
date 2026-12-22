@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N5_3FieldShift
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S05
-import IGBlueprint.S25Fields
+import IGBlueprint.S25FieldsData
 import IGBlueprint.Lib.N62_4StageGraph
 import IGBlueprint.Lib.N5_3PocketField
 import IGBlueprint.Lib.N4_1Mk

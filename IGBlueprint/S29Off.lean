@@ -1,3 +1,4 @@
+import IGBlueprint.S29OffData
 import IGBlueprint.RegularStarts
 
 set_option autoImplicit false
@@ -7,11 +8,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-def OffRay.allowedCrossings (a : OffRay) (p : Seed) :=
-  (∀ z ∈ a.passage.selfCrossings, ∃ j : ℤ, j ≠ 0 ∧
-    a.u z.1 = deck j (a.u z.2) ∧ |(j : ℝ)| * p.r < period p.q) ∧
-  (0 ≤ p.A → a.passage.selfCrossings = ∅)
-
 /-- 29.12. u fixes the logarithm at the regular start, v the added
 ordinary height there. The source is at zero. -/
 theorem n29_12 (b : Background) (p : Seed) (u : ℂ) (v : ℝ)
@@ -27,11 +23,6 @@ theorem n29_12 (b : Background) (p : Seed) (u : ℂ) (v : ℝ)
           a.selfCrossings = ∅ ∧
           (a.crossPairs (F (h x)).passage).encard ≤ ((2+⌈period p.q/p.r⌉₊ : ℕ) : ℕ∞) := by
   sorry
-
-def crossingBound (k α : ℝ) :=
-  let J := ⌈(2*lam k - π*chi k)/period k⌉₊
-  let M := ⌈period k/(fullTurn*(chi k+α))⌉₊
-  2*M*(M-1)*(J+1+M) + Nat.choose (M+1) 2*(1+6*(J+1))
 
 /-- 29.13. The proof supplies this explicit deterministic bound.
 The logarithmic insertion, start, lift and domain are unrestricted. -/
