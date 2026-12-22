@@ -1,4 +1,5 @@
 import IGBlueprint.S35TargetsData
+import IGBlueprint.Lib.N35_4Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -32,6 +33,6 @@ theorem n35_4 (q : ℝ) (hl : 0 < q) (hu : q < 8) :
       let P := radial q (b/Real.sqrt q) a
       (∀ z ∈ D, z ≠ 0 → ∀ᵐ r ∂P, pt z ∉ r.path.trace) ∧
       ∀ᵐ r ∂P, volume r.path.finiteTrace = 0 := by
-  sorry
+  exact Lib.N35_4Fin.n35_4 q hl hu
 
 end IGBlueprint

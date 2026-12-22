@@ -1,5 +1,6 @@
 import IGBlueprint.S17CutData
 import IGBlueprint.Arms
+import IGBlueprint.Lib.N17_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -18,6 +19,6 @@ theorem n17_1 (K : ℝ) (hK : narrow K) :
       Given P (fun c => (beforeZero c,(F c).1)) afterZero (residual K ∘ Prod.snd) ∧
       Conditional P F id (fun a μ => independentPieces μ (pastGaps a ∪ actualFuture a)
         (fun C => inChart C.chart (critical K))) := by
-  sorry
+  exact Lib.N17_1Fin.n17_1 K hK
 
 end IGBlueprint

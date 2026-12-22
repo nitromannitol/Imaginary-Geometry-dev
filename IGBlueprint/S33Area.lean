@@ -1,6 +1,7 @@
 import IGBlueprint.S33AreaData
 import IGBlueprint.Targets
 import IGBlueprint.S23
+import IGBlueprint.Lib.N33_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -22,6 +23,6 @@ theorem n33_1 (K : ℝ) (w : Word) (hK : 8 ≤ K) (hw : w.filling K)
     (w.nonneg → HasLawOn (chordIn f K w)
       (fun c t => areaPath U c (areaLength U-t))
       ((chordIn (f ∘ exchange) K (w.complement K)).map (areaPath U))) := by
-  sorry
+  exact Lib.N33_1Fin.n33_1 K w hK hw U x y f hb hf
 
 end IGBlueprint
