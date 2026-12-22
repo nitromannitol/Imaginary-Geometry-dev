@@ -1,4 +1,5 @@
-import IGBlueprint.S24Window
+import IGBlueprint.S24WindowData
+import IGBlueprint.Lib.N24_1Plane
 import IGBlueprint.S24WindowData
 import IGBlueprint.Lib.N28_3DiskBank
 import IGBlueprint.Lib.N21_3Char
@@ -127,7 +128,7 @@ theorem ae_rechart_bank_integer {p : Seed} (hp : p.good) :
   have hstop : RecordStop p.rayLaw PlaneRay.past (fun _ => 0) := by
     rw [← N24_5.map_fst_entrance hp]
     exact N21_3.recordStop_const P 0
-  obtain ⟨Q,hGiven,hQ⟩ := (n24_1.1 p hp) (fun _ => 0) hstop
+  obtain ⟨Q,hGiven,hQ⟩ := (Lib.N24_1.planeWindows_all p hp) (fun _ => 0) hstop
   change Given P F G Q at hGiven
   change ∀ᵐ z ∂P.map F, ∀ o : Opening, o.a = z.2.2 → o.valid → o.unforced → o.planeGraph p (Q z) at hQ
   have hword : ∀ᵐ z ∂P.map F, z.2.2 ∈ reciprocalRecordSet p.ρ := by

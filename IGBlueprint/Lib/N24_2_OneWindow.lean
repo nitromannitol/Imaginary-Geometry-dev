@@ -1,4 +1,5 @@
-import IGBlueprint.S24Window
+import IGBlueprint.S24WindowData
+import IGBlueprint.DiskWindow
 import IGBlueprint.Lib.N24_1Assembly
 import IGBlueprint.Lib.N21_1PairCoincidence
 import IGBlueprint.Lib.N21_1PairCode
