@@ -1,4 +1,4 @@
-import IGBlueprint.S29Lifts
+import IGBlueprint.S29LiftsData
 
 /-! Node 34.3: a countable description of the two sides of a proper log line. -/
 
