@@ -280,7 +280,7 @@ theorem visit_helper {p : Seed} {R : N27_5.Test} (hp : p.good) (hk : p.q < 4)
     hRm hac hG
   obtain ⟨hEx, hReg⟩ := ae_rayReg (b := b) (p := p) (P := P) (z := 0) (θ := θ)
     (h := Prod.fst) (γ := Prod.snd) hp hk hfits hS
-  filter_upwards [hext, hA₀, hlist, hReg, ae_noCross hp hk hfits hS]
+  filter_upwards [hext, hA₀, hlist, hReg, ae_rayNoCross hp hk hfits hS]
     with x hx hx₀ hxl hreg hncr
   intro s hlive hvis hmark hsD
   obtain ⟨f, hfE, hGf⟩ := hx.exists
