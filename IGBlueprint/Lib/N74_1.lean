@@ -1,4 +1,4 @@
-import IGBlueprint.S73Changes
+import IGBlueprint.S73ChangesData
 import IGBlueprint.Lib.ArcNonconstancy
 
 /-!

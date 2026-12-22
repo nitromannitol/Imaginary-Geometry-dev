@@ -1,4 +1,4 @@
-import IGBlueprint.S30Marked
+import IGBlueprint.S30MarkedData
 
 set_option autoImplicit false
 noncomputable section

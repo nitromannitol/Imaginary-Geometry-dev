@@ -1,11 +1,10 @@
-import IGBlueprint.S24Window
+import IGBlueprint.Lib.N37_3Uniq
+import IGBlueprint.Lib.N24_2_Prefix
+import IGBlueprint.Lib.N24_1Assembly
 import IGBlueprint.Lib.N21_1PairCoincidence
 import IGBlueprint.Lib.N21_1PairCode
 import IGBlueprint.Lib.N21_1DiskCovariance
-import IGBlueprint.Lib.N24_5J
 import IGBlueprint.Lib.N23_1SmallCaps
-import IGBlueprint.Lib.N23_1AccessAtCut
-import IGBlueprint.Lib.N37_3Uniq
 import IGBlueprint.Lib.N22_1FiberUniqueRead
 import Mathlib.Analysis.Complex.Schwarz
 import IGBlueprint.Lib.N21_1PairCodeAtom
@@ -64,7 +63,7 @@ private theorem opening_path {q μ : ℝ} {o : Opening} (ho : o.valid) {r : Radi
       Real.norm_of_nonneg (by positivity)]
   have hPne : cis o.a.w ≠ o.poleImage := fun h => by
     have h1 : cis o.a.w * o.z = cis o.a.w * star o.z := by rw [← hPz, ← h]
-    have h2 := mul_left_cancel₀ (N24_5.cis_ne_zero _) h1
+    have h2 := mul_left_cancel₀ (N24_2.Prefix.cis_ne_zero _) h1
     rw [← h2, sub_self, norm_zero] at hstar
     linarith
   have hPnorm : ‖o.poleImage‖ = 1 := by
@@ -112,7 +111,7 @@ private theorem inv_inj {o : Opening} (him : 0 < o.z.im) {a b : ℂ} (ha : a ≠
     rw [h] at him
     simp at him
   have hP : o.poleImage ≠ 0 :=
-    div_ne_zero (mul_ne_zero (N24_5.cis_ne_zero _) (star_ne_zero.2 hzne)) hzne
+    div_ne_zero (mul_ne_zero (N24_2.Prefix.cis_ne_zero _) (star_ne_zero.2 hzne)) hzne
   have hs : star o.z - o.z ≠ 0 := fun h => by
     have := congrArg Complex.im h
     simp at this
@@ -140,9 +139,9 @@ theorem match_cut {q μ : ℝ} {o : Opening} (ho : o.valid)
     Real.toNNReal_le_iff_le_coe.2 (mul_le_of_le_one_right (NNReal.coe_nonneg _) u.2.2)
   have key : ∀ s ≤ o.time r, s ≤ o.time R ∧ EqOn (radialInv r.W s) (radialInv R.W s) D := by
     intro s hs
-    obtain ⟨u, -, hu⟩ := N37_3Ed.exists_time (o.time r) s 1 (by
+    obtain ⟨u, -, hu⟩ := N24_2.Prefix.exists_time (o.time r) s 1 (by
       rw [Set.Icc.coe_one, mul_one]; exact NNReal.coe_le_coe.2 hs)
-    obtain ⟨v, -, hback, hforth⟩ := N37_3Ed.exists_match2 hm u
+    obtain ⟨v, -, hback, hforth⟩ := N24_2.Prefix.exists_match2 hm u
     set s' : ℝ≥0 := ((o.time R : ℝ)*v).toNNReal with hs'
     have hsu : (s : ℝ) = (o.time r : ℝ) * u := by
       rw [← hu, Real.coe_toNNReal _ (mul_nonneg (NNReal.coe_nonneg _) u.2.1)]
@@ -151,7 +150,7 @@ theorem match_cut {q μ : ℝ} {o : Opening} (ho : o.valid)
     have htips : radialTip r.W '' Icc 0 s = radialTip R.W '' Icc 0 s' := by
       apply Subset.antisymm
       · rintro _ ⟨w, hw, rfl⟩
-        obtain ⟨u', hu', hw'⟩ := N37_3Ed.exists_time (o.time r) w u
+        obtain ⟨u', hu', hw'⟩ := N24_2.Prefix.exists_time (o.time r) w u
           (hsu ▸ NNReal.coe_le_coe.2 hw.2)
         obtain ⟨v', hv', hq⟩ := hforth u' hu'
         rw [hp' v', hp u', hw'] at hq
@@ -160,7 +159,7 @@ theorem match_cut {q μ : ℝ} {o : Opening} (ho : o.valid)
         exact ⟨((o.time R : ℝ)*v').toNNReal, ⟨zero_le, Real.toNNReal_le_toNNReal
           (mul_le_mul_of_nonneg_left (Subtype.coe_le_coe.2 hv') (NNReal.coe_nonneg _))⟩, h1⟩
       · rintro _ ⟨w, hw, rfl⟩
-        obtain ⟨v', hv', hw'⟩ := N37_3Ed.exists_time (o.time R) w v
+        obtain ⟨v', hv', hw'⟩ := N24_2.Prefix.exists_time (o.time R) w v
           (hs'v ▸ NNReal.coe_le_coe.2 hw.2)
         obtain ⟨u', hu', hq⟩ := hback v' hv'
         rw [hp' v', hp u', hw'] at hq

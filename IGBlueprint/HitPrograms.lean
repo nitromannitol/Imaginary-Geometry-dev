@@ -1,6 +1,6 @@
 import IGBlueprint.Candidates
 import IGBlueprint.S47Hits
-import IGBlueprint.S42Occupied
+import IGBlueprint.S42OccupiedData
 
 set_option autoImplicit false
 noncomputable section

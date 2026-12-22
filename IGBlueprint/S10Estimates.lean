@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N10_2Ext
 import IGBlueprint.Bands
-import IGBlueprint.S09
+import IGBlueprint.S09Data
+import IGBlueprint.Lib.N10_1MarkedTail
 import IGBlueprint.Lib.N10_5Fin
 
 set_option autoImplicit false
