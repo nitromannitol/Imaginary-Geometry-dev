@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 16:58 US Eastern, by group L.
+Last change: 2026-12-22, 16:59 US Eastern, by group L.
 
 ## Rules
 
@@ -42,7 +42,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 37.2 | not true as written when the second ray is stopped at the seed: see the issue; two corrected forms are proved in Lean, without 34.5 |
 | 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
 | 48.1 | finished in Lean except for its inputs: it follows from 34.4 and 36.2; true as written |
-| 51.2 | since 15:07: truth test and reduction to steps, with 43.4 and 51.1 as hypotheses |
 | 48.2 | since 15:09: truth test and reduction to steps, with 34.4, 43.4, 43.5 and 48.1 as hypotheses |
 | 57.1 | finished in Lean except for its input: it follows from 35.3 alone; 42.2 and 49.2 are not needed; true as written |
 | 36.2 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
@@ -80,6 +79,8 @@ this is a claim, not a merged proof. The transfer has started.
 | 42.2 | since 16:58; taken over from the same branch; in work: `caps422`; then only 35.3 is missing |
 | 60.3 | finished in Lean except for its inputs 35.3, 47.2 and 59.1; true as written |
 | 60.4 | since 16:58; truth test and steps; 47.2, 60.1 and 60.3 as hypotheses |
+| 51.2 | finished in Lean except for its input: it follows from 35.3 alone; 43.4 and 51.1 are not needed; true as written |
+| 63.2 | since 16:59; truth test and steps; 62.8 and 63.1 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
