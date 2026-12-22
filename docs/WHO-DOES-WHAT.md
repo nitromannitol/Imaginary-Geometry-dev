@@ -56,7 +56,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 37.4 | since 15:07: proof from the corrected form of 37.2, no open input expected |
 | 51.2 | since 15:07: truth test and reduction to steps, with 43.4 and 51.1 as hypotheses |
 | 48.2 | since 15:09: truth test and reduction to steps, with 34.4, 43.4, 43.5 and 48.1 as hypotheses |
-| 57.1 | since 15:14: truth test and reduction to steps, with 35.3, 42.2 and 49.2 as hypotheses |
+| 57.1 | finished in Lean except for its input: it follows from 35.3 alone; 42.2 and 49.2 are not needed; true as written |
 | 36.2 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
 | 61.4 | since 15:02; true as written; it needs neither 47.2 nor 52.1 as statements; it follows in Lean from six steps, in work |
 | 48.4 | since 15:20: truth test and reduction to steps, with 34.4, 48.1 and 48.3 as hypotheses |
