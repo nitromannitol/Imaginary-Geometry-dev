@@ -5,6 +5,7 @@ import IGBlueprint.Lib.N19_2
 import IGBlueprint.Lib.N19_3Fin
 import IGBlueprint.Lib.N19_4Fin
 import IGBlueprint.Lib.N19_5Fin
+import IGBlueprint.Lib.N19_1RepMain
 
 set_option autoImplicit false
 noncomputable section
@@ -22,7 +23,7 @@ theorem n19_1 (K : ℝ) (hK : 8 ≤ K) (w : Word) (hw : w.filling K) (s : Side)
     ∃ A : Curve → WideSplit, AEMeasurable A μ ∧
       (∀ᵐ c ∂μ, (A c).divides w x s ∧ (A c).traversed c) ∧
       Conditional μ A id (fun a P => a.childLaws w K P) := by
-  sorry
+  exact Lib.N19_1Rep.n19_1_rep K hK w hw s x hx hfree
 
 /-- 19.2. Filling of the full closed Jordan domain. -/
 theorem n19_2 (K : ℝ) (hK : 8 ≤ K) (w : Word) (hw : w.filling K)
