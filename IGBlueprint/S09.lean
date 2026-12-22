@@ -6,6 +6,15 @@ import IGBlueprint.Lib.N9_1_Four
 import IGBlueprint.Lib.N9_3_BothTails
 import IGBlueprint.Lib.N9_3_Radius
 import IGBlueprint.Lib.N9_3_StationaryCap
+import IGBlueprint.Lib.N9_4AllCuts
+import IGBlueprint.Lib.N9_4Base
+import IGBlueprint.Lib.N9_4Cancel
+import IGBlueprint.Lib.N9_4Clipped
+import IGBlueprint.Lib.N9_4Conjugate
+import IGBlueprint.Lib.N9_4Cuts
+import IGBlueprint.Lib.N9_4Dense
+import IGBlueprint.Lib.N9_4Turn
+import IGBlueprint.Lib.N9_4TwoEnds
 
 set_option autoImplicit false
 noncomputable section
@@ -47,7 +56,14 @@ theorem n9_4 (k : ℝ) (p : Profile) (hk : ordinary k) (hp : p.valid) (hb : p.on
     p.ordinaryCriterion k ∧ p.transports k ∧
     BijOn reverseLaw {μ | p.stationary k μ} {ν | p.turned.stationary k ν} ∧
     p.limitOrdinary k := by
-  sorry
+  have b := Lib.N9_4.base_of_twoEnds hk Lib.N9_4.twoEnds
+  have l := Lib.N9_4.clipped hk
+  have g := Lib.N9_4.removeOne hk b l
+  have t := Lib.N9_4.turn hk g
+  have a := Lib.N9_4.densePositions hk g (Lib.N9_4.cancelCritical hk g t)
+  have v := g p hp hb
+  exact ⟨v.1, v.2.1, (b p hp hb).1, t p hp hb,
+    Lib.N9_4.conjugate hk a p hp hb, Lib.N9_4.allCuts b l g p hp hb⟩
 
 /-- 9.6. One required physical wall and the same weight on the other. -/
 theorem n9_6 (k : ℝ) (u : Wall) (r : ℝ) (hk : ordinary k) (hu : u.valid) (hr : -2 < r) :
