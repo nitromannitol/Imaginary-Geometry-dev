@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N27_1_NormPairs
+import IGBlueprint.Lib.N27_1_ExteriorLog
 import IGBlueprint.Lib.N27_1_ExteriorCarry
 set_option autoImplicit false
 noncomputable section
@@ -14,85 +15,6 @@ variable {U : Window} {b : PlaneRay} {T q : ℝ}
 
 open N4_2
 
-/-- The behaviour of the exterior logarithm far out along a horizontal line. -/
-theorem exteriorLog_far {ψ : ℂ → ℂ} (h : ExitReg U b T) (hq : q ≤ T)
-    (hl : LogExterior b q ψ) {u : ℂ} (hu : u.re = 0) :
-    Tendsto (fun r : ℝ => alpha b q (u + r)) atTop (𝓝 0) ∧
-    Tendsto (fun r : ℝ => deriv ψ (u + r)) atTop (𝓝 1) ∧
-    Tendsto (fun r : ℝ => (ψ (u + r)).re) atTop atTop := by
-  have hgeo := h.1.1
-  have hf : reciprocalDisk (b.trace q) q (b.inv q) := (hgeo.2.2.2 q hq).2.1.1
-  obtain ⟨-, -, hform, hin, -, -⟩ := hl
-  have hK0 : (0:ℂ) ∈ b.trace q := mem_insert _ _
-  set ζ : ℝ → ℂ := fun r => Complex.exp (-(b.U q : ℂ)*I-(u+(r:ℂ))) with hζ
-  have hζn : ∀ r, ‖ζ r‖ = Real.exp (-r) := fun r => by simp [hζ, Complex.norm_exp, hu]
-  have hζt : Tendsto ζ atTop (𝓝 0) := by
-    rw [tendsto_zero_iff_norm_tendsto_zero]
-    exact Real.tendsto_exp_neg_atTop_nhds_zero.congr fun r => (hζn r).symm
-  have hRd := differentiableOn_recipChart hf hK0
-  have hRi := injOn_recipChart hf hK0
-  have h0D : (0:ℂ) ∈ ball (0:ℂ) 1 := mem_ball_self one_pos
-  have hP : ∀ᶠ r : ℝ in atTop, ζ r ∈ (puncDisc : Set ℂ) := by
-    filter_upwards [eventually_gt_atTop 0] with r hr
-    refine ⟨?_, fun h0 => Complex.exp_ne_zero _ h0⟩
-    rw [mem_ball_zero_iff, hζn, Real.exp_lt_one_iff, neg_lt_zero]
-    exact hr
-  have hRt : Tendsto (fun r => recipChart (b.inv q) (ζ r)) atTop (𝓝[≠] 0) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-    · have hc := (hRd.differentiableAt (isOpen_ball.mem_nhds h0D)).continuousAt
-      have := hc.tendsto.comp hζt
-      rwa [recipChart_zero hf] at this
-    · filter_upwards [hP] with r hr h0
-      have h1 : recipChart (b.inv q) (ζ r) = recipChart (b.inv q) 0 := by
-        rw [recipChart_zero hf]
-        exact h0
-      exact Complex.exp_ne_zero _ (hRi hr.1 h0D h1)
-  have hzc : Tendsto (fun r : ℝ => diskLogPt b q (u + r)) atTop (cocompact ℂ) := by
-    rw [← Metric.cobounded_eq_cocompact]
-    have h1 := Filter.tendsto_inv₀_nhdsNE_zero.comp hRt
-    refine h1.congr' ?_
-    filter_upwards [hP] with r hr
-    simp only [Function.comp_apply]
-    rw [recipChart_eq hf hr, inv_inv]
-    rfl
-  have hQs : DifferentiableOn ℂ (qLog b q) (b.exterior q) ∧
-      Tendsto (qLog b q) (cocompact ℂ) (𝓝 0) ∧
-      ∀ z ∈ b.exterior q, Complex.exp (qLog b q z) = z * b.jCoord q z / Real.exp q :=
-    extLog_Q_spec hf
-  have hLs : DifferentiableOn ℂ (lLog b q) (b.exterior q) ∧
-      Tendsto (lLog b q) (cocompact ℂ) (𝓝 0) ∧
-      ∀ z ∈ b.exterior q,
-        Complex.exp (lLog b q z) = -z ^ 2 * deriv (b.jCoord q) z / Real.exp q :=
-    extLog_L_spec hf
-  have hqlim : Tendsto (fun r : ℝ => qLog b q (diskLogPt b q (u + r))) atTop (𝓝 0) :=
-    hQs.2.1.comp hzc
-  have hllim : Tendsto (fun r : ℝ => lLog b q (diskLogPt b q (u + r))) atTop (𝓝 0) :=
-    hLs.2.1.comp hzc
-  have hdlim : Tendsto (fun r : ℝ => qLog b q (diskLogPt b q (u + r)) -
-      lLog b q (diskLogPt b q (u + r))) atTop (𝓝 0) := by simpa using hqlim.sub hllim
-  have hrp : ∀ r : ℝ, 0 < r → u + (r:ℂ) ∈ rightHP := fun r hr => by
-    show (0:ℝ) < (u + (r:ℂ)).re
-    rw [add_re, hu, ofReal_re, zero_add]
-    exact hr
-  refine ⟨?_, ?_, ?_⟩
-  · have := (Complex.continuous_im.tendsto 0).comp hdlim
-    simpa [alpha, Function.comp_def] using this
-  · have h1 := (Complex.continuous_exp.tendsto 0).comp hdlim
-    rw [Complex.exp_zero] at h1
-    refine h1.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with r hr
-    exact ((hin _ (hrp r hr)).2.2).symm
-  · have h1 := (Complex.continuous_re.tendsto 0).comp hqlim
-    have h2 : ∀ᶠ r : ℝ in atTop, (q - 1) + r ≤ (ψ (u + r)).re := by
-      filter_upwards [eventually_gt_atTop 0, h1.eventually (lt_mem_nhds
-        (by norm_num : (-1:ℝ) < (0:ℂ).re))] with r hr h3
-      rw [hform _ (hrp r hr)]
-      simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
-        add_zero, hu, zero_add]
-      simp only [Function.comp_apply] at h3
-      linarith
-    exact tendsto_atTop_mono' _ h2 (tendsto_atTop_add_const_left _ _ tendsto_id)
-
 /-- IG 27.1 piece 7.15: the normalised carry from a boundary point of the exterior. -/
 theorem normalizedCarry {ψ : ℂ → ℂ} {A : ℂ × ℂ → ℝ} {u : ℂ} {t : ℝ}
     (h : ExitReg U b T) (hq : q ≤ T) (hl : LogExterior b q ψ)
@@ -103,7 +25,8 @@ theorem normalizedCarry {ψ : ℂ → ℂ} {A : ℂ × ℂ → ℝ} {u : ℂ} {t
     (hra : ∀ v ≤ t, ArgOf (a v) (ψ w - b.tipLog v))
     (hna : ∀ᶠ v in atBot, a v = (ψ w - b.tipLog v).arg) :
     a t = (w-u).arg + A (u,w) := by
-  obtain ⟨hfα, hfd, hfre⟩ := exteriorLog_far h hq hl hu
+  obtain ⟨hfα, hfd, hfre⟩ :=
+    exteriorLog_far_of_disk (h.1.1.2.2.2 q hq).2.1.1 hl hu
   obtain ⟨hd, hinj, -, hin, hbd, -⟩ := hl
   obtain ⟨hAc, hAa, hAd⟩ := ha
   have hopen : IsOpen rightHP := isOpen_lt continuous_const Complex.continuous_re
