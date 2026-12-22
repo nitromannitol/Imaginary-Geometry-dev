@@ -211,7 +211,7 @@ node	declaration	title	file	state	external_theorems
 46.2	IGBlueprint.n46_2	Conditional field at visits selected by two marked rays	IGBlueprint/S46Visits.lean	open	
 46.3	IGBlueprint.n46_3	Whole-plane counterflow in the occupied strip	IGBlueprint/S46Dual.lean	open	
 47.1	IGBlueprint.n47_1	Dense first-hit stopping rules in successive slits	IGBlueprint/S47Hits.lean	strict	
-47.2	IGBlueprint.n47_2	Radial comparisons before fusion	IGBlueprint/S47Radial.lean	open	
+47.2	IGBlueprint.n47_2	Radial comparisons before fusion	IGBlueprint/S47Radial.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 47.3	IGBlueprint.n47_3	Continuations from late comparison tips	IGBlueprint/S47Tips.lean	open	
 47.4	IGBlueprint.n47_4	Proper radial frontiers, components and strict words above eight	IGBlueprint/S47High.lean	open	
 48.1	IGBlueprint.n48_1	Reversal of a lower block	IGBlueprint/S48Block.lean	open	
@@ -260,7 +260,7 @@ node	declaration	title	file	state	external_theorems
 58.1	IGBlueprint.n58_1	A single boundary branch witnessing fusion	IGBlueprint/S57Cuts.lean	strict	
 59.1	IGBlueprint.n59_1	Incoming bank and genuine direction	IGBlueprint/S59Side.lean	open	
 59.2	IGBlueprint.n59_2	Uniqueness of the calibrated deck	IGBlueprint/S59Deck.lean	strict	
-60.1	IGBlueprint.n60_1	Exposed arcs at first fusion	IGBlueprint/S60Shore.lean	open	
+60.1	IGBlueprint.n60_1	Exposed arcs at first fusion	IGBlueprint/S60Shore.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 60.2	IGBlueprint.n60_2	One full turn at fusion	IGBlueprint/S60Shore.lean	strict	
 60.3	IGBlueprint.n60_3	Jordan perimeter of one color	IGBlueprint/S60Lap.lean	open	
 60.4	IGBlueprint.n60_4	The lifted prefix at birth	IGBlueprint/S60Lap.lean	open	
