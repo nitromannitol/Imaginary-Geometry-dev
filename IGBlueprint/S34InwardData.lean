@@ -65,8 +65,9 @@ def valid (P : Measure Ω) :=
 
 def tests (P : Measure Ω) :=
   ∀ j, let Q := d.law P j
-    ProjectionTest Q (readSigma Q (d.Z j)) (d.field j) 0
-      (fun x => (d.e x).survivor (d.time j x)) ∧
+    (∃ X : Ω → PlaneField, Measurable X ∧ X =ᵐ[Q] d.field j ∧
+      ProjectionTest Q (readSigma Q (d.Z j)) X 0
+        (fun x => (d.e x).survivor (d.time j x))) ∧
     Given Q (d.Z j) (d.chart j) (fun z => gffLaw dWin (z.2.2.harmonic p.q (p.C+p.P)))
 
 def restarts (P : Measure Ω) :=
