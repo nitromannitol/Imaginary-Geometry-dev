@@ -51,7 +51,7 @@ def stoppedBank (K : ℝ) (w : Word) (u : ℂ) (g : HField) (s : Side) :=
 
 def stopCandidates (K : ℝ) (w : Word) (u : ℂ) (g : HField)
     (s : Side) (X : Curve) :=
-  {a : StopAccess | a.isMatching K w s X ∧
+  {a : StopAccess | a.isMatching K w s.opp X ∧ a.sheet = s.select 0 (-1) ∧
     ∃ t ∈ Ioo (0 : ℝ) 1,
       let v := (geometricBanks K w u g s).run t
       a.vertex = coverIn u v ∧ lapOf v ∈ Ioo (a.sheet : ℝ) (a.sheet+1) ∧
