@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 18:50 US Eastern, by group L.
+Last change: 2026-12-22, 18:55 US Eastern, by group L.
 
 ## Rules
 
@@ -45,9 +45,9 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.2 | finished in Lean except for its inputs: it follows from 34.4 and 36.2, so in effect from your 34.3 and 34.4; true as written |
 | 36.2 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
 | 49.1 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
-| 44.2 | proved from 25.6 and 35.3; comes to `main` with the next batch |
+| 44.2 | proved, compiled and traced on top of `main`; we push it when your merge is in |
 | 56.9 | finished in Lean except for its inputs: it follows from 51.3, 67.1 and a part of 66.3 (the last two are missing in the list of inputs); true as written |
-| 47.3 | not true as written when a continuation is a single point: see the issue; the corrected form is in work |
+| 47.3 | proved in Lean in the corrected form (one word in `retains`), from 35.3 and 42.2, which are proved on `main`; the old text is refuted in Lean; waits for the corrected definition |
 | 49.2 | finished in Lean except for your 34.3 and 34.4, also with the new clause `nestedPlain` of `rooted` |
 | 37.4 | since 15:07; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
 | 51.3 | finished in Lean except for its inputs: it follows from 35.3, 49.2 and the new clause `nestedPlain` of `rooted`; 43.4 is not needed |
@@ -55,16 +55,16 @@ this is a claim, not a merged proof. The transfer has started.
 | 57.2 | finished in Lean except for its inputs: it follows from 35.3 and the first clause of 50.2; 34.4, 47.2, 51.1 and 51.4 are not needed; true as written |
 | 51.1 | finished in Lean except for its inputs 35.3 and 49.2, so in effect your 34.3 and 34.4 and of 35.3; true as written |
 | 62.6 | since 16:18; truth test and steps; 27.6, 62.1 and 62.5 as hypotheses |
-| 49.5 | proved from 35.3; comes to `main` with the next batch |
+| 49.5 | proved, compiled and traced on top of `main`; we push it when your merge is in |
 | 63.6 | since 16:25; truth test and steps; 62.1, 62.5 and 62.7 as hypotheses |
-| 44.3 | proved from 44.2 and 25.6; comes to `main` with the next batch |
+| 44.3 | proved, compiled and traced on top of `main`; we push it when your merge is in |
 | 50.2 | since 16:28; true as written; 14 steps, five of them proved; three workers; your 34.3, 34.4 and our 36.2, 48.1, 48.3, 48.4, 49.5 as hypotheses |
 | 49.4 | finished in Lean except for its inputs 35.3 and 51.3; 42.2, 48.3 and 51.1 are not needed; true as written |
 | 63.1 | since 16:34; truth test and steps; your 34.4 and our 47.2, 50.2, 62.8 as hypotheses |
 | 46.2 | false as typed; the new form is agreed on the issue and proved in Lean from your `N33_2.MarkedSplit`; the proof comes when the statement is on `main` |
 | 61.3 | finished in Lean except for its inputs: it follows from 35.3 and the first clause of 50.2; 47.2, 51.1, 58.1 and 60.1 are not needed; true as written |
 | 63.3 | since 17:10; truth test and steps; 49.5, 50.2, 62.6, 62.8, 63.1 as hypotheses |
-| 63.4 | proved from 35.3; the test build on top of `main` is running |
+| 63.4 | proved, compiled and traced on top of `main`; we push it when your merge is in |
 | 63.7 | finished in Lean except for its inputs 35.3 (on `main`), 63.3 and 63.6; 57.2, 63.1 and 50.2 are not needed; true as written |
 | 64.3 | finished in Lean except for its inputs: it follows from 35.3, 60.1 (so 47.2) and the root clause of 57.2; 49.2, 51.1 and 63.7 are not needed; true as written |
 | 48.4 | finished in Lean except for its inputs: it follows from 34.3, 34.4 and 48.3, so in effect from your 34.3 and 34.4; true as written |
@@ -90,6 +90,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 66.2 | since 18:42; truth test and steps; 64.8 as a hypothesis |
 | 66.3 | since 18:43; truth test and steps; the open inputs as hypotheses |
 | 76.10 | since 18:50; first the direct form of 75.0 and its access estimate as a lemma, then 76.10 |
+| 67.2 | since 18:55; truth test and steps; the open inputs as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
