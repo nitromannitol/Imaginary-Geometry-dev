@@ -181,24 +181,26 @@ tends to the origin. -/
 def SyncPre (s : Side) (u : Wall) (v : ℕ → Wall) (A : Curve) (D : ℕ → Curve) : Prop :=
   ∃ (m : ℕ) (L : Fin (m+1) → ℝ) (Z : Fin m → Sph) (Z0 : ℕ → Sph) (W : ℕ → Fin m → Sph),
     Cuts8 s u A L Z ∧ (∀ n, Cuts8 s (v n) (D n) (Fin.cons 0 L) (Fin.cons (Z0 n) (W n))) ∧
+    L 0 = u.bottom ∧
     Tendsto Z0 atTop (𝓝 (pt 0)) ∧ ∀ j, Tendsto (fun n => W n j) atTop (𝓝 (Z j))
 
 theorem syncPre_sub {s : Side} {u : Wall} {v : ℕ → Wall} {A : Curve} {D : ℕ → Curve}
     (h : SyncPre s u v A D) {f : ℕ → ℕ} (hf : Tendsto f atTop atTop) :
     SyncPre s u (fun n => v (f n)) A (fun n => D (f n)) := by
-  obtain ⟨m, L, Z, Z0, W, hZ, hW, h0, hlim⟩ := h
-  exact ⟨m, L, Z, fun n => Z0 (f n), fun n => W (f n), hZ, fun n => hW _, h0.comp hf,
+  obtain ⟨m, L, Z, Z0, W, hZ, hW, hL, h0, hlim⟩ := h
+  exact ⟨m, L, Z, fun n => Z0 (f n), fun n => W (f n), hZ, fun n => hW _, hL, h0.comp hf,
     fun j => (hlim j).comp hf⟩
 
 theorem syncPre_append {s : Side} {u : Wall} {v : ℕ → Wall} {A B : Curve} {C D : ℕ → Curve}
     {x : ℝ} (hs : SyncPre s u v A C) (ht : Tendsto C atTop (𝓝 A))
     (hb : Piece8 s u A B x) (hd : ∀ n, Piece8 s (v n) (C n) (D n) x) :
     SyncPre s u v (A.join B) (fun n => (C n).join (D n)) := by
-  obtain ⟨m, L, Z, Z0, W, hZ, hW, h0, hlim⟩ := hs
+  obtain ⟨m, L, Z, Z0, W, hZ, hW, hL, h0, hlim⟩ := hs
   refine ⟨m+1, Fin.snoc L x, Fin.snoc Z A.finish, Z0, fun n => Fin.snoc (W n) (C n).finish,
-    AppendCuts hZ hb, fun n => ?_, h0, fun j => ?_⟩
+    AppendCuts hZ hb, fun n => ?_, ?_, h0, fun j => ?_⟩
   · rw [Fin.cons_snoc_eq_snoc_cons, Fin.cons_snoc_eq_snoc_cons]
     exact AppendCuts (hW n) (hd n)
+  · exact (Fin.snoc_castSucc (α := fun _ => ℝ) x L 0).trans hL
   · induction j using Fin.lastCases with
     | last =>
         simp only [Fin.snoc_last]

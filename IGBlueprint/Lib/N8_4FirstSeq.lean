@@ -493,7 +493,7 @@ theorem first_seq {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (hb : w.
     choose E hE hEP using hE
     have hqD : ∀ n, (q n).2.2.2 = D n := fun n => (hq4 n).trans (hDc n).symm
     refine ⟨0, fun _ => w.bottom, Fin.elim0, fun n => (D (n + M)).finish, fun _ => Fin.elim0,
-      ?_, fun n => ?_, ?_, fun j => j.elim0⟩
+      ?_, fun n => ?_, rfl, ?_, fun j => j.elim0⟩
     · rw [hPpast]
       exact hA
     · have h0 : Cuts8 .left (w.changeBottom (a (n + M))) (D (n + M)) (fun _ : Fin 1 => (0 : ℝ))
@@ -578,5 +578,282 @@ theorem first_seq {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (hb : w.
     WalkValue hk (hqok n) (hq3 n) (hq1 n ▸ hqwnr n) _ (hfm _ (hg n)) hC (fun _ => hgb _ _)
   rw [eW, ← tendsto_add_atTop_iff_nat M]
   exact hlim.congr fun n => (eq (n + M)).symm
+
+set_option maxHeartbeats 1000000 in
+/-- The same limit for a wall without jumps: both passes then end after one walk along the ray. -/
+theorem first_ray {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (hb : w.bottom < 0)
+    (hne : w.steps = []) {a : ℕ → ℝ} (ha : ∀ n, 0 < a n ∧ ∀ i, a n < w.pos i)
+    {c : ℕ → Stage} {ε : ℕ → ℝ} (hε : ∀ n, 0 < ε n) (hε0 : Tendsto ε atTop (𝓝 0))
+    (hc : ∀ n, FireOK k .left (passWord k .left (w.changeBottom (a n))) (c n))
+    (hlife : ∀ n, 0 < (c n).life) (hfin : ∀ n, (c n).life < ⊤)
+    (hsmall : ∀ n, ∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ (c n).life → ‖(c n).η t‖ < ε n)
+    (hsrc : ∀ n, Source8 k .left (w.changeBottom (a n))
+      (start8 (passWord k .left (w.changeBottom (a n)))) (c n))
+    (hreal : ∀ n, Realized k .left (w.changeBottom (a n))
+      (afterFire (start8 (passWord k .left (w.changeBottom (a n)))) (c n)))
+    (g : ℕ → Curve → ℝ) (f : Curve → ℝ) (hf : Measurable f) (hg : ∀ n, Measurable (g n))
+    {C : ℝ} (hC : 0 ≤ C) (hfb : ∀ x, |f x| ≤ C) (hgb : ∀ n x, |g n x| ≤ C)
+    (Hend : EndLimit .left w (fun n => w.changeBottom (a n)) g f) :
+    Tendsto (fun n => passValue k .left (w.steps.length + 1) (arcTest (g n))
+        (afterFire (start8 (passWord k .left (w.changeBottom (a n)))) (c n))) atTop
+      (𝓝 (passValue k .left (w.steps.length + 1) (arcTest f) (start8 (passWord k .left w)))) := by
+  set V : ℕ → Word := fun n => passWord k .left (w.changeBottom (a n)) with hVdef
+  set T : ℕ → ℝ≥0 := fun n => (c n).life.toNNReal with hTdef
+  set q : ℕ → CodedCursor := fun n => afterFire (start8 (V n)) (c n) with hqdef
+  set qw : ℕ → Word := fun n => (c n).reword (V n) (T n) with hqwdef
+  have hVv : ∀ n, (w.changeBottom (a n)).valid := fun n => changeBottom_valid hw (ha n).1 (ha n).2
+  have hVok : ∀ n, PassWordOK k .left (V n) := fun n => passWord_ok hk .left (hVv n)
+  have hT : ∀ n, (c n).life = (T n : ℝ≥0∞) := fun n => (ENNReal.coe_toNNReal (hfin n).ne).symm
+  have hT0 : ∀ n, 0 < T n := by
+    intro n
+    have := hlife n
+    rw [hT n] at this
+    exact_mod_cast this
+  have hwf := fun n => (hc n).2.2.2.2.2.2.1 (T n) (hT n).symm
+  have hZ := fun n => ZCodeTip (hc n) (hfin n).ne
+  have hstart : ∀ n, (c n).path.start = pt 0 := fun n => by
+    rw [N4_3Start.path_start (hc n).1]
+    simp [realPt]
+  have hη0 : ∀ n, (c n).η 0 = 0 := fun n => (hc n).1.1.1
+  have hsp := fun n => small_path (hc n).1 (hfin n) (hc n).2.2.1 (hη0 n) (hε n) (hsmall n)
+  have hpath : Tendsto (fun n => (c n).path) atTop (𝓝 (Curve.const (pt 0))) := by
+    have h1 : Tendsto (fun n => PathMeasurable.raw (c n)) atTop
+        (𝓝 (ContinuousMap.const _ (pt 0))) := by
+      refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg)
+        (fun n => (hsp n).2) ?_)
+      simpa using hε0.const_mul 2
+    rw [const_eq_ofRaw]
+    exact ((CurveBorel.continuous_ofRaw.tendsto _).comp h1).congr fun n => (hsp n).1.symm
+  have hcl : ∀ n, (c n).path.trace ⊆ closure half := fun n => path_in_closure_half (hc n).1
+  have hq : ∀ n, q n = (zCode (c n), qw n, false, (c n).path) := by
+    intro n
+    show afterFire (start8 (V n)) (c n) = _
+    unfold afterFire start8
+    have e : Curve.ofRaw (PathMeasurable.raw (c n)) = (c n).path := (hsp n).1.symm
+    simp only [if_neg (hfin n).ne, e, mapCurve_idCode' (hcl n),
+      N7_3Geometry.const_join_eq (hstart n)]
+    rw [N42_1WordReads.rewordC_eq (hc n).2.2.2.2.2.2.2.2]
+    exact Prod.ext (compCode_idCode' (hZ n).2.1) rfl
+  have hcharts : Tendsto (fun n => zCode (c n)) atTop (𝓝 idCode) := by
+    refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg)
+      (g := fun n => 320 * ε n) (fun n => ?_) (by simpa using hε0.const_mul 320))
+    have := hε n
+    rw [ContinuousMap.dist_le (by positivity)]
+    intro z
+    exact small_chartCode (hc n).1 (hc n).2.1 (hc n).2.2.1 (hT0 n) (hT n) (hε n) (hsmall n) z
+  have hidx : ∀ i : w.Idx, False := fun i => by
+    have h : i.1 < w.steps.length := i.2
+    have h0 : w.steps.length = 0 := by rw [hne]; rfl
+    omega
+  have hform := fun n => small_form hk hw (ha n).1 (ha n).2 (hc n) (hT0 n) (hT n) (hε n)
+    (hsmall n) (fun i => (hidx i).elim) (fun i => (hidx i).elim)
+  choose l δ hqw hlsnd _ _ _ using hform
+  have hfar0 : farOf w = [] := by simp [farOf, hne]
+  have hl : ∀ n, l n = [] := by
+    intro n
+    have h := congrArg List.length (hlsnd n)
+    rw [hfar0] at h
+    exact List.length_eq_zero_iff.1 (by simpa using h)
+  have hqwl : ∀ n, qw n = ⟨[(0, -2 - w.bottom), (0, 2 * w.bottom)], [(δ n, avoid k)]⟩ := by
+    intro n
+    have h : qw n = ⟨(0, -2 - w.bottom) :: (0, 2 * w.bottom) :: l n, [(δ n, avoid k)]⟩ := hqw n
+    rw [h, hl n]
+  have hqwok : ∀ n, PassWordOK k .left (qw n) := fun n => (hwf n).1
+  set W : Word := passWord k .left w with hWdef
+  have hWok : PassWordOK k .left W := passWord_ok hk .left hw
+  have hWl : W = ⟨[(0, -2 + w.bottom)], [(0, avoid k)]⟩ := by
+    rw [hWdef, passWord_left k hw, hfar0]
+  have hWcum : W.cum .left 0 = -2 + w.bottom := by
+    rw [cum_left, hWl]
+    show (∑ i : Fin ([(0, -2 + w.bottom)] : Marks).length,
+      (([(0, -2 + w.bottom)] : Marks).get i).2 *
+        (if |(([(0, -2 + w.bottom)] : Marks).get i).1| ≤ (0 : ℝ) then (1 : ℝ) else 0)) = _
+    rw [sum_marks [(0, -2 + w.bottom)] (fun x => if |x| ≤ (0 : ℝ) then (1 : ℝ) else 0)]
+    simp
+  have hWnr : ¬W.ready := by
+    rw [← N42_1EventRead.ready_eq hWok.1]
+    rintro ⟨h, -⟩
+    rw [hWcum] at h
+    linarith
+  have hqcum : ∀ n, (qw n).cum .left 0 = -2 + w.bottom := by
+    intro n
+    rw [cum_left, hqwl n]
+    show (∑ i : Fin ([(0, -2 - w.bottom), (0, 2 * w.bottom)] : Marks).length,
+      (([(0, -2 - w.bottom), (0, 2 * w.bottom)] : Marks).get i).2 *
+        (if |(([(0, -2 - w.bottom), (0, 2 * w.bottom)] : Marks).get i).1| ≤ (0 : ℝ)
+          then (1 : ℝ) else 0)) = _
+    rw [sum_marks [(0, -2 - w.bottom), (0, 2 * w.bottom)]
+      (fun x => if |x| ≤ (0 : ℝ) then (1 : ℝ) else 0)]
+    simp
+    ring
+  have hqwnr : ∀ n, ¬(qw n).ready := by
+    intro n
+    rw [← N42_1EventRead.ready_eq (hqwok n).1]
+    rintro ⟨h, -⟩
+    rw [hqcum n] at h
+    linarith
+  have heW : W.sites .left ∩ Side.left.ray = ∅ := by
+    refine eq_empty_iff_forall_notMem.2 ?_
+    rintro x ⟨⟨b, hxb⟩, hx⟩
+    rw [hWl] at hxb
+    have e : x = 0 := by
+      have : (x, b) ∈ ([(0, -2 + w.bottom)] : Marks) := hxb
+      simp at this
+      exact this.1
+    have h0 : 0 < Side.left.sign * x := hx
+    rw [e, mul_zero] at h0
+    exact lt_irrefl _ h0
+  have heq : ∀ n, (qw n).sites .left ∩ Side.left.ray = ∅ := by
+    intro n
+    refine eq_empty_iff_forall_notMem.2 ?_
+    rintro x ⟨⟨b, hxb⟩, hx⟩
+    rw [hqwl n] at hxb
+    have e : x = 0 := by
+      have : (x, b) ∈ ([(0, -2 - w.bottom), (0, 2 * w.bottom)] : Marks) := hxb
+      simp at this
+      rcases this with h | h
+      · exact h.1
+      · exact h.1
+    have h0 : 0 < Side.left.sign * x := hx
+    rw [e, mul_zero] at h0
+    exact lt_irrefl _ h0
+  have hq1 : ∀ n, (q n).2.1 = qw n := fun n => by rw [hq n]
+  have hq3 : ∀ n, (q n).2.2.1 = false := fun n => by rw [hq n]
+  have hq4 : ∀ n, (q n).2.2.2 = (c n).path := fun n => by rw [hq n]
+  have hq5 : ∀ n, (q n).1 = zCode (c n) := fun n => by rw [hq n]
+  have hwalk : ∀ x : CodedCursor, x.2.1.sites .left ∩ Side.left.ray = ∅ →
+      (afterWalk k .left x).2.2.2 = x.2.2.2.join (mapCurve x.1 (alongRay .left)) := by
+    intro x hx
+    unfold afterWalk
+    rw [if_pos hx]
+  have hfm : ∀ h : Curve → ℝ, Measurable h → Measurable (arcTest h) := by
+    intro h hh
+    unfold arcTest
+    exact hh.comp (measurable_snd.comp (measurable_snd.comp measurable_snd))
+  have hval : ∀ h : Curve → ℝ, Measurable h → (∀ x, |h x| ≤ C) → ∀ x : CodedCursor,
+      PassWordOK k .left x.2.1 → x.2.2.1 = false → ¬x.2.1.ready →
+      passValue k .left (w.steps.length + 1) (arcTest h) x = h (afterWalk k .left x).2.2.2 := by
+    intro h hh hhb x hx hlive hnr
+    have e : w.steps.length + 1 = 0 + 1 := by rw [hne]; rfl
+    rw [e, WalkValue hk hx hlive hnr 0 (hfm h hh) hC (fun _ => hhb _)]
+    exact (PassValueMeas hk .left 0 (hfm h hh) hC (fun _ => hhb _)).2.2.2.2 _
+  have eP : passValue k .left (w.steps.length + 1) (arcTest f) (start8 W) =
+      f (afterWalk k .left (start8 W)).2.2.2 := hval f hf hfb (start8 W) hWok rfl hWnr
+  have eQ : (fun n => passValue k .left (w.steps.length + 1) (arcTest (g n)) (q n)) =
+      fun n => g n (afterWalk k .left (q n)).2.2.2 := funext fun n =>
+    hval (g n) (hg n) (hgb n) (q n) (hq1 n ▸ hqwok n) (hq3 n) (hq1 n ▸ hqwnr n)
+  rw [eP, eQ]
+  have hPreal : Realized k .left w (start8 W) := BeginRealized hk .left hw
+  have hA := RayAffine (p := start8 W) hk hw hWok hPreal hWnr heW
+  have hAq := fun n => RayAffine (p := q n) hk (hVv n) (hq1 n ▸ hqwok n) (hreal n)
+    (hq1 n ▸ hqwnr n) (hq1 n ▸ heq n)
+  have free : ∀ (u : Wall) (A : Curve), ArcGood8 .left u A → Free8 .left A := by
+    rintro u A ⟨Pa, hs, -, hP, rfl⟩
+    exact ⟨hP.2.2.1, hP.2.1, hs ▸ hP.2.2.2.1⟩
+  have hcP : Tendsto (fun n => (q n).1) atTop (𝓝 (start8 W).1) :=
+    hcharts.congr fun n => (hq5 n).symm
+  have hpast : Tendsto (fun n => (afterWalk k .left (q n)).2.2.2) atTop
+      (𝓝 (afterWalk k .left (start8 W)).2.2.2) := by
+    have h0 : (start8 W).2.2.2.finish = N8_2CodeCont.foldChart idCode (pt 0) :=
+      (StartTravel (k := k) (s := .left) (w := W) (v := fun _ => W) hWok (fun _ => hWok)
+        ⟨fun _ _ => rfl, fun _ _ _ => Iff.rfl, fun _ _ => tendsto_const_nhds,
+          fun _ _ _ _ h _ => h⟩).tip
+    have hr := alongRay_trace_subset .left
+    have hs := alongRay_start .left
+    have e : (fun n => (afterWalk k .left (q n)).2.2.2) =
+        fun n => (c n).path.join ((alongRay .left).map (N8_2CodeCont.foldChart (zCode (c n)))) := by
+      funext n
+      rw [hwalk (q n) (hq1 n ▸ heq n), hq4, hq5, mapCurve_eq_foldChart _ hr]
+    have e' : (afterWalk k .left (start8 W)).2.2.2 = (Curve.const (pt 0)).join
+        ((alongRay .left).map (N8_2CodeCont.foldChart idCode)) := by
+      rw [hwalk (start8 W) heW, mapCurve_eq_foldChart _ hr]
+      rfl
+    rw [e, e']
+    have hm := (N8_2FoldRead.continuous_foldRead.tendsto (idCode, alongRay .left)).comp
+      (hcharts.prodMk_nhds tendsto_const_nhds)
+    have j : (Curve.const (pt 0)).finish =
+        ((alongRay .left).map (N8_2CodeCont.foldChart idCode)).start := by
+      rw [(N7_3OnePass.map_ends (continuous_foldChart idCode).continuousOn hr).1, hs]
+      exact h0
+    have jn : ∀ n, (c n).path.finish =
+        ((alongRay .left).map (N8_2CodeCont.foldChart (zCode (c n)))).start := by
+      intro n
+      rw [(N7_3OnePass.map_ends (continuous_foldChart _).continuousOn hr).1, hs]
+      exact (hZ n).2.2.1.symm
+    rw [Metric.tendsto_nhds]
+    intro r hr0
+    filter_upwards [Metric.tendsto_nhds.1 hm r hr0, Metric.tendsto_nhds.1 hpath r hr0]
+      with n h2 h3
+    exact lt_of_le_of_lt (CurveMeas.dist_join_le (jn n) j) (max_lt h3 h2)
+  have hsync : SyncPre .left w (fun n => w.changeBottom (a n))
+      (afterWalk k .left (start8 W)).2.2.2 (fun n => (afterWalk k .left (q n)).2.2.2) := by
+    obtain ⟨B, hB, hBP⟩ := WalkJoin (s := .left) (u := w) (p := start8 W) hk hWok hPreal
+    have hBs : B.start = pt 0 := by
+      have h1 : (Curve.const (pt 0)).finish = pt 0 := N7_3Base.curve_const_run _ _
+      exact hBP.2.1.symm.trans h1
+    have hPB : (afterWalk k .left (start8 W)).2.2.2 = B :=
+      hB.trans (N7_3Geometry.const_join_eq hBs)
+    have hcumW : W.cum .left 0 + 2 = w.bottom := by rw [hWcum]; ring
+    have hAc : Cuts8 .left w B (fun _ : Fin 1 => w.bottom) Fin.elim0 := by
+      refine ⟨hBP.1, Fin.elim0, fun i => i.elim0, fun i => i.elim0, fun i => i.elim0,
+        fun t htt _ _ => ?_⟩
+      exact (hBP.2.2.2 t htt).trans hcumW
+    have hD : ∀ n, ∃ D : Curve, (q n).2.2.2 = (Curve.const (pt 0)).join D ∧
+        Piece8 .left (w.changeBottom (a n)) (Curve.const (pt 0)) D 0 := fun n =>
+      FireJoin (p := start8 (V n)) (hc n) (hsrc n)
+    choose D hD hDP using hD
+    have hDs : ∀ n, (D n).start = pt 0 := by
+      intro n
+      have h1 : (Curve.const (pt 0)).finish = pt 0 := N7_3Base.curve_const_run _ _
+      exact (hDP n).2.1.symm.trans h1
+    have hDc : ∀ n, D n = (c n).path := fun n => by
+      rw [← hq4 n, hD n, N7_3Geometry.const_join_eq (hDs n)]
+    have hqD : ∀ n, (q n).2.2.2 = D n := fun n => (hq4 n).trans (hDc n).symm
+    have hE := fun n => WalkJoin (s := .left) (u := w.changeBottom (a n)) (p := q n)
+      hk (hq1 n ▸ hqwok n) (hreal n)
+    choose E hE hEP using hE
+    refine ⟨0, fun _ => w.bottom, Fin.elim0, fun n => (D n).finish, fun _ => Fin.elim0,
+      ?_, fun n => ?_, rfl, ?_, fun j => j.elim0⟩
+    · rw [hPB]
+      exact hAc
+    · have h0 : Cuts8 .left (w.changeBottom (a n)) (D n) (fun _ : Fin 1 => (0 : ℝ))
+          Fin.elim0 := by
+        refine ⟨(hDP _).1, Fin.elim0, fun i => i.elim0, fun i => i.elim0, fun i => i.elim0,
+          fun t htt _ _ => ?_⟩
+        exact (hDP _).2.2.2 t htt
+      have h1 : Piece8 .left (w.changeBottom (a n)) (D n) (E n) w.bottom := by
+        have h := hEP n
+        rw [hqD n, hq1 n, hqcum n] at h
+        have e2 : -2 + w.bottom + 2 = w.bottom := by ring
+        rwa [e2] at h
+      have h2 := AppendCuts h0 h1
+      have eD : (afterWalk k .left (q n)).2.2.2 = (D n).join (E n) := by
+        rw [← hqD n]
+        exact hE n
+      have eL : (Fin.cons (0 : ℝ) (fun _ : Fin 1 => w.bottom) : Fin 2 → ℝ) =
+          Fin.snoc (fun _ : Fin 1 => (0 : ℝ)) w.bottom := by
+        funext i
+        fin_cases i <;> rfl
+      have eZ : (Fin.cons (D n).finish Fin.elim0 : Fin 1 → Sph) =
+          Fin.snoc Fin.elim0 (D n).finish := by
+        funext i
+        fin_cases i
+        rfl
+      show Cuts8 .left (w.changeBottom (a n)) (afterWalk k .left (q n)).2.2.2
+        (Fin.cons (0 : ℝ) (fun _ : Fin 1 => w.bottom)) (Fin.cons (D n).finish Fin.elim0)
+      rw [eD, eL, eZ]
+      exact h2
+    · have h : Tendsto (fun n => (c n).path.finish) atTop (𝓝 (pt 0)) := by
+        refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg)
+          (g := fun n => 2 * ε n) (fun n => ?_) (by simpa using hε0.const_mul 2))
+        rw [(hZ n).2.2.2]
+        refine (N37_3.dist_pt_le _ _).trans ?_
+        rw [sub_zero]
+        exact mul_le_mul_of_nonneg_left
+          (hsmall n _ (by rw [ENNReal.coe_toNNReal (hfin n).ne])).le zero_le_two
+      exact h.congr fun n => by rw [hDc]
+  exact Hend id tendsto_id _ _ hA.1 (fun n => (hAq n).1) hsync
+    (NormalLimit (free _ _ hA.1) (fun n => free _ _ (hAq n).1) hA.2 (fun n => (hAq n).2)
+      (FoldUniform hcP)) hpast
 
 end IGBlueprint.Lib.N8_4
