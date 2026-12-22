@@ -66,6 +66,9 @@ private theorem gen_eval {f : N4_6Gen.Gen → ℝ≥0 → ℝ} (hc : ∀ a, Cont
       (fun a => hc a) hm
   exact h.comp (hT.prodMk measurable_id)
 
+theorem measurable_cutTime_gen :
+    Measurable fun a : N4_6Gen.Gen => cutTime hnL hnR r a.1 := gen_TR hnL hnR r
+
 theorem measurable_cutState_gen :
     Measurable fun a : N4_6Gen.Gen => cutState hnL hnR r a.1 := by
   have hT := gen_TR hnL hnR r
