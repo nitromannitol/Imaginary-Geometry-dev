@@ -134,7 +134,7 @@ theorem measurable_keyF_dec :
     ((measurable_snd.add_const _).sub_const _)
   have h2 : Measurable fun p : BankCode × ℂ => (keyShift (keyDec k g p.1) : ℂ) :=
     Complex.measurable_ofReal.comp
-      (keyShift_measurable.comp ((measurable_keyDec k g).comp measurable_fst))
+      (measurable_keyShift.comp ((measurable_keyDec k g).comp measurable_fst))
   exact h1.sub h2
 
 theorem measurable_keyArg_dec :

@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N27_3ShoreMeas
 import IGBlueprint.Lib.N27_3ShoreChartLaw
 import IGBlueprint.Lib.N4_6Rs
 import InteractingSLE.Spec.Restart.FlowCodeWord
@@ -264,30 +265,6 @@ section Chart
 
 variable {k : ℝ} {g : GatePair}
 
-theorem measurable_keyVals : Measurable (keyVals (k := k) (g := g)) := by
-  have h1 : Measurable fun q : ShoreKey k g × ℕ => q.1.1.2 (q.2 : ℚ≥0) :=
-    measurable_from_prod_countable_left fun m =>
-      (measurable_pi_apply (m : ℚ≥0)).comp (measurable_snd.comp measurable_fst)
-  have h2 : Measurable fun K : ShoreKey k g => ⌈keyTime K⌉₊ :=
-    Nat.measurable_ceil.comp (InteractingSLE.LocalExt.measurable_histTime.comp measurable_fst)
-  exact h1.comp (measurable_id.prodMk h2)
-
-theorem keyShift_measurable : Measurable (keyShift (k := k) (g := g)) := by
-  unfold keyShift
-  by_cases h1 : ∃ j, (recWord k g).xR j = g.y - g.x
-  · simp only [dif_pos h1]
-    exact ((measurable_pi_apply h1.choose).comp
-      (measurable_snd.comp (measurable_snd.comp measurable_keyVals))).sub
-      (measurable_fst.comp measurable_keyVals)
-  · simp only [dif_neg h1]
-    by_cases h2 : ∃ i, (recWord k g).xL i = g.y - g.x
-    · simp only [dif_pos h2]
-      exact ((measurable_pi_apply h2.choose).comp
-        (measurable_fst.comp (measurable_snd.comp measurable_keyVals))).sub
-        (measurable_fst.comp measurable_keyVals)
-    · simp only [dif_neg h2]
-      exact measurable_const
-
 /-- The left and right mark positions of the key word. -/
 def posL (K : ShoreKey k g) (i : Fin (recWord k g).left.length) : ℝ :=
   (keyVals K).2.1 i - (keyVals K).1
@@ -397,7 +374,7 @@ theorem measurable_chartSteps_value :
 
 theorem measurable_chartWord : Measurable (chartWord (k := k) (g := g)) :=
   measurable_steps_word (b := chartSteps) measurable_chartPos chartSteps_changes
-    chartSteps_valid measurable_chartSteps_value keyShift_measurable k 0
+    chartSteps_valid measurable_chartSteps_value measurable_keyShift k 0
 
 end Chart
 
