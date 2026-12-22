@@ -46,7 +46,7 @@ this is a claim, not a merged proof. The transfer has started.
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
 | 29.13 | in work since 12:45 |
 | 39.2 | in work since 12:43 |
-| 43.3 | in work, in the wording of `main`; it follows in Lean from 43.2 and seven steps, five of them proved or almost proved, all others in work |
+| 43.3 | in work, in the wording of `main`; it follows in Lean from 43.2 and seven steps, three of them proved, the others in work |
 | 40.3 | in work since 12:47, in the wording of `main`; it follows in Lean from four parts, two of them in work |
 | 33.1 on `main` | proved also with `jointDisk` as in `Targets.lean`; comes to `main` with the next batch after 28.2, 28.3 and 10.7 |
 | 43.4 | since 13:18: truth test and reduction to steps in the wording of `main`, with 43.3 and 27.6 as hypotheses |
