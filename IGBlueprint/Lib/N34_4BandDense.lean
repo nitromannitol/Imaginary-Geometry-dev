@@ -211,29 +211,13 @@ theorem open_times_of_facts {c : Contour} (hc : c.atArea) (z : ℂ) (A B : Curve
 
 variable {Ω : Type} [MeasurableSpace Ω]
 
-/-- Both halves of the contour are in their open sides at a dense set of times. -/
-theorem open_times_dense (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
+/-- The ordinary contour of a sampled field is parametrized by area. -/
+theorem ae_atArea (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L : Ω → Ray)
     (h32_2 : ∀ (k : ℝ), flowing k →
       ContourVersion k (planeContour k) ∧ ∀ᵐ c ∂contourLaw k, c.atArea ∧ c.centered)
-    (h32_3 : ∀ {Ω : Type} [MeasurableSpace Ω] (k : ℝ) (P : Measure Ω)
-      (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray), flowing k →
-      IsProbabilityMeasure P →
-      ordinarySample P (.plane (period k)) k z (π/2) h L →
-      ordinarySample P (.plane (period k)) k z (-π/2) h R →
-      let H₀ := reduceField (period k) ∘ h
-      let c := planeContour k ∘ H₀
-      let Z := fun x => ((L x).ground,(L x).companion (R x))
-      let H₁ := fun x => (L x).groundField (.flow k 0 0) (h x)
-      (∀ᵐ x ∂P, (c x).commonBoundary z (planeBranch z (L x)) (planeBranch z (R x))) ∧
-      Recovers P (fun x => (c x).side z .left)
-        (fun x => (planeBranch z (L x), planeBranch z (R x))) ∧
-      Recovers P H₀ c ∧ Recovers P c H₀ ∧ wallSplit P Z H₁ c z)
-    (hk : 2 < k) (hu : k < 4) (hp : IsProbabilityMeasure P)
-    (hl : ordinarySample P (.plane (period k)) k z (π/2) h L)
-    (hr : ordinarySample P (.plane (period k)) k z (-π/2) h R) :
-    ∀ᵐ x ∂P, ∀ e : Side, unitInterval ⊆ closure {s : ℝ | s ∈ unitInterval ∧
-      ((ordinaryContour k (h x)).outward z e).run s
-        ∈ onSphere ((ordinaryContour k (h x)).openSide z e)} := by
+    (hk : 2 < k) (hu : k < 4)
+    (hl : ordinarySample P (.plane (period k)) k z (π/2) h L) :
+    ∀ᵐ x ∂P, (ordinaryContour k (h x)).atArea := by
   have hk0 : 0 < k := by linarith
   have hflow : flowing k := ⟨hk0, hu⟩
   have hper : (Seed.flow k 0 0).r = period k := by
@@ -286,6 +270,33 @@ theorem open_times_dense (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneF
     rw [← hY] at h2
     filter_upwards [ae_of_ae_map hm h2] with x hx
     exact hx.1
+  exact harea
+
+/-- Both halves of the contour are in their open sides at a dense set of times. -/
+theorem open_times_dense (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
+    (h32_2 : ∀ (k : ℝ), flowing k →
+      ContourVersion k (planeContour k) ∧ ∀ᵐ c ∂contourLaw k, c.atArea ∧ c.centered)
+    (h32_3 : ∀ {Ω : Type} [MeasurableSpace Ω] (k : ℝ) (P : Measure Ω)
+      (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray), flowing k →
+      IsProbabilityMeasure P →
+      ordinarySample P (.plane (period k)) k z (π/2) h L →
+      ordinarySample P (.plane (period k)) k z (-π/2) h R →
+      let H₀ := reduceField (period k) ∘ h
+      let c := planeContour k ∘ H₀
+      let Z := fun x => ((L x).ground,(L x).companion (R x))
+      let H₁ := fun x => (L x).groundField (.flow k 0 0) (h x)
+      (∀ᵐ x ∂P, (c x).commonBoundary z (planeBranch z (L x)) (planeBranch z (R x))) ∧
+      Recovers P (fun x => (c x).side z .left)
+        (fun x => (planeBranch z (L x), planeBranch z (R x))) ∧
+      Recovers P H₀ c ∧ Recovers P c H₀ ∧ wallSplit P Z H₁ c z)
+    (hk : 2 < k) (hu : k < 4) (hp : IsProbabilityMeasure P)
+    (hl : ordinarySample P (.plane (period k)) k z (π/2) h L)
+    (hr : ordinarySample P (.plane (period k)) k z (-π/2) h R) :
+    ∀ᵐ x ∂P, ∀ e : Side, unitInterval ⊆ closure {s : ℝ | s ∈ unitInterval ∧
+      ((ordinaryContour k (h x)).outward z e).run s
+        ∈ onSphere ((ordinaryContour k (h x)).openSide z e)} := by
+  have hflow : flowing k := ⟨by linarith, hu⟩
+  have harea := ae_atArea k P z h L h32_2 hk hu hl
   have hcb := (h32_3 k P z h L R hflow hp hl hr).1
   filter_upwards [harea, hcb] with x ha hb
   intro e
