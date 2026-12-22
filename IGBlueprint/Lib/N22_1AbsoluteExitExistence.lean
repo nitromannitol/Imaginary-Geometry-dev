@@ -10,20 +10,29 @@ open scoped ENNReal NNReal Classical
 namespace IGBlueprint.Lib.N22_1
 open IGBlueprint IGBlueprint.Lib N20_0 N21_2 N25_2 LQGMetric
 
-/-- The genuine absolute entrance intensity restricted to its first exit
-has the complete marked laws and the original unpinned field marginal. -/
-theorem exists_absolute_exit_with_source (p : Seed) (hp : p.good) {U V : Window}
+/-- Restrict the specified full absolute entrance source, retaining
+the exact field marginal and its full stopped conditional law. -/
+theorem absolute_exit_from_law (p : Seed) (hp : p.good) {U V : Window}
     (hV : exitWindow V U) {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P) :
-    ∃ Q : Measure N21_2.EntranceSample,∃ _ : IsProbabilityMeasure Q,∃ F : N21_2.EntranceSample→PlaneField,
-      Measurable F ∧ Q.map (entranceJoin p)=entrance p ∧
-      (∀ᵐ x∂Q,reduceField p.r (F x)=reduceField p.r x.2) ∧
+    [IsProbabilityMeasure P] {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P)
+    (Q : Measure N21_2.EntranceSample) [IsProbabilityMeasure Q]
+    (F : N21_2.EntranceSample→PlaneField) (hF : Measurable F)
+    (hMarg : (ENNReal.ofReal p.r • (Q.prod (Measure.count : Measure ℤ)).map
+      (absoluteSampler p F)).map Prod.snd=(P.prod volume).map (model 1 h))
+    (hCan : ∀ᵐ x∂(ENNReal.ofReal p.r • (Q.prod (Measure.count : Measure ℤ)).map
+      (absoluteSampler p F)),∀ t,x.1.canonicalTo t)
+    (hGiven : let J := ENNReal.ofReal p.r • (Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F)
+      ∀ τ : PlaneRay→ℝ,RecordStop (J.map Prod.fst) PlaneRay.absolute τ →
+        let H := markedObservation τ
+        ∃ K : Kernel MarkedHistory PlaneField,∃ _ : IsMarkovKernel K,∃ M : MarkedHistory→PlaneField,
+          Measurable M ∧ Given J H Prod.snd K ∧
+          (∀ φ : PlaneTest,∀ᵐ x∂J,(K (H x)).map (fun g=>g φ)=gaussianReal (M (H x) φ)
+            (greenCov (x.1.outside (τ x.1)) φ φ).toNNReal) ∧
+          ∀ᵐ x∂J,x.1.hasBanks p (τ x.1) ∧ Represents (M (H x)) (x.1.outside (τ x.1)) (x.1.mean p (τ x.1))) :
       let S := ENNReal.ofReal p.r • (Q.prod (Measure.count : Measure ℤ))
       let I := absoluteSampler p F
       let J := S.map (fun x=>((I x).1.exitRay V,(I x).2))
       AbsoluteExitLaw p V J ∧ J.map Prod.snd=(P.prod volume).map (model 1 h) := by
-  obtain ⟨Q,hQ,F,hF,hJoin,hRed,hMarg,hFin,hCan,hGiven⟩ := exists_absolute_law_with_lift p hp hh
-  letI := hQ
   let T := Q.prod (Measure.count : Measure ℤ)
   let S := ENNReal.ofReal p.r • T
   let I := absoluteSampler p F
@@ -63,7 +72,7 @@ theorem exists_absolute_exit_with_source (p : Seed) (hp : p.good) {U V : Window}
   let J := S.map (fun x=>((R x).exitRay V,G x))
   have hMap : AEMeasurable (fun x=>((R x).exitRay V,G x)) S :=
     (aemeasurable_exitRay hR hc V).prodMk hG.aemeasurable
-  refine ⟨Q,hQ,F,hF,hJoin,hRed,absolute_exit_law_of_stop hR hG p V hV.1 hc hGeom hStopped ?_,?_⟩
+  refine ⟨absolute_exit_law_of_stop hR hG p V hV.1 hc hGeom hStopped ?_,?_⟩
   · intro τ hτ
     have hRay : S.map R=(ENNReal.ofReal p.r • T.map I).map Prod.fst := by
       rw [←hJ,Measure.map_map measurable_fst hI]
@@ -96,6 +105,23 @@ theorem exists_absolute_exit_with_source (p : Seed) (hp : p.good) {U V : Window}
     rw [show J=S.map (fun x=>((R x).exitRay V,G x)) from rfl,
       AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable hMap]
     exact hMarg'
+
+/-- The genuine absolute entrance intensity restricted to its first exit
+has the complete marked laws and the original unpinned field marginal. -/
+theorem exists_absolute_exit_with_source (p : Seed) (hp : p.good) {U V : Window}
+    (hV : exitWindow V U) {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P) :
+    ∃ Q : Measure N21_2.EntranceSample,∃ _ : IsProbabilityMeasure Q,∃ F : N21_2.EntranceSample→PlaneField,
+      Measurable F ∧ Q.map (entranceJoin p)=entrance p ∧
+      (∀ᵐ x∂Q,reduceField p.r (F x)=reduceField p.r x.2) ∧
+      let S := ENNReal.ofReal p.r • (Q.prod (Measure.count : Measure ℤ))
+      let I := absoluteSampler p F
+      let J := S.map (fun x=>((I x).1.exitRay V,(I x).2))
+      AbsoluteExitLaw p V J ∧ J.map Prod.snd=(P.prod volume).map (model 1 h) := by
+  obtain ⟨Q,hQ,F,hF,hJoin,hRed,hMarg,hFin,hCan,hGiven⟩ := exists_absolute_law_with_lift p hp hh
+  letI := hQ
+  obtain ⟨hLaw,hMarg'⟩ := absolute_exit_from_law p hp hV hh Q F hF hMarg hCan hGiven
+  exact ⟨Q,hQ,F,hF,hJoin,hRed,hLaw,hMarg'⟩
 
 /-- The genuine absolute entrance intensity restricted to its first exit
 has the complete marked laws and the original unpinned field marginal. -/
