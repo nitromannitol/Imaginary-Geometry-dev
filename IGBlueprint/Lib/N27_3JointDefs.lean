@@ -1,5 +1,7 @@
 import IGBlueprint.Lib.N27_3Defs
-import IGBlueprint.S27Arrival
+import IGBlueprint.S27ArrivalData
+import IGBlueprint.Arrivals
+import IGBlueprint.Capacity
 import IGBlueprint.S25Germ
 import IGBlueprint.S25Interior
 import IGBlueprint.S04Local
