@@ -145,6 +145,88 @@ private lemma calibrated_read {l : Lens} {a c : Passage} (ha : N34_3.ProperLine 
       hcal.1 t2 (hI' _) t1 (hI' _) h 2 h2r 1 h1r p2.symm p1.symm, hsel, add_zero]
     simpa using hsym
 
+/-- The pulled field as one measurable function of the chart, the constant of the turn and the
+field. The constant is not determined by the chart alone. -/
+theorem exists_fieldMap (p : Seed) (θ : ℝ) :
+    ∃ Ψ : SphereMap × ℝ × PlaneField → HField, Measurable Ψ ∧
+      ∀ l : Lens, l.valid → InjOn l.project H → ∀ (F : SphereMap) (f : PlaneField),
+        EqOn F l.chart (closure half) → Ψ (F, l.turn 1 2, f) = l.field p θ f := by
+  classical
+  let lm : SphereMap → ℂ → ℂ := fun F w => unpack (F (pt w))
+  have hlmm : ∀ w : ℂ, Measurable fun F : SphereMap => lm F w := fun w =>
+    measurable_unpack.comp (measurable_pi_apply (pt w))
+  have hHc : H ⊆ closure H := subset_closure
+  -- the charts and constants which some lens reads
+  let G : Set (SphereMap × ℝ × PlaneField) := {q | ∃ l : Lens, l.valid ∧
+    EqOn (lm q.1) l.liftMap (closure H) ∧ q.2.1 = l.turn 1 2 ∧ InjOn l.project H}
+  let fG : G → ℂ → ℂ := fun q z => Complex.exp (lm q.1.1 z)
+  let gG : G → ℂ → ℝ := fun q z => θ * p.σ - (p.A + p.σ) * (lm q.1.1 z).im -
+    p.b * (lm q.1.1 z).re - p.σ * argRead (lm q.1.1) q.1.2.1 z
+  have hGl : ∀ q : G, ∃ l : Lens, l.valid ∧ EqOn (lm q.1.1) l.liftMap (closure H) ∧
+      q.1.2.1 = l.turn 1 2 ∧ InjOn l.project H := fun q => q.2
+  have harg : ∀ (F : SphereMap) (c : ℝ) (l : Lens), l.valid →
+      EqOn (lm F) l.liftMap (closure H) → c = l.turn 1 2 →
+      ∀ z ∈ H, argRead (lm F) c z = l.argument z := by
+    intro F c l hv heq hc z hz
+    rw [argRead_congr (g := l.liftMap) (fun w hw => heq hw.1) c hz, hc, argRead_eq hv hz]
+  have hfd : ∀ q : G, DifferentiableOn ℂ (fG q) (points hWin) := by
+    intro q
+    obtain ⟨l, hv, heq, -, -⟩ := hGl q
+    have hd' := ((liftMap_diff hv).1).cexp
+    exact hd'.congr fun z hz => congrArg Complex.exp (heq (hHc hz))
+  have hfi : ∀ q : G, InjOn (fG q) (points hWin) := by
+    intro q
+    obtain ⟨l, -, heq, -, hinj⟩ := hGl q
+    exact hinj.congr fun z hz => (congrArg Complex.exp (heq (hHc hz))).symm
+  have hfm : ∀ z ∈ points hWin, Measurable fun q : G => fG q z := fun z _ =>
+    Complex.measurable_exp.comp ((hlmm z).comp (measurable_fst.comp measurable_subtype_coe))
+  have hgc : ∀ q : G, ContinuousOn (gG q) (points hWin) := by
+    intro q
+    obtain ⟨l, hv, heq, hc, -⟩ := hGl q
+    have hlc : ContinuousOn (lm q.1.1) H :=
+      ((liftMap_diff hv).1.continuousOn).congr fun z hz => heq (hHc hz)
+    have hac : ContinuousOn (fun z => argRead (lm q.1.1) q.1.2.1 z) H :=
+      (continuousOn_argument hv).congr fun z hz => harg _ _ l hv heq hc z hz
+    exact ((continuousOn_const.sub
+      (continuousOn_const.mul (Complex.continuous_im.comp_continuousOn hlc))).sub
+      (continuousOn_const.mul (Complex.continuous_re.comp_continuousOn hlc))).sub
+      (continuousOn_const.mul hac)
+  have hgm : ∀ z ∈ points hWin, Measurable fun q : G => gG q z := by
+    intro z hz
+    have hF : Measurable fun q : G => q.1.1 := measurable_fst.comp measurable_subtype_coe
+    have hz1 := (hlmm z).comp hF
+    have ha : Measurable fun q : G => argRead (lm q.1.1) q.1.2.1 z :=
+      measurable_argRead (X := G) (f := fun q => lm q.1.1) (c := fun q => q.1.2.1)
+        (fun w _ => (hlmm w).comp hF)
+        (measurable_fst.comp (measurable_snd.comp measurable_subtype_coe)) hz
+    exact ((measurable_const.sub
+      (measurable_const.mul (Complex.measurable_im.comp hz1))).sub
+      (measurable_const.mul (Complex.measurable_re.comp hz1))).sub
+      (measurable_const.mul ha)
+  have hmaps : ∀ q : G, MapsTo (fG q) (points hWin) (points (⊤ : Window)) :=
+    fun _ _ _ => trivial
+  have hΨ := N29_2.measurable_pullAdd_chartFamily (U := (⊤ : Window)) (V := hWin) fG gG
+    hfd hfi hmaps hfm hgc hgm
+  have hΦ : Measurable fun q : G => pullAdd hWin (fG q) (gG q) q.1.2.2 :=
+    hΨ.comp ((measurable_snd.comp (measurable_snd.comp measurable_subtype_coe)).prodMk
+      measurable_id)
+  obtain ⟨Ψ, hΨm, hΨe⟩ := Measurable.exists_eq_measurable_comp
+    (f := (Subtype.val : G → SphereMap × ℝ × PlaneField)) hΦ
+  refine ⟨Ψ, hΨm, fun l hv hinj F f hF => ?_⟩
+  have heq : EqOn (lm F) l.liftMap (closure H) := fun w hw => by
+    show unpack (F (pt w)) = unpack (l.chart (pt w))
+    rw [hF (pt_closure_half hw)]
+  have hq : (F, l.turn 1 2, f) ∈ G := ⟨l, hv, heq, rfl, hinj⟩
+  have hYq := congrFun hΨe ⟨_, hq⟩
+  simp only [Function.comp_apply] at hYq
+  rw [← hYq]
+  show pullAdd hWin (fG ⟨_, hq⟩) (gG ⟨_, hq⟩) _ = pullAdd hWin l.project _ _
+  refine N4_6FieldRead.pullAdd_congr_on _ (fun z hz => ?_) (fun z hz => ?_)
+  · exact congrArg Complex.exp (heq (hHc hz))
+  · show θ * p.σ - (p.A + p.σ) * (lm F z).im - p.b * (lm F z).re -
+      p.σ * argRead (lm F) (l.turn 1 2) z = _
+    rw [harg F _ l hv heq rfl z hz, heq (hHc hz)]
+
 /-- N4. A measurable version of the pulled field, given the chart reading. -/
 theorem names_field {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
     {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray}
@@ -303,79 +385,31 @@ theorem names_field {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
       exact connectedComponentIn_subset _ _
     rw [N29_5.gapRegion_eq (N29_5.deckPair_of_strip hs')] at hsub
     obtain ⟨-, hinj, hmaps, -⟩ := liftMap_diff hv
-    exact (N29_5.exp_injOn_gap (N29_5.deckPair_of_strip hs')).comp hinj fun z hz => hsub (hmaps hz)
-  -- the field on the set where some lens reads correctly
-  let G : Set Ω := {x | ∃ l : Lens, l.valid ∧ EqOn (lm x) l.liftMap (closure H) ∧
-    c x = l.turn 1 2 ∧ InjOn l.project H}
-  let fG : G → ℂ → ℂ := fun x z => Complex.exp (lm x.1 z)
-  let gG : G → ℂ → ℝ := fun x z => θ 1 * p.σ - (p.A + p.σ) * (lm x.1 z).im -
-    p.b * (lm x.1 z).re - p.σ * argRead (lm x.1) (c x.1) z
-  have hGl : ∀ x : G, ∃ l : Lens, l.valid ∧ EqOn (lm x.1) l.liftMap (closure H) ∧
-      c x.1 = l.turn 1 2 ∧ InjOn l.project H := fun x => x.2
-  have hHc : H ⊆ closure H := subset_closure
-  have harg : ∀ (x : Ω) (l : Lens), l.valid → EqOn (lm x) l.liftMap (closure H) →
-      c x = l.turn 1 2 → ∀ z ∈ H, argRead (lm x) (c x) z = l.argument z := by
-    intro x l hv heq hcx z hz
-    rw [argRead_congr (g := l.liftMap) (fun w hw => heq hw.1) (c x) hz, hcx, argRead_eq hv hz]
-  have hfd : ∀ x : G, DifferentiableOn ℂ (fG x) (points hWin) := by
-    intro x
-    obtain ⟨l, hv, heq, -, -⟩ := hGl x
-    have hd' := ((liftMap_diff hv).1).cexp
-    exact hd'.congr fun z hz => congrArg Complex.exp (heq (hHc hz))
-  have hfi : ∀ x : G, InjOn (fG x) (points hWin) := by
-    intro x
-    obtain ⟨l, -, heq, -, hinj⟩ := hGl x
-    exact hinj.congr fun z hz => (congrArg Complex.exp (heq (hHc hz))).symm
-  have hfm : ∀ z ∈ points hWin, Measurable fun x : G => fG x z := fun z hz =>
-    Complex.measurable_exp.comp ((hlmm z (hHc hz)).comp measurable_subtype_coe)
-  have hgc : ∀ x : G, ContinuousOn (gG x) (points hWin) := by
-    intro x
-    obtain ⟨l, hv, heq, hcx, -⟩ := hGl x
-    have hlc : ContinuousOn (lm x.1) H :=
-      ((liftMap_diff hv).1.continuousOn).congr fun z hz => heq (hHc hz)
-    have hac : ContinuousOn (fun z => argRead (lm x.1) (c x.1) z) H :=
-      (continuousOn_argument hv).congr fun z hz => harg x.1 l hv heq hcx z hz
-    exact ((continuousOn_const.sub
-      (continuousOn_const.mul (Complex.continuous_im.comp_continuousOn hlc))).sub
-      (continuousOn_const.mul (Complex.continuous_re.comp_continuousOn hlc))).sub
-      (continuousOn_const.mul hac)
-  have hgm : ∀ z ∈ points hWin, Measurable fun x : G => gG x z := by
-    intro z hz
-    have hz1 := (hlmm z (hHc hz)).comp (measurable_subtype_coe (p := fun x => x ∈ G))
-    have ha : Measurable fun x : G => argRead (lm x.1) (c x.1) z :=
-      measurable_argRead (X := G) (f := fun x => lm x.1) (c := fun x => c x.1)
-        (fun w hw => (hlmm w hw.1).comp measurable_subtype_coe)
-        (hc.measurable_mk.comp measurable_subtype_coe) hz
-    exact ((measurable_const.sub
-      (measurable_const.mul (Complex.measurable_im.comp hz1))).sub
-      (measurable_const.mul (Complex.measurable_re.comp hz1))).sub
-      (measurable_const.mul ha)
-  have hmaps : ∀ x : G, MapsTo (fG x) (points hWin) (points (⊤ : Window)) :=
-    fun _ _ _ => trivial
-  have hΨ := N29_2.measurable_pullAdd_chartFamily (U := (⊤ : Window)) (V := hWin) fG gG
-    hfd hfi hmaps hfm hgc hgm
-  -- the measurable ground field
+    exact (N29_5.exp_injOn_gap (N29_5.deckPair_of_strip hs')).comp hinj
+      fun z hz => hsub (hmaps hz)
+  -- the measurable chart, ground field and field map
+  obtain ⟨Ψ, hΨm, hΨe⟩ := exists_fieldMap p (θ 1)
+  let F' : Ω → SphereMap := fun x z => if z ∈ closure half then F x z else pt 0
+  have hF' : Measurable F' := by
+    refine measurable_pi_iff.2 fun z => ?_
+    by_cases hz : z ∈ closure half
+    · simpa only [F', if_pos hz] using hF z hz
+    · simp only [F', if_neg hz]
+      exact measurable_const
   obtain ⟨μ₀, hμ⟩ := N29_7.Canonical.exists_pair_law hp hk (θ 0)
   have hGF : AEMeasurable (fun x => (γ x 0).groundField p (h x)) P :=
     (hμ (N29_7.OneRay.of_conicPair hg)).1.snd
   set K := hGF.mk _ with hK
-  have hΦ : Measurable fun x : G => pullAdd hWin (fG x) (gG x) (K x.1) :=
-    hΨ.comp ((hGF.measurable_mk.comp measurable_subtype_coe).prodMk measurable_id)
-  obtain ⟨Y, hY, hYe⟩ := Measurable.exists_eq_measurable_comp
-    (f := (Subtype.val : G → Ω)) hΦ
-  refine ⟨Y, hY, ?_⟩
-  filter_upwards [hread, hGF.ae_eq_mk] with x hx hKx l htag
-  obtain ⟨hv, heq, hcx, hinj⟩ := hx l htag
-  have hxG : x ∈ G := ⟨l, hv, heq, hcx, hinj⟩
-  have hYx := congrFun hYe ⟨x, hxG⟩
-  simp only [Function.comp_apply] at hYx
+  refine ⟨fun x => Ψ (F' x, c x, K x),
+    hΨm.comp (hF'.prodMk (hc.measurable_mk.prodMk hGF.measurable_mk)), ?_⟩
+  filter_upwards [hread, hFl, hGF.ae_eq_mk] with x hx hFx hKx l htag
+  obtain ⟨hv, -, hcx, hinj⟩ := hx l htag
   have hKx' : K x = (γ x 0).groundField p (h x) := hKx.symm
-  rw [← hYx, hKx']
-  show pullAdd hWin (fG ⟨x, hxG⟩) (gG ⟨x, hxG⟩) _ = pullAdd hWin l.project _ _
-  refine N4_6FieldRead.pullAdd_congr_on _ (fun z hz => ?_) (fun z hz => ?_)
-  · exact congrArg Complex.exp (heq (hHc hz))
-  · show θ 1 * p.σ - (p.A + p.σ) * (lm x z).im - p.b * (lm x z).re -
-      p.σ * argRead (lm x) (c x) z = _
-    rw [harg x l hv heq hcx z hz, heq (hHc hz)]
+  have hFe : EqOn (F' x) l.chart (closure half) := fun z hz => by
+    simp only [F', if_pos hz]
+    exact hFx l htag hz
+  show Ψ (F' x, c x, K x) = _
+  rw [hcx, hKx']
+  exact hΨe l hv hinj _ _ hFe
 
 end IGBlueprint.Lib.N29_8
