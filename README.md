@@ -15,6 +15,8 @@ complete: the table below says what is proved.
 - Results quoted from the literature are stated in `IGBlueprint/External/`.
 - [`docs/nodes.tsv`](docs/nodes.tsv) lists for every node its declaration, title, file, state and
   the named theorems its proof uses.
+  The states are `strict`, `modulo`, `written` and `open`; they are explained in the next section
+  (`written`: the proof is there, but it uses nodes that are not yet proved).
 
 A node without a proof has the body `by sorry`.
 
@@ -93,25 +95,22 @@ At present 20 statements are marked REPAIR and 7 CHECK_SCOPE.
 ## Building
 
 The project uses Lean 4.34.0-rc2 (see `lean-toolchain`), Mathlib at the revision in
-`lakefile.lean`, and the library in `formalizations/` of
+`lakefile.lean`, and the libraries in `formalizations/` of
 [`leobon12/lean-research`](https://github.com/leobon12/lean-research) at commit
-`0ffd58f86b0b856a455afb227d0d551721456bed`. That repository is private, so you need access to it.
+`0ffd58f86b0b856a455afb227d0d551721456bed`. That repository is private: you need access to it, and
+git must be able to fetch it over HTTPS without asking for a password (for example after
+`gh auth setup-git`).
 
-At present the upstream library has to be put in place by hand. The entry `ig` in this repository is
-a symbolic link that does not resolve in a fresh clone. Replace it by a link to the upstream
-`formalizations` directory:
+In a fresh clone run
 
 ```sh
-git clone https://github.com/leobon12/lean-research
-git -C lean-research checkout 0ffd58f86b0b856a455afb227d0d551721456bed
-# from the root of this repository:
-rm ig
-ln -s /path/to/lean-research/formalizations ig
 lake exe cache get
 lake build
 ```
 
-The build is large and takes a long time.
+Lake reads the commit of `lean-research` from `lakefile.lean` and `lake-manifest.json`, and checks
+it out under `.lake/packages/`. Nothing has to be copied or linked by hand. The build is large and
+takes a long time.
 
 ## Checking a node
 
