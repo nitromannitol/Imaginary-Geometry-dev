@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 12:15 US Eastern, by group L.
+Last change: 2026-12-22, 12:19 US Eastern, by group L.
 
 ## Rules
 
@@ -42,11 +42,11 @@ this is a claim, not a merged proof. The transfer has started.
 | 19.3 | in work; 19.1 is proved in the repaired form of group A |
 | 10.9, 18.1, 31.8 | partly done, continued from the late afternoon of 22 December |
 | 11.1 | in work, in the repaired form of 22 December; reduced to nine pieces, three of them proved |
-| 30.4, 30.5 | in work; 30.4 lacks one fact; 30.5 is proved from 30.4 and one more step |
-| 31.2 | proved from 30.5, which is its only open input |
+| 30.4, 30.5 | in work; both, and 31.2, follow in Lean from one fact which is being proved |
+| 31.2 | proved from the one open fact of 30.4 |
 | 32.3 | in work; 32.2 is proved |
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
-| 33.1 | in work, eight of eleven steps proved |
+| 33.1 | in work, nine of eleven steps proved |
 | 40.2 | in work, with the jointly measurable readers of group A |
 | 10.10, 13.4, 31.9 | next, as their inputs are finished |
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
