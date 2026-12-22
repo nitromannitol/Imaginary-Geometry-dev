@@ -237,13 +237,13 @@ node	declaration	title	file	state	external_theorems
 53.3	IGBlueprint.n53_3	Real target readings below eight	IGBlueprint/S53Readings.lean	open	
 53.4	IGBlueprint.n53_4	Conical entrance below eight	IGBlueprint/S53Dual.lean	open	
 53.5	IGBlueprint.n53_5	Whole conical duality and range	IGBlueprint/S53Dual.lean	open	
-54.1	IGBlueprint.n54_1	Hitting the further intersection on the outer side	IGBlueprint/S54Outer.lean	open	
+54.1	IGBlueprint.n54_1	Hitting the further intersection on the outer side	IGBlueprint/S54Outer.lean	strict	
 54.2	IGBlueprint.n54_2	Maximal folds of an ordinary conical source	IGBlueprint/S54Source.lean	open	
 54.3	IGBlueprint.n54_3	Additional incidence of the opposite bank	IGBlueprint/S54Source.lean	open	
 55.1	IGBlueprint.n55_1	Exact whole-plane levels on the two counterflow banks	IGBlueprint/S55Levels.lean	open	
 56.1	IGBlueprint.n56_1	High-variance original-circle spectrum	IGBlueprint/S56Circle.lean	open	
 56.2	IGBlueprint.n56_2	Chronological order at a mixed contact	IGBlueprint/S56Order.lean	open	
-56.3	IGBlueprint.n56_3	Contact dimension on a uniformized bank	IGBlueprint/S56Banks.lean	open	
+56.3	IGBlueprint.n56_3	Contact dimension on a uniformized bank	IGBlueprint/S56Banks.lean	strict	
 56.4	IGBlueprint.n56_4	Low-variance original-circle levels in the collision window	IGBlueprint/S56Circle.lean	open	
 56.5	IGBlueprint.n56_5	Signed determination and counterflow spectra	IGBlueprint/S56Circle.lean	open	
 56.6	IGBlueprint.n56_6	Ordinary plane and original-circle spectra	IGBlueprint/S56Ordinary.lean	open	
