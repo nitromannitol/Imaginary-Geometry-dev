@@ -2,6 +2,7 @@ import IGBlueprint.Lib.N8_1_Dilation
 import IGBlueprint.Lib.N8_1_Common
 import IGBlueprint.Lib.N8_1_Remainder
 import IGBlueprint.Lib.N8_1_Screen
+import IGBlueprint.Lib.StrongMarkovLive
 import IGBlueprint.Lib.N8_1_Coordinate
 import IGBlueprint.Updates
 import IGBlueprint.Lib.N6_1Final
@@ -596,11 +597,13 @@ theorem exists_diag_index (R : ℕ → ℕ) :
 set_option maxHeartbeats 8000000 in
 /-- Strengthened Clause 1 of `IGBlueprint.n8_1` providing `AlignAt w (v n) (ε n)` on the exact same
 coupling `J`. -/
-theorem n8_1_clause1_aligned {k : ℝ} (hk : ordinary k) {w : Word} {v : ℕ → Word}
+theorem n8_1_clause1_exact {k : ℝ} (hk : ordinary k) {w : Word} {v : ℕ → Word}
     (hm : Moving w v) (has : AllowedSplits k w v) :
     ∃ (J : ℕ → Measure (Stage × Stage)) (ε : ℕ → ℝ),
       JoinedStages k w v J ∧ Tendsto ε atTop (𝓝 0) ∧
-      HighProb J (fun n p => AlignAt w (v n) (ε n) p.1 p.2) := by
+      HighProb J (fun n p => AlignAt w (v n) (ε n) p.1 p.2 ∧
+        (p.1.life = ⊤ → ∀ q : ℚ, p.2.η (q : ℝ).toNNReal = p.1.η (q : ℝ).toNNReal ∧
+          p.2.W (q : ℝ).toNNReal = p.1.W (q : ℝ).toNNReal)) := by
   haveI : IsProbabilityMeasure (stageLaw k w) :=
     StageLaw.isProbabilityMeasure_of_isStageLaw (N2_6.isStageLaw_stageLaw hk.1 hm.1.1)
   haveI : ∀ n, IsProbabilityMeasure (stageLaw k (v n)) := fun n =>
@@ -1375,7 +1378,9 @@ theorem n8_1_clause1_aligned {k : ℝ} (hk : ordinary k) {w : Word} {v : ℕ →
               change dilation (dScale (some x) n : ℝ) (c.rep 1) = _
               exact congrArg _ (N61_1.run_of_mem (A := c) unitInterval.one_mem).symm
             rw [hfin, hcE, N61_1.dilation_realPt]
-  have hJalign : ∀ n, J_match n {p : Stage × Stage | ¬ AlignAt w (v n) (ε n) p.1 p.2} = 0 := fun n => by
+  have hJalign : ∀ n, J_match n {p : Stage × Stage | ¬ (AlignAt w (v n) (ε n) p.1 p.2 ∧
+      (p.1.life = ⊤ → ∀ q : ℚ, p.2.η (q : ℝ).toNNReal = p.1.η (q : ℝ).toNNReal ∧
+        p.2.W (q : ℝ).toNNReal = p.1.W (q : ℝ).toNNReal))} = 0 := fun n => by
     dsimp only [J_match]; split_ifs with hn
     swap; · simp
     refine le_antisymm ?_ (bot_le)
@@ -1391,10 +1396,27 @@ theorem n8_1_clause1_aligned {k : ℝ} (hk : ordinary k) {w : Word} {v : ℕ →
     rw [Finset.sum_eq_zero]
     intro ℓ hℓ
     obtain ⟨T, hTm, hTsub, hTmem⟩ := exists_measurable_alignAt w (v n) (ε n)
+    obtain ⟨Z, hZm, hZ⟩ : ∃ Z : Set (Stage × Stage), MeasurableSet Z ∧ ∀ p, p ∈ Z ↔
+        (p.1.life = ⊤ → ∀ q : ℚ, p.2.η (q : ℝ).toNNReal = p.1.η (q : ℝ).toNNReal ∧
+          p.2.W (q : ℝ).toNNReal = p.1.W (q : ℝ).toNNReal) := by
+      obtain ⟨hW, -, hlife, hη, -, -⟩ := N1_1.stage_meas
+      have hηt : ∀ t, Measurable (fun a : Stage => a.η t) := fun t => (measurable_pi_apply t).comp hη
+      have hWt : ∀ t, Measurable (fun a : Stage => a.W t) := fun t => (measurable_pi_apply t).comp hW
+      refine ⟨{p | p.1.life = ⊤}ᶜ ∪ ⋂ q : ℚ,
+        ({p | p.2.η (q : ℝ).toNNReal = p.1.η (q : ℝ).toNNReal} ∩
+          {p | p.2.W (q : ℝ).toNNReal = p.1.W (q : ℝ).toNNReal}), ?_, fun p => ?_⟩
+      · exact (measurableSet_eq_fun (hlife.comp measurable_fst) measurable_const).compl.union
+          (MeasurableSet.iInter fun q =>
+            (measurableSet_eq_fun ((hηt _).comp measurable_snd) ((hηt _).comp measurable_fst)).inter
+              (measurableSet_eq_fun ((hWt _).comp measurable_snd) ((hWt _).comp measurable_fst)))
+      · rw [mem_union, mem_iInter, imp_iff_not_or]
+        rfl
     refine le_antisymm ?_ (bot_le)
-    refine (measure_mono (show {p : Stage × Stage | ¬ AlignAt w (v n) (ε n) p.1 p.2} ⊆ Tᶜ from
-      fun p hp hpT => hp (hTsub p hpT))).trans ?_
-    rw [Measure.map_apply (hΦ_m ℓ n) hTm.compl]
+    refine (measure_mono (show {p : Stage × Stage | ¬ (AlignAt w (v n) (ε n) p.1 p.2 ∧
+        (p.1.life = ⊤ → ∀ q : ℚ, p.2.η (q : ℝ).toNNReal = p.1.η (q : ℝ).toNNReal ∧
+          p.2.W (q : ℝ).toNNReal = p.1.W (q : ℝ).toNNReal))} ⊆ (T ∩ Z)ᶜ from
+      fun p hp hpT => hp ⟨hTsub p hpT.1, (hZ p).1 hpT.2⟩)).trans ?_
+    rw [Measure.map_apply (hΦ_m ℓ n) (hTm.inter hZm).compl]
     have hae1 : ∀ᵐ c ∂subC ℓ n, (G_w c).path = c ∧ (G_w c).toDrive.frozen w ∧ (G_w c).generated ∧
         N2_8.SimpleStage (G_w c) ∧ (G_w c).W 0 = 0 :=
       Filter.Eventually.filter_mono (MeasureTheory.ae_mono (infMeasure_le_left.trans Measure.restrict_le_self))
@@ -1405,14 +1427,33 @@ theorem n8_1_clause1_aligned {k : ℝ} (hk : ordinary k) {w : Word} {v : ℕ →
         ((hGtil_ae ℓ n).mono fun c hc => ⟨hc.1, hc.2.1, hc.2.2.1, hc.2.2.2.1, hc.2.2.2.2.1⟩)
     have haeE : ∀ᵐ c ∂subC ℓ n, c ∈ E ℓ :=
       Filter.Eventually.filter_mono (MeasureTheory.ae_mono infMeasure_le_left) (ae_restrict_mem ((hE_meas ℓ).inter (N6_3Box.measurableSet_miss _)) |>.mono fun _ h => h.1)
-    have hgood : ∀ᵐ c ∂subC ℓ n, Φ ℓ n c ∈ T := by
+    have hgood : ∀ᵐ c ∂subC ℓ n, Φ ℓ n c ∈ T ∩ Z := by
       filter_upwards [hae1, hae2, haeE] with c h1 h2 hcE
       have hc_ne : (dScale ℓ n)⁻¹ ^ 2 ≠ 0 := pow_ne_zero 2 (inv_ne_zero (hdScale_pos ℓ n).ne')
       have hfro := N61_1.frozen_sdil hc_ne h2.2.1
-      refine hTmem (Φ ℓ n c).1 (Φ ℓ n c).2 ⟨h1.2.1.1, h1.2.1.2.1⟩ h1.2.2.1
-        ⟨hfro.1, hfro.2.1⟩ (N61_1.generated_sdil hc_ne h2.2.2.1) ?_
-      obtain ⟨hl0, hηW0⟩ := align_of_same_path_sdil_explicit h1.2.2.1 h2.2.2.1 h1.2.2.2.1 h2.2.2.2.1
+      have key := align_of_same_path_sdil_explicit h1.2.2.1 h2.2.2.1 h1.2.2.2.1 h2.2.2.2.1
         h1.2.1.1 h2.2.1.1 h1.2.2.2.2 h2.2.2.2.2 (h1.1.trans h2.1.symm) (hdScale_pos ℓ n)
+      refine ⟨hTmem (Φ ℓ n c).1 (Φ ℓ n c).2 ⟨h1.2.1.1, h1.2.1.2.1⟩ h1.2.2.1
+        ⟨hfro.1, hfro.2.1⟩ (N61_1.generated_sdil hc_ne h2.2.2.1) ?_, (hZ _).2 fun htop q => ?_⟩
+      swap
+      · have htop' : (G_w c).life = ⊤ := htop
+        cases ℓ with
+        | some x =>
+          exfalso
+          have hfin : (G_w c).path.finish = pole := StrongMarkov.path_finish' h1.2.2.1 htop'
+          rw [h1.1] at hfin
+          exact OnePoint.coe_ne_infty _ (hcE.symm.trans hfin)
+        | none =>
+          have h := key.2 (q : ℝ).toNNReal (by rw [htop']; exact le_top)
+          have hd1 : dScale none n = 1 := rfl
+          have e1 : (dScale none n) ^ 2 * (q : ℝ).toNNReal = (q : ℝ).toNNReal := by
+            rw [hd1, one_pow, one_mul]
+          rw [e1] at h
+          obtain ⟨hηq, hWq⟩ := h
+          rw [show (((dScale none n : ℝ≥0) : ℝ) : ℂ) = 1 by rw [hd1]; simp, one_mul] at hηq
+          rw [show ((dScale none n : ℝ≥0) : ℝ) = 1 by rw [hd1]; simp, one_mul] at hWq
+          exact ⟨hηq, hWq⟩
+      obtain ⟨hl0, hηW0⟩ := key
       exact ⟨dScale ℓ n, hdScale_pos ℓ n, hε_ge ℓ hℓ n, by
         cases ℓ with
         | none => left; rfl
@@ -1570,7 +1611,19 @@ theorem n8_1_clause1_aligned {k : ℝ} (hk : ordinary k) {w : Word} {v : ℕ →
   choose J hJc _ hJerr using fun n => exists_coupling_extending (hJ1 n) (hJ2 n)
   refine ⟨J, ε, hJc, hε_lim, ?_⟩
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hrem_lim
-    (fun _ => bot_le) (fun n => hJerr n {p | AlignAt w (v n) (ε n) p.1 p.2} (hJalign n))
+    (fun _ => bot_le) (fun n => hJerr n {p | AlignAt w (v n) (ε n) p.1 p.2 ∧
+      (p.1.life = ⊤ → ∀ q : ℚ, p.2.η (q : ℝ).toNNReal = p.1.η (q : ℝ).toNNReal ∧
+        p.2.W (q : ℝ).toNNReal = p.1.W (q : ℝ).toNNReal)} (hJalign n))
+
+/-- The couplings of `n8_1_clause1_exact`, with the alignment alone. -/
+theorem n8_1_clause1_aligned {k : ℝ} (hk : ordinary k) {w : Word} {v : ℕ → Word}
+    (hm : Moving w v) (has : AllowedSplits k w v) :
+    ∃ (J : ℕ → Measure (Stage × Stage)) (ε : ℕ → ℝ),
+      JoinedStages k w v J ∧ Tendsto ε atTop (𝓝 0) ∧
+      HighProb J (fun n p => AlignAt w (v n) (ε n) p.1 p.2) := by
+  obtain ⟨J, ε, hJ, hε, hHP⟩ := n8_1_clause1_exact hk hm has
+  exact ⟨J, ε, hJ, hε, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hHP
+    (fun _ => bot_le) (fun n => measure_mono fun p hp h => hp h.1)⟩
 
 /-- The first clause of `IGBlueprint.n8_1`: for `ordinary k`, `Moving w v` and
 `AllowedSplits k w v` there are couplings `J n` of `stageLaw k w` and `stageLaw k (v n)` and

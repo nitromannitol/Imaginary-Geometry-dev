@@ -12,16 +12,16 @@ def WitnessStops (d : TargetFrame) (u : ℂ) (C : Chamber) (D₀ : RoundCell) :=
   let q := d.relative D₀ u
   let F := d.toCell D₀
   let h := d.gapField D₀
-  let P := d.entered C
-  let e := d.p
+  let P := (fusedAt d.K d.w d.g u).past
+  let e := if d.e = pole then (0 : ℝ) else -d.p⁻¹
   ∀ s : Side,
     let A := stoppedArm d.K (D₀.b.innerWord d.K) q h s
     let B := stoppedArm d.K d.w u d.g s
     let Y := d.ambient s
-    let S := {x : ℝ | realPt x ∈ P.trace ∧
+    let S := {x : ℝ | realPt x ∈ exchange '' P.trace ∧
       if s = .right then max 0 e < x else x < min 0 e}
     ∃ p ∈ S, (if s = .right then IsLeast S p else IsGreatest S p) ∧
-      B.finish = realPt p ∧
+      B.finish = exchange (realPt p) ∧
       ∃ T : Curve, T.subarc Y ∧ B = (A.map F).join T
 
 def regularFlanks (K : ℝ) (w : Word) (u : ℂ) (g : HField) :=
@@ -39,7 +39,8 @@ def regularFlanks (K : ℝ) (w : Word) (u : ℂ) (g : HField) :=
             (∀ v ∈ V, ∀ y ∈ W,
               (stoppedLoop K w u g E).indexAt v =
               (stoppedLoop K w u g E).indexAt y + 1) ∧
-            (if s = .right then pt '' V ⊆ C else pt '' W ⊆ C)
+            pt '' (V ∪ W) ⊆ half \ ((X .left).trace ∪ (X .right).trace) ∧
+            (pt '' V ⊆ C ∨ pt '' W ⊆ C)
 
 def stoppedCode (K : ℝ) (w : Word) (z : SeedList) (g : HField) :=
   fun i (s : Side) => stoppedArm K w (z i) g s
