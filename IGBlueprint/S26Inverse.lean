@@ -1,5 +1,7 @@
 import IGBlueprint.Capacity
 import IGBlueprint.S24Coordinate
+import IGBlueprint.Lib.N22_1FullLocalUnique
+import IGBlueprint.Lib.N26_1Root
 
 set_option autoImplicit false
 noncomputable section
@@ -21,7 +23,8 @@ theorem n26_1 (k : ℝ) (hk : flowing k) (U : Window) (m : ℂ → ℝ) (hu : pr
       let Z := fun y : MaxPair U => fun i => (y.1 i).exitPath (V i)
       Recovers (J.restrict {y | divergent U (Z y)}) Z
         (fun y => fun i => (y.1 i).index ((y.1 i).exitTime (V i))) := by
-  sorry
+  exact Lib.N26_1.n26_1_of_exitUnique k hk U m hu (fun _ hV =>
+    Lib.N22_1.local_exit_unique (Seed.flow k 0 0) (Lib.N26_1.flow_seed_good hk) hu hV)
 
 /-- 26.3. Samples need only have their individual joint laws with
 the same field. In the plane h is stored in the period section.
