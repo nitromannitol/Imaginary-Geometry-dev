@@ -34,7 +34,7 @@ def Reach (k : ℝ) (L : Listing) (d : Background) (z : ℂ) (θ : ℝ) (e : Pla
     o.usable M ∧ o.unforced ∧ baseLaunch.matchesOn M k o.model ∧
     B.valid N ∧ baseLaunch.matchesOn N k B ∧
     MapsTo (localCoord φ) (closure (points N.outer.inside)) (closure (points M.inner.inside)) ∧
-    (∀ w ∈ closure (onSphere N.outer.inside),
+    (∀ w ∈ onSphere N.outer.inside,
       φ w = pt (o.inv (e.jCoord τ (value (Φ w) - z)))) ∧
     ∀ h : Fld d.U,
       let y := o.fromExit M p τ (e, moveField (around d.U z) z (θ * p.σ) h)
