@@ -79,6 +79,7 @@ def SlitTransition (k : ℝ) : Prop :=
         Cut a c r u τ σ → τ < Ray.endTime (around d.U (z i)) (γ x i) n →
         SlitChartOf c ⟨Word.bare, Φ, α⟩ a u τ → Flank k (z i) (θ i) (γ x i n) τ Φ α →
         ∃ m : ℕ, τ < Ray.endTime (around d.U (z i)) (γ x i) m ∧
+          σ ≤ Ray.endTime (around d.U (z i)) (γ x i) m ∧
           ∃ ρ > 0, ∀ N : Nest, N.valid → N.outer.flat ⊆ Ioo (-ρ) ρ →
             Reach k L d (z i) (θ i) (γ x i m) τ Φ α N a σ
               (exhauster (around d.U (z i)) m)
