@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N29_1OpeningBase
 import IGBlueprint.Lib.N29_1OpeningBank
 import IGBlueprint.Lib.N29_2FieldIndex
 import IGBlueprint.Lib.N29_1V
@@ -9,33 +10,6 @@ open scoped Real
 
 namespace IGBlueprint.Lib.N29_1
 open IGBlueprint N29_2
-
-/-- The inverse of a genuine opening sends its entire finite real bank back
-to the actual real coordinate. -/
-theorem opening_inv_f_real (o : Opening) (hz : 0 < o.z.im) (u : ℝ) :
-    o.f (u : ℂ) ≠ o.poleImage ∧ o.inv (o.f (u : ℂ)) = (u : ℂ) := by
-  have hz0 : o.z ≠ 0 := fun h => by simp [h] at hz
-  have hP : o.poleImage ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
-  have hden : (u : ℂ)-star o.z ≠ 0 := by
-    intro h
-    have hh := congrArg Complex.im h
-    simp at hh
-    linarith
-  have hzz : o.z ≠ star o.z := by
-    intro h
-    have hh := congrArg Complex.im h
-    simp at hh
-    linarith
-  have himage : o.f (u : ℂ)*((u : ℂ)-star o.z) = o.poleImage*((u : ℂ)-o.z) :=
-    by unfold Opening.f; exact div_mul_cancel₀ _ hden
-  have hne : o.f (u : ℂ) ≠ o.poleImage := by
-    intro h
-    rw [h] at himage
-    have hh := mul_left_cancel₀ hP himage
-    exact hzz (by linear_combination hh)
-  refine ⟨hne,(div_eq_iff (sub_ne_zero.2 hne)).2 ?_⟩
-  change o.f (u : ℂ)*star o.z-o.poleImage*o.z = (u : ℂ)*(o.f (u : ℂ)-o.poleImage)
-  linear_combination -himage
 
 /-- The real opening bank has no driver point away from zero. -/
 theorem opening_f_ne_driver {w v ρ : ℝ} {z : ℂ} {R x u : ℝ} (hz : 0 < z.im) (hu : u ≠ 0) :
