@@ -1,5 +1,6 @@
 import IGBlueprint.S08Data
 import IGBlueprint.Updates
+import IGBlueprint.Lib.N8_1_n8_1_strict
 
 set_option autoImplicit false
 noncomputable section
@@ -20,7 +21,7 @@ theorem n8_1 (k : ℝ) (hk : ordinary k) :
       WeakFor Curve.fd atTop (fun n => (directWalkLaw k s (v n)).map shield)
         ((directWalkLaw k s u).map shield) ∧
       ∀ c, Middle c → u.shieldLimit v k s c) := by
-  sorry
+  exact IGBlueprint.Lib.N8_1StageAlign.n8_1_strict k hk
 
 /-- 8.2. No restriction at the near end. -/
 theorem n8_2 (k : ℝ) (hk : ordinary k) (M : Curve) (hm : Middle M)
