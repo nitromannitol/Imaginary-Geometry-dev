@@ -4,6 +4,7 @@ import IGBlueprint.Lib.N27_5_HelperRule
 import IGBlueprint.Lib.N27_5Transfer
 import IGBlueprint.Lib.N27_4GateReady
 import IGBlueprint.Lib.N27_4_CapBasics
+import IGBlueprint.Lib.N27_3_Match
 
 /-! 27.5, ordinary pairs: the statement follows from the choice of two
 helper rays near each meeting with different arrival sides. -/
@@ -110,11 +111,26 @@ theorem gap_bounds (hk : flowing k) {d : ℝ}
   rw [div_lt_iff₀ hl] at h4
   exact ⟨by rw [← h1]; linarith, by rw [← h2]; linarith⟩
 
+/-- A simple line from the real axis in the closed half plane gives a boundary
+passage which is a local arc at every time strictly between zero and one. -/
+theorem passage_localArc {k θ x : ℝ} {c : Curve} (hs : c.Simple) (h0 : c.start = realPt x)
+    (htr : c.trace ⊆ closure half) (hfin : ∀ t ∈ Ico (0 : ℝ) 1, c.run t ≠ pole) :
+    ∀ u ∈ Ioo (0 : ℝ) 1, (boundaryPassage k θ c).localArc u := by
+  have hv : (value (c.run 0)).im = 0 := by
+    rw [show c.run 0 = realPt x from h0]
+    exact Complex.ofReal_im x
+  have him : ∀ t ∈ Ioo (0 : ℝ) 1, 0 ≤ (value (c.run t)).im := fun t ht =>
+    N27_3.im_value_nonneg (htr ⟨t, ⟨ht.1.le, ht.2.le⟩, rfl⟩) (hfin t ⟨ht.1.le, ht.2⟩)
+  exact (N27_4.boundaryPassage_spec (k := k) (θ := θ) hfin (hs.mono Ico_subset_Icc_self)
+    hv him).2.2
+
 /-- The data of one field sample used on a helper pair: bounded gap, the
-outcomes, and continuity of the two boundary passages. -/
+outcomes, and continuity and local arcs of the two boundary passages. -/
 def HelperEvent (k : ℝ) (g : GatePair) : Set HField :=
   {h | N27_3.BoundedGap k g h ∧ N27_3.Outcomes k g h ∧
-    ContinuousOn (g.first k h).pos (Ioo 0 1) ∧ ContinuousOn (g.second k h).pos (Ioo 0 1)}
+    ContinuousOn (g.first k h).pos (Ioo 0 1) ∧ ContinuousOn (g.second k h).pos (Ioo 0 1) ∧
+    (∀ u ∈ Ioo (0 : ℝ) 1, (g.first k h).localArc u) ∧
+    ∀ u ∈ Ioo (0 : ℝ) 1, (g.second k h).localArc u}
 
 /-- Both boundary passages of a valid gate pair are almost surely continuous. -/
 theorem typical_helperEvent {k : ℝ} (hk : flowing k)
@@ -125,7 +141,9 @@ theorem typical_helperEvent {k : ℝ} (hk : flowing k)
     N27_4.ae_steps_line_simple hk hgv.1 hgv.2.2.2] with h h0 h1 h2
   exact ⟨h0.1, h0.2,
     (N27_4.continuousOn_boundaryPassage_pos h1.2.2.2).mono Ioo_subset_Ico_self,
-    (N27_4.continuousOn_boundaryPassage_pos h2.2.2.2).mono Ioo_subset_Ico_self⟩
+    (N27_4.continuousOn_boundaryPassage_pos h2.2.2.2).mono Ioo_subset_Ico_self,
+    passage_localArc h1.1 h1.2.1 h1.2.2.1 h1.2.2.2,
+    passage_localArc h2.1 h2.2.1 h2.2.2.1 h2.2.2.2⟩
 
 /-- One trial: it gives the conclusion, or it shows a crossing of the two
 rays inside the prescribed sets, while near `(s,t)` they do not cross. -/
@@ -178,7 +196,7 @@ theorem trial {T : GatePair → Set HField} (hk : flowing k) (hone : RuleOfOne k
   obtain ⟨d', hd'l, hd'⟩ := exists_between (lt_min hs₀.1 hS.1)
   have hd's : d' < s₀ := hd'.trans_le (min_le_left _ _)
   have hd'S : d' < S := hd'.trans_le (min_le_right _ _)
-  obtain ⟨g, H', C, e, f, j, u₁, v₁, hg, ⟨hTg, hgap, hout, hcf, hcs⟩, hC, hcoo, hu₁, hv₁, hfu, hfv,
+  obtain ⟨g, H', C, e, f, j, u₁, v₁, hg, ⟨hTg, hgap, hout, hcf, hcs, hlf, hls⟩, hC, hcoo, hu₁, hv₁, hfu, hfv,
     hor⟩ := hnear l r m n T' s₀ t₀ hcl hs₀ hTr ht₀ hfirst d' ⟨hd'l, hd's⟩
   have hs₀u : s₀ ∈ Ioo u₁ r := ⟨hu₁.2.trans hd's, hs₀.2.trans hTr⟩
   have hSu : S ∈ Ioo u₁ r := ⟨hu₁.2.trans hd'S, hS.2⟩
@@ -226,8 +244,10 @@ theorem trial {T : GatePair → Set HField} (hk : flowing k) (hone : RuleOfOne k
     have hno : ∀ x ∈ N', ∀ y ∈ M', ∀ e', ¬ a.crossesAt b x y e' := by
       intro x hx y hy e' hc
       obtain ⟨h1, h2⟩ := hcar hx.2.2.1 hy.2.2 (germ_read hk gs hx.2.1) (germ_read hk gt hy.2.1)
+      have hpair : (g.first k H').pairedAt (g.second k H') (f (gs.φ x)) (j (gt.φ y)) :=
+        ⟨hlf _ ⟨h1.1.1, h1.1.2.1⟩, hls _ ⟨h2.1.1, h2.1.2.1⟩, carries_meet hC' h1 h2 hc.1.2.2⟩
       have hA := ((hchart C D hC' a b _ _ x y _ _ hau.1 hau.2.1 hbv.1 hbv.2.1 h1 h2 hc.1).1
-        e').2 hc
+        e').2 hpair hc
       have hmem : (f (gs.φ x), j (gt.φ y)) ∈ (g.first k H').gateContacts (g.second k H') :=
         ⟨h1.1, h2.1, hA.1.2.2⟩
       have hne : (f (gs.φ x), j (gt.φ y)) ≠ (f s₀, j t₀) := by
