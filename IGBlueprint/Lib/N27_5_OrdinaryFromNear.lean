@@ -2,6 +2,8 @@ import IGBlueprint.Lib.N27_5CrossDefs
 import IGBlueprint.Lib.N27_5_OrdinaryReduce
 import IGBlueprint.Lib.N27_5_HelperRule
 import IGBlueprint.Lib.N27_5Transfer
+import IGBlueprint.Lib.N27_4GateReady
+import IGBlueprint.Lib.N27_4_CapBasics
 
 /-! 27.5, ordinary pairs: the statement follows from the choice of two
 helper rays near each meeting with different arrival sides. -/
@@ -108,6 +110,23 @@ theorem gap_bounds (hk : flowing k) {d : ℝ}
   rw [div_lt_iff₀ hl] at h4
   exact ⟨by rw [← h1]; linarith, by rw [← h2]; linarith⟩
 
+/-- The data of one field sample used on a helper pair: bounded gap, the
+outcomes, and continuity of the two boundary passages. -/
+def HelperEvent (k : ℝ) (g : GatePair) : Set HField :=
+  {h | N27_3.BoundedGap k g h ∧ N27_3.Outcomes k g h ∧
+    ContinuousOn (g.first k h).pos (Ioo 0 1) ∧ ContinuousOn (g.second k h).pos (Ioo 0 1)}
+
+/-- Both boundary passages of a valid gate pair are almost surely continuous. -/
+theorem typical_helperEvent {k : ℝ} (hk : flowing k)
+    (hg : Typical k (fun g => {h | N27_3.BoundedGap k g h ∧ N27_3.Outcomes k g h})) :
+    Typical k (HelperEvent k) := by
+  intro g hgv
+  filter_upwards [hg g hgv, N27_4.ae_steps_line_simple hk hgv.1 hgv.2.2.1,
+    N27_4.ae_steps_line_simple hk hgv.1 hgv.2.2.2] with h h0 h1 h2
+  exact ⟨h0.1, h0.2,
+    (N27_4.continuousOn_boundaryPassage_pos h1.2.2.2).mono Ioo_subset_Ico_self,
+    (N27_4.continuousOn_boundaryPassage_pos h2.2.2.2).mono Ioo_subset_Ico_self⟩
+
 /-- One trial: it gives the conclusion, or it shows a crossing of the two
 rays inside the prescribed sets, while near `(s,t)` they do not cross. -/
 theorem trial {T : GatePair → Set HField} (hk : flowing k) (hone : RuleOfOne k)
@@ -119,8 +138,7 @@ theorem trial {T : GatePair → Set HField} (hk : flowing k) (hone : RuleOfOne k
     (hpers : ∀ s t, u.freshAt v s t → u.matchedIn v k s t → u.matchedOut v k s t)
     (hnear : ∀ l r m n T' s' t', N27_3.ClearPair V u v l r m n → s' ∈ Ioo l T' → T' < r →
       t' ∈ Ioo m n → u.firstAt v T' s' t' → ∀ d' ∈ Ioo l s',
-      NearPacket k (fun g => T g ∩ {h | N27_3.BoundedGap k g h ∧ N27_3.Outcomes k g h})
-        (restrictField V H) u v l r m n T' s' t' d')
+      NearPacket k (fun g => T g ∩ HelperEvent k g) (restrictField V H) u v l r m n T' s' t' d')
     (htr : TrialPair k V a b u v s t N M)
     (hNloc : ∀ x ∈ N, a.localArc x) (hMloc : ∀ y ∈ M, b.localArc y) :
     (RealizedPair k T H a b s t ∧ a.rule b k s t) ∨
@@ -160,7 +178,7 @@ theorem trial {T : GatePair → Set HField} (hk : flowing k) (hone : RuleOfOne k
   obtain ⟨d', hd'l, hd'⟩ := exists_between (lt_min hs₀.1 hS.1)
   have hd's : d' < s₀ := hd'.trans_le (min_le_left _ _)
   have hd'S : d' < S := hd'.trans_le (min_le_right _ _)
-  obtain ⟨g, H', C, e, f, j, u₁, v₁, hg, ⟨hTg, hgap, hout⟩, hC, hcoo, hu₁, hv₁, hfu, hfv,
+  obtain ⟨g, H', C, e, f, j, u₁, v₁, hg, ⟨hTg, hgap, hout, hcf, hcs⟩, hC, hcoo, hu₁, hv₁, hfu, hfv,
     hor⟩ := hnear l r m n T' s₀ t₀ hcl hs₀ hTr ht₀ hfirst d' ⟨hd'l, hd's⟩
   have hs₀u : s₀ ∈ Ioo u₁ r := ⟨hu₁.2.trans hd's, hs₀.2.trans hTr⟩
   have hSu : S ∈ Ioo u₁ r := ⟨hu₁.2.trans hd'S, hS.2⟩
@@ -223,7 +241,7 @@ theorem trial {T : GatePair → Set HField} (hk : flowing k) (hone : RuleOfOne k
     have h2 := hfv.2.2 t₀ ht₀v
     have hp : u.pairedAt v s₀ t₀ := ⟨hfirst'.1.1, hfirst'.2.1.1, hfirst'.2.2⟩
     have hmo := (hchart C D hC' u v _ _ s₀ t₀ _ _ hau.2.2.1 hau.2.2.2.1 hbv.2.2.1 hbv.2.2.2.1
-      h1 h2 hp).2.2.2.2 hm
+      h1 h2 hp).2.2.2.2 ordConnected_Ioo hcf ordConnected_Ioo hcs hm
     have hsame := hmerge V u v l r m n T' s₀ t₀ S W hau.2.2.1 hau.2.2.2.1 hbv.2.2.1 hbv.2.2.2.1
       hcl hpers hs₀ hTr ht₀ hfirst hmo hS htW' hW.2 hmeet hex
     obtain ⟨gs⟩ := Germ.nonempty hk hau hfr.1.1 (hcl.1.1.2.2 S hSr).1
@@ -262,9 +280,9 @@ theorem ordinary_of_nearSelection {k : ℝ} (hk : flowing k) (hB : Banks k)
   have hDU' : points D ⊆ points U := subset_closure.trans hDU.2
   have hDU'' : D ≤ U := fun w hw => hDU' hw
   obtain ⟨Vs, hV, hs'⟩ := hsel μ U D h z θ γ hU hD hDU hf hd
-  have hE : Typical k (fun g => T g ∩ {h | N27_3.BoundedGap k g h ∧ N27_3.Outcomes k g h}) := by
+  have hE : Typical k (fun g => T g ∩ HelperEvent k g) := by
     intro g hgv
-    filter_upwards [hT g hgv, hg g hgv] with y h1 h2
+    filter_upwards [hT g hgv, typical_helperEvent hk hg g hgv] with y h1 h2
     exact ⟨h1, h2⟩
   have h3 := helper_rule hk hB hfi hco hj hT μ U D h z θ γ hU hDU' hf Vs hV
   have h4 : ∀ᵐ x ∂μ, ∀ p q : ℕ,
@@ -273,7 +291,7 @@ theorem ordinary_of_nearSelection {k : ℝ} (hk : flowing k) (hB : Banks k)
       (∀ s t, u.freshAt v s t → u.matchedIn v k s t → u.matchedOut v k s t) ∧
       ∀ i l r m n T' s t, N27_3.ClearPair (Vs i) u v l r m n → s ∈ Ioo l T' → T' < r →
         t ∈ Ioo m n → u.firstAt v T' s t → ∀ d' ∈ Ioo l s,
-        NearPacket k (fun g => T g ∩ {h | N27_3.BoundedGap k g h ∧ N27_3.Outcomes k g h})
+        NearPacket k (fun g => T g ∩ HelperEvent k g)
           (restrictField (Vs i) (h x)) u v l r m n T' s t d' := by
     refine ae_all_iff.2 fun p => ae_all_iff.2 fun q => ?_
     have hfinj : Function.Injective (fun i : Fin 2 => (i, ![p,q] i)) :=

@@ -88,7 +88,8 @@ def ChartFacts (k : ℝ) : Prop :=
     (∀ e, A.onSide B x y e → a.onSide b s t e) ∧
     (∀ e d, A.signed B k x y e d → a.signed b k s t e d) ∧
     (A.noCommonNear B x y → a.noCommonNear b s t) ∧
-    (A.matchedOut B k x y → a.matchedOut b k s t)
+    (OrdConnected A.I → ContinuousOn A.pos A.I → OrdConnected B.I → ContinuousOn B.pos B.I →
+      A.matchedOut B k x y → a.matchedOut b k s t)
 
 /-- A shared piece after a first contact lasts until any later meeting of
 the two clear arms, if a matched arrival always continues. -/
