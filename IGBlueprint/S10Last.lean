@@ -1,4 +1,5 @@
 import IGBlueprint.S10LastData
+import IGBlueprint.Lib.N10_6Final
 import IGBlueprint.Bands
 import IGBlueprint.Updates
 
@@ -20,6 +21,6 @@ theorem n10_6 (k : ℝ) (hk : ordinary k) (l r : List ℝ) :
       ReverseCost k (w.total .left) (w.total .right) ε C δ ∧
       ∀ b R : ℝ, 0 < b → (∀ x ∈ w.marks, |x| ≤ b) → 2 ≤ R →
         FreshComparison k w b R ε (C*R^(-c)) := by
-  sorry
+  exact IGBlueprint.Lib.N10_6.fresh_comparison k hk l r
 
 end IGBlueprint
