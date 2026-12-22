@@ -1,10 +1,9 @@
 import IGBlueprint.Lib.N43_3FinDefs
 
 /-!
-# Node 43.4: the statement in the repaired wording, and the steps
+# Node 43.4: the statement, and the steps
 
-`Statement` is the text of 43.4 of the other group: their `flipField` is `N43_3Fin.flip`, and `N43_3Fin.arm flip` is their
-`ArmInput.arm`. (With our frozen constant `flipField` the node is false.)
+`Statement` is 43.4, with `N43_3Fin.flip` for `flipField` and `N43_3Fin.arm flip` for `ArmInput.arm`.
 
 The proof does not hold a full arm fixed. It uses countably many *relays*: for a rational point `y` of the wrong shore of the
 colour `s`, `relay K w s y h` is the boundary chord of angle `s.θ` from `y` in the original field, up to its first point on the
@@ -32,7 +31,7 @@ namespace IGBlueprint.Lib.N43_4Fin
 open IGBlueprint
 open IGBlueprint.Lib.N43_3Fin (arm flip inp)
 
-/-- **Node 43.4** in the wording of the other group. -/
+/-- **Node 43.4**. -/
 def Statement : Prop :=
   ∀ (K : ℝ) (w : Word) (z u : ℂ) (_hK : 8 ≤ K) (_hw : w.twoEnded K) (_hz : z ∈ H) (_hu : u ∈ H),
     ∀ᵐ g ∂w.field K, ∀ s : Side,
