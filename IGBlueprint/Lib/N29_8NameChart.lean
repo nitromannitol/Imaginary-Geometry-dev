@@ -23,8 +23,8 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
-open private liftMap_diff chart_eq lens_ends two_banks ae_ground_strip ae_sequence
-  physical_nonempty from IGBlueprint.Lib.N29_8NameUnique
+open private liftMap_diff chart_eq lens_ends two_banks physical_nonempty
+  from IGBlueprint.Lib.N29_8NameUnique
 
 namespace IGBlueprint.Lib.N29_8
 
