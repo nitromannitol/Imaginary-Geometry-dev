@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N27_3ShoreDecodeCore
+import IGBlueprint.Lib.N5_2Y
 
 /-! The reference graphs decode both lines of the chart field, given the law of
 the active field under the record. -/
@@ -11,8 +12,21 @@ namespace IGBlueprint.Lib.N27_3
 
 open InteractingSLE LocalExt
 
-/-- **The decoding piece of `shoreList`.** One curve is read by the reference
-graphs on every chart nest and on every plain nest of the chart field. -/
+/-- The read line starts at the origin and stays in the closed half plane. -/
+theorem readPath_geom_ae {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) :
+    ∀ᵐ f ∂w.field k,
+      (readPath k w f).start = pt 0 ∧ (readPath k w f).trace ⊆ closure half := by
+  have h2 := N4_1.ae_paired_geom hk hw
+  rw [paired_eq_map_graph hk hw] at h2
+  have ha : AEMeasurable (fun f => (graphPath k w f, f)) (w.field k) :=
+    ((N5_4.fieldGraph_graphPath hk hw).1.prodMk measurable_id).aemeasurable
+  filter_upwards [readPath_ae hk hw, ae_of_ae_map ha h2] with f e h4
+  rw [e]
+  exact ⟨h4.1, h4.2⟩
+
+/-- **The decoding piece of `shoreList`.** One curve from the origin in the closed
+half plane is read by the reference graphs on every chart nest and on every plain
+nest of the chart field. -/
 theorem shore_decode_of_law {k : ℝ} (hk : 0 < k) (g : GatePair) (q : ℝ≥0)
     (F : Set Nest) (hF : F.Countable) (hv : ∀ N ∈ F, N.valid)
     (hlaw : ∀ᵐ h ∂g.steps.law, Alive k g q h →
@@ -23,7 +37,7 @@ theorem shore_decode_of_law {k : ℝ} (hk : 0 < k) (g : GatePair) (q : ℝ≥0)
           (keyWord (shoreKey k g (recStage k g h) q)).field k) :
     ∀ᵐ h ∂g.steps.law, Alive k g q h →
       let K := shoreKey k g (recStage k g h) q
-      ∃ c : Curve,
+      ∃ c : Curve, c.start = pt 0 ∧ c.trace ⊆ closure half ∧
         (∀ M ∈ F, ChartNest k g K M →
           refG k M ((chartLaunch K).localField M k (chartField K h)) =
             (chartLaunch K).segment M c) ∧
@@ -59,7 +73,22 @@ theorem shore_decode_of_law {k : ℝ} (hk : 0 < k) (g : GatePair) (q : ℝ≥0)
     refine (ae_ball_iff hF).2 fun N hN => ?_
     exact ae_of_ae_condDistrib g.steps.law (measurable_shoreR k g q) hΦ
       (P := fun p => p ∈ GN N hN) (hGNm N hN)
-  filter_upwards [hlaw, h1, h2] with h hl hM1 hN1 hA
+  have h0 : ∀ᵐ h ∂g.steps.law,
+      (∀ᵐ f ∂(condDistrib (id : HField → HField) (shoreR k g q) g.steps.law
+          (shoreR k g q h)).map (fun h' => chartField (keyDec k g (shoreR k g q h)) h'),
+        (readPath k (chartWord (keyDec k g (shoreR k g q h))) f).start = pt 0 ∧
+          (readPath k (chartWord (keyDec k g (shoreR k g q h))) f).trace ⊆ closure half) →
+      (readPath k (chartWord (keyDec k g (shoreR k g q h)))
+          (chartField (keyDec k g (shoreR k g q h)) h)).start = pt 0 ∧
+        (readPath k (chartWord (keyDec k g (shoreR k g q h)))
+          (chartField (keyDec k g (shoreR k g q h)) h)).trace ⊆ closure half :=
+    ae_of_ae_condDistrib g.steps.law (measurable_shoreR k g q) hΦ
+      (P := fun p => (readPath k (chartWord (keyDec k g p.1)) p.2).start = pt 0 ∧
+        (readPath k (chartWord (keyDec k g p.1)) p.2).trace ⊆ closure half)
+      (measurableSet_curveGeom (measurable_readPath k
+        (w := fun r : BankCode => chartWord (keyDec k g r))
+        ((measurable_chartWord (k := k) (g := g)).comp (measurable_keyDec k g))))
+  filter_upwards [hlaw, h0, h1, h2] with h hl h01 hM1 hN1 hA
   obtain ⟨_, _, hmap⟩ := hl hA
   intro K
   have hK : keyDec k g (shoreR k g q h) = K := keyDec_keyEnc k g K
@@ -78,7 +107,12 @@ theorem shore_decode_of_law {k : ℝ} (hk : 0 < k) (g : GatePair) (q : ℝ≥0)
     rw [e, ← Measure.map_map hT (measurable_keyAct K), hmap]
     exact chart_law hk K
   have hΦh : chartField (keyDec k g (shoreR k g q h)) h = chartField K h := by rw [hK]
-  refine ⟨readPath k (chartWord K) (chartField K h), fun M hM hC => ?_, fun N hN hP => ?_⟩
+  have hgeom : (readPath k (chartWord K) (chartField K h)).start = pt 0 ∧
+      (readPath k (chartWord K) (chartField K h)).trace ⊆ closure half := by
+    rw [hlawr, hK] at h01
+    exact h01 (readPath_geom_ae hk (N5_2.word_ordered (chartSteps K) k (keyShift K) 0))
+  refine ⟨readPath k (chartWord K) (chartField K h), hgeom.1, hgeom.2,
+    fun M hM hC => ?_, fun N hN hP => ?_⟩
   · have ht := hGM M hM (shoreR k g q h)
     rw [hK] at ht
     obtain ⟨hae, himp⟩ := ht hC.2.2 hC.1 hC.2.1
