@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 15:19 US Eastern, by group L.
+Last change: 2026-12-22, 15:22 US Eastern, by group L.
 
 ## Rules
 
@@ -46,10 +46,10 @@ this is a claim, not a merged proof. The transfer has started.
 | 10.10 | not true as written, a measurability hypothesis is missing: see the issue; the corrected form is proved in Lean and comes with the next batch |
 | 37.2 | not true as written when the second ray is stopped at the seed: see the issue; two corrected forms are proved in Lean, without 34.5 |
 | 52.1 | in work since 14:20; true as written; it does not need 34.4, 43.5 or 47.2; three of its five steps are proved, two are in work |
-| 49.2 | in work since 14:22; true as written; it follows in Lean from 35.3 and steps shared with 36.2 and 49.1 |
+| 49.2 | in work since 14:22; true as written; it follows in Lean from 35.3 and steps, those shared with 36.2 and 49.1 are proved, 17 are open and in work |
 | 39.3 | in work since 14:28 |
 | 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
-| 51.1 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
+| 51.1 | since 15:02; true as far as we see; it needs only 35.3 and 49.2; it follows in Lean from them and 16 steps, in work |
 | 54.1 | since 15:02; true as written as far as we see; it does not need 52.1; it follows in Lean from five steps, in work |
 | 62.2 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
 | 62.8 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
@@ -63,7 +63,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 36.2 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
 | 47.2 | in work since 13:51, in the wording of `main`; true as written as far as we see; it follows in Lean from 35.3, 42.2 and 17 steps, 13 of them proved, the other four in work |
 | 56.9 | since 15:02; true as far as we see; besides its listed inputs it needs parts of 66.3 and 67.1 (no circle); four steps in work |
-| 61.4 | since 15:02; true as far as we see; it needs neither 47.2 nor 52.1 as statements; steps in work |
+| 61.4 | since 15:02; true as written; it needs neither 47.2 nor 52.1 as statements; it follows in Lean from six steps, in work |
 | 48.4 | since 15:20: truth test and reduction to steps, with 34.4, 48.1 and 48.3 as hypotheses |
 | 42.3 | proved in Lean, strict; 42.2 is not needed; comes to `main` with our next batch |
 | 13.4 | proved in Lean, strict; comes to `main` with our next batch |
