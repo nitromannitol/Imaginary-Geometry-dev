@@ -52,12 +52,12 @@ def restarts (d : Host) (s : Side) :=
   let v := d.launch s
   X.start = d.foot s ∧ X.finish = pole ∧
   (d.active s → v.legal ∧ v.cum s.opp 0 = 0 ∧ v.cum s 0 = d.k-4 ∧
-    X.Nontrivial ∧ X.Simple ∧ X.trace ⊆ closure half) ∧
+    X.Nontrivial ∧ X.Simple ∧ X.trace ⊆ closure half ∧
   (∀ e, d.foot e ∉ X.openTrace) ∧
   ∀ t ∈ Ioo (0 : ℝ) 1, ∀ e,
     (X.run t ∈ d.old e →
       ∃ i, X.throughVisit t d.outD (d.b.arm i s)) ∧
-    (X.run t ∈ d.fresh e → ((X.part 0 t).map d.common).recordAt 1 e)
+    (X.run t ∈ d.fresh e → ((X.part 0 t).map d.common).recordAt 1 e))
 
 def follows (d : Host) (s : Side) (A : Curve) :=
   let B := A.join ((d.oldSide s).map d.outD)
