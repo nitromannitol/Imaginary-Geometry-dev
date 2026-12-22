@@ -3,6 +3,10 @@ import IGBlueprint.Updates
 import IGBlueprint.Lib.N8_1_n8_1_strict
 import IGBlueprint.Lib.N8_2ArcEnd
 import IGBlueprint.Lib.N8_3_n8_3_strict
+import IGBlueprint.Lib.N8_4UpMatch
+import IGBlueprint.Lib.N8_4SmallFirst
+import IGBlueprint.Lib.N8_4FarLimit
+import IGBlueprint.Lib.N8_4Integrate
 
 set_option autoImplicit false
 noncomputable section
@@ -49,6 +53,8 @@ theorem n8_4 (k : ℝ) (hk : ordinary k) (M : Curve) (hm : Middle M)
     (u : Wall) (hu : u.valid) (h : u.bottom < 0) (a : ℕ → ℝ)
     (hc : ∀ n, 0 < a n ∧ ∀ i, a n < u.pos i) (ha : Tendsto a atTop (𝓝 0)) :
     u.shieldLimit (fun n => u.changeBottom (a n)) k .left M := by
-  sorry
+  exact IGBlueprint.Lib.N8_4.integrateAndMap hk
+    (IGBlueprint.Lib.N8_4.upMatch hk (IGBlueprint.Lib.N8_4.smallFirst hk))
+    (IGBlueprint.Lib.N8_4.downLimit hk) M hm u hu h a hc ha
 
 end IGBlueprint

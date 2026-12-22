@@ -53,7 +53,9 @@ theorem crossing_chart {a b : Passage} (X : LiveParam a) (Y : LiveParam b) {x0 y
       ∃ α β : ℝ≥0 → ℂ, IsProperCurve α ∧ IsProperCurve β ∧ α 0 = 0 ∧ β 0 = 0 ∧
         (∀ u ∈ Ioc x0 x1, a.pos u ∈ D ∧ φ (a.pos u) = α (X.q u - X.q x0)) ∧
         (∀ v ∈ Ioc y0 y1, b.pos v ∈ D ∧ φ (b.pos v) = β (Y.q v - Y.q y0)) ∧
-        range α ⊆ closedLeftSide β := by
+        range α ⊆ closedLeftSide β ∧
+        D = unboundedPart (H \ (a.pos '' Icc 0 x0 ∪ b.pos '' Icc 0 y0)) ∧
+        Tendsto φ (𝓝[D] (a.pos x0)) (𝓝 0) := by
   obtain ⟨φ, ⟨hbij, hdiff, h0, -⟩, γ₁, γ₂, h1, h2, hord⟩ := hcr
   set p : ℂ := X.η (X.q x0) with hp
   have hx1I : x1 ∈ Ico (0 : ℝ) 1 := ⟨hx0.1.trans hx.le, hx1⟩
@@ -154,13 +156,49 @@ theorem crossing_chart {a b : Passage} (X : LiveParam a) (Y : LiveParam b) {x0 y
   have hβ0 : β' 0 = 0 := (hβ'.2.2.2.2 0 zero_le).trans hγ1
   have hα0 : α' 0 = 0 := (hα'.2.2.2.2 0 zero_le).trans hγ2
   refine ⟨D, hDo, φ, hdiff, hbij.injOn, hbij.mapsTo, β', α', isProperCurve_of_isProperCompletion hβ',
-    isProperCurve_of_isProperCompletion hα', hβ0, hα0, fun u hu => ?_, fun v hv => ?_, hsub⟩
+    isProperCurve_of_isProperCompletion hα', hβ0, hα0, fun u hu => ?_, fun v hv => ?_, hsub,
+    by rw [hDO, hOdef, harcs], hpX ▸ h0⟩
   · refine ⟨(hXv u hu).1, (hXv u hu).2.trans (hβ'.2.2.2.2 _ ?_).symm⟩
     have huI : u ∈ Ico (0 : ℝ) 1 := ⟨hx0.1.trans hu.1.le, hu.2.trans_lt hx1⟩
     exact tsub_le_tsub_right ((X.mono.le_iff_le huI hx1I).2 hu.2) _
   · refine ⟨(hYv v hv).1, (hYv v hv).2.trans (hα'.2.2.2.2 _ ?_).symm⟩
     have hvI : v ∈ Ico (0 : ℝ) 1 := ⟨hy0.1.trans hv.1.le, hv.2.trans_lt hy1⟩
     exact tsub_le_tsub_right ((Y.mono.le_iff_le hvI hy1I).2 hv.2) _
+
+/-- If the first curve is on the closed left side of the second, the second misses the left side
+of the first. -/
+theorem disjoint_range_leftSide {α β : ℝ≥0 → ℂ} (hα : IsProperCurve α) (hβ : IsProperCurve β)
+    (hα0 : α 0 = 0) (hβ0 : β 0 = 0) (h : range α ⊆ closedLeftSide β) :
+    Disjoint (range β) (leftSide α) := by
+  have hα0i : (α 0).im = 0 := by rw [hα0]; rfl
+  have hβ0i : (β 0).im = 0 := by rw [hβ0]; rfl
+  have hdis := disjoint_leftSide_rightSide hα hα0i
+  have hdisβ := disjoint_leftSide_rightSide hβ hβ0i
+  have hsub : rightSide β ⊆ (seedRayClosure α)ᶜ := by
+    intro z hz hzS
+    have hznot : z ∉ seedRayClosure β := connectedComponentIn_subset _ _ hz
+    rcases hzS with hzr | hzray
+    · rcases h hzr with hL | hS
+      · exact Set.disjoint_left.1 hdisβ hL hz
+      · exact hznot hS
+    · exact hznot (Or.inr (by rw [hβ0, ← hα0]; exact hzray))
+  have hbase : α 0 + 1 - Complex.I ∈ rightSide β := by
+    rw [hα0, ← hβ0]
+    refine mem_connectedComponentIn ?_
+    rintro (⟨t, ht⟩ | ⟨hre, -⟩)
+    · have h1 := hβ.2.2.1 t
+      rw [ht, hβ0] at h1
+      norm_num at h1
+    · rw [hβ0] at hre
+      norm_num at hre
+  have hRR : rightSide β ⊆ rightSide α :=
+    isPreconnected_connectedComponentIn.subset_connectedComponentIn hbase hsub
+  have hcl : range β ⊆ closure (rightSide α) := fun z hz =>
+    closure_mono hRR (seedRayClosure_subset_closure_rightSide hβ hβ0i (Or.inl hz))
+  refine Set.disjoint_left.2 fun z hz hL => ?_
+  have hLo : IsOpen (leftSide α) :=
+    (isClosed_seedRayClosure hα).isOpen_compl.connectedComponentIn
+  exact Set.disjoint_left.1 (hdis.closure_right hLo) hL (hcl hz)
 
 /-- Containment on one closed side of the receiver, in the form used at a later visit. -/
 theorem exists_avoided_side {α β : ℝ≥0 → ℂ} (hα : IsProperCurve α) (hβ : IsProperCurve β)
@@ -175,33 +213,7 @@ theorem exists_avoided_side {α β : ℝ≥0 → ℂ} (hα : IsProperCurve α) (
     rcases h hz with hL | hS
     · exact Set.disjoint_left.1 hdis hL hR
     · exact (connectedComponentIn_subset _ _ hR) hS
-  · refine ⟨leftSide α, Or.inl rfl, ?_⟩
-    have hdisβ := disjoint_leftSide_rightSide hβ hβ0i
-    have hsub : rightSide β ⊆ (seedRayClosure α)ᶜ := by
-      intro z hz hzS
-      have hznot : z ∉ seedRayClosure β := connectedComponentIn_subset _ _ hz
-      rcases hzS with hzr | hzray
-      · rcases h hzr with hL | hS
-        · exact Set.disjoint_left.1 hdisβ hL hz
-        · exact hznot hS
-      · exact hznot (Or.inr (by rw [hβ0, ← hα0]; exact hzray))
-    have hbase : α 0 + 1 - Complex.I ∈ rightSide β := by
-      rw [hα0, ← hβ0]
-      refine mem_connectedComponentIn ?_
-      rintro (⟨t, ht⟩ | ⟨hre, -⟩)
-      · have h1 := hβ.2.2.1 t
-        rw [ht, hβ0] at h1
-        norm_num at h1
-      · rw [hβ0] at hre
-        norm_num at hre
-    have hRR : rightSide β ⊆ rightSide α :=
-      isPreconnected_connectedComponentIn.subset_connectedComponentIn hbase hsub
-    have hcl : range β ⊆ closure (rightSide α) := fun z hz =>
-      closure_mono hRR (seedRayClosure_subset_closure_rightSide hβ hβ0i (Or.inl hz))
-    refine Set.disjoint_left.2 fun z hz hL => ?_
-    have hLo : IsOpen (leftSide α) := by
-      exact (isClosed_seedRayClosure hα).isOpen_compl.connectedComponentIn
-    exact Set.disjoint_left.1 (hdis.closure_right hLo) hL (hcl hz)
+  · exact ⟨leftSide α, Or.inl rfl, disjoint_range_leftSide hα hβ hα0 hβ0 h⟩
 
 theorem noLaterSwitch {k : ℝ} {g : GatePair} {h : HField} {e : Side} {T s t : ℝ}
     (hor : Oriented k g h e T s t) (hd : CrossData k g h e s t) :
@@ -268,13 +280,13 @@ theorem noLaterSwitch {k : ℝ} {g : GatePair} {h : HField} {e : Side} {T s t : 
         (range β ⊆ closedLeftSide α ∨ range α ⊆ closedLeftSide β) := by
     cases e
     case right =>
-      obtain ⟨D, hD, φ, h1, h2, h3, β, α, hβ, hα, hβ0, hα0, hb, ha, hsub⟩ :=
+      obtain ⟨D, hD, φ, h1, h2, h3, β, α, hβ, hα, hβ0, hα0, hb, ha, hsub, -, -⟩ :=
         crossing_chart B A htI hsI hv21 hu21 htv2 hsu2 hbH haH
           ⟨hfc.2.1, hfc.1, hfc.2.2.1.symm, fun s' t' h1 h2 h3 =>
             (hfc.2.2.2 t' s' h2 h1 h3.symm).symm⟩ hcr
       exact ⟨D, hD, φ, h1, h2, h3, α, β, hα, hβ, hα0, hβ0, ha, hb, Or.inl hsub⟩
     case left =>
-      obtain ⟨D, hD, φ, h1, h2, h3, α, β, hα, hβ, hα0, hβ0, ha, hb, hsub⟩ :=
+      obtain ⟨D, hD, φ, h1, h2, h3, α, β, hα, hβ, hα0, hβ0, ha, hb, hsub, -, -⟩ :=
         crossing_chart A B hsI htI hu21 hv21 hsu2 htv2 haH hbH hfc hcr
       exact ⟨D, hD, φ, h1, h2, h3, α, β, hα, hβ, hα0, hβ0, ha, hb, Or.inr hsub⟩
   obtain ⟨D, hD, φ, hdiff, hinj, hmaps, α, β, hα, hβ, hα0, hβ0, haD, hbD, hsub⟩ := hchart

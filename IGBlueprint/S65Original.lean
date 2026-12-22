@@ -33,9 +33,16 @@ theorem n65_3 (K : ℝ) (w : Word) (u : ℂ)
 original marked word rather than just the projected trace. -/
 theorem n65_4 (K : ℝ) (w : Word) (u : ℂ)
     (hK : narrow K) (hw : w.branching K) (hu : u ∈ H) :
-    (∀ᵐ g ∂w.field K, (fusedAt K w g u).actualParentBanks) ∧
+    (∃ G : Set HField, (∀ᵐ g ∂w.field K, g ∈ G) ∧
+      (∀ g ∈ G, (fusedAt K w g u).actualParentBanks) ∧
+      ∀ (U : Window) (s : Side), pt (-u⁻¹) ∈ onSphere U →
+        let V := win (H ∩ points U)
+        ∀ g ∈ G, ∀ h ∈ G,
+          restrictField V (centeredOut (dual K) g) =
+            restrictField V (centeredOut (dual K) h) →
+          parentExitCode K w u s U g = parentExitCode K w u s U h) ∧
     ∀ (U : Window) s, pt (-u⁻¹) ∈ onSphere U →
-      Recovers (w.field K) (fun g => restrictField U (centeredOut (dual K) g))
+      Recovers (w.field K) (fun g => restrictField (win (H ∩ points U)) (centeredOut (dual K) g))
         (parentExitCode K w u s U) := by
   sorry
 

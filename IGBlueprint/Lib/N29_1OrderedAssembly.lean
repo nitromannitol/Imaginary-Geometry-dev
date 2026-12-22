@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N29_1SideCross
 import IGBlueprint.Lib.N29_1X
-import IGBlueprint.S29Lifts
+import IGBlueprint.S29LiftsData
 
 set_option autoImplicit false
 noncomputable section
