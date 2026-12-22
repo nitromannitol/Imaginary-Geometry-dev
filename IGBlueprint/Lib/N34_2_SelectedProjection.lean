@@ -302,6 +302,48 @@ theorem diskLogs_congr {f1 f2 : ℂ → ℂ} {v1 v2 : ℝ} (h1 : DiskLogs f1 v1)
   · rw [h1.ratio_exp w hw, h2.ratio_exp w hw, hd h0, he hw]
   · rw [h1.deriv_exp w hw, h2.deriv_exp w hw, hd hw]
 
+/-- A conditional expectation of `1` that equals `1` on a nonzero measure has
+a sub-σ-algebra as its condition. -/
+theorem le_of_condExp_one {α : Type*} {J : MeasurableSpace α} [mα : MeasurableSpace α]
+    {ν : Measure α} (hν : ν ≠ 0) (h : ∀ᵐ x ∂ν, ν[fun _ => (1:ℂ) | J] x = 1) : J ≤ mα := by
+  by_contra hle
+  apply hν
+  rw [← ae_eq_bot, ← Filter.eventually_false_iff_eq_bot]
+  refine h.mono fun x hx => ?_
+  rw [condExp_of_not_le hle] at hx
+  simp at hx
+
+/-- The only use of the field test of `d.tests`: a measurable version of the
+field carries the projection test. -/
+theorem field_test_version (P : Measure Ω) (d : InwardSurvey p Ω Y) (hd : d.valid P)
+    (ht : d.tests P) (i : ℕ) :
+    ∃ X : Ω → PlaneField, Measurable X ∧ X =ᵐ[d.law P i] d.field i ∧
+      ProjectionTest (d.law P i) (readSigma (d.law P i) (d.Z i)) X 0
+        (fun x => (d.e x).survivor (d.time i x)) := by
+  have hf : AEMeasurable (d.field i) (d.law P i) := (hd.2.2 i).2.2.1
+  by_cases h0 : d.law P i = 0
+  · refine ⟨hf.mk _, hf.measurable_mk, hf.ae_eq_mk.symm, ?_⟩
+    intro n v _ u
+    exact ae_iff.2 (measure_mono_null (subset_univ _) (by rw [h0]; rfl))
+  have htest := (ht i).1
+  have hm : Measurable (d.field i) := by
+    have h := htest 0 Fin.elim0 (fun k => k.elim0) Fin.elim0
+    have hle := le_of_condExp_one h0 (h.mono fun x hx => by
+      simpa [charGaussian, cis] using hx (fun k => k.elim0))
+    have h2 : Measurable (remainder (U := ⊤) (Fin.elim0 : Fin 0 → PlaneTest) 0 ∘ d.field i) :=
+      Measurable.of_comap_le (le_trans le_sup_right hle)
+    have e : remainder (U := ⊤) (Fin.elim0 : Fin 0 → PlaneTest) 0 ∘ d.field i = d.field i := by
+      funext x
+      ext ψ
+      have hreg : (regular ⊤ 0 : PlaneField) = 0 := by
+        ext φ
+        rw [N25_2.regular_apply (W := (⊤ : Window)) (f := (0 : ℂ → ℝ))
+          (locallyIntegrableOn_const (0 : ℝ))]
+        simp
+      simp [remainder, hreg]
+    rwa [e] at h2
+  exact ⟨d.field i, hm, Filter.EventuallyEq.rfl, htest⟩
+
 /-- 34.2/15. -/
 theorem SelectedProjection (hp : p.good) (hK : 4 < p.q) (hr : p.P/2 ≤ p.r) (P : Measure Ω)
     (d : InwardSurvey p Ω Y) (hd : d.valid P) (ht : d.tests P) (j : ℕ) (t : ℝ≥0) (n i : ℕ)
@@ -333,12 +375,11 @@ theorem SelectedProjection (hp : p.good) (hK : 4 < p.q) (hr : p.P/2 ≤ p.r) (P 
   change ∀ᵐ x ∂Q, g (d.Z i x) = _ at hge
   have hvj := hd.2.2 j
   have hvi := hd.2.2 i
-  obtain ⟨-, -, hfieldi, -, ⟨-, fi, hfi, hfie⟩, -, -, hpin⟩ := hvi
+  obtain ⟨-, -, -, -, ⟨-, fi, hfi, hfie⟩, -, -, hpin⟩ := hvi
   obtain ⟨-, -, -, -, ⟨-, fj, hfj, hfje⟩, -, -, -⟩ := hvj
   -- measurable versions
-  set H : Ω → PlaneField := hfieldi.mk (d.field i) with hHdef
-  have hHm : Measurable H := hfieldi.measurable_mk
-  have hHe : d.field i =ᵐ[d.law P i] H := hfieldi.ae_eq_mk
+  obtain ⟨H, hHm, hHi, htestH⟩ := field_test_version P d hd ht i
+  have hHe : d.field i =ᵐ[d.law P i] H := hHi.symm
   set Z' := hZQ.mk (d.Z i) with hZ'def
   have hZ'm : Measurable Z' := hZQ.measurable_mk
   have hZ'e : d.Z i =ᵐ[Q] Z' := hZQ.ae_eq_mk
@@ -761,9 +802,8 @@ theorem SelectedProjection (hp : p.good) (hK : 4 < p.q) (hr : p.P/2 ≤ p.r) (P 
           exact absurd h hy
         obtain ⟨wt, ξt, ψt, hw, hξw, hsurv, hvw, hxw, -, -, -, -, -, -⟩ := hcode x hx
         set ν := d.law P i with hν
-        have htest := (ht i).1 nn wt hw (fun k => -a k)
+        have htest := htestH nn wt hw (fun k => -a k)
         set Rw : Ω → PlaneTest → ℝ := fun z ψ => remainder wt 0 (H z) ψ with hRw
-        set Ri : Ω → PlaneTest → ℝ := fun z ψ => remainder wt 0 (d.field i z) ψ with hRi
         set YH : Ω → ℂ := fun z => cis (∑ k, (-a k) * H z (ξt k)) with hYH
         have hreg0' : (regular ⊤ 0 : PlaneField) = 0 := by
           ext ψ
@@ -819,22 +859,20 @@ theorem SelectedProjection (hp : p.good) (hK : 4 < p.q) (hr : p.P/2 ≤ p.r) (P 
         have hcr := cond_restrict ν (d.Z i) C hCG Rw hRwm hYHi
         rw [hνC] at hcr
         -- the test on law i
-        have hfae : d.field i =ᵐ[ν] H := hHe
-        have hRae : Ri =ᵐ[ν] Rw := by
-          filter_upwards [hfae] with z hz
-          simp only [hRi, hRw, hz]
-        have hYae : (fun z => cis (∑ k, (-a k) * coefficients wt 0 (d.field i z) k))
+        have hfae : H =ᵐ[ν] H := Filter.EventuallyEq.rfl
+        have hRae : Rw =ᵐ[ν] Rw := Filter.EventuallyEq.rfl
+        have hYae : (fun z => cis (∑ k, (-a k) * coefficients wt 0 (H z) k))
             =ᵐ[ν] YH := by
           filter_upwards [hfae] with z hz
           simp only [hYH, hz, hcoef']
         have htest' : ∀ᵐ z ∂ν, (∀ k, tsupport (wt k) ⊆ (d.e z).survivor (d.time i z)) →
-            condExp (readSigma ν (d.Z i) ⊔ MeasurableSpace.comap Ri inferInstance) ν
-              (fun z => cis (∑ k, (-a k) * coefficients wt 0 (d.field i z) k)) z
+            condExp (readSigma ν (d.Z i) ⊔ MeasurableSpace.comap Rw inferInstance) ν
+              (fun z => cis (∑ k, (-a k) * coefficients wt 0 (H z) k)) z
               = charGaussian 0 (∑ k, (-a k)^2) := by
-          have e : observed (remainder wt 0 ∘ d.field i)
-              = MeasurableSpace.comap Ri inferInstance := by
+          have e : observed (remainder wt 0 ∘ H)
+              = MeasurableSpace.comap Rw inferInstance := by
             unfold observed
-            change MeasurableSpace.comap (remainder wt 0 ∘ d.field i)
+            change MeasurableSpace.comap (remainder wt 0 ∘ H)
               (MeasurableSpace.comap (fun (h : PlaneField) χ => h χ) MeasurableSpace.pi) = _
             rw [MeasurableSpace.comap_comp]
             rfl
@@ -894,7 +932,7 @@ theorem SelectedProjection (hp : p.good) (hK : 4 < p.q) (hr : p.P/2 ≤ p.r) (P 
             hRwm.comap_le
           have hQS' : ¬ ∀ᵐ y ∂Q, y ∉ S := fun h => hQS (measure_eq_zero_iff_ae_notMem.2 h)
           have hcne : c0 ≠ 0 := Complex.exp_ne_zero _
-          have hJle : readSigma ν (d.Z i) ⊔ MeasurableSpace.comap Ri inferInstance
+          have hJle : readSigma ν (d.Z i) ⊔ MeasurableSpace.comap Rw inferInstance
               ≤ ‹MeasurableSpace Ω› := by
             by_contra hle
             refine hQS' ?_
@@ -904,9 +942,9 @@ theorem SelectedProjection (hp : p.good) (hK : 4 < p.q) (hr : p.P/2 ≤ p.r) (P 
             have h3 := hy1 (hy2 hyE hyS)
             rw [condExp_of_not_le hle, hc'] at h3
             exact hcne h3.symm
-          have hRiM : MeasurableSpace.comap Ri inferInstance ≤ ‹MeasurableSpace Ω› :=
+          have hRiM : MeasurableSpace.comap Rw inferInstance ≤ ‹MeasurableSpace Ω› :=
             le_sup_right.trans hJle
-          have hJ : readSigma ν (d.Z i) ⊔ MeasurableSpace.comap Ri inferInstance
+          have hJ : readSigma ν (d.Z i) ⊔ MeasurableSpace.comap Rw inferInstance
               = readSigma ν (d.Z i) ⊔ MeasurableSpace.comap Rw inferInstance :=
             le_antisymm
               (join_le_of_ae _ ν (measurableSet_readSigma_of_null ν (d.Z i)) hRae.symm hRwM hRiM)
