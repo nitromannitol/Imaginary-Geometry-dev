@@ -258,12 +258,12 @@ node	declaration	title	file	state	external_theorems
 57.1	IGBlueprint.n57_1	Separating cuts at a common root	IGBlueprint/S57Cuts.lean	strict	
 57.2	IGBlueprint.n57_2	Banks and components from a common root	IGBlueprint/S57Rooted.lean	open	
 58.1	IGBlueprint.n58_1	A single boundary branch witnessing fusion	IGBlueprint/S57Cuts.lean	strict	
-59.1	IGBlueprint.n59_1	Incoming bank and genuine direction	IGBlueprint/S59Side.lean	open	
+59.1	IGBlueprint.n59_1	Incoming bank and genuine direction	IGBlueprint/S59Side.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 59.2	IGBlueprint.n59_2	Uniqueness of the calibrated deck	IGBlueprint/S59Deck.lean	strict	
 60.1	IGBlueprint.n60_1	Exposed arcs at first fusion	IGBlueprint/S60Shore.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 60.2	IGBlueprint.n60_2	One full turn at fusion	IGBlueprint/S60Shore.lean	strict	
-60.3	IGBlueprint.n60_3	Jordan perimeter of one color	IGBlueprint/S60Lap.lean	open	
-60.4	IGBlueprint.n60_4	The lifted prefix at birth	IGBlueprint/S60Lap.lean	open	
+60.3	IGBlueprint.n60_3	Jordan perimeter of one color	IGBlueprint/S60Lap.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+60.4	IGBlueprint.n60_4	The lifted prefix at birth	IGBlueprint/S60Lap.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 61.1	IGBlueprint.n61_1	Absolute continuity at strict record jumps	IGBlueprint/S61Jump.lean	strict	
 61.2	IGBlueprint.n61_2	Interior location of fusion	IGBlueprint/S61Jump.lean	strict	
 61.3	IGBlueprint.n61_3	Local comparison through full fusion	IGBlueprint/S61Compare.lean	open	
