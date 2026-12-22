@@ -74,7 +74,7 @@ theorem riemannAt_eqOn {U : Set ℂ} (hUo : IsOpen U) {a : ℂ} {F : ℂ → ℂ
   exact h2.symm
 
 /-- The outside of an open disk is connected. -/
-theorem isPreconnected_compl_ball (c : ℂ) {r : ℝ} (hr : 0 < r) : IsPreconnected (ball c r)ᶜ := by
+theorem preconnected_outside_ball (c : ℂ) {r : ℝ} (hr : 0 < r) : IsPreconnected (ball c r)ᶜ := by
   have he : (ball c r)ᶜ = (fun p : ℝ × ℂ => c + p.1 • p.2) '' (Ici r ×ˢ sphere 0 1) := by
     ext z
     constructor
@@ -105,7 +105,7 @@ theorem isSimplyConnected_pocket {K : Set ℂ} (hKc : IsClosed K) (hK : IsPrecon
   have hWo : IsOpen (i.disk \ K) := isOpen_ball.sdiff hKc
   set S : Set ℂ := K ∪ (i.disk)ᶜ with hS
   have hSpre : IsPreconnected S :=
-    hK.union z0 hz0 hz (isPreconnected_compl_ball _ hρ)
+    hK.union z0 hz0 hz (preconnected_outside_ball _ hρ)
   have hSsub : S ⊆ (pocket K i)ᶜ := by
     intro w hw h
     have hw' := connectedComponentIn_subset _ _ h
@@ -330,7 +330,7 @@ theorem exists_measurable_bankMap {Ω : Type} [MeasurableSpace Ω] {η : Ω → 
       refine isSimplyConnected_of_forall_not_isBounded isOpen_ball
         ((convex_ball a 1).isConnected ⟨a, mem_ball_self one_pos⟩) fun b hb hbd => ?_
       have h1 : (ball a 1)ᶜ ⊆ connectedComponentIn (ball a 1)ᶜ b :=
-        (isPreconnected_compl_ball a one_pos).subset_connectedComponentIn hb Subset.rfl
+        (preconnected_outside_ball a one_pos).subset_connectedComponentIn hb Subset.rfl
       have h2 : Bornology.IsBounded (univ : Set ℂ) := by
         rw [← union_compl_self (ball a 1)]
         exact Bornology.IsBounded.union isBounded_ball (hbd.subset h1)

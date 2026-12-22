@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N23_1InteriorRestarts
 import IGBlueprint.Lib.N29_1FirstVisit
-import IGBlueprint.Lib.N29_1Fresh
+import IGBlueprint.Lib.N29_1FreshRule
 
 set_option autoImplicit false
 noncomputable section
