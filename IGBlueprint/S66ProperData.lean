@@ -8,12 +8,15 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-def profileBanks (K : ℝ) (w : Word) (g : HField) : BankPair :=
-  fun s => (Outward.result (dual K) (w.outerSteps K) [foreverTurn s.θ s]
-    (centeredOut (dual K) g)).state.past
+/-- Original interior-source rays. The continued lifts are built by
+joining the rooted and old banks, independently of the geometric selector. -/
+def profileBanks (K : ℝ) (w : Word) (u : ℂ) (g : HField) : BankPair :=
+  (fusedAt K w g u).parentArm
 
 def originalBankMatch (K : ℝ) (w : Word) (u : ℂ) (g : HField) :=
-  ∀ s, (geometricBanks K w u g s).map (coverOut u) = profileBanks K w g s
+  let d := fusedAt K w g u
+  d.actualParentBanks ∧
+  ∀ s, (geometricBanks K w u g s).map (coverOut u) = profileBanks K w u g s
 
 def lowerProper (K : ℝ) (w : Word) (u : ℂ) :=
   liftedGeometry K w u ∧ properProduct K w u ∧
