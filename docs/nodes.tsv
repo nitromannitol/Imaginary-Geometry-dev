@@ -204,8 +204,8 @@ node	declaration	title	file	state	external_theorems
 43.5	IGBlueprint.n43_5	Joint field kernel of the two stopped arms	IGBlueprint/S43Kernel.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 43.6	IGBlueprint.n43_6	Density of matching stops	IGBlueprint/S43Kernel.lean	strict	
 44.1	IGBlueprint.n44_1	Ordered area filling for the full two-ended window above eight	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
-44.2	IGBlueprint.n44_2	All prescribed target projections above eight	IGBlueprint/S44Order.lean	open	
-44.3	IGBlueprint.n44_3	Closed past in the complementary band	IGBlueprint/S44Order.lean	open	
+44.2	IGBlueprint.n44_2	All prescribed target projections above eight	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+44.3	IGBlueprint.n44_3	Closed past in the complementary band	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 45.1	IGBlueprint.n45_1	Radial driver and lifted separator	IGBlueprint/S45Driver.lean	strict	
 46.1	IGBlueprint.n46_1	Occupied strip and survivor at a marked visit	IGBlueprint/S46Strip.lean	open	
 46.2	IGBlueprint.n46_2	Conditional field at visits selected by two marked rays	IGBlueprint/S46Visits.lean	open	
@@ -224,7 +224,7 @@ node	declaration	title	file	state	external_theorems
 49.2	IGBlueprint.n49_2	Filling rooted at one boundary access	IGBlueprint/S49Root.lean	open	
 49.3	IGBlueprint.n49_3	Two components at a split	IGBlueprint/S49Split.lean	strict	
 49.4	IGBlueprint.n49_4	Filling disks swallowed by a finite chord	IGBlueprint/S49Fill.lean	open	
-49.5	IGBlueprint.n49_5	Extension from dense labels to a fixed new target	IGBlueprint/S50Proper.lean	open	
+49.5	IGBlueprint.n49_5	Extension from dense labels to a fixed new target	IGBlueprint/S50Proper.lean	strict	
 50.1	IGBlueprint.n50_1	Paired frontiers in a proper domain	IGBlueprint/S50Proper.lean	open	
 50.2	IGBlueprint.n50_2	Initial intersection disk for the unweighted branch	IGBlueprint/S50Proper.lean	open	
 51.1	IGBlueprint.n51_1	Disk decomposition from boundary branches	IGBlueprint/S51Boundary.lean	open	
@@ -279,7 +279,7 @@ node	declaration	title	file	state	external_theorems
 63.1	IGBlueprint.n63_1	Old and genuine shores in the unweighted comparison	IGBlueprint/S63Host.lean	open	
 63.2	IGBlueprint.n63_2	Real jumps at new genuine records	IGBlueprint/S63Gap.lean	strict	
 63.3	IGBlueprint.n63_3	Unweighted radial banks from physical returns	IGBlueprint/S63Graphs.lean	open	
-63.4	IGBlueprint.n63_4	Neither direct corner suffices at five	IGBlueprint/S63Graphs.lean	open	
+63.4	IGBlueprint.n63_4	Neither direct corner suffices at five	IGBlueprint/S63Graphs.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 63.5	IGBlueprint.n63_5	Correctly marked unweighted stop and exchange	IGBlueprint/LowStops.lean	open	
 63.6	IGBlueprint.n63_6	Stability under an avoided end change	IGBlueprint/S63End.lean	open	
 63.7	IGBlueprint.n63_7	Rooted radial banks from physical returns	IGBlueprint/S63Graphs.lean	open	
