@@ -1,9 +1,13 @@
 import IGBlueprint.Lib.N8_2ArcDefs
 import IGBlueprint.Lib.N8_2CodeCont
+import IGBlueprint.Lib.N8_2ArcLaw
+import IGBlueprint.Lib.N8_2ArcMeas
+import IGBlueprint.Lib.N8_2ArcStable
 
 /-!
-Cards 26 and 27 of node 8.2: weak convergence gives proximity of the pushed laws, and the wall
-flip turns a wall with a top mark far away into a wall with one near mark.
+Cards 26, 27 and 28 of node 8.2: weak convergence gives proximity of the pushed laws, the wall
+flip turns a wall with a top mark far away into a wall with one near mark, and the down side
+follows from the pass with one collapsing step.
 -/
 
 set_option autoImplicit false
@@ -534,5 +538,463 @@ theorem near_map_moving {μ : ℕ → Measure Curve} {ν : Measure Curve} (hμ :
   exact near_of_tendsto (fun n => hP (F n, n)) hνP hmov hε
 
 end Moving
+
+/-! ### Card 28: the down side from the pass with one collapsing step -/
+
+section Down
+
+attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable
+  PathMeasurable.sph_borel
+
+local instance : CompactSpace N42_1ChartRead.K :=
+  isCompact_iff_compactSpace.1 isClosed_closure.isCompact
+
+private theorem measurableSet_wallGood :
+    MeasurableSet {v : Wall | v.valid ∧ v.top < 0 ∧ ∀ x ∈ v.steps, x.2 ≠ 0} := by
+  have h : {v : Wall | v.valid ∧ v.top < 0 ∧ ∀ x ∈ v.steps, x.2 ≠ 0} =
+      {v : Wall | v.valid ∧ ∀ i : v.Idx, v.diff i ≠ 0} ∩ {v | -(v.flip.bottom) < 0} := by
+    ext v
+    have ht : -(v.flip.bottom) = v.top := by simp [Wall.flip, Wall.change, Wall.reverse]
+    have hj : (∀ x ∈ v.steps, x.2 ≠ 0) ↔ ∀ i : v.Idx, v.diff i ≠ 0 := by
+      constructor
+      · intro h i; exact h _ (List.get_mem _ _)
+      · intro h x hx
+        obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hx
+        exact h i
+    simp only [mem_setOf_eq, mem_inter_iff, ht, hj]
+    tauto
+  rw [h]
+  refine N7_3Base.measurableSet_wall_valid_nonzero.inter (measurableSet_lt ?_ measurable_const)
+  exact (measurable_bottom'.comp N7_3Base.measurable_wall_flip).neg
+
+private theorem measurable_fstD' (j : ℕ) : Measurable fun u : Wall => (u.steps.getD j (0,0)).1 := by
+  have h : Measurable fun o : Option (ℝ × ℝ) => (o.getD (0,0)).1 := by
+    convert N7_3Base.measurable_option_fst using 1
+    funext o; cases o <;> rfl
+  convert h.comp ((N42_1ListCode.measurable_get j).comp measurable_steps') using 1
+  funext u; simp [List.getD_eq_getElem?_getD]
+
+private theorem passWord_right_atSide (k : ℝ) {u : Wall} (hu : u.valid) :
+    (passWord k .right u).atSide .right = (0, -2 + u.bottom) :: u.steps := by
+  obtain ⟨hm, -⟩ := (valid_iff_list u).1 hu
+  have hnd : (u.steps.map Prod.fst).Nodup := hm.imp fun h => ne_of_lt h
+  have h1 : (passWord k .right u).atSide .right = (u.change fun x => -2 + x).marks .right := rfl
+  have h2 : (u.change fun x => -2 + x).steps = u.steps := by
+    show u.steps.map (fun x => (x.1, (-2 + u.val x.1) - (-2 + u.prior x.1))) = u.steps
+    conv_rhs => rw [← List.map_id u.steps]
+    refine List.map_congr_left fun x hx => ?_
+    have h : u.val x.1 - u.prior x.1 = x.2 := by
+      rw [val_sub_prior]; exact sum_ite_eq_of_nodup hnd hx
+    refine Prod.ext rfl ?_
+    show (-2 + u.val x.1) - (-2 + u.prior x.1) = x.2
+    rw [← h]; ring
+  rw [h1]
+  show (0, -2 + u.bottom) :: (u.change fun x => -2 + x).steps.map
+    (fun x => (Side.right.sign * x.1, x.2)) = _
+  rw [h2]
+  congr 1
+  conv_rhs => rw [← List.map_id u.steps]
+  refine List.map_congr_left fun x _ => ?_
+  simp [Side.sign]
+
+private theorem flip_getD {v : Wall} (hv : v.valid) {j : ℕ} (hj : j < v.steps.length) :
+    (v.flip.steps.getD j (0,0)).1 = ((v.steps.getD (v.steps.length - 1 - j) (0,0)).1)⁻¹ := by
+  have h : v.flip.steps = v.steps.reverse.map fun x => (x.1⁻¹, x.2) := by rw [flip_eq hv]
+  have h1 : j < (v.steps.reverse.map fun x => (x.1⁻¹, x.2)).length := by simpa using hj
+  have h2 : v.steps.length - 1 - j < v.steps.length := by omega
+  rw [h, List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h2, List.getElem_map,
+    List.getElem_reverse]
+
+private theorem flip_length {v : Wall} (hv : v.valid) : v.flip.steps.length = v.steps.length := by
+  rw [flip_eq hv]; simp
+
+private theorem getD_pos {v : Wall} (hv : v.valid) {j : ℕ} (hj : j < v.steps.length) :
+    0 < (v.steps.getD j (0,0)).1 := by
+  rw [List.getD_eq_getElem _ _ hj]
+  exact ((valid_iff_list v).1 hv).2 _ (List.getElem_mem hj)
+
+private theorem ae_passLaw_trace {k : ℝ} (hk : ordinary k) {u : Wall} (hu : u.valid) :
+    ∀ᵐ c ∂passLaw k .right u, c.trace ⊆ closure half := by
+  have hT : MeasurableSet {c : Curve | c.trace ⊆ closure half} :=
+    (N17_2Chart.isClosed_traceIn isClosed_closure).measurableSet
+  refine (ae_map_iff (N8_2PassPrem.measurable_codedArc _ _ _ _).aemeasurable hT).2 ?_
+  exact (ae_codedArc_trace hk (N7_3Base.passWord_ok hk .right hu) _).mono fun h hh => hh.1
+
+/-- **Card 28.** The down side holds once the pass with one collapsing step converges. -/
+theorem arcDown_of_flipCollapse {k : ℝ} (hk : ordinary k) (hcont : PassCont k)
+    (hflip : ∀ {u : Wall}, u.valid → 0 < u.bottom → (∀ x ∈ u.steps, x.2 ≠ 0) → ∀ {v : ℕ → Wall},
+      (∀ n, (v n).valid) → (∀ n, (v n).bottom = u.bottom) →
+      (∀ n, (v n).steps.map Prod.snd = u.steps.map Prod.snd) →
+      (∀ j, Tendsto (fun n => ((v n).steps.getD j (0,0)).1) atTop (𝓝 (u.steps.getD j (0,0)).1)) →
+      ∀ {e : ℕ → ℝ}, (∀ n, 0 < e n) → (∀ n i, e n < (v n).pos i) → Tendsto e atTop (𝓝 0) →
+      WeakFor Curve.fd atTop (fun n => passLaw k .right (nearWall (v n) (e n)))
+        (passLaw k .right u)) :
+    ArcDown k := by
+  intro w hw htop ε hε
+  set ν := (passLaw k .left w).map (obs w) with hν
+  haveI := isProbabilityMeasure_passLaw hk .left w
+  haveI : IsProbabilityMeasure ν :=
+    (Measure.isProbabilityMeasure_map_iff (measurable_obs w).aemeasurable).2 inferInstance
+  obtain ⟨S, hS⟩ := finite_patterns hk hw (half_pos hε)
+  set η : ℝ≥0∞ := ENNReal.ofReal (ε / 2 / (S.card + 1)) with hη
+  have hη0 : η ≠ 0 := by
+    rw [hη]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
+  -- one compact set for each pattern
+  set Pp : ℝ × List ℝ → Set (C(K,Sph) × Wall) := fun p =>
+    {y | y.2.bottom = p.1 ∧ y.2.steps.map Prod.snd = p.2} with hPp
+  set Φ : (p : ℝ × List ℝ) → C(K,Sph) × Wall → C(K,Sph) × (Fin p.2.length → ℝ) := fun p y =>
+    (y.1, fun i => (y.2.steps.getD i.val (0,0)).1) with hΦ
+  have hPm : ∀ p, MeasurableSet (Pp p) := by
+    intro p
+    have h := (measurableSet_pattern {p}).preimage
+      (measurable_snd : Measurable fun y : C(K,Sph) × Wall => y.2)
+    have e : Pp p = (fun y : C(K,Sph) × Wall => y.2) ⁻¹'
+        {u : Wall | (u.bottom, u.steps.map Prod.snd) ∈ ({p} : Finset (ℝ × List ℝ))} := by
+      ext y
+      simp [hPp, Prod.ext_iff]
+    rw [e]; exact h
+  have hΦm : ∀ p, Measurable (Φ p) := fun p =>
+    measurable_fst.prodMk (measurable_pi_iff.2 fun i => (measurable_fstD' i.val).comp measurable_snd)
+  have hL : ∀ p : ℝ × List ℝ, ∃ L : Set (C(K,Sph) × (Fin p.2.length → ℝ)),
+      L ⊆ {z | (∀ i, 0 < z.2 i) ∧ StrictMono z.2} ∧ IsCompact L ∧
+      ν (Pp p ∩ Φ p ⁻¹' ({z | (∀ i, 0 < z.2 i) ∧ StrictMono z.2} \ L)) ≤ η := by
+    intro p
+    set G : Set (C(K,Sph) × (Fin p.2.length → ℝ)) := {z | (∀ i, 0 < z.2 i) ∧ StrictMono z.2} with hG
+    have hGm : MeasurableSet G := by
+      have e : G = (⋂ i : Fin p.2.length, {z | 0 < z.2 i}) ∩
+          ⋂ i : Fin p.2.length, ⋂ j : Fin p.2.length, {z | i < j → z.2 i < z.2 j} := by
+        ext z
+        simp only [hG, mem_setOf_eq, mem_inter_iff, mem_iInter]
+        exact Iff.rfl
+      rw [e]
+      have hc : ∀ i : Fin p.2.length, Measurable fun z : C(K,Sph) × (Fin p.2.length → ℝ) => z.2 i :=
+        fun i => (measurable_pi_apply i).comp measurable_snd
+      refine (MeasurableSet.iInter fun i => measurableSet_lt measurable_const (hc i)).inter
+        (MeasurableSet.iInter fun i => MeasurableSet.iInter fun j => ?_)
+      by_cases hij : i < j
+      · simpa only [hij, true_implies] using measurableSet_lt (hc i) (hc j)
+      · simp [hij]
+    obtain ⟨L, hLG, hLc, hLm⟩ := hGm.exists_isCompact_diff_lt
+      (μ := (ν.restrict (Pp p)).map (Φ p)) (measure_ne_top _ _) hη0
+    refine ⟨L, hLG, hLc, ?_⟩
+    rw [Measure.map_apply (hΦm p) (hGm.diff hLc.measurableSet),
+      Measure.restrict_apply ((hGm.diff hLc.measurableSet).preimage (hΦm p)), inter_comm] at hLm
+    exact hLm.le
+  choose L hLG hLc hLν using hL
+  set A : Set (C(K,Sph) × Wall) :=
+    {y | y.2.valid ∧ y.2.top < 0 ∧ ∀ x ∈ y.2.steps, x.2 ≠ 0}ᶜ ∪
+      ⋃ p ∈ S, (Pp p ∩ Φ p ⁻¹' L p) with hA
+  have hAm : MeasurableSet A := by
+    refine (measurableSet_wallGood.preimage measurable_snd).compl.union
+      (S.measurableSet_biUnion fun p _ => (hPm p).inter ((hLc p).measurableSet.preimage (hΦm p)))
+  have hAν : ν Aᶜ ≤ ENNReal.ofReal ε := by
+    set N : Set (C(K,Sph) × Wall) :=
+      {y | (y.2.bottom, y.2.steps.map Prod.snd) ∉ S} with hN
+    have hNm : MeasurableSet N := ((measurableSet_pattern S).preimage measurable_snd).compl
+    have hNν : ν N ≤ ENNReal.ofReal (ε / 2) := by
+      rw [hν, Measure.map_apply (measurable_obs w) hNm]
+      exact hS
+    have hsub : Aᶜ ⊆ N ∪ ⋃ p ∈ S, (Pp p ∩
+        Φ p ⁻¹' ({z | (∀ i, 0 < z.2 i) ∧ StrictMono z.2} \ L p)) := by
+      intro y hy
+      rw [hA, compl_union, compl_compl] at hy
+      obtain ⟨hg, hnot⟩ := hy
+      by_cases hmem : (y.2.bottom, y.2.steps.map Prod.snd) ∈ S
+      · refine Or.inr (mem_iUnion₂.2 ⟨_, hmem, ⟨rfl, rfl⟩, ?_, fun hin => ?_⟩)
+        · have hlen : (y.2.steps.map Prod.snd).length = y.2.steps.length := List.length_map _
+          refine ⟨fun i => ?_, fun i j hij => ?_⟩
+          · exact getD_pos hg.1 (hlen ▸ i.isLt)
+          · have hi : i.val < y.2.steps.length := hlen ▸ i.isLt
+            have hj : j.val < y.2.steps.length := hlen ▸ j.isLt
+            show (y.2.steps.getD i.val (0,0)).1 < (y.2.steps.getD j.val (0,0)).1
+            have hpw := List.pairwise_iff_getElem.1 ((valid_iff_list y.2).1 hg.1).1
+              i.val j.val (by simpa using hi) (by simpa using hj) hij
+            rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
+            simpa using hpw
+        · exact hnot (mem_iUnion₂.2 ⟨_, hmem, ⟨rfl, rfl⟩, hin⟩)
+      · exact Or.inl hmem
+    have hsum : ∑ p ∈ S, ν (Pp p ∩
+        Φ p ⁻¹' ({z | (∀ i, 0 < z.2 i) ∧ StrictMono z.2} \ L p)) ≤ ENNReal.ofReal (ε / 2) := by
+      refine (Finset.sum_le_card_nsmul S _ η fun p _ => hLν p).trans ?_
+      rw [nsmul_eq_mul, hη, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+      refine ENNReal.ofReal_le_ofReal ?_
+      rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+      nlinarith
+    calc ν Aᶜ ≤ ν N + ν (⋃ p ∈ S, (Pp p ∩
+          Φ p ⁻¹' ({z | (∀ i, 0 < z.2 i) ∧ StrictMono z.2} \ L p))) :=
+          (measure_mono hsub).trans (measure_union_le _ _)
+      _ ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) :=
+          add_le_add hNν ((measure_biUnion_finset_le _ _).trans hsum)
+      _ = ENNReal.ofReal ε := by
+          rw [← ENNReal.ofReal_add (half_pos hε).le (half_pos hε).le, add_halves]
+  have key : ∃ ρ : ℝ, 0 < ρ ∧ ∀ y' y, Close ρ y' y → y ∈ A →
+      Near ε (ENNReal.ofReal ε) (downKer k y') (downKer k y) := by
+    by_contra hc
+    push Not at hc
+    have hseq : ∀ n : ℕ, ∃ y' y, Close (1 / (n + 1)) y' y ∧ y ∈ A ∧
+        ¬ Near ε (ENNReal.ofReal ε) (downKer k y') (downKer k y) := fun n => hc _ (by positivity)
+    choose y' y hclose hyA hnear using hseq
+    have hpat : ∀ n, ∃ p ∈ S, y n ∈ Pp p ∩ Φ p ⁻¹' L p := by
+      intro n
+      rcases hyA n with h | h
+      · exact absurd ⟨(hclose n).2.2.1, (hclose n).2.2.2.1, (hclose n).2.2.2.2.1⟩ h
+      · simpa only [mem_iUnion, exists_prop] using h
+    have hfreq : ∃ p ∈ S, ∃ᶠ n in atTop, y n ∈ Pp p ∩ Φ p ⁻¹' L p := by
+      by_contra h
+      push Not at h
+      have h' : ∀ᶠ n in atTop, ∀ p ∈ S, y n ∉ Pp p ∩ Φ p ⁻¹' L p :=
+        (Finset.eventually_all S).2 h
+      obtain ⟨n, hn⟩ := h'.exists
+      obtain ⟨p, hpS, hpn⟩ := hpat n
+      exact hn p hpS hpn
+    obtain ⟨p, -, hp⟩ := hfreq
+    obtain ⟨φ, hφ, hφp⟩ := extraction_of_frequently_atTop hp
+    obtain ⟨m, hm⟩ : ∃ m, m = p.2.length := ⟨_, rfl⟩
+    obtain ⟨z, hz, ψ, hψ, hlim⟩ := (hLc p).tendsto_subseq
+      (x := fun n => Φ p (y (φ n))) fun n => (hφp n).2
+    obtain ⟨σ, hσdef⟩ : ∃ σ : ℕ → ℕ, σ = φ ∘ ψ := ⟨_, rfl⟩
+    have hσ : StrictMono σ := hσdef ▸ hφ.comp hψ
+    have hmem : ∀ n, y (σ n) ∈ Pp p := fun n => by rw [hσdef]; exact (hφp (ψ n)).1
+    have hlimσ : Tendsto (fun n => Φ p (y (σ n))) atTop (𝓝 z) := by rw [hσdef]; exact hlim
+    obtain ⟨F₀, hF₀⟩ : ∃ F, F = z.1 := ⟨_, rfl⟩
+    obtain ⟨x₀, hx₀⟩ : ∃ x : Fin m → ℝ, ∀ i : Fin p.2.length, z.2 i = x (i.cast hm.symm) :=
+      ⟨fun i => z.2 (i.cast hm), fun i => by simp⟩
+    have hx0 : ∀ i : Fin m, 0 < x₀ i := fun i => by
+      have h := (hLG p hz).1 (i.cast hm)
+      rw [hx₀] at h
+      simpa using h
+    have hxm : StrictMono x₀ := fun i j hij => by
+      have h := (hLG p hz).2 (show i.cast hm < j.cast hm from hij)
+      rw [hx₀, hx₀] at h
+      simpa using h
+    have h1 : Tendsto (fun n => (y (σ n)).1) atTop (𝓝 F₀) := hF₀ ▸ hlimσ.fst_nhds
+    have h2 : ∀ i : Fin m,
+        Tendsto (fun n => ((y (σ n)).2.steps.getD i.val (0,0)).1) atTop (𝓝 (x₀ i)) := fun i => by
+      have h := tendsto_pi_nhds.1 hlimσ.snd_nhds (i.cast hm)
+      rw [hx₀] at h
+      have e : (fun n => (Φ p (y (σ n))).2 (i.cast hm)) =
+          fun n => ((y (σ n)).2.steps.getD i.val (0,0)).1 := rfl
+      rw [e] at h
+      exact h
+    have hvv : ∀ n, (y (σ n)).2.valid := fun n => (hclose (σ n)).2.2.1
+    have hvlen : ∀ n, (y (σ n)).2.steps.length = m := fun n => by
+      rw [hm, ← (hmem n).2, List.length_map]
+    set u₀ : Wall := ⟨p.1, List.ofFn fun i : Fin m => (x₀ i, p.2.get (i.cast hm))⟩ with hu0
+    have hu0len : u₀.steps.length = m := by simp [hu0]
+    have hu0snd : u₀.steps.map Prod.snd = p.2 := by
+      show (List.ofFn fun i : Fin m => (x₀ i, p.2.get (i.cast hm))).map Prod.snd = p.2
+      subst hm
+      rw [List.map_ofFn]
+      exact List.ofFn_get p.2
+    have hu0fst : ∀ j (hj : j < m), (u₀.steps.getD j (0,0)).1 = x₀ ⟨j, hj⟩ := by
+      intro j hj
+      rw [List.getD_eq_getElem _ _ (hu0len.symm ▸ hj)]
+      simp [hu0]
+    have hu0v : u₀.valid := by
+      refine (valid_iff_list u₀).2 ⟨?_, fun x hx => ?_⟩
+      · show ((List.ofFn fun i : Fin m => (x₀ i, p.2.get (i.cast hm))).map Prod.fst).Pairwise (· < ·)
+        rw [List.map_ofFn, List.pairwise_ofFn]
+        exact fun i j hij => hxm hij
+      · obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hx
+        exact hx0 i
+    have htopeq : ∀ n, (y (σ n)).2.top = u₀.top := fun n => by
+      rw [top_eq_sum, top_eq_sum, hu0snd, (hmem n).2, (hmem n).1]
+    have hu0top : u₀.top < 0 := htopeq 0 ▸ (hclose (σ 0)).2.2.2.1
+    have hu0j : ∀ x ∈ u₀.steps, x.2 ≠ 0 := by
+      intro x hx
+      have h : x.2 ∈ (y (σ 0)).2.steps.map Prod.snd := by
+        rw [(hmem 0).2, ← hu0snd]
+        exact List.mem_map_of_mem hx
+      obtain ⟨x', hx', e⟩ := List.mem_map.1 h
+      exact e ▸ (hclose (σ 0)).2.2.2.2.1 x' hx'
+    have hfv : u₀.flip.valid := N7_2Algebra.Wall.valid_flip hu0v
+    have hfvn : ∀ n, (y (σ n)).2.flip.valid := fun n => N7_2Algebra.Wall.valid_flip (hvv n)
+    have hflen : u₀.flip.steps.length = m := by rw [flip_length hu0v, hu0len]
+    have hflenn : ∀ n, (y (σ n)).2.flip.steps.length = m := fun n => by
+      rw [flip_length (hvv n), hvlen n]
+    have hfbot : ∀ n, (y (σ n)).2.flip.bottom = u₀.flip.bottom := fun n => by
+      show -(y (σ n)).2.top = -u₀.top
+      rw [htopeq n]
+    have hfsnd : ∀ n, (y (σ n)).2.flip.steps.map Prod.snd = u₀.flip.steps.map Prod.snd := by
+      intro n
+      rw [flip_eq (hvv n), flip_eq hu0v]
+      show ((y (σ n)).2.steps.reverse.map fun x => (x.1⁻¹, x.2)).map Prod.snd =
+        (u₀.steps.reverse.map fun x => (x.1⁻¹, x.2)).map Prod.snd
+      rw [List.map_map, List.map_map]
+      show (y (σ n)).2.steps.reverse.map Prod.snd = u₀.steps.reverse.map Prod.snd
+      rw [List.map_reverse, List.map_reverse, (hmem n).2, hu0snd]
+    have hrev : ∀ j, j < m → Tendsto (fun n => ((y (σ n)).2.steps.getD (m - 1 - j) (0,0)).1) atTop
+        (𝓝 (u₀.steps.getD (m - 1 - j) (0,0)).1) := by
+      intro j hj
+      have h : m - 1 - j < m := by omega
+      rw [hu0fst _ h]
+      exact h2 ⟨_, h⟩
+    have hrevpos : ∀ j, j < m → 0 < (u₀.steps.getD (m - 1 - j) (0,0)).1 := fun j hj =>
+      getD_pos hu0v (by rw [hu0len]; omega)
+    have hzero : ∀ (v : Wall), v.steps.length = m → ∀ j, m ≤ j → (v.steps.getD j (0,0)).1 = 0 := by
+      intro v hv j hj
+      rw [List.getD_eq_default _ _ (hv ▸ hj)]
+    have hfconv : ∀ j, Tendsto (fun n => ((y (σ n)).2.flip.steps.getD j (0,0)).1) atTop
+        (𝓝 (u₀.flip.steps.getD j (0,0)).1) := by
+      intro j
+      by_cases hj : j < m
+      · have e1 : ∀ n, ((y (σ n)).2.flip.steps.getD j (0,0)).1 =
+            (((y (σ n)).2.steps.getD (m - 1 - j) (0,0)).1)⁻¹ := fun n => by
+          rw [flip_getD (hvv n) (by rw [hvlen n]; exact hj), hvlen n]
+        have e2 : (u₀.flip.steps.getD j (0,0)).1 = ((u₀.steps.getD (m - 1 - j) (0,0)).1)⁻¹ := by
+          rw [flip_getD hu0v (by rw [hu0len]; exact hj), hu0len]
+        simp only [e1, e2]
+        exact (hrev j hj).inv₀ (hrevpos j hj).ne'
+      · have e1 : ∀ n, ((y (σ n)).2.flip.steps.getD j (0,0)).1 = 0 := fun n =>
+          hzero _ (hflenn n) j (not_lt.1 hj)
+        simp only [e1, hzero _ hflen j (not_lt.1 hj)]
+        exact tendsto_const_nhds
+    -- the pass with the limit wall, without collapse
+    have hmov : N8_2PassPrem.PassMoving (passWord k .right u₀.flip)
+        (fun n => passWord k .right (y (σ n)).2.flip) := by
+      have hr : (passWord k .right u₀.flip).atSide .right =
+          (0, -2 + u₀.flip.bottom) :: u₀.flip.steps := passWord_right_atSide k hfv
+      have hrn : ∀ n, (passWord k .right (y (σ n)).2.flip).atSide .right =
+          (0, -2 + (y (σ n)).2.flip.bottom) :: (y (σ n)).2.flip.steps := fun n =>
+        passWord_right_atSide k (hfvn n)
+      have hl : ∀ u : Wall, (passWord k .right u).atSide .left = [(0, avoid k)] := fun u => rfl
+      have hpos0 : ∀ (v : Wall), v.valid → v.steps.length = m → ∀ j,
+          ((v.steps.getD j (0,0)).1 = 0 ↔ m ≤ j) := by
+        intro v hv hlen j
+        constructor
+        · intro h
+          by_contra hc
+          exact (getD_pos hv (hlen.symm ▸ not_le.1 hc)).ne' h
+        · exact hzero v hlen j
+      refine ⟨fun n s => ?_, fun n s i => ?_, fun s i => ?_, fun s i j hi hij n => ?_⟩
+      · cases s
+        · rw [hl, hl]
+        · rw [hr, hrn, List.map_cons, List.map_cons, hfbot n, hfsnd n]
+      · cases s
+        · simp only [N8_2PassPrem.pos, hl]
+        · cases i with
+          | zero => simp [N8_2PassPrem.pos, hr, hrn]
+          | succ i =>
+            simp only [N8_2PassPrem.pos, hr, hrn, List.getD_cons_succ]
+            rw [hpos0 _ hfv hflen, hpos0 _ (hfvn n) (hflenn n)]
+      · cases s
+        · simp only [N8_2PassPrem.pos, hl]
+          exact tendsto_const_nhds
+        · cases i with
+          | zero =>
+            simp only [N8_2PassPrem.pos, hr, hrn, List.getD_cons_zero]
+            exact tendsto_const_nhds
+          | succ i =>
+            simp only [N8_2PassPrem.pos, hr, hrn, List.getD_cons_succ]
+            exact hfconv i
+      · cases s
+        · refine absurd ?_ hi
+          simp only [N8_2PassPrem.pos, hl]
+          cases i <;> simp
+        · have hsucc : ∀ a, N8_2PassPrem.pos (passWord k .right u₀.flip) .right a ≠ 0 →
+              ∃ a', a = a' + 1 ∧ a' < m := by
+            intro a ha
+            cases a with
+            | zero => simp [N8_2PassPrem.pos, hr] at ha
+            | succ a =>
+              simp only [N8_2PassPrem.pos, hr, List.getD_cons_succ] at ha
+              exact ⟨a, rfl, not_le.1 fun h => ha ((hpos0 _ hfv hflen a).2 h)⟩
+          obtain ⟨a, rfl, ha⟩ := hsucc i hi
+          obtain ⟨b, rfl, hb⟩ := hsucc j (hij ▸ hi)
+          simp only [N8_2PassPrem.pos, hr, List.getD_cons_succ] at hij
+          rw [flip_getD hu0v (by rw [hu0len]; exact ha), flip_getD hu0v (by rw [hu0len]; exact hb),
+            hu0len, inv_inj, hu0fst _ (by omega), hu0fst _ (by omega)] at hij
+          have hab := congrArg Fin.val (hxm.injective hij)
+          simp only at hab
+          rw [show a = b by omega]
+    have hsep : N7_3Base.sepSiteCount .right (passWord k .right u₀.flip) < m + 1 :=
+      lt_of_le_of_lt (N7_3Base.sepSiteCount_passWord_le k .right u₀.flip) (by omega)
+    have hW := hcont .right _ _ (N7_3Base.passWord_ok hk .right hfv)
+      (fun n => N7_3Base.passWord_ok hk .right (hfvn n)) hmov (m + 1) hsep
+    have hlaw : ∀ u : Wall, u.steps.length = m → passLaw k .right u =
+        ((passWord k .right u).field k).map (codedArc k .right (passWord k .right u) (m + 1)) := by
+      intro u hu
+      unfold passLaw
+      rw [hu]
+    rw [← hlaw _ hflen] at hW
+    have hW' : WeakFor Curve.fd atTop (fun n => passLaw k .right (y (σ n)).2.flip)
+        (passLaw k .right u₀.flip) := by
+      have e : (fun n => passLaw k .right (y (σ n)).2.flip) = fun n =>
+          ((passWord k .right (y (σ n)).2.flip).field k).map
+            (codedArc k .right (passWord k .right (y (σ n)).2.flip) (m + 1)) :=
+        funext fun n => hlaw _ (hflenn n)
+      rw [e]; exact hW
+    have hA1 := near_map_moving (fun n => isProbabilityMeasure_passLaw hk .right _)
+      (isProbabilityMeasure_passLaw hk .right _) hW'
+      (fun n => ae_passLaw_trace hk (hfvn n)) (ae_passLaw_trace hk hfv) h1 (half_pos hε)
+    -- the collapsing walls
+    have hfl := fun n => flip_of_wallClose (ρ := 1 / ((σ n : ℝ) + 1)) (by positivity)
+      (hclose (σ n)).2
+    choose v1 e hf1 hv1 hv1bot _ _ _ he0 heρ hev hv1snd hv1pos using hfl
+    have he : Tendsto e atTop (𝓝 0) := by
+      have h : Tendsto (fun n => 1 / ((σ n : ℝ) + 1)) atTop (𝓝 0) :=
+        tendsto_one_div_add_atTop_nhds_zero_nat.comp hσ.tendsto_atTop
+      exact squeeze_zero (fun n => (he0 n).le) (fun n => (heρ n).le) h
+    have hρ0 : Tendsto (fun n => 1 / ((σ n : ℝ) + 1)) atTop (𝓝 0) :=
+      tendsto_one_div_add_atTop_nhds_zero_nat.comp hσ.tendsto_atTop
+    have hv1len : ∀ n, (v1 n).steps.length = m := fun n => by
+      have h := congrArg List.length (hv1snd n)
+      rwa [List.length_map, List.length_map, hflenn n] at h
+    have hv1conv : ∀ j, Tendsto (fun n => ((v1 n).steps.getD j (0,0)).1) atTop
+        (𝓝 (u₀.flip.steps.getD j (0,0)).1) := by
+      intro j
+      by_cases hj : j < m
+      · have h := fun n => hv1pos n j (by rw [hvlen n]; exact hj)
+        choose x x' hx hxx hxf hxv using h
+        have hxeq : ∀ n, x n = ((y (σ n)).2.steps.getD (m - 1 - j) (0,0)).1 := fun n => by
+          have h := hxf n
+          rw [flip_getD (hvv n) (by rw [hvlen n]; exact hj), hvlen n, inv_inj] at h
+          exact h.symm
+        have hxt : Tendsto x atTop (𝓝 (u₀.steps.getD (m - 1 - j) (0,0)).1) := by
+          rw [funext hxeq]; exact hrev j hj
+        have hxt' : Tendsto x' atTop (𝓝 (u₀.steps.getD (m - 1 - j) (0,0)).1) := by
+          have hd : Tendsto (fun n => x' n - x n) atTop (𝓝 0) :=
+            squeeze_zero_norm (fun n => (Real.norm_eq_abs _).le.trans (hxx n).le) hρ0
+          simpa using hd.add hxt
+        have e2 : (u₀.flip.steps.getD j (0,0)).1 = ((u₀.steps.getD (m - 1 - j) (0,0)).1)⁻¹ := by
+          rw [flip_getD hu0v (by rw [hu0len]; exact hj), hu0len]
+        simp only [hxv, e2]
+        exact hxt'.inv₀ (hrevpos j hj).ne'
+      · have e1 : ∀ n, ((v1 n).steps.getD j (0,0)).1 = 0 := fun n =>
+          hzero _ (hv1len n) j (not_lt.1 hj)
+        simp only [e1, hzero _ hflen j (not_lt.1 hj)]
+        exact tendsto_const_nhds
+    have hC := hflip (u := u₀.flip) hfv (by show 0 < -u₀.top; linarith)
+      (by
+        intro x hx
+        have h : x.2 ∈ u₀.flip.steps.map Prod.snd := List.mem_map_of_mem hx
+        rw [flip_eq hu0v] at h
+        simp only [List.map_map, List.mem_map, List.mem_reverse, Function.comp] at h
+        obtain ⟨x', hx', ex⟩ := h
+        exact ex ▸ hu0j x' hx')
+      (v := v1) hv1 (fun n => (hv1bot n).trans (hfbot n)) (fun n => (hv1snd n).trans (hfsnd n))
+      hv1conv (e := e) he0 hev he
+    have h1' : Tendsto (fun n => (y' (σ n)).1) atTop (𝓝 F₀) := by
+      refine h1.congr_dist (squeeze_zero (fun n => dist_nonneg) (fun n => ?_) hρ0)
+      refine (ContinuousMap.dist_le (by positivity)).2 fun a => ?_
+      rw [dist_comm]
+      exact (CurveBorel.dist_le_sdist _ _).trans ((hclose (σ n)).1 a).le
+    have htr' : ∀ n, ∀ᵐ c ∂passLaw k .right (nearWall (v1 n) (e n)), c.trace ⊆ closure half := by
+      intro n
+      rw [← hf1 n]
+      exact ae_passLaw_trace hk (N7_2Algebra.Wall.valid_flip (hclose (σ n)).2.1)
+    have hB1 := near_map_moving (fun n => isProbabilityMeasure_passLaw hk .right _)
+      (isProbabilityMeasure_passLaw hk .right _) hC htr' (ae_passLaw_trace hk hfv) h1'
+      (half_pos hε)
+    obtain ⟨n, hAn, hBn⟩ := (hA1.and hB1).exists
+    refine hnear (σ n) ?_
+    have h := N8_2Prox.near_trans hBn.1 hAn.2
+    rw [add_halves, ← ENNReal.ofReal_add (half_pos hε).le (half_pos hε).le, add_halves,
+      ← hf1 n] at h
+    exact h
+  obtain ⟨ρ, hρ, hkey⟩ := key
+  exact ⟨ρ, hρ, A, hAm, hAν, hkey⟩
+
+end Down
 
 end IGBlueprint.Lib.N8_2Arc
