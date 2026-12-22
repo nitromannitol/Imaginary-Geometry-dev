@@ -143,7 +143,6 @@ theorem collar_reference :
   have he : (fun x : Fld hWin => InteractingSLE.GFF.restrictDist hWin (id x + 0)) = id := by
     funext x
     rw [add_zero, ← N25_2.restrictField_eq le_rfl, N21_2.restrictField_self]
-    rfl
   rw [he, Measure.map_id] at hlaw
   rw [← hlaw]
   refine ⟨hμ, fun s n q => hchar _⟩
