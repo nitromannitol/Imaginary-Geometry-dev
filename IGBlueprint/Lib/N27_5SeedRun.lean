@@ -21,7 +21,7 @@ open IGBlueprint IGBlueprint.Lib
 /-- A run of a curve can be read on any continuous parametrization of it. -/
 theorem runs_ofFun {D : Window} {Q : ℝ → Sph} (hQ : ContinuousOn Q unitInterval) {J : Curve}
     {x1 x2 : ℝ} (h1 : 0 < x1) (h12 : x1 < x2) (h2 : x2 < 1)
-    (h0 : Q 0 ≠ Q x1) (hend : Q x2 ≠ Q 1) (hmap : MapsTo Q (Icc 0 x2) (onSphere D))
+    (h0 : Q 0 ≠ Q x1) (hend : ∃ x ∈ Icc x2 1, Q x2 ≠ Q x) (hmap : MapsTo Q (Icc 0 x2) (onSphere D))
     (hdis : Disjoint (Q '' Ico 0 x1) J.trace) (hinj : InjOn Q (Icc x1 x2))
     (hpart : Curve.ofFun (fun u => Q (x1 + (x2 - x1) * u)) = J) :
     Runs D (Curve.ofFun Q) J := by
@@ -61,8 +61,13 @@ theorem runs_ofFun {D : Window} {Q : ℝ → Sph} (hQ : ContinuousOn Q unitInter
     rwa [StrongMarkov.phr_zero hL] at this
   have hst : StrongMarkov.phr q x1 < StrongMarkov.phr q x2 := hphr x1 hx1 x2 hx2 h12 h12'
   have ht : StrongMarkov.phr q x2 < 1 := by
-    have := hphr x2 hx2 1 unitInterval.one_mem h2 hend
-    rwa [StrongMarkov.phr_one hL] at this
+    obtain ⟨x, hx, hne⟩ := hend
+    have hxI : x ∈ unitInterval := ⟨hx2.1.trans hx.1, hx.2⟩
+    have h3 : x2 < x := lt_of_le_of_ne hx.1 fun h => hne (by rw [h])
+    have h4 := hphr x2 hx2 x hxI h3 hne
+    have h5 := StrongMarkov.monotone_phr q hx.2
+    rw [StrongMarkov.phr_one hL] at h5
+    exact h4.trans_le h5
   have himg : ∀ x ∈ unitInterval, ∀ y ∈ Icc 0 (StrongMarkov.phr q x),
       ∃ x' ∈ Icc 0 x, StrongMarkov.phr q x' = y := by
     intro x hx y hy
@@ -370,6 +375,6 @@ theorem helper_runs {U A : Window} {z : ℂ} {v : Ray} (hv : N27_1.Q025.Items.Tr
     exact hst.1 (show (v n).η ((v n).exitTime (exhauster (around U z) n)) ∈
       points (exhauster (around U z) n) from h2 ▸ hin)
   rw [hcode]
-  exact runs_ofFun hQc.continuousOn (Real.exp_pos _) hXlt hXI h01 hend hA1 hD hinjQ hpart
+  exact runs_ofFun hQc.continuousOn (Real.exp_pos _) hXlt hXI h01 ⟨1, ⟨hXI.le, le_rfl⟩, hend⟩ hA1 hD hinjQ hpart
 
 end IGBlueprint.Lib.N27_5
