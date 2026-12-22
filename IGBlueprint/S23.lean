@@ -1,4 +1,5 @@
 import IGBlueprint.S22
+import IGBlueprint.Lib.N23_1Strict
 
 set_option autoImplicit false
 noncomputable section
@@ -48,6 +49,6 @@ theorem n23_1 (p : Seed) (hp : p.good) (hq : p.q < 4) :
       ∀ y : ℝ, y ≠ 0 → ∀ᵐ c ∂L, y ∉ c.realTrace) ∧
     ∀ w g, g ∈ Icc (0 : ℝ) fullTurn → ∀ y ∈ circle, y ≠ cis w →
       ∀ᵐ r ∂OneRadial p.q p.ρ (-p.μ) w g, y ∉ range r.tip := by
-  sorry
+  exact Lib.N23_1Strict.n23_1_strict p hp hq
 
 end IGBlueprint
