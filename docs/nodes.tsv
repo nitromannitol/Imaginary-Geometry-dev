@@ -132,7 +132,7 @@ node	declaration	title	file	state	external_theorems
 29.3	IGBlueprint.n29_3	Support ends and real marks in capacity	IGBlueprint/S29Support.lean	strict	
 29.4	IGBlueprint.n29_4	Identification of a chordal word through collisions	IGBlueprint/S29Forces.lean	strict	
 29.5	IGBlueprint.n29_5	Components between consecutive lifts	IGBlueprint/S29Banks.lean	open	
-29.6	IGBlueprint.n29_6	Exterior time intervals at a free tip	IGBlueprint/S29Banks.lean	open	
+29.6	IGBlueprint.n29_6	Exterior time intervals at a free tip	IGBlueprint/S29Banks.lean	strict	
 29.7	IGBlueprint.n29_7	Absolute calibration in a component	IGBlueprint/S29Cones.lean	open	
 29.8	IGBlueprint.n29_8	IV 1.11, conditional second ray	IGBlueprint/S29Cones.lean	open	
 29.9	IGBlueprint.n29_9	Three source angles	IGBlueprint/S29Three.lean	open	
