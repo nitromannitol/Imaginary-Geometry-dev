@@ -73,17 +73,24 @@ theorem readIndex_eq {e : PlaneRay} (hg : e.generated) (he : N29_1.TipProps e) (
   unfold readIndex
   rw [hlim, hq, Int.floor_intCast, hgi]
 
-/-- The two walls are a measurable function of the sample. -/
-theorem walls_ae (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
-    (hk : 0 < k) (hu : k ≤ 2) (hp : IsProbabilityMeasure P)
+/-- The two walls are a measurable function of the sample, for every flowing `k`. -/
+theorem walls_ae_flowing (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
+    (hk : 0 < k) (hu : k < 4) (hp : IsProbabilityMeasure P)
     (hl : ordinarySample P (.plane (period k)) k z (π/2) h L)
     (hr : ordinarySample P (.plane (period k)) k z (-π/2) h R) :
     AEMeasurable (wallData L R) P := by
-  obtain ⟨hflow, _, hper, _⟩ := Parameters k hk hu
+  have hflow : flowing k := ⟨hk, hu⟩
+  have hper : (Seed.flow k 0 0).r = period k := by
+    have hs : 0 < Real.sqrt k := Real.sqrt_pos.2 hk
+    have hsq : Real.sqrt k ^ 2 = k := Real.sq_sqrt hk.le
+    change (2 - k + fullTurn * 0 / lam k + 2) * (π / Real.sqrt k) =
+      2 * π * (2 / Real.sqrt k - Real.sqrt k / 2)
+    rw [mul_zero, zero_div, add_zero]
+    field_simp
+    rw [hsq]
+    ring
   have hgood : (Seed.flow k 0 0).good := PlaneTurn.flow_good hflow
-  have hq : (Seed.flow k 0 0).q < 4 := by
-    change k < 4
-    linarith
+  have hq : (Seed.flow k 0 0).q < 4 := hu
   have hS : RaySample (.plane (Seed.flow k 0 0).r) (Seed.flow k 0 0) P z (π/2) h L := by
     rw [hper]
     exact hl.2.2
@@ -109,5 +116,13 @@ theorem walls_ae (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L
   change (Ray.addIndex (L x) (readIndex (L x)), Ray.addIndex (R x) (readIndex (L x))) = _
   rw [hread]
   rfl
+
+/-- The two walls are a measurable function of the sample. -/
+theorem walls_ae (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
+    (hk : 0 < k) (hu : k ≤ 2) (hp : IsProbabilityMeasure P)
+    (hl : ordinarySample P (.plane (period k)) k z (π/2) h L)
+    (hr : ordinarySample P (.plane (period k)) k z (-π/2) h R) :
+    AEMeasurable (wallData L R) P :=
+  walls_ae_flowing k P z h L R hk (by linarith) hp hl hr
 
 end IGBlueprint.Lib.N34_3
