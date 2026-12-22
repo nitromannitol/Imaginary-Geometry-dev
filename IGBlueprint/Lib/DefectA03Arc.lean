@@ -8,14 +8,10 @@ import IGBlueprint.Lib.N7_1Curve
 import IGBlueprint.Lib.N4_5
 
 /-!
-# A03: node 47.2 asks both directions of a bank to be ordinary rays
+# Exchange of the two ends of a strip chart
 
-`exposedArc X s a` does not say in which direction `a` runs along the frontier: with the inverted
-chart it is equivalent to `exposedArc X s.opp a.rev` (`exposedArc_rev`). So `originalPieces`
-makes every subarc of `a` a directed piece of a ray of angle `s.θ`, and every subarc of `a.rev`
-a directed piece of a ray of the other angle `s.opp.θ` in the same field
-(`originalPieces_both`). The two rays then share an open physical arc, which node 31.5 excludes
-("Two rays of different angles modulo 2π in the same ordinary field share no open physical arc").
+The exchange of `0` and `∞` maps strip charts to strip charts with the two banks exchanged, and the open trace of a
+simple curve does not depend on its direction.
 -/
 
 set_option autoImplicit false
@@ -120,35 +116,4 @@ theorem openTrace_rev {c : Curve} (hc : c.Simple) : c.rev.openTrace = c.openTrac
   rw [openTrace_simple hc, openTrace_simple (N14_1.simple_rev hc), N31_6.start_rev,
     N31_6.finish_rev, N14_1.trace_rev_eq, pair_comm]
 
-/-- **The definition does not fix the direction of the arc.** -/
-theorem exposedArc_rev {X : Curve} {s : Side} {a : Curve} (h : exposedArc X s a) :
-    exposedArc X s.opp a.rev := by
-  obtain ⟨h1, h2, h3, U, f, hf, hb, hU, B, hB, h4, h5⟩ := h
-  refine ⟨N14_1.simple_rev h1, ?_, ?_, U, f ∘ exchange, ?_, ?_, hU, B, hB, ?_, h5⟩
-  · rwa [N14_1.trace_rev_eq]
-  · rwa [N14_1.trace_rev_eq]
-  · rw [N31_6.start_rev, N31_6.finish_rev]
-    exact stripChart_exchange hf
-  · rw [bank_exchange, openTrace_rev h1]
-    exact hb
-  · rwa [openTrace_rev h1]
-
-/-- The directed ray pieces that `originalPieces` asks for. -/
-def rayPiece (K : ℝ) (w : Word) (u : ℂ) (z : ℕ → ℂ) (g : HField) (s : Side) (c : Curve) : Prop :=
-  let k := dual K
-  let G := centeredOut k g
-  ∃ i n, let Y := halfRay k s.θ (w.outerSteps K) (z i) G
-         let b := (Ray.geometry hWin (z i) Y n).map (roundOut u)
-         ∃ r ∈ Ico (0 : ℝ) 1, ∃ t ∈ Ioc r 1, b.part r t = c
-
-/-- An exposed arc has to be a piece of a ray of one angle in its own direction and of a ray of
-the other angle in the opposite direction, both in the same field. -/
-theorem originalPieces_both {K : ℝ} {w : Word} {u : ℂ} {z : ℕ → ℂ} {g : HField} {X : Curve}
-    (H : originalPieces K w u z g X) {s : Side} {a : Curve} (h : exposedArc X s a) :
-    ∀ p ∈ Ioo (0 : ℝ) 1, ∀ q ∈ Ioo p 1,
-      rayPiece K w u z g s (a.part p q) ∧ rayPiece K w u z g s.opp (a.rev.part p q) :=
-  fun p hp q hq => ⟨H s a h p hp q hq, H s.opp a.rev (exposedArc_rev h) p hp q hq⟩
-
 end IGBlueprint.Lib.DefectA03
-
-#print axioms IGBlueprint.Lib.DefectA03.originalPieces_both
