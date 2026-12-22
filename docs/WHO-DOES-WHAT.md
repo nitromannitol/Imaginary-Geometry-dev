@@ -60,7 +60,7 @@ have the files if it wants them.
 
 | Node | State |
 |---|---|
-| 34.4, 34.3 | in work |
+| 34.4, 34.3, 35.3, 42.2 | in work |
 | 10.7, 28.2, 28.4, 29.7, 29.8, 29.11 | in work; group L leaves them alone |
 
 ## Free, and suggested for group A
