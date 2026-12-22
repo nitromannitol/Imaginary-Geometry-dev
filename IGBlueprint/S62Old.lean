@@ -1,4 +1,5 @@
 import IGBlueprint.S62OldData
+import IGBlueprint.Lib.N62_7FinAll
 
 set_option autoImplicit false
 noncomputable section
@@ -16,6 +17,6 @@ theorem n62_7 (K : ℝ) (w : Word) (u : ℂ) (θ : ℝ) (hK : narrow K)
       let a := outwardArrival K w u θ g
       a.regularHit → a.oldCollars ∧ a.oldLifts ∧
         (w.returnRange K → ∀ j ≤ a.turns, a.oldFacing j) := by
-  sorry
+  exact Lib.N62_7Fin.n62_7 K w u θ hK hw hu ht
 
 end IGBlueprint

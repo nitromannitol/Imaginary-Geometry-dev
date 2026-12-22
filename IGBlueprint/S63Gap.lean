@@ -1,4 +1,5 @@
 import IGBlueprint.S63GapData
+import IGBlueprint.Lib.N63_2Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -15,6 +16,6 @@ theorem n63_2 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
     recordRead (dual K) ∧
     ∀ᵐ x ∂P, ∀ i j, let d := Host.mk K (B x) i j;
                       d.clean → ∀ s e l, d.receives s e l := by
-  sorry
+  exact Lib.N63_2Fin.n63_2 P K B hK hB
 
 end IGBlueprint
