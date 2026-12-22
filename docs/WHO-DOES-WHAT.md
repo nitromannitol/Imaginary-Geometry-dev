@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 14:37 US Eastern, by group L.
+Last change: 2026-12-22, 14:50 US Eastern, by group L.
 
 ## Rules
 
@@ -26,7 +26,7 @@ from (the state of 18 December). They still have to be compiled against the pres
 this is a claim, not a merged proof. The transfer has started.
 
 - State `open` here: 10.9, 11.1, 11.2, 18.1, 19.1, 29.13, 33.1, 38.3, 38.6, 39.2, 40.2, 43.6, 45.1,
-  56.7.
+  49.3, 56.7.
 - State `written` here: 19.2.
 - State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 9.5, 9.6, 9.7, 9.8, 10.6, 10.7,
   10.8, 12.1, 13.1, 13.2, 13.3, 14.2, 15.5, 15.7, 27.3, 27.4, 27.5, 28.3, 29.1, 29.2, 29.5, 30.4,
@@ -55,7 +55,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 37.2 | since 13:58: truth test and reduction to steps, with 34.5 as hypothesis |
 | 11.3 | in work since 14:05 |
 | 49.1 | since 14:12: truth test and reduction to steps, with 34.4, 34.5 and 36.2 as hypotheses |
-| 49.3 | in work since 14:15; true as written; it follows in Lean from a few steps, most of them proved, and from your theorem `N35_3.diskField35`; it does not need 43.4 or 47.2 |
 | 52.1 | since 14:20: truth test and reduction to steps, with 34.4, 43.5 and 47.2 as hypotheses |
 | 42.3 | in work since 14:22; true as written; it follows in Lean from seven steps and does not need 42.2 |
 | 49.2 | since 14:22: truth test and reduction to steps, with 35.3, 36.2 and 49.1 as hypotheses |
