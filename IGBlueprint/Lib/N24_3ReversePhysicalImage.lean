@@ -61,7 +61,11 @@ theorem exists_inverse_marked_images {c : InteriorChart} (hc : c.good)
           (∀ u,y.η u=W (e.η (min T (σ.symm u)))) ∧
           (∀ s≤T,∀ k,flowing k→∀ m,properData c.U m→∀ M : Fld c.U,
             e.grounded (Seed.flow k 0 0) m s M→
-            y.grounded (Seed.flow k 0 0) (c.imageMean k m) (σ s) (c.write k M)) := by
+            y.grounded (Seed.flow k 0 0) (c.imageMean k m) (σ s) (c.write k M)) ∧
+          ∃ A C : ℝ→ℂ→ℂ,PhysicalChartHistory e y T σ W c O A C ∧
+            (∀ s≤T,(y.U (σ s),y.X (σ s))=imageMark (fun x=>x+closedArgument
+              (relativeArgument e y s (σ s) W (totalChartArgument c) (A s)) (cis x)) (e.U s) (e.X s)) ∧
+            ∀ s≤T,A s (cis ((e.inward s).W 0))=cis (-y.U (σ s)) := by
   have hc' := reverse_chart_good hc h0
   have hW0' : W.symm 0=0 := (W.symm_apply_eq).2 hW0.symm
   have hOV : W '' O⊆points c.V := by
@@ -84,7 +88,7 @@ theorem exists_inverse_marked_images {c : InteriorChart} (hc : c.good)
     (W.isOpenMap O hO) hOWc hOV hOWconn hWrev
   refine ⟨θ,θ',hθ,hθ',hθeq,hθeq',B,B',hB,hB',?_⟩
   intro e T hec heg heg' hTO y T' z
-  obtain ⟨σ,hσ,hcap,hyη,hyc,hraw,hyg,hyabs,A,C,hAC,hyMarks⟩ := hF e T hec heg heg' hTO
+  obtain ⟨σ,hσ,hcap,hyη,hyc,hraw,hyg,hyabs,A,C,hAC,hyMarks,htip⟩ := hF e T hec heg heg' hTO
   have hT' : T'=σ T := (hσ T le_rfl).symm
   have hyGood := goodCond_of_planeCont_geometric hyc hyg
   have hytrace (s : ℝ) (hs : s≤T) : y.trace (σ s)=W '' e.trace s := by
@@ -95,7 +99,7 @@ theorem exists_inverse_marked_images {c : InteriorChart} (hc : c.good)
         exact σ.symm.monotone (hu.trans (σ.monotone hs)))
     simpa using hh
   have hyTO : y.trace T'⊆W '' O := by rw [hT',hytrace T le_rfl];exact image_mono hTO
-  obtain ⟨τ,hτ,hcap',hzη,hzc,hraw',hzg,hzabs,A',C',hA'C',hzMarks⟩ :=
+  obtain ⟨τ,hτ,hcap',hzη,hzc,hraw',hzg,hzabs,A',C',hA'C',hzMarks,-⟩ :=
     hG y T' hyc hyGood (hT'.symm ▸ hyg) hyTO
   have hztrace (s : ℝ) (hs : s≤T) : z.trace (τ (σ s))=e.trace s := by
     have hs' : σ s≤T' := by rw [hT'];exact σ.monotone hs
@@ -258,7 +262,7 @@ theorem exists_inverse_marked_images {c : InteriorChart} (hc : c.good)
     rw [hT']
     intro h
     exact passive_chart_transport σ.symm (by simpa using h) φ hCut' hOldEq
-  refine ⟨hyc,hyGood,hraw,?_,?_,?_,hzCut,hcoh,hpass,σ,?_,hyη,?_⟩
+  refine ⟨hyc,hyGood,hraw,?_,?_,?_,hzCut,hcoh,hpass,σ,?_,hyη,?_,A,C,hAC,hyMarks,htip⟩
   · simpa only [hT'] using hyg
   · simpa only [hT'] using hyabs
   · rw [←hτ T' le_rfl,hzT]
