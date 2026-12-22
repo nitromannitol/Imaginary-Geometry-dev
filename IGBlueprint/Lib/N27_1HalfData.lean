@@ -1,6 +1,6 @@
 import IGBlueprint.S27ArrivalData
 import IGBlueprint.S25InteriorData
-import IGBlueprint.S22
+import IGBlueprint.S22Data
 import IGBlueprint.Lib.N27_1Route
 import IGBlueprint.Lib.N27_1Law
 import IGBlueprint.Lib.N27_1Data
