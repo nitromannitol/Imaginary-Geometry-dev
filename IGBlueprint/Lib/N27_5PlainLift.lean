@@ -132,7 +132,7 @@ theorem ae_rayReg_maximal {k : ℝ} (hk : flowing k) {V : Window} {mV : ℂ → 
 /-! ### Fresh visits -/
 
 theorem fresh_of_closed {a : Passage} {s v : ℝ} (hv : v ∈ a.I) (hsv : s < v)
-    (hloc : a.localArc v) (hc : ContinuousOn a.pos (Icc s v)) (hinj : InjOn a.pos (Icc s v))
+    (hloc : a.localArc v) (hc : ContinuousOn a.pos (Icc s v)) (hinj : ∀ u ∈ Icc s v, a.pos u = a.pos v → u = v)
     {C : Set ℂ} (hC : IsClosed C) (hold : ∀ u ∈ a.I, u ≤ s → a.pos u ∈ C) (hnew : a.pos v ∉ C) :
     a.fresh v := by
   refine ⟨hloc, ⟨hv, le_refl v⟩, fun N hN => ?_⟩
@@ -159,7 +159,7 @@ theorem fresh_of_closed {a : Passage} {s v : ℝ} (hv : v ∈ a.I) (hsv : s < v)
   intro hmem
   rcases closure_minimal himg (hC.union hK.isClosed) hmem with h | ⟨u, hu, huv⟩
   · exact hnew h
-  · have : u = v := hinj (hsub2 hu) ⟨hsv.le, le_rfl⟩ huv
+  · have : u = v := hinj u (hsub2 hu) huv
     linarith [hu.2]
 
 /-! ### Rescaled openings -/
