@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 17:24 US Eastern, by group A.
+Last change: 2026-12-22, 17:24 US Eastern, by group L.
 
 ## Rules
 
@@ -77,9 +77,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 35.3 | since 16:55; the node follows in Lean from `step35` and `chordCapFollow35` of the handover; proved since: `cutOrder35`, `cutParamPole35`, `clearancePole35`, the corrected `zero35`, the last assembly; `chordCapFollow35` is reduced to its launch and to `capFollow35`; in work: `step35`, `stop35`, `rebase35`, the launch |
 | 61.2 | finished in Lean except for its input: it follows from 35.3 alone; 47.2, 51.1, 58.1 and 60.1 are not needed; true as written |
 | 61.3 | since 17:05; truth test and steps; 35.3, 47.2, 50.2, 51.1, 58.1, 61.2 as hypotheses |
-| 63.2 | proved in Lean (no open inputs; 62.8 and 63.1 are not needed); comes to `main` soon |
 | 63.3 | since 17:10; truth test and steps; 49.5, 50.2, 62.6, 62.8, 63.1 as hypotheses |
-| 62.8 | proved in Lean (no open inputs; 59.1 is not needed); comes to `main` soon |
 | 63.7 | since 17:16; truth test and steps; 49.2, 57.1, 57.2, 63.1, 63.3, 63.6 as hypotheses |
 | 64.1 | since 17:16; truth test and steps; 35.3, 58.1 and 63.7 as hypotheses |
 | 39.4 | proved in Lean (no open inputs; 30.2, 31.1, 31.2, 34.4 are not needed); comes to `main` soon |
