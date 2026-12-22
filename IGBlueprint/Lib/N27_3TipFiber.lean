@@ -21,6 +21,51 @@ theorem locConn_image_Icc {g : ℝ → ℂ} {a b : ℝ} (hg : ContinuousOn g (Ic
   rw [range_domRestrict] at h
   exact @Lib.SphereRiemann.locConn_of_locallyConnectedSpace _ _ _ h
 
+/-- A path from a limit point at minus infinity up to a finite time is locally connected. -/
+theorem locConn_insert_Iic {g : ℝ → ℂ} {l : ℂ} (hg : Continuous g)
+    (hl : Tendsto g atBot (𝓝 l)) (N : ℝ) :
+    Lib.SphereRiemann.LocConn (insert l (g '' Iic N)) := by
+  set φ : ℝ → ℂ := fun s => if 0 < s then g (N + 1 - s⁻¹) else l with hφ
+  have hpos : ∀ s : ℝ, 0 < s → φ =ᶠ[𝓝 s] fun t => g (N + 1 - t⁻¹) := fun s hs => by
+    filter_upwards [Ioi_mem_nhds hs] with t ht
+    exact if_pos ht
+  have hc : ContinuousOn φ (Icc 0 1) := by
+    intro s hs
+    rcases hs.1.lt_or_eq with h | rfl
+    · refine (ContinuousAt.congr ?_ (hpos s h).symm).continuousWithinAt
+      exact hg.continuousAt.comp (continuousAt_const.sub (continuousAt_inv₀ h.ne'))
+    · have h0 : φ 0 = l := if_neg (lt_irrefl _)
+      have ht : Tendsto φ (𝓝[>] 0) (𝓝 l) := by
+        have h1 : Tendsto (fun t : ℝ => N + 1 - t⁻¹) (𝓝[>] 0) atBot := by
+          simp only [sub_eq_add_neg]
+          exact tendsto_atBot_add_const_left _ _
+            (tendsto_neg_atTop_atBot.comp tendsto_inv_nhdsGT_zero)
+        refine (hl.comp h1).congr' ?_
+        filter_upwards [self_mem_nhdsWithin] with t ht
+        exact (if_pos ht).symm
+      have h2 : ContinuousWithinAt φ (Ici 0) 0 := by
+        refine continuousWithinAt_Ioi_iff_Ici.1 ?_
+        unfold ContinuousWithinAt
+        rw [h0]
+        exact ht
+      exact h2.mono Icc_subset_Ici_self
+  have he : φ '' Icc 0 1 = insert l (g '' Iic N) := by
+    refine Subset.antisymm ?_ (insert_subset ?_ ?_)
+    · rintro _ ⟨s, hs, rfl⟩
+      rcases hs.1.lt_or_eq with h | rfl
+      · have h1 : 1 ≤ s⁻¹ := (one_le_inv₀ h).2 hs.2
+        exact mem_insert_of_mem _ ⟨N + 1 - s⁻¹, mem_Iic.2 (by linarith), (if_pos h).symm⟩
+      · exact Or.inl (if_neg (lt_irrefl _))
+    · exact ⟨0, ⟨le_rfl, zero_le_one⟩, if_neg (lt_irrefl _)⟩
+    · rintro _ ⟨t, ht, rfl⟩
+      have h1 : 1 ≤ N + 1 - t := by linarith [mem_Iic.1 ht]
+      have h0 : (0 : ℝ) < (N + 1 - t)⁻¹ := inv_pos.2 (by linarith)
+      refine ⟨(N + 1 - t)⁻¹, ⟨h0.le, inv_le_one_of_one_le₀ h1⟩, ?_⟩
+      have hv : φ (N + 1 - t)⁻¹ = g (N + 1 - ((N + 1 - t)⁻¹)⁻¹) := if_pos h0
+      rw [hv, inv_inv, sub_sub_cancel]
+  rw [← he]
+  exact locConn_image_Icc hc
+
 /-- A closed set is locally connected once a set carrying its frontier is. -/
 theorem locConn_of_frontier {K S : Set ℂ} (hK : IsClosed K) (hSK : S ⊆ K)
     (hfr : frontier K ⊆ S) (hS : Lib.SphereRiemann.LocConn S) :
