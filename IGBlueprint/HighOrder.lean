@@ -1,6 +1,6 @@
 import IGBlueprint.HighCodes
 import IGBlueprint.Fillings
-import IGBlueprint.S18
+import IGBlueprint.S18Data
 
 set_option autoImplicit false
 noncomputable section

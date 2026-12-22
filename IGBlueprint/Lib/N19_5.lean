@@ -1,4 +1,4 @@
-import IGBlueprint.S19
+import IGBlueprint.S19Data
 
 set_option autoImplicit false
 noncomputable section

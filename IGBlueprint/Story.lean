@@ -1,4 +1,4 @@
-import IGBlueprint.S10Last
+import IGBlueprint.S10LastData
 
 set_option autoImplicit false
 noncomputable section

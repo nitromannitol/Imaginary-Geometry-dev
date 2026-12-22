@@ -1,4 +1,4 @@
-import IGBlueprint.S76Quantum
+import IGBlueprint.S76QuantumData
 import IGBlueprint.Lib.N76_1ReadBasics
 import Mathlib.Topology.MetricSpace.Thickening
 

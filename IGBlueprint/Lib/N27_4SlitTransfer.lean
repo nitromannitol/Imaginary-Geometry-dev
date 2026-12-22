@@ -1,5 +1,5 @@
 import IGBlueprint.S27Secant
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.Lib.N27_2Sector
 import IGBlueprint.Lib.N29_1Secants
 import IGBlueprint.Lib.N27_4Secant

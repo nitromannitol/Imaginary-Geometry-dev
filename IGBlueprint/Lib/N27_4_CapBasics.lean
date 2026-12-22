@@ -2,7 +2,7 @@ import IGBlueprint.Lib.N26_2Base
 import IGBlueprint.Lib.N17_2Moves
 import IGBlueprint.Lib.CurveBorel
 import IGBlueprint.Lib.PathMeasurable
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.Lib.N1_1Aut
 import IGBlueprint.Lib.N17_2Window
 import IGBlueprint.Lib.N74_1Circle

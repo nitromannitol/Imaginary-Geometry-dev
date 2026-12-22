@@ -1,5 +1,5 @@
 import IGBlueprint.HighSlit
-import IGBlueprint.WallArrival
+import IGBlueprint.WallArrivalData
 
 set_option autoImplicit false
 noncomputable section

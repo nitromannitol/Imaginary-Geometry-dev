@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N74_1Collar
 import IGBlueprint.Lib.N24_3Ambient
 import IGBlueprint.Lib.N74_1CollarBase
 import IGBlueprint.Lib.ArcNonconstancy

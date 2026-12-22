@@ -1,4 +1,4 @@
-import IGBlueprint.S48Block
+import IGBlueprint.S48BlockData
 import IGBlueprint.S29Support
 
 set_option autoImplicit false
