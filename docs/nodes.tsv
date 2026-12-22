@@ -275,9 +275,9 @@ node	declaration	title	file	state	external_theorems
 62.5	IGBlueprint.n62_5	Chords between the two access copies	IGBlueprint/S62Chords.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.6	IGBlueprint.n62_6	A boundary graph through a return	IGBlueprint/S62Witness.lean	open	
 62.7	IGBlueprint.n62_7	Injective old banks and forward order	IGBlueprint/S62Old.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
-62.8	IGBlueprint.n62_8	Continuation along a forward receiving wall	IGBlueprint/S62Receiver.lean	open	
+62.8	IGBlueprint.n62_8	Continuation along a forward receiving wall	IGBlueprint/S62Receiver.lean	strict	
 63.1	IGBlueprint.n63_1	Old and genuine shores in the unweighted comparison	IGBlueprint/S63Host.lean	open	
-63.2	IGBlueprint.n63_2	Real jumps at new genuine records	IGBlueprint/S63Gap.lean	open	
+63.2	IGBlueprint.n63_2	Real jumps at new genuine records	IGBlueprint/S63Gap.lean	strict	
 63.3	IGBlueprint.n63_3	Unweighted radial banks from physical returns	IGBlueprint/S63Graphs.lean	open	
 63.4	IGBlueprint.n63_4	Neither direct corner suffices at five	IGBlueprint/S63Graphs.lean	open	
 63.5	IGBlueprint.n63_5	Correctly marked unweighted stop and exchange	IGBlueprint/LowStops.lean	open	
