@@ -2,6 +2,7 @@ import IGBlueprint.S40ProgramsData
 import IGBlueprint.PlaneSwitches
 import IGBlueprint.S25Germ
 import IGBlueprint.Lib.N40_2RepFinal
+import IGBlueprint.Lib.N40_3FinPerAll
 
 set_option autoImplicit false
 noncomputable section
@@ -30,6 +31,6 @@ theorem n40_3 (K : ℝ) (p : Seed) (C : Set StrictPlan) (hp : p.sector K)
     (hc : C.Countable) (hv : ∀ u ∈ C, u.valid) :
     ∀ᵐ h ∂wpField p.r, ∀ u ∈ C,
       (lowLine p h.rep).between (u.line p h.rep) (highLine p h.rep) := by
-  sorry
+  exact Lib.N40_3Fin.n40_3_rep K p C hp hc hv
 
 end IGBlueprint

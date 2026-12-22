@@ -1,5 +1,6 @@
 import IGBlueprint.S44OrderData
 import IGBlueprint.HighOrder
+import IGBlueprint.Lib.N44_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -13,7 +14,7 @@ any prescribed dense family fixes the entire physical area path. -/
 theorem n44_1 (K : ℝ) (w : Word) (U : Window) (a b : Sph) (f : SphereMap)
     (hK : 8 ≤ K) (hw : w.twoEnded K) (hb : Bornology.IsBounded (points U))
     (hf : StripChart f (onSphere U) a b) : highConclusion K w U f := by
-  sorry
+  exact Lib.N44_1Fin.n44_1 K w U a b f hK hw hb hf
 
 /-- 44.2. Each target can have its own null set. -/
 theorem n44_2 (K : ℝ) (w : Word) (U : Window) (a b : Sph) (f : SphereMap)

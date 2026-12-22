@@ -30,7 +30,7 @@ theorem chart_inj {a : ArmInput} {l : ArmSlit} (h : Arc a) (hl : l.valid a) : In
 /-- **The second arc along its stage**, in a clock which starts at `0`. -/
 theorem tail_timed_zero {a : ArmInput} (h : Arc a) (hl : a.slit.valid a) {S : Finset ℝ} {t : ℝ≥0}
     (hR : Reaches (a.slit.stage a) (a.slit.M a.slit.other) a.slit.q S t) :
-    ∃ φ, φ 0 = 0 ∧ Timed (a.slit.tail a) (a.slit.stage a) a.slit.chart 0 φ ∧ ∀ s : ℝ≥0, φ s ∈ Ioo (0 : ℝ) 1 →
+    ∃ φ, φ 0 = 0 ∧ φ t = 1 ∧ Timed (a.slit.tail a) (a.slit.stage a) a.slit.chart 0 φ ∧ ∀ s : ℝ≥0, φ s ∈ Ioo (0 : ℝ) 1 →
       a.slit.chart (pt ((a.slit.stage a).η s)) ∈ half → (a.slit.stage a).η s ∈ H := by
   obtain ⟨Φ, τ, P, hf⟩ := pln_of_valid h hl
   set l := a.slit with hldef
@@ -120,7 +120,7 @@ theorem tail_timed_zero {a : ArmInput} (h : Arc a) (hl : a.slit.valid a) {S : Fi
     have h4 : (F s : ℝ) = 1 := by rw [hF1 s (not_lt.1 h3), hFt]
     have h6 : (0 : ℝ) ≤ ((s - t : ℝ≥0) : ℝ) := NNReal.coe_nonneg _
     linarith
-  refine ⟨fun s => (F s : ℝ) + ((s - t : ℝ≥0) : ℝ), by simp [hF0], ⟨fun s _ s' _ hss => ?_, fun s _ hφ => ?_, fun p hp => ?_⟩, fun s hφ hin => ?_⟩
+  refine ⟨fun s => (F s : ℝ) + ((s - t : ℝ≥0) : ℝ), by simp [hF0], by simp [hFt], ⟨fun s _ s' _ hss => ?_, fun s _ hφ => ?_, fun p hp => ?_⟩, fun s hφ hin => ?_⟩
   · have h1 : (F s : ℝ) ≤ F s' := hFm hss.le
     rcases lt_or_ge t s' with h2 | h2
     · have h3 : s - t < s' - t := by
@@ -154,7 +154,7 @@ theorem tail_timed {a : ArmInput} (h : Arc a) (hl : a.slit.valid a) {S : Finset 
     (hR : Reaches (a.slit.stage a) (a.slit.M a.slit.other) a.slit.q S t) :
     ∃ φ, Timed (a.slit.tail a) (a.slit.stage a) a.slit.chart 0 φ ∧ ∀ s : ℝ≥0, φ s ∈ Ioo (0 : ℝ) 1 →
       a.slit.chart (pt ((a.slit.stage a).η s)) ∈ half → (a.slit.stage a).η s ∈ H := by
-  obtain ⟨φ, -, h1⟩ := tail_timed_zero h hl hR
+  obtain ⟨φ, -, -, h1⟩ := tail_timed_zero h hl hR
   exact ⟨φ, h1⟩
 
 /-- A curve with a simple join is simple. -/

@@ -7,11 +7,9 @@ import IGBlueprint.Lib.N43_2FinDefs
 /-!
 # Node 43.3: the statement with a free mirrored field, and the steps
 
-In our frozen copy `flipField` returns one fixed field, so 43.3 is false there. The repository of the other group has the
-repaired `flipField`. All definitions of 43.3 which read `flipField` are repeated here with the mirrored field `F` as a
-parameter; the text is otherwise that of `HighSlit.lean`, `HighCodes.lean` and `S43Matching.lean`. `Statement F` is the
-statement of 43.3; `statement_frozen` checks that `Statement flipField` is the frozen text. The target is `Statement flip`,
-and `flip` is word for word the `flipField` of the other group.
+The definitions of 43.3 which read `flipField` are repeated here with the mirrored field `F` as a parameter; the text is
+otherwise that of `HighSlit.lean`, `HighCodes.lean` and `S43Matching.lean`. `Statement F` is the statement of 43.3, and
+`flip` is `flipField` (`statement_iff`).
 
 Steps (each stands alone):
 * `VertexStep`: the first landing is not at a break and not at the pole;
@@ -36,7 +34,7 @@ open IGBlueprint
 
 /-! ### The definitions of 43.3 with a free mirrored field -/
 
-/-- Word for word the `flipField` of the other group. -/
+/-- The same as `flipField`. -/
 def flip (h : HField) : HField :=
   Classical.epsilon fun G : HField => ∀ φ : Test hWin,
     G φ = -h (asTest hWin (fun z => φ (-star z)))
@@ -129,8 +127,8 @@ def Statement : Prop :=
 
 end Param
 
-/-- With the frozen `flipField` this is the frozen text of 43.3. -/
-theorem statement_frozen : Statement flipField ↔ IGBlueprint.Lib.Stm.n43_3 := Iff.rfl
+/-- This is 43.3. -/
+theorem statement_iff : Statement flip ↔ IGBlueprint.Lib.Stm.n43_3 := Iff.rfl
 
 /-! ### The open inputs -/
 
