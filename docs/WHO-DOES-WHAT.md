@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 16:18 US Eastern, by group L.
+Last change: 2026-12-22, 16:19 US Eastern, by group L.
 
 ## Rules
 
@@ -28,7 +28,7 @@ this is a claim, not a merged proof. The transfer has started.
 - State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 9.5, 9.6, 9.7, 9.8, 10.6, 10.7,
   10.8, 10.9, 12.1, 13.1, 13.2, 13.3, 13.4, 14.2, 15.5, 15.7, 18.1, 27.3, 27.4, 27.5, 28.3, 29.1,
   29.2, 29.5, 29.13, 30.4, 30.5, 31.1, 31.2, 31.3, 31.6, 31.7, 31.8, 31.9, 32.1, 32.2, 32.3, 37.1,
-  43.1.
+  43.1, 61.4.
 - Literature: `Yu.prop_2_1`, `WangWuLevel.two_level_lines`, `WangWuLevel.level_line_reversal`,
   `Zhan.reversal_one_force`. Not `Yu.one_sided_reversal`; the proofs above do not use it.
 
@@ -68,23 +68,21 @@ this is a claim, not a merged proof. The transfer has started.
 | 51.3 | since 15:37; truth test and steps; 43.4, 49.2, 51.1 and 51.2 as hypotheses |
 | 43.5 | finished in Lean except for its inputs: it follows from 27.6 and 43.4 |
 | 48.3 | since 15:51; truth test and steps; your 34.4 and our 44.2, 48.2 as hypotheses |
-| 61.4 | proved in Lean (no open inputs; neither 47.2 nor 52.1 is needed); comes to `main` with the next batch |
 | 62.5 | since 15:52; truth test and steps; 27.6 and 62.1 as hypotheses |
-| 39.3 | proved in Lean (no open inputs); comes to `main` with the next batch |
 | 39.4 | since 15:53; all inputs are proved |
 | 62.1 | since 15:54; truth test and steps; 27.6, 51.1 and 57.2 as hypotheses |
 | 62.2 | finished in Lean except for its input 62.1; 27.6 is not needed; true as written |
 | 57.2 | since 15:57; truth test and steps; 34.4, 47.2, 50.2 and 51.1 as hypotheses |
 | 59.1 | since 15:58; truth test and steps; your 42.2 and our 47.2, 47.3 as hypotheses |
 | 60.1 | finished in Lean except for its inputs 35.3 and 47.2; 34.4, 42.2 and 51.1 are not needed; true as written |
-| 60.2 | since 16:02; truth test and steps; 47.2, 58.1 and 60.1 as hypotheses |
 | 51.1 | finished in Lean except for its inputs 35.3 and 49.2, so in effect your 34.3, 34.4 and 35.3; true as written |
 | 61.2 | since 16:04; truth test and steps; 47.2, 51.1, 58.1 and 60.1 as hypotheses |
-| 54.2 | proved in Lean (no open inputs); comes to `main` with the next batch |
 | 58.1 | finished in Lean except for its input: it follows from 35.3 alone; 43.4, 47.2 and 51.1 are not needed; true as written |
 | 49.4 | since 16:15; truth test and steps; your 35.3, 42.2 and our 48.3, 51.1, 51.3 as hypotheses |
 | 54.3 | proved in Lean (no open inputs); comes to `main` with the next batch |
 | 62.6 | since 16:18; truth test and steps; 27.6, 62.1 and 62.5 as hypotheses |
+| 60.2 | proved in Lean: it needs only your `N35_3.diskField35`; comes to `main` with the next batch |
+| 60.3 | since 16:19; truth test and steps; 47.2, 59.1, 60.1 and 60.2 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
