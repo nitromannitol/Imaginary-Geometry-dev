@@ -319,4 +319,3 @@ theorem isBetween_push_pocket {L' R' : Curve} {U' : Region} {g : SphereMap} {q :
     rw [hg.2.2.2.2, hR_op]
 
 end IGBlueprint.Lib.N7_4
-
