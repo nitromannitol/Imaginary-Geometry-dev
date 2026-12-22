@@ -16,8 +16,9 @@ namespace IGBlueprint.Lib.N34_3
 open IGBlueprint IGBlueprint.Lib.N29_1 IGBlueprint.Lib.N29_5
 
 /-- The walls of the disk are `b0, c0`; their deck translates `b, a1` bound, with `a1`, the
-right part of the strip between `a0` and `a1`. -/
-theorem disk_pocket (a0 b a1 b0 c0 : Passage) (hs : StripData a0 b a1)
+right part of the strip between `a0` and `a1`. This form also records how the chart is
+obtained. -/
+theorem disk_pocket_map (a0 b a1 b0 c0 : Passage) (hs : StripData a0 b a1)
     (hd0 : Disjoint (range b.pos) (range a0.pos)) (hd1 : Disjoint (range b.pos) (range a1.pos))
     (hc0 : IsConnected (a0.gapRegion a1)) (hc : IsConnected (b.gapRegion a1))
     (hb0 : ProperLine b0) (hc0l : ProperLine c0) (hdd : Disjoint (range b0.pos) (range c0.pos))
@@ -31,7 +32,11 @@ theorem disk_pocket (a0 b a1 b0 c0 : Passage) (hs : StripData a0 b a1)
       Lift H g arg ∧ (∀ x ∈ Side.left.ray, Tendsto arg (𝓝[H] (x : ℂ)) (𝓝 0)) ∧
       InjOn f.project H ∧ EqOn l.project (f.project ∘ g) H ∧
       EqOn (fun u => (l.liftMap u).im + l.argument u)
-        (fun u => (f.liftMap (g u)).im + f.argument (g u) + arg u - fullTurn) H := by
+        (fun u => (f.liftMap (g u)).im + f.argument (g u) + arg u - fullTurn) H ∧
+      (shiftLens 1 l).incident b a1 ∧
+      (∀ z ∈ closure H \ {(0:ℂ)}, f.chart (pt (g z)) = (shiftLens 1 l).chart (pt z)) ∧
+      DifferentiableOn ℂ g H ∧
+      g '' {z | z.im = 0 ∧ z.re < 0} = {z | z.im = 0 ∧ z.re < 0}  := by
   have hb := properLine_of_line hs.2.1
   have ha1 := properLine_of_line hs.2.2.1
   have hbP : ProperLine b := ⟨hb.cont, hb.inj, hb.lo, hb.hi⟩
@@ -108,7 +113,7 @@ theorem disk_pocket (a0 b a1 b0 c0 : Passage) (hs : StripData a0 b a1)
     rw [hfd, gapRegion_eq hds] at hmap
     exact (exp_injOn_gap hds).comp hli hmap
   refine ⟨G, g, fun u => m.argument u - f.argument (g u), hGc, hGi, hGh, hG0, hGp, hGg, hgH,
-    harg, hlim, hinj, ?_, ?_⟩
+    harg, hlim, hinj, ?_, ?_, hmi, hfg, hgd, hneg⟩
   · intro u hu
     change exp (l.liftMap u) = exp (f.liftMap (g u))
     rw [hfl u hu, hlift u hu]
@@ -127,5 +132,25 @@ theorem disk_pocket (a0 b a1 b0 c0 : Passage) (hs : StripData a0 b a1)
       (f.liftMap (g u)).im + f.argument (g u) + (m.argument u - f.argument (g u)) - fullTurn
     rw [hfl u hu, h1, h2]
     ring
+
+/-- The pocket chart of the disk lens with the two identities it satisfies. -/
+theorem disk_pocket (a0 b a1 b0 c0 : Passage) (hs : StripData a0 b a1)
+    (hd0 : Disjoint (range b.pos) (range a0.pos)) (hd1 : Disjoint (range b.pos) (range a1.pos))
+    (hc0 : IsConnected (a0.gapRegion a1)) (hc : IsConnected (b.gapRegion a1))
+    (hb0 : ProperLine b0) (hc0l : ProperLine c0) (hdd : Disjoint (range b0.pos) (range c0.pos))
+    (eb : ∀ t, b.pos t = deck 1 (b0.pos t)) (ec : ∀ t, a1.pos t = deck 1 (c0.pos t))
+    (hbI : b.I = b0.I) (hba : b.arg = b0.arg) (hcI : a1.I = c0.I) (hca : a1.arg = c0.arg)
+    (f : Lens) (hf : f.incident a0 a1) (hfc : f.calibrated a0 a1)
+    (l : Lens) (hl : l.incident b0 c0) (hlc : l.calibrated b0 c0) :
+    ∃ (G : SphereMap) (g : ℂ → ℂ) (arg : ℂ → ℝ), ContinuousOn G (closure half) ∧
+      InjOn G (closure half) ∧ MapsTo G half half ∧ G (pt 0) = pt 0 ∧ G pole = pole ∧
+      (∀ z ∈ closure H \ {(0:ℂ)}, G (pt z) = pt (g z)) ∧ MapsTo g H H ∧
+      Lift H g arg ∧ (∀ x ∈ Side.left.ray, Tendsto arg (𝓝[H] (x : ℂ)) (𝓝 0)) ∧
+      InjOn f.project H ∧ EqOn l.project (f.project ∘ g) H ∧
+      EqOn (fun u => (l.liftMap u).im + l.argument u)
+        (fun u => (f.liftMap (g u)).im + f.argument (g u) + arg u - fullTurn) H := by
+  obtain ⟨G, g, arg, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, -⟩ :=
+    disk_pocket_map a0 b a1 b0 c0 hs hd0 hd1 hc0 hc hb0 hc0l hdd eb ec hbI hba hcI hca f hf hfc l hl hlc
+  exact ⟨G, g, arg, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
 
 end IGBlueprint.Lib.N34_3
