@@ -7,7 +7,7 @@ and the component of a listed disk off them is a measurable domain. -/
 
 set_option autoImplicit false
 noncomputable section
-open Set Topology Metric MeasureTheory
+open Filter Set Topology Metric MeasureTheory
 
 namespace IGBlueprint.Lib.N27_3
 open IGBlueprint
@@ -20,7 +20,7 @@ def reported (i : Fin 2) (r : Store U) : Fin 2 × RayCut × Bool × Ray :=
 
 /-- The reported tip path of arm `i` at the level of the code. -/
 def pastRun (i : Fin 2) (r : Store U) (q : ℝ) : ℂ :=
-  ((reported i r).2.2.2 (c i).2).η (max q 0) + z (reported i r).1
+  ((reported i r).2.2.2 (c i).2).η q + z (reported i r).1
 
 def past (i : Fin 2) (r : Store U) : Set ℂ :=
   closure (range fun q : ℚ => pastRun z c i r q)
@@ -50,7 +50,7 @@ theorem measurable_reported_ray (i : Fin 2) (n : ℕ) :
 
 theorem measurable_pastRun (i : Fin 2) (q : ℝ) :
     Measurable fun r : Store U => pastRun z c i r q := by
-  have h1 : Measurable fun r : Store U => ((reported i r).2.2.2 (c i).2).η (max q 0) :=
+  have h1 : Measurable fun r : Store U => ((reported i r).2.2.2 (c i).2).η q :=
     (measurable_plane_eta _).comp (measurable_reported_ray i (c i).2)
   have h2 : Measurable fun r : Store U => z (reported i r).1 :=
     (measurable_of_countable z).comp (measurable_reported i).fst
@@ -61,6 +61,8 @@ def GoodRun (V : Window) (i : Fin 2) (r : Store U) : Prop :=
   Continuous ((reported i r).2.2.2 (c i).2).η ∧
     Continuous ((reported i r).2.2.2 (c i).2).U ∧
     (∃ N : ℕ, ∀ q : ℚ, pastRun z c i r q = pastRun z c i r (min (q : ℝ) N)) ∧
+    (∀ m : ℕ, ∃ M : ℕ, ∀ q : ℚ, (q : ℝ) ≤ -M →
+      ‖((reported i r).2.2.2 (c i).2).η q‖ ≤ 1 / ((m : ℝ) + 1)) ∧
     ¬ ∃ n : ℕ, ∀ q : ℚ, 1 / ((n : ℝ) + 1) ≤ infDist (pastRun z c i r q) (points V)ᶜ
 
 theorem measurableSet_goodRun (V : Window) (i : Fin 2) :
@@ -74,6 +76,13 @@ theorem measurableSet_goodRun (V : Window) (i : Fin 2) :
     simp only [setOf_exists, setOf_forall]
     exact MeasurableSet.iUnion fun N => MeasurableSet.iInter fun q =>
       measurableSet_eq_fun (measurable_pastRun z c i q) (measurable_pastRun z c i _)
+  have ht : MeasurableSet {r : Store U | ∀ m : ℕ, ∃ M : ℕ, ∀ q : ℚ, (q : ℝ) ≤ -M →
+      ‖((reported i r).2.2.2 (c i).2).η q‖ ≤ 1 / ((m : ℝ) + 1)} := by
+    simp only [setOf_forall, setOf_exists]
+    refine MeasurableSet.iInter fun m => MeasurableSet.iUnion fun M =>
+      MeasurableSet.iInter fun q => MeasurableSet.iInter fun _ => ?_
+    exact measurableSet_le
+      ((measurable_plane_eta q).comp (measurable_reported_ray i (c i).2)).norm measurable_const
   have hd : MeasurableSet {r : Store U |
       ∃ n : ℕ, ∀ q : ℚ, 1 / ((n : ℝ) + 1) ≤ infDist (pastRun z c i r q) (points V)ᶜ} := by
     simp only [setOf_exists, setOf_forall]
@@ -85,57 +94,103 @@ theorem measurableSet_goodRun (V : Window) (i : Fin 2) :
         Continuous ((reported i r).2.2.2 (c i).2).η} ∩
       ({r : Store U | ∃ N : ℕ, ∀ q : ℚ,
         pastRun z c i r q = pastRun z c i r (min (q : ℝ) N)} ∩
+      ({r : Store U | ∀ m : ℕ, ∃ M : ℕ, ∀ q : ℚ, (q : ℝ) ≤ -M →
+        ‖((reported i r).2.2.2 (c i).2).η q‖ ≤ 1 / ((m : ℝ) + 1)} ∩
       {r : Store U | ∃ n : ℕ, ∀ q : ℚ,
-        1 / ((n : ℝ) + 1) ≤ infDist (pastRun z c i r q) (points V)ᶜ}ᶜ) := by
+        1 / ((n : ℝ) + 1) ≤ infDist (pastRun z c i r q) (points V)ᶜ}ᶜ)) := by
     ext r
     simp only [GoodRun, mem_setOf_eq, mem_inter_iff, mem_compl_iff]
     tauto
   rw [he]
-  exact hc.inter (hb.inter hd.compl)
+  exact hc.inter (hb.inter (ht.inter hd.compl))
+
+theorem tendsto_eta_atBot {η : ℝ → ℂ} (h : Continuous η)
+    (ht : ∀ m : ℕ, ∃ M : ℕ, ∀ q : ℚ, (q : ℝ) ≤ -M → ‖η q‖ ≤ 1 / ((m : ℝ) + 1)) :
+    Tendsto η atBot (𝓝 0) := by
+  refine Metric.tendsto_nhds.2 fun ε hε => ?_
+  simp only [dist_zero_right]
+  obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
+  obtain ⟨M, hM⟩ := ht m
+  have hs : Iio (-(M : ℝ)) ⊆ {t | ‖η t‖ ≤ 1 / ((m : ℝ) + 1)} := by
+    refine (Rat.denseRange_cast.open_subset_closure_inter isOpen_Iio).trans
+      (closure_minimal ?_ (isClosed_le h.norm continuous_const))
+    rintro _ ⟨hq, q, rfl⟩
+    exact hM q (mem_Iio.1 hq).le
+  filter_upwards [Iio_mem_atBot (-(M : ℝ))] with t ht'
+  exact (hs ht').trans_lt hm
+
+theorem isCompact_insert_image_Iic {g : ℝ → ℂ} {l : ℂ} (hg : Continuous g)
+    (hl : Tendsto g atBot (𝓝 l)) (N : ℝ) : IsCompact (insert l (g '' Iic N)) := by
+  refine isCompact_of_finite_subcover fun O hO hcov => ?_
+  obtain ⟨i₀, hi₀⟩ := mem_iUnion.1 (hcov (mem_insert _ _))
+  obtain ⟨M, hM⟩ := mem_atBot_sets.1 (hl ((hO i₀).mem_nhds hi₀))
+  obtain ⟨t, ht⟩ := (isCompact_Icc.image hg).elim_finite_subcover (s := g '' Icc M N) O hO
+    ((image_mono (Icc_subset_Iic_self)).trans ((subset_insert _ _).trans hcov))
+  classical
+  refine ⟨insert i₀ t, ?_⟩
+  rintro x (rfl | ⟨s, hs, rfl⟩)
+  · exact mem_biUnion (Finset.mem_insert_self _ _) hi₀
+  · rcases le_total s M with h | h
+    · exact mem_biUnion (Finset.mem_insert_self _ _) (hM s h)
+    · obtain ⟨j, hj, hx⟩ := mem_iUnion₂.1 (ht ⟨s, ⟨h, hs⟩, rfl⟩)
+      exact mem_biUnion (Finset.mem_insert_of_mem hj) hx
 
 theorem past_eq_image {i : Fin 2} {r : Store U}
     (h : Continuous ((reported i r).2.2.2 (c i).2).η) {N : ℕ}
-    (hN : ∀ q : ℚ, pastRun z c i r q = pastRun z c i r (min (q : ℝ) N)) :
-    past z c i r =
-      (fun t => ((reported i r).2.2.2 (c i).2).η t + z (reported i r).1) '' Icc 0 (N : ℝ) := by
+    (hN : ∀ q : ℚ, pastRun z c i r q = pastRun z c i r (min (q : ℝ) N))
+    (ht : ∀ m : ℕ, ∃ M : ℕ, ∀ q : ℚ, (q : ℝ) ≤ -M →
+      ‖((reported i r).2.2.2 (c i).2).η q‖ ≤ 1 / ((m : ℝ) + 1)) :
+    past z c i r = insert (z (reported i r).1)
+      ((fun t => ((reported i r).2.2.2 (c i).2).η t + z (reported i r).1) '' Iic (N : ℝ)) := by
   set g := fun t : ℝ => ((reported i r).2.2.2 (c i).2).η t + z (reported i r).1 with hg
+  set l := z (reported i r).1 with hl
   have hgc : Continuous g := h.add continuous_const
-  have hf : Continuous (pastRun z c i r) := hgc.comp (continuous_id.max continuous_const)
-  have hmin : pastRun z c i r = fun t => pastRun z c i r (min t N) :=
-    Continuous.ext_on Rat.denseRange_cast hf
-      (hf.comp (continuous_id.min continuous_const)) (by
+  have hlim : Tendsto g atBot (𝓝 l) := by
+    simpa only [zero_add] using (tendsto_eta_atBot h ht).add_const l
+  have hmin : g = fun t => g (min t N) :=
+    Continuous.ext_on Rat.denseRange_cast hgc
+      (hgc.comp (continuous_id.min continuous_const)) (by
         rintro _ ⟨q, rfl⟩
         exact hN q)
-  have hrange : range (pastRun z c i r) = g '' Icc 0 (N : ℝ) := by
-    refine Subset.antisymm ?_ ?_
-    · rintro _ ⟨t, rfl⟩
-      rw [hmin]
-      exact ⟨max (min t N) 0,
-        ⟨le_max_right _ _, max_le (min_le_right _ _) (Nat.cast_nonneg N)⟩, rfl⟩
-    · rintro _ ⟨t, ht, rfl⟩
-      refine ⟨t, ?_⟩
-      change g (max t 0) = g t
-      rw [max_eq_left ht.1]
-  have hcl : closure (range fun q : ℚ => pastRun z c i r q) =
-      closure (range (pastRun z c i r)) := by
+  have hrange : range g = g '' Iic (N : ℝ) := by
+    refine Subset.antisymm ?_ (image_subset_range _ _)
+    rintro _ ⟨t, rfl⟩
+    exact ⟨min t N, mem_Iic.2 (min_le_right _ _), (congrFun hmin t).symm⟩
+  have hcl : closure (range fun q : ℚ => pastRun z c i r q) = closure (range g) := by
     refine Subset.antisymm (closure_mono ?_) (closure_minimal ?_ isClosed_closure)
     · rintro _ ⟨q, rfl⟩
       exact ⟨q, rfl⟩
-    · exact (hf.range_subset_closure_image_dense Rat.denseRange_cast).trans
+    · exact (hgc.range_subset_closure_image_dense Rat.denseRange_cast).trans
         (by rw [← range_comp]; rfl)
   unfold past
   rw [hcl, hrange]
-  exact (isCompact_Icc.image hgc).isClosed.closure_eq
+  refine Subset.antisymm (closure_minimal (subset_insert _ _)
+    (isCompact_insert_image_Iic hgc hlim _).isClosed) (insert_subset ?_ subset_closure)
+  refine mem_closure_of_tendsto hlim ?_
+  filter_upwards [Iic_mem_atBot (N : ℝ)] with t ht'
+  exact mem_image_of_mem _ ht'
+
+theorem goodRun_past {i : Fin 2} {r : Store U} (h : GoodRun z c V i r) :
+    IsCompact (past z c i r) ∧ IsPreconnected (past z c i r) := by
+  obtain ⟨hη, -, ⟨N, hN⟩, ht, -⟩ := h
+  have hgc : Continuous fun t => ((reported i r).2.2.2 (c i).2).η t + z (reported i r).1 :=
+    hη.add continuous_const
+  have hlim : Tendsto (fun t => ((reported i r).2.2.2 (c i).2).η t + z (reported i r).1) atBot
+      (𝓝 (z (reported i r).1)) := by
+    simpa only [zero_add] using (tendsto_eta_atBot hη ht).add_const (z (reported i r).1)
+  rw [past_eq_image z c hη hN ht]
+  refine ⟨isCompact_insert_image_Iic hgc hlim _, ?_⟩
+  refine (isPreconnected_Iic.image _ hgc.continuousOn).subset_closure (subset_insert _ _)
+    (insert_subset ?_ subset_closure)
+  refine mem_closure_of_tendsto hlim ?_
+  filter_upwards [Iic_mem_atBot (N : ℝ)] with t ht'
+  exact mem_image_of_mem _ ht'
 
 theorem goodRun_arm {i : Fin 2} {r : Store U} (hV : IsCompact (closure (points V)))
     (h : GoodRun z c V i r) : Arm V (past z c i r) := by
-  obtain ⟨hη, -, ⟨N, hN⟩, hd⟩ := h
-  have hK : IsCompact (past z c i r) := by
-    rw [past_eq_image z c hη hN]
-    exact isCompact_Icc.image (hη.add continuous_const)
-  refine ⟨hK, ?_, ?_⟩
-  · rw [past_eq_image z c hη hN]
-    exact isPreconnected_Icc.image _ (hη.add continuous_const).continuousOn
+  obtain ⟨hK, hP⟩ := goodRun_past z c h
+  obtain ⟨-, -, -, -, hd⟩ := h
+  refine ⟨hK, hP, ?_⟩
   · by_contra hc
     push_neg at hc
     have hVc : ((points V)ᶜ).Nonempty := by
