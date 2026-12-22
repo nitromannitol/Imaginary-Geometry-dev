@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 17:10 US Eastern, by group L.
+Last change: 2026-12-22, 17:12 US Eastern, by group L.
 
 ## Rules
 
@@ -56,7 +56,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 49.2 | finished in Lean except for your 34.3 and 34.4 and of 35.3; true as written |
 | 37.4 | since 15:07; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
 | 42.4 | since 15:36; truth test and steps; 40.4 and 42.2 as hypotheses |
-| 51.3 | since 15:37; truth test and steps; 43.4, 49.2, 51.1 and 51.2 as hypotheses |
+| 51.3 | since 15:37; 7 of 14 steps are proved; it needs that `rootFill` visits its cells in blocks, which `rooted` does not say: see the question on the issue; until then this is an explicit hypothesis |
 | 48.3 | since 15:51; truth test and steps; your 34.4 and our 44.2, 48.2 as hypotheses |
 | 39.4 | since 15:53; all inputs are proved |
 | 57.2 | since 15:57; truth test and steps; 34.4, 47.2, 50.2 and 51.1 as hypotheses |
