@@ -3,6 +3,10 @@ import IGBlueprint.Lib.N8_2NearCover
 import IGBlueprint.Lib.N8_2NearBridge
 import IGBlueprint.Lib.N8_2NearRestart
 import IGBlueprint.Lib.N8_2NearConv
+import IGBlueprint.Lib.N8_2NearMapConv
+import IGBlueprint.Lib.N1_1Stage
+import IGBlueprint.Lib.N8_2Mirror
+import IGBlueprint.Lib.N15_3Mirror
 import InteractingSLE.Spec.Supplement.Aux4Entrance
 import InteractingSLE.WangWu.SeedJacobi
 
@@ -790,6 +794,262 @@ theorem entrance_near (hk : 0 < k) (hρL : -2 < ρL ⟨0, hnL⟩) (hρR : -2 < �
     rw [hQm] at hTV
     exact hTV)
   exact ⟨h1, h2, h3⟩
+
+/-! ### Entrance with one near mark -/
+
+private theorem continuous_nearMap {R : ℝ≥0} (hR : 0 < R) {nL nR : ℕ} {δ : ℝ} (hδ : 0 < δ)
+    (hk : (R:ℝ) ^ 2 / (8 * δ ^ 2) < 1) (yL : Fin nL → ℝ) (yR : Fin nR → ℝ) (pL : Fin nL → ℝ)
+    (pR : Fin nR → ℝ) : Continuous (nearMap (R := R) δ yL yR pL pR) := by
+  have hR' : (R : ℝ) ≠ 0 := (NNReal.coe_pos.2 hR).ne'
+  have hRmem : (R : ℝ) ∈ Icc (0 : ℝ) R := ⟨NNReal.coe_nonneg R, le_rfl⟩
+  unfold nearMap
+  refine (continuous_drv hR').prodMk ((continuous_pi fun i => ?_).prodMk
+    (continuous_pi fun j => ?_))
+  · refine Continuous.sub ?_ (continuous_drv hR')
+    split_ifs
+    · exact InteractingSLE.Supp12.Aux4.continuous_low _
+    · exact continuous_mark (isCut_FL hδ) hk _ hRmem
+  · refine Continuous.sub ?_ (continuous_drv hR')
+    split_ifs
+    · exact InteractingSLE.Supp12.Aux4.continuous_upp _
+    · exact continuous_mark (isCut_FR hδ) hk _ hRmem
+
+/-- **Entrance with one near mark.** The left marks converge, the single right mark tends to `0`. -/
+theorem entranceConv {k : ℝ} (hk : 0 < k) {nL : ℕ} (hnL : 0 < nL) (ρL : Fin nL → ℝ) (ρR : Fin 1 → ℝ)
+    (hρL : -2 < ρL ⟨0, hnL⟩) (hρR : -2 < ρR 0) {yL : Fin nL → ℝ} (hy0 : yL ⟨0, hnL⟩ = 0)
+    (hy : StrictAnti yL) {xL : ℕ → Fin nL → ℝ} (hx0 : ∀ n, xL n ⟨0, hnL⟩ = 0)
+    (hxa : ∀ n, StrictAnti (xL n)) (hx : ∀ i, Tendsto (fun n => xL n i) atTop (𝓝 (yL i)))
+    {e : ℕ → ℝ} (he : ∀ n, 0 < e n) (he0 : Tendsto e atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ r in 𝓝[>] (0:ℝ), ∃ (m : ProbabilityMeasure (St nL 1)) (M : ℕ → ProbabilityMeasure (St nL 1)),
+      Tendsto M atTop (𝓝 m) ∧ (m : Measure (St nL 1)) (Good nL 1)ᶜ = 0 ∧
+      TVLe (cutLaw hnL one_pos r k (mkWord ρL ρR yL fun _ => 0)) m (ENNReal.ofReal ε) ∧
+      TVLe (m : Measure (St nL 1)) (cutLaw hnL one_pos r k (mkWord ρL ρR yL fun _ => 0))
+        (ENNReal.ofReal ε) ∧
+      stageLaw k (mkWord ρL ρR yL fun _ => 0) (cutOK hnL one_pos r)ᶜ ≤ ENNReal.ofReal ε ∧
+      ∀ᶠ n in atTop,
+        TVLe (cutLaw hnL one_pos r k (mkWord ρL ρR (xL n) fun _ => e n)) (M n) (ENNReal.ofReal ε) ∧
+        TVLe (M n : Measure (St nL 1)) (cutLaw hnL one_pos r k (mkWord ρL ρR (xL n) fun _ => e n))
+          (ENNReal.ofReal ε) ∧
+        stageLaw k (mkWord ρL ρR (xL n) fun _ => e n) (cutOK hnL one_pos r)ᶜ ≤ ENNReal.ofReal ε := by
+  have hle0 : ∀ i, yL i ≤ 0 := fun i => by
+    rw [← hy0]; exact hy.antitone (Nat.zero_le _)
+  obtain ⟨η, hη, hyη⟩ : ∃ η : ℝ, 0 < η ∧ ∀ i, yL i ≠ 0 → yL i < -η := by
+    have h : ∀ᶠ η in 𝓝[>] (0:ℝ), ∀ i, yL i ≠ 0 → yL i < -η := by
+      refine eventually_all.2 fun i => ?_
+      by_cases hi : yL i = 0
+      · exact Eventually.of_forall fun _ h => absurd hi h
+      · have hlt : (0:ℝ) < -yL i := neg_pos.2 (lt_of_le_of_ne (hle0 i) hi)
+        have hev : ∀ᶠ η in 𝓝[>] (0:ℝ), η ∈ Iio (-yL i) := nhdsWithin_le_nhds (Iio_mem_nhds hlt)
+        refine hev.mono fun η h _ => ?_
+        have : η < -yL i := h
+        linarith
+    obtain ⟨η, h1, h2⟩ := ((show ∀ᶠ η in 𝓝[>] (0:ℝ), η ∈ Ioi (0:ℝ) from self_mem_nhdsWithin).and h).exists
+    exact ⟨η, h1, h2⟩
+  have haL : (0:ℝ) < ρL ⟨0, hnL⟩ + 2 := by linarith
+  have haR : (0:ℝ) < ρR 0 + 2 := by linarith
+  have hU := InteractingSLE.Sec2.JacobiExists.isJacobiMP_jacU hk haL haR
+  have hδ : 0 < η / 2 := by linarith
+  filter_upwards [eventually_level hη 0 hε,
+    entrance_limit hnL hk hρL hρR hy0 hy hη (fun i h => (hyη i h).le) hU hε,
+    entrance_near hnL hk hρL hρR hy0 hy hη hyη hU hx0 hxa hx he he0 hε]
+    with r hr hlim hnear
+  obtain ⟨hr0, hrη, -, -⟩ := hr
+  obtain ⟨Q, hQ, hn⟩ := hnear
+  have hRpos : (0:ℝ≥0) < r.toNNReal := Real.toNNReal_pos.2 hr0
+  have hq := level_quarter hη hr0 hrη
+  have hq1 : (r.toNNReal : ℝ) ^ 2 / (8 * (η / 2) ^ 2) < 1 := by linarith
+  set yR : Fin 1 → ℝ := fun _ => 0 with hyR
+  set Φ₀ : C(Icc (0 : ℝ≥0) r.toNNReal, ℝ) → St nL 1 := restartMap (η / 2) yL yR with hΦ₀
+  set Φ : ℕ → C(Icc (0 : ℝ≥0) r.toNNReal, ℝ) → St nL 1 := fun n V =>
+    (e n + (nearMap (η / 2) yL yR (fun i => xL n i - e n) (fun _ => 0) V).1,
+      (nearMap (η / 2) yL yR (fun i => xL n i - e n) (fun _ => 0) V).2) with hΦ
+  have hΦ₀c : Continuous Φ₀ := continuous_restartMap hRpos hδ hq1 yL yR
+  have hΦc : ∀ n, Continuous (Φ n) := fun n => by
+    have h := continuous_nearMap hRpos hδ hq1 yL yR (fun i => xL n i - e n) (fun _ => 0)
+    exact (continuous_const.add h.fst).prodMk h.snd
+  set m : ProbabilityMeasure (St nL 1) := (vLaw (R := r.toNNReal) hU).map Φ₀ with hmdef
+  set M : ℕ → ProbabilityMeasure (St nL 1) := fun n => (Q n).map (Φ n) with hMdef
+  have hm : (m : Measure (St nL 1)) =
+      (vLaw (R := r.toNNReal) hU : Measure C(Icc (0 : ℝ≥0) r.toNNReal, ℝ)).map Φ₀ := rfl
+  have hM : ∀ n, (M n : Measure (St nL 1)) =
+      (Q n : Measure C(Icc (0 : ℝ≥0) r.toNNReal, ℝ)).map (Φ n) := fun n => rfl
+  obtain ⟨h1, h2, h3, h4⟩ := hlim
+  refine ⟨m, M, ?_, h3, h1, h2, h4, hn⟩
+  rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
+  intro g
+  have h := tendsto_nearMap hRpos hδ hq1 yL yR (pL := fun n i => xL n i - e n)
+    (pR := fun _ _ => 0) (fun i _ => by simpa using (hx i).sub he0)
+    (fun _ h => absurd rfl h) he0 hQ g
+  rw [hm, integral_map hΦ₀c.measurable.aemeasurable g.continuous.aestronglyMeasurable]
+  refine h.congr fun n => ?_
+  rw [hM, integral_map (hΦc n).measurable.aemeasurable g.continuous.aestronglyMeasurable]
+
+
+/-! ### The mirrored entrance -/
+
+private def reflSt {nL nR : ℕ} (x : St nR nL) : St nL nR :=
+  (-x.1, (fun i => -x.2.2 i, fun j => -x.2.1 j))
+
+private theorem continuous_reflSt {nL nR : ℕ} : Continuous (reflSt (nL := nL) (nR := nR)) := by
+  unfold reflSt
+  fun_prop
+
+private theorem reflSt_preimage_Good {nL nR : ℕ} :
+    reflSt ⁻¹' Good nL nR = Good nR nL := by
+  ext x
+  simp only [mem_preimage, Good, reflSt, mem_setOf_eq, neg_lt_zero, neg_pos]
+  constructor
+  · rintro ⟨h1, h2, h3, h4⟩
+    exact ⟨h2, h1, fun i j h => neg_lt_neg_iff.1 (h4 h), fun i j h => neg_lt_neg_iff.1 (h3 h)⟩
+  · rintro ⟨h1, h2, h3, h4⟩
+    exact ⟨h2, h1, fun i j h => neg_lt_neg (h4 h), fun i j h => neg_lt_neg (h3 h)⟩
+
+private theorem mkWord_mirror {nL nR : ℕ} (ρL xL : Fin nL → ℝ) (ρR xR : Fin nR → ℝ) :
+    (mkWord ρR ρL (fun i => -xR i) (fun i => -xL i)).swap = mkWord ρL ρR xL xR := by
+  simp [mkWord, Word.swap, List.map_ofFn, Function.comp_def]
+
+private theorem gap_refl (a : Stage) {nR : ℕ} (hnR : 0 < nR) (r : ℝ) :
+    tauR one_pos hnR r (fun a : Stage => a.life)
+        (fun (i : Fin 1) t (a : Stage) => a.V .left i t)
+        (fun (j : Fin nR) t (a : Stage) => a.V .right j t) (N1_1.reflStage a) =
+      tauR hnR one_pos r (fun a : Stage => a.life)
+        (fun (i : Fin nR) t (a : Stage) => a.V .left i t)
+        (fun (j : Fin 1) t (a : Stage) => a.V .right j t) a := by
+  have hg : Supp12.DS3Reach.gapR one_pos hnR r (fun (i : Fin 1) t (_ : Unit) => (N1_1.reflStage a).V .left i t)
+        (fun (j : Fin nR) t (_ : Unit) => (N1_1.reflStage a).V .right j t) =
+      Supp12.DS3Reach.gapR hnR one_pos r (fun (i : Fin nR) t (_ : Unit) => a.V .left i t)
+        (fun (j : Fin 1) t (_ : Unit) => a.V .right j t) := by
+    funext u t x
+    simp only [Supp12.DS3Reach.gapR, N1_1.reflStage, N1_1.reflDrive, Side.opp]
+    ring
+  rw [tauR_slice one_pos hnR r _ _ _ (N1_1.reflStage a), tauR_slice hnR one_pos r _ _ _ a]
+  unfold tauR
+  rw [hg]
+  rfl
+
+private theorem ordered_mirror {nR : ℕ} (hnR : 0 < nR) (ρR : Fin nR → ℝ) (ρL : Fin 1 → ℝ)
+    (z : Fin nR → ℝ) (c : ℝ) (hz0 : z ⟨0, hnR⟩ = 0) (hz : StrictMono z) (hc : 0 ≤ c) :
+    (mkWord ρR ρL (fun i => -z i) (fun _ => c)).ordered := by
+  have hle : ∀ i, 0 ≤ z i := fun i => by
+    rw [← hz0]; exact hz.monotone (Nat.zero_le _)
+  set w := mkWord ρR ρL (fun i => -z i) (fun _ => c) with hwdef
+  have hmL : w.left.length = nR := by simp [hwdef, mkWord]
+  have hmR : w.right.length = 1 := by simp [hwdef, mkWord]
+  have eL : ∀ i, w.xL i = -z (Fin.cast hmL i) := fun i => by
+    simp [hwdef, mkWord, Word.xL] <;> rfl
+  have eR : ∀ j, w.xR j = c := fun j => by
+    simp [hwdef, mkWord, Word.xR] <;> rfl
+  unfold Word.ordered
+  refine ⟨fun a b hab => ?_, fun i => ?_, fun a b hab => ?_, fun j => ?_⟩
+  · rw [eL a, eL b]
+    exact neg_le_neg (hz.monotone (show Fin.cast hmL a ≤ Fin.cast hmL b from hab))
+  · rw [eL]; exact neg_nonpos.2 (hle _)
+  · rw [eR a, eR b]
+  · rw [eR]; exact hc
+
+private theorem cutOK_refl {nR : ℕ} (hnR : 0 < nR) (r : ℝ) :
+    N1_1.reflStage ⁻¹' cutOK one_pos hnR r = cutOK hnR one_pos r := by
+  ext a
+  simp only [mem_preimage, cutOK, mem_setOf_eq]
+  rw [gap_refl a hnR r]
+  exact Iff.rfl
+
+private theorem cutState_refl {nR : ℕ} (hnR : 0 < nR) (r : ℝ) (a : Stage) :
+    cutState one_pos hnR r (N1_1.reflStage a) = reflSt (cutState hnR one_pos r a) := by
+  have hT : TR one_pos hnR r (fun a : Stage => a.life)
+        (fun (i : Fin 1) t (a : Stage) => a.V .left i t)
+        (fun (j : Fin nR) t (a : Stage) => a.V .right j t) (N1_1.reflStage a) =
+      TR hnR one_pos r (fun a : Stage => a.life)
+        (fun (i : Fin nR) t (a : Stage) => a.V .left i t)
+        (fun (j : Fin 1) t (a : Stage) => a.V .right j t) a := by
+    unfold TR
+    rw [gap_refl a hnR r]
+  unfold cutState restartState
+  rw [hT]
+  unfold reflSt
+  simp only [N1_1.reflStage, N1_1.reflDrive, Side.opp]
+  refine Prod.ext rfl (Prod.ext (funext fun i => ?_) (funext fun j => ?_)) <;> dsimp only <;> ring
+
+/-- The mirror image, in the form used by the down pass. -/
+theorem entranceConv_right {k : ℝ} (hk : 0 < k) {nR : ℕ} (hnR : 0 < nR) (ρL : Fin 1 → ℝ)
+    (ρR : Fin nR → ℝ) (hρL : -2 < ρL 0) (hρR : -2 < ρR ⟨0, hnR⟩) {yR : Fin nR → ℝ}
+    (hy0 : yR ⟨0, hnR⟩ = 0) (hy : StrictMono yR) {xR : ℕ → Fin nR → ℝ} (hx0 : ∀ n, xR n ⟨0, hnR⟩ = 0)
+    (hxa : ∀ n, StrictMono (xR n)) (hx : ∀ i, Tendsto (fun n => xR n i) atTop (𝓝 (yR i)))
+    {e : ℕ → ℝ} (he : ∀ n, 0 < e n) (he0 : Tendsto e atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ r in 𝓝[>] (0:ℝ), ∃ (m : ProbabilityMeasure (St 1 nR)) (M : ℕ → ProbabilityMeasure (St 1 nR)),
+      Tendsto M atTop (𝓝 m) ∧ (m : Measure (St 1 nR)) (Good 1 nR)ᶜ = 0 ∧
+      TVLe (cutLaw one_pos hnR r k (mkWord ρL ρR (fun _ => 0) yR)) m (ENNReal.ofReal ε) ∧
+      TVLe (m : Measure (St 1 nR)) (cutLaw one_pos hnR r k (mkWord ρL ρR (fun _ => 0) yR))
+        (ENNReal.ofReal ε) ∧
+      stageLaw k (mkWord ρL ρR (fun _ => 0) yR) (cutOK one_pos hnR r)ᶜ ≤ ENNReal.ofReal ε ∧
+      ∀ᶠ n in atTop,
+        TVLe (cutLaw one_pos hnR r k (mkWord ρL ρR (fun _ => -e n) (xR n))) (M n)
+          (ENNReal.ofReal ε) ∧
+        TVLe (M n : Measure (St 1 nR)) (cutLaw one_pos hnR r k (mkWord ρL ρR (fun _ => -e n) (xR n)))
+          (ENNReal.ofReal ε) ∧
+        stageLaw k (mkWord ρL ρR (fun _ => -e n) (xR n)) (cutOK one_pos hnR r)ᶜ ≤
+          ENNReal.ofReal ε := by
+  have hyL : StrictAnti (fun i => -yR i) := fun i j h => neg_lt_neg (hy h)
+  filter_upwards [entranceConv hk hnR ρR ρL hρR hρL (yL := fun i => -yR i) (by simp [hy0]) hyL
+    (xL := fun n i => -xR n i) (fun n => by simp [hx0 n]) (fun n i j h => neg_lt_neg (hxa n h))
+    (fun i => (hx i).neg) he he0 hε] with r hr
+  obtain ⟨m, M, hM, hG, h1, h2, h3, h4⟩ := hr
+  have htransfer : ∀ (w : Word), w.ordered →
+      cutLaw one_pos hnR r k w.swap = (cutLaw hnR one_pos r k w).map reflSt ∧
+      stageLaw k w.swap (cutOK one_pos hnR r)ᶜ = stageLaw k w (cutOK hnR one_pos r)ᶜ := by
+    intro w hw
+    have hA : AEMeasurable (cutState hnR one_pos r) (stageLaw k w) :=
+      aemeasurable_cutState hnR one_pos r hk hw
+    have hsw := N8_2Mirror.stageLaw_swap hk hw
+    have hA' : AEMeasurable (cutState one_pos hnR r) ((stageLaw k w).map N1_1.reflStage) :=
+      hsw ▸ aemeasurable_cutState one_pos hnR r hk (N15_3.ordered_swap hw)
+    have hfun : (cutState one_pos hnR r) ∘ N1_1.reflStage =
+        reflSt ∘ cutState hnR one_pos r := funext fun a => cutState_refl hnR r a
+    refine ⟨?_, ?_⟩
+    · unfold cutLaw
+      rw [hsw, AEMeasurable.map_map_of_aemeasurable hA' N1_1.measurable_reflStage.aemeasurable,
+        hfun, ← AEMeasurable.map_map_of_aemeasurable
+          continuous_reflSt.measurable.aemeasurable hA]
+    · have hn : NullMeasurableSet (cutOK one_pos hnR r)ᶜ ((stageLaw k w).map N1_1.reflStage) :=
+        hsw ▸ (nullMeasurableSet_cutOK one_pos hnR r hk (N15_3.ordered_swap hw)).compl
+      rw [hsw, Measure.map_apply₀ N1_1.measurable_reflStage.aemeasurable hn, preimage_compl,
+        cutOK_refl]
+  have hw0 : (mkWord ρR ρL (fun i => -yR i) (fun _ => 0)).ordered :=
+    ordered_mirror hnR ρR ρL yR 0 hy0 hy le_rfl
+  have hs0 : (mkWord ρR ρL (fun i => -yR i) (fun _ => 0)).swap =
+      mkWord ρL ρR (fun _ => 0) yR := by
+    have h := mkWord_mirror ρL (fun _ => (0:ℝ)) ρR yR
+    simpa only [neg_zero] using h
+  have hsn : ∀ n, (mkWord ρR ρL (fun i => -xR n i) (fun _ => e n)).swap =
+      mkWord ρL ρR (fun _ => -e n) (xR n) := fun n => by
+    have h := mkWord_mirror ρL (fun _ => -e n) ρR (xR n)
+    simpa only [neg_neg] using h
+  refine ⟨m.map reflSt, fun n => (M n).map reflSt, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
+    intro g
+    have h := (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 hM)
+      (g.compContinuous ⟨reflSt, continuous_reflSt⟩)
+    change Tendsto (fun n => ∫ x, g x ∂((M n : Measure (St nR 1)).map reflSt)) atTop
+      (𝓝 (∫ x, g x ∂((m : Measure (St nR 1)).map reflSt)))
+    simp only [integral_map continuous_reflSt.measurable.aemeasurable
+      g.continuous.aestronglyMeasurable]
+    exact h
+  · change ((m : Measure (St nR 1)).map reflSt) (Good 1 nR)ᶜ = 0
+    rw [Measure.map_apply continuous_reflSt.measurable (measurableSet_Good 1 nR).compl,
+      preimage_compl, reflSt_preimage_Good]
+    exact hG
+  · rw [← hs0, (htransfer _ hw0).1]
+    exact IGBlueprint.Lib.N8_2TV.tvLe_map continuous_reflSt.measurable h1
+  · rw [← hs0, (htransfer _ hw0).1]
+    exact IGBlueprint.Lib.N8_2TV.tvLe_map continuous_reflSt.measurable h2
+  · rw [← hs0, (htransfer _ hw0).2]
+    exact h3
+  · filter_upwards [h4] with n hn
+    have hwn : (mkWord ρR ρL (fun i => -xR n i) (fun _ => e n)).ordered :=
+      ordered_mirror hnR ρR ρL (xR n) (e n) (hx0 n) (hxa n) (he n).le
+    rw [← hsn n, (htransfer _ hwn).1, (htransfer _ hwn).2]
+    exact ⟨IGBlueprint.Lib.N8_2TV.tvLe_map continuous_reflSt.measurable hn.1,
+      IGBlueprint.Lib.N8_2TV.tvLe_map continuous_reflSt.measurable hn.2.1, hn.2.2⟩
 
 end Entrance
 end IGBlueprint.Lib.N8_2Arc
