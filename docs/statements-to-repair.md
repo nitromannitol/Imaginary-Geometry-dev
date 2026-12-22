@@ -3,7 +3,7 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
-- **REPAIR** (25): the statement as written has to be changed.
+- **REPAIR** (24): the statement as written has to be changed.
 - **CHECK_SCOPE** (7): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
@@ -17,14 +17,6 @@ should not be read as theorems of the paper until they are repaired.
 In the fourth clause, for `full = false`, the mask of the visible tests is asked to be almost everywhere equal to a measurable map, but nothing says that `T.accept` is a Borel set. The counterexample is an argument on paper.
 
 Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
-
-### 51.4 Germ of the target for branchable profiles
-
-`IGBlueprint.n51_4` in `IGBlueprint/S57Rooted.lean`
-
-`Fusion.targetGerm` compares the two banks outside a ball of radius `r`, but takes one ball in the physical half-plane and the other in the chart of the cut, so the first exits differ. This is an argument on paper.
-
-Resting on it: 29.10, 48.5, 50.1, 53.1, 53.2, 53.3, 53.4, 53.5, 55.1, 56.1, 56.2, 56.4, 56.5, 56.6, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 57.2, 62.1, 62.2, 62.3, 62.5, 62.6, 62.7, 63.3, 63.4, 63.5, 63.6, 63.7, 63.8, 63.9, 64.3, 64.4, 64.5, 64.6, 64.7, 64.8, 65.1, 65.2, 65.3, 65.4, 66.1, 66.2, 66.3, 67.1, 67.2, 68.1, 68.2, 68.3, 68.4, 69.1, 69.2, 69.3, 69.4, 70.1, 70.2, 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.0, 72.1, 72.2, 72.3, 72.4, 72.5, 72.6, 72.7, 72.8, 72.9, 72.11, 74.3, 76.6, 76.7, 76.8.
 
 ### 70.1 Marked physical walks assembled across copies
 
