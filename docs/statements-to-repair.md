@@ -3,7 +3,7 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
-- **REPAIR** (28): the statement as written has to be changed.
+- **REPAIR** (25): the statement as written has to be changed.
 - **CHECK_SCOPE** (7): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
@@ -17,30 +17,6 @@ should not be read as theorems of the paper until they are repaired.
 In the fourth clause, for `full = false`, the mask of the visible tests is asked to be almost everywhere equal to a measurable map, but nothing says that `T.accept` is a Borel set. The counterexample is an argument on paper.
 
 Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
-
-### 37.2 Two marked conical observations
-
-`IGBlueprint.n37_2` in `IGBlueprint/S37Two.lean`
-
-When the second ray is stopped at the seed, the observed past still contains the exit index of that ray, although nothing of the ray has been observed; the conclusion then fails. The counterexample is an argument on paper.
-
-Resting on it: 29.10, 37.4, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 79.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
-
-### 46.2 Conditional field at visits selected by two marked rays
-
-`IGBlueprint.n46_2` in `IGBlueprint/S46Visits.lean`
-
-The raw remainder can split an inseparable null pair, and changing `chosen` alone has no effect on the real field.
-
-Resting on it: 29.10, 46.3, 53.1, 53.2, 53.3, 53.4, 53.5, 55.1, 56.1, 56.2, 56.4, 56.5, 56.6, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.0, 72.1, 72.3, 72.4, 72.5, 72.6, 72.7, 72.8, 72.9, 74.3, 76.6, 76.7, 76.8.
-
-### 47.3 Continuations from late comparison tips
-
-`IGBlueprint.n47_3` in `IGBlueprint/S47Tips.lean`
-
-`HitProgram.retains` asks that the curve `Z` be simple, but a program with one test and no last angle can end at time zero; then `Z` is a single point and `Z.Simple` is false. The main step of the counterexample is checked in Lean; that the event has positive probability is an argument on paper.
-
-Resting on it: 29.10, 47.4, 48.5, 50.1, 53.1, 53.2, 53.3, 53.4, 53.5, 55.1, 56.1, 56.2, 56.4, 56.5, 56.6, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 59.1, 60.3, 60.4, 63.5, 64.2, 64.4, 64.5, 64.6, 64.7, 64.8, 65.1, 65.2, 65.3, 65.4, 66.1, 66.2, 66.3, 67.1, 67.2, 68.1, 68.2, 68.3, 68.4, 69.1, 69.2, 69.3, 69.4, 70.1, 70.2, 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.0, 72.1, 72.2, 72.3, 72.4, 72.5, 72.6, 72.7, 72.8, 72.9, 72.11, 74.3, 76.6, 76.7, 76.8.
 
 ### 51.4 Germ of the target for branchable profiles
 
