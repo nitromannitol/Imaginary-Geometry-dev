@@ -78,17 +78,22 @@ def RuleOfOne (k : ℝ) : Prop :=
     a.rule b k s t
 
 /-- Two passages carried into one chart see the same local data there
-as the two passages that carry them. -/
+as the two passages that carry them. The chart does not fix the argument
+of a chart passage, so the way back needs the chart passages to meet; a
+shared piece in the chart may run far from the meeting, so it needs them
+continuous. -/
 def ChartFacts (k : ℝ) : Prop :=
   ∀ (C : GateChart) (O : Window), C.good O → ∀ (a b A B : Passage) (s t x y : ℝ),
     OrdConnected a.I → ContinuousOn a.pos a.I →
     OrdConnected b.I → ContinuousOn b.pos b.I →
     C.carries k a s A x → C.carries k b t B y → a.pairedAt b s t →
-    (∀ e, A.crossesAt B x y e ↔ a.crossesAt b s t e) ∧
+    (∀ e, (A.crossesAt B x y e → a.crossesAt b s t e) ∧
+      (A.pairedAt B x y → a.crossesAt b s t e → A.crossesAt B x y e)) ∧
     (∀ e, A.onSide B x y e → a.onSide b s t e) ∧
     (∀ e d, A.signed B k x y e d → a.signed b k s t e d) ∧
     (A.noCommonNear B x y → a.noCommonNear b s t) ∧
-    (OrdConnected A.I → ContinuousOn A.pos A.I → OrdConnected B.I → ContinuousOn B.pos B.I →
+    (OrdConnected A.I → ContinuousOn A.pos A.I →
+      OrdConnected B.I → ContinuousOn B.pos B.I →
       A.matchedOut B k x y → a.matchedOut b k s t)
 
 /-- A shared piece after a first contact lasts until any later meeting of
