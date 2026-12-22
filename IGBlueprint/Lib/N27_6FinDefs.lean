@@ -5,10 +5,7 @@ import IGBlueprint.Lib.N27_4FinRecover
 import IGBlueprint.Lib.N5_2Ready
 
 /-!
-# Node 27.6: input 25.6 in the wording of the other group, and the steps
-
-`Input25_6` is, word for word, the statement of 25.6 proved by the other group. It differs from our
-frozen text only in `Aimed` (their version is copied here as `Aimed'`).
+# Node 27.6: the steps
 
 The steps `Geometry`, `Overshoot`, `FinalField`, `LocalGraph` are statements, not theorems;
 `n27_6_from` is the compiled assembly.
@@ -23,36 +20,6 @@ open scoped NNReal ENNReal Real Classical
 namespace IGBlueprint.Lib.N27_6Fin
 
 open IGBlueprint
-
-/-- `Aimed` in the wording of the other group. -/
-def Aimed' (k : ℝ) (z : ℂ) (γ : Ray) (x s : ℝ) (F : SphereMap) (α : ℂ → ℝ) :=
-  let V := around hWin z
-  let a := Ray.atClock V γ s
-  let c := Ray.front hWin z γ s
-  let p := Seed.flow k 0 0
-  let A := F '' half
-  Ray.fresh hWin z γ s ∧ A ⊆ half \ c.trace ∧
-  (∀ᶠ u in 𝓝 (0 : ℝ), F (realPt u) ∈ c.trace) ∧
-  (∀ᶠ u in 𝓝 (0 : ℝ), ∃ v : ℝ, F (exchange (realPt u)) = realPt v) ∧
-  ChordChart F A c.finish (realPt x) ∧ Lift H (localCoord F) α ∧
-  (∀ t, s < t → Ray.live V γ t → pt (Ray.atPoint hWin z γ t) ∈ A) ∧
-  Tendsto (fun u => InverseOn F half (pt (Ray.atPoint hWin z γ u)))
-    (𝓝[>] s) (𝓝 (pt 0)) ∧
-  ∃ δ : ℝ, 0 < δ ∧ ∀ side : Side, ∀ u ∈ side.ray, |u| < δ →
-    Tendsto (fun w => a.mean p s (localCoord F w - z) - chi k * α w)
-      (𝓝[H] (u : ℂ)) (𝓝 (side.sign * lam k))
-
-/-- **25.6 as proved by the other group.** -/
-def Input25_6 : Prop := ∀ (k : ℝ) (_ : flowing k),
-    InteriorTests k ∧
-    (∀ (C : Corridor) (V : Window) (w : Word) (m : ℂ → ℝ), C.fits V →
-      w.ordered → Harmonic (points V) m → C.matched k w m → C.comparison V k w m) ∧
-    ∀ d : Steps, d.valid → ∀ z ∈ H, ∀ x : ℝ,
-      let J := maximal (.flow k 0 0) (around hWin z) (fun u => d.mean (u+z))
-      ∀ᵐ y ∂J, Ray.lands hWin z y.1 (realPt x) →
-        (limUnder (𝓝[>] x) d.value - limUnder (𝓝[<] x) d.value)/lam k ≤ -2 ∧
-        (∃ s F α, Aimed' k z y.1 x s F α) ∧
-        ∀ s F α, Aimed' k z y.1 x s F α → terminalTest k d x α
 
 /-- Holds for almost every ray of the data of 27.6. -/
 def ForRays (R : Seed → (U : Window) → (ℂ → ℝ) → WallCollar → Ray → Prop) : Prop :=
@@ -155,11 +122,5 @@ theorem localGraph : LocalGraph := by
   rw [AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable hae,
     ← N37_3.paired_snd hk.1 hr.1, Measure.map_map hrm measurable_snd]
   rfl
-
-/-- **27.6 from 25.6** in the wording of the other group, and from the three open steps. The steps
-may use `Input25_6`. -/
-theorem n27_6_steps (h : Input25_6) (h1 : Input25_6 → Geometry) (h2 : Input25_6 → Overshoot)
-    (h3 : Input25_6 → FinalField) : IGBlueprint.Lib.Stm.n27_6 :=
-  n27_6_from (h1 h) (h2 h) (h3 h) localGraph
 
 end IGBlueprint.Lib.N27_6Fin

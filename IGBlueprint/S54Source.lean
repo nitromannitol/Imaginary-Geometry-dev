@@ -1,6 +1,7 @@
 import IGBlueprint.S54SourceData
 import IGBlueprint.SectorGaps
 import IGBlueprint.Lib.N54_2Fin
+import IGBlueprint.Lib.N54_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -22,6 +23,6 @@ theorem n54_3 (p : Seed) (hk : flowing p.q) (hp : p.good)
     (hr : p.r ∈ Ioo (period p.q/2) (2*lp p.q))
     (hm : sourceMax p.q p.r * p.r - period p.q/2 < 2*lp p.q) :
     ∀ᵐ h ∂wpField p.r, mixedContact p (sectorWalls p h.rep) := by
-  sorry
+  exact Lib.N54_3Fin.n54_3 p hk hp hr hm
 
 end IGBlueprint
