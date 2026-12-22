@@ -1,0 +1,90 @@
+import IGBlueprint.Lib.N29_8PropCoup
+
+/-!
+# Node 29.8, proper domains: almost surely there is a twin
+
+`ae_twin`: for each pair of windows, the pair of rays of the proper domain has a `Twin` in the plane until the exit
+from the window. The coupling and the rule of 27.5 give the hypotheses of `twin_of`.
+-/
+
+set_option autoImplicit false
+noncomputable section
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped Real
+
+namespace IGBlueprint.Lib.N29_8Prop
+open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N28_4Fin IGBlueprint.Lib.N25_1Fin IGBlueprint.Lib.N25_6Fin
+open IGBlueprint.Lib.N28_2Fin (exists_conditional_sample ratC discSheet)
+
+variable {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {p : Seed} {θ : Fin 2 → ℝ} {U V O : Window} {m : ℂ → ℝ}
+  {h : Ω → Fld U} {γ : Ω → Fin 2 → Ray}
+
+theorem ae_twin (h27 : Frozen27_5) (h28 : Frozen28_2) (H : N29_8Fin.PlaneGraphs) (hp : p.good) (hk : p.q < 4)
+    (hU : properData U m) (hg : RayFamily (.proper U m) p P (fun _ => 0) θ h γ)
+    (hd : θ 1 - θ 0 ∈ Ioo 0 (p.r / p.σ)) (hab : Pr V O) (hO : insideCompactly O U) :
+    ∀ᵐ x ∂P, ∃ e B g M, Twin p (θ 0) (θ 1) (h x) (γ x 0) (γ x 1) V e B g M := by
+  obtain ⟨S, e, hpl⟩ := exists_plane h27 h28 H hp hk hd
+  obtain ⟨-, hP, hh, hs, -⟩ := hg
+  have hUt := hU.2.2.2.1
+  have hh' : HasLawOn P h (gffLaw U m) :=
+    ⟨hh.1, hh.2.trans (ite_eq_right hUt : (Background.proper U m).law = gffLaw U m)⟩
+  obtain ⟨G, hG⟩ := exists_reads hp (planeGraph_of h27 h28 hp hk) hab
+  have hσ : p.σ ≠ 0 := fun h0 => by rw [h0, div_zero] at hd; exact absurd (hd.1.trans hd.2) (lt_irrefl _)
+  have hOU : O ≤ U := subset_closure.trans hO.2
+  have hVO : V ≤ O := subset_closure.trans hab.2.2.2.1.2
+  have hne : (points O).Nonempty := ⟨0, hVO hab.1⟩
+  have := isProb_plaw hp
+  -- the coupling
+  have hac : P.map (fun x => pfp p O (h x)) ≪ (plaw p).map (pfp p O) := by
+    have h1 := pfp_ac hp hU.1 hU.2.2.2.2 hO hne
+    rw [← hh'.2, AEMeasurable.map_map_of_aemeasurable (measurable_pfp hp hne hOU).aemeasurable hh'.1] at h1
+    exact h1
+  obtain ⟨J, hJ, hJ1, hJ2, hJe, hJx, -⟩ := exists_conditional_sample P (plaw p)
+    ((measurable_pfp hp hne hOU).comp_aemeasurable hh'.1) (measurable_pfp hp hne le_top) hac
+  refine hJx (fun z => ∃ e B g M, Twin p (θ 0) (θ 1) (h z.1) (γ z.1 0) (γ z.1 1) V e B g M) ?_ |>.mono
+    fun x ⟨_, hx⟩ => hx
+  -- the facts on both sides
+  have hf1 := proper_facts hp hk hU hs hab hO hG
+  rw [← hJ1] at hf1
+  have hf2 : ∀ᵐ g ∂plaw p, ∀ i, G (reduceField p.r (restrictField O (moveField ⊤ 0 (θ i * p.σ) g))) =
+      (e i g).exitPath V := ae_all_iff.2 fun i => hG.plane hp (hpl.law i)
+  have hrule : ∀ᵐ z ∂J, ∀ (N : ℤ) (i : Fin 2) (q : (ℚ × ℚ) × ℚ) (M : ℤ), 0 < (q.2 : ℝ) →
+      (0 : ℂ) ∉ Metric.ball (ratC q.1) (q.2 : ℝ) → rb q ≤ U →
+        (discSheet 0 (ratC q.1) M).field (rb q) p (shift (h z.1) (-(N * p.r))) =
+        (discSheet 0 (ratC q.1) M).field (rb q) p z.2 → ∀ (m n : ℤ) (s t : ℝ),
+        (Passage.fromRay U 0 (γ z.1 i) p (θ i + N * p.r / p.σ) m).freshAt (Passage.fromRay ⊤ 0 (S i z.2) p (θ i) n) s t →
+        (Passage.fromRay U 0 (γ z.1 i) p (θ i + N * p.r / p.σ) m).pos s ∈ points (rb q) →
+        (discSheet 0 (ratC q.1) M).marked U (γ z.1 i) s m → (discSheet 0 (ratC q.1) M).marked ⊤ (S i z.2) t n →
+          LocalRule p.q (fun _ => univ) ((discSheet 0 (ratC q.1) M).field (rb q) p (shift (h z.1) (-(N * p.r))))
+            (Passage.fromRay U 0 (γ z.1 i) p (θ i + N * p.r / p.σ) m) (Passage.fromRay ⊤ 0 (S i z.2) p (θ i) n) s t := by
+    rw [ae_all_iff]; intro N
+    rw [ae_all_iff]; intro i
+    rw [ae_all_iff]; intro q
+    rw [ae_all_iff]; intro M
+    by_cases hc : 0 < (q.2 : ℝ) ∧ (0 : ℂ) ∉ Metric.ball (ratC q.1) (q.2 : ℝ) ∧ rb q ≤ U
+    · exact (rule_coupled h27 hp hk hU hh' (hs i) (hpl.sample i) (by field_simp) hJ1 hJ2 q M hc.1 hc.2.1 hc.2.2).mono
+        fun _ hz _ _ _ => hz
+    · exact ae_of_all _ fun _ h1 h2 h3 => absurd ⟨h1, h2, h3⟩ hc
+  filter_upwards [hJe, ae_of_ae_map measurable_fst.aemeasurable hf1,
+    ae_of_ae_map measurable_snd.aemeasurable (hJ2.ae_le hpl.ok),
+    ae_of_ae_map measurable_snd.aemeasurable (hJ2.ae_le hf2), hrule] with z hz1 hz2 hz3 hz4 hz5
+  obtain ⟨n, hok⟩ := hz3
+  obtain ⟨N, hN⟩ := fields_rel hp hne (h := h z.1) (g := z.2) hz1
+  have hWU : O ≤ U := hOU
+  have hV' : insideCompactly V (around U 0) := by
+    rw [N25_6Fin.around_zero]; exact ⟨hab.2.2.2.1.1, hab.2.2.2.1.2.trans hOU⟩
+  refine ⟨_, _, _, _, twin_of (N := N) hok (fun i => (hz2 i).2.1) hWU hVO ?_ (fun i => ?_) fun i T hT he hTV => ?_⟩
+  · rw [hN, N29_12Fin.restrict_shift le_top]
+  · refine same_of_exit (hz2 i).1 (hz2 i).2.1 hab.1 hV' (hok.nice i) ?_
+    rw [← (hz2 i).2.2, ← hz4 i, read_same hOU hN]
+  · have hfi : N28_2Fin.Fine (around ⊤ 0) (S i z.2) := by
+      rw [hok.ray i, around_top rfl]; exact fine_plane (hok.nice i) _
+    have h1 := turns_eq (p := p) (θ := θ i) (θ' := θ i + N * p.r / p.σ) (N := N) (W := O) (T := T)
+      (N21_2.seed_r_pos hp) (by field_simp) (hz2 i).2.1 hfi hT
+      (by rw [hok.ray i, around_top rfl]; exact alive_plane (hok.fine i) _ T)
+      (fun t ht => by rw [hok.ray i, around_top rfl, posAt_plane (hok.fine i)]; exact he t ht)
+      (fun t ht => hVO (hTV t ht)) (fun q M hq h0 hqO m' n' s t => hz5 N i q M hq h0 (hqO.trans hOU)
+        (field_congr hqO hOU le_top hN) m' n' s t)
+    rwa [around_top rfl] at h1
+
+end IGBlueprint.Lib.N29_8Prop

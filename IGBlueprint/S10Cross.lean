@@ -1,4 +1,5 @@
 import IGBlueprint.S10CrossData
+import IGBlueprint.Lib.N10_8Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -20,6 +21,6 @@ theorem n10_8 (k l r ε : ℝ) (hk : ordinary k) (hl : -2 < l) (hr : -2 < r)
       ((∀ i, (V i).horizontal f D₀) → ∀ᵐ c ∂μ, ∀ i, (V i).routes f D₀ c) ∧
       ((∀ᵐ c ∂μ, ∀ i, (V i).routes f D₀ c) →
         Sparse μ p (fun i c => ¬ (V i).test f D₀ D c)) := by
-  sorry
+  exact Lib.N10_8Fin.n10_8 k l r ε hk hl hr he p hp
 
 end IGBlueprint

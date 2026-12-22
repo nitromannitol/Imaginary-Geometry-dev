@@ -1,6 +1,7 @@
 import IGBlueprint.S42FirstData
 import IGBlueprint.BoundaryTips
 import IGBlueprint.CounterBands
+import IGBlueprint.Lib.N42_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -29,6 +30,6 @@ theorem n42_3 (K : ℝ) (w : Word) (A : Set ℝ) (φ : ℝ) (D : ChordDictionary
       D.dense (SwitchState.start (dual K) (w.outerSteps K) 0 h) (dual K) A) :
     (∀ᵐ h ∂(w.outerSteps K).law, firstExhaustion K w A φ D h) ∧
     extraStarts K w A φ D := by
-  sorry
+  exact Lib.N42_3Fin.n42_3 K w A φ D hK hw ha hi hc hφ hr hv hd
 
 end IGBlueprint

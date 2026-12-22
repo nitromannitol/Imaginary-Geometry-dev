@@ -1,4 +1,5 @@
 import IGBlueprint.S56OrdinaryData
+import IGBlueprint.Lib.N56_7Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -21,7 +22,7 @@ theorem n56_6 (k ρ μ : ℝ) (hk : flowing k) (hr : -2 < ρ) :
 theorem n56_7 (q ρ μ w v : ℝ) (hv : sidedStart v)
     (hq : (flowing q ∧ -2 < ρ) ∨ (narrow q ∧ crit q < ρ)) :
     0 < OneRadial q ρ μ w v {a | a.circleBound 1} := by
-  sorry
+  exact Lib.N56_7Fin.n56_7 q ρ μ w v hv hq
 
 /-- 56.10. Examples for (3.19) and (4.4). -/
 theorem n56_10 (w v : ℝ) (hv : sidedStart v) :

@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 12:07 US Eastern, by group L.
+Last change: 2026-12-22, 15:42 US Eastern, by group L.
 
 ## Rules
 
@@ -25,12 +25,10 @@ Each has a Lean proof of the statement with only the axioms `propext`, `Classica
 from (the state of 18 December). They still have to be compiled against the present `main`; until then
 this is a claim, not a merged proof. The transfer has started.
 
-- State `open` here: 9.5, 9.6, 9.7, 9.8, 10.3, 10.4, 10.7, 10.8, 12.1, 13.1, 13.2, 13.3, 15.8, 16.1,
-  17.1, 17.3, 19.1, 25.4, 25.7, 26.4, 26.5, 28.2, 29.9, 29.12, 29.14, 29.15, 29.16, 30.1, 30.2,
-  30.3, 31.1, 31.3, 31.5, 31.6, 31.7, 32.1, 40.1, 43.1, 73.1.
-- State `written` here: 16.2, 28.3, 29.1, 29.2, 29.5.
-- State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 10.6, 14.2, 15.5, 15.7, 27.3,
-  27.4, 27.5.
+- State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 9.5, 9.6, 9.7, 9.8, 10.6, 10.7,
+  10.8, 10.9, 12.1, 13.1, 13.2, 13.3, 13.4, 14.2, 15.5, 15.7, 18.1, 27.3, 27.4, 27.5, 28.3, 29.1,
+  29.2, 29.5, 29.13, 30.4, 30.5, 31.1, 31.2, 31.3, 31.6, 31.7, 31.8, 31.9, 32.1, 32.2, 32.3, 37.1,
+  43.1.
 - Literature: `Yu.prop_2_1`, `WangWuLevel.two_level_lines`, `WangWuLevel.level_line_reversal`,
   `Zhan.reversal_one_force`. Not `Yu.one_sided_reversal`; the proofs above do not use it.
 
@@ -38,17 +36,42 @@ this is a claim, not a merged proof. The transfer has started.
 
 | Node | State |
 |---|---|
-| 10.7, 28.2, 28.3 | proved; compiling against the present `main` now and pushed first, as the owner of the repository asked on 22 December |
-| 19.3 | in work; 19.1 is proved in the repaired form of group A |
-| 10.9, 18.1, 31.8 | partly done, continued from the late afternoon of 22 December |
-| 11.1 | in the repaired form of 22 December; reduced to nine pieces, three of them proved; continued from the late afternoon |
-| 30.4, 30.5 | in work; 30.4 lacks two facts; 30.5 is proved from 30.4 and one more step |
-| 31.2 | proved from 30.5, which is its only open input |
-| 32.2, 32.3 | in work; five of the ten steps of 32.2 proved |
-| 33.1 | in work, eight of eleven steps proved |
-| 40.2 | in work, with the jointly measurable readers of group A |
-| 10.10, 13.4, 31.9 | next, as their inputs are finished |
-| Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
+| 27.6 | in work since 12:16; group A has proved its input 25.6 |
+| 34.5 | finished in Lean up to the two inputs 34.3 and 34.4 of group A (34.2 is proved on `main`) |
+| 43.3 | proved in Lean in the wording of `main`, with 27.6 as the only open input; comes to `main` with 27.6 |
+| 43.4 | since 13:18: truth test and reduction to steps in the wording of `main`, with 43.3 and 27.6 as hypotheses |
+| 77.3 | false as written: the negation is proved in Lean, see the issue; the first clause is proved, the second and third are left until the referee has read them |
+| 43.5 | since 13:31: truth test and reduction to steps in the wording of `main`, with 27.6, 43.3 and 43.4 as hypotheses |
+| 44.1 | proved in Lean in the wording of `main`, from 43.3 and 43.4 (open inputs: 43.4 and 27.6); comes to `main` with these |
+| 10.10 | not true as written, a measurability hypothesis is missing: see the issue; the corrected form is proved in Lean and comes with the next batch |
+| 37.2 | not true as written when the second ray is stopped at the seed: see the issue; two corrected forms are proved in Lean, without 34.5 |
+| 49.2 | in work since 14:20; it follows in Lean from 35.3 and 23 steps; most of them are proved, the rest is in work |
+| 39.3 | in work since 14:28 |
+| 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
+| 51.1 | since 14:35; true as written as far as we see; it follows in Lean from 35.3, 49.2 and 11 steps, all in work; the steps on area and on rooted fillings are proved |
+| 54.1 | proved in Lean (no open inputs; 52.1 is not needed); comes to `main` with the next batch |
+| 62.2 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
+| 48.1 | finished in Lean except for its inputs: it follows from 34.4 and 36.2; true as written |
+| 37.4 | since 15:07: proof from the corrected form of 37.2, no open input expected |
+| 51.2 | since 15:07: truth test and reduction to steps, with 43.4 and 51.1 as hypotheses |
+| 48.2 | since 15:09: truth test and reduction to steps, with 34.4, 43.4, 43.5 and 48.1 as hypotheses |
+| 57.1 | finished in Lean except for its input: it follows from 35.3 alone; 42.2 and 49.2 are not needed; true as written |
+| 36.2 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
+| 61.4 | since 15:02; true as written; it needs neither 47.2 nor 52.1 as statements; it follows in Lean from six steps, in work |
+| 48.4 | since 15:20: truth test and reduction to steps, with 34.4, 48.1 and 48.3 as hypotheses |
+| 49.1 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
+| 40.3 | in work since 12:47, in the wording of `main`; it follows in Lean from one part that is still open and in work |
+| 62.7 | since 15:02; true as far as we see; it follows in Lean from 62.5 and nine steps, in work |
+| 44.2 | since 15:19: truth test and reduction to steps, with 35.3, 43.4 and 43.5 as hypotheses |
+| 60.1 | since 15:19: truth test and reduction to steps, with 34.4, 42.2, 47.2 and 51.1 as hypotheses |
+| 56.3 | since 15:24: in work, all inputs proved |
+| 11.3 | not true as written in its departures half: see the issue; the arrivals half and the corrected departures half are proved in Lean |
+| 56.9 | finished in Lean except for its inputs: it follows from 51.3, 67.1 and a part of 66.3 (the last two are missing in the list of inputs); true as written |
+| 62.8 | since 15:02; true as written; it follows in Lean from six steps, all in work; 59.1 is not needed, and it uses your theorem on common charts from 62.4 |
+| 47.2 | in work since 13:51; it follows in Lean from 35.3, 42.2 and 17 steps; 15 of them are proved, the other two are in work |
+| 47.3 | not true as written when a continuation is a single point: see the issue; the corrected form is in work |
+| 46.2 | since 15:05; not true as written (it is on your list of statements to repair); we prove the form in which the remainder is read up to null sets; 43.5 is not needed |
+| 54.2 | since 15:43; all inputs are proved |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
@@ -60,15 +83,12 @@ have the files if it wants them.
 
 | Node | State |
 |---|---|
-| 29.7 | all seven pieces proved in `IGBlueprint/Lib` (theorems in the namespace `IGBlueprint.Lib.N29_7`): `N29_7Recover` `recover`, `N29_7FiniteCuts` `finiteCuts`, `N29_7Branches` `branches`, `N29_7Terminal` `terminal`, `N29_7Ends` `removeEnds`, `N29_7Components` `components`, `N29_7Walls` `walls`; the last is not in `main` yet. The node, derived from them, rests on 28.2, `WangWuLevel.two_level_lines` and `Yu.prop_2_1`; it waits for 28.2 and is not entered as proved |
-| 29.8 | derived from six pieces. Proved: `N29_8LimitTests` `limitTests`, and `N29_8Names` `names`, which rests on the same three statements as 29.7. Open: `selected` (its field part `N29_8SelectedField` `selected_gff` and the stop record `N29_8StopRecord` `stop_record` are proved), `identify`, `condition`, `compactTransfer`. Paused |
-| 28.4 | derived from five pieces. Proved: `N28_4Collapse` `collapse`, `N28_4DenseInverse` `denseInverse`, and `N28_4Coordinate` `coordinate`, which rests on the same three statements as 29.7. Open: `permanent`, `classes`; both are proved for κ ≤ 8/3 in `N28_4Low`, on the same three statements. Paused |
-| 29.11 | derived from six pieces. Proved: `N29_11Bracket` `bracket`, `N29_11Layer` `layer`, `N29_11OneSwitch` `oneSwitch`, and, on the same three statements as 29.7, `N29_11CommonSeed` `commonSeed` and `N29_11Buffered` `buffered` (the last is not in `main` yet). Open: `liftPair`, reduced in `N29_11LiftPair` to the contact rule for two seeds (`TwoSeedRule` in `N28_4TwoSeedDefs`). Paused |
 | 35.3 | in work; 13 of its 14 pieces are proved, not all in `main` yet; open: `menu35` |
 | 34.3, 34.4, 42.2 | in work |
 
-Rows corrected by group A on 22 December. Group A would like to have group L's files of 28.4, 29.7, 29.8
-and 29.11 on a branch.
+Rows corrected by group A on 22 December. Group A takes group L's proofs of 10.7, 28.2, 28.3, 28.4, 29.7,
+29.8 and 29.11 and has stopped its own work on these seven nodes; they belong to group L until they are in
+`main`. What group A had proved for them stays in `IGBlueprint/Lib` and may be used.
 
 ## Free, and suggested for group A
 

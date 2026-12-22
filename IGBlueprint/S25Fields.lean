@@ -2,6 +2,8 @@ import IGBlueprint.S25FieldsData
 import IGBlueprint.Gauges
 import IGBlueprint.Lib.N25_2Two
 import IGBlueprint.Lib.N25_3
+import IGBlueprint.Lib.N25_4Fin
+import IGBlueprint.Lib.N25_7Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -49,7 +51,7 @@ theorem n25_4 (b : Background) (P : Measure Ω) (h : Ω → Fld b.U)
     ∀ᵐ x ∂P, ∀ z ∈ b.wall (A x 1),
       z ∉ closure (b.wall (A x 0) \ b.wall (A x 1)) →
         Tendsto (hvalue (M x - M₂ x)) (𝓝[points (leaveOpen b.U (A x))] z) (𝓝 0) := by
-  sorry
+  exact Lib.N25_4Fin.n25_4 b P h A M M₂ hb hU hp hh hi hs hl hm hm₂
 
 /-- 25.7. Compare the entire exterior, with both fixed insertions
 removed. This is convergence in almost every conditional law. -/
@@ -59,6 +61,6 @@ theorem n25_7 (p : Seed) (hp : p.good) (τ : PlaneRay → ℝ)
       (fun _ μ => Tendsto (fun R : ℝ =>
         tv (μ.map (fun h => h.part (remote R)))
           ((wpField p.r).map (fun h => h.part (remote R)))) atTop (𝓝 0)) := by
-  sorry
+  exact Lib.N25_7Fin.n25_7 p hp τ hs
 
 end IGBlueprint
