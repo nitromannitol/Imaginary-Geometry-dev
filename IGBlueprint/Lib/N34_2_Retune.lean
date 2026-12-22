@@ -76,7 +76,7 @@ theorem readSigma_comap_le {X U V : Type} [MeasurableSpace X] [MeasurableSpace U
   rw [hx, ← hCB, ← hxe]
   rfl
 
-theorem readSigma_le {X U : Type} [mX : MeasurableSpace X] [MeasurableSpace U] (κ : Measure X)
+theorem readSigma_le_top {X U : Type} [mX : MeasurableSpace X] [MeasurableSpace U] (κ : Measure X)
     (F : X → U) : readSigma κ F ≤ mX :=
   MeasurableSpace.generateFrom_le fun _ h => h.1
 
@@ -498,8 +498,8 @@ theorem Retune {p : Seed} (hp : p.good) (w v : ℝ) (hw : w - v ∈ Icc 0 fullTu
           rw [atCut_reciprocal']
           congr 1)
       rwa [hEJ] at hh
-    have hGa : readSigma κ recda ≤ (inferInstance : MeasurableSpace DiskPair) := readSigma_le _ _
-    have hGb : readSigma J recd ≤ (inferInstance : MeasurableSpace DiskPair) := readSigma_le _ _
+    have hGa : readSigma κ recda ≤ (inferInstance : MeasurableSpace DiskPair) := readSigma_le_top _ _
+    have hGb : readSigma J recd ≤ (inferInstance : MeasurableSpace DiskPair) := readSigma_le_top _ _
     refine ⟨?_, fun φ => ?_⟩
     · intro n vv hvv uu
       set Y : DiskPair → ℂ :=
