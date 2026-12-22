@@ -3,9 +3,13 @@ import IGBlueprint.Lib.N34_4RoomLinesReduce
 /-! # Node 34.4: the flow lines from another room, from the port
 
 The two flow lines from a fixed point `w` miss every other room, once (i) a line reaches another
-room only after leaving its room through the wall passage of its own angle, and (ii) after that it
-stays on the wall of this angle. The walls lie in no room (node 32.3). What `Q` records of the way out
-of the room is free. -/
+room only after an exit of the kind `Q`, and (ii) after such an exit it stays on the wall of its own
+angle. The walls lie in no room (node 32.3).
+
+The reduction holds for `0 < k < 4`; the right `Q` depends on `k`. For `k ≤ 8/3` a contact with the
+wall of the own angle is enough (`line_merges_low`). For `8/3 < k < 4` (ii) is false for that `Q`, since
+the line may bounce off this wall: `Q` must be a common point of both walls of the room, reached by a
+logarithm of the line about `z` that stays in the closed room. -/
 
 set_option autoImplicit false
 noncomputable section
