@@ -53,7 +53,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 39.3 | in work since 14:28 |
 | 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
 | 51.1 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
-| 54.1 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
+| 54.1 | since 15:02; true as written as far as we see; it does not need 52.1; it follows in Lean from five steps, in work |
 | 62.2 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
 | 62.7 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
 | 62.8 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
