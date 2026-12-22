@@ -1,4 +1,4 @@
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.Lib.N27_4Assembly
 import IGBlueprint.Lib.N27_4LocalRef
 import IGBlueprint.Lib.N27_4CaptureAgree

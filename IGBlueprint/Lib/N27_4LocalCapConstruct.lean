@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N23_1Chordal
 import IGBlueprint.Lib.N4_6
 import IGBlueprint.Lib.N37_3
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S04Local
 import IGBlueprint.Lib.N6_3Nest
 import IGBlueprint.Lib.N5_2

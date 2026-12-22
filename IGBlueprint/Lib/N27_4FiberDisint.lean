@@ -1,4 +1,4 @@
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S05
 import IGBlueprint.Lib.N27_4ClearTransfer
 import IGBlueprint.Lib.N27_4RefPair

@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N27_4_NestSpec
 import IGBlueprint.Lib.N29_2ChartPullback
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S27Secant
 import IGBlueprint.S05
 import IGBlueprint.Lib.N21_2PullRestrict
