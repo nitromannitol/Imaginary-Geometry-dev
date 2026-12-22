@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 12:11 US Eastern, by group L.
+Last change: 2026-12-22, 12:15 US Eastern, by group L.
 
 ## Rules
 
@@ -45,6 +45,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 30.4, 30.5 | in work; 30.4 lacks one fact; 30.5 is proved from 30.4 and one more step |
 | 31.2 | proved from 30.5, which is its only open input |
 | 32.3 | in work; 32.2 is proved |
+| 27.6 | in work since 12:16; group A has proved its input 25.6 |
 | 33.1 | in work, eight of eleven steps proved |
 | 40.2 | in work, with the jointly measurable readers of group A |
 | 10.10, 13.4, 31.9 | next, as their inputs are finished |
