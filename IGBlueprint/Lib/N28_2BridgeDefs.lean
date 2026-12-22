@@ -76,8 +76,9 @@ def Works (Φ : PlanePair p → Fld F.V → Draw → Prop) : Prop :=
 def Copies (R : N27_5.Test) (x : PlanePair p) (y : Draw) : Prop :=
   ∀ i : ℤ, (x.1.addIndex i).aligned p x.2.rep → ∀ (q : Fin 2) (D : Window) (s : ℝ),
     Listed D → insideCompactly D F.O →
+    (∃ᶠ s' in 𝓝[<] s, (strand p x i (F.m q)).fresh s' ∧
+      F.l.marked ⊤ (x.1.addIndex i).sequence s' (F.m q)) →
     Ray.atPoint ⊤ 0 (x.1.addIndex i).sequence s ∈ points D →
-    F.l.marked ⊤ (x.1.addIndex i).sequence s (F.m q) →
     IGBlueprint.Lib.N27_5.Visible R (F.l.field D p x.2.rep) (strand p x i (F.m q)) s →
     HitCopy p.q F.V F.z (F.θ p) y q (strand p x i (F.m q)) s
 
@@ -85,7 +86,8 @@ def Typical (B : HelperTest) (f : Fld F.V) (y : Draw) : Prop :=
   ∀ i : Lab, (y i, moveField (around F.V (F.z i.1 i.2.1)) (F.z i.1 i.2.1)
     (F.θ p i.1 * chi p.q) f) ∈ B F.V (F.z i.1 i.2.1) (F.θ p i.1)
 
-def Regular (y : Draw) : Prop := ∀ i : Lab, N27_3.Arc (points F.V) (F.ray p y i)
+def Regular (y : Draw) : Prop := ∀ i : Lab, N27_3.Arc (points F.V) (F.ray p y i) ∧
+  Tendsto (F.ray p y i).pos atBot (𝓝 (F.z i.1 i.2.1))
 
 /-- Continuation at the base of the loop `[u,t]` and at every later contact with
 the part `(u,d)` of its boundary. -/
