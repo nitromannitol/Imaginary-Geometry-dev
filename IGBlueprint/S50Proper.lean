@@ -16,7 +16,7 @@ theorem n50_1 (K : ℝ) (u : ℂ) (hK : narrow K) (hu : u ∈ H) :
 /-- 50.2. The initial intersection is a host for its chord,
 with its own two original intervals on each bank. -/
 theorem n50_2 (K : ℝ) (u : ℂ) (hK : narrow K) (hu : u ∈ H) :
-    lowerProper K .bare u ∧
+    earlyBanks K .bare u ∧ sampledHosts K ∧
     (∀ᵐ g ∂Word.bare.field K, ∃ B : IntersectionHost, B.actual K u g) := by
   sorry
 
@@ -25,9 +25,9 @@ after a merger, in arbitrarily small neighborhoods of the target. -/
 theorem n49_5 (K : ℝ) (w : Word) (z : SeedList) (u : ℂ)
     (hK : narrow K) (hw : w = .bare ∨ w = criticalPair K)
     (hz : inHalf z) (hu : u ∈ H)
-    (hBanks : ∀ i, lowerProper K w (z i))
-    (hTail : ∀ᵐ g ∂w.field K, sameReturnTails K w z u g) :
-    lowerProper K w u := by
+    (A : HField → BankPair) (hBanks : ∀ i, earlyBanks K w (z i))
+    (hTail : (u ∈ range z ∧ readsArms K w u A) ∨ sameReturnTails K w z u A) :
+    earlyBanks K w u ∧ readsArms K w u A := by
   sorry
 
 end IGBlueprint
