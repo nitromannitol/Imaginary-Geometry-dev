@@ -234,7 +234,7 @@ theorem branch_sample {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {U : Win
   have hpd := N25_1.properData_around hb hcon htop hz (θ * (Seed.flow 2 0 0).σ)
   have hlaw := hray.2.2
   dsimp only at hlaw
-  rw [if_neg (show (Background.proper U m).U ≠ ⊤ from htop)] at hlaw
+  rw [ite_eq_right (show (Background.proper U m).U ≠ ⊤ from htop)] at hlaw
   obtain ⟨G, hG, hmax, hplane⟩ := branch_graph _ _ hpd n
   refine ⟨G, hG, ?_, hplane⟩
   rw [show maximal (Seed.flow 2 0 0) (around (Background.proper U m).U (w i))
