@@ -124,14 +124,14 @@ node	declaration	title	file	state	external_theorems
 27.5	IGBlueprint.n27_5	Meetings in one local field	IGBlueprint/S27Common.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 27.6	IGBlueprint.n27_6	First original wall landing in IV 1.7	IGBlueprint/WallArrival.lean	open	
 28.1	IGBlueprint.n28_1	Successive Jordan loops and the remaining original bank	IGBlueprint/S28Loops.lean	strict	
-28.2	IGBlueprint.n28_2	Ordinary representatives through physical returns	IGBlueprint/S28Returns.lean	open	
-28.3	IGBlueprint.n28_3	IV 1.2 and 1.4, field determination	IGBlueprint/S28Graph.lean	written	
+28.2	IGBlueprint.n28_2	Ordinary representatives through physical returns	IGBlueprint/S28Returns.lean	strict	
+28.3	IGBlueprint.n28_3	IV 1.2 and 1.4, field determination	IGBlueprint/S28Graph.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 28.4	IGBlueprint.n28_4	Equal angles from distinct seeds	IGBlueprint/S28Graph.lean	open	
-29.1	IGBlueprint.n29_1	Ordering of lifted rays	IGBlueprint/S29Lifts.lean	written	
-29.2	IGBlueprint.n29_2	The selected consecutive sheets	IGBlueprint/S29Lifts.lean	written	
+29.1	IGBlueprint.n29_1	Ordering of lifted rays	IGBlueprint/S29Lifts.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+29.2	IGBlueprint.n29_2	The selected consecutive sheets	IGBlueprint/S29Lifts.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 29.3	IGBlueprint.n29_3	Support ends and real marks in capacity	IGBlueprint/S29Support.lean	strict	
 29.4	IGBlueprint.n29_4	Identification of a chordal word through collisions	IGBlueprint/S29Forces.lean	strict	
-29.5	IGBlueprint.n29_5	Components between consecutive lifts	IGBlueprint/S29Banks.lean	written	
+29.5	IGBlueprint.n29_5	Components between consecutive lifts	IGBlueprint/S29Banks.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 29.6	IGBlueprint.n29_6	Exterior time intervals at a free tip	IGBlueprint/S29Banks.lean	strict	
 29.7	IGBlueprint.n29_7	Absolute calibration in a component	IGBlueprint/S29Cones.lean	open	
 29.8	IGBlueprint.n29_8	IV 1.11, conditional second ray	IGBlueprint/S29Cones.lean	open	
