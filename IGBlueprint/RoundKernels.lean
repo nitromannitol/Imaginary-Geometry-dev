@@ -68,7 +68,7 @@ def actual (d : RoundCell) (K : ℝ) (u : ℂ) (C : Chamber) (X : Curve) (g : HF
 
 def drawn (d : RoundCell) (K : ℝ) (u : ℂ) (C : Chamber) (X : Curve) (g : HField) :=
   let v := d.b.innerWord K
-  C.piece X = (graphPath K v (d.field K u g)).map (d.f ∘ exchange) ∧
+  C.piece X = (jointGraph ((K,v),d.field K u g)).map (d.f ∘ exchange) ∧
     (8 ≤ K → (C.piece X).trace = closure C.U)
 
 end RoundCell

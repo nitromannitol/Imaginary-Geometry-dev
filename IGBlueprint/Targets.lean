@@ -56,13 +56,23 @@ def diskToHalf (u : ℂ) (x : Sph) :=
 def diskTargetField (K : ℝ) (u : ℂ) (h : HField) :=
   coordField dWin (localCoord (diskToHalf u)) (fun z => π/2 - 2*(1-z).arg) (chi K) h
 
+/-- One jointly measurable choice of the field graph, for words that vary with the sample. -/
+def jointGraph : (ℝ × Word) × HField → Curve :=
+  Classical.epsilon fun G : (ℝ × Word) × HField → Curve =>
+    Measurable G ∧ ∀ k w, 0 < k → w.ordered → FieldGraph k w (fun H => G ((k,w),H))
+
 def DiskVersion (q b C : ℝ) (a : CircleWord) (F : DiskField → Radial) :=
   Measurable F ∧ ∀ᵐ x ∂diskK q b C a, F x.2 = x.1
 
 def diskVersion (q b C : ℝ) (a : CircleWord) := Classical.epsilon (DiskVersion q b C a)
 
+def jointDisk (K b : ℝ) : (ℝ × CircleWord) × DiskField → Radial :=
+  Classical.epsilon fun G : (ℝ × CircleWord) × DiskField → Radial =>
+    Measurable G ∧ ∀ (C : ℝ) (a : CircleWord), a.legal →
+      DiskVersion K b C a (fun h => G ((C,a),h))
+
 def radialTarget (K : ℝ) (w : Word) (u : ℂ) (h : HField) :=
-  diskVersion K 0 (w.diskConstant K u) (w.circular K u) (diskTargetField K u h)
+  jointDisk K 0 ((w.diskConstant K u,w.circular K u),diskTargetField K u h)
 
 def boundaryTarget (K : ℝ) (w : Word) (e : ℝ) (h : HField) :=
   (graphPath K (w.retarget K e) (targetField K e h)).map (targetMap e)
