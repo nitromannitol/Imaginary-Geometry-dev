@@ -130,6 +130,9 @@ theorem slit_law {t₀ : ℝ} {g : Ω → Ray} (hp : p.good) (hk : p.q < 4) (hg 
       (G x).1.generated ∧
       ∃ m : ℂ → ℝ, Harmonic (slitSet (G x).1) m ∧
         GFF (K (G x)) (restrictField (win (slitSet (G x).1))) (fun z => m z + t₀ * p.σ) ∧
+        (∀ ψ : PlaneTest, tsupport ψ ⊆ slitSet (G x).1 → (K (G x)).map (fun y => y ψ)
+          = gaussianReal (∫ z, (m z + t₀ * p.σ) * ψ z)
+            (greenCov (slitSet (G x).1) ψ ψ).toNNReal) ∧
         Survives p t₀ (G x).1.sequence m := by
   have : IsProbabilityMeasure P := hg.prob
   have hr : 0 < p.r := N21_2.seed_r_pos hp
@@ -468,7 +471,7 @@ theorem slit_law {t₀ : ℝ} {g : Ω → Ray} (hp : p.good) (hk : p.q < 4) (hg 
   refine ⟨G, hG, H, hH, K, hK, hgiven, ?_⟩
   filter_upwards [hae, hrepK, ae_all_iff.2 key] with x hx hrm hk'
   obtain ⟨hground, hrec, hHx, hslit, htip, hgen, m, hm, hgff, hlaws⟩ := hx
-  refine ⟨hground, hrec, hHx, hslit, htip, hgen, m, hm, hgff, fun t => ?_⟩
+  refine ⟨hground, hrec, hHx, hslit, htip, hgen, m, hm, hgff, hlaws, fun t => ?_⟩
   intro e f ξ hξ hS
   have he : e = (G x).1.absolute t := by
     change Ray.atClock ⊤ (G x).1.sequence (t : ℝ) = _
