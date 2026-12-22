@@ -113,18 +113,18 @@ open Cuts
 variable {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
     {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray}
 
-theorem finiteCuts (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ) :
-    Anchored p P (θ 0) (fun x => γ x 0) h := by
-  have : IsProbabilityMeasure P := hg.2.1
+theorem finiteCuts_one {t₀ : ℝ} {g : Ω → Ray} (hp : p.good) (hk : p.q < 4)
+    (hg : OneRay p P t₀ h g) : Anchored p P t₀ g h := by
+  have : IsProbabilityMeasure P := hg.prob
   have hr : 0 < p.r := N21_2.seed_r_pos hp
-  have hS := hg.2.2.2.1 0
+  have hS := hg.sample
   simp only [RaySample, Background.plane, ↓reduceIte,
     N34_3.moveField_zero_eq_shift] at hS
   obtain ⟨-, -, e, hlaw, hseq⟩ := hS
-  set H : Ω → PlaneField := fun x => shift (h x) (θ 0 * p.σ) with hHdef
+  set H : Ω → PlaneField := fun x => shift (h x) (t₀ * p.σ) with hHdef
   change HasLawOn P (fun x => (e x, reduceField p.r (H x))) (entrance p) at hlaw
   change ∀ᵐ x ∂P, ∃ i : ℤ, ((e x).addIndex i).aligned p (H x) ∧
-    γ x 0 = ((e x).addIndex i).sequence at hseq
+    g x = ((e x).addIndex i).sequence at hseq
   -- the absolute law
   obtain ⟨Ω₀, _, P₀, _, h₀, hh⟩ := LQGMetric.GFFExist.exists_normalizedWPGFF
   obtain ⟨Q, hQ, F, hF, hJoin, hRed, -, -, -, hGiven⟩ :=
@@ -264,9 +264,9 @@ theorem finiteCuts (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ) :
     exact ae_of_ae_map hRm.aemeasurable h1
   -- identification of the first ray at the cut
   have key : ∀ᵐ x ∂P,
-      let G := Ray.atClock ⊤ (γ x 0) (t : ℝ)
+      let G := Ray.atClock ⊤ (g x) (t : ℝ)
       (R x).2 = G.addIndex (-(G.index (s : ℝ))) ∧
-      (κ' (ψm x)).2 = shift (h x) (θ 0 * p.σ + ((-(G.index (s : ℝ)) : ℤ) : ℝ) * p.r) ∧
+      (κ' (ψm x)).2 = shift (h x) (t₀ * p.σ + ((-(G.index (s : ℝ)) : ℤ) : ℝ) * p.r) ∧
       G.outside (t : ℝ) = (e x).outside (t : ℝ) ∧
       (κ' (ψm x)).1.outside (t : ℝ) = (e x).outside (t : ℝ) := by
     filter_upwards [hseq, hrel, he] with x hx hr' hex
@@ -274,7 +274,7 @@ theorem finiteCuts (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ) :
     intro G
     set a := e x with ha
     have hG : G = (a.addIndex j).absolute (t : ℝ) := by
-      change Ray.atClock ⊤ (γ x 0) (t : ℝ) = _
+      change Ray.atClock ⊤ (g x) (t : ℝ) = _
       rw [hγ]
       exact atClock_sequence hex.toTipProps j t
     have hidx : G.index (s : ℝ) = a.index s + j := by
@@ -308,7 +308,7 @@ theorem finiteCuts (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ) :
   have hGauss' (φ : PlaneTest) := htrans (hGauss φ)
   have hRep' := htrans hRep
   have hGG := N22_1.greenGiven_of_gaussian_given (P := P) hGP hM
-    (A := fun x => (Ray.atClock ⊤ (γ x 0) (t : ℝ)).outside (t : ℝ))
+    (A := fun x => (Ray.atClock ⊤ (g x) (t : ℝ)).outside (t : ℝ))
     (fun φ => by
       filter_upwards [hGauss' φ, key] with x hx hk'
       rw [hk'.2.2.1, ← hk'.2.2.2]
@@ -318,8 +318,8 @@ theorem finiteCuts (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ) :
       rw [hk'.2.2.1]
       exact N27_1.Q025.Items.covSelf_nonneg_to (hgx t) φ)
   have hsig : readSigma P R = readSigma P (fun x =>
-      (Ray.atClock ⊤ (γ x 0) (t : ℝ)).addIndex
-        (-((Ray.atClock ⊤ (γ x 0) (t : ℝ)).index (s : ℝ)))) := by
+      (Ray.atClock ⊤ (g x) (t : ℝ)).addIndex
+        (-((Ray.atClock ⊤ (g x) (t : ℝ)).index (s : ℝ)))) := by
     change readSigma P (fun x => ((t : ℝ), (R x).2)) = _
     rw [readSigma_pair]
     exact N21_1Pair.disk_readSigma_congr (key.mono fun x hx => hx.1)
@@ -340,5 +340,9 @@ theorem finiteCuts (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ) :
     by_cases hz : z ∈ tsupport φ
     · exact congrArg (· * φ z) (hmean (hφ hz)).symm
     · simp [image_eq_zero_of_notMem_tsupport hz]
+
+theorem finiteCuts (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ) :
+    Anchored p P (θ 0) (fun x => γ x 0) h :=
+  finiteCuts_one hp hk (OneRay.of_conicPair hg)
 
 end IGBlueprint.Lib.N29_7

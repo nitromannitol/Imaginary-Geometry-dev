@@ -27,6 +27,18 @@ def Anchored {Ω : Type} [MeasurableSpace Ω] (p : Seed) (P : Measure Ω)
       GreenGiven P (readSigma P Y) F M (fun x => (e x).outside (t : ℝ)) ∧
       ∀ᵐ x ∂P, Represents (M x) ((e x).outside (t : ℝ)) ((Y x).mean p (t : ℝ))
 
+/-- The part of a conic pair that the ground ray sees: one plane ray in the field. -/
+structure OneRay {Ω : Type} [MeasurableSpace Ω] (p : Seed) (P : Measure Ω) (t : ℝ)
+    (h : Ω → PlaneField) (g : Ω → Ray) : Prop where
+  prob : IsProbabilityMeasure P
+  law : HasLawOn P h (Background.plane p.r).law
+  sample : RaySample (.plane p.r) p P 0 t h (fun x => g x)
+
+theorem OneRay.of_conicPair {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
+    {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray}
+    (hg : conicPair p P θ h γ) : OneRay p P (θ 0) h (fun x => γ x 0) :=
+  ⟨hg.2.1, hg.2.2.1, hg.2.2.2.1 0⟩
+
 /-- The mean `m` keeps its boundary values on every surviving arc. -/
 def Survives (p : Seed) (u : ℝ) (a : Ray) (m : ℂ → ℝ) : Prop :=
   ∀ t : ℚ, let e := Ray.atClock ⊤ a (t : ℝ)
