@@ -163,10 +163,14 @@ def Alive (k : ℝ) (g : GatePair) (q : ℝ≥0) (h : HField) : Prop :=
 def chartCurve (k : ℝ) (g : GatePair) (K : ShoreKey k g) (h : HField) : Curve :=
   graphPath k (chartWord K) (chartField K h)
 
-/-- A nest on which the chart word looks like the bare word. -/
+/-- A nest on which the chart word looks like the bare word and the chart map
+has boundary limits on the closed outer cap. -/
 def ChartNest (k : ℝ) (g : GatePair) (K : ShoreKey k g) (M : Nest) : Prop :=
   (chartLaunch K).valid M ∧
-    (N4_6.idLaunch Word.bare).matchesOn M k (chartLaunch K)
+    (N4_6.idLaunch Word.bare).matchesOn M k (chartLaunch K) ∧
+    ∀ z ∈ closure (onSphere M.outer.inside), value z ∈ QuantumZipper.Hbar ∧
+      Tendsto (fun w => pt (keyF K (w + (g.y : ℂ)))) (𝓝[IGBlueprint.H] (value z))
+        (𝓝 ((chartLaunch K).embed z))
 
 def PlainNest (k : ℝ) (w : Word) (N : Nest) : Prop :=
   (N4_6.idLaunch w).valid N ∧ (N4_6.idLaunch Word.bare).matchesOn N k (N4_6.idLaunch w)
