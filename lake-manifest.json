@@ -5,14 +5,14 @@
     {
       "url": "https://github.com/leobon12/lean-research.git",
       "type": "git",
-      "subDir": "formalizations/lqg_dimension_limit",
+      "subDir": null,
       "scope": "",
       "rev": "0ffd58f86b0b856a455afb227d0d551721456bed",
-      "name": "lqg_dimension_limit",
+      "name": "LeanResearch",
       "manifestFile": "lake-manifest.json",
       "inputRev": "0ffd58f86b0b856a455afb227d0d551721456bed",
       "inherited": false,
-      "configFile": "lakefile.lean"
+      "configFile": "lakefile.toml"
     },
     {
       "url": "https://github.com/leanprover-community/mathlib4.git",
