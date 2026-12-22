@@ -55,7 +55,7 @@ def field (C : SlitCopy) (K : ℝ) (u : ℂ) (g : HField) :=
   coordField hWin (localCoord (coverIn u ∘ C.chart)) C.arg (chi (dual K)) g
 
 def chord (C : SlitCopy) (K : ℝ) (u : ℂ) (g : HField) :=
-  (graphPath K C.word (C.field K u g)).map C.chart
+  (jointGraph ((K,C.word),C.field K u g)).map C.chart
 
 def run (C : SlitCopy) (D : HitBook) (K : ℝ) (u : ℂ) (p : HitProgram)
     (g : HField) :=
