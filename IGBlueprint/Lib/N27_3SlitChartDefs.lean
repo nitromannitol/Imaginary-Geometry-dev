@@ -25,13 +25,15 @@ def Flank (k : ℝ) (z : ℂ) (θ : ℝ) (e : PlaneRay) (τ : ℝ) (Φ : SphereM
 
 /-- Listed opening coordinates of the ray in which its own field on `N` is the slit field. -/
 def Reach (k : ℝ) (L : Listing) (d : Background) (z : ℂ) (θ : ℝ) (e : PlaneRay) (τ : ℝ)
-    (Φ : SphereMap) (α : ℂ → ℝ) (N : Nest) (a : Passage) (σ : ℝ) : Prop :=
+    (Φ : SphereMap) (α : ℂ → ℝ) (N : Nest) (a : Passage) (σ : ℝ)
+    (V : Window) : Prop :=
   ∃ (n : ℕ) (φ : SphereMap) (β : ℂ → ℝ),
     let p := Seed.flow k 0 0
     let o : Opening := ⟨e.lifted p.ρ τ, (L n).1.1, (L n).1.2.1, (L n).1.2.2⟩
     let M := (L n).2
     let B : Launch := ⟨o.word, φ, β⟩
     o.usable M ∧ o.unforced ∧ baseLaunch.matchesOn M k o.model ∧
+    MapsTo (localCoord (e.inv τ) ∘ o.f) (closure (points M.outer.inside)) (points V) ∧
     B.valid N ∧ baseLaunch.matchesOn N k B ∧
     MapsTo (localCoord φ) (closure (points N.outer.inside)) (closure (points M.inner.inside)) ∧
     (∀ w ∈ onSphere N.outer.inside,
@@ -76,8 +78,10 @@ def SlitTransition (k : ℝ) : Prop :=
         let a := Passage.ray d.U (z i) (γ x i) k (θ i)
         Cut a c r u τ σ → τ < Ray.endTime (around d.U (z i)) (γ x i) n →
         SlitChartOf c ⟨Word.bare, Φ, α⟩ a u τ → Flank k (z i) (θ i) (γ x i n) τ Φ α →
-        ∃ ρ > 0, ∀ N : Nest, N.valid → N.outer.flat ⊆ Ioo (-ρ) ρ →
-          Reach k L d (z i) (θ i) (γ x i n) τ Φ α N a σ
+        ∃ m : ℕ, τ < Ray.endTime (around d.U (z i)) (γ x i) m ∧
+          ∃ ρ > 0, ∀ N : Nest, N.valid → N.outer.flat ⊆ Ioo (-ρ) ρ →
+            Reach k L d (z i) (θ i) (γ x i m) τ Φ α N a σ
+              (exhauster (around d.U (z i)) m)
 
 /-- Piece E: a universal reader of one nest reads the slit field after every exit. -/
 def SlitTransfer (k : ℝ) : Prop :=
@@ -93,7 +97,8 @@ def SlitTransfer (k : ℝ) : Prop :=
       ∀ᵐ x ∂P, ∀ (i : Fin 2) (r : ℚ) (u τ σ : ℝ) (n : ℕ) (α : ℂ → ℝ),
         let a := Passage.ray d.U (z i) (γ x i) k (θ i)
         Cut a c r u τ σ → τ < Ray.endTime (around d.U (z i)) (γ x i) n →
-        Reach k L d (z i) (θ i) (γ x i n) τ (Φ c (a.piece u τ)) α N a σ →
+        Reach k L d (z i) (θ i) (γ x i n) τ (Φ c (a.piece u τ)) α N a σ
+            (exhauster (around d.U (z i)) n) →
           G (coordField N.middle.inside (localCoord (Φ c (a.piece u τ))) α (chi k) (h x))
             = slitSegment ⟨Word.bare, Φ c (a.piece u τ), α⟩ N (a.piece τ σ)
 
