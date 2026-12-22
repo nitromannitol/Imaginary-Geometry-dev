@@ -164,7 +164,7 @@ node	declaration	title	file	state	external_theorems
 33.2	IGBlueprint.n33_2	Projection locality from dense ordered visits	IGBlueprint/S33Visits.lean	strict	
 34.1	IGBlueprint.n34_1	Finite variation of the long-arc endpoint	IGBlueprint/S34Arc.lean	strict	
 34.2	IGBlueprint.n34_2	Inward law from visit records	IGBlueprint/S34Inward.lean	strict	
-34.3	IGBlueprint.n34_3	The plane future at and above eight	IGBlueprint/S34Cells.lean	open	
+34.3	IGBlueprint.n34_3	The plane future at and above eight	IGBlueprint/S34Cells.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 34.4	IGBlueprint.n34_4	Ordered disks below eight	IGBlueprint/S34Cells.lean	open	
 34.5	IGBlueprint.n34_5	Projection of the ordinary plane contour	IGBlueprint/S34Projection.lean	open	
 35.1	IGBlueprint.n35_1	Round exterior inverse at two	IGBlueprint/S35Fusion.lean	open	
