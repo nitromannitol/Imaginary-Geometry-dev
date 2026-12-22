@@ -18,7 +18,8 @@ the proved field route `Route.wallTrial_of_fieldRoute_ae`. For each side `e` and
 * `SliceChart` for every Given kernel, almost surely on `F ∈ A`:
   - (I-b) the slice field on a window `V` is the GFF with a harmonic mean `m`;
   - (I-c(map)) a corridor chart `f : H → D ⊆ V`, a lift `a`, the observation window, collar limits
-    outside `V`, and boundary limits of `m ∘ f` and `a` matching the word heights (`CorridorPlace`);
+    outside `V`, and `matched` for the slice mean (`CorridorPlace.matched_of_offMark` reduces it to
+    boundary limits off the tip and a log bound at the tip mark);
   - (I-d) step decoders for both prefix sequences (the ray side carries W1, CandidateRep; the chordal
     side carries W3, the 24.3 coupling, through (G2-id));
   - (I-f) chordal positivity of the decoded event under `paired k w` (n5_4 for the wall word).
@@ -79,10 +80,7 @@ def SliceChart (k : ℝ) (B : Set (ℕ → Curve))
     y ∈ interior (Corridor.mk hWin obs x y f a).contacts ∧
     (∀ u ∈ (Corridor.mk hWin obs x y f a).contacts, ∃ r : ℝ, 0 < r ∧
       ∀ t ∈ Ioo (u - r) (u + r), ∃ q' ∉ points V, Tendsto f (𝓝[IGBlueprint.H] (t : ℂ)) (𝓝 q')) ∧
-    (∀ u ∈ (Corridor.mk hWin obs x y f a).contacts, ∃ r > 0, ∀ t ∈ Ioo (u - r) (u + r),
-      ∃ M A : ℝ, Tendsto (fun z => m (f z)) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 M) ∧
-        Tendsto a (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 A) ∧
-        t ∉ w.marks ∧ w.heights k t = M - chi k * A) ∧
+    (Corridor.mk hWin obs x y f a).matched k w m ∧
     -- (I-d) step decoders
     w.ordered ∧ Measurable Φ₀ ∧ (∀ n, Measurable (Φ n)) ∧
     (∀ᵐ z ∂L, z.2 0 = Φ₀ (coordField obs f a (chi k) (R z))) ∧
