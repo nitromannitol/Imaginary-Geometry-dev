@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 11:56 US Eastern, by group L.
+Last change: 2026-12-22, 12:07 US Eastern, by group L.
 
 ## Rules
 
@@ -42,10 +42,10 @@ this is a claim, not a merged proof. The transfer has started.
 | 19.3 | in work; 19.1 is proved in the repaired form of group A |
 | 10.9, 18.1, 31.8 | partly done, continued from the late afternoon of 22 December |
 | 11.1 | in the repaired form of 22 December; reduced to nine pieces, three of them proved; continued from the late afternoon |
-| 30.4, 30.5 | in work; 30.4 lacks four small facts; 30.5 lacks two steps |
+| 30.4, 30.5 | in work; 30.4 lacks two facts; 30.5 is proved from 30.4 and one more step |
 | 31.2 | proved from 30.5, which is its only open input |
-| 32.2, 32.3 | in work; 32.1 is proved |
-| 33.1 | in work; needs 19.3, which needs 19.1 |
+| 32.2, 32.3 | in work; five of the ten steps of 32.2 proved |
+| 33.1 | in work, eight of eleven steps proved |
 | 40.2 | in work, with the jointly measurable readers of group A |
 | 10.10, 13.4, 31.9 | next, as their inputs are finished |
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
@@ -60,8 +60,15 @@ have the files if it wants them.
 
 | Node | State |
 |---|---|
-| 34.4, 34.3, 35.3, 42.2 | in work |
-| 28.4, 29.7, 29.8, 29.11 | in work; group L leaves them alone |
+| 29.7 | all seven pieces proved in `IGBlueprint/Lib` (theorems in the namespace `IGBlueprint.Lib.N29_7`): `N29_7Recover` `recover`, `N29_7FiniteCuts` `finiteCuts`, `N29_7Branches` `branches`, `N29_7Terminal` `terminal`, `N29_7Ends` `removeEnds`, `N29_7Components` `components`, `N29_7Walls` `walls`; the last is not in `main` yet. The node, derived from them, rests on 28.2, `WangWuLevel.two_level_lines` and `Yu.prop_2_1`; it waits for 28.2 and is not entered as proved |
+| 29.8 | derived from six pieces. Proved: `N29_8LimitTests` `limitTests`, and `N29_8Names` `names`, which rests on the same three statements as 29.7. Open: `selected` (its field part `N29_8SelectedField` `selected_gff` and the stop record `N29_8StopRecord` `stop_record` are proved), `identify`, `condition`, `compactTransfer`. Paused |
+| 28.4 | derived from five pieces. Proved: `N28_4Collapse` `collapse`, `N28_4DenseInverse` `denseInverse`, and `N28_4Coordinate` `coordinate`, which rests on the same three statements as 29.7. Open: `permanent`, `classes`; both are proved for κ ≤ 8/3 in `N28_4Low`, on the same three statements. Paused |
+| 29.11 | derived from six pieces. Proved: `N29_11Bracket` `bracket`, `N29_11Layer` `layer`, `N29_11OneSwitch` `oneSwitch`, and, on the same three statements as 29.7, `N29_11CommonSeed` `commonSeed` and `N29_11Buffered` `buffered` (the last is not in `main` yet). Open: `liftPair`, reduced in `N29_11LiftPair` to the contact rule for two seeds (`TwoSeedRule` in `N28_4TwoSeedDefs`). Paused |
+| 35.3 | in work; 13 of its 14 pieces are proved, not all in `main` yet; open: `menu35` |
+| 34.3, 34.4, 42.2 | in work |
+
+Rows corrected by group A on 22 December. Group A would like to have group L's files of 28.4, 29.7, 29.8
+and 29.11 on a branch.
 
 ## Free, and suggested for group A
 
