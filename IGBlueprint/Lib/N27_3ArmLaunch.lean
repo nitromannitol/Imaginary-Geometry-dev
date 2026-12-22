@@ -23,7 +23,7 @@ variable {k : ℝ}
 
 /-- Near a point of the half plane or of the flat, `q` covers a neighborhood of its image
 inside the closed half plane. -/
-private theorem collar_near {q : ℂ → ℂ} {r ρ : ℝ} (hq : CollarMap q r) (hρ : 0 < ρ)
+theorem collar_near {q : ℂ → ℂ} {r ρ : ℝ} (hq : CollarMap q r) (hρ : 0 < ρ)
     (hρr : ρ ≤ r) {u : ℂ} (hu : u ∈ H ∪ Complex.ofReal '' Ioo (-ρ) ρ) {W : Set ℂ}
     (hW : W ∈ 𝓝 u) :
     ∀ᶠ v in 𝓝 (q u), 0 ≤ v.im →
