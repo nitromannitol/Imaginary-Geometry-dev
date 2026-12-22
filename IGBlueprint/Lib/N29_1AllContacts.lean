@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N29_1Contact
-import IGBlueprint.Lib.N29_1Fresh
+import IGBlueprint.Lib.N29_1FreshRule
 import IGBlueprint.S28Returns
 
 set_option autoImplicit false

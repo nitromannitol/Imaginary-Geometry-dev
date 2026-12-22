@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N28_3ReplicaFamily
 import IGBlueprint.Lib.N28_3EqualAngleOrder
+import IGBlueprint.Lib.N29_1ContactRule
 import IGBlueprint.Lib.N28_3RankAssembly
 import IGBlueprint.Lib.N28_3Rank
 
