@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N29_8NameChart
 import IGBlueprint.Lib.N29_2TipLogRead
-import IGBlueprint.S29Banks
+import IGBlueprint.S29ConesData
+import IGBlueprint.Lib.N29_5Chart
 import Batteries.Tactic.OpenPrivate
 
 /-! A measurable reading of the closed chart of the ground-copy lens of a given name, for node
@@ -15,8 +16,7 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
-open private liftMap_diff chart_eq lens_ends two_banks ae_ground_strip ae_sequence
-  sheets_ground_pos physical_nonempty from IGBlueprint.Lib.N29_8NameUnique
+open private liftMap_diff chart_eq lens_ends two_banks from IGBlueprint.Lib.N29_8NameUnique
 
 namespace IGBlueprint.Lib.N29_8
 
