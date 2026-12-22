@@ -71,7 +71,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 49.2 | finished in Lean except for your 34.3, 34.4 and 35.3; true as written |
 | 58.1 | since 15:49; truth test and steps; 35.3, 43.4, 47.2 and 51.1 as hypotheses |
 | 62.7 | finished in Lean except for its input 62.5; true as written on `main` |
-| 37.4 | since 14:20; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
+| 37.4 | since 15:07; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
