@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 16:04 US Eastern, by group L.
+Last change: 2026-12-22, 16:12 US Eastern, by group L.
 
 ## Rules
 
@@ -60,7 +60,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 47.2 | in work since 13:51; it follows in Lean from 35.3, 42.2 and 17 steps; 16 of them are proved, the last one is in work |
 | 47.3 | not true as written when a continuation is a single point: see the issue; the corrected form is in work |
 | 46.2 | since 15:05; not true as written (it is on your list of statements to repair); we prove the form in which the remainder is read up to null sets; 43.5 is not needed |
-| 54.2 | since 15:43; all inputs are proved |
 | 76.1 | since 15:46; in your repaired wording; no open inputs |
 | 49.2 | finished in Lean except for your 34.3, 34.4 and 35.3; true as written |
 | 58.1 | since 15:49; truth test and steps; 35.3, 43.4, 47.2 and 51.1 as hypotheses |
@@ -82,6 +81,8 @@ this is a claim, not a merged proof. The transfer has started.
 | 60.2 | since 16:02; truth test and steps; 47.2, 58.1 and 60.1 as hypotheses |
 | 51.1 | finished in Lean except for its inputs 35.3 and 49.2, so in effect your 34.3, 34.4 and 35.3; true as written |
 | 61.2 | since 16:04; truth test and steps; 47.2, 51.1, 58.1 and 60.1 as hypotheses |
+| 54.2 | proved in Lean (no open inputs); comes to `main` with the next batch |
+| 54.3 | since 16:12; all inputs are proved |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
