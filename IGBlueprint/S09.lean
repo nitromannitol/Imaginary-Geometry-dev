@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N10_1MarkedTail
 import IGBlueprint.Updates
 import IGBlueprint.S03
+import IGBlueprint.Lib.N9_1_Four
 
 set_option autoImplicit false
 noncomputable section
@@ -37,7 +38,7 @@ def Profile.finiteTilt (p : Profile) (k : ℝ) : Prop :=
 charts give the same intersection as the spherical basis. -/
 theorem n9_1 (k : ℝ) (p : Profile) (hk : ordinary k) (hp : p.valid) :
     EndTrivial (p.reference k) := by
-  sorry
+  exact Lib.N9_1.n9_1_of_n6_3 n6_3 k p hk hp
 
 /-- 9.2. Only the prefactor may depend on the opposite bound. -/
 theorem n9_2 (k : ℝ) (hk : ordinary k) :
