@@ -7,9 +7,11 @@ import IGBlueprint.S31Winding
 import IGBlueprint.S32Contour
 import IGBlueprint.Lib.N29_2B
 import IGBlueprint.Lib.N29_5Projection
+import IGBlueprint.Lib.N34_4CofinalGeom
 
-/-! Shared definitions of 34.4 bandRooms: the two words of RootCheck.lean and the wall lines of
-a cell. -/
+/-! Shared definitions of 34.4 bandRooms: the room word of RootCheck.lean and the lines of a cell.
+The word `CofinalBanks` is the one of `N34_4CofinalGeom`. `CellLines` (one wall above the other)
+is not the word `WallLines` of `N34_4_MarkedLens` (simple packed curves with one contact order). -/
 
 set_option autoImplicit false
 noncomputable section
@@ -33,14 +35,9 @@ def BandRooms (k : ℝ) (z : ℂ) (d : Walls) (c : Contour) (e : Side) :=
         (translate z (expPacked l.entry)) (translate z (expPacked l.exit)) ∧
       IsComp V (points (l.window z))
 
-def CofinalBanks (k : ℝ) (d : Walls) (e : Side) :=
-  let b := incidentPair k d e
-  ∀ t : ℝ, (∃ u < t, b.1.pos u ∈ range b.2.pos) ∧
-    (∃ u > t, b.1.pos u ∈ range b.2.pos)
-
 /-- The two walls of a cell: proper simple lines, the second weakly above the first and weakly
 below its deck translate. -/
-def WallLines (k : ℝ) (d : Walls) (e : Side) :=
+def CellLines (k : ℝ) (d : Walls) (e : Side) :=
   let b := incidentPair k d e
   b.1.line ∧ b.2.line ∧ N29_1.Above b.1.pos b.2.pos ∧
     N29_1.Above b.2.pos (N29_5.deckLine b.1 1)

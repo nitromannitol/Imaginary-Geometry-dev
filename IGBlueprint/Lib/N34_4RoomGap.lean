@@ -12,7 +12,7 @@ namespace IGBlueprint.Lib.N34_4
 open IGBlueprint IGBlueprint.Lib
 open IGBlueprint.Lib.N29_1
 
-theorem gap_facts (k : ℝ) (d : Walls) (e : Side) (hw : WallLines k d e) :
+theorem gap_facts (k : ℝ) (d : Walls) (e : Side) (hw : CellLines k d e) :
     let b := incidentPair k d e
     IsOpen (b.1.gapRegion b.2) ∧ InjOn Complex.exp (b.1.gapRegion b.2) := by
   intro b

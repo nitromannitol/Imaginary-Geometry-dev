@@ -177,13 +177,13 @@ theorem center_band (k : ℝ) (P : Measure Ω)
       push_cast
       ring
 
-/-- The two walls of a cell are proper simple lines, ordered as `WallLines` says. -/
-theorem wallLines (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
+/-- The two walls of a cell are proper simple lines, ordered as `CellLines` says. -/
+theorem cellLines (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
     (h28_3 : type_of% @IGBlueprint.n28_3)
     (hk : 0 < k) (hu : k < 4) (hp : IsProbabilityMeasure P)
     (hl : ordinarySample P (.plane (period k)) k z (π/2) h L)
     (hr : ordinarySample P (.plane (period k)) k z (-π/2) h R) :
-    ∀ᵐ x ∂P, ∀ e, WallLines k (wallData L R x) e := by
+    ∀ᵐ x ∂P, ∀ e, CellLines k (wallData L R x) e := by
   obtain ⟨hflow, hchi, hper⟩ := band_parameters k hk hu
   set p := Seed.flow k 0 0 with hpd
   have hgood : p.good := PlaneTurn.flow_good hflow
