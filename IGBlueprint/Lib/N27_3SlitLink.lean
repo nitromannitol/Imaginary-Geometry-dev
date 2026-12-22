@@ -42,7 +42,7 @@ theorem slitChartNear {k : ℝ} (hk : flowing k) (ho : OwnTests k)
   obtain ⟨α0, h0⟩ := hΦ c a r u τ σ hc
   have hchart : SlitChartOf c ⟨Word.bare, Φ c (a.piece u τ), α c (datum k a u τ)⟩ a u τ :=
     ⟨h0.holo, h0.bij, h0.cont, h0.zero, h0.fin, h0.tipOnly, hα c a r u τ σ hc⟩
-  obtain ⟨n', hn', ρ, hρ, hreach⟩ := ht i r u τ σ n _ _ hc hn hchart hf
+  obtain ⟨n', hn', _, ρ, hρ, hreach⟩ := ht i r u τ σ n _ _ hc hn hchart hf
   exact ⟨ρ, hρ, fun m hm => hr m i r u τ σ n' _ hc hn' (hreach (N m) (hN m) hm)⟩
 
 /-- `segRead` with nests near the tip only. -/
