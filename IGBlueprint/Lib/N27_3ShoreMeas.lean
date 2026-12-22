@@ -50,7 +50,7 @@ theorem measurable_shoreR (k : ℝ) (g : GatePair) (q : ℝ≥0) : Measurable (s
 
 variable {k : ℝ} {g : GatePair}
 
-private theorem measurable_keyVals : Measurable (keyVals : ShoreKey k g → _) := by
+theorem measurable_keyVals : Measurable (keyVals : ShoreKey k g → _) := by
   have hn : Measurable fun K : ShoreKey k g => ⌈keyTime K⌉₊ :=
     Nat.measurable_ceil.comp (measurable_histTime.comp measurable_fst)
   have he : Measurable fun p : (ℚ≥0 → ℝ × (Fin (recWord k g).left.length → ℝ) ×
