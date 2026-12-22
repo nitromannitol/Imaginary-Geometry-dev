@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 15:10 US Eastern, by group L.
+Last change: 2026-12-22, 15:14 US Eastern, by group L.
 
 ## Rules
 
@@ -25,12 +25,10 @@ Each has a Lean proof of the statement with only the axioms `propext`, `Classica
 from (the state of 18 December). They still have to be compiled against the present `main`; until then
 this is a claim, not a merged proof. The transfer has started.
 
-- State `open` here: 10.9, 11.1, 11.2, 18.1, 19.1, 29.13, 33.1, 38.3, 38.6, 39.2, 40.2, 43.6, 45.1,
-  49.3, 56.7.
-- State `written` here: 19.2.
+- State `open` here: 13.4, 49.3.
 - State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 9.5, 9.6, 9.7, 9.8, 10.6, 10.7,
-  10.8, 12.1, 13.1, 13.2, 13.3, 14.2, 15.5, 15.7, 27.3, 27.4, 27.5, 28.3, 29.1, 29.2, 29.5, 30.4,
-  30.5, 31.1, 31.2, 31.3, 31.6, 31.7, 31.8, 31.9, 32.1, 32.2, 32.3, 37.1, 43.1.
+  10.8, 10.9, 12.1, 13.1, 13.2, 13.3, 14.2, 15.5, 15.7, 18.1, 27.3, 27.4, 27.5, 28.3, 29.1, 29.2,
+  29.5, 29.13, 30.4, 30.5, 31.1, 31.2, 31.3, 31.6, 31.7, 31.8, 31.9, 32.1, 32.2, 32.3, 37.1, 43.1.
 - Literature: `Yu.prop_2_1`, `WangWuLevel.two_level_lines`, `WangWuLevel.level_line_reversal`,
   `Zhan.reversal_one_force`. Not `Yu.one_sided_reversal`; the proofs above do not use it.
 
@@ -42,17 +40,12 @@ this is a claim, not a merged proof. The transfer has started.
 | 34.5 | finished in Lean up to the two inputs 34.3 and 34.4 of group A (34.2 is proved on `main`) |
 | 43.3 | proved in Lean in the wording of `main`, with 27.6 as the only open input; comes to `main` with 27.6 |
 | 40.3 | in work since 12:47, in the wording of `main`; it follows in Lean from four parts, two of them in work |
-| 33.1 on `main` | proved also with `jointDisk` as in `Targets.lean`; comes to `main` with the next batch |
 | 43.4 | since 13:18: truth test and reduction to steps in the wording of `main`, with 43.3 and 27.6 as hypotheses |
 | 77.3 | false as written: the negation is proved in Lean, see the issue; the first clause is proved, the second and third are left until the referee has read them |
-| 36.2 | nearly finished; true as written; two of seventeen steps are open and in work, then it follows in Lean from 34.3, 34.4, 34.5 and 35.3 |
 | 43.5 | since 13:31: truth test and reduction to steps in the wording of `main`, with 27.6, 43.3 and 43.4 as hypotheses |
 | 44.1 | proved in Lean in the wording of `main`, from 43.3 and 43.4 (open inputs: 43.4 and 27.6); comes to `main` with these |
-| 47.2 | in work since 13:51, in the wording of `main`; true as written as far as we see; it follows in Lean from 35.3 and 42.2 of group A and sixteen steps, about half of them proved, the others in work |
 | 10.10 | not true as written, a measurability hypothesis is missing: see the issue; the corrected form is proved in Lean and comes with the next batch |
-| 13.4 | in work since 13:57 |
 | 37.2 | not true as written when the second ray is stopped at the seed: see the issue; two corrected forms are proved in Lean, without 34.5 |
-| 11.3 | in work since 14:05 |
 | 49.1 | since 14:12: truth test and reduction to steps, with 34.4, 34.5 and 36.2 as hypotheses |
 | 52.1 | in work since 14:20; true as written; it does not need 34.4, 43.5 or 47.2; three of its five steps are proved, two are in work |
 | 42.3 | in work since 14:22; true as written; it does not need 42.2; six of its seven steps are proved |
@@ -61,8 +54,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
 | 51.1 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
 | 54.1 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
-| 56.9 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
-| 61.4 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
 | 62.2 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
 | 62.7 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
 | 62.8 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
@@ -72,6 +63,14 @@ this is a claim, not a merged proof. The transfer has started.
 | 51.2 | since 15:07: truth test and reduction to steps, with 43.4 and 51.1 as hypotheses |
 | 48.2 | since 15:09: truth test and reduction to steps, with 34.4, 43.4, 43.5 and 48.1 as hypotheses |
 | 57.1 | since 15:14: truth test and reduction to steps, with 35.3, 42.2 and 49.2 as hypotheses |
+| 13.4 | proved in Lean, strict; comes to `main` after your batch |
+| 49.3 | proved in Lean from `N35_3.diskField35`; comes to `main` after your batch |
+| 11.3 | not true as written in its departures half: see the issue; the arrivals half is proved; the corrected departures half is in work |
+| 36.2 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
+| 47.2 | in work since 13:51, in the wording of `main`; true as written as far as we see; it follows in Lean from 35.3, 42.2 and 17 steps, 12 of them proved, the other five in work |
+| 56.9 | since 15:02; true as far as we see; besides its listed inputs it needs parts of 66.3 and 67.1 (no circle); four steps in work |
+| 61.4 | since 15:02; true as far as we see; it needs neither 47.2 nor 52.1 as statements; steps in work |
+| 48.4 | since 15:20: truth test and reduction to steps, with 34.4, 48.1 and 48.3 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
