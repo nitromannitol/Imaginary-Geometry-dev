@@ -39,7 +39,11 @@ theorem stop_tests {k : ℝ} (hk : flowing k) (N : Nest) (hN : N.valid) :
   obtain ⟨G, hG, huniv, hcore⟩ := own_core hk hN
   refine ⟨G, hG, huniv, ?_⟩
   intro Ω' _ d P z θ h γ hfam i Kc hKc r₀ s₀ j w r x T hT
-  obtain ⟨T', hT', hgood, hown⟩ := hcore T hT
+  obtain ⟨T', hT', hgood, hown₀⟩ := hcore T hT
+  have hown : ∀ (o : Opening) (e : PlaneRay) (ρ s : ℝ)
+      (J : Measure (Curve × Fld N.middle.inside)), -2 < ρ → o.a = e.lifted ρ s →
+      o.usable N → baseLaunch.matchesOn N k o.model → o.tested N k J → ∀ᵐ y ∂J, y ∈ T' :=
+    fun o e ρ s J hρ ha hu hm ht => hown₀ o e ρ s J hρ ha hu (Or.inr hm) ht
   obtain ⟨-, hfit, hP, hlaw, hray, -⟩ := hfam
   obtain ⟨hzU, -, hcase⟩ := hray i
   dsimp only at hcase ⊢
