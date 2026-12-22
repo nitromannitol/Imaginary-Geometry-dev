@@ -53,7 +53,7 @@ node	declaration	title	file	state	external_theorems
 10.4	IGBlueprint.n10_4	Uniform clearance in a physical band	IGBlueprint/S10Estimates.lean	open	
 10.5	IGBlueprint.n10_5	A long excursion before killing	IGBlueprint/S10Estimates.lean	strict	
 10.6	IGBlueprint.n10_6	A last part with two forces	IGBlueprint/S10Last.lean	modulo	WangWuLevel.level_line_reversal Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
-10.7	IGBlueprint.n10_7	Description of a side near a strip end	IGBlueprint/S10End.lean	open	
+10.7	IGBlueprint.n10_7	Description of a side near a strip end	IGBlueprint/S10End.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
 10.8	IGBlueprint.n10_8	Repeated crossings	IGBlueprint/S10Cross.lean	open	
 10.9	IGBlueprint.n10_9	Regular bands in space and time	IGBlueprint/S10Test.lean	open	
 10.10	IGBlueprint.n10_10	Moving the two cuts	IGBlueprint/S10Cuts.lean	open	
