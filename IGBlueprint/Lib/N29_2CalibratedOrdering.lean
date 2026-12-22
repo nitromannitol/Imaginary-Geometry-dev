@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N29_1BankEquality
 import IGBlueprint.Lib.N29_1SublinearOrdering
+import IGBlueprint.Lib.N29_1PlaneVersion
 import IGBlueprint.Lib.N29_2Assembly
 
 set_option autoImplicit false

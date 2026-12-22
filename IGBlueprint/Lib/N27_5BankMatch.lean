@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N27_5BankDefs
 import IGBlueprint.Lib.N4_3Rep
 import IGBlueprint.Lib.N30_2Trace
+import IGBlueprint.Lib.N27_5BankTail
 
 /-! 27.5 banks, the matching step. Equal arcs before a fresh contact give a
 clock correspondence; two short secants with the same chord then differ by one
@@ -90,31 +91,19 @@ theorem finish_ofFun' {f : ℝ → Sph} (hf : ContinuousOn f unitInterval) :
   rw [N4_3Rep.finish_ofRaw]
   exact N1_2.ofFun_spec hf 1
 
-theorem matched_of_contact (u v : Passage) (k s t : ℝ) (hf : u.freshAt v s t)
+theorem matched_of_tails (u v : Passage) (k s t u0 v0 : ℝ)
     (hu : ContinuousOn u.pos u.I) (hv : ContinuousOn v.pos v.I)
-    (huI : ∀ x ∈ u.I, Iic x ⊆ u.I) (hvI : ∀ x ∈ v.I, Iic x ⊆ v.I)
-    (hul : LocalLift u) (hvl : LocalLift v) (he : u.sameIn v s t)
+    (hul : LocalLift u) (hvl : LocalLift v)
+    (hu0 : u0 ∈ u.I) (hv0 : v0 ∈ v.I) (hus : u0 < s) (hvt : v0 < t)
+    (htI : t ∈ v.I) (hsubu : Icc u0 s ⊆ u.I) (hsubv : Icc v0 t ⊆ v.I)
+    (uinj : InjOn u.pos (Icc u0 s)) (vinj : InjOn v.pos (Icc v0 t))
+    (he' : u.piece u0 s = v.piece v0 t)
     (hc : ∀ u0 v0 : ℝ, u0 < s → v0 < t → u0 ∈ u.I → v0 ∈ v.I →
       u.piece u0 s = v.piece v0 t → ∀ δ > 0,
       ∃ p1 ∈ Ioo u0 s, ∃ p2 ∈ Ioo u0 s, ∃ r1 ∈ Ioo v0 t, ∃ r2 ∈ Ioo v0 t,
         p1 < p2 ∧ p2 - p1 < δ ∧ u.pos p1 = v.pos r1 ∧ u.pos p2 = v.pos r2 ∧
         u.offset + chi k * u.arg p1 p2 = v.offset + chi k * v.arg r1 r2) :
     u.matchedIn v k s t := by
-  obtain ⟨u0, hu0, v0, hv0, hus, hvt, he'⟩ := he
-  have hsI : s ∈ u.I := by
-    obtain ⟨d, hd, hsub, -⟩ := hf.1.1
-    exact hsub ⟨by linarith, by linarith⟩
-  have htI : t ∈ v.I := by
-    obtain ⟨d, hd, hsub, -⟩ := hf.2.1.1
-    exact hsub ⟨by linarith, by linarith⟩
-  have hsubu : Icc u0 s ⊆ u.I := fun x hx => huI s hsI hx.2
-  have hsubv : Icc v0 t ⊆ v.I := fun x hx => hvI t htI hx.2
-  have inj : ∀ w : Passage, LocalLift w → InjOn w.pos w.I := by
-    intro w hw p hp q hq h
-    rcases lt_trichotomy p q with hlt | heq | hlt
-    · exact ((hw.1 p hp q hq hlt).1 (by rw [h, sub_self])).elim
-    · exact heq
-    · exact ((hw.1 q hq p hp hlt).1 (by rw [h, sub_self])).elim
   have fc := continuousOn_piece hus (hu.mono hsubu)
   have gc := continuousOn_piece hvt (hv.mono hsubv)
   have htr : (fun r : ℝ => pt (u.pos (u0 + (s - u0) * r))) '' unitInterval =
@@ -150,15 +139,13 @@ theorem matched_of_contact (u v : Passage) (k s t : ℝ) (hf : u.freshAt v s t)
   let R : ℝ → ℝ := fun x => Function.invFunOn v.pos (Icc v0 t) (u.pos x)
   have hR : ∀ x ∈ Icc u0 s, R x ∈ Icc v0 t ∧ v.pos (R x) = u.pos x := fun x hx =>
     ⟨Function.invFunOn_mem (hex x hx), Function.invFunOn_eq (hex x hx)⟩
-  have vinj := inj v hvl
-  have uinj := inj u hul
   have Rc : ContinuousOn R (Icc u0 s) := by
     let R' : Icc u0 s → Icc v0 t := fun x => ⟨R x, (hR x x.2).1⟩
     have hg : Continuous (fun y : Icc v0 t => v.pos y) := (hv.mono hsubv).restrict
     haveI : CompactSpace (Icc v0 t) := isCompact_iff_compactSpace.1 isCompact_Icc
     have hge : IsEmbedding (fun y : Icc v0 t => v.pos y) :=
       (hg.isClosedEmbedding fun a b hab =>
-        Subtype.ext (vinj (hsubv a.2) (hsubv b.2) hab)).isEmbedding
+        Subtype.ext (vinj a.2 b.2 hab)).isEmbedding
     have hR' : Continuous R' := by
       refine hge.continuous_iff.2 ?_
       have : (fun y : Icc v0 t => v.pos y) ∘ R' = fun x : Icc u0 s => u.pos x :=
@@ -166,13 +153,13 @@ theorem matched_of_contact (u v : Passage) (k s t : ℝ) (hf : u.freshAt v s t)
       rw [this]
       exact (hu.mono hsubu).restrict
     exact continuousOn_iff_continuous_restrict.2 (continuous_subtype_val.comp hR')
-  have hRv : ∀ x ∈ Icc u0 s, ∀ y ∈ v.I, v.pos y = u.pos x → y = R x := fun x hx y hy h =>
-    vinj hy (hsubv (hR x hx).1) (h.trans (hR x hx).2.symm)
-  have hR0 : R u0 = v0 := (hRv u0 (left_mem_Icc.2 hus.le) v0 hv0 h0.symm).symm
-  have hR1 : R s = t := (hRv s (right_mem_Icc.2 hus.le) t htI h1.symm).symm
+  have hRv : ∀ x ∈ Icc u0 s, ∀ y ∈ Icc v0 t, v.pos y = u.pos x → y = R x := fun x hx y hy h =>
+    vinj hy (hR x hx).1 (h.trans (hR x hx).2.symm)
+  have hR0 : R u0 = v0 := (hRv u0 (left_mem_Icc.2 hus.le) v0 (left_mem_Icc.2 hvt.le) h0.symm).symm
+  have hR1 : R s = t := (hRv s (right_mem_Icc.2 hus.le) t (right_mem_Icc.2 hvt.le) h1.symm).symm
   have Ri : InjOn R (Icc u0 s) := by
     intro a ha b hb hab
-    apply uinj (hsubu ha) (hsubu hb)
+    apply uinj ha hb
     rw [← (hR a ha).2, ← (hR b hb).2, hab]
   have Rm : StrictMonoOn R (Icc u0 s) :=
     Rc.strictMonoOn_of_injOn_Icc hus.le (by rw [hR0, hR1]; exact hvt.le) Ri
@@ -216,7 +203,9 @@ theorem matched_of_contact (u v : Passage) (k s t : ℝ) (hf : u.freshAt v s t)
     intro p hp
     obtain ⟨hp1, hp2, hlt, -⟩ := hp
     have a1 := hul.1 p.1 (hsubu hp1) p.2 (hsubu hp2) hlt
+      (fun h => hlt.ne (uinj hp1 hp2 h))
     have a2 := hvl.1 (R p.1) (hsubv (hR _ hp1).1) (R p.2) (hsubv (hR _ hp2).1) (Rm hp1 hp2 hlt)
+      (fun h => (Rm hp1 hp2 hlt).ne (vinj (hR _ hp1).1 (hR _ hp2).1 h))
     rw [(hR _ hp1).2, (hR _ hp2).2] at a2
     exact argOf_sub_turns a1 a2
   have Econst := const_of_turns Wc.isPreconnected Ec (fun p hp q hq => by
@@ -227,8 +216,8 @@ theorem matched_of_contact (u v : Passage) (k s t : ℝ) (hf : u.freshAt v s t)
     hc u0 v0 hus hvt hu0 hv0 he' δ hδ0
   have m1 := Ioo_subset_Icc_self hp1
   have m2 := Ioo_subset_Icc_self hp2
-  have q1 : r1 = R p1 := hRv p1 m1 r1 (hsubv (Ioo_subset_Icc_self hr1)) e1.symm
-  have q2 : r2 = R p2 := hRv p2 m2 r2 (hsubv (Ioo_subset_Icc_self hr2)) e2.symm
+  have q1 : r1 = R p1 := hRv p1 m1 r1 (Ioo_subset_Icc_self hr1) e1.symm
+  have q2 : r2 = R p2 := hRv p2 m2 r2 (Ioo_subset_Icc_self hr2) e2.symm
   have h12 : (p1, p2) ∈ W := ⟨m1, m2, hlt, hsm⟩
   have hall : ∀ p ∈ W, u.offset + chi k * u.arg p.1 p.2 =
       v.offset + chi k * v.arg (R p.1) (R p.2) := by
@@ -243,9 +232,37 @@ theorem matched_of_contact (u v : Passage) (k s t : ℝ) (hf : u.freshAt v s t)
     (isOpen_lt (by fun_prop) continuous_const).mem_nhds (by simpa using hδ0)
   filter_upwards [hnear] with z hz
   intro p q a1 a2 a3 a4 a5 _ a7 a8
-  have b1 : p.2 = R p.1 := hRv _ a1 _ (hsubv a2) a7.symm
-  have b2 : q.2 = R q.1 := hRv _ a3 _ (hsubv a4) a8.symm
+  have b1 : p.2 = R p.1 := hRv _ a1 _ a2 a7.symm
+  have b2 : q.2 = R q.1 := hRv _ a3 _ a4 a8.symm
   rw [b1, b2]
   exact hall (p.1, q.1) ⟨a1, a3, a5, hz⟩
+
+
+theorem matched_of_contact (u v : Passage) (k s t : ℝ) (hf : u.freshAt v s t)
+    (hu : ContinuousOn u.pos u.I) (hv : ContinuousOn v.pos v.I)
+    (huI : ∀ x ∈ u.I, Iic x ⊆ u.I) (hvI : ∀ x ∈ v.I, Iic x ⊆ v.I)
+    (hul : LocalLift u) (hvl : LocalLift v) (he : u.sameIn v s t)
+    (hc : ∀ u0 v0 : ℝ, u0 < s → v0 < t → u0 ∈ u.I → v0 ∈ v.I →
+      u.piece u0 s = v.piece v0 t → ∀ δ > 0,
+      ∃ p1 ∈ Ioo u0 s, ∃ p2 ∈ Ioo u0 s, ∃ r1 ∈ Ioo v0 t, ∃ r2 ∈ Ioo v0 t,
+        p1 < p2 ∧ p2 - p1 < δ ∧ u.pos p1 = v.pos r1 ∧ u.pos p2 = v.pos r2 ∧
+        u.offset + chi k * u.arg p1 p2 = v.offset + chi k * v.arg r1 r2) :
+    u.matchedIn v k s t := by
+  obtain ⟨u0, hu0, v0, hv0, hus, hvt, he'⟩ := he
+  obtain ⟨d, hd, hsub, -, hdi, -⟩ := hf.1.1
+  obtain ⟨e, he0, hsub', -, hei, -⟩ := hf.2.1.1
+  have hsI : s ∈ u.I := hsub ⟨by linarith, by linarith⟩
+  have htI : t ∈ v.I := hsub' ⟨by linarith, by linarith⟩
+  have hsubu : Icc u0 s ⊆ u.I := fun x hx => huI s hsI hx.2
+  have hsubv : Icc v0 t ⊆ v.I := fun x hx => hvI t htI hx.2
+  obtain ⟨u1, v1, h01, h1s, hud, h02, h2t, hve, he1⟩ := piece_tail u v hus hvt
+    (hu.mono hsubu) (hv.mono hsubv) hd he0
+    (hdi.mono (Icc_subset_Icc_right (by linarith)))
+    (hei.mono (Icc_subset_Icc_right (by linarith))) he'
+  exact matched_of_tails u v k s t u1 v1 hu hv hul hvl (hsubu ⟨h01.le, h1s.le⟩)
+    (hsubv ⟨h02.le, h2t.le⟩) h1s h2t htI
+    (fun x hx => hsubu ⟨h01.le.trans hx.1, hx.2⟩) (fun x hx => hsubv ⟨h02.le.trans hx.1, hx.2⟩)
+    (hdi.mono (Icc_subset_Icc hud.le (by linarith)))
+    (hei.mono (Icc_subset_Icc hve.le (by linarith))) he1 hc
 
 end IGBlueprint.Lib.N27_5

@@ -1,4 +1,4 @@
-import IGBlueprint.S29Lifts
+import IGBlueprint.S29LiftsData
 import IGBlueprint.S25Germ
 
 set_option autoImplicit false
