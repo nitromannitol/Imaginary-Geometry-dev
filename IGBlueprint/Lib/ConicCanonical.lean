@@ -64,15 +64,22 @@ theorem setLIntegral_law {Ω Y : Type} [MeasurableSpace Ω] [MeasurableSpace Y] 
     (Measure.restrict_map_of_aemeasurable hh hA).symm
   rw [← h1, lintegral_map' (h1.symm ▸ hg.restrict) hh.restrict]
 
-/-- **A conic pair has a copy on a standard Borel space**, and an almost sure property of the
-first ground ray on the copy holds for the law of the first ground ray of the sample. -/
-theorem conicPair_canonical {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
+/-- A conic pair has a copy on a standard Borel space which carries the two underlying plane
+rays measurably, together with the turn selected for each of them. -/
+theorem conicPair_copy {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
     {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray} (hp : p.good) (hk : p.q < 4)
     (hg : conicPair p P θ h γ) :
-    ∃ (Ω' : Type) (_ : MeasurableSpace Ω') (P' : Measure Ω') (h' : Ω' → PlaneField)
-      (γ' : Ω' → Fin 2 → Ray), conicPair p P' θ h' γ' ∧
-      ∀ Q : Ray → Prop, (∀ᵐ x ∂P', Q (γ' x 0).ground) →
-        ∀ᵐ a ∂P.map (fun x => (γ x 0).ground), Q a := by
+    ∃ (Ω' : Type) (_ : MeasurableSpace Ω') (_ : StandardBorelSpace Ω') (P' : Measure Ω')
+      (h' : Ω' → PlaneField) (γ' : Ω' → Fin 2 → Ray), conicPair p P' θ h' γ' ∧
+      (∀ Q : Ray → Prop, (∀ᵐ x ∂P', Q (γ' x 0).ground) →
+        ∀ᵐ a ∂P.map (fun x => (γ x 0).ground), Q a) ∧
+      (∃ c : Ω → Ω', AEMeasurable c P ∧ P' = P.map c ∧
+        ∀ᵐ x ∂P, h' (c x) = h x ∧ γ' (c x) = γ x) ∧
+      Measurable h' ∧
+      ∃ code : Fin 2 → Ω' → PathCode, (∀ i, Measurable (code i)) ∧
+        ∀ i, ∃ J : Ω' → ℤ, Measurable J ∧ ∀ᵐ d ∂P',
+          γ' d i = ((decodeRay (code i d)).addIndex (J d)).sequence ∧
+            TipProps (decodeRay (code i d)):= by
   have hP : IsProbabilityMeasure P := hg.2.1
   have hr : 0 < p.r := N21_2.seed_r_pos hp
   have hh : AEMeasurable h P := hg.2.2.1.1
@@ -243,7 +250,15 @@ theorem conicPair_canonical {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Mea
     rw [hJj] at h2
     rw [h2]
     exact hdec _ (turned_good (hEsub _ hdE).1 (j + m) n)
-  refine ⟨Ω', inferInstance, P', h', γ', ?_, ?_⟩
+  have hb1 : StandardBorelSpace PlaneField :=
+    inferInstanceAs (StandardBorelSpace (LQGMetric.DistOn ⊤))
+  have hb2 : StandardBorelSpace PathCode := inferInstance
+  have hb3 : StandardBorelSpace Ω' := inferInstanceAs
+    (StandardBorelSpace (PlaneField × (Fin 2 → ℕ → PathCode) × (Fin 2 → PathCode)))
+  refine ⟨Ω', inferInstance, hb3, P', h', γ', ?_, ?_, ⟨c, hcm, hP', hdecγ.mono fun x hx =>
+    ⟨rfl, hx⟩⟩, hh'm, fun i d => d.2.2 i, he'code, fun i =>
+    ⟨fun d => J' (e' i d, moveField ⊤ 0 (θ i * p.σ) (h' d)),
+      hJ'm.comp ((he'm i).prodMk (hmove _)), (hsel i).mono fun d hd => ⟨?_, ?_⟩⟩⟩
   · refine ⟨hg.1, ⟨by rw [hP', Measure.map_apply_of_aemeasurable hcm MeasurableSet.univ, preimage_univ,
       measure_univ]⟩, ⟨hh'm.aemeasurable, ?_⟩, fun i => ?_, ?_⟩
     · exact hhlaw.trans hg.2.2.1.2
@@ -273,11 +288,6 @@ theorem conicPair_canonical {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Mea
       have := ground_of_sample (hEsub _ hdE).2.2.toTipProps hj
       rwa [this] at hd
     have hfin : IsFiniteMeasure P' := by rw [hP']; infer_instance
-    have hb1 : StandardBorelSpace PlaneField :=
-      inferInstanceAs (StandardBorelSpace (LQGMetric.DistOn ⊤))
-    have hb2 : StandardBorelSpace PathCode := inferInstance
-    have hb3 : StandardBorelSpace Ω' := inferInstanceAs
-      (StandardBorelSpace (PlaneField × (Fin 2 → ℕ → PathCode) × (Fin 2 → PathCode)))
     have h2 : ∀ᵐ z ∂P'.map (fun d => d.2.2 0), Q (groundOf (decodeRay z)) :=
       AeFactor.ae_map_of_ae (p := fun z => Q (groundOf (decodeRay z))) (he'code 0) h1
     have h3 : P'.map (fun d => d.2.2 0) = p.rayLaw.map κ := by
@@ -288,5 +298,25 @@ theorem conicPair_canonical {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Mea
     refine ae_ground_of_canonical hp hk hg ?_
     filter_upwards [h4, hEae] with f hf hfE
     rwa [hdec _ (hEsub _ hfE).1] at hf
+
+  · funext n
+    show decodeRay (d.2.1 i n) =
+      ((e' i d).addIndex (J' (e' i d, moveField ⊤ 0 (θ i * p.σ) (h' d)))).sequence n
+    have h2 := congrFun hd.2 n
+    rw [h2]
+    exact hdec _ (turned_good (hEsub _ hd.1).1 _ n)
+  · exact (hEsub _ hd.1).2.2.toTipProps
+
+/-- **A conic pair has a copy on a standard Borel space**, and an almost sure property of the
+first ground ray on the copy holds for the law of the first ground ray of the sample. -/
+theorem conicPair_canonical {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
+    {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray} (hp : p.good) (hk : p.q < 4)
+    (hg : conicPair p P θ h γ) :
+    ∃ (Ω' : Type) (_ : MeasurableSpace Ω') (P' : Measure Ω') (h' : Ω' → PlaneField)
+      (γ' : Ω' → Fin 2 → Ray), conicPair p P' θ h' γ' ∧
+      ∀ Q : Ray → Prop, (∀ᵐ x ∂P', Q (γ' x 0).ground) →
+        ∀ᵐ a ∂P.map (fun x => (γ x 0).ground), Q a := by
+  obtain ⟨Ω', m, -, P', h', γ', hc, hQ, -⟩ := conicPair_copy hp hk hg
+  exact ⟨Ω', m, P', h', γ', hc, hQ⟩
 
 end IGBlueprint.Lib.ConicCanonical
