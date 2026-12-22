@@ -45,7 +45,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 10.10 | not true as written, a measurability hypothesis is missing: see the issue; the corrected form is proved in Lean and comes with the next batch |
 | 37.2 | not true as written when the second ray is stopped at the seed: see the issue; two corrected forms are proved in Lean, without 34.5 |
 | 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
-| 51.1 | since 14:57; true as written; it follows in Lean from 35.3, 49.2 and three steps, which are in work; the other 13 steps are proved |
+| 51.1 | since 14:57; true as written; it follows in Lean from 35.3, 49.2 and two steps, which are in work; the other 14 steps are proved |
 | 62.2 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
 | 48.1 | finished in Lean except for its inputs: it follows from 34.4 and 36.2; true as written |
 | 51.2 | since 15:07: truth test and reduction to steps, with 43.4 and 51.1 as hypotheses |
