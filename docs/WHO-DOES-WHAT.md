@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 17:38 US Eastern, by group L.
+Last change: 2026-12-22, 18:08 US Eastern, by group L.
 
 ## Rules
 
@@ -43,22 +43,22 @@ this is a claim, not a merged proof. The transfer has started.
 | 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
 | 48.1 | finished in Lean except for its inputs: it follows from 34.4 and 36.2; true as written |
 | 48.2 | since 15:09: truth test and reduction to steps, with 34.4, 43.4, 43.5 and 48.1 as hypotheses |
-| 57.1 | finished in Lean except for its input: it follows from 35.3 alone; 42.2 and 49.2 are not needed; true as written |
+| 57.1 | proved (strict) and compiled on top of `main`; the push waits for your merge |
 | 36.2 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
 | 49.1 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
 | 44.2 | since 15:19: truth test and reduction to steps, with 35.3, 43.4 and 43.5 as hypotheses |
 | 56.9 | finished in Lean except for its inputs: it follows from 51.3, 67.1 and a part of 66.3 (the last two are missing in the list of inputs); true as written |
-| 47.2 | since 14:10; everything is proved except the last step (the law of the field in the component at a tip); three workers on its pieces; it needs 35.3 and 42.2, which are on `main` |
+| 47.2 | proved (modulo `two_level_lines` and `Yu.prop_2_1`) and compiled on top of `main`; the push waits for your merge |
 | 47.3 | not true as written when a continuation is a single point: see the issue; the corrected form is in work |
-| 49.2 | finished in Lean except for your 34.3 and 34.4 and of 35.3; true as written |
+| 49.2 | finished in Lean except for your 34.3 and 34.4, also with the new clause `nestedPlain` of `rooted` |
 | 37.4 | since 15:07; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
-| 51.3 | since 15:37; 7 of 14 steps are proved; it needs that `rootFill` visits its cells in blocks, which `rooted` does not say: see the question on the issue; until then this is an explicit hypothesis |
+| 51.3 | finished in Lean except for its inputs: it follows from 35.3, 49.2 and the new clause `nestedPlain` of `rooted`; 43.4 is not needed |
 | 48.3 | since 15:51; truth test and steps; your 34.4 and our 44.2, 48.2 as hypotheses |
 | 57.2 | since 15:57; truth test and steps; 34.4, 47.2, 50.2 and 51.1 as hypotheses |
 | 59.1 | since 15:58; truth test and steps; our 42.2 and 47.2, 47.3 as hypotheses |
-| 60.1 | finished in Lean except for its inputs 35.3 and 47.2; 34.4, 42.2 and 51.1 are not needed; true as written |
+| 60.1 | proved from 35.3 and 47.2 and compiled on top of `main`; the push waits for your merge |
 | 51.1 | finished in Lean except for its inputs 35.3 and 49.2, so in effect your 34.3 and 34.4 and of 35.3; true as written |
-| 58.1 | finished in Lean except for its input: it follows from 35.3 alone; 43.4, 47.2 and 51.1 are not needed; true as written |
+| 58.1 | proved (strict) and compiled on top of `main`; the push waits for your merge |
 | 62.6 | since 16:18; truth test and steps; 27.6, 62.1 and 62.5 as hypotheses |
 | 49.5 | since 16:23; truth test and steps; your 34.4 and our 36.2, 49.2, 49.4 as hypotheses |
 | 63.6 | since 16:25; truth test and steps; 62.1, 62.5 and 62.7 as hypotheses |
@@ -68,22 +68,29 @@ this is a claim, not a merged proof. The transfer has started.
 | 63.1 | since 16:34; truth test and steps; your 34.4 and our 47.2, 50.2, 62.8 as hypotheses |
 | 46.2 | false as typed (see the issue); the corrected form is proved in Lean from your `N33_2.MarkedSplit`; waits for the repaired statement |
 | 60.3 | finished in Lean except for its inputs 35.3, 47.2 and 59.1; true as written |
-| 51.2 | finished in Lean except for its input: it follows from 35.3 alone; 43.4 and 51.1 are not needed; true as written |
-| 61.2 | finished in Lean except for its input: it follows from 35.3 alone; 47.2, 51.1, 58.1 and 60.1 are not needed; true as written |
+| 51.2 | proved (strict) and compiled on top of `main`; the push waits for your merge |
+| 61.2 | proved (strict) and compiled on top of `main`; the push waits for your merge |
 | 61.3 | since 17:05; truth test and steps; 35.3, 47.2, 50.2, 51.1, 58.1, 61.2 as hypotheses |
 | 63.3 | since 17:10; truth test and steps; 49.5, 50.2, 62.6, 62.8, 63.1 as hypotheses |
+| 63.4 | since 18:06; all its inputs are proved; complete proof |
+| 63.5 | since 18:14; truth test and steps; the open inputs as hypotheses |
 | 63.7 | since 17:16; truth test and steps; 49.2, 57.1, 57.2, 63.1, 63.3, 63.6 as hypotheses |
-| 64.3 | since 17:18; truth test and steps; 49.2, 51.1, 60.1, 63.7 as hypotheses |
+| 64.3 | finished in Lean except for its inputs: it follows from 35.3, 60.1 (so 47.2) and the root clause of 57.2; 49.2, 51.1 and 63.7 are not needed; true as written |
 | 48.4 | finished in Lean except for its inputs: it follows from 34.3, 34.4 and one clause of 48.3 (the projection to the pole); true as written |
 | 64.4 | since 17:26; truth test and steps; the open inputs as hypotheses |
 | 64.2 | since 17:27; truth test and steps; the open inputs as hypotheses |
 | 42.4 | finished in Lean except for its inputs: it follows from 40.4 and 42.2; true as written |
-| 48.6 | since 17:27; truth test and steps; 40.4, 42.4, 46.1 as hypotheses |
+| 48.6 | finished in Lean except for its input 40.4 (42.2 is on `main`); 46.1 is not needed; true as written |
 | 65.1 | since 17:27; truth test and steps; the open inputs as hypotheses |
 | 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
-| 64.1 | finished in Lean except for its input: it follows from 35.3 alone; true as written |
+| 64.1 | proved (strict) and compiled on top of `main`; the push waits for your merge |
 | 64.5 | since 17:31; truth test and steps; the open inputs as hypotheses |
-| 65.2 | since 17:31; truth test and steps; the open inputs as hypotheses |
+| 64.6 | since 17:46; truth test and steps; the open inputs as hypotheses |
+| 65.3 | since 17:46; truth test and steps; the open inputs as hypotheses |
+| 65.4 | since 17:49; truth test and steps; the open inputs as hypotheses |
+| 47.4 | since 17:59; truth test and steps; 47.3 as a hypothesis |
+| 65.2 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 59.1, 64.4 and 65.1; 42.2 is not needed; true as written |
+| 67.1 | since 18:01; truth test and steps; the open inputs as hypotheses |
 | 60.4 | finished in Lean except for its inputs: it follows from 47.2 and 59.1; true as written |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
