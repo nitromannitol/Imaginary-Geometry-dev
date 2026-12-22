@@ -14,7 +14,7 @@ open scoped Real
 
 namespace IGBlueprint.Lib.N27_5
 
-theorem argOf_sub {x y : ℝ} {z : ℂ} (hx : ArgOf x z) (hy : ArgOf y z) :
+theorem argOf_sub_turns {x y : ℝ} {z : ℂ} (hx : ArgOf x z) (hy : ArgOf y z) :
     ∃ n : ℤ, x - y = n * (2 * π) := by
   have h : cis x = cis y :=
     mul_left_cancel₀ (Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hx.1))
@@ -218,7 +218,7 @@ theorem matched_of_contact (u v : Passage) (k s t : ℝ) (hf : u.freshAt v s t)
     have a1 := hul.1 p.1 (hsubu hp1) p.2 (hsubu hp2) hlt
     have a2 := hvl.1 (R p.1) (hsubv (hR _ hp1).1) (R p.2) (hsubv (hR _ hp2).1) (Rm hp1 hp2 hlt)
     rw [(hR _ hp1).2, (hR _ hp2).2] at a2
-    exact argOf_sub a1 a2
+    exact argOf_sub_turns a1 a2
   have Econst := const_of_turns Wc.isPreconnected Ec (fun p hp q hq => by
     obtain ⟨n, hn⟩ := Ei p hp
     obtain ⟨m, hm⟩ := Ei q hq

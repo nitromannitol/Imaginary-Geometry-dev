@@ -50,7 +50,8 @@ def history (d : View Ω) (x : Ω) (q : ℚ) : Set ℂ :=
 
 def Adm (d : View Ω) (O : Window) (x : Ω) (q : ℚ) (i : BankIndex) : Prop :=
   i.disk ⊆ points O ∧
-    bankChart (points d.b.U \ history d x q) 1 (bankMap (history d x q) i)
+    bankChart (points d.b.U \ history d x q) 1 (bankMap (history d x q) i) ∧
+    (q : ℝ) ∈ (d.line x 0).I
 
 /-- The flat side of the chart runs once along the traversal times `s0` to `s1`,
 in the direction `dir`, and these times are isolated in the past at time `q`. -/
