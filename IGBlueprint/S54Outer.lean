@@ -1,4 +1,5 @@
 import IGBlueprint.S54OuterData
+import IGBlueprint.Lib.N54_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -19,6 +20,6 @@ theorem n54_1 {Ω : Type} [MeasurableSpace Ω] (p : Seed) (P : Measure Ω)
       let D := e.sign*(c.offset-a.offset)
       let j : PostGate := ⟨a,c,s,t,v⟩
       0 < D → D+b < 2*lp p.q → j.valid → j.reaches p.q b e := by
-  sorry
+  exact Lib.N54_1Fin.n54_1 p P θ h γ b hp hk hg hb
 
 end IGBlueprint

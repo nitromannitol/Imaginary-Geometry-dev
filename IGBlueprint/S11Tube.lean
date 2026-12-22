@@ -1,4 +1,5 @@
 import IGBlueprint.Tubes
+import IGBlueprint.Lib.N11_2Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -16,6 +17,6 @@ theorem n11_2 (k δ B : ℝ) (hk : ordinary k) (hd : 0 < δ) (hB : 0 < B)
     ∃ p : ℝ, 0 < p ∧ ∀ (d : ChordData) (T : Tube),
       d.good → d.bounded N B → T.valid → T.n ≤ N → T.room d r δ →
         p ≤ (T.complete d k).real univ := by
-  sorry
+  exact Lib.N11_2Fin.n11_2 k δ B hk hd hB N r hr
 
 end IGBlueprint

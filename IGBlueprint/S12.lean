@@ -1,5 +1,6 @@
 import IGBlueprint.S12Data
 import IGBlueprint.StripFactor
+import IGBlueprint.Lib.N12_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -16,7 +17,7 @@ theorem n12_1 (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.o
       ∀ n, GermAndLimit (p.runLaw k n x) (p.runLaw k n y) jRun) ∧
     ∀ s t, usable s → usable t → SameStubs s.1 t.1 → SameStubs s.2 t.2 →
       GermAndLimit (p.redraw k s) (p.redraw k t) J := by
-  sorry
+  exact Lib.N12_1Fin.n12_1 k hk p hp hw
 
 /-- 12.2. Only invariance of the marginal is assumed. The walks include
 the first pass, even when it differs from the exposed shield. -/

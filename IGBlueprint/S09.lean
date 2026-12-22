@@ -15,6 +15,8 @@ import IGBlueprint.Lib.N9_4Cuts
 import IGBlueprint.Lib.N9_4Dense
 import IGBlueprint.Lib.N9_4Turn
 import IGBlueprint.Lib.N9_4TwoEnds
+import IGBlueprint.Lib.N9_6Fin
+import IGBlueprint.Lib.N9_7Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -69,7 +71,7 @@ theorem n9_4 (k : ℝ) (p : Profile) (hk : ordinary k) (hp : p.valid) (hb : p.on
 theorem n9_6 (k : ℝ) (u : Wall) (r : ℝ) (hk : ordinary k) (hu : u.valid) (hr : -2 < r) :
     let p := oneWall .left u r
     p.finiteTilt k ∧ p.ordinaryCriterion k ∧ p.limitOrdinary k ∧ p.transports k := by
-  sorry
+  exact Lib.N9_6Fin.n9_6 k u r hk hu hr
 
 /-- 9.7. Two failed conventions. The second proposed profile reverses the
 interval order and exchanges shores but retains every physical cumulative. -/
@@ -80,6 +82,6 @@ theorem n9_7 :
       let p := twoWalls (.constant 0) u
       let v := twoWalls u.reverse (.constant 0)
       reverseLaw (p.Q k) ≠ v.Q k) := by
-  sorry
+  exact Lib.N9_7Fin.n9_7
 
 end IGBlueprint

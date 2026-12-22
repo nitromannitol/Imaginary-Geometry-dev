@@ -1,4 +1,6 @@
 import IGBlueprint.S62JumpsData
+import IGBlueprint.Lib.N62_1Fin
+import IGBlueprint.Lib.N62_2Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -18,7 +20,7 @@ theorem n62_1 (K : ℝ) (hK : narrow K) :
     ∀ b : Steps, b.valid → ∀ z ∈ H, ∀ θ : ℝ, ∀ᵐ h ∂b.law,
       let a : Arrival := ⟨k,θ,b,z,h⟩
       a.regularHit → a.jumpLaw := by
-  sorry
+  exact Lib.N62_1Fin.statement K hK
 
 /-- 62.2. The interval and landing integer are fixed before
 sampling. No conditioning on landing at an individual point. -/
@@ -29,6 +31,6 @@ theorem n62_2 (k θ : ℝ) (z : ℂ) (b : Steps) (hk : k ∈ Ioo 2 4)
     ∀ (l r c : ℝ) (n : ℤ), l < r → Disjoint (Ioo l r) (b.changes : Set ℝ) →
       (∀ x ∈ Ioo l r, b.value x + θ*chi k = c) → jumpWindow k c n →
       0 < b.law {h | (A h).x ∈ Ioo l r ∧ (A h).marked n} := by
-  sorry
+  exact Lib.N62_2Fin.n62_2 k θ z b hk hz hb
 
 end IGBlueprint
