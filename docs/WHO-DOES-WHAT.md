@@ -73,7 +73,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 49.4 | finished in Lean except for its inputs 35.3 and 51.3; 42.2, 48.3 and 51.1 are not needed; true as written |
 | 63.1 | since 16:34; truth test and steps; your 34.4 and our 47.2, 50.2, 62.8 as hypotheses |
 | 46.2 | false as typed (see the issue); the corrected form is proved in Lean from your `N33_2.MarkedSplit`; waits for the repaired statement |
-| 35.3 | since 16:55; taken over from the branch `handover-35.3-42.2`, whose files all compile on the present `main`; in work: the three deterministic pieces, `zero35`, `step35` and `chordCapFollow35` |
 | 42.2 | since 16:58; taken over from the same branch; in work: `caps422`; then only 35.3 is missing |
 | 60.3 | finished in Lean except for its inputs 35.3, 47.2 and 59.1; true as written |
 | 60.4 | since 16:58; truth test and steps; 47.2, 60.1 and 60.3 as hypotheses |
@@ -81,6 +80,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 63.2 | since 16:59; truth test and steps; 62.8 and 63.1 as hypotheses |
 | 62.5 | proved in Lean from 62.1 (no open inputs); comes to `main` soon |
 | 62.7 | proved in Lean from 62.5; comes to `main` soon |
+| 35.3 | since 16:55; taken over from the branch `handover-35.3-42.2`, whose files all compile on the present `main`; in work: the three deterministic pieces, `zero35` (false as typed there; corrected by one clause on the split of the weight at the tip), `stop35`, `rebase35`, `step35` and `chordCapFollow35` |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
