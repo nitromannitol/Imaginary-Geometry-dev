@@ -47,7 +47,7 @@ private theorem step_done (k : ℝ) (s : Side) (st : CodedCursor × HField) (h :
   unfold stepCode
   simp only [h, ↓reduceIte]
 
-private theorem iterate_done (k : ℝ) (s : Side) (n : ℕ) (st : CodedCursor × HField)
+theorem iterate_done (k : ℝ) (s : Side) (n : ℕ) (st : CodedCursor × HField)
     (h : st.1.2.2.1 = true) : (stepCode k s)^[n] st = st := by
   induction n with
   | zero => rfl
@@ -80,9 +80,9 @@ private theorem iterate_same (k : ℝ) (s : Side) (n : ℕ) :
 
 /-- **One active step carries a property that holds almost surely under the field of every new
 word.** The new chart code and curve may depend on the stage. -/
-private theorem ae_active {k : ℝ} (hk : ordinary k) {s : Side} {w : Word} (hw : PassWordOK k s w)
-    (hr : w.ready) {Φ : Stage → C(K,Sph) × Curve} (hΦ : Measurable Φ)
-    {S : Set (CodedCursor × HField)} (hS : MeasurableSet S)
+theorem ae_active_gen {β : Type} [MeasurableSpace β] {k : ℝ} (hk : ordinary k) {s : Side} {w : Word} (hw : PassWordOK k s w)
+    (hr : w.ready) {Φ : Stage → β} (hΦ : Measurable Φ)
+    {S : Set (β × Word × HField)} (hS : MeasurableSet S)
     (hstep : ∀ h : HField,
       (sampleStage (k, w, h)).life < ⊤ →
       (sampleStage (k, w, h)).generated → Continuous (sampleStage (k, w, h)).W →
@@ -90,6 +90,7 @@ private theorem ae_active {k : ℝ} (hk : ordinary k) {s : Side} {w : Word} (hw 
       PassWordOK k s ((sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal) →
       sepSiteCount s ((sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal) <
         sepSiteCount s w →
+      ¬ ((sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal).ready →
       (ContinuousOn ((sampleStage (k, w, h)).zipChart (sampleStage (k, w, h)).life.toNNReal)
           (closure half) ∧
         MapsTo ((sampleStage (k, w, h)).zipChart (sampleStage (k, w, h)).life.toNNReal)
@@ -99,16 +100,14 @@ private theorem ae_active {k : ℝ} (hk : ordinary k) {s : Side} {w : Word} (hw 
         (sampleStage (k, w, h)).zipChart (sampleStage (k, w, h)).life.toNNReal (pt 0) =
           pt ((sampleStage (k, w, h)).η (sampleStage (k, w, h)).life.toNNReal)) →
       ∀ᵐ y ∂((sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal).field k,
-        (((Φ (sampleStage (k, w, h))).1,
-          (sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal, false,
-          (Φ (sampleStage (k, w, h))).2), y) ∈ S) :
+        (Φ (sampleStage (k, w, h)),
+          (sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal, y) ∈ S) :
     ∀ᵐ h ∂w.field k,
       (sampleStage (k, w, h)).generated ∧ Continuous (sampleStage (k, w, h)).W ∧
       (sampleStage (k, w, h)).W 0 = 0 ∧
       ((sampleStage (k, w, h)).life < ⊤ →
-        (((Φ (sampleStage (k, w, h))).1,
+        (Φ (sampleStage (k, w, h)),
           N42_1WordReads.rewordC (sampleStage (k, w, h)) w (sampleStage (k, w, h)).life.toNNReal,
-          false, (Φ (sampleStage (k, w, h))).2),
           N62_4.activeCode k (sampleStage (k, w, h)) h (sampleStage (k, w, h)).life.toNNReal) ∈ S) := by
   haveI : IsProbabilityMeasure (w.field k) := N7_3Base.isProbabilityMeasure_word_field hk.1 w
   obtain ⟨Good, -, hGsub, hGae⟩ := N7_3ActiveStep.exists_measurable_regular_set hk s
@@ -176,12 +175,10 @@ private theorem ae_active {k : ℝ} (hk : ordinary k) {s : Side} {w : Word} (hw 
       simp only [preimage_univ, measure_univ, lintegral_const, one_mul]
       rw [Measure.map_apply ham MeasurableSet.univ, preimage_univ]
   set T : Set (Stage × HField) :=
-    {p | (((Φ p.1).1, G p.1, false, (Φ p.1).2), p.2) ∈ S} with hT
+    {p | (Φ p.1, G p.1, p.2) ∈ S} with hT
   have hTm : MeasurableSet T := by
-    have h1 : Measurable fun p : Stage × HField => (((Φ p.1).1, G p.1, false, (Φ p.1).2), p.2) :=
-      (((measurable_fst.comp (hΦ.comp measurable_fst)).prodMk
-        ((hGm.comp measurable_fst).prodMk (measurable_const.prodMk
-          (measurable_snd.comp (hΦ.comp measurable_fst))))).prodMk measurable_snd)
+    have h1 : Measurable fun p : Stage × HField => (Φ p.1, G p.1, p.2) :=
+      (hΦ.comp measurable_fst).prodMk ((hGm.comp measurable_fst).prodMk measurable_snd)
     exact h1 hS
   have hzero : ((P.map a) ⊗ₘ κ) Tᶜ = 0 := by
     rw [Measure.compProd_apply hTm.compl]
@@ -196,13 +193,13 @@ private theorem ae_active {k : ℝ} (hk : ordinary k) {s : Side} {w : Word} (hw 
     have ht : (((a h).life.toNNReal : ℝ≥0) : ℝ≥0∞) = (a h).life := ENNReal.coe_toNNReal hlt'.ne
     have h2 := h1.2.2.2.2.2.2.1 _ ht
     have h3 := h1.2.2.2.2.2.2.2.1 hlt'.ne
-    have h4 := hstep h hlt' h1.1 h1.2.1 h1.2.2.1 h2.1 h2.2.1 ⟨h3.1, h3.2.1, h3.2.2.1, h3.2.2.2.1⟩
+    have h4 := hstep h hlt' h1.1 h1.2.1 h1.2.2.1 h2.1 h2.2.1 h2.2.2.1 ⟨h3.1, h3.2.1, h3.2.2.1, h3.2.2.2.1⟩
     show (G (a h)).field k (Prod.mk (a h) ⁻¹' Tᶜ) = 0
     rw [hc.2 hlt']
     refine measure_mono_null (fun y hy => ?_) (ae_iff.1 h4)
     intro hyS
     apply hy
-    show (((Φ (a h)).1, G (a h), false, (Φ (a h)).2), y) ∈ S
+    show (Φ (a h), G (a h), y) ∈ S
     rw [hc.2 hlt']
     exact hyS
   have hmain : ∀ᵐ h ∂P, (a h, act h) ∈ T := by
@@ -213,8 +210,50 @@ private theorem ae_active {k : ℝ} (hk : ordinary k) {s : Side} {w : Word} (hw 
   have h1 := hreg h hh
   exact ⟨h1.1, h1.2.1, h1.2.2.1, fun hlt => hm hlt⟩
 
+theorem ae_active {k : ℝ} (hk : ordinary k) {s : Side} {w : Word} (hw : PassWordOK k s w)
+    (hr : w.ready) {Φ : Stage → C(K,Sph) × Curve} (hΦ : Measurable Φ)
+    {S : Set (CodedCursor × HField)} (hS : MeasurableSet S)
+    (hstep : ∀ h : HField,
+      (sampleStage (k, w, h)).life < ⊤ →
+      (sampleStage (k, w, h)).generated → Continuous (sampleStage (k, w, h)).W →
+      (sampleStage (k, w, h)).W 0 = 0 →
+      PassWordOK k s ((sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal) →
+      sepSiteCount s ((sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal) <
+        sepSiteCount s w →
+      ¬ ((sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal).ready →
+      (ContinuousOn ((sampleStage (k, w, h)).zipChart (sampleStage (k, w, h)).life.toNNReal)
+          (closure half) ∧
+        MapsTo ((sampleStage (k, w, h)).zipChart (sampleStage (k, w, h)).life.toNNReal)
+          (closure half) (closure half) ∧
+        (∀ z ∈ QuantumZipper.H, (sampleStage (k, w, h)).zipChart (sampleStage (k, w, h)).life.toNNReal (pt z) =
+          pt ((sampleStage (k, w, h)).unzip (sampleStage (k, w, h)).life.toNNReal z)) ∧
+        (sampleStage (k, w, h)).zipChart (sampleStage (k, w, h)).life.toNNReal (pt 0) =
+          pt ((sampleStage (k, w, h)).η (sampleStage (k, w, h)).life.toNNReal)) →
+      ∀ᵐ y ∂((sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal).field k,
+        (((Φ (sampleStage (k, w, h))).1,
+          (sampleStage (k, w, h)).reword w (sampleStage (k, w, h)).life.toNNReal, false,
+          (Φ (sampleStage (k, w, h))).2), y) ∈ S) :
+    ∀ᵐ h ∂w.field k,
+      (sampleStage (k, w, h)).generated ∧ Continuous (sampleStage (k, w, h)).W ∧
+      (sampleStage (k, w, h)).W 0 = 0 ∧
+      ((sampleStage (k, w, h)).life < ⊤ →
+        (((Φ (sampleStage (k, w, h))).1,
+          N42_1WordReads.rewordC (sampleStage (k, w, h)) w (sampleStage (k, w, h)).life.toNNReal,
+          false, (Φ (sampleStage (k, w, h))).2),
+          N62_4.activeCode k (sampleStage (k, w, h)) h (sampleStage (k, w, h)).life.toNNReal) ∈ S) := by
+  set S' : Set ((C(K,Sph) × Curve) × Word × HField) :=
+    {p | ((p.1.1, p.2.1, false, p.1.2), p.2.2) ∈ S} with hS'
+  have hS'm : MeasurableSet S' := by
+    have h1 : Measurable fun p : (C(K,Sph) × Curve) × Word × HField =>
+        ((p.1.1, p.2.1, false, p.1.2), p.2.2) :=
+      (((measurable_fst.comp measurable_fst).prodMk ((measurable_fst.comp measurable_snd).prodMk
+        (measurable_const.prodMk (measurable_snd.comp measurable_fst)))).prodMk
+          (measurable_snd.comp measurable_snd))
+    exact h1 hS
+  exact ae_active_gen hk hw hr hΦ hS'm hstep
+
 /-- A connector step keeps a property that holds almost surely under the new word. -/
-private theorem ae_connector {k : ℝ} (hk : ordinary k) {w : Word} (x : ℝ) {p : HField → Prop}
+theorem ae_connector {k : ℝ} (hk : ordinary k) {w : Word} (x : ℝ) {p : HField → Prop}
     (hp : ∀ᵐ y ∂(w.atNewRoot k x).field k, p y) :
     ∀ᵐ h ∂w.field k, p (pullAdd hWin (fun z => z + (x : ℂ)) (fun _ => 0) h) := by
   have hm : Measurable fun h : HField => pullAdd hWin (fun z => z + (x : ℂ)) (fun _ => 0) h :=
@@ -238,7 +277,7 @@ private theorem ae_done {k : ℝ} (hk : ordinary k) (s : Side) (n : ℕ) :
             ((N7_3Geometry.measurable_stepCode k s).iterate n)
         exact h1 (measurableSet_singleton true)
       have hA := ae_active hk hw hr (Φ := fun _ => (F, q)) measurable_const hSm
-        (fun h _ _ _ _ hok hlt _ => ih _ hok (by omega) F q)
+        (fun h _ _ _ _ hok hlt _ _ => ih _ hok (by omega) F q)
       filter_upwards [hA] with h hh
       rw [Function.iterate_succ_apply]
       by_cases ht : (sampleStage (k, w, h)).life = ⊤
@@ -284,17 +323,17 @@ theorem codedArc_stable {k : ℝ} (hk : ordinary k) {s : Side} {w : Word}
 
 /-- The invariant of the traced curve: it starts at the launch, stays in the closed upper half,
 and while the pass runs it ends where the current chart places the launch. -/
-private def Inv (st : CodedCursor) : Prop :=
+def Inv (st : CodedCursor) : Prop :=
   st.2.2.2.start = pt 0 ∧ st.2.2.2.trace ⊆ closure half ∧
     (st.2.2.1 = false → (∀ z : K, st.1 z ∈ closure half) ∧
       st.2.2.2.finish = N8_2CodeCont.foldChart st.1 (pt 0))
 
 
-private theorem pt_zero_mem : pt 0 ∈ closure half := by
+theorem pt_zero_mem : pt 0 ∈ closure half := by
   have h := N2_9.realPt_mem_closure_half 0
   simpa [realPt] using h
 
-private theorem foldChart_apply (F : C(K,Sph)) (z : Sph) (hz : z ∈ closure half) :
+theorem foldChart_apply (F : C(K,Sph)) (z : Sph) (hz : z ∈ closure half) :
     N8_2CodeCont.foldChart F z = F ⟨z, hz⟩ := by
   have h1 : N6_3Inv.foldS z = z := N8_2CodeCont.foldS_eqOn hz
   show N42_1ChartRead.eval F (N6_3Inv.foldS z) = F ⟨z, hz⟩
@@ -340,7 +379,7 @@ private theorem measurableSet_Inv : MeasurableSet {c : CodedCursor | Inv c} := b
   exact h1.inter (h2.inter ((hdone (measurableSet_singleton false)).compl.union (h3.inter h4)))
 
 /-- Appending the image of a piece which starts at the launch. -/
-private theorem inv_join {F : C(K,Sph)} (hF : ∀ z : K, F z ∈ closure half) {q d : Curve}
+theorem inv_join {F : C(K,Sph)} (hF : ∀ z : K, F z ∈ closure half) {q d : Curve}
     (hq : q.start = pt 0) (hqt : q.trace ⊆ closure half)
     (hqf : q.finish = N8_2CodeCont.foldChart F (pt 0)) (hd : d.start = pt 0)
     (hdt : d.trace ⊆ closure half) :
@@ -359,7 +398,7 @@ private theorem inv_join {F : C(K,Sph)} (hF : ∀ z : K, F z ∈ closure half) {
     exact hF _
   · rw [N31_6.finish_join hm, N6_3PieceCoupling.map_finish d hc]
 
-private theorem path_piece {a : Stage} (ha : a.generated) :
+theorem path_piece {a : Stage} (ha : a.generated) :
     Curve.ofRaw (PathMeasurable.raw a) = a.path ∧ a.path.start = pt 0 ∧
       a.path.trace ⊆ closure half := by
   refine ⟨(PathMeasurable.path_eq_raw (PathMeasurable.good_of_generated ha)).symm, ?_,
@@ -367,7 +406,7 @@ private theorem path_piece {a : Stage} (ha : a.generated) :
   rw [N4_3Start.path_start ha]
   simp [realPt]
 
-private theorem ray_piece (s : Side) : (alongRay s).start = pt 0 ∧
+theorem ray_piece (s : Side) : (alongRay s).start = pt 0 ∧
     (alongRay s).trace ⊆ closure half := by
   refine ⟨N14_1.alongRay_start s, ?_⟩
   have h : (alongRay s).trace =
@@ -380,7 +419,7 @@ private theorem ray_piece (s : Side) : (alongRay s).start = pt 0 ∧
   · exact N2_9.realPt_mem_closure_half _
   · exact N1_1.pole_mem_closure_half
 
-private theorem line_piece (x : ℝ) :
+theorem line_piece (x : ℝ) :
     (Curve.ofRaw (N42_1RecordOperations.rawLine x)).start = pt 0 ∧
     (Curve.ofRaw (N42_1RecordOperations.rawLine x)).finish = realPt x ∧
     (Curve.ofRaw (N42_1RecordOperations.rawLine x)).trace ⊆ closure half := by
@@ -430,7 +469,7 @@ private theorem ae_inv {k : ℝ} (hk : ordinary k) (s : Side) (n : ℕ) :
             (N42_1RecordOperations.measurable_mapCurve.comp
               (measurable_const.prodMk PathMeasurable.measurable_path')))
       have hA := ae_active hk hw hr (Φ := Φ) hΦm hSm (by
-        intro h hlt hgen hW hW0 hok _ hz
+        intro h hlt hgen hW hW0 hok _ _ hz
         refine ih _ hok _ _ ?_
         set a := sampleStage (k, w, h) with ha
         set t := a.life.toNNReal with ht
