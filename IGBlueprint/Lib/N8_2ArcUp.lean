@@ -105,12 +105,14 @@ private theorem given_unit {Y : Type} [MeasurableSpace Y] (P : Measure Y)
   · simp [hx, lintegral_const]
   · simp [hx]
 
-private theorem ae_cursor {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (htop : w.top < 0) :
-    ∀ᵐ h ∂(passWord k .left w).field k, ∀ n, Matches k w h n ∧
-      (((upPass k w h).cursor n).done = false →
-        sepSiteCount .left ((upPass k w h).cursor n).w + n ≤ w.steps.length ∧
-        (((upPass k w h).cursor n).w.ready →
-          (sampleStage (k, ((upPass k w h).cursor n).w, ((upPass k w h).cursor n).h)).life ≠ ⊤)) := by
+private theorem ae_run {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) :
+    (∀ n, Given (((passWord k .left w).field k).restrict
+          {h | ((upPass k w h).cursor n).done = false})
+        (fun h => ((), (upPass k w h).history n, ((upPass k w h).cursor n).w))
+        (fun h => ((upPass k w h).cursor n).h) (fun z => z.2.2.field k)) ∧
+      (∀ᵐ h ∂(passWord k .left w).field k, ∀ n, Matches k w h n) ∧
+      (∀ᵐ h ∂(passWord k .left w).field k, ∀ n, ((upPass k w h).cursor n).done = false →
+        sepSiteCount .left ((upPass k w h).cursor n).w + n ≤ w.steps.length) := by
   have hprob : IsProbabilityMeasure ((passWord k .left w).field k) :=
     isProbabilityMeasure_word_field hk.1 _
   set P := (passWord k .left w).field k with hP
@@ -189,6 +191,18 @@ private theorem ae_cursor {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) 
   have hcount : ∀ᵐ h ∂P, ∀ n, ((upPass k w h).cursor n).done = false →
       sepSiteCount .left ((upPass k w h).cursor n).w + n ≤ w.steps.length :=
     ae_all_iff.2 fun n => (hInd n).2.1
+  exact ⟨hfresh, hM, hcount⟩
+
+private theorem ae_cursor {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (htop : w.top < 0) :
+    ∀ᵐ h ∂(passWord k .left w).field k, ∀ n, Matches k w h n ∧
+      (((upPass k w h).cursor n).done = false →
+        sepSiteCount .left ((upPass k w h).cursor n).w + n ≤ w.steps.length ∧
+        (((upPass k w h).cursor n).w.ready →
+          (sampleStage (k, ((upPass k w h).cursor n).w, ((upPass k w h).cursor n).h)).life ≠ ⊤)) := by
+  have hprob : IsProbabilityMeasure ((passWord k .left w).field k) :=
+    isProbabilityMeasure_word_field hk.1 _
+  obtain ⟨hfresh, hM, hcount⟩ := ae_run hk hw
+  set P := (passWord k .left w).field k with hP
   -- The totals of the cursor word are those of the initial word.
   have htot : ∀ᵐ h ∂P, ∀ n, ((upPass k w h).cursor n).w.total .left ≤ -2 ∧
       -2 < ((upPass k w h).cursor n).w.total .right := by
@@ -373,7 +387,27 @@ theorem orig_last {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (htop : 
   change ((stepCode k .left)^[w.steps.length + 1] (startState k w h)).1.2.2.2 = _
   rw [hN, hstep]
 
-private theorem measurableSet_lastConn :
+/-- The original held pass is never finished. -/
+theorem orig_done {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (htop : w.top < 0) :
+    ∀ᵐ h ∂(passWord k .left w).field k, ∀ m, (origState k w m h).2.2.1 = false := by
+  filter_upwards [ae_hold hk hw htop] with h hh m
+  obtain ⟨j, _, he, hm, hd, _⟩ := hh m
+  unfold origState
+  rw [he, hm.2.2.1, hd]
+
+/-- The words of the original held pass keep the left total of the pass word. -/
+theorem orig_total {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (htop : w.top < 0) :
+    ∀ᵐ h ∂(passWord k .left w).field k, ∀ m,
+      (origState k w m h).2.1.total .left = -2 + w.top := by
+  filter_upwards [ae_hold hk hw htop, (ae_run hk hw).2.1] with h hh hM m
+  obtain ⟨j, _, he, hm, _, _⟩ := hh m
+  have hord : ∀ i, ((upPass k w h).cursor i).w.ordered := fun i => (hM i).1.word_ok.1
+  have h0 : ((upPass k w h).cursor 0).w = passWord k .left w := rfl
+  unfold origState
+  rw [he, hm.2.1, N8_2Totals.total_cursor (upPass k w h) hk.1 hord j .left, h0,
+    N8_2Totals.total_passWord_left k hw]
+
+theorem measurableSet_lastConn :
     MeasurableSet {p : CodedCursor × HField | lastConn p.1} := by
   have hw : Measurable fun p : CodedCursor × HField => p.1.2.1 :=
     measurable_fst.comp (measurable_snd.comp measurable_fst)
@@ -397,5 +431,107 @@ theorem measurable_states (k : ℝ) (w : Wall) (c : ℝ) (m : ℕ) :
       (measurable_stepCode k .left)
   exact ⟨measurable_fst.comp ((hhold.iterate m).comp (measurable_start k w)),
     measurable_fst.comp ((hfar.iterate m).comp (measurable_start k (w.changeTop c)))⟩
+
+private theorem given_congr {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    [MeasurableSpace Y] {P : Measure Ω} {F F' : Ω → X} {G G' : Ω → Y} {K : X → Measure Y}
+    (h : Given P F G K) (hF : F =ᵐ[P] F') (hG : G =ᵐ[P] G') : Given P F' G' K := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  have hmap : P.map F = P.map F' := Measure.map_congr hF
+  refine ⟨h1.congr hF, h2.congr hG, hmap ▸ h3, hmap ▸ h4, fun A B hA hB => ?_⟩
+  have e : {ω | F' ω ∈ A ∧ G' ω ∈ B} =ᵐ[P] {ω | F ω ∈ A ∧ G ω ∈ B} := by
+    filter_upwards [hF, hG] with ω hf hg
+    show (F' ω ∈ A ∧ G' ω ∈ B) = (F ω ∈ A ∧ G ω ∈ B)
+    rw [hf, hg]
+  have s : F ⁻¹' A =ᵐ[P] F' ⁻¹' A := by
+    filter_upwards [hF] with ω hf
+    show (F ω ∈ A) = (F' ω ∈ A)
+    rw [hf]
+  rw [measure_congr e, h5 A B hA hB, Measure.restrict_congr_set s]
+  refine lintegral_congr_ae (ae_restrict_of_ae ?_)
+  filter_upwards [hF] with ω hf
+  rw [hf]
+
+/-- **Markov property of the coded pass.** Before it is finished, the field after `n` steps has the
+law of the word of the coded state, given the coded states up to step `n`. -/
+theorem code_markov {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (n : ℕ) :
+    Given (((passWord k .left w).field k).restrict
+        {h | ((stepCode k .left)^[n] (startState k w h)).1.2.2.1 = false})
+      (fun h j => ((stepCode k .left)^[min j n] (startState k w h)).1)
+      (fun h => ((stepCode k .left)^[n] (startState k w h)).2)
+      (fun zs => (zs n).2.1.field k) := by
+  have hprob : IsProbabilityMeasure ((passWord k .left w).field k) :=
+    isProbabilityMeasure_word_field hk.1 _
+  obtain ⟨hfresh, hM, -⟩ := ae_run hk hw
+  obtain ⟨code, hcode, hcodev⟩ := exists_chart_code
+  set P := (passWord k .left w).field k with hP
+  let φ : Unit × (ℕ → Curve × Word × Bool × (Sph → Sph)) × Word → ℕ → CodedCursor :=
+    fun x j => (code (x.2.1 (min j n)).2.2.2, (x.2.1 (min j n)).2.1, (x.2.1 (min j n)).2.2.1,
+      (x.2.1 (min j n)).1)
+  have hhist : ∀ j, Measurable fun x : Unit × (ℕ → Curve × Word × Bool × (Sph → Sph)) × Word =>
+      x.2.1 (min j n) := fun j =>
+    (measurable_pi_apply _).comp (measurable_fst.comp measurable_snd)
+  have hφ : Measurable φ := by
+    refine Measurable.of_eval fun j => ?_
+    have h4 := hcode.comp (measurable_snd.comp (measurable_snd.comp (measurable_snd.comp (hhist j))))
+    have h2 := measurable_fst.comp (measurable_snd.comp (hhist j))
+    have h3 := measurable_fst.comp (measurable_snd.comp (measurable_snd.comp (hhist j)))
+    have h1 := measurable_fst.comp (hhist j)
+    exact Measurable.prodMk h4 (Measurable.prodMk h2 (Measurable.prodMk h3 h1))
+  have hword : Measurable fun v : Word => v.field k := measurable_word_field k hk.1
+  have hG := given_map_deterministic (P := P.restrict {h | ((upPass k w h).cursor n).done = false})
+    (hfresh n) hφ (T := fun _ y => y) measurable_snd
+    (K' := fun zs : ℕ → CodedCursor => (zs n).2.1.field k)
+    (hword.comp (measurable_fst.comp (measurable_snd.comp (measurable_pi_apply n)))).aemeasurable
+    (ae_of_all _ fun z => isProbabilityMeasure_word_field hk.1 _)
+    (ae_of_all _ fun h => by
+      rw [Measure.map_id']
+      show _ = ((upPass k w h).cursor (min (min n n) n)).w.field k
+      rw [min_self, min_self])
+  have hdm : MeasurableSet {h | (upState k w n h).1.2.2.1 = false} :=
+    (measurable_fst.comp (measurable_snd.comp (measurable_snd.comp
+      (measurable_fst.comp (measurable_upState k w n))))) (measurableSet_singleton false)
+  have hae : {h | ((upPass k w h).cursor n).done = false} =ᵐ[P]
+      {h | (upState k w n h).1.2.2.1 = false} := by
+    filter_upwards [hM] with h hm
+    show (((upPass k w h).cursor n).done = false) = ((upState k w n h).1.2.2.1 = false)
+    rw [(hm n).2.2.1]
+  have hE : NullMeasurableSet {h | ((upPass k w h).cursor n).done = false} P :=
+    hdm.nullMeasurableSet.congr hae.symm
+  show Given (P.restrict {h | (upState k w n h).1.2.2.1 = false})
+    (fun h j => (upState k w (min j n) h).1) (fun h => (upState k w n h).2)
+    (fun zs => (zs n).2.1.field k)
+  rw [← Measure.restrict_congr_set hae]
+  refine given_congr hG ?_ ?_
+  · filter_upwards [ae_restrict_of_ae hM, ae_restrict_mem₀ hE] with h hm hd
+    funext j
+    have hdj : ((upPass k w h).cursor (min j n)).done = false := by
+      refine Bool.eq_false_iff.2 fun ht => ?_
+      have he := cursor_stay ht (min_le_right j n)
+      have : ((upPass k w h).cursor n).done = false := hd
+      rw [he, ht] at this
+      exact Bool.noConfusion this
+    obtain ⟨y, α, -, hc, -⟩ := (hm (min j n)).1.chart_spec hdj
+    refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
+    · refine ContinuousMap.ext fun z => ?_
+      have hh : (upPass k w h).history n (min j n) =
+          (upPass k w h).history (min j n) (min j n) := by
+        show ((upPass k w h).cursor (min (min j n) n)).record =
+          ((upPass k w h).cursor (min (min j n) (min j n))).record
+        rw [min_eq_left (min_le_right j n), min_self]
+      change code ((upPass k w h).history n (min j n)).2.2.2 z = _
+      rw [hh]
+      exact ((hcodev _ (history_chart_continuousOn hc) z).trans (history_chart z)).trans
+        ((hm (min j n)).2.2.2.2.2 hdj z).symm
+    · show ((upPass k w h).cursor (min (min j n) n)).w = (upState k w (min j n) h).1.2.1
+      rw [min_eq_left (min_le_right j n)]
+      exact (hm (min j n)).2.1.symm
+    · show ((upPass k w h).cursor (min (min j n) n)).done = (upState k w (min j n) h).1.2.2.1
+      rw [min_eq_left (min_le_right j n)]
+      exact (hm (min j n)).2.2.1.symm
+    · show ((upPass k w h).cursor (min (min j n) n)).past = (upState k w (min j n) h).1.2.2.2
+      rw [min_eq_left (min_le_right j n)]
+      exact (hm (min j n)).2.2.2.1.symm
+  · filter_upwards [ae_restrict_of_ae hM] with h hm
+    exact (hm n).2.2.2.2.1.symm
 
 end IGBlueprint.Lib.N8_2Arc
