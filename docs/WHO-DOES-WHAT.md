@@ -44,7 +44,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 44.1 | proved in Lean in the wording of `main`, from 43.3 and 43.4 (open inputs: 43.4 and 27.6); comes to `main` with these |
 | 10.10 | not true as written, a measurability hypothesis is missing: see the issue; the corrected form is proved in Lean and comes with the next batch |
 | 37.2 | not true as written when the second ray is stopped at the seed: see the issue; two corrected forms are proved in Lean, without 34.5 |
-| 39.3 | in work since 14:28 |
 | 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
 | 51.1 | since 14:57; true as written; it follows in Lean from 35.3, 49.2 and 16 steps; 11 of them are proved, the other five are in work |
 | 62.2 | since 15:02: truth test and reduction to steps, open inputs as hypotheses |
@@ -76,6 +75,8 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.3 | since 15:51; truth test and steps; your 34.4 and our 44.2, 48.2 as hypotheses |
 | 61.4 | proved in Lean (no open inputs; neither 47.2 nor 52.1 is needed); comes to `main` with the next batch |
 | 62.5 | since 15:52; truth test and steps; 27.6 and 62.1 as hypotheses |
+| 39.3 | proved in Lean (no open inputs); comes to `main` with the next batch |
+| 39.4 | since 15:53; all inputs are proved |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
