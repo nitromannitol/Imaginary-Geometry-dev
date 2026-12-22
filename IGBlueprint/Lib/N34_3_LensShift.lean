@@ -716,16 +716,14 @@ def shiftLens (g : ℤ) (l : Lens) : Lens :=
     turnHomeo g ∘ l.chart, l.turn⟩
 
 /-- Translating both walls by whole turns translates an incident lens. -/
-theorem shift_incident (l : Lens) (a c a' c' : Passage) (g : ℤ)
+theorem shiftLens_incident (l : Lens) (a c a' c' : Passage) (g : ℤ)
     (ha : ProperLine a) (hc : ProperLine c) (hd : Disjoint (range a.pos) (range c.pos))
     (ea : ∀ t, a'.pos t = deck g (a.pos t)) (ec : ∀ t, c'.pos t = deck g (c.pos t))
-    (h : l.incident a c) :
-    ∃ l' : Lens, l'.incident a' c' ∧ points l'.dom = deck g '' points l.dom := by
+    (h : l.incident a c) : (shiftLens g l).incident a' c' := by
   obtain ⟨hv, hgap, hw⟩ := h
   obtain ⟨he, hx⟩ := entry_exit ha hc hd hv hw
   have hv0 := hv
   obtain ⟨⟨hreg1, hreg2, hbij, hcont, hdiff⟩, hmaps, hcc, hbc, hpair⟩ := hv
-  refine ⟨shiftLens g l, ?_, rfl⟩
   have hroom : (shiftLens g l).room = turnHomeo g '' l.room := by
     change packed '' (deck g '' points l.dom) = turnHomeo g '' (packed '' points l.dom)
     rw [turnHomeo_image_packed]
@@ -856,5 +854,12 @@ theorem shift_incident (l : Lens) (a c a' c' : Passage) (g : ℤ)
         rfl
       rw [this, ← hb.2, turnHomeo_image_packed, range_shift ec]
       rfl
+
+theorem shift_incident (l : Lens) (a c a' c' : Passage) (g : ℤ)
+    (ha : ProperLine a) (hc : ProperLine c) (hd : Disjoint (range a.pos) (range c.pos))
+    (ea : ∀ t, a'.pos t = deck g (a.pos t)) (ec : ∀ t, c'.pos t = deck g (c.pos t))
+    (h : l.incident a c) :
+    ∃ l' : Lens, l'.incident a' c' ∧ points l'.dom = deck g '' points l.dom :=
+  ⟨shiftLens g l, shiftLens_incident l a c a' c' g ha hc hd ea ec h, rfl⟩
 
 end IGBlueprint.Lib.N34_3
