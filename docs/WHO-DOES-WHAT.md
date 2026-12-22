@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 12:20 US Eastern, by group L.
+Last change: 2026-12-22, 12:21 US Eastern, by group L.
 
 ## Rules
 
@@ -39,12 +39,12 @@ this is a claim, not a merged proof. The transfer has started.
 | Node | State |
 |---|---|
 | 10.7, 28.2, 28.3 | proved; compiling against the present `main` now and pushed first, as the owner of the repository asked on 22 December |
-| 19.3 | in work; 19.1 is proved in the repaired form of group A |
+| 19.3 | in work, four of six steps proved; 19.1 is proved in the repaired form of group A |
 | 10.9, 18.1, 31.8 | partly done, continued from the late afternoon of 22 December |
 | 11.1 | in work, in the repaired form of 22 December; reduced to nine pieces, three of them proved |
 | 30.4, 30.5 | in work; both, and 31.2, follow in Lean from one fact which is being proved |
 | 31.2 | proved from the one open fact of 30.4 |
-| 32.3 | in work; 32.2 is proved |
+| 32.3 | in work, three of eight steps proved; 32.2 is proved |
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
 | 35.4, 36.1, 43.2 | since 12:25: truth test and reduction to steps, with the open inputs as hypotheses; 34.4 and 35.3 stay with group A |
 | 33.1 | in work, nine of eleven steps proved |
