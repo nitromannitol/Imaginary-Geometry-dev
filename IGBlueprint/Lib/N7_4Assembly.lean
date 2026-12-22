@@ -2113,5 +2113,3 @@ theorem n7_4_of_exchange {k : ℝ} {p : Profile} {remWall : Side → Wall → Cu
   exact n7_4_of_balanced he (h72 p hp) hbal
 
 end IGBlueprint.Lib.N7_4
-
-

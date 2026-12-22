@@ -831,5 +831,3 @@ theorem turnedField_law_eq_passWord {k : ℝ} {s : Side} {u : Wall}
   exact N14_1.map_eq_word_field_of_boundary hGFF k w' subset_rfl (fun _ _ => rfl)
 
 end IGBlueprint.Lib.N7_4
-
-
