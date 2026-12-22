@@ -1,4 +1,4 @@
-import IGBlueprint.S28Graph
+import IGBlueprint.S28GraphData
 
 set_option autoImplicit false
 noncomputable section

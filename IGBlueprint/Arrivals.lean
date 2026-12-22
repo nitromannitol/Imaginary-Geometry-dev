@@ -1,5 +1,5 @@
 import IGBlueprint.S27Secant
-import IGBlueprint.S25Interior
+import IGBlueprint.S25InteriorData
 
 set_option autoImplicit false
 noncomputable section

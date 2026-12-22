@@ -1,5 +1,5 @@
 import IGBlueprint.RealReadings
-import IGBlueprint.S59Side
+import IGBlueprint.S59SideData
 
 set_option autoImplicit false
 noncomputable section

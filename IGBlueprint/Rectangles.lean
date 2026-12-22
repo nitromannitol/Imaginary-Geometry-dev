@@ -1,4 +1,4 @@
-import IGBlueprint.S10Cuts
+import IGBlueprint.S10CutsData
 
 set_option autoImplicit false
 noncomputable section

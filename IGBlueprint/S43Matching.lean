@@ -1,3 +1,4 @@
+import IGBlueprint.S43MatchingData
 import IGBlueprint.HighCodes
 
 set_option autoImplicit false
@@ -7,14 +8,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-def ArmInput.exchangesCode (a : ArmInput) (s : Side) :=
-  let b := a.reversed
-  let r := b.arm s.opp
-  let c := a.arm s
-  (a.initial s).map exchange = b.initial s.opp ∧
-    c.path.map exchange = r.path ∧ c.restart.isSome = r.restart.isSome ∧
-    c.gap+r.gap = -crit a.K*lam a.K ∧ c.finalGap+r.finalGap = -crit a.K*lam a.K
-
 /-- 43.3. Use an arbitrary bounded closed Jordan chart for physical
 labels. A positive matching gap stops. At a wrong record with large
 cumulative the exchanged angle and ends specify the outgoing access. -/
@@ -33,12 +26,6 @@ theorem n43_3 (K : ℝ) (w : Word) (U : Window) (a b : Sph) (f : SphereMap) (z :
       d.matchesShore s extra ∧ d.exchangesCode s ∧
         c.Simple ∧ c.start = f (pt z) ∧ c.finish ∈ bank f s := by
   sorry
-
-def Curve.meetsLikeTree (a b : Curve) (s : Side) :=
-  ∀ t ∈ unitInterval, ∀ u ∈ unitInterval, a.run t = b.run u →
-    (a.run t ∈ half → a.part t 1 = b.part u 1) ∧
-    (a.run t ∈ s.opp.physicalRay →
-      ∃ r ∈ Ico 0 t, ∃ v ∈ Ico 0 u, a.run r ∈ half ∧ a.part r 1 = b.part v 1)
 
 /-- 43.4. Use complete arms, including every wrong-shore record. -/
 theorem n43_4 (K : ℝ) (w : Word) (z u : ℂ) (hK : 8 ≤ K)

@@ -1,3 +1,4 @@
+import IGBlueprint.S34CellsData
 import IGBlueprint.ContourCells
 
 set_option autoImplicit false
@@ -8,11 +9,6 @@ open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
 variable {Ω : Type} [MeasurableSpace Ω]
-
-def wallData (L R : Ω → Ray) (x : Ω) := ((L x).ground,(L x).companion (R x))
-def wallSection (k : ℝ) (L : Ω → Ray) (h : Ω → PlaneField) (x : Ω) :=
-  (L x).groundField (.flow k 0 0) (h x)
-def ordinaryContour (k : ℝ) (h : PlaneField) := planeContour k (reduceField (period k) h)
 
 /-- 34.3. K = dual k. This includes k = 2. -/
 theorem n34_3 (k : ℝ) (P : Measure Ω)

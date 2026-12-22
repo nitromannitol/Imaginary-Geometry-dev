@@ -1,4 +1,4 @@
-import IGBlueprint.S38Circle
+import IGBlueprint.S38CircleData
 
 set_option autoImplicit false
 noncomputable section

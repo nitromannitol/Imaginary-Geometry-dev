@@ -1,5 +1,5 @@
 import IGBlueprint.Bands
-import IGBlueprint.S09
+import IGBlueprint.S09Data
 
 set_option autoImplicit false
 noncomputable section

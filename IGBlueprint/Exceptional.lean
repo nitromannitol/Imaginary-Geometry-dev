@@ -1,5 +1,5 @@
-import IGBlueprint.S63Graphs
-import IGBlueprint.S48Concat
+import IGBlueprint.S63GraphsData
+import IGBlueprint.S48ConcatData
 
 set_option autoImplicit false
 noncomputable section
