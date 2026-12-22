@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 13:02 US Eastern, by group L.
+Last change: 2026-12-22, 13:03 US Eastern, by group L.
 
 ## Rules
 
@@ -46,7 +46,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 32.3 | in work; it follows in Lean from eight steps, seven of them proved; 32.2 is proved |
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
 | 19.4 | in work since 12:28 |
-| 34.5 | in work since 12:28; no fault found; it follows in Lean from ten steps, with 32.3, 34.3 and 34.4 as hypotheses |
+| 34.5 | in work since 12:28; it follows in Lean from 34.2, 32.3, 34.3, 34.4 and ten steps; three of the steps proved, all others in work |
 | 40.2 | in work, with the jointly measurable readers of group A; all eight separate parts proved |
 | 10.10, 13.4 | next, as their inputs are finished |
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
@@ -59,6 +59,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 33.1 on `main` | proved also with `jointDisk` as in `Targets.lean`; comes to `main` with the next batch after 28.2, 28.3 and 10.7 |
 | 38.5 | in work since 12:52; no fault found; it follows in Lean from seven steps |
 | 38.2 | in work since 12:52; no fault found; it follows in Lean from five steps |
+| 45.1 | since 13:05: truth test and reduction to steps, with 34.5 as a hypothesis |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
