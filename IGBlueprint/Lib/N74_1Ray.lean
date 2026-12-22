@@ -1,4 +1,4 @@
-import IGBlueprint.S73Changes
+import IGBlueprint.S73ChangesData
 import IGBlueprint.Lib.KoebeReciprocal
 import IGBlueprint.Lib.SectorSeparation
 import IGBlueprint.Lib.CurveRepMeasurable

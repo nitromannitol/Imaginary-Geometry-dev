@@ -1,5 +1,5 @@
-import IGBlueprint.S47High
-import IGBlueprint.S57Cuts
+import IGBlueprint.S47HighData
+import IGBlueprint.S57CutsData
 
 set_option autoImplicit false
 noncomputable section

@@ -1,11 +1,10 @@
-import IGBlueprint.S24Window
+import IGBlueprint.Lib.N24_5J
+import IGBlueprint.Lib.N24_2_Prefix
+import IGBlueprint.Lib.N24_1Assembly
 import IGBlueprint.Lib.N21_1PairCoincidence
 import IGBlueprint.Lib.N21_1PairCode
 import IGBlueprint.Lib.N21_1DiskCovariance
-import IGBlueprint.Lib.N24_5J
 import IGBlueprint.Lib.N23_1SmallCaps
-import IGBlueprint.Lib.N23_1AccessAtCut
-import IGBlueprint.Lib.N37_3Uniq
 import IGBlueprint.Lib.N22_1FiberUniqueRead
 import Mathlib.Analysis.Complex.Schwarz
 import IGBlueprint.Lib.N21_1PairCodeAtom
@@ -38,7 +37,7 @@ theorem small_opening {a : CircleWord} (ha : a.legal) :
     have h : cis a.w * star ((r:ℂ)+Complex.I) / ((r:ℂ)+Complex.I)
         = cis a.w * star ((s:ℂ)+Complex.I) / ((s:ℂ)+Complex.I) := hr.symm.trans hs
     rw [mul_div_assoc, mul_div_assoc] at h
-    have h2 := mul_left_cancel₀ (N24_5.cis_ne_zero a.w) h
+    have h2 := mul_left_cancel₀ (N24_2.Prefix.cis_ne_zero a.w) h
     rw [div_eq_div_iff (hz0 r) (hz0 s), hstar, hstar] at h2
     have h3 : (2 * Complex.I) * ((r:ℂ) - s) = 0 := by linear_combination h2
     rcases mul_eq_zero.1 h3 with h4 | h4

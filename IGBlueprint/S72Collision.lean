@@ -1,6 +1,6 @@
-import IGBlueprint.S72Cone
-import IGBlueprint.S52Dimension
-import IGBlueprint.S62Jumps
+import IGBlueprint.S72ConeData
+import IGBlueprint.S52DimensionData
+import IGBlueprint.S62JumpsData
 
 set_option autoImplicit false
 noncomputable section

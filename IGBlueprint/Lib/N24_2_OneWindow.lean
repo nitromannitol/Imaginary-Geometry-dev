@@ -1,11 +1,10 @@
-import IGBlueprint.S24Window
+import IGBlueprint.S24WindowData
+import IGBlueprint.DiskWindow
+import IGBlueprint.Lib.N24_1Assembly
 import IGBlueprint.Lib.N21_1PairCoincidence
 import IGBlueprint.Lib.N21_1PairCode
 import IGBlueprint.Lib.N21_1DiskCovariance
-import IGBlueprint.Lib.N24_5J
 import IGBlueprint.Lib.N23_1SmallCaps
-import IGBlueprint.Lib.N23_1AccessAtCut
-import IGBlueprint.Lib.N37_3Uniq
 import IGBlueprint.Lib.N22_1FiberUniqueRead
 import Mathlib.Analysis.Complex.Schwarz
 import IGBlueprint.Lib.N21_1PairCodeAtom
@@ -46,9 +45,9 @@ theorem one_window {q b C : ℝ} {a : CircleWord} (hq : 0 < q) (ha : a.legal)
   obtain ⟨o, hoa, ho, hR, -, hz, hd⟩ := small_opening ha
   subst hoa
   have hz0 : 0 < o.z.im := by linarith [ho.2.1, ho.2.2.1]
-  obtain ⟨-, G, hG, hGJ, hGr⟩ := ((n24_1.2 q b C o hq ho).2 J hJ).2
-  have hGK := ((n24_1.2 q b C o hq ho).2 K hK).2.1.1.ae_le hGr
-  have hsub : hCap (2 * o.R) ≤ hWin := fun z hz' => (PlaneTurn.mem_of_points_hCap hz').1
+  obtain ⟨-, G, hG, hGJ, hGr⟩ := (N24_1.diskGraph_of_diskSurvival hq ho hJ).2
+  have hGK := (N24_1.diskGraph_of_diskSurvival hq ho hK).2.1.1.ae_le hGr
+  have hsub : hCap (2 * o.R) ≤ hWin := fun z hz' => (N24_1.mem_of_points_hCap hz').1
   have hloc : Measurable (o.localField q b C) := by
     have heq : o.localField q b C = fun k =>
         restrictField (hCap (2 * o.R)) (N24_1.tiltedField o q b C hz0 (default, k)) :=

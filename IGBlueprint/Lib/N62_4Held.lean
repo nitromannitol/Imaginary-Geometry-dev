@@ -1,4 +1,4 @@
-import IGBlueprint.S62Terminal
+import IGBlueprint.S62TerminalData
 import IGBlueprint.Lib.N1_1Cond
 
 /-! Every measurable full-law test of a held stage transfers through its

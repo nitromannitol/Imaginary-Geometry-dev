@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N62_4TerminalSelection
 import IGBlueprint.Lib.N62_4ExteriorCollar
-import IGBlueprint.S62Terminal
+import IGBlueprint.S62TerminalData
 
 set_option autoImplicit false
 noncomputable section

@@ -1,5 +1,5 @@
 import IGBlueprint.S42Continuation
-import IGBlueprint.S35Targets
+import IGBlueprint.S35TargetsData
 
 set_option autoImplicit false
 noncomputable section
