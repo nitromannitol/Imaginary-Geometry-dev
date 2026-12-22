@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 13:58 US Eastern, by group L.
+Last change: 2026-12-22, 14:03 US Eastern, by group L.
 
 ## Rules
 
@@ -45,7 +45,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 10.10, 13.4 | next, as their inputs are finished |
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
 | 29.13 | in work since 12:45 |
-| 39.2 | in work since 12:43 |
+| 39.2 | in work; it follows in Lean from one estimate of Alberts, Kozdron and Lawler (only the upper bound), which is next |
 | 43.3 | in work, in the wording of `main`; it follows in Lean from 43.2 and seven steps, three of them proved, the others in work |
 | 40.3 | in work since 12:47, in the wording of `main`; it follows in Lean from four parts, two of them in work |
 | 33.1 on `main` | proved also with `jointDisk` as in `Targets.lean`; comes to `main` with the next batch after 28.2, 28.3 and 10.7 |
@@ -54,9 +54,9 @@ this is a claim, not a merged proof. The transfer has started.
 | 11.2 | in work since 13:15; true as written, follows in Lean from two steps, both in work |
 | 36.2 | in work since 13:22; true as written; it follows in Lean from sixteen steps, with 34.3, 34.4, 34.5 and 35.3 as hypotheses |
 | 43.5 | since 13:31: truth test and reduction to steps in the wording of `main`, with 27.6, 43.3 and 43.4 as hypotheses |
-| 44.1 | since 13:42: truth test and reduction to steps in the wording of `main`, with 43.3 and 43.4 as hypotheses |
+| 44.1 | in work since 13:42, in the wording of `main`; true as written; it follows in Lean from 43.3, 43.4 and eleven steps, all in work |
 | 47.2 | since 13:51: truth test and reduction to steps in the wording of `main`, with 35.3 and 42.2 of group A as hypotheses |
-| 10.10 | in work since 13:57 |
+| 10.10 | in work; not true as written, a measurability hypothesis is missing (details follow on the issue with the proof of the corrected form) |
 | 13.4 | in work since 13:57 |
 | 48.1 | since 13:57: truth test and reduction to steps, with 34.4 and 36.2 as hypotheses |
 | 37.2 | since 13:58: truth test and reduction to steps, with 34.5 as hypothesis |
