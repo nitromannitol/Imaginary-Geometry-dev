@@ -1,6 +1,6 @@
 import IGBlueprint.S22Data
 import IGBlueprint.S23
-import IGBlueprint.S22
+import IGBlueprint.S22Data
 import IGBlueprint.S24Data
 import IGBlueprint.S25InteriorData
 import IGBlueprint.S26Inverse

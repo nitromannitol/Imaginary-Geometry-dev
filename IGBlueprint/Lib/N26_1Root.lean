@@ -1,4 +1,4 @@
-import IGBlueprint.S22
+import IGBlueprint.S22Data
 import IGBlueprint.Capacity
 import IGBlueprint.Lib.N26_1Posterior
 import IGBlueprint.Lib.N26_1ModeRecovery

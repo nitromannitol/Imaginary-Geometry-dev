@@ -1,3 +1,5 @@
+import IGBlueprint.DiskWindow
+import IGBlueprint.Lib.N24_1Assembly
 import IGBlueprint.S24WindowData
 import IGBlueprint.Lib.N24_1Plane
 import IGBlueprint.S24WindowData
