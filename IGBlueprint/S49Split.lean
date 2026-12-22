@@ -1,5 +1,6 @@
 import IGBlueprint.S49SplitData
 import IGBlueprint.PreSlit
+import IGBlueprint.Lib.N49_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -18,6 +19,6 @@ theorem n49_3 (K : ℝ) (w : Word) (hK : narrow K) (hw : w.branching K) :
       let c : Fusion := ⟨K,w,u,g⟩
       let d : Fusion := ⟨K,w,v,g⟩
       c.valid ∧ d.valid ∧ (c.past = d.past → c.cell = d.cell) := by
-  sorry
+  exact Lib.N49_3Fin.n49_3 K w hK hw
 
 end IGBlueprint
