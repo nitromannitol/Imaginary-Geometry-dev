@@ -48,8 +48,8 @@ theorem n67_2 (K : ℝ) (w : Word) (u : ℂ)
       (∀ s,
         let B := (stoppedBank K w u g s).after (stoppedArm K w u g s)
         B.start = (stoppedArm K w u g s).finish ∧
-        B.finish = pt 0 ∧ B.trace ⊆ closure s.physicalRay ∧
-        ∀ y ∈ X.trace ∩ s.physicalRay, y ∈ B.trace) ∧
+        B.finish = pt 0 ∧ B.trace ⊆ closure s.opp.physicalRay ∧
+        ∀ y ∈ X.trace ∩ s.opp.physicalRay, y ∈ B.trace) ∧
       ∀ E, exteriorClose K w u g E → ∀ z ∈ H,
         let Y := stoppedLoop K w u g E
         pt z ∉ Y.trace → ∀ v ∈ A.times (pt z),
