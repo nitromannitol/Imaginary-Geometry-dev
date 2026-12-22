@@ -40,11 +40,19 @@ def Chart107 (f : SphereMap) (e : End) (d : ℝ) : Prop :=
   f (pt 0) ∈ e.near (d/2) ∧ f pole ∉ e.near (d/2) ∧
   f (pt Complex.I) ∉ e.near (d/4)
 
-/-- A good past of the far leg. -/
+/-- The least `N` such that the word dilated by `N+1` has all its new marks far away. -/
+def idx107 (n : ℕ) (W : ℝ) (w0 w : Word) : ℕ :=
+  sInf {N : ℕ | (N61_1.wdil ((N : ℝ)+1) w).ready ∧ FarExt n W w0 (N61_1.wdil ((N : ℝ)+1) w)}
+
+/-- A good past of the far leg.  The word is dilated by `a = idx107 + 1` and the chart
+is read in the coordinate `z / a`; `a = 1` when the new marks are already far. -/
 def Good107 (r : SideRun) (e : End) (i : Leg) (d : ℝ) (n : ℕ) (W : ℝ)
     (p : Past107) : Prop :=
-  (word107 i p).ready ∧ FarExt n W (base107 r.k r.s e r.u) (word107 i p) ∧
-  Chart107 p.2.2.1 e d ∧
+  (word107 i p).ready ∧
+  FarExt n W (base107 r.k r.s e r.u)
+    (N61_1.wdil ((idx107 n W (base107 r.k r.s e r.u) (word107 i p) : ℝ)+1) (word107 i p)) ∧
+  Chart107 (p.2.2.1 ∘ dilation
+    ((idx107 n W (base107 r.k r.s e r.u) (word107 i p) : ℝ)+1)⁻¹) e d ∧
   p.2.2.1 '' closure (r.outside i).physicalRay ∩ e.near (d/2) =
     closure r.s.physicalRay ∩ e.near (d/2) ∧
   p.2.2.1 '' closure (r.outside i).opp.physicalRay ∩ e.near (d/2) =
