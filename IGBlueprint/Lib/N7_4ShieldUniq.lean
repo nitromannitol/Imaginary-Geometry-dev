@@ -1489,4 +1489,3 @@ theorem aemeasurable_redraw_oneWall_right {p : Profile} {k : ℝ} (hk : ordinary
   exact joinLeft_eq hq₂ hc.2.2.2
 
 end IGBlueprint.Lib.N7_4
-

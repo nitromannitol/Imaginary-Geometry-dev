@@ -674,4 +674,3 @@ theorem setLIntegral_map_aem {X Y : Type*} [MeasurableSpace X] [MeasurableSpace 
     _ = ∫⁻ x in f ⁻¹' A, g (f x) ∂μ := setLIntegral_congr hset
 
 end IGBlueprint.Lib.N7_4
-
