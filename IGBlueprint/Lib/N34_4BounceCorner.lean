@@ -189,13 +189,9 @@ theorem two_circle_arcs {Q a b : ℂ} {r : ℝ} (hr : 0 < r) (ha : a ∈ sphere 
         push_cast
         rw [Complex.exp_two_pi_mul_I, div_one]
 
-/-- **The corner for two arcs.** `α` and `β` leave `Q`, meet only there and end on the circle of radius `ρ'`. `E` is a
-side of the two of them in that disc. `P` is the wall and the past: closed, connected, containing both arcs, with
-nothing on the side `E` near `Q` (walls and past behind the arcs are free to touch them elsewhere or from the other
-side). `p` starts at `Q` and runs in `E` off `P`, or on the two arcs. Then, in the disc of radius `ρ`, the wall
-`P ∪ Γ` with a closing arc of the circle has a corner at `Q` in the sense of `N28_2P5.Corner`, whose arc `j` is `α`
-for negative and `β` for positive parameters, and the cells are those of `P` alone. -/
-theorem two_arc_corner {Q : ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ') {α β : ℝ → ℂ}
+/-- `two_arc_corner` for any disc-like `D` inside the disc, with the length `ε` of the corner arc and the end `b` of
+the path chosen by the caller. -/
+theorem two_arc_corner_at {Q : ℂ} {ρ' : ℝ} (hρ' : 0 < ρ') {α β : ℝ → ℂ}
     (αc : ContinuousOn α (Icc 0 1)) (αi : InjOn α (Icc 0 1)) (α0 : α 0 = Q)
     (αin : ∀ x ∈ Ico (0 : ℝ) 1, α x ∈ ball Q ρ') (α1 : α 1 ∈ sphere Q ρ')
     (βc : ContinuousOn β (Icc 0 1)) (βi : InjOn β (Icc 0 1)) (β0 : β 0 = Q)
@@ -204,14 +200,14 @@ theorem two_arc_corner {Q : ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ'
     {P : Set ℂ} (Pcl : IsClosed P) (Pconn : IsPreconnected P) (αP : α '' Icc 0 1 ⊆ P) (βP : β '' Icc 0 1 ⊆ P)
     {u₀ : ℂ} (u₀mem : u₀ ∈ ball Q ρ' \ (α '' Icc 0 1 ∪ β '' Icc 0 1)) {E : Set ℂ}
     (hE : E = connectedComponentIn (ball Q ρ' \ (α '' Icc 0 1 ∪ β '' Icc 0 1)) u₀)
-    (free : ∃ N ∈ 𝓝 Q, Disjoint N (P ∩ E))
+    {D : Set ℂ} (Dopen : IsOpen D) (Dc : IsPreconnected Dᶜ) (Dsub : D ⊆ ball Q ρ')
+    {N : Set ℂ} (hfree : Disjoint N (P ∩ E)) {ε : ℝ} (ε0 : 0 < ε) (ε1 : ε < 1)
+    (hsm : ∀ x ∈ Icc (0 : ℝ) ε, α x ∈ interior N ∩ D ∧ β x ∈ interior N ∩ D)
     {p : ℝ → ℂ} {τ b : ℝ} (lt : τ < b) (pc : ContinuousOn p (Icc τ b)) (p0 : p τ = Q)
-    (pm : ∀ v ∈ Ioc τ b, (p v ∈ E ∧ p v ∉ P) ∨ p v ∈ α '' Icc 0 1 ∪ β '' Icc 0 1) :
-    ∃ (Γ : Set ℂ) (j : ℝ → ℂ) (b' : ℝ), b' ∈ Ioc τ b ∧
-      Corner (ball Q ρ) (P ∪ Γ) Γ E j p τ b' ∧
-      ball Q ρ \ (P ∪ Γ) = ball Q ρ \ P ∧ j 0 = Q ∧
-      (∀ r ∈ Icc (-1 : ℝ) 0, j r ∈ α '' Icc 0 1) ∧ ∀ r ∈ Icc (0 : ℝ) 1, j r ∈ β '' Icc 0 1 := by
-  have hρ' : 0 < ρ' := hρ.trans hρρ
+    (pm : ∀ v ∈ Ioc τ b, (p v ∈ E ∧ p v ∉ P) ∨ p v ∈ α '' Icc 0 1 ∪ β '' Icc 0 1)
+    (hsmall : ∀ v ∈ Icc τ b, p v ∈ (interior N ∩ D) ∩ ((α '' Icc ε 1)ᶜ ∩ (β '' Icc ε 1)ᶜ)) :
+    ∃ (Γ : Set ℂ) (j : ℝ → ℂ), Corner D (P ∪ Γ) Γ E j p τ b ∧ D \ (P ∪ Γ) = D \ P ∧ j 0 = Q ∧
+      (∀ r ≤ 0, j r = α (-r * ε)) ∧ ∀ r, 0 < r → j r = β (r * ε) := by
   have h01 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := left_mem_Icc.2 zero_le_one
   have h11 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := right_mem_Icc.2 zero_le_one
   have hab : α 1 ≠ β 1 := fun h => one_ne_zero (meet 1 h11 1 h11 h).1
@@ -351,21 +347,6 @@ theorem two_arc_corner {Q : ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ'
   set Γ := arc t ∪ arc w with hΓ
   have hJ : IsJordanCurve Γ := isJordanCurve_arc_union ht wfrom (hends t tsph)
   -- the arc through the corner
-  obtain ⟨N, hN, hfree⟩ := free
-  have hN' : interior N ∩ ball Q ρ ∈ 𝓝 Q :=
-    inter_mem (interior_mem_nhds.2 hN) (ball_mem_nhds Q hρ)
-  have near : ∀ γ : ℝ → ℂ, ContinuousOn γ (Icc 0 1) → γ 0 = Q →
-      ∀ᶠ x in 𝓝[Icc (0 : ℝ) 1] 0, γ x ∈ interior N ∩ ball Q ρ := fun γ γc γ0 =>
-    (γc 0 h01).tendsto.eventually (γ0.symm ▸ hN')
-  obtain ⟨δ, hδ, hδs⟩ := Metric.mem_nhdsWithin_iff.1 ((near α αc α0).and (near β βc β0))
-  set ε : ℝ := min (δ / 2) (1 / 2) with hε
-  have ε0 : 0 < ε := lt_min (by linarith) (by norm_num)
-  have ε1 : ε < 1 := lt_of_le_of_lt (min_le_right _ _) (by norm_num)
-  have hsm : ∀ x ∈ Icc (0 : ℝ) ε, α x ∈ interior N ∩ ball Q ρ ∧ β x ∈ interior N ∩ ball Q ρ := by
-    intro x hx
-    refine hδs ⟨?_, hx.1, hx.2.trans ε1.le⟩
-    rw [mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg hx.1]
-    exact lt_of_le_of_lt (hx.2.trans (min_le_left _ _)) (by linarith)
   set j : ℝ → ℂ := fun r => if r ≤ 0 then α (-r * ε) else β (r * ε) with hj
   have jl : ∀ r : ℝ, r ≤ 0 → j r = α (-r * ε) := fun r hr => ite_eq_left hr
   have jr : ∀ r : ℝ, 0 < r → j r = β (r * ε) := fun r hr => ite_eq_right hr.not_ge
@@ -389,7 +370,7 @@ theorem two_arc_corner {Q : ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ'
     rcases le_or_gt r 0 with h | h
     · exact Or.inl (jα r ⟨hr.1, h⟩)
     · exact Or.inr (jβ r ⟨h.le, hr.2⟩)
-  have jin : ∀ r ∈ Icc (-1 : ℝ) 1, j r ∈ interior N ∩ ball Q ρ := fun r hr => by
+  have jin : ∀ r ∈ Icc (-1 : ℝ) 1, j r ∈ interior N ∩ D := fun r hr => by
     rcases le_or_gt r 0 with h | h
     · rw [jl r h]
       exact (hsm _ (pl r ⟨hr.1, h⟩)).1
@@ -451,27 +432,13 @@ theorem two_arc_corner {Q : ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ'
     rintro ⟨x, hx, e⟩
     have := γi ⟨ε0.le.trans hx.1, hx.2⟩ h01 (e.trans γ0.symm)
     linarith [hx.1]
-  have hfar := inter_mem hN' (inter_mem ((far α αc αi α0).1.isOpen_compl.mem_nhds (far α αc αi α0).2)
-    ((far β βc βi β0).1.isOpen_compl.mem_nhds (far β βc βi β0).2))
-  have hpτ : ∀ᶠ v in 𝓝[Icc τ b] τ, p v ∈ (interior N ∩ ball Q ρ) ∩
-      ((α '' Icc ε 1)ᶜ ∩ (β '' Icc ε 1)ᶜ) :=
-    (pc τ (left_mem_Icc.2 lt.le)).tendsto.eventually (p0.symm ▸ hfar)
-  obtain ⟨η, hη, hηs⟩ := Metric.mem_nhdsWithin_iff.1 hpτ
-  set b' := min b (τ + η / 2) with hb'
-  have bτ : τ < b' := lt_min lt (by linarith)
-  have hsmall : ∀ v ∈ Icc τ b', p v ∈ (interior N ∩ ball Q ρ) ∩ ((α '' Icc ε 1)ᶜ ∩ (β '' Icc ε 1)ᶜ) := by
-    intro v hv
-    refine hηs ⟨?_, hv.1, hv.2.trans (min_le_left _ _)⟩
-    rw [mem_ball, Real.dist_eq, abs_of_nonneg (sub_nonneg.2 hv.1)]
-    have := hv.2.trans (min_le_right b (τ + η / 2))
-    linarith
-  have hΓS : Γ ∩ ball Q ρ ⊆ α '' Icc 0 1 ∪ β '' Icc 0 1 := by
+  have hΓS : Γ ∩ D ⊆ α '' Icc 0 1 ∪ β '' Icc 0 1 := by
     rintro z ⟨h | h, hz⟩
     · have h1 := mem_sphere.1 (tsph h)
-      have h2 := mem_ball.1 hz
+      have h2 := mem_ball.1 (Dsub hz)
       linarith
     · exact wim ▸ h
-  have hcut : ball Q ρ \ (P ∪ Γ) = ball Q ρ \ P := by
+  have hcut : D \ (P ∪ Γ) = D \ P := by
     refine Subset.antisymm (sdiff_subset_sdiff_right subset_union_left) fun z hz => ⟨hz.1, ?_⟩
     rintro (h | h)
     · exact hz.2 h
@@ -480,7 +447,7 @@ theorem two_arc_corner {Q : ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ'
   have QP : Q ∈ P := αP ⟨0, h01, α0⟩
   have hEΓ : Disjoint E Γ := hEt ▸ disjoint_left.2 fun z hz => hz.1
   have rest : Γ \ j '' Ioo (-1) 1 = arc t ∪ (α '' Icc ε 1 ∪ β '' Icc ε 1) := by
-    have jball : j '' Ioo (-1) 1 ⊆ ball Q ρ := by
+    have jball : j '' Ioo (-1) 1 ⊆ D := by
       rintro _ ⟨r, hr, rfl⟩
       exact (jin r (Ioo_subset_Icc_self hr)).2
     have αout : ∀ x ∈ Icc ε 1, α x ∉ j '' Ioo (-1) 1 := by
@@ -519,45 +486,24 @@ theorem two_arc_corner {Q : ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ'
         · exact Or.inr (Or.inr ⟨x, ⟨h, hx.2⟩, rfl⟩)
     · refine ⟨Or.inl hz, fun h => ?_⟩
       have h1 := mem_sphere.1 (tsph hz)
-      have h2 := mem_ball.1 (jball h)
+      have h2 := mem_ball.1 (Dsub (jball h))
       linarith
     · rintro _ ⟨x, hx, rfl⟩
       exact ⟨Or.inr (wim.symm ▸ Or.inl (mem_image_of_mem α ⟨ε0.le.trans hx.1, hx.2⟩)), αout x hx⟩
     · rintro _ ⟨x, hx, rfl⟩
       exact ⟨Or.inr (wim.symm ▸ Or.inr (mem_image_of_mem β ⟨ε0.le.trans hx.1, hx.2⟩)), βout x hx⟩
-  refine ⟨Γ, j, b', ⟨bτ, min_le_left _ _⟩, ?_, hcut, j0, jα, jβ⟩
+  refine ⟨Γ, j, ?_, hcut, j0, jl, jr⟩
   exact
-    { Dopen := isOpen_ball
-      Dc := by
-        have e : (ball Q ρ)ᶜ = (fun q : ℂ × ℝ => Q + q.2 * q.1) '' (sphere (0 : ℂ) 1 ×ˢ Ici ρ) := by
-          refine Subset.antisymm (fun z hz => ?_) ?_
-          · have h1 : ρ ≤ ‖z - Q‖ := by
-              rw [← dist_eq_norm]
-              exact not_lt.1 hz
-            have h2 : 0 < ‖z - Q‖ := hρ.trans_le h1
-            have h3 : (‖z - Q‖ : ℂ) ≠ 0 := by exact_mod_cast h2.ne'
-            refine ⟨((z - Q) / ‖z - Q‖, ‖z - Q‖), ⟨?_, h1⟩, ?_⟩
-            · rw [mem_sphere_zero_iff_norm, norm_div, Complex.norm_real, norm_norm, div_self h2.ne']
-            · show Q + (‖z - Q‖ : ℂ) * ((z - Q) / ‖z - Q‖) = z
-              rw [mul_div_cancel₀ _ h3]
-              ring
-          · rintro _ ⟨⟨a, s⟩, ⟨ha, hs⟩, rfl⟩ h
-            rw [mem_ball, dist_eq_norm] at h
-            simp only [add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_eq_abs] at h
-            rw [mem_sphere_zero_iff_norm.1 ha, mul_one, abs_of_nonneg (hρ.le.trans hs)] at h
-            exact absurd h (not_lt.2 hs)
-        rw [e]
-        have hS : IsPreconnected (sphere (0 : ℂ) 1) :=
-          isPreconnected_sphere (by rw [Complex.rank_real_complex]; exact Nat.one_lt_ofNat) 0 1
-        exact (hS.prod isPreconnected_Ici).image _ (by fun_prop : Continuous _).continuousOn
-      Dbdd := isBounded_ball
+    { Dopen := Dopen
+      Dc := Dc
+      Dbdd := isBounded_ball.subset Dsub
       Wcl := Pcl.union ((isCompact_Icc.image_of_continuousOn ht.1).isClosed.union
         (isCompact_Icc.image_of_continuousOn wcont).isClosed)
       Wconn := Pconn.union Q QP QΓ (IsPreconnected.union (α 1)
         ⟨0, h01, ht.2.2.1⟩ ⟨0, h01, wfrom.2.2.1⟩
         (isPreconnected_Icc.image t ht.1) (isPreconnected_Icc.image w wcont))
       Wout := fun h => by
-        have h1 := mem_ball.1 (h (Or.inr (Or.inr (wfrom.2.2.1 ▸ mem_image_of_mem w h01))))
+        have h1 := mem_ball.1 (Dsub (h (Or.inr (Or.inr (wfrom.2.2.1 ▸ mem_image_of_mem w h01)))))
         rw [mem_sphere.1 α1] at h1
         linarith
       jor := hJ
@@ -578,13 +524,13 @@ theorem two_arc_corner {Q : ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ'
         obtain ⟨z, hz, hz'⟩ := mem_closure_iff.1 h (interior N) isOpen_interior
           (jin r (Ioo_subset_Icc_self hr)).1
         exact eq_empty_iff_forall_notMem.1 h1 z ⟨⟨hz, hz'.1⟩, hz'.2⟩
-      lt := bτ
-      pc := pc.mono (Icc_subset_Icc_right (min_le_left _ _))
+      lt := lt
+      pc := pc
       p0 := p0.trans j0.symm
       pm := fun v hv => by
         have h1 := hsmall v ⟨hv.1.le, hv.2⟩
         refine ⟨h1.1.2, ?_⟩
-        rcases pm v ⟨hv.1, hv.2.trans (min_le_left _ _)⟩ with ⟨h2, h3⟩ | h2
+        rcases pm v hv with ⟨h2, h3⟩ | h2
         · refine Or.inl ⟨h2, ?_⟩
           rintro (h | h)
           · exact h3 h
@@ -597,5 +543,104 @@ theorem two_arc_corner {Q : ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ'
           · rcases lt_or_ge x ε with h | h
             · exact e ▸ βj x ⟨hx.1, h⟩
             · exact absurd ⟨x, ⟨h, hx.2⟩, e⟩ h1.2.2 }
+
+/-- **The corner for two arcs.** `α` and `β` leave `Q`, meet only there and end on the circle of radius `ρ'`. `E` is a
+side of the two of them in that disc. `P` is the wall and the past: closed, connected, containing both arcs, with
+nothing on the side `E` near `Q` (walls and past behind the arcs are free to touch them elsewhere or from the other
+side). `p` starts at `Q` and runs in `E` off `P`, or on the two arcs. Then, in the disc of radius `ρ`, the wall
+`P ∪ Γ` with a closing arc of the circle has a corner at `Q` in the sense of `N28_2P5.Corner`, whose arc `j` is `α`
+for negative and `β` for positive parameters, and the cells are those of `P` alone. -/
+theorem two_arc_corner {Q : ℂ} {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ') {α β : ℝ → ℂ}
+    (αc : ContinuousOn α (Icc 0 1)) (αi : InjOn α (Icc 0 1)) (α0 : α 0 = Q)
+    (αin : ∀ x ∈ Ico (0 : ℝ) 1, α x ∈ ball Q ρ') (α1 : α 1 ∈ sphere Q ρ')
+    (βc : ContinuousOn β (Icc 0 1)) (βi : InjOn β (Icc 0 1)) (β0 : β 0 = Q)
+    (βin : ∀ x ∈ Ico (0 : ℝ) 1, β x ∈ ball Q ρ') (β1 : β 1 ∈ sphere Q ρ')
+    (meet : ∀ x ∈ Icc (0 : ℝ) 1, ∀ y ∈ Icc (0 : ℝ) 1, α x = β y → x = 0 ∧ y = 0)
+    {P : Set ℂ} (Pcl : IsClosed P) (Pconn : IsPreconnected P) (αP : α '' Icc 0 1 ⊆ P) (βP : β '' Icc 0 1 ⊆ P)
+    {u₀ : ℂ} (u₀mem : u₀ ∈ ball Q ρ' \ (α '' Icc 0 1 ∪ β '' Icc 0 1)) {E : Set ℂ}
+    (hE : E = connectedComponentIn (ball Q ρ' \ (α '' Icc 0 1 ∪ β '' Icc 0 1)) u₀)
+    (free : ∃ N ∈ 𝓝 Q, Disjoint N (P ∩ E))
+    {p : ℝ → ℂ} {τ b : ℝ} (lt : τ < b) (pc : ContinuousOn p (Icc τ b)) (p0 : p τ = Q)
+    (pm : ∀ v ∈ Ioc τ b, (p v ∈ E ∧ p v ∉ P) ∨ p v ∈ α '' Icc 0 1 ∪ β '' Icc 0 1) :
+    ∃ (Γ : Set ℂ) (j : ℝ → ℂ) (b' : ℝ), b' ∈ Ioc τ b ∧
+      Corner (ball Q ρ) (P ∪ Γ) Γ E j p τ b' ∧
+      ball Q ρ \ (P ∪ Γ) = ball Q ρ \ P ∧ j 0 = Q ∧
+      (∀ r ∈ Icc (-1 : ℝ) 0, j r ∈ α '' Icc 0 1) ∧ ∀ r ∈ Icc (0 : ℝ) 1, j r ∈ β '' Icc 0 1 := by
+  have hρ' : 0 < ρ' := hρ.trans hρρ
+  have h01 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := left_mem_Icc.2 zero_le_one
+  obtain ⟨N, hN, hfree⟩ := free
+  have hN' : interior N ∩ ball Q ρ ∈ 𝓝 Q :=
+    inter_mem (interior_mem_nhds.2 hN) (ball_mem_nhds Q hρ)
+  have near : ∀ γ : ℝ → ℂ, ContinuousOn γ (Icc 0 1) → γ 0 = Q →
+      ∀ᶠ x in 𝓝[Icc (0 : ℝ) 1] 0, γ x ∈ interior N ∩ ball Q ρ := fun γ γc γ0 =>
+    (γc 0 h01).tendsto.eventually (γ0.symm ▸ hN')
+  obtain ⟨δ, hδ, hδs⟩ := Metric.mem_nhdsWithin_iff.1 ((near α αc α0).and (near β βc β0))
+  set ε : ℝ := min (δ / 2) (1 / 2) with hε
+  have ε0 : 0 < ε := lt_min (by linarith) (by norm_num)
+  have ε1 : ε < 1 := lt_of_le_of_lt (min_le_right _ _) (by norm_num)
+  have hsm : ∀ x ∈ Icc (0 : ℝ) ε, α x ∈ interior N ∩ ball Q ρ ∧ β x ∈ interior N ∩ ball Q ρ := by
+    intro x hx
+    refine hδs ⟨?_, hx.1, hx.2.trans ε1.le⟩
+    rw [mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg hx.1]
+    exact lt_of_le_of_lt (hx.2.trans (min_le_left _ _)) (by linarith)
+  -- a neighbourhood which sees only the first pieces of the arcs
+  have far : ∀ γ : ℝ → ℂ, ContinuousOn γ (Icc 0 1) → InjOn γ (Icc 0 1) → γ 0 = Q →
+      IsClosed (γ '' Icc ε 1) ∧ Q ∉ γ '' Icc ε 1 := by
+    intro γ γc γi γ0
+    refine ⟨(isCompact_Icc.image_of_continuousOn
+      (γc.mono (Icc_subset_Icc_left ε0.le))).isClosed, ?_⟩
+    rintro ⟨x, hx, e⟩
+    have := γi ⟨ε0.le.trans hx.1, hx.2⟩ h01 (e.trans γ0.symm)
+    linarith [hx.1]
+  have hfar := inter_mem hN' (inter_mem ((far α αc αi α0).1.isOpen_compl.mem_nhds (far α αc αi α0).2)
+    ((far β βc βi β0).1.isOpen_compl.mem_nhds (far β βc βi β0).2))
+  have hpτ : ∀ᶠ v in 𝓝[Icc τ b] τ, p v ∈ (interior N ∩ ball Q ρ) ∩
+      ((α '' Icc ε 1)ᶜ ∩ (β '' Icc ε 1)ᶜ) :=
+    (pc τ (left_mem_Icc.2 lt.le)).tendsto.eventually (p0.symm ▸ hfar)
+  obtain ⟨η, hη, hηs⟩ := Metric.mem_nhdsWithin_iff.1 hpτ
+  set b' := min b (τ + η / 2) with hb'
+  have bτ : τ < b' := lt_min lt (by linarith)
+  have hsmall : ∀ v ∈ Icc τ b', p v ∈ (interior N ∩ ball Q ρ) ∩ ((α '' Icc ε 1)ᶜ ∩ (β '' Icc ε 1)ᶜ) := by
+    intro v hv
+    refine hηs ⟨?_, hv.1, hv.2.trans (min_le_left _ _)⟩
+    rw [mem_ball, Real.dist_eq, abs_of_nonneg (sub_nonneg.2 hv.1)]
+    have := hv.2.trans (min_le_right b (τ + η / 2))
+    linarith
+  have Dc : IsPreconnected (ball Q ρ)ᶜ := by
+    have e : (ball Q ρ)ᶜ = (fun q : ℂ × ℝ => Q + q.2 * q.1) '' (sphere (0 : ℂ) 1 ×ˢ Ici ρ) := by
+      refine Subset.antisymm (fun z hz => ?_) ?_
+      · have h1 : ρ ≤ ‖z - Q‖ := by
+          rw [← dist_eq_norm]
+          exact not_lt.1 hz
+        have h2 : 0 < ‖z - Q‖ := hρ.trans_le h1
+        have h3 : (‖z - Q‖ : ℂ) ≠ 0 := by exact_mod_cast h2.ne'
+        refine ⟨((z - Q) / ‖z - Q‖, ‖z - Q‖), ⟨?_, h1⟩, ?_⟩
+        · rw [mem_sphere_zero_iff_norm, norm_div, Complex.norm_real, norm_norm, div_self h2.ne']
+        · show Q + (‖z - Q‖ : ℂ) * ((z - Q) / ‖z - Q‖) = z
+          rw [mul_div_cancel₀ _ h3]
+          ring
+      · rintro _ ⟨⟨a, s⟩, ⟨ha, hs⟩, rfl⟩ h
+        rw [mem_ball, dist_eq_norm] at h
+        simp only [add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_eq_abs] at h
+        rw [mem_sphere_zero_iff_norm.1 ha, mul_one, abs_of_nonneg (hρ.le.trans hs)] at h
+        exact absurd h (not_lt.2 hs)
+    rw [e]
+    have hS : IsPreconnected (sphere (0 : ℂ) 1) :=
+      isPreconnected_sphere (by rw [Complex.rank_real_complex]; exact Nat.one_lt_ofNat) 0 1
+    exact (hS.prod isPreconnected_Ici).image _ (by fun_prop : Continuous _).continuousOn
+  obtain ⟨Γ, j, hC, hcut, j0, jl, jr⟩ := two_arc_corner_at hρ' αc αi α0 αin α1 βc βi β0 βin β1 meet Pcl Pconn αP βP
+    u₀mem hE isOpen_ball Dc (ball_subset_ball hρρ.le) hfree ε0 ε1 hsm bτ
+    (pc.mono (Icc_subset_Icc_right (min_le_left _ _))) p0
+    (fun v hv => pm v ⟨hv.1, hv.2.trans (min_le_left _ _)⟩) hsmall
+  have eI : Icc (0 : ℝ) ε ⊆ Icc 0 1 := Icc_subset_Icc_right ε1.le
+  refine ⟨Γ, j, b', ⟨bτ, min_le_left _ _⟩, hC, hcut, j0, fun r hr => ?_, fun r hr => ?_⟩
+  · rw [jl r hr.2]
+    exact mem_image_of_mem α (eI ⟨mul_nonneg (by linarith [hr.2]) ε0.le,
+      mul_le_of_le_one_left ε0.le (by linarith [hr.1])⟩)
+  · rcases hr.1.lt_or_eq with h | h
+    · rw [jr r h]
+      exact mem_image_of_mem β (eI ⟨mul_nonneg hr.1 ε0.le, mul_le_of_le_one_left ε0.le hr.2⟩)
+    · rw [← h, j0]
+      exact ⟨0, h01, β0⟩
 
 end IGBlueprint.Lib.N34_4
