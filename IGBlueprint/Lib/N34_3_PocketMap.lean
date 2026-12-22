@@ -59,18 +59,18 @@ private lemma lens_half {l : Lens} (hv : l.valid) :
     obtain ⟨z, hz, e⟩ := hsurj hw
     exact ⟨pt z, hmem z hz, by rw [hch z hz, e]⟩
 
-theorem pocket_map_of_lens (a0 b a1 : Passage) (hs : StripData a0 b a1)
+theorem pocket_map_of_pair (a0 b a1 : Passage) (hs : StripData a0 b a1)
     (hd0 : Disjoint (range b.pos) (range a0.pos)) (hd1 : Disjoint (range b.pos) (range a1.pos))
     (hc0 : IsConnected (a0.gapRegion a1)) (hc : IsConnected (b.gapRegion a1))
-    (j : Lens) (hj : j.incident a0 a1) (hm : ∃ m : Lens, m.incident b a1) :
+    (j : Lens) (hj : j.incident a0 a1) (m : Lens) (hm : m.incident b a1) :
     ∃ (G : SphereMap) (g : ℂ → ℂ), ContinuousOn G (closure half) ∧ InjOn G (closure half) ∧
       MapsTo G half half ∧ MapsTo G (closure half) (closure half) ∧ G (pt 0) = pt 0 ∧
       G pole = pole ∧ (∀ z ∈ closure H \ {(0:ℂ)}, G (pt z) = pt (g z)) ∧
       MapsTo g (closure H \ {(0:ℂ)}) (closure H \ {(0:ℂ)}) ∧ DifferentiableOn ℂ g H ∧
       BijOn (j.liftMap ∘ g) H (b.gapRegion a1) ∧
       g '' {z | z.im = 0 ∧ z.re < 0} = {z | z.im = 0 ∧ z.re < 0} ∧
-      j.liftMap '' (g '' {z | z.im = 0 ∧ 0 < z.re}) = range b.pos := by
-  obtain ⟨m, hm⟩ := hm
+      j.liftMap '' (g '' {z | z.im = 0 ∧ 0 < z.re}) = range b.pos ∧
+      ∀ z ∈ closure H \ {(0:ℂ)}, j.chart (pt (g z)) = m.chart (pt z) := by
   have ha0 := properLine_of_line hs.1
   have hb := properLine_of_line hs.2.1
   have ha1 := properLine_of_line hs.2.2.1
@@ -224,7 +224,9 @@ theorem pocket_map_of_lens (a0 b a1 : Passage) (hs : StripData a0 b a1)
     change 0 < (1:ℝ) * x ↔ 0 < x
     rw [one_mul]
   refine ⟨G, g, ?_, hGinj, hGhalf, fun x hx => (hGmem x hx).1, hG0, hGp,
-    fun z hz => (hGg z hz).1, fun z hz => (hGg z hz).2, hgd, ?_, ?_, ?_⟩
+    fun z hz => (hGg z hz).1, fun z hz => (hGg z hz).2, hgd, ?_, ?_, ?_, fun z hz => by
+      rw [← (hGg z hz).1]
+      exact (hGmem _ (hcl z hz.1)).2⟩
   · have hK : IsCompact (closure half : Set Sph) := isClosed_closure.isCompact
     have hinv := IGBlueprint.Lib.LiftedFuture.continuousOn_invFunOn hK hj.1.2.2.1 hjbij.injOn
     rw [hjbij.image_eq] at hinv
@@ -294,5 +296,21 @@ theorem pocket_map_of_lens (a0 b a1 : Passage) (hs : StripData a0 b a1)
       rw [hval x hx0]
       change unpack (m.chart (realPt x)) = b.pos t
       rw [e, unpack_packed]
+
+theorem pocket_map_of_lens (a0 b a1 : Passage) (hs : StripData a0 b a1)
+    (hd0 : Disjoint (range b.pos) (range a0.pos)) (hd1 : Disjoint (range b.pos) (range a1.pos))
+    (hc0 : IsConnected (a0.gapRegion a1)) (hc : IsConnected (b.gapRegion a1))
+    (j : Lens) (hj : j.incident a0 a1) (hm : ∃ m : Lens, m.incident b a1) :
+    ∃ (G : SphereMap) (g : ℂ → ℂ), ContinuousOn G (closure half) ∧ InjOn G (closure half) ∧
+      MapsTo G half half ∧ MapsTo G (closure half) (closure half) ∧ G (pt 0) = pt 0 ∧
+      G pole = pole ∧ (∀ z ∈ closure H \ {(0:ℂ)}, G (pt z) = pt (g z)) ∧
+      MapsTo g (closure H \ {(0:ℂ)}) (closure H \ {(0:ℂ)}) ∧ DifferentiableOn ℂ g H ∧
+      BijOn (j.liftMap ∘ g) H (b.gapRegion a1) ∧
+      g '' {z | z.im = 0 ∧ z.re < 0} = {z | z.im = 0 ∧ z.re < 0} ∧
+      j.liftMap '' (g '' {z | z.im = 0 ∧ 0 < z.re}) = range b.pos := by
+  obtain ⟨m, hm⟩ := hm
+  obtain ⟨G, g, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, -⟩ :=
+    pocket_map_of_pair a0 b a1 hs hd0 hd1 hc0 hc j hj m hm
+  exact ⟨G, g, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
 
 end IGBlueprint.Lib.N34_3
