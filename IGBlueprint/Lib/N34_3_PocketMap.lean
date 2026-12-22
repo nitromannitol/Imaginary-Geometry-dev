@@ -21,7 +21,7 @@ private lemma comp_eq {A U : Set ℂ} (h : IsComp A U) (hA : IsConnected A) : U 
   exact hA.isPreconnected.connectedComponentIn hx
 
 /-- What a valid lens gives on the open half plane. -/
-private lemma lens_half {l : Lens} (hv : l.valid) :
+lemma lens_half {l : Lens} (hv : l.valid) :
     BijOn l.liftMap H (points l.dom) ∧ DifferentiableOn ℂ l.liftMap H ∧
       (∀ z ∈ H, l.chart (pt z) = packed (l.liftMap z)) ∧ BijOn l.chart half l.room := by
   obtain ⟨⟨-, -, hbij, -, hdiff⟩, hmaps, -, hcl, -⟩ := hv
