@@ -187,7 +187,7 @@ node	declaration	title	file	state	external_theorems
 39.1	IGBlueprint.n39_1	Ends accessible at bounded condenser capacity	IGBlueprint/S39Ends.lean	strict	
 39.2	IGBlueprint.n39_2	A blocking pocket at two	IGBlueprint/S39Trial.lean	strict	
 39.3	IGBlueprint.n39_3	Stability under a small-capacity obstacle	IGBlueprint/S39Trial.lean	strict	
-39.4	IGBlueprint.n39_4	Bounded-domain inverse at two	IGBlueprint/S39Trial.lean	open	
+39.4	IGBlueprint.n39_4	Bounded-domain inverse at two	IGBlueprint/S39Trial.lean	strict	
 40.1	IGBlueprint.n40_1	Changing the stopping dictionary at fresh tips	IGBlueprint/S40Dictionary.lean	strict	
 40.2	IGBlueprint.n40_2	Lift of a finite strict program	IGBlueprint/S40Programs.lean	strict	
 40.3	IGBlueprint.n40_3	Confinement through a switch at contact	IGBlueprint/S40Programs.lean	strict	
