@@ -19,7 +19,8 @@ theorem plane_sample {k : ℝ} (hk : flowing k) {N : Nest} (hN : N.valid)
     {T' : Set (Curve × Fld N.middle.inside)} (hT' : MeasurableSet T')
     (hown : ∀ (o : Opening) (e : PlaneRay) (ρ s : ℝ)
       (J : Measure (Curve × Fld N.middle.inside)), -2 < ρ → o.a = e.lifted ρ s →
-      o.usable N → baseLaunch.matchesOn N k o.model → o.tested N k J → ∀ᵐ y ∂J, y ∈ T')
+      o.usable N → (ρ = 0 ∨ baseLaunch.matchesOn N k o.model) →
+      o.tested N k J → ∀ᵐ y ∂J, y ∈ T')
     {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {e : Ω → PlaneRay} {H : Ω → PlaneField}
     {γ : Ω → Ray}
     (hlaw : HasLawOn P (fun x => (e x, reduceField (Seed.flow k 0 0).r (H x)))
@@ -29,14 +30,16 @@ theorem plane_sample {k : ℝ} (hk : flowing k) {N : Nest} (hN : N.valid)
     (s : ℝ) (j : ℕ) (w : ℂ) (r x : ℝ) :
     ∀ᵐ ω ∂P, s < Ray.endTime ⊤ (γ ω) j →
       ∀ o : Opening, o = ⟨(γ ω j).lifted (Seed.flow k 0 0).ρ s, w, r, x⟩ →
-      o.usable N → o.unforced → baseLaunch.matchesOn N k o.model →
+      o.usable N → o.unforced →
+      ((Seed.flow k 0 0).ρ = 0 ∨ baseLaunch.matchesOn N k o.model) →
       MapsTo (localCoord ((γ ω j).inv s) ∘ o.f)
         (closure (points N.outer.inside)) (points (exhauster ⊤ j)) →
       o.fromExit N (Seed.flow k 0 0) s ((γ ω j, H ω) : ExitPair ⊤) ∈ T' := by
   set p := Seed.flow k 0 0 with hpd
   have hp : p.good := N27_1.flow_good' hk
   have hcut := plane_aligned hk (fun z => ∀ o : Opening, o = ⟨z.1.lifted p.ρ s, w, r, x⟩ →
-      o.usable N → o.unforced → baseLaunch.matchesOn N k o.model →
+      o.usable N → o.unforced →
+      ((Seed.flow k 0 0).ρ = 0 ∨ baseLaunch.matchesOn N k o.model) →
       o.fromExit N p s ((z.1, z.2) : ExitPair ⊤) ∈ T')
     (fun L hL J hSF hGeo hRaw => by
       letI := hSF
@@ -90,9 +93,27 @@ theorem plane_sample {k : ℝ} (hk : flowing k) {N : Nest} (hN : N.valid)
   rw [hγj, h1]
   exact hmem'
 
-/-- **`ownTests`.** -/
-theorem ownTests {k : ℝ} (hk : flowing k) : OwnTests k := by
-  intro N hN
+/-- The own tests, where a force point of weight zero needs no matching. -/
+theorem ownTests_weak {k : ℝ} (hk : flowing k) (N : Nest) (hN : N.valid) :
+    ∃ G : Fld N.middle.inside → Curve, Measurable G ∧
+      (∀ B : Launch, B.valid N → baseLaunch.matchesOn N k B →
+        ∀ᵐ p ∂paired k B.word, G (B.localField N k p.2) = B.segment N p.1) ∧
+      ∀ {Ω' : Type} [MeasurableSpace Ω'] (d : Background) (P : Measure Ω')
+        (z : Fin 2 → ℂ) (θ : Fin 2 → ℝ) (h : Ω' → Fld d.U) (γ : Ω' → Fin 2 → Ray),
+        OrdinaryFamily d k P z θ h γ → ∀ (i : Fin 2) (s : ℚ) (j : ℕ)
+        (w : ℂ) (r x : ℝ) (T : Set (Curve × Fld N.middle.inside)),
+        (∀ᵐ y ∂baseLaunch.experiment N k, y ∈ T) →
+        ∀ᵐ ω ∂P,
+          let U := around d.U (z i)
+          let p := Seed.flow k 0 0
+          let e := γ ω i j
+          let o : Opening := ⟨e.lifted p.ρ s,w,r,x⟩
+          let y := o.fromExit N p s (e,moveField U (z i) (θ i * p.σ) (h ω))
+          (s : ℝ) < Ray.endTime U (γ ω i) j → o.usable N → o.unforced →
+          (p.ρ = 0 ∨ baseLaunch.matchesOn N k o.model) →
+          MapsTo (localCoord (e.inv s) ∘ o.f)
+            (closure (points N.outer.inside)) (points (exhauster U j)) →
+          G y.2 = y.1 ∧ y ∈ T := by
   obtain ⟨G, hG, huniv, hcore⟩ := own_core hk hN
   refine ⟨G, hG, huniv, ?_⟩
   intro Ω' _ d P z θ h γ hfam i s j w r x T hT
@@ -120,5 +141,15 @@ theorem ownTests {k : ℝ} (hk : flowing k) : OwnTests k := by
     filter_upwards [ae_of_ae_map hcase.1 hprop] with ω hω
     intro hs hu hun hm hmaps
     exact hgood _ (hω hs _ rfl hu hun hm hmaps)
+
+/-- **`ownTests`.** -/
+theorem ownTests {k : ℝ} (hk : flowing k) : OwnTests k := by
+  intro N hN
+  obtain ⟨G, hG, huniv, h⟩ := ownTests_weak hk N hN
+  refine ⟨G, hG, huniv, ?_⟩
+  intro Ω' _ d P z θ h' γ hfam i s j w r x T hT
+  filter_upwards [h d P z θ h' γ hfam i s j w r x T hT] with ω hω
+  intro U p e o y hs hu hun hm hmaps
+  exact hω hs hu hun (Or.inr hm) hmaps
 
 end IGBlueprint.Lib.N27_3
