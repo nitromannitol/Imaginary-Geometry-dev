@@ -4,6 +4,7 @@ import IGBlueprint.Lib.N7_1
 import IGBlueprint.Lib.N7_1Core
 import IGBlueprint.Lib.N7_2Root
 import IGBlueprint.Lib.N7_3
+import IGBlueprint.Lib.N7_4Root
 
 set_option autoImplicit false
 noncomputable section
@@ -52,6 +53,7 @@ theorem n7_3 (k : ℝ) (s : Side) (u : Wall) (hk : ordinary k) (hu : u.valid) :
 Both conditionals, even for the full records, and hence invariance. -/
 theorem n7_4 (k : ℝ) (p : Profile) (hk : ordinary k) (hp : p.valid) (he : p.endsOK) :
     0 < p.mass k ∧ p.balanced k (p.ordinaryLaw k) ∧ p.stationary k (p.ordinaryLaw k) := by
-  sorry
+  exact Lib.N7_4.n7_4_root k p hk hp he (fun q hq => n7_2 k q hk hq)
+    (fun s u hu => n7_3 k s u hk hu)
 
 end IGBlueprint
