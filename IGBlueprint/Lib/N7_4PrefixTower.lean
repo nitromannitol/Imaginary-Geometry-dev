@@ -228,7 +228,7 @@ theorem ae_of_tower_disintegrate {Ω α β : Type}
     [MeasurableSpace Ω] [StandardBorelSpace Ω] [Nonempty Ω]
     [MeasurableSpace α] [StandardBorelSpace α] [Nonempty α]
     [MeasurableSpace β] [StandardBorelSpace β] [Nonempty β]
-    {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {μ : Measure Ω} [IsFiniteMeasure μ]
     {X : Ω → β} {Z : Ω → α} {Φ : β → α}
     (hXm : Measurable X) (hZm : Measurable Z) (hΦm : Measurable Φ)
     (hZ_eq : Z =ᵐ[μ] Φ ∘ X)
@@ -240,16 +240,16 @@ theorem ae_of_tower_disintegrate {Ω α β : Type}
     ∀ᵐ ω ∂μ, ω ∈ E := by
   let π_Z : Measure (α × Ω) := μ.map (fun ω => (Z ω, ω))
   let π_X : Measure (β × Ω) := μ.map (fun ω => (X ω, ω))
-  haveI : IsProbabilityMeasure π_Z := (Measure.isProbabilityMeasure_map_iff (hZm.prodMk measurable_id).aemeasurable).2 inferInstance
-  haveI : IsProbabilityMeasure π_X := (Measure.isProbabilityMeasure_map_iff (hXm.prodMk measurable_id).aemeasurable).2 inferInstance
+  haveI : IsFiniteMeasure π_Z := Measure.isFiniteMeasure_map μ _
+  haveI : IsFiniteMeasure π_X := Measure.isFiniteMeasure_map μ _
   let κ_Z : Kernel α Ω := π_Z.condKernel
   let κ_X : Kernel β Ω := π_X.condKernel
   have hfst_Z : π_Z.fst = μ.map Z := Measure.fst_map_prodMk hZm measurable_id
   have hfst_X : π_X.fst = μ.map X := Measure.fst_map_prodMk hXm measurable_id
   -- Disintegrate `μ.map X` along `Φ : β → α` into `(μ.map Z) ⊗ₘ ν`!
   let π_Φ : Measure (α × β) := (μ.map X).map (fun x => (Φ x, x))
-  haveI : IsProbabilityMeasure (μ.map X) := (Measure.isProbabilityMeasure_map_iff hXm.aemeasurable).2 inferInstance
-  haveI : IsProbabilityMeasure π_Φ := (Measure.isProbabilityMeasure_map_iff (hΦm.prodMk measurable_id).aemeasurable).2 inferInstance
+  haveI : IsFiniteMeasure (μ.map X) := Measure.isFiniteMeasure_map μ _
+  haveI : IsFiniteMeasure π_Φ := Measure.isFiniteMeasure_map (μ.map X) _
   let ν : Kernel α β := π_Φ.condKernel
   have hfst_Φ : π_Φ.fst = μ.map Z :=
     (Measure.fst_map_prodMk hΦm measurable_id).trans
@@ -358,6 +358,42 @@ theorem ae_of_tower_disintegrate {Ω α β : Type}
     filter_upwards [hQX, hPZz_x] with ω ⟨hPXω, hXω, hZω⟩ hPZω
     exact hdet z x ω (hZω.trans hΦx) hXω hPZω hPXω
   exact ae_iff.1 hE_x
+
+/-- Version of `ae_of_tower_disintegrate` in which the deterministic step only holds
+`μ`-almost surely. -/
+theorem ae_of_tower_disintegrate_ae {Ω α β : Type}
+    [MeasurableSpace Ω] [StandardBorelSpace Ω] [Nonempty Ω]
+    [MeasurableSpace α] [StandardBorelSpace α] [Nonempty α]
+    [MeasurableSpace β] [StandardBorelSpace β] [Nonempty β]
+    {μ : Measure Ω} [IsFiniteMeasure μ]
+    {X : Ω → β} {Z : Ω → α} {Φ : β → α}
+    (hXm : Measurable X) (hZm : Measurable Z) (hΦm : Measurable Φ)
+    (hZ_eq : Z =ᵐ[μ] Φ ∘ X)
+    {E : Set Ω} (hEm : MeasurableSet E)
+    {P_Z : α → Ω → Prop} {P_X : β → Ω → Prop}
+    (hPZ : ∀ᵐ z ∂μ.map Z, ∀ᵐ ω ∂(μ.map (fun ω => (Z ω, ω))).condKernel z, P_Z z ω)
+    (hPX : ∀ᵐ x ∂μ.map X, ∀ᵐ ω ∂(μ.map (fun ω => (X ω, ω))).condKernel x, P_X x ω)
+    (hdet : ∀ᵐ ω ∂μ, P_Z (Z ω) ω → P_X (X ω) ω → ω ∈ E) :
+    ∀ᵐ ω ∂μ, ω ∈ E := by
+  obtain ⟨N, hN_sub, hNm, hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hdet)
+  haveI : IsFiniteMeasure (μ.map (fun ω => (X ω, ω))) := Measure.isFiniteMeasure_map μ _
+  have h1 : ∀ᵐ p ∂μ.map (fun ω => (X ω, ω)), p.2 ∉ N := by
+    refine (ae_map_iff (hXm.prodMk measurable_id).aemeasurable (measurable_snd hNm).compl).2 ?_
+    exact measure_eq_zero_iff_ae_notMem.1 hN0
+  rw [← (μ.map (fun ω => (X ω, ω))).disintegrate (μ.map (fun ω => (X ω, ω))).condKernel] at h1
+  have h2 := Measure.ae_ae_of_ae_compProd h1
+  rw [Measure.fst_map_prodMk hXm measurable_id'] at h2
+  refine ae_of_tower_disintegrate hXm hZm hΦm hZ_eq hEm (P_Z := P_Z)
+    (P_X := fun x ω => P_X x ω ∧ ω ∉ N) hPZ ?_ ?_
+  · filter_upwards [hPX, h2] with x hx hxN
+    filter_upwards [hx, hxN] with ω h h'
+    exact ⟨h, h'⟩
+  · intro z x ω hz hx hPZω hPXω
+    have hgood : P_Z (Z ω) ω → P_X (X ω) ω → ω ∈ E := by
+      by_contra hcon
+      exact hPXω.2 (hN_sub hcon)
+    rw [hz, hx] at hgood
+    exact hgood hPZω hPXω.1
 
 /-! ### 3. Comparison 2: Step-by-step ambient-to-pocket cursor coupling on `restrictedPaired p k` -/
 
