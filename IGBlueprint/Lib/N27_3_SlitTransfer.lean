@@ -12,6 +12,14 @@ import IGBlueprint.Lib.N8_2ArcCharts
 import IGBlueprint.Lib.N15_6
 import IGBlueprint.Lib.N4_5
 import IGBlueprint.Lib.N27_1_RegularPairs
+import IGBlueprint.Lib.N27_3LaunchRead
+import IGBlueprint.Lib.N27_3RaySupport
+import IGBlueprint.Lib.N27_3_DiskStop
+import IGBlueprint.Lib.N15_3Up
+import IGBlueprint.Lib.N27_4_ArcClock
+import IGBlueprint.Lib.N4_1Avoid
+import IGBlueprint.Lib.N27_1OpeningLift
+import IGBlueprint.Lib.N27_1ChartCond
 
 /-! Node 27.3, `slitTransfer`: a universal local decoder of the nest `N`, read in the chart of the
 slit disk, gives the slit segment of an actual ray. -/
@@ -120,7 +128,8 @@ theorem meets_edge {k : ℝ} (hk : 0 < k) {N M : Nest} (hN : N.valid) (hM : M.va
     ∀ᵐ p ∂paired k w,
       ((N4_6.idLaunch w).segment M p.1).start = pt 0 ∧
       ((N4_6.idLaunch w).segment M p.1).trace ⊆ closure half ∧
-      (((N4_6.idLaunch w).segment M p.1).trace ∩ B.embed '' N.inner.edge.trace).Nonempty := by
+      (((N4_6.idLaunch w).segment M p.1).trace ∩ B.embed '' N.inner.edge.trace).Nonempty ∧
+      ((N4_6.idLaunch w).segment M p.1).finish ∈ M.inner.edge.trace := by
   have hfin : ∀ᵐ p ∂paired k w, p.1.finish = pole := by
     have h := N15_2.ae_finish_pole hk hw.1 hL hR
     rw [← N15_6.paired_fst hk hw.1] at h
@@ -158,8 +167,26 @@ theorem meets_edge {k : ℝ} (hk : 0 < k) {N M : Nest} (hN : N.valid) (hM : M.va
         (image_mono (Icc_subset_Icc_right (N4_1.firstTime_mem c F).2))
     refine ⟨?_, hsub'.trans hc⟩
     rw [N27_4.start_through_eq, h0]
+  have hcF : ¬Disjoint c.trace F := by
+    intro hd
+    have h1 : c.through F = c := IGBlueprint.Lib.N6_3Box.through_eq_self hd
+    rw [show (N4_6.idLaunch w).embed = id from rfl, image_id, image_id, h1] at hsub
+    have h3 : pole ∈ closure (onSphere M.inner.inside) := by
+      rw [← hpole]
+      exact hsub (N8_2Arc.finish_mem_trace c)
+    exact hY.2.2.2.2.2.1 ⟨pole, N4_1.closure_inner_subset hM h3, rfl⟩
+  have hfinF : (c.through F).finish ∈ F := by
+    obtain ⟨y, ⟨t, ht, rfl⟩, hy⟩ := not_disjoint_iff.1 hcF
+    have hFc : IsClosed F := N9_8.isClosed_trace _
+    rw [Curve.through, N1_1J.part_finish]
+    by_cases h1 : c.firstTime F < 1
+    · exact N27_4.run_firstTime_mem hFc h1
+    · have h2 : c.firstTime F = 1 := le_antisymm (N4_1.firstTime_mem c F).2 (not_lt.1 h1)
+      have h3 : t = 1 := le_antisymm ht.2 (h2 ▸ N4_1.firstTime_le ht hy)
+      rw [h2, ← h3]
+      exact hy
   rw [hseg]
-  refine ⟨hstart.1, hstart.2, ?_⟩
+  refine ⟨hstart.1, hstart.2, ?_, hfinF⟩
   rw [← not_disjoint_iff_nonempty_inter]
   intro hd
   have h1 : (c.through F).through E = c.through F := IGBlueprint.Lib.N6_3Box.through_eq_self hd
@@ -355,5 +382,473 @@ theorem exists_fill {Ω : Type*} [MeasurableSpace Ω] (ψ : Ω × ℂ → ℂ) (
   filter_upwards [hmem, hgood] with m h1 h2
   by_contra h3
   exact h2 ⟨h1, fun e => h3 e.symm⟩
+
+/-- A curve from the tip which ends on the inner edge of the listed nest meets the image of the
+inner edge of the launch. -/
+theorem meets_of_finish {N M : Nest} (hN : N.valid) (hM : M.valid) {B : Launch} (hB : B.valid N)
+    (hmap : MapsTo (localCoord B.embed) (closure (points N.outer.inside))
+      (closure (points M.inner.inside)))
+    {c : Curve} (h0 : c.start = pt 0) (hc : c.trace ⊆ closure half)
+    (hf : c.finish ∈ M.inner.edge.trace) :
+    (c.trace ∩ B.embed '' N.inner.edge.trace).Nonempty := by
+  rw [← not_disjoint_iff_nonempty_inter]
+  intro hd
+  have h1 : c.through (B.embed '' N.inner.edge.trace) = c :=
+    IGBlueprint.Lib.N6_3Box.through_eq_self hd
+  have h2 := N4_1.segment_trace_subset (N := N) hN hB h0 hc
+  rw [h1] at h2
+  exact disjoint_left.1 (inner_misses_edge hN hM hB hmap) (h2 (N8_2Arc.finish_mem_trace c)) hf
+
+/-- The tests of the stopped openings along the rays of an ordinary family. -/
+theorem hist_tests {k : ℝ} (hk : flowing k) {N : Nest} (hN : N.valid)
+    {T' : Set (MarkedHistory × (Curve × Fld N.middle.inside))} (hT' : MeasurableSet T')
+    {Qh : MarkedHistory → Prop} (w : ℂ) (r x : ℝ)
+    (hown : ∀ (c : MarkedHistory) (J : Measure (Curve × Fld N.middle.inside)),
+      c.2 ∈ N20_0.planeCont → Qh c →
+      (N27_1.CapOpening.opening (Seed.flow k 0 0).ρ ⟨w, r, x⟩ c).usable N →
+      baseLaunch.matchesOn N k (N27_1.CapOpening.opening (Seed.flow k 0 0).ρ ⟨w, r, x⟩ c).model →
+      (N27_1.CapOpening.opening (Seed.flow k 0 0).ρ ⟨w, r, x⟩ c).tested N k J →
+      ∀ᵐ v ∂J, (c, v) ∈ T')
+    {Ω : Type} [MeasurableSpace Ω] (d : Background) (P : Measure Ω) (z : Fin 2 → ℂ)
+    (θ : Fin 2 → ℝ) (h : Ω → Fld d.U) (γ : Ω → Fin 2 → Ray)
+    (hfam : OrdinaryFamily d k P z θ h γ) (i : Fin 2) {Kc : Set ℂ} (hKc : IsClosed Kc)
+    (r₀ s₀ : ℝ) (j : ℕ) :
+    ∀ᵐ ω ∂P, ∀ (σ : ℝ), σ = diskStop Kc r₀ s₀ (exhauster (around d.U (z i)) j) (γ ω i j) →
+      σ < Ray.endTime (around d.U (z i)) (γ ω i) j →
+      ∀ o : Opening, o = ⟨(γ ω i j).lifted (Seed.flow k 0 0).ρ σ, w, r, x⟩ →
+      o.usable N → o.unforced → baseLaunch.matchesOn N k o.model →
+      MapsTo (localCoord ((γ ω i j).inv σ) ∘ o.f) (closure (points N.outer.inside))
+        (points (exhauster (around d.U (z i)) j)) →
+      Qh (σ, (γ ω i j).absolute σ) →
+      ((σ, (γ ω i j).absolute σ),
+        o.fromExit N (Seed.flow k 0 0) σ
+          ((γ ω i j, moveField (around d.U (z i)) (z i) (θ i * (Seed.flow k 0 0).σ) (h ω)) :
+            ExitPair (around d.U (z i)))) ∈ T' := by
+  obtain ⟨-, hfit, hP, hlaw, hray, -⟩ := hfam
+  have hS := hray i
+  by_cases htop : d.U = ⊤
+  · simp only [RaySample, htop, ↓reduceIte] at hS
+    obtain ⟨_, _, e, heLaw, hseq⟩ := hS
+    have hU : around d.U (z i) = ⊤ := by simp [around, htop]
+    have hpl := hist_sample hk hN hT' w r x hown (γ := fun ω => γ ω i) heLaw hseq hKc r₀ s₀ j
+    rw [hU]
+    filter_upwards [hpl] with ω hω σ hσ hs o ho hu hun hm hmaps hq
+    subst hσ
+    exact hω hs o ho hu hun hm hmaps hq
+  · obtain ⟨hzU, -, hcase⟩ := hS
+    dsimp only at hcase
+    rw [if_neg htop] at hcase
+    have hU : properData (around d.U (z i))
+        (fun v => d.m (v + z i) + θ i * (Seed.flow k 0 0).σ) :=
+      N25_1.properData_around hfit.1 hfit.2.1 htop hzU _
+    have hprop := hist_proper hk hN hU hT' w r x hown hKc r₀ s₀ j
+    rw [← hcase.2] at hprop
+    filter_upwards [ae_of_ae_map hcase.1 hprop] with ω hω σ hσ hs o ho hu hun hm hmaps hq
+    subst hσ
+    exact hω hs o ho hu hun hm hmaps hq
+
+/-- The listed openings carry a measurable chart of the slit disk. -/
+def slitHist (k : ℝ) (T : N27_1.CapOpening.Template) (N M : Nest)
+    (φ : MarkedHistory × ℂ → ℂ) (hist : MarkedHistory) : Prop :=
+  ∃ (φ' : SphereMap) (β' : ℂ → ℝ),
+    let B : Launch := ⟨(N27_1.CapOpening.opening (Seed.flow k 0 0).ρ T hist).word, φ', β'⟩
+    B.valid N ∧ baseLaunch.matchesOn N k B ∧
+    MapsTo (localCoord φ') (closure (points N.outer.inside))
+      (closure (points M.inner.inside)) ∧
+    ∀ w' ∈ points N.outer.inside, localCoord φ' w' = φ (hist, w')
+
+/-- The measurable event of a decoded tested read. -/
+def slitSet (N M : Nest) (G : Fld N.middle.inside → Curve)
+    (R : MarkedHistory × (Curve × Fld M.middle.inside) → Fld N.middle.inside × Curve) :
+    Set (MarkedHistory × (Curve × Fld M.middle.inside)) :=
+  {q | q.2.1.start = pt 0 ∧ q.2.1.trace ⊆ closure half ∧ q.2.1.finish ∈ M.inner.edge.trace ∧
+    G (R q).1 = (R q).2}
+
+theorem measurableSet_slitSet (N M : Nest) {G : Fld N.middle.inside → Curve} (hG : Measurable G)
+    {R : MarkedHistory × (Curve × Fld M.middle.inside) → Fld N.middle.inside × Curve}
+    (hR : Measurable R) : MeasurableSet (slitSet N M G R) := by
+  have hc : Measurable fun q : MarkedHistory × (Curve × Fld M.middle.inside) => q.2.1 :=
+    measurable_fst.comp measurable_snd
+  have h1 : MeasurableSet {c : Curve | c.start = pt 0} :=
+    N1_1.measurable_start (measurableSet_singleton _)
+  have h2 : MeasurableSet {c : Curve | c.trace ⊆ closure half} := by
+    have e : {c : Curve | c.trace ⊆ closure half}
+        = ⋂ q : ℚ, {c : Curve | c.run q ∈ closure half} := by
+      ext c
+      rw [mem_iInter]
+      constructor
+      · exact fun h q => h (N9_8.run_mem_trace c q)
+      · intro h y hy
+        refine closure_minimal ?_ isClosed_closure ((N15_3.trace_iff c y).1 hy)
+        rintro _ ⟨q, rfl⟩
+        exact h q
+    rw [e]
+    exact MeasurableSet.iInter fun q => N1_1.measurable_run _ isClosed_closure.measurableSet
+  have h3 : MeasurableSet {c : Curve | c.finish ∈ M.inner.edge.trace} :=
+    N1_1.measurable_finish (N9_8.isClosed_trace _).measurableSet
+  have h4 : MeasurableSet {q | G (R q).1 = (R q).2} :=
+    measurableSet_eq_fun (hG.comp (measurable_fst.comp hR)) (measurable_snd.comp hR)
+  exact (hc h1).inter ((hc h2).inter ((hc h3).inter h4))
+
+/-- **`slitTransfer`.** -/
+theorem slitTransfer (k : ℝ) (hk : flowing k) : SlitTransfer k := by
+  intro L Φ hΦ Ω _ d P z θ h γ hfam N hN G hG huniv c hc
+  set p : Seed := Seed.flow k 0 0 with hpd
+  have hρ : -2 < p.ρ := by
+    have h4 := hk.2
+    simp only [hpd, Seed.flow, mul_zero, zero_div, add_zero]
+    linarith
+  -- the statement for one ray, one stop and one listed opening
+  have key : ∀ (i : Fin 2) (r s₀ : ℚ) (n idx : ℕ), ∀ᵐ x ∂P, ∀ (u τ σ : ℝ) (α : ℂ → ℝ),
+      let a := Passage.ray d.U (z i) (γ x i) k (θ i)
+      Cut a c r u τ σ → τ < s₀ → τ < Ray.endTime (around d.U (z i)) (γ x i) n →
+      ∀ (e : PlaneRay), e.generated → e ∈ N20_0.planeCont →
+        γ x i n = e.exitRay (exhauster (around d.U (z i)) n) →
+        Transfer.regular d.U (z i) (γ x i) →
+      ∀ (φ' : SphereMap) (β' : ℂ → ℝ),
+        let o : Opening := ⟨(γ x i n).lifted p.ρ τ, (L idx).1.1, (L idx).1.2.1, (L idx).1.2.2⟩
+        let M := (L idx).2
+        let B : Launch := ⟨o.word, φ', β'⟩
+        o.usable M → o.unforced → baseLaunch.matchesOn M k o.model →
+        MapsTo (localCoord ((γ x i n).inv τ) ∘ o.f) (closure (points M.outer.inside))
+          (points (exhauster (around d.U (z i)) n)) →
+        B.valid N → baseLaunch.matchesOn N k B →
+        MapsTo (localCoord φ') (closure (points N.outer.inside))
+          (closure (points M.inner.inside)) →
+        (∀ w ∈ onSphere N.outer.inside,
+          φ' w = pt (o.inv ((γ x i n).jCoord τ (value (Φ c (a.piece u τ) w) - z i)))) →
+        ∀ f : Fld d.U,
+          let y := o.fromExit M p τ
+            (γ x i n, moveField (around d.U (z i)) (z i) (θ i * p.σ) f)
+          coordField N.middle.inside (localCoord φ') β' (chi k) y.2
+              = coordField N.middle.inside (localCoord (Φ c (a.piece u τ))) α (chi k) f →
+          B.segment N y.1 = slitSegment ⟨Word.bare, Φ c (a.piece u τ), α⟩ N (a.piece τ σ) →
+          f = h x →
+          G (coordField N.middle.inside (localCoord (Φ c (a.piece u τ))) α (chi k) (h x))
+            = slitSegment ⟨Word.bare, Φ c (a.piece u τ), α⟩ N (a.piece τ σ) := by
+    intro i r s₀ n idx
+    set M := (L idx).2 with hMd
+    by_cases hM : M.valid
+    swap
+    · refine Eventually.of_forall fun x => ?_
+      intro u τ σ α a _ _ _ e _ _ _ _ φ' β' o M' B husable
+      exact absurd husable.2.1 hM
+    set T : N27_1.CapOpening.Template := ⟨(L idx).1.1, (L idx).1.2.1, (L idx).1.2.2⟩ with hTd
+    set U := around d.U (z i) with hUd
+    set W := exhauster U n with hWd
+    set Kc : Set ℂ := {w | w + z i ∉ c.inn.disk} with hKcd
+    have hKc : IsClosed Kc :=
+      (isOpen_ball.preimage (continuous_add_const (z i))).isClosed_compl
+    set F := closure c.out.disk with hFd
+    have hzF : z i ∉ F := hc.2 i
+    set K := closure (points M.inner.inside) ∩ {w : ℂ | 0 ≤ w.im} with hKd
+    have hKcompact : IsCompact K :=
+      (N4_1.isCompact_closure_cap hM.1).inter_right
+        (isClosed_le continuous_const Complex.continuous_im)
+    obtain ⟨ψ, hψ, hψspec⟩ := exists_histChart T p.ρ (Φ c) (hΦ c) (z i) isClosed_closure hzF
+      hKcompact
+    obtain ⟨φ, hφ, hφspec⟩ := exists_fill (Ω := MarkedHistory) ψ hψ
+    obtain ⟨R, hR, hRspec⟩ := launch_read_measurable (k := k) hN hM (fun h w => φ (h, w)) hφ
+    have hown : ∀ (c' : MarkedHistory) (J : Measure (Curve × Fld M.middle.inside)),
+        c'.2 ∈ N20_0.planeCont → slitHist k T N M φ c' →
+        (N27_1.CapOpening.opening p.ρ T c').usable M →
+        baseLaunch.matchesOn M k (N27_1.CapOpening.opening p.ρ T c').model →
+        (N27_1.CapOpening.opening p.ρ T c').tested M k J →
+        ∀ᵐ v ∂J, (c', v) ∈ slitSet N M G R := by
+      intro c' J hc' hQ hu _ ht
+      obtain ⟨o, ho⟩ : ∃ o : Opening, o = N27_1.CapOpening.opening p.ρ T c' := ⟨_, rfl⟩
+      rw [← ho] at hu ht
+      obtain ⟨φ', β', hBv, hBm, hBmap, hBφ⟩ := hQ
+      rw [← ho] at hBv hBm
+      obtain ⟨B, hBd⟩ : ∃ B : Launch, B = ⟨o.word, φ', β'⟩ := ⟨_, rfl⟩
+      rw [← hBd] at hBv hBm
+      have hBw : B.word = o.word := by rw [hBd]
+      have hBe : B.embed = φ' := by rw [hBd]
+      rw [← hBe] at hBmap hBφ
+      have hz : 0 < o.z.im := by linarith [hu.1.2.1, hu.1.2.2.1]
+      have ha : o.a = c'.2.lifted p.ρ c'.1 := by
+        rw [ho]
+        exact N27_1.CapOpening.opening_a hc'
+      have hw : o.word.ready := N27_1.OpeningWord.word_ready_lifted o hu.1 hz hρ ha
+      have hsub : ∀ (l : List (ℝ × ℝ)), l.length ≤ o.a.data.length →
+          ∀ a b : Fin l.length, a = b := by
+        intro l hl a b
+        have h1 : o.a.data.length = 1 := N27_1.OpeningWord.lifted_length_eq o ha
+        have := a.isLt
+        have := b.isLt
+        exact Fin.ext (by omega)
+      have hmin : ∀ y : ℝ × ℝ, y.2 = p.ρ → -2 < min y.2 0 := fun y hy =>
+        lt_min (hy ▸ hρ) (by norm_num)
+      have hL : -2 < ∑ i, min (o.word.ρL i) 0 := by
+        refine N27_1.OpeningWord.sum_gt_of_subsingleton
+          (hsub _ (N27_1.OpeningWord.length_left_le o)) _ _ fun j => ?_
+        obtain ⟨m, -, hm⟩ := N27_1.OpeningWord.mem_left (List.get_mem o.word.left j)
+        refine hmin _ ?_
+        rw [hm]
+        exact N27_1.OpeningWord.lifted_ρ_eq o ha m
+      have hRr : -2 < ∑ i, min (o.word.ρR i) 0 := by
+        refine N27_1.OpeningWord.sum_gt_of_subsingleton
+          (hsub _ (N27_1.OpeningWord.length_right_le o)) _ _ fun j => ?_
+        obtain ⟨m, -, hm⟩ := N27_1.OpeningWord.mem_right (List.get_mem o.word.right j)
+        refine hmin _ ?_
+        rw [hm]
+        exact N27_1.OpeningWord.lifted_ρ_eq o ha m
+      have hgood : ∀ᵐ q ∂paired k o.word,
+          (c', ((N4_6.idLaunch o.word).segment M q.1,
+            (N4_6.idLaunch o.word).localField M k q.2)) ∈ slitSet N M G R := by
+        filter_upwards [meets_edge hk.1 hN hM hBv hBmap hw hL hRr,
+          N4_1.ae_paired_geom hk.1 hw.1, hBw ▸ huniv B hBv hBm] with q h1 h2 h3
+        obtain ⟨hs, htr, hmeet, hfin⟩ := h1
+        have hread := hRspec c' B hBv hBm hBφ hBmap _
+          ((N4_6.idLaunch o.word).localField M k q.2) hs htr hmeet
+        obtain ⟨hr1, hr2⟩ := read_through hN hM hBv hBmap hw k
+        refine ⟨hs, htr, hfin, ?_⟩
+        rw [hread]
+        show G (coordField N.middle.inside (localCoord B.embed) B.arg (chi k) _)
+          = B.segment N _
+        rw [hr2, hr1 q.1 h2.1 h2.2]
+        exact h3
+      have hslice : MeasurableSet {v | (c', v) ∈ slitSet N M G R} :=
+        measurable_prodMk_left (measurableSet_slitSet N M hG hR)
+      have hexp : o.model.experiment M k = (paired k o.word).map (fun q =>
+          ((N4_6.idLaunch o.word).segment M q.1,
+            (N4_6.idLaunch o.word).localField M k q.2)) := rfl
+      have h5 : ∀ᵐ v ∂o.model.experiment M k, (c', v) ∈ slitSet N M G R := by
+        rw [hexp]
+        have hae := N4_1.aemeasurable_segField hk.1 hM (N4_6.idLaunch_valid hM hw)
+        exact (ae_map_iff hae hslice).2 hgood
+      exact ht.1.1.ae_le h5
+    filter_upwards [hist_tests hk hM (measurableSet_slitSet N M hG hR) T.z T.R T.x hown d P z θ
+      h γ hfam i hKc r s₀ n] with x hx
+    intro u τ σ α a hcut hs₀ hτ e heg hec hbe hreg φ' β' o M' B husable hunf hmatchM hMaps hBv
+      hmatchN hmapN hφ' f y hread1 hread2 hf
+    subst hf
+    set b := γ x i n with hbd
+    set Te := e.exitTime W with hTed
+    have hb : b = e.absolute Te := hbe
+    have hW0 : (0 : ℂ) ∈ points W := (hreg.1.1 n).1.1
+    have hbdd : BddBelow {v | e.η v ∉ points W} := bddBelow_exit_of_generated heg hW0
+    have hτb : τ < b.exitTime W := hτ
+    have hτT : τ ≤ Te := by
+      by_contra hcon
+      have hcon' : Te < τ := not_le.1 hcon
+      have hbη' : ∀ v, b.η v = e.η (min Te v) := fun v => by
+        rw [hb]
+        rfl
+      by_cases hne : {v | e.η v ∉ points W}.Nonempty
+      · have hcont : Continuous e.η := by
+          refine continuous_iff_continuousAt.2 fun t => ?_
+          exact (heg (t + 1)).2.2.1.continuousAt (Iic_mem_nhds (by linarith))
+        have hcl : IsClosed {v | e.η v ∉ points W} := W.isOpen.isClosed_compl.preimage hcont
+        have hmem : e.η Te ∉ points W := hcl.csInf_mem hne hbdd
+        have h1 : b.η Te ∉ points W := by rwa [hbη', min_self]
+        have h2 : b.exitTime W ≤ Te := by
+          obtain ⟨lb, hlb⟩ := hbdd
+          refine csInf_le ⟨lb, fun v hv => ?_⟩ h1
+          have h3 : e.η (min Te v) ∉ points W := by rw [← hbη']; exact hv
+          exact (hlb h3).trans (min_le_right _ _)
+        exact lt_irrefl _ (hτb.trans (h2.trans_lt hcon'))
+      · have h0 : {v | e.η v ∉ points W} = ∅ := not_nonempty_iff_eq_empty.1 hne
+        have hT0 : Te = 0 := by
+          show sInf {v | e.η v ∉ points W} = 0
+          rw [h0, Real.sInf_empty]
+        have h1 : {v | b.η v ∉ points W} = ∅ := by
+          refine eq_empty_iff_forall_notMem.2 fun v hv => ?_
+          have h3 : e.η (min Te v) ∉ points W := by rw [← hbη']; exact hv
+          exact hne ⟨_, h3⟩
+        have h2 : b.exitTime W = 0 := by
+          show sInf {v | b.η v ∉ points W} = 0
+          rw [h1, Real.sInf_empty]
+        rw [h2] at hτb
+        rw [hT0] at hcon'
+        exact lt_irrefl _ (hτb.trans hcon')
+    have hbη : ∀ v ≤ τ, b.η v = e.η v := fun v hv => by
+      rw [hb]
+      exact N27_1.StopAgree.absolute_eta_of_le (hv.trans hτT)
+    have hbinv : b.inv τ = e.inv τ := by
+      rw [hb]
+      exact N27_1.StopAgree.inv_absolute hτT
+    have hbabs : b.absolute τ = e.absolute τ := by
+      rw [hb]
+      exact N27_1.Galmarino.absolute_absolute_of_le hτT
+    have hblift : b.lifted p.ρ τ = e.lifted p.ρ τ := by
+      rw [hb]
+      exact N27_1.ExitChainStep.lifted_absolute hτT
+    have haI : ∀ v ≤ τ, v ∈ a.I := fun v hv => ⟨n, hv.trans hτ.le⟩
+    have hapos : ∀ v ≤ τ, a.pos v = b.η v + z i := fun v hv => by
+      rw [Transfer.passage_pos hreg (haI v hv)]
+      exact Transfer.atPoint_stage hreg (hv.trans hτ.le)
+    have hbbdd : BddBelow {v | b.η v ∉ points W} := by
+      obtain ⟨lb, hlb⟩ := hbdd
+      refine ⟨min lb Te, fun v hv => ?_⟩
+      by_cases hvT : v ≤ Te
+      · have h3 : e.η v ∉ points W := by
+          rw [← N27_1.StopAgree.absolute_eta_of_le (e := e) hvT, ← hb]
+          exact hv
+        exact (min_le_left _ _).trans (hlb h3)
+      · exact (min_le_right _ _).trans (le_of_not_ge hvT)
+    have hin : ∀ v ≤ τ, b.η v ∈ points W := by
+      intro v hv
+      by_contra h1
+      exact absurd (hτb.trans_le ((csInf_le hbbdd h1).trans hv)) (lt_irrefl _)
+    have hstop : τ = diskStop Kc r s₀ W b := by
+      have hmem : τ ∈ insert (s₀ : ℝ) {v | b.η v ∉ points W ∨ ((r : ℝ) ≤ v ∧ b.η v ∈ Kc)} := by
+        refine mem_insert_of_mem _ (Or.inr ⟨hcut.rτ.le, ?_⟩)
+        show b.η τ + z i ∉ c.inn.disk
+        rw [← hapos τ le_rfl]
+        exact hcut.tip
+      have hlow : τ ∈ lowerBounds
+          (insert (s₀ : ℝ) {v | b.η v ∉ points W ∨ ((r : ℝ) ≤ v ∧ b.η v ∈ Kc)}) := by
+        rintro v (rfl | hv | ⟨hrv, hv⟩)
+        · exact hs₀.le
+        · by_contra h1
+          exact hv (hin v (not_le.1 h1).le)
+        · by_contra h1
+          have h2 : v < τ := not_le.1 h1
+          apply hv
+          rw [← hapos v h2.le]
+          exact hcut.inner v ⟨hrv, h2⟩
+      exact (IsLeast.csInf_eq ⟨hmem, hlow⟩).symm
+    have hbc : b ∈ N20_0.planeCont := by
+      rw [hb]
+      exact ⟨⟨hec.1.1.comp (continuous_const.min continuous_id),
+        hec.1.2.comp (continuous_const.min continuous_id)⟩,
+        hec.2.comp (continuous_const.min continuous_id)⟩
+    have hbabsc : b.absolute τ ∈ N20_0.planeCont :=
+      ⟨⟨hbc.1.1.comp (continuous_const.min continuous_id),
+        hbc.1.2.comp (continuous_const.min continuous_id)⟩,
+        hbc.2.comp (continuous_const.min continuous_id)⟩
+    have hopen : N27_1.CapOpening.opening p.ρ T (τ, b.absolute τ) = o := by
+      have h1 := N27_1.CapOpening.opening_a (T := T) (ρ := p.ρ) (x := (τ, b.absolute τ)) hbabsc
+      have h2 : (b.absolute τ).lifted p.ρ τ = b.lifted p.ρ τ :=
+        N27_1.ExitChainStep.lifted_absolute le_rfl
+      change Opening.mk _ T.z T.R T.x = Opening.mk _ _ _ _
+      exact congrArg (fun a => Opening.mk a T.z T.R T.x) (h1.trans h2)
+    have hz : 0 < o.z.im := by linarith [husable.1.2.1, husable.1.2.2.1]
+    have hφfill : ∀ w' ∈ points N.outer.inside, localCoord φ' w' = φ ((τ, b.absolute τ), w') := by
+      intro w' hw'
+      set q : ℂ → ℂ := fun v => localCoord (Φ c (a.piece u τ)) v - z i with hq
+      have hUo : IsOpen (points N.outer.inside) := N.outer.inside.isOpen
+      have hcont : ContinuousOn (localCoord φ') (points N.outer.inside) :=
+        hBv.2.2.2.2.2.2.1.continuousOn
+      refine (hφspec (τ, b.absolute τ) (localCoord φ') _ hUo hcont ?_ w' hw').symm
+      have hgood : ∀ v ∈ points N.outer.inside, (∃ x' ∈ D, b.inv τ (pt x') = pt (q v)) →
+          ψ ((τ, b.absolute τ), v) = localCoord φ' v := by
+        intro v hv hex
+        obtain ⟨x₀, hx₀, hx₀q⟩ := hex
+        set v₀ := b.jCoord τ (q v) with hv₀
+        have hspec : v₀ ∈ D ∧ b.inv τ (pt v₀) = pt (q v) := by
+          have hex' : ∃ y' : Sph, y' ∈ disc ∧ b.inv τ y' = pt (q v) :=
+            ⟨pt x₀, mem_image_of_mem _ hx₀, hx₀q⟩
+          have h1 := Classical.epsilon_spec hex'
+          obtain ⟨y₁, hy₁, hy₂⟩ := h1.1
+          have h2 : v₀ = y₁ := by
+            show value (b.j τ (pt (q v))) = y₁
+            rw [show b.j τ (pt (q v)) = pt y₁ from hy₂.symm]
+            rfl
+          rw [h2]
+          exact ⟨hy₁, hy₂ ▸ h1.2⟩
+        have hvs : pt v ∈ onSphere N.outer.inside := mem_image_of_mem _ hv
+        have hcl : v ∈ closure (points N.outer.inside) := subset_closure hv
+        set ζ := localCoord φ' v with hζ
+        have hζo : ζ = o.inv v₀ := by
+          show value (φ' (pt v)) = o.inv v₀
+          rw [hφ' _ hvs]
+          rfl
+        have hζH := (N4_1.embed_pt hBv hv).2
+        have hζK : ζ ∈ K := ⟨hmapN hcl, (le_of_lt hζH : 0 ≤ ζ.im)⟩
+        have hvpole : v₀ ≠ o.poleImage := by
+          intro h1
+          have h2 : ζ = 0 := by
+            rw [hζo, h1]
+            unfold Opening.inv
+            rw [sub_self, div_zero]
+          have h3 : 0 < ζ.im := hζH
+          rw [h2] at h3
+          exact lt_irrefl _ h3
+        have hfζ : o.f ζ = v₀ := by
+          rw [hζo]
+          exact N27_1.OpeningLift.f_inv o hz hvpole
+        have hKim : ∀ y' ∈ K, 0 ≤ y'.im := fun y' hy' => hy'.2
+        have hzK : o.z ∉ K := by
+          intro h1
+          refine husable.2.2 ?_
+          refine closure_mono ?_ h1.1
+          exact (N4_1.inner_subset_outer hM)
+        obtain ⟨hfc, hfm, hf0⟩ := open_data o hz hKim hzK
+        have heinv : e.inv τ = b.inv τ := hbinv.symm
+        have hopen' : N27_1.CapOpening.opening p.ρ T (τ, e.absolute τ) = o := by
+          rw [← hbabs]
+          exact hopen
+        have hval : localCoord (e.inv τ) v₀ = q v := by
+          show value (e.inv τ (pt v₀)) = q v
+          rw [heinv, hspec.2]
+          rfl
+        have hcontK : ContinuousOn (fun y' => localCoord (e.inv τ) (o.f y')) K := by
+          refine (inv_chart heg τ).1.comp hfc fun y' hy' => ⟨hfm hy', ?_⟩
+          exact hf0 y' hy'
+        have h1 := hψspec e heg hec a τ u (hcut.ur.trans hcut.rτ).le
+          (fun y' hy' => by rw [hapos y' hy', hbη y' hy']) hcut.hit
+          (fun y' hy' => hcut.before y' (haI y' (hy'.le.trans
+            (hcut.ur.trans hcut.rτ).le)) hy')
+          v ζ hζK
+        rw [hopen', ← hbabs] at h1
+        refine h1 hcontK hfm (by rw [hfζ]; exact hval) fun ζ' hζ' hζ'val => ?_
+        have h2 := (inv_chart heg τ).2 (o.f ζ') (hfm hζ') (hf0 ζ' hζ') v₀ hspec.1 (q v)
+          (by rw [heinv]; exact hspec.2) hζ'val
+        have h3 : ζ' ≠ star o.z := by
+          intro h4
+          have h5 := hKim ζ' hζ'
+          rw [h4] at h5
+          simp at h5
+          linarith
+        rw [← N27_1.ChartCond.inv_f o hz h3, h2, ← hζo]
+      intro v1 hv1 v2 hv2
+      have hj : ∀ v ∈ {w ∈ points N.outer.inside | ψ ((τ, b.absolute τ), w) ≠ localCoord φ' w},
+          b.j τ (pt (q v)) = Classical.epsilon (fun _ : Sph => False) := by
+        intro v hv
+        have hno : ¬∃ x' ∈ D, b.inv τ (pt x') = pt (q v) := fun hex => hv.2 (hgood v hv.1 hex)
+        have hpred : (fun x' => x' ∈ disc ∧ b.inv τ x' = pt (q v)) = fun _ : Sph => False := by
+          funext x'
+          refine propext ⟨fun hx' => ?_, False.elim⟩
+          obtain ⟨⟨y₁, hy₁, hy₂⟩, h2⟩ := hx'
+          exact hno ⟨y₁, hy₁, hy₂ ▸ h2⟩
+        exact congrArg Classical.epsilon hpred
+      have h1 : φ' (pt v1) = φ' (pt v2) := by
+        rw [hφ' _ (mem_image_of_mem _ hv1.1), hφ' _ (mem_image_of_mem _ hv2.1)]
+        have h2 : b.jCoord τ (q v1) = b.jCoord τ (q v2) := by
+          show value (b.j τ (pt (q v1))) = value (b.j τ (pt (q v2)))
+          rw [hj v1 hv1, hj v2 hv2]
+        show pt (o.inv (b.jCoord τ (q v1))) = pt (o.inv (b.jCoord τ (q v2)))
+        rw [h2]
+      have h2 := hBv.2.2.2.1 (subset_closure (mem_image_of_mem pt hv1.1))
+        (subset_closure (mem_image_of_mem pt hv2.1)) h1
+      exact OnePoint.coe_injective h2
+    have hQ : slitHist k T N M φ (τ, b.absolute τ) := by
+      refine ⟨φ', β', ?_⟩
+      dsimp only
+      rw [hopen]
+      exact ⟨hBv, hmatchN, hmapN, hφfill⟩
+    have hyT := hx τ hstop hτ o (by rw [hopen.symm]; exact hopen.trans rfl) husable hunf hmatchM
+      hMaps hQ
+    obtain ⟨hys, hytr, hyfin, hyG⟩ := hyT
+    have hmeet := meets_of_finish hN hM hBv hmapN hys hytr hyfin
+    have hread := hRspec (τ, b.absolute τ) B hBv hmatchN hφfill hmapN y.1 y.2 hys hytr hmeet
+    change G (R ((τ, b.absolute τ), y)).1 = (R ((τ, b.absolute τ), y)).2 at hyG
+    change R ((τ, b.absolute τ), y)
+      = (coordField N.middle.inside (localCoord φ') β' (chi k) y.2, B.segment N y.1) at hread
+    rw [hread] at hyG
+    change G (coordField N.middle.inside (localCoord φ') β' (chi k) y.2) = B.segment N y.1 at hyG
+    rwa [hread1, hread2] at hyG
+  have hall := ae_all_iff.2 fun i => ae_all_iff.2 fun r => ae_all_iff.2 fun s₀ =>
+    ae_all_iff.2 fun n => ae_all_iff.2 fun idx => key i r s₀ n idx
+  filter_upwards [hall, stage_source hk d P z θ h γ hfam, ae_regular_rays hfam] with x hx hsrc hreg
+  intro i r u τ σ n α a hcut hτ hreach
+  obtain ⟨idx, φ', β', husable, hunf, hmatchM, hMaps, hBv, hmatchN, hmapN, hφ', hread⟩ := hreach
+  obtain ⟨e, heg, hec, hbe⟩ := hsrc i n
+  obtain ⟨s₀, hs₀⟩ := exists_rat_gt τ
+  obtain ⟨hr1, hr2⟩ := hread (h x)
+  exact hx i r s₀ n idx u τ σ α hcut hs₀ hτ e heg hec hbe (hreg i) φ' β' husable hunf hmatchM
+    hMaps hBv hmatchN hmapN hφ' (h x) hr1 hr2 rfl
 
 end IGBlueprint.Lib.N27_3
