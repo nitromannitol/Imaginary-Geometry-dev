@@ -151,4 +151,55 @@ theorem trace_subset_of_strict {c : Curve} {S : Set Sph} (hS : IsClosed S) (hc :
   have := hcont.image_closure (mem_image_of_mem c.run hx')
   exact hS.closure_subset_iff.2 (image_subset_iff.2 key) this
 
+/-- Prefixes of one curve `c`, one of them nontrivial, have a least common extension inside `c`.
+It meets both prefix conditions of a completion; only closedness is left. -/
+theorem sup_prefix (c : Curve) (S : Set Curve) (hS : ∀ p ∈ S, p.Prefix c)
+    (hn : ∃ p ∈ S, p.Nontrivial) :
+    ∃ l : Curve, l.Prefix c ∧ l.Nontrivial ∧ (∀ p ∈ S, p.Prefix l) ∧
+      ∀ q, Curve.StrictPrefix q l → ∃ p ∈ S, q.Prefix p := by
+  set T := {t : ℝ | t ∈ I ∧ c.part 0 t ∈ S} with hT
+  have hmem : ∀ p ∈ S, ∃ t ∈ T, p = c.part 0 t := by
+    intro p hp
+    obtain ⟨t, ht, e⟩ := hS p hp
+    exact ⟨t, ⟨ht, e.symm ▸ hp⟩, e.symm⟩
+  have hbdd : BddAbove T := ⟨1, fun t ht => ht.1.2⟩
+  obtain ⟨p0, hp0, hn0⟩ := hn
+  obtain ⟨t0, ht0, e0⟩ := hmem p0 hp0
+  have hsI : sSup T ∈ I :=
+    ⟨ht0.1.1.trans (le_csSup hbdd ht0), csSup_le ⟨t0, ht0⟩ fun t ht => ht.1.2⟩
+  set s := sSup T with hs
+  have hLc : 0 < Lc c := by
+    have h1 := Lc_pos_of_nontrivial hn0
+    rw [e0, Lc_part c ht0.1] at h1
+    exact pos_of_mul_pos_right h1 ht0.1.1
+  have hspos : 0 < s := by
+    have h1 := Lc_pos_of_nontrivial hn0
+    rw [e0, Lc_part c ht0.1] at h1
+    exact (pos_of_mul_pos_left h1 hLc.le).trans_le (le_csSup hbdd ht0)
+  have hcut : ∀ a b : ℝ, b ∈ I → 0 ≤ a → a ≤ b → (c.part 0 a).Prefix (c.part 0 b) := by
+    intro a b hb ha hab
+    rcases hb.1.lt_or_eq with h0 | h0
+    · have hu : a / b ∈ I := ⟨div_nonneg ha hb.1, (div_le_one h0).2 hab⟩
+      refine ⟨a / b, hu, ?_⟩
+      rw [N1_1.part_part c hb hu, mul_div_cancel₀ _ h0.ne']
+    · have : a = b := le_antisymm hab (h0 ▸ ha)
+      subst this
+      exact ⟨1, ⟨zero_le_one, le_rfl⟩, StrongMarkov.part_zero_one' _⟩
+  have hsub : ∀ p ∈ S, p.Prefix (c.part 0 s) := by
+    intro p hp
+    obtain ⟨t, ht, rfl⟩ := hmem p hp
+    exact hcut t s hsI ht.1.1 (le_csSup hbdd ht)
+  refine ⟨c.part 0 s, ⟨s, hsI, rfl⟩, hn0.mono (trace_prefix_subset (hsub p0 hp0)), hsub,
+    fun q hq => ?_⟩
+  obtain ⟨⟨u, hu, e⟩, hne⟩ := hq
+  rw [N1_1.part_part c hsI hu] at e
+  have hu1 : u < 1 := by
+    refine hu.2.lt_of_ne fun h => hne ?_
+    rw [← e, h, mul_one]
+  have hlt : s * u < s := mul_lt_of_lt_one_right hspos hu1
+  obtain ⟨t, ht, hut⟩ := exists_lt_of_lt_csSup ⟨t0, ht0⟩ hlt
+  refine ⟨_, ht.2, ?_⟩
+  rw [← e]
+  exact hcut (s * u) t ht.1 (mul_nonneg hsI.1 hu.1) hut.le
+
 end IGBlueprint.Lib.N36_3
