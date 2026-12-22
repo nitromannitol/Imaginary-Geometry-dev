@@ -1,15 +1,15 @@
 import IGBlueprint.ContourCells
 import IGBlueprint.S34CellsData
 import IGBlueprint.Lib.N34_3_Future
-import IGBlueprint.Lib.N34_4CofinalPair
+import IGBlueprint.Lib.N34_4BandDense
+import IGBlueprint.Lib.N34_4SideRead
 import IGBlueprint.Lib.N27_1SimpleLink
-import IGBlueprint.Lib.N14_1RecordLimit
 
 /-! # Node 34.4: convexity of a room of the outward contour
 
 Between two visits of a component `U` of the open side the space filling contour is in no other
-component at an open side time, as soon as for almost every point `w` of the open side outside `U`
-the part of the plane visited both before and after `w` misses `U`. -/
+component at an open side time, as soon as for each fixed point `w` of the open side outside `U`
+the part of the plane visited both before and after `w` misses `U` (or for almost every `w`). -/
 
 set_option autoImplicit false
 noncomputable section
@@ -94,12 +94,90 @@ theorem ae_atMark {c : Contour} (hc : c.atArea) : ∀ᵐ w : ℂ, c.atMark w := 
   unfold Contour.atMark Contour.through
   rw [hpre, csInf_singleton]
 
+/-- Every nondegenerate time interval contains a time at whose mark the two halves of the
+contour meet only outside `U`, if the mark lies in `V` and not in `U`. -/
+def goodTimes (c : Contour) (V U : Set ℂ) :=
+  ∀ a b : ℝ, a < b → ∃ q ∈ Icc a b, c.η q ∈ V → c.η q ∉ U →
+    Disjoint U (c.η '' Iic q ∩ c.η '' Ici q)
+
+/-- Good times from the statement at almost every mark. -/
+theorem goodTimes_of_ae {c : Contour} (hc : c.atArea) {V U : Set ℂ}
+    (hmiss : ∀ᵐ w : ℂ, w ∈ V → w ∉ U →
+      Disjoint U (c.η '' Iic (c.through w) ∩ c.η '' Ici (c.through w))) : goodTimes c V U := by
+  intro a b hab
+  have hvol : volume (c.η '' Icc a b) ≠ 0 := by
+    change volume (c.interval a b) ≠ 0
+    rw [hc.2.2 _ _ hab.le]
+    exact (ENNReal.ofReal_pos.2 (by linarith)).ne'
+  have hae := hmiss.and (ae_atMark hc)
+  obtain ⟨w, ⟨q, hq, rfl⟩, hw1, hw2⟩ : ∃ w ∈ c.η '' Icc a b,
+      (w ∈ V → w ∉ U → Disjoint U
+        (c.η '' Iic (c.through w) ∩ c.η '' Ici (c.through w))) ∧ c.atMark w := by
+    by_contra h
+    exact hvol (measure_mono_null (fun w hw hg => h ⟨w, hw, hg⟩) (ae_iff.1 hae))
+  have htq : c.through (c.η q) = q := by
+    have h : q ∈ c.η ⁻¹' {c.η q} := rfl
+    rw [hw2] at h
+    exact h.symm
+  rw [htq] at hw1
+  exact ⟨q, hq, hw1⟩
+
+/-- A time interval has interior marks: a dense family of points meets the complement of what is
+visited outside the interval. -/
+theorem goodTimes_of_dense {c : Contour} (hc : c.atArea) {V U : Set ℂ} {D : ℕ → ℂ}
+    (hD : DenseRange D)
+    (hmiss : ∀ n, D n ∈ V → D n ∉ U →
+      Disjoint U (c.η '' Iic (c.through (D n)) ∩ c.η '' Ici (c.through (D n)))) :
+    goodTimes c V U := by
+  intro a b hab
+  set O : Set ℂ := (c.η '' Iic a ∪ c.η '' Ici b)ᶜ with hO
+  have hOopen : IsOpen O :=
+    ((isClosed_times hc.1 isClosed_Iic).union (isClosed_times hc.1 isClosed_Ici)).isOpen_compl
+  have h1 : volume (c.η '' Icc a b ∩ c.η '' Iic a) = 0 := by
+    refine measure_mono_null (t := ⋃ n : ℕ, c.interval (a - n) a ∩ c.interval a b) ?_
+      (measure_iUnion_null fun n =>
+        N34_3.volume_past_future hc (by linarith [n.cast_nonneg (α := ℝ)]) hab.le)
+    rintro y ⟨hy, t, ht, rfl⟩
+    obtain ⟨n, hn⟩ := exists_nat_ge (a - t)
+    exact mem_iUnion.2 ⟨n, ⟨t, ⟨by linarith, ht⟩, rfl⟩, hy⟩
+  have h2 : volume (c.η '' Icc a b ∩ c.η '' Ici b) = 0 := by
+    refine measure_mono_null (t := ⋃ n : ℕ, c.interval a b ∩ c.interval b (b + n)) ?_
+      (measure_iUnion_null fun n =>
+        N34_3.volume_past_future hc hab.le (by linarith [n.cast_nonneg (α := ℝ)]))
+    rintro y ⟨hy, t, ht, rfl⟩
+    obtain ⟨n, hn⟩ := exists_nat_ge (t - b)
+    exact mem_iUnion.2 ⟨n, hy, t, ⟨ht, by linarith⟩, rfl⟩
+  have hne : O.Nonempty := by
+    rw [nonempty_iff_ne_empty]
+    intro h0
+    have hsub : c.η '' Icc a b ⊆
+        (c.η '' Icc a b ∩ c.η '' Iic a) ∪ (c.η '' Icc a b ∩ c.η '' Ici b) := by
+      intro y hy
+      have : y ∉ O := by simp [h0]
+      rcases not_not.1 this with h | h
+      · exact Or.inl ⟨hy, h⟩
+      · exact Or.inr ⟨hy, h⟩
+    have h := measure_mono_null hsub (measure_union_null h1 h2)
+    change volume (c.interval a b) = 0 at h
+    rw [hc.2.2 _ _ hab.le, ENNReal.ofReal_eq_zero] at h
+    linarith
+  obtain ⟨n, hn⟩ := hD.exists_mem_open hOopen hne
+  have hin : ∀ t, c.η t = D n → t ∈ Ioo a b := by
+    intro t ht
+    refine ⟨lt_of_not_ge fun h => hn (Or.inl ⟨t, h, ht⟩),
+      lt_of_not_ge fun h => hn (Or.inr ⟨t, h, ht⟩)⟩
+  have hq : c.through (D n) ∈ c.η ⁻¹' {D n} :=
+    (isClosed_singleton.preimage hc.1.1).csInf_mem (hc.2.1 (D n))
+      ⟨a, fun t ht => (hin t ht).1.le⟩
+  have hq' : c.η (c.through (D n)) = D n := hq
+  refine ⟨_, Ioo_subset_Icc_self (hin _ hq'), fun hV hU => ?_⟩
+  rw [hq'] at hV hU
+  exact hmiss n hV hU
+
 /-- **Convexity of a component.** The contour between two visits of the component `U` of `V` is
 in `U` whenever it is in `V`. -/
 theorem between_visits {c : Contour} (hc : c.atArea) {V U : Set ℂ} (hV : IsOpen V)
-    (hU : IsComp V U)
-    (hmiss : ∀ᵐ w : ℂ, w ∈ V → w ∉ U →
-      Disjoint U (c.η '' Iic (c.through w) ∩ c.η '' Ici (c.through w)))
+    (hU : IsComp V U) (hgood : goodTimes c V U)
     {r1 r r2 : ℝ} (h1 : r1 ≤ r) (h2 : r ≤ r2) (hu1 : c.η r1 ∈ U) (hu2 : c.η r2 ∈ U)
     (hr : c.η r ∈ V) : c.η r ∈ U := by
   by_contra hr'
@@ -121,23 +199,9 @@ theorem between_visits {c : Contour} (hc : c.atArea) {V U : Set ℂ} (hV : IsOpe
       exact hr' (h ▸ hu2)
   obtain ⟨ε, hε, hsub⟩ := nhds_basis_closedBall.mem_iff.1 hI
   rw [Real.closedBall_eq_Icc] at hsub
-  have hvol : volume (c.η '' Icc (r-ε) (r+ε)) ≠ 0 := by
-    change volume (c.interval (r-ε) (r+ε)) ≠ 0
-    rw [hc.2.2 _ _ (by linarith)]
-    exact (ENNReal.ofReal_pos.2 (by linarith)).ne'
-  have hae := hmiss.and (ae_atMark hc)
-  obtain ⟨w, ⟨q, hq, rfl⟩, hw1, hw2⟩ : ∃ w ∈ c.η '' Icc (r-ε) (r+ε),
-      (w ∈ V → w ∉ connectedComponentIn V z0 → Disjoint (connectedComponentIn V z0)
-        (c.η '' Iic (c.through w) ∩ c.η '' Ici (c.through w))) ∧ c.atMark w := by
-    by_contra h
-    exact hvol (measure_mono_null (fun w hw hg => h ⟨w, hw, hg⟩) (ae_iff.1 hae))
+  obtain ⟨q, hq, hd⟩ := hgood (r-ε) (r+ε) (by linarith)
   have hqI := hsub hq
-  have htq : c.through (c.η q) = q := by
-    have h : q ∈ c.η ⁻¹' {c.η q} := rfl
-    rw [hw2] at h
-    exact h.symm
-  have hd := hw1 hqI.1.1 (fun h => hqI.1.2 (subset_closure h))
-  rw [htq] at hd
+  replace hd := hd hqI.1.1 (fun h => hqI.1.2 (subset_closure h))
   have hcover : connectedComponentIn V z0 ⊆ c.η '' Iic q ∪ c.η '' Ici q := by
     intro y _
     obtain ⟨t, rfl⟩ := hc.2.1 y
@@ -149,18 +213,9 @@ theorem between_visits {c : Contour} (hc : c.atArea) {V U : Set ℂ} (hV : IsOpe
     ⟨c.η r1, hu1, r1, hqI.2.1.le, rfl⟩ ⟨c.η r2, hu2, r2, hqI.2.2.le, rfl⟩
   exact disjoint_left.1 hd hyU hy
 
-/-- The outward half contour is the curve of the side path from `z`. -/
-theorem outward_eq (c : Contour) (z : ℂ) (e : Side) :
-    c.outward z e = Curve.ofFun (N34_3.sideRun c z e.sign) := by
-  cases e
-  · exact N14_1.rev_rev_curve _
-  · rfl
-
 /-- Room convexity on the side curve: three ordered times of the outward half contour. -/
 theorem run_between {c : Contour} (hc : c.atArea) (z : ℂ) (e : Side) {V U : Set ℂ}
-    (hV : IsOpen V) (hU : IsComp V U)
-    (hmiss : ∀ᵐ w : ℂ, w ∈ V → w ∉ U →
-      Disjoint U (c.η '' Iic (c.through w) ∩ c.η '' Ici (c.through w)))
+    (hV : IsOpen V) (hU : IsComp V U) (hgood : goodTimes c V U)
     {s t u : ℝ} (hs : s ∈ unitInterval) (ht : t ∈ unitInterval) (hu : u ∈ unitInterval)
     (hst : s ≤ t) (htu : t ≤ u)
     (h1 : (c.outward z e).run s ∈ pt '' U) (h2 : (c.outward z e).run u ∈ pt '' U)
@@ -206,13 +261,13 @@ theorem run_between {c : Contour} (hc : c.atArea) (z : ℂ) (e : Side) {V U : Se
   have h23 := hmono b d hbd hd1
   have hbU : c.η (c.through z + e.sign*b/(1-b)) ∈ U := by
     rcases hσ with h | h
-    · refine between_visits hc hV hU hmiss (r1 := c.through z + e.sign*a/(1-a))
+    · refine between_visits hc hV hU hgood (r1 := c.through z + e.sign*a/(1-a))
         (r2 := c.through z + e.sign*d/(1-d)) ?_ ?_ haU hdU hbV
       · rw [h, one_mul, one_mul]
         linarith
       · rw [h, one_mul, one_mul]
         linarith
-    · refine between_visits hc hV hU hmiss (r1 := c.through z + e.sign*d/(1-d))
+    · refine between_visits hc hV hU hgood (r1 := c.through z + e.sign*d/(1-d))
         (r2 := c.through z + e.sign*a/(1-a)) ?_ ?_ hdU haU hbV
       · rw [h, neg_one_mul, neg_one_mul, neg_div, neg_div]
         linarith
@@ -226,44 +281,31 @@ theorem run_between {c : Contour} (hc : c.atArea) (z : ℂ) (e : Side) {V U : Se
 
 variable {Ω : Type} [MeasurableSpace Ω]
 
-/-- The ordinary contour is almost surely proper, onto and parametrised by area. -/
-theorem ae_atArea (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L : Ω → Ray)
-    (h32_2 : ∀ (k : ℝ), flowing k →
+/-- **Room convexity** from good times for every room. -/
+theorem room_convex_of_good (h32_2 : ∀ (k : ℝ), flowing k →
       ContourVersion k (planeContour k) ∧ ∀ᵐ c ∂contourLaw k, c.atArea ∧ c.centered)
+    (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
     (hk : 0 < k) (hu : k < 4)
-    (hl : ordinarySample P (.plane (period k)) k z (π/2) h L) :
-    ∀ᵐ x ∂P, (ordinaryContour k (h x)).atArea := by
-  have hflow : flowing k := ⟨hk, hu⟩
-  have hgood : (Seed.flow k 0 0).good := PlaneTurn.flow_good hflow
-  have hper : (Seed.flow k 0 0).r = period k := flow_r_period hk
-  have hrpos : 0 < period k := hper ▸ N21_2.seed_r_pos hgood
-  have hlaw : HasLawOn P h (Background.plane (period k)).law := hl.2.1
-  have hbg : (Background.plane (period k)).law = (wpField (period k)).map (fun x => x.rep) := by
-    rw [← hper]
-    exact N28_3.plane_background_law hgood
-  have hrep : Measurable (fun x : WPField (period k) => x.rep) := N21_2.measurable_rep hrpos
-  have hred : Measurable (reduceField (period k)) := N21_2.measurable_reduce _
-  have hm : AEMeasurable (fun x => reduceField (period k) (h x)) P :=
-    hred.comp_aemeasurable hlaw.1
-  have hY : P.map (fun x => reduceField (period k) (h x)) = wpField (period k) := by
-    have h1 : (P.map h).map (reduceField (period k)) =
-        P.map (fun x => reduceField (period k) (h x)) :=
-      AEMeasurable.map_map_of_aemeasurable hred.aemeasurable hlaw.1
-    have h2 : P.map h = (wpField (period k)).map (fun x => x.rep) := hlaw.2.trans hbg
-    have h3 : ((wpField (period k)).map (fun x => x.rep)).map (reduceField (period k)) =
-        wpField (period k) := by
-      rw [Measure.map_map hred hrep]
-      conv_rhs => rw [← Measure.map_id (μ := wpField (period k))]
-      congr 1
-      funext x
-      exact N21_2.reduce_rep hrpos x
-    exact h1.symm.trans ((congrArg (Measure.map (reduceField (period k))) h2).trans h3)
-  obtain ⟨hver, hae⟩ := h32_2 k hflow
-  have h1 : ∀ᵐ c ∂(wpField (period k)).map (planeContour k), c.atArea ∧ c.centered := hae
-  have h2 := ae_of_ae_map hver.1.aemeasurable h1
-  rw [← hY] at h2
-  filter_upwards [ae_of_ae_map hm h2] with x hx
-  exact hx.1
+    (hl : ordinarySample P (.plane (period k)) k z (π/2) h L)
+    (hg : ∀ᵐ x ∂P, ∀ (e : Side) (l : Lens), l.atWalls k (wallData L R x) e →
+      IsComp (points ((ordinaryContour k (h x)).openSide z e)) (points (l.window z)))
+    (hgood : ∀ᵐ x ∂P, (ordinaryContour k (h x)).atArea →
+      ∀ (e : Side) (l : Lens), l.atWalls k (wallData L R x) e →
+      goodTimes (ordinaryContour k (h x))
+        (points ((ordinaryContour k (h x)).openSide z e)) (points (l.window z))) :
+    ∀ᵐ x ∂P, ∀ e : Side, ∀ l : Lens, l.atWalls k (wallData L R x) e →
+      ∀ s ∈ l.hits z ((ordinaryContour k (h x)).outward z e),
+      ∀ u ∈ l.hits z ((ordinaryContour k (h x)).outward z e),
+      ∀ t ∈ Icc s u,
+        ((ordinaryContour k (h x)).outward z e).run t
+          ∈ onSphere ((ordinaryContour k (h x)).openSide z e) →
+        ((ordinaryContour k (h x)).outward z e).run t ∈ onSphere (l.window z) := by
+  filter_upwards [ae_atArea k ⟨hk, hu⟩ P z h L (π/2) h32_2 hl, hg, hgood] with x ha hgx hmx
+  intro e l hle s hs u hus t ht htV
+  have htI : t ∈ unitInterval := ⟨hs.1.1.trans ht.1, ht.2.trans hus.1.2⟩
+  exact run_between ha z e (V := points ((ordinaryContour k (h x)).openSide z e))
+    (U := points (l.window z)) ((ordinaryContour k (h x)).openSide z e).isOpen (hgx e l hle)
+    (hmx ha e l hle) hs.1 htI hus.1 ht.1 ht.2 hs.2 hus.2 htV
 
 /-- **Room convexity** from the statement on the branches: for almost every point `w` of the open
 side outside a room, the set visited both before and after `w` misses that room. -/
@@ -286,12 +328,34 @@ theorem room_convex_of_miss (h32_2 : ∀ (k : ℝ), flowing k →
         ((ordinaryContour k (h x)).outward z e).run t
           ∈ onSphere ((ordinaryContour k (h x)).openSide z e) →
         ((ordinaryContour k (h x)).outward z e).run t ∈ onSphere (l.window z) := by
-  filter_upwards [ae_atArea k P z h L h32_2 hk hu hl, hg, hmiss] with x ha hgx hmx
-  intro e l hle s hs u hus t ht htV
-  have htI : t ∈ unitInterval := ⟨hs.1.1.trans ht.1, ht.2.trans hus.1.2⟩
-  refine run_between ha z e (V := points ((ordinaryContour k (h x)).openSide z e))
-    (U := points (l.window z)) ((ordinaryContour k (h x)).openSide z e).isOpen (hgx e l hle)
-    ?_ hs.1 htI hus.1 ht.1 ht.2 hs.2 hus.2 htV
+  refine room_convex_of_good h32_2 k P z h L R hk hu hl hg ?_
+  filter_upwards [hmiss] with x hmx ha e l hle
+  refine goodTimes_of_ae ha ?_
   filter_upwards [hmx] with w hw h1 h2 using hw e l hle h1 h2
+
+/-- **Room convexity** from the statement on the branches at each fixed mark. -/
+theorem room_convex_of_point (h32_2 : ∀ (k : ℝ), flowing k →
+      ContourVersion k (planeContour k) ∧ ∀ᵐ c ∂contourLaw k, c.atArea ∧ c.centered)
+    (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
+    (hk : 0 < k) (hu : k < 4)
+    (hl : ordinarySample P (.plane (period k)) k z (π/2) h L)
+    (hg : ∀ᵐ x ∂P, ∀ (e : Side) (l : Lens), l.atWalls k (wallData L R x) e →
+      IsComp (points ((ordinaryContour k (h x)).openSide z e)) (points (l.window z)))
+    (hpoint : ∀ w : ℂ, ∀ᵐ x ∂P, ∀ (e : Side) (l : Lens), l.atWalls k (wallData L R x) e →
+      w ∈ points ((ordinaryContour k (h x)).openSide z e) → w ∉ points (l.window z) →
+      Disjoint (points (l.window z))
+        ((ordinaryContour k (h x)).η '' Iic ((ordinaryContour k (h x)).through w) ∩
+          (ordinaryContour k (h x)).η '' Ici ((ordinaryContour k (h x)).through w))) :
+    ∀ᵐ x ∂P, ∀ e : Side, ∀ l : Lens, l.atWalls k (wallData L R x) e →
+      ∀ s ∈ l.hits z ((ordinaryContour k (h x)).outward z e),
+      ∀ u ∈ l.hits z ((ordinaryContour k (h x)).outward z e),
+      ∀ t ∈ Icc s u,
+        ((ordinaryContour k (h x)).outward z e).run t
+          ∈ onSphere ((ordinaryContour k (h x)).openSide z e) →
+        ((ordinaryContour k (h x)).outward z e).run t ∈ onSphere (l.window z) := by
+  refine room_convex_of_good h32_2 k P z h L R hk hu hl hg ?_
+  have hall := ae_all_iff.2 fun n => hpoint (TopologicalSpace.denseSeq ℂ n)
+  filter_upwards [hall] with x hx ha e l hle
+  exact goodTimes_of_dense ha (TopologicalSpace.denseRange_denseSeq ℂ) fun n => hx n e l hle
 
 end IGBlueprint.Lib.N34_4
