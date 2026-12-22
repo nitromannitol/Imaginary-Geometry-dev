@@ -3,6 +3,7 @@ import IGBlueprint.S03
 import IGBlueprint.Lib.N7_1
 import IGBlueprint.Lib.N7_1Core
 import IGBlueprint.Lib.N7_2Root
+import IGBlueprint.Lib.N7_3
 
 set_option autoImplicit false
 noncomputable section
@@ -45,7 +46,7 @@ theorem n7_3 (k : ℝ) (s : Side) (u : Wall) (hk : ordinary k) (hu : u.valid) :
     ∀ M, Middle M →
       IsProbabilityMeasure (bufferedWalks k s u M) ∧
       (∀ᵐ W ∂bufferedWalks k s u M, SafeWalks s M W) := by
-  sorry
+  exact Lib.N7_3.n7_3_strict k s u hk hu
 
 /-- 7.4. Arbitrary interior signs with nonnegative end displacements.
 Both conditionals, even for the full records, and hence invariance. -/
