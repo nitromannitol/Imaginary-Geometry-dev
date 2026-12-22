@@ -219,6 +219,70 @@ theorem deriv_ne_zero_of_im_neg {G : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
 
 /-! ### The boundary extension -/
 
+/-- A holomorphic map which keeps the circle and sends the inside to the inside turns
+counterclockwise on the circle. -/
+theorem angular_deriv_pos {S : ℂ → ℂ} {ξ d : ℂ} (hξ : ‖ξ‖ = 1) (hd : HasDerivAt S d ξ) (hd0 : d ≠ 0)
+    (hS : ‖S ξ‖ = 1) (hin : ∀ᶠ z in 𝓝 ξ, ‖z‖ < 1 → ‖S z‖ < 1)
+    (hon : ∀ᶠ z in 𝓝 ξ, ‖z‖ = 1 → ‖S z‖ = 1) :
+    ∃ k : ℝ, 0 < k ∧ HasDerivAt S (k * S ξ / ξ) ξ := by
+  set q : ℂ := d * ξ * conj (S ξ) with hq
+  have hξ0 : ξ ≠ 0 := norm_ne_zero_iff.1 (by rw [hξ]; exact one_ne_zero)
+  have hS0 : S ξ ≠ 0 := norm_ne_zero_iff.1 (by rw [hS]; exact one_ne_zero)
+  have hSS : S ξ * conj (S ξ) = 1 := by
+    rw [mul_conj, normSq_eq_norm_sq, hS]; norm_num
+  have hre : 0 ≤ q.re := by
+    have h1 : HasDerivAt (fun z : ℂ => S (z * ξ)) (d * ξ) ((1 : ℝ) : ℂ) := by
+      have h0 : HasDerivAt (fun z : ℂ => z * ξ) ξ ((1 : ℝ) : ℂ) := by
+        simpa using (hasDerivAt_id ((1 : ℝ) : ℂ)).mul_const ξ
+      have hd1 : HasDerivAt S d (((1 : ℝ) : ℂ) * ξ) := by rwa [ofReal_one, one_mul]
+      exact HasDerivAt.comp ((1 : ℝ) : ℂ) hd1 h0
+    have h3 := h1.comp_ofReal.norm_sq
+    have h4 : Tendsto (slope (fun t : ℝ => ‖S ((t : ℂ) * ξ)‖ ^ 2) 1) (𝓝[<] 1)
+        (𝓝 (2 * inner ℝ (S (((1 : ℝ) : ℂ) * ξ)) (d * ξ))) :=
+      (hasDerivAt_iff_tendsto_slope.1 h3).mono_left
+        (nhdsWithin_mono _ fun t (ht : t < 1) => ne_of_lt ht)
+    have hc : Tendsto (fun t : ℝ => (t : ℂ) * ξ) (𝓝 1) (𝓝 ξ) := by
+      have h : Continuous fun t : ℝ => (t : ℂ) * ξ := by fun_prop
+      simpa using h.tendsto 1
+    have h5 : ∀ᶠ t in 𝓝[<] (1 : ℝ), 0 ≤ slope (fun t : ℝ => ‖S ((t : ℂ) * ξ)‖ ^ 2) 1 t := by
+      filter_upwards [(hc.eventually hin).filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin,
+        mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds zero_lt_one)] with t ht ht1 ht0
+      have htn : ‖(t : ℂ) * ξ‖ < 1 := by
+        rw [norm_mul, hξ, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
+        exact ht1
+      have h6 : ‖S ((t : ℂ) * ξ)‖ < 1 := ht htn
+      rw [slope_def_field, ofReal_one, one_mul, hS]
+      refine div_nonneg_of_nonpos ?_ (sub_nonpos.2 (le_of_lt ht1))
+      nlinarith [norm_nonneg (S ((t : ℂ) * ξ))]
+    have h6 := ge_of_tendsto h4 h5
+    rw [Complex.inner, ofReal_one, one_mul, ← hq] at h6
+    linarith
+  have him : q.im = 0 := by
+    have h1 : HasDerivAt (fun z : ℂ => S (ξ * exp (z * I))) (d * (ξ * I)) ((0 : ℝ) : ℂ) := by
+      have h0 : HasDerivAt (fun z : ℂ => ξ * exp (z * I)) (ξ * I) ((0 : ℝ) : ℂ) := by
+        simpa using ((hasDerivAt_id ((0 : ℝ) : ℂ)).mul_const I).cexp.const_mul ξ
+      have hd1 : HasDerivAt S d (ξ * exp (((0 : ℝ) : ℂ) * I)) := by
+        rwa [ofReal_zero, zero_mul, exp_zero, mul_one]
+      exact HasDerivAt.comp ((0 : ℝ) : ℂ) hd1 h0
+    have h3 := h1.comp_ofReal.norm_sq
+    have hc : Tendsto (fun t : ℝ => ξ * exp ((t : ℂ) * I)) (𝓝 0) (𝓝 ξ) := by
+      have h : Continuous fun t : ℝ => ξ * exp ((t : ℂ) * I) := by fun_prop
+      simpa using h.tendsto 0
+    have h4 : (fun t : ℝ => ‖S (ξ * exp ((t : ℂ) * I))‖ ^ 2) =ᶠ[𝓝 0] fun _ => (1 : ℝ) := by
+      filter_upwards [hc.eventually hon] with t ht
+      rw [ht (by rw [norm_mul, hξ, one_mul, norm_exp_ofReal_mul_I]), one_pow]
+    have h5 := h3.unique ((hasDerivAt_const (0 : ℝ) (1 : ℝ)).congr_of_eventuallyEq h4)
+    rw [Complex.inner, ofReal_zero, zero_mul, exp_zero, mul_one,
+      show d * (ξ * I) * conj (S ξ) = q * I by rw [hq]; ring, mul_I_re] at h5
+    linarith
+  have hq0 : q ≠ 0 := mul_ne_zero (mul_ne_zero hd0 hξ0) ((map_ne_zero _).2 hS0)
+  have hqr : ((q.re : ℝ) : ℂ) = q := Complex.ext (by simp) (by simp [him])
+  refine ⟨q.re, lt_of_le_of_ne hre fun h => hq0 (by rw [← hqr, ← h, ofReal_zero]), ?_⟩
+  have : (q.re : ℂ) * S ξ / ξ = d := by
+    rw [hqr, hq, div_eq_iff hξ0]
+    linear_combination (d * ξ) * hSS
+  rwa [this]
+
 /-- A disk map `φ` onto `V` extends to an arc of the circle when another disk
 map `g` into `V` sends an arc to the complement of `V`. -/
 theorem exists_boundary_arc {V : Set ℂ} {φ g : ℂ → ℂ} (hVo : IsOpen V)
@@ -230,7 +294,8 @@ theorem exists_boundary_arc {V : Set ℂ} {φ g : ℂ → ℂ} (hVo : IsOpen V)
     ∃ (T : Set ℂ) (σ : ℂ → ℂ), IsOpen T ∧ (∃ ξ ∈ T, ‖ξ‖ = 1) ∧
       ContinuousOn σ T ∧ InjOn σ T ∧
       ∀ ξ ∈ T, ‖ξ‖ = 1 → σ ξ ∈ O ∧ ‖σ ξ‖ = 1 ∧
-        Tendsto φ (𝓝[ball 0 1] ξ) (𝓝 (g (σ ξ))) := by
+        Tendsto φ (𝓝[ball 0 1] ξ) (𝓝 (g (σ ξ))) ∧
+        ∃ k : ℝ, 0 < k ∧ HasDerivAt σ (k * σ ξ / ξ) ξ := by
   set c : ℂ → ℂ := fun w => ζ * ((I - w) / (I + w)) with hc
   have hden : ∀ w : ℂ, 0 ≤ w.im → I + w ≠ 0 := by
     intro w hw h
@@ -440,8 +505,12 @@ theorem exists_boundary_arc {V : Set ℂ} {φ g : ℂ → ℂ} (hVo : IsOpen V)
   have hecoe : (e : ℂ → ℂ) = R := (hstrict.hasStrictFDerivAt_equiv hRd0).toOpenPartialHomeomorph_coe
   have h0e : (0 : ℂ) ∈ e.source :=
     (hstrict.hasStrictFDerivAt_equiv hRd0).mem_toOpenPartialHomeomorph_source
-  set S : Set ℂ := e.source ∩ ball 0 r with hS
-  have hSo : IsOpen S := e.open_source.inter isOpen_ball
+  have hRdiff : DifferentiableOn ℂ R (ball 0 r) := (hGd.const_mul (-I)).cexp
+  have hRdc : ContinuousOn (deriv R) (ball 0 r) :=
+    (hRdiff.analyticOnNhd isOpen_ball).deriv.continuousOn
+  set S : Set ℂ := e.source ∩ (ball 0 r ∩ deriv R ⁻¹' {0}ᶜ) with hS
+  have hSo : IsOpen S := e.open_source.inter
+    (hRdc.isOpen_inter_preimage isOpen_ball isOpen_compl_singleton)
   set T : Set ℂ := e.target ∩ e.symm ⁻¹' S with hT
   have hTo : IsOpen T := e.isOpen_inter_preimage_symm hSo
   have hR0 : R 0 ∈ T := by
@@ -449,7 +518,7 @@ theorem exists_boundary_arc {V : Set ℂ} {φ g : ℂ → ℂ} (hVo : IsOpen V)
     refine ⟨e.map_source h0e, ?_⟩
     change e.symm (e 0) ∈ S
     rw [e.left_inv h0e]
-    exact ⟨h0e, h0b⟩
+    exact ⟨h0e, h0b, hRd0⟩
   have hR01 : ‖R 0‖ = 1 := by
     rw [hRn, hGr 0 h0b (by simp), Real.exp_zero]
   have hRs : ∀ ξ ∈ T, R (e.symm ξ) = ξ := fun ξ hξ => by
@@ -459,7 +528,7 @@ theorem exists_boundary_arc {V : Set ℂ} {φ g : ℂ → ℂ} (hVo : IsOpen V)
   · intro ξ hξ
     have him : ∀ η ∈ T, ‖η‖ ≤ 1 → 0 ≤ (e.symm η).im := by
       intro η hη hη1
-      have h1 := hsign _ hη.2.2
+      have h1 := hsign _ hη.2.2.1
       rw [hRs η hη] at h1
       rcases hη1.lt_or_eq with h2 | h2
       · exact (h1.1 h2).le
@@ -467,21 +536,21 @@ theorem exists_boundary_arc {V : Set ℂ} {φ g : ℂ → ℂ} (hVo : IsOpen V)
     by_cases hξi : -1 < (e.symm ξ).im
     · have hI : I + e.symm ξ ≠ 0 := by
         intro h
-        have h1 : ‖e.symm ξ‖ < r := mem_ball_zero_iff.1 hξ.2.2
+        have h1 : ‖e.symm ξ‖ < r := mem_ball_zero_iff.1 hξ.2.2.1
         rw [eq_neg_of_add_eq_zero_right h, norm_neg, norm_I] at h1
         exact absurd h1 (not_lt.2 ((min_le_right _ _).trans (by norm_num)))
       have hcc : ContinuousAt c (e.symm ξ) := by
         simp only [hc]
         fun_prop (disch := exact hI)
       exact hcc.comp_continuousWithinAt (hsymmc ξ hξ)
-    · have h1 : ‖e.symm ξ‖ < r := mem_ball_zero_iff.1 hξ.2.2
+    · have h1 : ‖e.symm ξ‖ < r := mem_ball_zero_iff.1 hξ.2.2.1
       have h2 := (abs_le.1 (abs_im_le_norm (e.symm ξ))).1
       have h3 : r ≤ 1 / 2 := min_le_right _ _
       exact absurd (show -1 < (e.symm ξ).im by linarith) hξi
   · intro x hx y hy hxy
     have hI : ∀ η ∈ T, I + e.symm η ≠ 0 := by
       intro η hη h
-      have h1 : ‖e.symm η‖ < r := mem_ball_zero_iff.1 hη.2.2
+      have h1 : ‖e.symm η‖ < r := mem_ball_zero_iff.1 hη.2.2.1
       rw [eq_neg_of_add_eq_zero_right h, norm_neg, norm_I] at h1
       exact absurd h1 (not_lt.2 ((min_le_right _ _).trans (by norm_num)))
     have hζ0 : ζ ≠ 0 := by
@@ -494,14 +563,50 @@ theorem exists_boundary_arc {V : Set ℂ} {φ g : ℂ → ℂ} (hVo : IsOpen V)
     have h3 := (mul_eq_zero.1 h2).resolve_left (mul_ne_zero two_ne_zero I_ne_zero)
     rw [← hRs x hx, ← hRs y hy, sub_eq_zero.1 h3]
   · intro ξ hξ hξ1
-    have hξS : e.symm ξ ∈ ball (0 : ℂ) r := hξ.2.2
+    have hξS : e.symm ξ ∈ ball (0 : ℂ) r := hξ.2.2.1
     have hre : (e.symm ξ).im = 0 := (hsign _ hξS).2 (by rw [hRs ξ hξ]; exact hξ1)
-    refine ⟨(hcO _ hξS).1, hcre _ hre, ?_⟩
+    refine ⟨(hcO _ hξS).1, hcre _ hre, ?_, ?_⟩
+    swap
+    · have hξ0 : HasDerivAt e.symm (deriv R (e.symm ξ))⁻¹ ξ := by
+        refine e.hasDerivAt_symm hξ.1 hξ.2.2.2 ?_
+        rw [hecoe]
+        exact (hRdiff.differentiableAt (isOpen_ball.mem_nhds hξS)).hasDerivAt
+      have hI : I + e.symm ξ ≠ 0 := by
+        intro h
+        have h1 : ‖e.symm ξ‖ < r := mem_ball_zero_iff.1 hξS
+        rw [eq_neg_of_add_eq_zero_right h, norm_neg, norm_I] at h1
+        exact absurd h1 (not_lt.2 ((min_le_right _ _).trans (by norm_num)))
+      have hζ0 : ζ ≠ 0 := by
+        intro h
+        rw [h, norm_zero] at hζ
+        exact zero_ne_one hζ
+      have hcd' : HasDerivAt c (ζ * ((-1 * (I + e.symm ξ) - (I - e.symm ξ) * 1) /
+          (I + e.symm ξ) ^ 2)) (e.symm ξ) := by
+        have h1 : HasDerivAt (fun w : ℂ => I - w) (-1) (e.symm ξ) := by
+          simpa using (hasDerivAt_id (e.symm ξ)).const_sub I
+        have h2 : HasDerivAt (fun w : ℂ => I + w) 1 (e.symm ξ) := by
+          simpa using (hasDerivAt_id (e.symm ξ)).const_add I
+        exact (h1.div h2 hI).const_mul ζ
+      have hcomp := hcd'.comp ξ hξ0
+      have hd0 : ζ * ((-1 * (I + e.symm ξ) - (I - e.symm ξ) * 1) / (I + e.symm ξ) ^ 2) *
+          (deriv R (e.symm ξ))⁻¹ ≠ 0 := by
+        refine mul_ne_zero (mul_ne_zero hζ0 (div_ne_zero ?_ (pow_ne_zero _ hI)))
+          (inv_ne_zero hξ.2.2.2)
+        rw [show -1 * (I + e.symm ξ) - (I - e.symm ξ) * 1 = -(2 * I) by ring]
+        exact neg_ne_zero.2 (mul_ne_zero two_ne_zero I_ne_zero)
+      refine angular_deriv_pos hξ1 hcomp hd0 (hcre _ hre) ?_ ?_
+      · filter_upwards [hTo.mem_nhds hξ] with η hη hη1
+        have hd : e.symm η ∈ D := by
+          refine ⟨hη.2.2.1, (hsign _ hη.2.2.1).1 ?_⟩
+          rw [hRs η hη]; exact hη1
+        exact mem_ball_zero_iff.1 (hDball _ hd)
+      · filter_upwards [hTo.mem_nhds hξ] with η hη hη1
+        exact hcre _ ((hsign _ hη.2.2.1).2 (by rw [hRs η hη]; exact hη1))
     have hev : ∀ᶠ η in 𝓝[ball 0 1] ξ, η ∈ T ∧ η ∈ ball (0 : ℂ) 1 :=
       inter_mem (mem_nhdsWithin_of_mem_nhds (hTo.mem_nhds hξ)) self_mem_nhdsWithin
     have hD' : ∀ η ∈ T, ‖η‖ < 1 → e.symm η ∈ D := by
       intro η hη hη1
-      refine ⟨hη.2.2, (hsign _ hη.2.2).1 ?_⟩
+      refine ⟨hη.2.2.1, (hsign _ hη.2.2.1).1 ?_⟩
       rw [hRs η hη]; exact hη1
     have hval : ∀ η ∈ T, ‖η‖ < 1 → φ η = g (c (e.symm η)) := by
       intro η hη hη1
@@ -534,8 +639,9 @@ theorem exists_boundary_chart {V : Set ℂ} {φ g : ℂ → ℂ} (hVo : IsOpen V
     (hout : ∀ z ∈ O, ‖z‖ = 1 → g z ∉ V) :
     ∃ rot sc : ℚ, 0 < sc ∧ ∃ σ : ℝ → ℂ, ContinuousOn σ (Ioo (-1) 1) ∧ InjOn σ (Ioo (-1) 1) ∧
       (∀ x ∈ Ioo (-1 : ℝ) 1, σ x ∈ O ∧ ‖σ x‖ = 1) ∧
-      ∀ x ∈ Ioo (-1 : ℝ) 1, Tendsto (fun w => φ (halfMob rot sc w))
-        (𝓝[IGBlueprint.halfDisk 1] (x : ℂ)) (𝓝 (g (σ x))) := by
+      (∀ x ∈ Ioo (-1 : ℝ) 1, Tendsto (fun w => φ (halfMob rot sc w))
+        (𝓝[IGBlueprint.halfDisk 1] (x : ℂ)) (𝓝 (g (σ x)))) ∧
+      ∀ x ∈ Ioo (-1 : ℝ) 1, ∃ k : ℝ, 0 < k ∧ HasDerivAt σ (σ x * (k * I)) x := by
   obtain ⟨T, σ, hTo, ⟨ξ, hξT, hξ1⟩, hσc, hσi, hσ⟩ :=
     exists_boundary_arc hVo hφd hφ hgc hgi hgd hgm hζ hO hout
   obtain ⟨ε, hε, hεT⟩ := Metric.isOpen_iff.1 hTo ξ hξT
@@ -586,7 +692,7 @@ theorem exists_boundary_chart {V : Set ℂ} {φ g : ℂ → ℂ} (hVo : IsOpen V
   have hMc : ContinuousOn (fun x : ℝ => halfMob rot sc x) (Ioo (-1) 1) := fun x _ =>
     ((halfMob_differentiableAt hsc0' (show 0 ≤ (x : ℂ).im by simp)).continuousAt.comp
       continuous_ofReal.continuousAt).continuousWithinAt
-  refine ⟨rot, sc, hsc', fun x => σ (halfMob rot sc x), hσc.comp hMc hM, ?_, ?_, ?_⟩
+  refine ⟨rot, sc, hsc', fun x => σ (halfMob rot sc x), hσc.comp hMc hM, ?_, ?_, ?_, ?_⟩
   · intro x hx y hy hxy
     have h1 := hσi (hM x hx) (hM y hy) hxy
     have h2 := halfMob_injOn hsc0' (show 0 ≤ (x : ℂ).im by simp)
@@ -595,10 +701,47 @@ theorem exists_boundary_chart {V : Set ℂ} {φ g : ℂ → ℂ} (hVo : IsOpen V
   · intro x hx
     exact ⟨(hσ _ (hM x hx) (hM1 x)).1, (hσ _ (hM x hx) (hM1 x)).2.1⟩
   · intro x hx
-    refine (hσ _ (hM x hx) (hM1 x)).2.2.comp (tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩)
+    refine (hσ _ (hM x hx) (hM1 x)).2.2.1.comp (tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩)
     · exact (halfMob_differentiableAt hsc0'
         (show 0 ≤ (x : ℂ).im by simp)).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
     · filter_upwards [self_mem_nhdsWithin] with w hw
       exact halfMob_mem_ball hsc0' hw.1
+  · intro x hx
+    obtain ⟨k, hk, hd⟩ := (hσ _ (hM x hx) (hM1 x)).2.2.2
+    have hw : 0 ≤ (x : ℂ).im := by simp
+    have hden := halfMob_den hsc0' hw
+    have hden' : ((sc : ℝ) : ℂ) * x - I ≠ 0 := by
+      intro h
+      have h1 := congrArg Complex.im h
+      simp at h1
+    have hq : (0 : ℝ) < (sc : ℝ) ^ 2 * x ^ 2 + 1 := by positivity
+    set m : ℝ := 2 * sc / ((sc : ℝ) ^ 2 * x ^ 2 + 1) with hm
+    have hm0 : 0 < m := div_pos (by positivity) hq
+    have hM' : HasDerivAt (halfMob rot sc) (halfMob rot sc x * (I * m)) (x : ℂ) := by
+      have h1 : HasDerivAt (fun w : ℂ => ((sc : ℝ) : ℂ) * w - I) ((sc : ℝ) : ℂ) (x : ℂ) := by
+        simpa using ((hasDerivAt_id (x : ℂ)).const_mul ((sc : ℝ) : ℂ)).sub_const I
+      have h2 : HasDerivAt (fun w : ℂ => ((sc : ℝ) : ℂ) * w + I) ((sc : ℝ) : ℂ) (x : ℂ) := by
+        simpa using ((hasDerivAt_id (x : ℂ)).const_mul ((sc : ℝ) : ℂ)).add_const I
+      have h3 := (h1.div h2 hden).const_mul (exp (((rot : ℝ) : ℂ) * I))
+      refine h3.congr_deriv ?_
+      have hmc : (m : ℂ) = 2 * ((sc : ℝ) : ℂ) /
+          ((((sc : ℝ) : ℂ) * x - I) * (((sc : ℝ) : ℂ) * x + I)) := by
+        rw [hm]
+        push_cast
+        congr 1
+        linear_combination ((1 : ℂ)) * I_sq
+      unfold halfMob
+      rw [hmc]
+      field_simp
+      ring
+    have h4 := (hd.comp (x : ℂ) hM').comp_ofReal
+    have h5 : halfMob rot sc x ≠ 0 := by
+      intro h
+      have := hM1 x
+      rw [h, norm_zero] at this
+      exact zero_ne_one this
+    refine ⟨k * m, mul_pos hk hm0, h4.congr_deriv ?_⟩
+    push_cast
+    field_simp
 
 end IGBlueprint.Lib.N27_5
