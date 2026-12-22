@@ -52,9 +52,9 @@ theorem ae_strip_companion {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Meas
   have b0 := Lib.N29_8.sheets_ground_pos (p := p) (θ := θ 1) he' hγ' k 0
   exact Lib.N29_8.strip_move hs k a0.1 a0.2 b0.1 b0.2 a1.1 a1.2
 
-theorem ray_walls {Ω : Type} [MeasurableSpace Ω] (k : ℝ) (P : Measure Ω) (z : ℂ)
-    (h : Ω → PlaneField) (L R : Ω → Ray) (H' : Ω → PlaneField) (γ : Ω → Fin 2 → Ray)
-    (S : Marked k P z h L R H' γ) :
+theorem ray_walls_pair {Ω : Type} [MeasurableSpace Ω] (k : ℝ) (P : Measure Ω)
+    (H' : Ω → PlaneField) (γ : Ω → Fin 2 → Ray) (hk : flowing k)
+    (hc : conicPair (fp k) P ![π/2,3*π/2] H' γ) :
     ∀ᵐ x ∂P,
       let A := Ray.logPath ⊤ (rayA γ x)
       let B := Ray.logPath ⊤ (rayB γ x)
@@ -64,7 +64,6 @@ theorem ray_walls {Ω : Type} [MeasurableSpace Ω] (k : ℝ) (P : Measure Ω) (z
         ∀ f : Lens, f.based (fp k) (π/2) (rayA γ x) →
           points f.dom ⊆ upSet A ∩ downSet A1 ∧
           (sheets (fp k) (3*π/2) (rayB γ x) 0).packedLine.precedes f.entry f.exit := by
-  have hk := S.hk
   obtain ⟨hchi, hper⟩ := flow_params k hk.1 hk.2
   have hp : (fp k).good := Lib.PlaneTurn.flow_good hk
   have hq : (fp k).q < 4 := hk.2
@@ -76,7 +75,7 @@ theorem ray_walls {Ω : Type} [MeasurableSpace Ω] (k : ℝ) (P : Measure Ω) (z
     rw [e]
     simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
     exact ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
-  filter_upwards [ae_strip_companion hp hq S.hc hd] with x hs
+  filter_upwards [ae_strip_companion hp hq hc hd] with x hs
   simp only [Matrix.cons_val_one, Matrix.cons_val_zero] at hs
   intro A B A1
   set a := sheets (fp k) (π/2) (rayA γ x) 0 with ha
@@ -117,5 +116,20 @@ theorem ray_walls {Ω : Type} [MeasurableSpace Ω] (k : ℝ) (P : Measure Ω) (z
     rw [hA, hA1]
   · have w := hinc.2.2
     exact ((pinOrder hs).2.2.2 f.entry ⟨w.1.1, w.2.1.1⟩ f.exit ⟨w.1.2.1, w.2.1.2.1⟩ w.1).2
+
+/-- The same for the marked sample. -/
+theorem ray_walls {Ω : Type} [MeasurableSpace Ω] (k : ℝ) (P : Measure Ω) (z : ℂ)
+    (h : Ω → PlaneField) (L R : Ω → Ray) (H' : Ω → PlaneField) (γ : Ω → Fin 2 → Ray)
+    (S : Marked k P z h L R H' γ) :
+    ∀ᵐ x ∂P,
+      let A := Ray.logPath ⊤ (rayA γ x)
+      let B := Ray.logPath ⊤ (rayB γ x)
+      let A1 := fun t => deck 1 (A t)
+      ProperLine A ∧ ProperLine B ∧ ProperLine A1 ∧ upSet A1 ⊆ upSet B ∧
+        upSet B ⊆ upSet A ∧ downSet A ⊆ downSet B ∧ InjOn Complex.exp (upSet A ∩ downSet A1) ∧
+        ∀ f : Lens, f.based (fp k) (π/2) (rayA γ x) →
+          points f.dom ⊆ upSet A ∩ downSet A1 ∧
+          (sheets (fp k) (3*π/2) (rayB γ x) 0).packedLine.precedes f.entry f.exit :=
+  ray_walls_pair k P H' γ S.hk S.hc
 
 end IGBlueprint.Lib.N34_4
