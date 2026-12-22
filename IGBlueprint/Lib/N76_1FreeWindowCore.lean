@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N76_1FreeWindowPotential
-import IGBlueprint.S76Quantum
+import IGBlueprint.S76QuantumData
 import IGBlueprint.Lib.N76_1VagueLocal
 import QuantumZipper.Proofs.Zipper.AreaVarWin
 import Mathlib.Topology.PartitionOfUnity

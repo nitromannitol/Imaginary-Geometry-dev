@@ -1,5 +1,5 @@
 import IGBlueprint.BoxData
-import IGBlueprint.S10End
+import IGBlueprint.S10EndData
 
 set_option autoImplicit false
 noncomputable section

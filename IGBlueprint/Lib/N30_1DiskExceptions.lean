@@ -1,4 +1,4 @@
-import IGBlueprint.S30Access
+import IGBlueprint.S30AccessData
 import IGBlueprint.Lib.N30_1Disk
 import IGBlueprint.Lib.N30_1Straighten
 import IGBlueprint.Lib.N30_1JordanChart

@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N74_1CollarBase
 import IGBlueprint.Lib.N74_1Full
 import IGBlueprint.Lib.N74_1Jordan
 
@@ -269,26 +270,6 @@ theorem joined_meets {K Γ U V C : Set ℂ} (hΓ : LQGMetric.JordanMap.IsJordanC
     · exact hmeet hW₁o hbU hU0 hdisj (hC1 hb)
     · exact hmeet hW₀o hbV hV1 hdisj.symm (hC0 hb')
   · exact hfill hW₁o hW₁Γ hdisj hU0 hV0 ⟨x₁, mem_connectedComponentIn hx₁⟩
-
-/-! ### Angles -/
-
-theorem cis_add_int_mul (x : ℝ) (k : ℤ) : cis (x + k • (2 * π)) = cis x := by
-  rw [cis, cis, zsmul_eq_mul]
-  push_cast
-  rw [add_mul, Complex.exp_add,
-    show (k : ℂ) * (2 * π) * Complex.I = k * (2 * π * Complex.I) by ring,
-    Complex.exp_int_mul_two_pi_mul_I, mul_one]
-
-/-- Every circle point other than `cis α` is `cis s` for one `s` in the next open turn. -/
-theorem exists_cis_Ioo' (α : ℝ) {w : ℂ} (hw : ‖w‖ = 1) (hne : w ≠ cis α) :
-    ∃ s ∈ Ioo α (α + 2 * π), cis s = w := by
-  set s := toIcoMod Real.two_pi_pos α (Complex.arg w)
-  have hs := toIcoMod_mem_Ico Real.two_pi_pos α (Complex.arg w)
-  have hsw : cis s = w := by
-    have h := toIcoMod_add_toIcoDiv_zsmul Real.two_pi_pos α (Complex.arg w)
-    rw [← cis_add_int_mul s (toIcoDiv Real.two_pi_pos α (Complex.arg w)), h, cis_arg hw]
-  refine ⟨s, ⟨lt_of_le_of_ne hs.1 fun h => hne ?_, hs.2⟩, hsw⟩
-  rw [← hsw, h]
 
 theorem cis_ne_of_mem {θ α : ℝ} (h1 : α - 2 * π < θ) (h2 : θ < α) : cis θ ≠ cis α := by
   have h := eq_of_cis_eq (s := θ) (θ := α - 2 * π) ⟨h1, by linarith⟩

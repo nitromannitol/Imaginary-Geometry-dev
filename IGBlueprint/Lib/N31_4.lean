@@ -1,4 +1,4 @@
-import IGBlueprint.S31Nets
+import IGBlueprint.S31NetsData
 
 /-!
 # Helpers for node 31.4 (absolute pinning)

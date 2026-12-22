@@ -1,4 +1,4 @@
-import IGBlueprint.S60Shore
+import IGBlueprint.S60ShoreData
 import IGBlueprint.Lib.N17_2Window
 import IGBlueprint.Lib.N17_2Chart
 import IGBlueprint.Lib.N15_1Simple

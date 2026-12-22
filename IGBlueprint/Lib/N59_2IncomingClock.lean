@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N59_2CommonIncomingLocal
 import IGBlueprint.Lib.N59_2CoverNeighborhood
 import IGBlueprint.Lib.N30_1CanonicalPartClock
-import IGBlueprint.S59Side
+import IGBlueprint.S59SideData
 
 set_option autoImplicit false
 noncomputable section

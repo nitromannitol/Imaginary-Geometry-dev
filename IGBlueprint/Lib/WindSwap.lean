@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.WindSwapBase
-import IGBlueprint.S31Winding
+import IGBlueprint.S31WindingData
 
 /-!
 # Winding of a loop: invariance under matching, and swapping the halves of a join

@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N59_2JoinedAccess
 import IGBlueprint.Lib.N59_2CoverFarReal
 import IGBlueprint.Lib.N4_1PhysicalRecordTrace
-import IGBlueprint.S59Side
+import IGBlueprint.S59SideData
 
 set_option autoImplicit false
 noncomputable section

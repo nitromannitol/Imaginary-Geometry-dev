@@ -1,4 +1,4 @@
-import IGBlueprint.S24Window
+import IGBlueprint.S24WindowData
 import IGBlueprint.S22
 
 set_option autoImplicit false

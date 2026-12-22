@@ -1,4 +1,4 @@
-import IGBlueprint.S25Interior
+import IGBlueprint.S25InteriorData
 import IGBlueprint.Lib.N30_2Trace
 import IGBlueprint.Lib.N22_1PrefixRead
 import IGBlueprint.Lib.N22_1CutContinuity

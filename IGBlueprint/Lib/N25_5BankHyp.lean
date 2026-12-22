@@ -1,4 +1,4 @@
-import IGBlueprint.S24Window
+import IGBlueprint.S24WindowData
 import IGBlueprint.Gauges
 
 /-! The two bank predicates are written out as scoped notation for use by
