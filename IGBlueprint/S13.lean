@@ -2,6 +2,7 @@ import IGBlueprint.Bridges
 import IGBlueprint.Lib.N13_1Fin
 import IGBlueprint.Lib.N13_2Fin
 import IGBlueprint.Lib.N13_3Fin
+import IGBlueprint.Lib.N13_4Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -59,7 +60,7 @@ theorem n13_4 (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.o
     ∀ ν, p.stationary k ν → ∀ ε : ℝ, 0 < ε → ∃ B : ℝ, 0 < B ∧
       ∀ᶠ n : ℝ in atTop, 1-ε ≤ ν.real {x | let e := takeStubs n x
         whole.W p k e x ≤ B ∧ ENNReal.ofReal (1/B) ≤ whole.R p k e univ} := by
-  sorry
+  exact Lib.N13_4Fin.n13_4 k hk p hp hw
 
 /-- 13.5. IG II 8.4. Equality of the new marginal with the initial
 marginal uniquely specifies Q for arbitrary finite real wall profiles. -/

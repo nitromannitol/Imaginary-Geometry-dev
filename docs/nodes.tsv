@@ -66,7 +66,7 @@ node	declaration	title	file	state	external_theorems
 13.1	IGBlueprint.n13_1	Conditional measure between end segments	IGBlueprint/S13.lean	modulo	WangWuLevel.level_line_reversal WangWuLevel.two_level_lines Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
 13.2	IGBlueprint.n13_2	Support and overlap for the stubs	IGBlueprint/S13.lean	modulo	WangWuLevel.level_line_reversal WangWuLevel.two_level_lines Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
 13.3	IGBlueprint.n13_3	Conditional law under a competing pair of conditionals	IGBlueprint/S13.lean	modulo	WangWuLevel.level_line_reversal WangWuLevel.two_level_lines Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
-13.4	IGBlueprint.n13_4	Uniform control on removal of the stubs	IGBlueprint/S13.lean	open	
+13.4	IGBlueprint.n13_4	Uniform control on removal of the stubs	IGBlueprint/S13.lean	modulo	WangWuLevel.level_line_reversal Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
 13.5	IGBlueprint.n13_5	Uniqueness under the two-sided update	IGBlueprint/S13.lean	open	
 14.1	IGBlueprint.n14_1	A disjoint pair with prescribed conditional laws	IGBlueprint/S14.lean	open	
 14.2	IGBlueprint.n14_2	Consequences of adjacent reversal	IGBlueprint/S14.lean	modulo	WangWuLevel.level_line_reversal Yu.prop_2_1 Zhan.reversal_one_force
@@ -195,7 +195,7 @@ node	declaration	title	file	state	external_theorems
 41.1	IGBlueprint.n41_1	The circular word at full collision	IGBlueprint/S41Collision.lean	strict	
 42.1	IGBlueprint.n42_1	Continuing an ordinary boundary word	IGBlueprint/S42Continuation.lean	strict	
 42.2	IGBlueprint.n42_2	First hit of a stopped boundary word	IGBlueprint/S42First.lean	open	
-42.3	IGBlueprint.n42_3	Exhaustion with the first angle fixed	IGBlueprint/S42First.lean	open	
+42.3	IGBlueprint.n42_3	Exhaustion with the first angle fixed	IGBlueprint/S42First.lean	strict	
 42.4	IGBlueprint.n42_4	Strict words through all occupied disks	IGBlueprint/S42Occupied.lean	open	
 43.1	IGBlueprint.n43_1	Interior representative of a crosscut	IGBlueprint/S43Landing.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 43.2	IGBlueprint.n43_2	Continuous landing and harmonic measure	IGBlueprint/S43Landing.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
@@ -222,7 +222,7 @@ node	declaration	title	file	state	external_theorems
 48.6	IGBlueprint.n48_6	Inward concatenation over conical cells	IGBlueprint/S48Concat.lean	open	
 49.1	IGBlueprint.n49_1	Unweighted block at a separated radial stop	IGBlueprint/S49Separated.lean	open	
 49.2	IGBlueprint.n49_2	Filling rooted at one boundary access	IGBlueprint/S49Root.lean	open	
-49.3	IGBlueprint.n49_3	Two components at a split	IGBlueprint/S49Split.lean	open	
+49.3	IGBlueprint.n49_3	Two components at a split	IGBlueprint/S49Split.lean	strict	
 49.4	IGBlueprint.n49_4	Filling disks swallowed by a finite chord	IGBlueprint/S49Fill.lean	open	
 49.5	IGBlueprint.n49_5	Extension from dense labels to a fixed new target	IGBlueprint/S50Proper.lean	open	
 50.1	IGBlueprint.n50_1	Paired frontiers in a proper domain	IGBlueprint/S50Proper.lean	open	
@@ -231,7 +231,7 @@ node	declaration	title	file	state	external_theorems
 51.2	IGBlueprint.n51_2	Uniform approximation of boundary branches	IGBlueprint/S51Tour.lean	open	
 51.3	IGBlueprint.n51_3	Continuous tour and erasures	IGBlueprint/S51Tour.lean	open	
 51.4	IGBlueprint.n51_4	Germ of the target for branchable profiles	IGBlueprint/S57Rooted.lean	open	
-52.1	IGBlueprint.n52_1	Dimension of lifted bank contacts	IGBlueprint/S52Dimension.lean	open	
+52.1	IGBlueprint.n52_1	Dimension of lifted bank contacts	IGBlueprint/S52Dimension.lean	strict	
 53.1	IGBlueprint.n53_1	Target component in a paired conical cell	IGBlueprint/S53Past.lean	open	
 53.2	IGBlueprint.n53_2	Remaining intervals between successive tips	IGBlueprint/S53Readings.lean	open	
 53.3	IGBlueprint.n53_3	Real target readings below eight	IGBlueprint/S53Readings.lean	open	
