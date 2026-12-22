@@ -30,7 +30,7 @@ namespace IGBlueprint.Lib.N34_3
 
 variable {Ω : Type} [MeasurableSpace Ω]
 
-theorem Separated (k : ℝ) (P : Measure Ω)
+theorem Separated_nested (k : ℝ) (P : Measure Ω)
     (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
     (h28_3 : ∀ (k α β : ℝ), flowing k → -chi k < α →
       let p := Seed.flow k α β
@@ -76,7 +76,14 @@ theorem Separated (k : ℝ) (P : Measure Ω)
     ∀ᵐ x ∂P, let A := planeBranch z (L x)
       let B := planeBranch z (R x)
       A.Simple ∧ B.Simple ∧ A.trace ∩ B.trace = {pt z,pole} ∧
-      A.start = pt z ∧ B.start = pt z ∧ A.finish = pole ∧ B.finish = pole := by
+      A.start = pt z ∧ B.start = pt z ∧ A.finish = pole ∧ B.finish = pole ∧
+      NiceRay (L x).ground ∧ NiceRay ((L x).companion (R x)) ∧
+      A.trace = insert (pt z) (insert pole
+        (range fun t => pt (Complex.exp (Ray.logPath ⊤ (L x).ground t) + z))) ∧
+      B.trace = insert (pt z) (insert pole
+        (range fun t => pt (Complex.exp (Ray.logPath ⊤ ((L x).companion (R x)) t) + z))) ∧
+      ∀ t, Ray.logPath ⊤ (Ray.addIndex ((L x).companion (R x)) 1) t ∈
+        gapOf (Seed.flow k 0 0) (π/2) (L x).ground := by
   intro c d
   haveI := hp
   obtain ⟨hflow, hchi, hper, hword, havoid, hm2, -⟩ := Parameters k hk hu
@@ -346,8 +353,8 @@ theorem Separated (k : ℝ) (P : Measure Ω)
     have h2 : ∀ᵐ t ∂(P.map A) ⊗ₘ κ, t ∈ E := (Measure.ae_compProd_iff hEm).2 h1
     rw [← hpair] at h2
     exact (ae_map_iff hm hEm).1 h2
-  filter_upwards [hbase, hL, hR, hEae] with x ⟨hLG, hRG, hAx, hBx, _, _⟩
-    ⟨eL, hqL, iL, hLx⟩ ⟨eR, hqR, iR, hRx⟩ hapart
+  filter_upwards [hbase, hL, hR, hEae, hraw] with x ⟨hLG, hRG, hAx, hBx, _, _⟩
+    ⟨eL, hqL, iL, hLx⟩ ⟨eR, hqR, iR, hRx⟩ hapart hW0
   have hbrL : planeBranch z (L x) = planeBranch z eL.sequence := by
     rw [hLx, ← PlaneTurn.sequence_addIndex, PlaneTurn.planeBranch_addIndex]
   have hbrR : planeBranch z (R x) = planeBranch z eR.sequence := by
@@ -365,21 +372,145 @@ theorem Separated (k : ℝ) (P : Measure Ω)
       ← eta_eq_exp (N24_5.continuous_η_of_generated hqL.1) (hG1 _ hLxG).1 iL hLx s,
       ← eta_eq_exp (N24_5.continuous_η_of_generated hqR.1) (hG1 _ hRxG).1 iR hRx t] at h1
     exact h1
+  have hNL : NiceRay (L x) := (hG1 _ hLxG).1
+  have hNR : NiceRay (R x) := (hG1 _ hRxG).1
+  have hNg : NiceRay (L x).ground := (hG1 _ (hLG (L x).groundIndex)).1
+  have hNc : NiceRay ((L x).companion (R x)) := (hG1 _ (hRG (L x).groundIndex)).1
+  have htrL : (planeBranch z (L x)).trace = insert (pt z) (insert pole
+      (range fun t => pt (Complex.exp (Ray.logPath ⊤ (L x).ground t) + z))) := by
+    rw [hbrL, tL]
+    congr 3
+    funext t
+    rw [eta_eq_exp (N24_5.continuous_η_of_generated hqL.1) hNL iL hLx t,
+      show (L x).ground = Ray.addIndex (L x) (L x).groundIndex from rfl, hlog, exp_deck]
+  have htrR : (planeBranch z (R x)).trace = insert (pt z) (insert pole
+      (range fun t => pt (Complex.exp (Ray.logPath ⊤ ((L x).companion (R x)) t) + z))) := by
+    rw [hbrR, tR]
+    congr 3
+    funext t
+    rw [eta_eq_exp (N24_5.continuous_η_of_generated hqR.1) hNR iR hRx t,
+      show (L x).companion (R x) = Ray.addIndex (R x) (L x).groundIndex from rfl, hlog,
+      exp_deck]
+  have hnest : ∀ t, Ray.logPath ⊤ (Ray.addIndex ((L x).companion (R x)) 1) t ∈
+      gapOf (Seed.flow k 0 0) (π/2) (L x).ground := by
+    intro t
+    have hB1 : Ray.addIndex ((L x).companion (R x)) 1 = (BF x).1 := by
+      rw [hBx, show (L x).companion (R x) = Ray.addIndex (R x) (L x).groundIndex from rfl,
+        ray_addIndex_addIndex]
+    have hA0 : (L x).ground = A x := by rw [hAx]; rfl
+    rw [hB1, hA0]
+    show Ray.logPath ⊤ (BF x).1 t ∈ gapOf p (θ 0) (A x)
+    have hNA := (hG1 _ hAG).1
+    have hNB := (hG1 _ hBG).1
+    have hcl := (closeSet_iff (p := p) (θ := θ 0) hNA hNB (hG1 _ hAG).2 (hG1 _ hBG).2).1
+      hW0.1.2.2 t
+    have hoff : ∀ (j : ℤ), Ray.logPath ⊤ (BF x).1 t ∉ range (sheets p (θ 0) (A x) j).pos := by
+      rintro j ⟨s, hs⟩
+      rw [sheets_pos] at hs
+      refine disjoint_of_apartSet hNA hNB (hG1 _ hAG).2 (hG1 _ hBG).2 hapart.2.2 s t ?_
+      rw [← hs, exp_deck]
+    have hside : ∀ (j : ℤ), ProperLine (sheets p (θ 0) (A x) j) :=
+      fun j => properLine_of hNA j fun _ => rfl
+    have hline : ∀ j : ℤ, N29_1.ProperLine (sheets p (θ 0) (A x) j).pos :=
+      fun j => ⟨(hside j).cont, (hside j).inj, (hside j).bot, (hside j).top⟩
+    have hsub : gapOf p (θ 0) (A x) ⊆
+        N29_1.upSet (sheets p (θ 0) (A x) 0).pos ∩ N29_1.downSet (sheets p (θ 0) (A x) 1).pos :=
+      Subset.rfl
+    have h01 := closure_mono hsub hcl
+    constructor
+    · have h1 := closure_mono inter_subset_left h01
+      obtain ⟨-, hd, hdis', hcov, -⟩ := (hline 0).sides
+      rcases Classical.em (Ray.logPath ⊤ (BF x).1 t ∈
+          N29_1.upSet (sheets p (θ 0) (A x) 0).pos) with h2 | h2
+      · exact h2
+      have h3 : Ray.logPath ⊤ (BF x).1 t ∈
+          N29_1.upSet (sheets p (θ 0) (A x) 0).pos ∪ N29_1.downSet (sheets p (θ 0) (A x) 0).pos :=
+        hcov ▸ hoff 0
+      obtain ⟨w, hw, hw'⟩ := mem_closure_iff.1 h1 _ hd (h3.resolve_left h2)
+      exact absurd hw (disjoint_left.1 hdis' hw')
+    · have h1 := closure_mono inter_subset_right h01
+      obtain ⟨hu, -, hdis', hcov, -⟩ := (hline 1).sides
+      rcases Classical.em (Ray.logPath ⊤ (BF x).1 t ∈
+          N29_1.downSet (sheets p (θ 0) (A x) 1).pos) with h2 | h2
+      · exact h2
+      have h3 : Ray.logPath ⊤ (BF x).1 t ∈
+          N29_1.upSet (sheets p (θ 0) (A x) 1).pos ∪ N29_1.downSet (sheets p (θ 0) (A x) 1).pos :=
+        hcov ▸ hoff 1
+      obtain ⟨w, hw, hw'⟩ := mem_closure_iff.1 h1 _ hu (h3.resolve_right h2)
+      exact absurd hw' (disjoint_left.1 hdis' hw)
   show (planeBranch z (L x)).Simple ∧ (planeBranch z (R x)).Simple ∧ _
-  rw [hbrL, hbrR]
-  refine ⟨simpL hqL.2.2.1 hqL.2.2.2.1, simpR hqR.2.2.1 hqR.2.2.2.1, ?_, sL, sR, fL, fR⟩
-  rw [tL, tR]
-  apply Subset.antisymm
-  · rintro w ⟨h1, h2⟩
-    rcases h1 with rfl | rfl | ⟨s, rfl⟩
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-    rcases h2 with h2 | h2 | ⟨t, h2⟩
-    · exact Or.inl h2
-    · exact Or.inr h2
-    · exact absurd (add_right_cancel (OnePoint.coe_injective h2)).symm (hne s t)
-  · rintro w (rfl | rfl)
-    · exact ⟨mem_insert _ _, mem_insert _ _⟩
-    · exact ⟨mem_insert_of_mem _ (mem_insert _ _), mem_insert_of_mem _ (mem_insert _ _)⟩
+  have hmain : (planeBranch z (L x)).Simple ∧ (planeBranch z (R x)).Simple ∧
+      (planeBranch z (L x)).trace ∩ (planeBranch z (R x)).trace = {pt z, pole} ∧
+      (planeBranch z (L x)).start = pt z ∧ (planeBranch z (R x)).start = pt z ∧
+      (planeBranch z (L x)).finish = pole ∧ (planeBranch z (R x)).finish = pole := by
+    rw [hbrL, hbrR]
+    refine ⟨simpL hqL.2.2.1 hqL.2.2.2.1, simpR hqR.2.2.1 hqR.2.2.2.1, ?_, sL, sR, fL, fR⟩
+    rw [tL, tR]
+    apply Subset.antisymm
+    · rintro w ⟨h1, h2⟩
+      rcases h1 with rfl | rfl | ⟨s, rfl⟩
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+      rcases h2 with h2 | h2 | ⟨t, h2⟩
+      · exact Or.inl h2
+      · exact Or.inr h2
+      · exact absurd (add_right_cancel (OnePoint.coe_injective h2)).symm (hne s t)
+    · rintro w (rfl | rfl)
+      · exact ⟨mem_insert _ _, mem_insert _ _⟩
+      · exact ⟨mem_insert_of_mem _ (mem_insert _ _), mem_insert_of_mem _ (mem_insert _ _)⟩
+  obtain ⟨m1, m2, m3, m4, m5, m6, m7⟩ := hmain
+  exact ⟨m1, m2, m3, m4, m5, m6, m7, hNg, hNc, htrL, htrR, hnest⟩
+
+theorem Separated (k : ℝ) (P : Measure Ω)
+    (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
+    (h28_3 : ∀ (k α β : ℝ), flowing k → -chi k < α →
+      let p := Seed.flow k α β
+      p.good ∧ p.r = fullTurn*(chi k+α) ∧ PlaneGraph p ∧ (∃ F, PlaneVersion p F) ∧
+      ∀ U m, properData U m → ProperGraph p U m ∧
+        ∀ V O, exitWindow V U → exitWindow O U → insideCompactly V O → ExitGraph p m V O U)
+    (h29_5 : ∀ {Ω : Type} [MeasurableSpace Ω] (p : Seed) (P : Measure Ω)
+      (θ : Fin 2 → ℝ) (h : Ω → PlaneField) (γ : Ω → Fin 2 → Ray),
+      p.good → p.q < 4 → conicPair p P θ h γ →
+      θ 1 - θ 0 ∈ Ioo 0 (p.r/p.σ) →
+      ∀ᵐ x ∂P,
+        let a := sheets p (θ 0) (γ x 0)
+        let b := sheets p (θ 1) (γ x 1)
+        logPartition (a 0) (b 0) (a 1))
+    (h29_7 : ∀ {Ω : Type} [MeasurableSpace Ω] (p : Seed) (P : Measure Ω)
+      (θ : Fin 2 → ℝ) (h : Ω → PlaneField) (γ : Ω → Fin 2 → Ray),
+      p.good → p.q < 4 → conicPair p P θ h γ →
+      θ 1 - θ 0 ∈ Ioo 0 (p.r/p.σ) →
+      let X := fun x => γ x 0
+      let A := fun x => (X x).ground
+      Recovers P (Ray.geometry ⊤ 0 ∘ X) A ∧
+      (∀ᵐ x ∂P, absoluteBanks p (θ 0) (θ 1) (A x) ((X x).companion (γ x 1))) ∧
+      Conditional P A (fun x => (X x).groundField p (h x)) (LensFields p (θ 0) (θ 1)))
+    (h29_8 : ∀ {Ω : Type} [MeasurableSpace Ω] (k α β : ℝ) (P : Measure Ω)
+      (θ : Fin 2 → ℝ) (γ : Ω → Fin 2 → Ray),
+      flowing k → -chi k < α → 0 ≤ θ 0 → θ 0 < θ 1 →
+      θ 1 < (Seed.flow k α β).r/chi k →
+      let p := Seed.flow k α β
+      let X := fun x => γ x 0
+      let A := fun x => (X x).ground
+      let B := fun x => (X x).companion (γ x 1)
+      (∀ h, conicPair p P θ h γ →
+        Recovers P (Ray.geometry ⊤ 0 ∘ X) A ∧
+        Conditional P A (fun x => (B x,(X x).groundField p (h x))) (LensGraphs p (θ 0) (θ 1))) ∧
+      (∀ (U : Window) m (h : Ω → Fld U), properData U m →
+        RayFamily (.proper U m) p P (fun _ => 0) θ h γ →
+          ∀ᵐ x ∂P, properLensGraph p (θ 0) (θ 1) (h x) (X x) (γ x 1)))
+    (hk : 0 < k) (hu : k ≤ 2) (hp : IsProbabilityMeasure P)
+    (hl : ordinarySample P (.plane (period k)) k z (π/2) h L)
+    (hr : ordinarySample P (.plane (period k)) k z (-π/2) h R) :
+    let c := ordinaryContour k ∘ h
+    let d := wallData L R
+    ∀ᵐ x ∂P, let A := planeBranch z (L x)
+      let B := planeBranch z (R x)
+      A.Simple ∧ B.Simple ∧ A.trace ∩ B.trace = {pt z,pole} ∧
+      A.start = pt z ∧ B.start = pt z ∧ A.finish = pole ∧ B.finish = pole := by
+  intro c d
+  refine (Separated_nested k P z h L R h28_3 h29_5 h29_7 h29_8 hk hu hp hl hr).mono fun x hx => ?_
+  obtain ⟨m1, m2, m3, m4, m5, m6, m7, -⟩ := hx
+  exact ⟨m1, m2, m3, m4, m5, m6, m7⟩
 
 end IGBlueprint.Lib.N34_3
