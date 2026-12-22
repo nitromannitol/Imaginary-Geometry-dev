@@ -182,12 +182,27 @@ theorem openSide_right {c : Contour} (hc : c.proper) (w : ℂ) :
 /-- A sample of the flow from one mark gives a sample from every mark and angle, on the same
 probability space and from the same field. -/
 theorem exists_sample (h28_3 : type_of% @IGBlueprint.n28_3) (k : ℝ) (P : Measure Ω) (z : ℂ)
-    (h : Ω → PlaneField) (L : Ω → Ray) (θ0 : ℝ) (hk : 0 < k) (hu : k ≤ 2)
+    (h : Ω → PlaneField) (L : Ω → Ray) (θ0 : ℝ) (hk : 0 < k) (hu : k < 4)
     [IsProbabilityMeasure P]
     (hl : ordinarySample P (.plane (period k)) k z θ0 h L) (w : ℂ) (θ : ℝ) :
     ∃ L' : Ω → Ray, ordinarySample P (.plane (period k)) k w θ h L' := by
-  obtain ⟨hflow, hchi, hper, _⟩ := Parameters k hk hu
+  have hflow : flowing k := ⟨hk, hu⟩
+  have hs0 : 0 < Real.sqrt k := Real.sqrt_pos.2 hk
+  have hc : chi k = 2 / Real.sqrt k - Real.sqrt k / 2 := rfl
+  have hl' : lam k = π / Real.sqrt k := rfl
+  have hfrac : 2 / Real.sqrt k - Real.sqrt k / 2 = (4 - k) / (2 * Real.sqrt k) := by
+    field_simp
+    rw [Real.sq_sqrt hk.le]
+    ring
+  have hchi : 0 < chi k := by
+    rw [hc, hfrac]
+    exact div_pos (by linarith) (by positivity)
   have hgood : (Seed.flow k 0 0).good := PlaneTurn.flow_good hflow
+  have hper : (Seed.flow k 0 0).r = period k := by
+    show (2 - k + fullTurn * 0 / lam k + 2) * lam k = 2 * π * chi k
+    rw [hl', hc, hfrac]
+    field_simp
+    ring
   have hkey : ∀ p : Seed, p = Seed.flow k 0 0 → p.good → p.r = period k → p.q < 4 →
       (∃ F, PlaneVersion p F) →
       ∃ L' : Ω → Ray, ordinarySample P (.plane (period k)) k w θ h L' := by
@@ -318,7 +333,7 @@ theorem exists_sample (h28_3 : type_of% @IGBlueprint.n28_3) (k : ℝ) (P : Measu
         γ x = ((e x).addIndex i).sequence
       rw [hHx]
       exact hx
-  refine hkey _ rfl hgood hper (lt_of_le_of_lt hu (by norm_num)) ?_
+  refine hkey _ rfl hgood hper hu ?_
   exact (h28_3 k 0 0 hflow (by linarith)).2.2.2.1
 
 /-! ### The piece -/
@@ -341,8 +356,8 @@ theorem wideRemaining (h28_3 : type_of% @IGBlueprint.n28_3)
       (ordinaryContour k (h x)).atMark w ∧
       IsConnected (onSphere ((ordinaryContour k (h x)).openSide w .right)) := by
     refine ae_all_iff.2 fun w => ?_
-    obtain ⟨L', hL'⟩ := exists_sample h28_3 k P z h L (π/2) hk hu hl w (π/2)
-    obtain ⟨R', hR'⟩ := exists_sample h28_3 k P z h L (π/2) hk hu hl w (-π/2)
+    obtain ⟨L', hL'⟩ := exists_sample h28_3 k P z h L (π/2) hk (by linarith) hl w (π/2)
+    obtain ⟨R', hR'⟩ := exists_sample h28_3 k P z h L (π/2) hk (by linarith) hl w (-π/2)
     filter_upwards [hroom w L' R' hL' hR'] with x hx
     exact ⟨hx.2.1, hx.2.2.1⟩
   have harea := hroom z L R hl hr
