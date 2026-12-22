@@ -7,8 +7,8 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
-/-! Node 10.7: the input law is a probability measure, and the first walk has
-boundedly many steps. -/
+/-! Node 10.7: the input law is a probability measure, the first walk has
+boundedly many steps, and a jump count for reduced walls. -/
 
 namespace IGBlueprint.Lib.N10_7
 
@@ -99,5 +99,65 @@ theorem input_up_index {k : ℝ} (hk : ordinary k) {s : Side} {e : End} {u : Wal
     fun x hx n hn => ?_
   have h2 : n < (upPass r.k r.s (r.u.inSide r.disk) x).length := hn
   omega
+
+/-- A reduced wall has at most as many jumps as there are points off which a
+function that agrees with it almost everywhere is locally constant. -/
+theorem steps_length_le_of_ae {u : Wall} (hu : u.valid) (hd : ∀ i, u.diff i ≠ 0)
+    {f : ℝ → ℝ} (hf : ∀ᵐ r ∂volume.restrict (Ioi (0 : ℝ)), u.val r = f r)
+    (F : Finset ℝ) (hF : ∀ r > 0, r ∉ F → ∀ᶠ a in 𝓝 r, f a = f r) :
+    u.steps.length ≤ F.card := by
+  have hmem : ∀ i, u.pos i ∈ F := by
+    intro i
+    by_contra hi
+    have hp : 0 < u.pos i := hu.2 i
+    have hother : ∀ᶠ a in 𝓝 (u.pos i), ∀ j, j ≠ i → (u.pos j ≤ a ↔ u.pos j ≤ u.pos i) := by
+      refine eventually_all.2 fun j => ?_
+      by_cases hj : j = i
+      · exact Eventually.of_forall fun _ h => (h hj).elim
+      rcases lt_or_gt_of_ne (hu.1.injective.ne hj) with hlt | hgt
+      · filter_upwards [eventually_gt_nhds hlt] with a ha _
+        exact iff_of_true ha.le hlt.le
+      · filter_upwards [eventually_lt_nhds hgt] with a ha _
+        exact iff_of_false (not_le.2 ha) (not_le.2 hgt)
+    obtain ⟨x, y, hxy, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1
+      (((hF _ hp hi).and hother).and (eventually_gt_nhds hp))
+    have hpick : ∀ a b : ℝ, x ≤ a → a < b → b ≤ y → 0 ≤ a →
+        ∃ r ∈ Ioo a b, u.val r = f r := by
+      intro a b _ hab _ ha
+      by_contra hc
+      push Not at hc
+      have h0 : volume.restrict (Ioi (0 : ℝ)) (Ioo a b) = 0 :=
+        measure_mono_null (fun r hr => hc r hr) (ae_iff.1 hf)
+      rw [Measure.restrict_apply measurableSet_Ioo,
+        inter_eq_left.2 (show Ioo a b ⊆ Ioi (0 : ℝ) from fun r hr => ha.trans_lt hr.1),
+        Real.volume_Ioo,
+        ENNReal.ofReal_eq_zero] at h0
+      linarith
+    have hx0 : max x 0 < u.pos i := max_lt hxy.1 hp
+    obtain ⟨a, ha, haf⟩ := hpick (max x 0) (u.pos i) (le_max_left _ _) hx0 hxy.2.le
+      (le_max_right _ _)
+    obtain ⟨b, hb, hbf⟩ := hpick (u.pos i) y hxy.1.le hxy.2 le_rfl hp.le
+    have haI : a ∈ Ioo x y := ⟨(le_max_left _ _).trans_lt ha.1, ha.2.trans hxy.2⟩
+    have hbI : b ∈ Ioo x y := ⟨hxy.1.trans hb.1, hb.2⟩
+    have hval : u.val b - u.val a = u.diff i := by
+      have hsum : ∑ j, ((if u.pos j ≤ b then u.diff j else 0) -
+          (if u.pos j ≤ a then u.diff j else 0)) = u.diff i := by
+        rw [Finset.sum_eq_single i]
+        · rw [if_pos hb.1.le, if_neg (not_le.2 ha.2), sub_zero]
+        · intro j _ hj
+          have h1 := (hsub haI).1.2 j hj
+          have h2 := (hsub hbI).1.2 j hj
+          by_cases h : u.pos j ≤ a
+          · rw [if_pos ((h2.trans h1.symm).2 h), if_pos h, sub_self]
+          · rw [if_neg (fun h' => h ((h2.trans h1.symm).1 h')), if_neg h, sub_self]
+        · exact fun h => (h (Finset.mem_univ i)).elim
+      rw [Finset.sum_sub_distrib] at hsum
+      unfold Wall.val
+      linarith
+    rw [haf, hbf, (hsub haI).1.1, (hsub hbI).1.1, sub_self] at hval
+    exact hd i hval.symm
+  have hcard := Finset.card_le_card_of_injOn (s := Finset.univ) (t := F) u.pos
+    (fun i _ => hmem i) hu.1.injective.injOn
+  simpa using hcard
 
 end IGBlueprint.Lib.N10_7
