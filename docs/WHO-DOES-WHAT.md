@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 14:17 US Eastern, by group L.
+Last change: 2026-12-22, 14:19 US Eastern, by group L.
 
 ## Rules
 
@@ -25,7 +25,7 @@ Each has a Lean proof of the statement with only the axioms `propext`, `Classica
 from (the state of 18 December). They still have to be compiled against the present `main`; until then
 this is a claim, not a merged proof. The transfer has started.
 
-- State `open` here: 10.9, 11.1, 11.2, 18.1, 19.1, 33.1, 38.3, 38.6, 40.2, 43.6, 45.1, 56.7.
+- State `open` here: 10.9, 11.1, 11.2, 18.1, 19.1, 33.1, 38.3, 38.6, 39.2, 40.2, 43.6, 45.1, 56.7.
 - State `written` here: 19.2.
 - State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 9.5, 9.6, 9.7, 9.8, 10.6, 10.7,
   10.8, 12.1, 13.1, 13.2, 13.3, 14.2, 15.5, 15.7, 27.3, 27.4, 27.5, 28.3, 29.1, 29.2, 29.5, 30.4,
@@ -39,9 +39,7 @@ this is a claim, not a merged proof. The transfer has started.
 |---|---|
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
 | 34.5 | finished in Lean up to the two inputs 34.3 and 34.4 of group A (34.2 is proved on `main`) |
-| Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
 | 29.13 | in work since 12:45 |
-| 39.2 | in work; it follows in Lean from one estimate of Alberts, Kozdron and Lawler (only the upper bound), which is in work |
 | 43.3 | proved in Lean in the wording of `main`, with 27.6 as the only open input; comes to `main` with 27.6 |
 | 40.3 | in work since 12:47, in the wording of `main`; it follows in Lean from four parts, two of them in work |
 | 33.1 on `main` | proved also with `jointDisk` as in `Targets.lean`; comes to `main` with the next batch |
@@ -61,6 +59,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 52.1 | since 14:20: truth test and reduction to steps, with 34.4, 43.5 and 47.2 as hypotheses |
 | 42.3 | since 14:22: truth test and reduction to steps, with 42.2 of group A as hypothesis |
 | 49.2 | since 14:22: truth test and reduction to steps, with 35.3, 36.2 and 49.1 as hypotheses |
+| 39.3 | next, as its input 39.2 is finished |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
