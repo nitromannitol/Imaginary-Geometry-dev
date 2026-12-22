@@ -331,13 +331,12 @@ theorem tendsto_greenCov_self {D : Opens ℂ} (hD : Bornology.IsBounded (D : Set
   rw [e1, ← hG]
   exact hsq
 
-/-- A countable family of tests which approximates every test uniformly, with supports in a
-fixed compact set. -/
-theorem exists_supportSeq_tendsto {O : Set ℂ} (hO : IsOpen O) (hOU : O ⊆ points dWin)
-    (φ : DiskTest) (hφ : tsupport φ ⊆ O) :
-    ∃ s : SupportIdx dWin, (supportK s : Set ℂ) ⊆ O ∧ tsupport φ ⊆ supportK s ∧
-      ∃ m : ℕ → ℕ, TendstoUniformly (fun n => (supportTest s (m n) : ℂ → ℝ)) φ atTop := by
-  obtain ⟨s, hs, hsO⟩ := exists_supportIdx (U := dWin) φ.hasCompactSupport.isCompact hO hφ hOU
+/-- The countable tests of a support index approximate every test supported in its compact,
+uniformly and as arguments of a distribution. -/
+theorem exists_supportSeq_tendsto (s : SupportIdx dWin) (φ : DiskTest)
+    (hs : tsupport φ ⊆ supportK s) :
+    ∃ m : ℕ → ℕ, TendstoUniformly (fun n => (supportTest s (m n) : ℂ → ℝ)) φ atTop ∧
+      ∀ h : DiskField, Tendsto (fun n => h (supportTest s (m n))) atTop (𝓝 (h φ)) := by
   let φ' : 𝓓^{⊤}_{supportK s}(ℂ, ℝ) :=
     ContDiffMapSupportedIn.of_support_subset φ.contDiff ((subset_tsupport _).trans hs)
   have hcl : φ' ∈ closure (range (supportSeq s)) := by
@@ -345,15 +344,30 @@ theorem exists_supportSeq_tendsto {O : Set ℂ} (hO : IsOpen O) (hOU : O ⊆ poi
     exact mem_univ _
   obtain ⟨u, hu, hlim⟩ := mem_closure_iff_seq_limit.1 hcl
   choose m hm using hu
-  refine ⟨s, hsO, hs, m, ?_⟩
-  have h1 := ((ContDiffMapSupportedIn.toBoundedContinuousFunctionCLM ℝ
-    (n := ⊤) (K := supportK s) (E := ℂ) (F := ℝ)).continuous.tendsto φ').comp hlim
-  have h2 := BoundedContinuousFunction.tendsto_iff_tendstoUniformly.1 h1
-  have e : (fun n => (supportTest s (m n) : ℂ → ℝ)) = fun n => (u n : ℂ → ℝ) := by
-    funext n
-    rw [← hm n]
-    rfl
-  rw [e]
-  exact h2
+  have hm' : (fun n => supportSeq s (m n)) = u := funext hm
+  refine ⟨m, ?_, fun h => ?_⟩
+  · have h1 := ((ContDiffMapSupportedIn.toBoundedContinuousFunctionCLM ℝ
+      (n := ⊤) (K := supportK s) (E := ℂ) (F := ℝ)).continuous.tendsto φ').comp hlim
+    have h2 := BoundedContinuousFunction.tendsto_iff_tendstoUniformly.1 h1
+    have e : (fun n => (supportTest s (m n) : ℂ → ℝ)) = fun n => (u n : ℂ → ℝ) := by
+      funext n
+      rw [← hm n]
+      rfl
+    rw [e]
+    exact h2
+  · have h1 := ((h.continuous.comp (TestFunction.continuous_ofSupportedIn s.2)).tendsto φ').comp
+      hlim
+    have e1 : (fun n => h (supportTest s (m n))) =
+        fun n => h (TestFunction.ofSupportedIn s.2 (u n)) := by
+      funext n
+      rw [← hm n]
+      rfl
+    have e2 : TestFunction.ofSupportedIn s.2 φ' = φ := TestFunction.ext fun _ => rfl
+    rw [e1, ← e2]
+    exact h1
+
+theorem tsupport_supportTest (s : SupportIdx dWin) (n : ℕ) :
+    tsupport (supportTest s n : ℂ → ℝ) ⊆ supportK s :=
+  (supportSeq s n).tsupport_subset
 
 end IGBlueprint.Lib.N34_2
