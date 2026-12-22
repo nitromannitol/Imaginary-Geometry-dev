@@ -214,7 +214,8 @@ theorem plane_cut {k : ℝ} (hk : flowing k) {N : Nest} (hN : N.valid)
     {T' : Set (Curve × Fld N.middle.inside)} (hT' : MeasurableSet T')
     (hown : ∀ (o : Opening) (e : PlaneRay) (ρ s : ℝ)
       (J : Measure (Curve × Fld N.middle.inside)), -2 < ρ → o.a = e.lifted ρ s →
-      o.usable N → baseLaunch.matchesOn N k o.model → o.tested N k J → ∀ᵐ y ∂J, y ∈ T')
+      o.usable N → (ρ = 0 ∨ baseLaunch.matchesOn N k o.model) →
+      o.tested N k J → ∀ᵐ y ∂J, y ∈ T')
     {L : CircleWord → Measure DiskPair}
     (hL : DiskKernels (Seed.flow k 0 0).q (Seed.flow k 0 0).b (Seed.flow k 0 0).C L)
     {J : Measure (PlaneRay × PlaneField)} [SigmaFinite J]
@@ -222,7 +223,8 @@ theorem plane_cut {k : ℝ} (hk : flowing k) {N : Nest} (hN : N.valid)
       Tendsto (pt ∘ x.1.η) atTop (𝓝 pole))
     (hRaw : N25_6.FullRawRestart (Seed.flow k 0 0) J L) (s : ℝ) (w : ℂ) (r x : ℝ) :
     ∀ᵐ z ∂J, ∀ o : Opening, o = ⟨z.1.lifted (Seed.flow k 0 0).ρ s, w, r, x⟩ →
-      o.usable N → o.unforced → baseLaunch.matchesOn N k o.model →
+      o.usable N → o.unforced →
+      ((Seed.flow k 0 0).ρ = 0 ∨ baseLaunch.matchesOn N k o.model) →
       o.fromExit N (Seed.flow k 0 0) s ((z.1, z.2) : ExitPair ⊤) ∈ T' := by
   set p := Seed.flow k 0 0 with hpd
   have hp : p.good := N27_1.flow_good' hk
@@ -256,7 +258,7 @@ theorem plane_cut {k : ℝ} (hk : flowing k) {N : Nest} (hN : N.valid)
   set E : Set (MarkedHistory × RawDiskPair) := {q | F q ∉ T'} with hE
   have hEm : MeasurableSet E := (hFm hT').compl
   set S : MarkedHistory → Prop := fun y => y.2 ∈ N20_0.planeCont ∧ (oy y).usable N ∧
-    (oy y).unforced ∧ baseLaunch.matchesOn N k (oy y).model with hSd
+    (oy y).unforced ∧ (p.ρ = 0 ∨ baseLaunch.matchesOn N k (oy y).model) with hSd
   have hrec : RecordStop (J.map Prod.fst) PlaneRay.absolute (fun _ => s) :=
     ⟨aemeasurable_const, fun t => ⟨{_ω | s ≤ t}, MeasurableSet.const (s ≤ t),
       ae_of_all _ fun _ => Iff.rfl⟩⟩

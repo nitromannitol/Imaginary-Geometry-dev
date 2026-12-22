@@ -107,11 +107,13 @@ theorem own_proper {k : ℝ} (hk : flowing k) {N : Nest} (hN : N.valid) {U : Win
     (hU : properData U m) {T' : Set (Curve × Fld N.middle.inside)} (hT' : MeasurableSet T')
     (hown : ∀ (o : Opening) (e : PlaneRay) (ρ s : ℝ)
       (J : Measure (Curve × Fld N.middle.inside)), -2 < ρ → o.a = e.lifted ρ s →
-      o.usable N → baseLaunch.matchesOn N k o.model → o.tested N k J → ∀ᵐ y ∂J, y ∈ T')
+      o.usable N → (ρ = 0 ∨ baseLaunch.matchesOn N k o.model) →
+      o.tested N k J → ∀ᵐ y ∂J, y ∈ T')
     (s : ℝ) (j : ℕ) (w : ℂ) (r x : ℝ) :
     ∀ᵐ y ∂maximal (Seed.flow k 0 0) U m, s < Ray.endTime U y.1 j →
       ∀ o : Opening, o = ⟨(y.1 j).lifted (Seed.flow k 0 0).ρ s, w, r, x⟩ →
-      o.usable N → o.unforced → baseLaunch.matchesOn N k o.model →
+      o.usable N → o.unforced →
+      ((Seed.flow k 0 0).ρ = 0 ∨ baseLaunch.matchesOn N k o.model) →
       MapsTo (localCoord ((y.1 j).inv s) ∘ o.f)
         (closure (points N.outer.inside)) (points (exhauster U j)) →
       o.fromExit N (Seed.flow k 0 0) s ((y.1 j, y.2) : ExitPair U) ∈ T' := by
@@ -271,7 +273,7 @@ theorem own_proper {k : ℝ} (hk : flowing k) {N : Nest} (hN : N.valid) {U : Win
   set bad : Set (MaxPair U) := {y | G' (ml y) ∉ T'} with hbad
   have hbadm : MeasurableSet bad := ((hG.measurable_mk.comp hmlm) hT').compl
   set cond : ℝ × PlaneRay → Prop := fun q =>
-    (o q).usable N ∧ (o q).unforced ∧ baseLaunch.matchesOn N k (o q).model ∧
+    (o q).usable N ∧ (o q).unforced ∧ (p.ρ = 0 ∨ baseLaunch.matchesOn N k (o q).model) ∧
       MapsTo (localCoord (q.2.inv q.1) ∘ (o q).f) (closure (points N.outer.inside))
         (points (exhauster U j)) with hcond
   have hKq : ∀ᵐ q ∂Pm.map R, q ∈ B → cond q → K q bad = 0 := by
@@ -349,7 +351,8 @@ theorem own_proper {k : ℝ} (hk : flowing k) {N : Nest} (hN : N.valid) {U : Win
   have hinv : (R y).2.inv (R y).1 = (y.1 j).inv s := by
     rw [hR]; exact StopAgree.inv_absolute le_rfl
   have hcR : cond (R y) := by
-    show (o (R y)).usable N ∧ (o (R y)).unforced ∧ baseLaunch.matchesOn N k (o (R y)).model ∧
+    show (o (R y)).usable N ∧ (o (R y)).unforced ∧
+        (p.ρ = 0 ∨ baseLaunch.matchesOn N k (o (R y)).model) ∧
       MapsTo (localCoord ((R y).2.inv (R y).1) ∘ (o (R y)).f) (closure (points N.outer.inside))
         (points (exhauster U j))
     rw [hoR, hinv]
