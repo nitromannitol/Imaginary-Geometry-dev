@@ -126,7 +126,7 @@ theorem code_of_slot44 {δ_col k : ℝ} {g : GatePair} (p : CorridorNestSpec g �
     (e : Side) {a' b' : Passage} (h : HField) {φ₁ φ₂ : ℝ → ℝ}
     (hC : PairClock p a' b' (g.first k h) (g.second k h) φ₁ φ₂)
     (hsim : (g.steps.line k g.x g.α h).Simple)
-    (hinj : InjOn (g.first k h).pos (Ico 0 1))
+    (hinj : InjOn (g.first k h).pos (Ico 0 1)) (hTa : Tame44 a') (hTb : Tame44 b')
     {s t : ℝ} (hs : s ∈ Ioo (0 : ℝ) 1) (ht : t ∈ Ioo (0 : ℝ) 1)
     (hq : (s, t) ∈ a'.gateContacts b') (hcap : p.captures a' b' (s, t))
     (hu : ∃ u > φ₁ s, (g.first k h).gateArc u) (hv : ∃ v > φ₂ t, (g.second k h).gateArc v) :
@@ -339,7 +339,7 @@ theorem code_of_slot44 {δ_col k : ℝ} {g : GatePair} (p : CorridorNestSpec g �
         (hMball (hfmem z (subset_closure hz)))
       rw [← hxw] at h1
       exact hfar _ ⟨(not_le.1 hle).le, hφx.2.trans M₁.hT.2⟩ h1
-  refine ⟨R', f, hR'val, hoq.le, hq2, fun x hx => hcsub ⟨hq1.trans_le hx.1, hx.2⟩, hMW,
+  refine ⟨hTa, hTb, R', f, hR'val, hoq.le, hq2, fun x hx => hcsub ⟨hq1.trans_le hx.1, hx.2⟩, hMW,
     hgood.2.2.2.1.mono hMsub |>.congr hφ.symm,
     (hgood.2.2.1.mono (interior_subset.trans hMsub)).congr (hφ.mono interior_subset),
     hPsub.trans (image_congr (hφ.mono interior_subset)).symm.subset, ?_, hfeq, hfc, hfi, hfd, hfM,
