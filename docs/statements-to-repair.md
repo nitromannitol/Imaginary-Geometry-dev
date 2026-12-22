@@ -3,7 +3,7 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
-- **REPAIR** (24): the statement as written has to be changed.
+- **REPAIR** (23): the statement as written has to be changed.
 - **CHECK_SCOPE** (7): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
@@ -17,14 +17,6 @@ should not be read as theorems of the paper until they are repaired.
 In the fourth clause, for `full = false`, the mask of the visible tests is asked to be almost everywhere equal to a measurable map, but nothing says that `T.accept` is a Borel set. The counterexample is an argument on paper.
 
 Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
-
-### 70.1 Marked physical walks assembled across copies
-
-`IGBlueprint.n70_1` in `IGBlueprint/S70Range.lean`
-
-`HitProgram.limitAlong` asks for a simple curve in the disk, but for 4 < κ < 6 a program can return to the same point of the circle, and only its lift is simple. This is an argument on paper.
-
-Resting on it: 70.2, 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.1, 72.9.
 
 ### 71.1 Proper and plane duality, filling and reversal
 
