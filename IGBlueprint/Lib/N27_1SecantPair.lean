@@ -4,7 +4,7 @@ import IGBlueprint.Lib.N27_1_ProperStage
 import IGBlueprint.Lib.N27_1LiveSecants
 import IGBlueprint.Lib.N29_1TurnConstant
 import IGBlueprint.S22
-import IGBlueprint.Lib.N27_1SecantDefs
+import IGBlueprint.Lib.N27_1Interfaces
 
 /-! Item 11 of node 27.1: the coupled exit records keep their clock, and the gap between the
 two lifted secants and the chart lift is constant near the exit. -/
