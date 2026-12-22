@@ -3,7 +3,7 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
-- **REPAIR** (29): the statement as written has to be changed.
+- **REPAIR** (28): the statement as written has to be changed.
 - **CHECK_SCOPE** (7): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
@@ -15,14 +15,6 @@ should not be read as theorems of the paper until they are repaired.
 `IGBlueprint.n10_10` in `IGBlueprint/S10Cuts.lean`
 
 In the fourth clause, for `full = false`, the mask of the visible tests is asked to be almost everywhere equal to a measurable map, but nothing says that `T.accept` is a Borel set. The counterexample is an argument on paper.
-
-Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
-
-### 11.3 Cutting an active terminal arc in either direction
-
-`IGBlueprint.n11_3` in `IGBlueprint/S11Box.lean`
-
-In the departures half, `BoxData.valid` asks only that the auxiliary point lies in the area of the box, so it may lie on the crosscut `F.box.w` itself; then no record is admitted and the conclusion fails. The counterexample is an argument on paper; the arrivals half is proved as written.
 
 Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
 

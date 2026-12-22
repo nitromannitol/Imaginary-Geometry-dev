@@ -125,3 +125,4 @@ Suggestions only; a row in a table is what counts.
 
 | Date | Group | Node or definition | Reason |
 |---|---|---|---|
+| 2026-12-22 | A and L | 11.3 | New hypothesis `(hq : F.fixed.launch ∉ F.box.w)`. Without it the half on the departures is false: `BoxData.valid` lets the auxiliary point `F.fixed.launch` lie on the crosscut `F.box.w` itself, and then no departure is admitted. Proposed by group L, whose proof (`Lib/N11_3Fin.lean`) has exactly this hypothesis; no definition changes. The nodes that use 11.3 (11.4 and 14.1) derive it from their choice of the point. |

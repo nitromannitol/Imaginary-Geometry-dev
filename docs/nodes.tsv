@@ -59,7 +59,7 @@ node	declaration	title	file	state	external_theorems
 10.10	IGBlueprint.n10_10	Moving the two cuts	IGBlueprint/S10Cuts.lean	open	
 11.1	IGBlueprint.n11_1	Comparing observations across rectangles	IGBlueprint/S11Compare.lean	strict	
 11.2	IGBlueprint.n11_2	Uniform probability of a completion	IGBlueprint/S11Tube.lean	strict	
-11.3	IGBlueprint.n11_3	Cutting an active terminal arc in either direction	IGBlueprint/S11Box.lean	open	
+11.3	IGBlueprint.n11_3	Cutting an active terminal arc in either direction	IGBlueprint/S11Box.lean	modulo	WangWuLevel.level_line_reversal Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
 11.4	IGBlueprint.n11_4	Factorization of a full transition	IGBlueprint/S11Factor.lean	open	
 12.1	IGBlueprint.n12_1	Triviality of the observed end germ	IGBlueprint/S12.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
 12.2	IGBlueprint.n12_2	Exchange symmetry from stationarity	IGBlueprint/S12.lean	open	
