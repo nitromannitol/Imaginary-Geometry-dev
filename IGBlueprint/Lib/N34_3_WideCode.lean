@@ -2,6 +2,7 @@ import IGBlueprint.Lib.N34_3_WallsOfCode
 import IGBlueprint.Lib.N34_3_GapPockets
 import IGBlueprint.Lib.N34_4_MarkedLens
 import IGBlueprint.Lib.N34_4_SampleWalls
+import IGBlueprint.Lib.N34_4_MarkedSelect
 import IGBlueprint.Lib.N29_1SideTranslate
 
 /-! Node 34.3: the pair of walls and the chart code of the wide lens recover each other. -/
@@ -385,5 +386,24 @@ theorem wideCode_of_select (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → Plan
   calc Φ (B x) = Φ (β (d x)) := congrArg Φ h2
     _ = Ψ x := by rw [← hdx]
     _ = d x := e.trans hdx
+
+/-- `wideCode`: almost surely on the event that `w` lies to the right of `z`, the walls
+determine the chart code of the wide lens and the chart code determines the walls. -/
+theorem wideCode (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField) (L R : Ω → Ray)
+    (hk : 0 < k) (hu : k ≤ 2) (hp : IsProbabilityMeasure P)
+    (hl : ordinarySample P (.plane (period k)) k z (π/2) h L)
+    (hr : ordinarySample P (.plane (period k)) k z (-π/2) h R)
+    (hg : ∀ᵐ x ∂P, (ordinaryContour k (h x)).singleDisk k (wallData L R x) z)
+    (w : ℂ) :
+    let c := ordinaryContour k ∘ h
+    let d := wallData L R
+    let J := P.restrict {x | w ∈ points ((c x).openSide z .right)}
+    let l := fun x => diskAt k (d x) .right (w-z)
+    let B := fun x => (l x).chartCode
+    Recovers J d B ∧ Recovers J B d := by
+  refine wideCode_of_select k P z h L R hk hu hp hl hr hg w fun hs hn => ?_
+  have := hp
+  exact N34_4.markedSelect k hk (by linarith) .right (w-z) P (wallData L R)
+    (walls_ae k P z h L R hk hu hp hl hr) hs hn
 
 end IGBlueprint.Lib.N34_3
