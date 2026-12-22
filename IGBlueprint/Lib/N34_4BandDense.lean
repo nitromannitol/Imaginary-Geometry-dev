@@ -3,6 +3,7 @@ import IGBlueprint.Lib.N1_2Restart
 import IGBlueprint.Lib.N4_3Rep
 import IGBlueprint.Lib.N15_1Back
 import IGBlueprint.ContourCells
+import IGBlueprint.Lib.N34_4SideRead
 
 set_option autoImplicit false
 noncomputable section
@@ -234,58 +235,8 @@ theorem open_times_dense (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneF
     ∀ᵐ x ∂P, ∀ e : Side, unitInterval ⊆ closure {s : ℝ | s ∈ unitInterval ∧
       ((ordinaryContour k (h x)).outward z e).run s
         ∈ onSphere ((ordinaryContour k (h x)).openSide z e)} := by
-  have hk0 : 0 < k := by linarith
-  have hflow : flowing k := ⟨hk0, hu⟩
-  have hper : (Seed.flow k 0 0).r = period k := by
-    obtain ⟨q, hq, rfl⟩ : ∃ q : ℝ, 0 < q ∧ k = q^2 :=
-      ⟨Real.sqrt k, Real.sqrt_pos.2 hk0, (Real.sq_sqrt hk0.le).symm⟩
-    have hs : Real.sqrt (q^2) = q := Real.sqrt_sq hq.le
-    have hl' : lam (q^2) = π / q := by
-      show π / Real.sqrt (q^2) = π / q
-      rw [hs]
-    have hc' : chi (q^2) = 2/q - q/2 := by
-      show 2 / Real.sqrt (q^2) - Real.sqrt (q^2) / 2 = 2/q - q/2
-      rw [hs]
-    have hpr : (Seed.flow (q^2) 0 0).r = (4 - q^2) * (π/q) := by
-      show (2 - q^2 + fullTurn*0/lam (q^2) + 2) * lam (q^2) = _
-      rw [hl']; ring
-    rw [hpr]
-    show _ = 2 * π * chi (q^2)
-    rw [hc']
-    field_simp
-    ring
-  have hgood : (Seed.flow k 0 0).good := PlaneTurn.flow_good hflow
-  have hrpos : 0 < period k := by
-    have := N21_2.seed_r_pos hgood
-    rwa [hper] at this
-  have hlaw : HasLawOn P h (Background.plane (period k)).law := hl.2.1
-  have hbg : (Background.plane (period k)).law = (wpField (period k)).map (fun x => x.rep) := by
-    rw [← hper]
-    exact N28_3.plane_background_law hgood
-  have hrep : Measurable (fun x : WPField (period k) => x.rep) := N21_2.measurable_rep hrpos
-  have hred : Measurable (reduceField (period k)) := N21_2.measurable_reduce _
-  have hm : AEMeasurable (fun x => reduceField (period k) (h x)) P :=
-    hred.comp_aemeasurable hlaw.1
-  have hY : P.map (fun x => reduceField (period k) (h x)) = wpField (period k) := by
-    have h1 : (P.map h).map (reduceField (period k)) =
-        P.map (fun x => reduceField (period k) (h x)) :=
-      AEMeasurable.map_map_of_aemeasurable hred.aemeasurable hlaw.1
-    have h2 : P.map h = (wpField (period k)).map (fun x => x.rep) := hlaw.2.trans hbg
-    have h3 : ((wpField (period k)).map (fun x => x.rep)).map (reduceField (period k)) =
-        wpField (period k) := by
-      rw [Measure.map_map hred hrep]
-      conv_rhs => rw [← Measure.map_id (μ := wpField (period k))]
-      congr 1
-      funext x
-      exact N21_2.reduce_rep hrpos x
-    exact h1.symm.trans ((congrArg (Measure.map (reduceField (period k))) h2).trans h3)
-  obtain ⟨hver, hae⟩ := h32_2 k hflow
-  have harea : ∀ᵐ x ∂P, (ordinaryContour k (h x)).atArea := by
-    have h1 : ∀ᵐ c ∂(wpField (period k)).map (planeContour k), c.atArea ∧ c.centered := hae
-    have h2 := ae_of_ae_map hver.1.aemeasurable h1
-    rw [← hY] at h2
-    filter_upwards [ae_of_ae_map hm h2] with x hx
-    exact hx.1
+  have hflow : flowing k := ⟨by linarith, hu⟩
+  have harea := ae_atArea k hflow P z h L (π/2) h32_2 hl
   have hcb := (h32_3 k P z h L R hflow hp hl hr).1
   filter_upwards [harea, hcb] with x ha hb
   intro e
