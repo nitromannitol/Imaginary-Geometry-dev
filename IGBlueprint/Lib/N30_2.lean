@@ -1,4 +1,4 @@
-import IGBlueprint.S30Access
+import IGBlueprint.S30AccessData
 
 /-!
 # Node 30.2: the record without a positive observation

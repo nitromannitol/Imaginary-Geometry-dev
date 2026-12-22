@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N62_4ChartUniform
 import IGBlueprint.Lib.N62_4HeldFarCarrier
-import IGBlueprint.S62Terminal
+import IGBlueprint.S62TerminalData
 
 set_option autoImplicit false
 noncomputable section

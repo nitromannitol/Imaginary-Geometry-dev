@@ -1,4 +1,4 @@
-import IGBlueprint.S53Past
+import IGBlueprint.S53PastData
 
 set_option autoImplicit false
 noncomputable section
@@ -14,7 +14,7 @@ namespace ThinCut
 
 def driver (c : ThinCut) :=
   let h := c.l.signedGap c.p c.h
-  (sampleStage (c.K,criticalPair c.K,h)).W (c.cut.halfCut.cap 1)
+  (criticalStage c.K h).W (c.cut.halfCut.cap 1)
 
 def newEdge (c : ThinCut) (s : Side) := c.cut.endImage s
 def oldEdge (c : ThinCut) (s : Side) := s.sign * c.cut.halfCut.extent s 1

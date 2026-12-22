@@ -1,5 +1,5 @@
-import IGBlueprint.S63Graphs
-import IGBlueprint.S48Concat
+import IGBlueprint.S63GraphsData
+import IGBlueprint.S48ConcatData
 
 set_option autoImplicit false
 noncomputable section
@@ -76,7 +76,7 @@ def D (d : Host) := onSphere (d.C.window d.z) ∩ onSphere (d.V.window d.u)
 
 def cut (d : Host) := (pairedFill d.K d.v).byLabel d.qV
 def τ (d : Host) := d.cut.halfCut.cap 1
-def stage (d : Host) := sampleStage (d.K,criticalPair d.K,d.v)
+def stage (d : Host) := criticalStage d.K d.v
 def driver (d : Host) := d.stage.W d.τ
 def toV (d : Host) := d.cut.hydroChart ∘ translate d.driver
 def inD (d : Host) := d.inV ∘ d.toV
@@ -90,7 +90,7 @@ def word (d : Host) : Word :=
 def field (d : Host) :=
   moveField hWin d.driver 0 (d.cut.hydroField d.K d.v)
 
-def closing (d : Host) := graphPath d.K d.word d.field
+def closing (d : Host) := jointGraph ((d.K,d.word),d.field)
 
 def resolved (d : Host) :=
   d.q ∈ H ∧ d.qV ∈ H ∧ d.V.atWalls d.k (d.b.walls d.j) .left ∧

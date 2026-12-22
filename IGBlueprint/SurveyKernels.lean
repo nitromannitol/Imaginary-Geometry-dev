@@ -1,7 +1,7 @@
-import IGBlueprint.S30Lattice
+import IGBlueprint.S30LatticeData
 import IGBlueprint.TipGraphs
 import IGBlueprint.S25Bank
-import IGBlueprint.S29Banks
+import IGBlueprint.S29BanksData
 
 set_option autoImplicit false
 noncomputable section

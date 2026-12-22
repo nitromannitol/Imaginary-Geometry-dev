@@ -1,4 +1,4 @@
-import IGBlueprint.S30Access
+import IGBlueprint.S30AccessData
 import IGBlueprint.Lib.N30_1Puncture
 
 /-! Smooth window boundary curves and simple traces give exactly the finite punctured covers

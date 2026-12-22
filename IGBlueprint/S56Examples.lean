@@ -1,4 +1,4 @@
-import IGBlueprint.S56Ordinary
+import IGBlueprint.S56ExamplesData
 import IGBlueprint.S05
 
 set_option autoImplicit false
@@ -8,13 +8,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-def twoDistance (θ : ℝ) :=
-  sInf (range fun n : ℤ => |θ * chi 2 - n * period 2|)
-
-def twoAngle (θ : ℝ) :=
-  let z := twoDistance θ
-  if z < lam 2 then contactDimension 2 z else 1
-
 /-- 56.8. Both stopped traces belong to the very same field.
 The condition is on a nonempty intersection in the open half-plane. -/
 theorem n56_8 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (hP : IsProbabilityMeasure P)
@@ -28,8 +21,6 @@ theorem n56_8 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (hP : IsProbabil
       (E.Nonempty → dimH E = ENNReal.ofReal (twoAngle (θ-φ))) := by
   sorry
 
-def Radial.openGap (a : Radial) := ∀ t > 0, a.oneGap t ∈ Ioo 0 fullTurn
-
 /-- 56.11. Positivity alone cannot give simplicity at six. -/
 theorem n56_11 (μ w : ℝ) :
     (∀ q ρ : ℝ, ordinary q → avoid q ≤ ρ → ∀ v ∈ Icc 0 fullTurn,
@@ -39,8 +30,6 @@ theorem n56_11 (μ w : ℝ) :
       a.openGap ∧ dimH (a.path.finiteTrace ∩ a.original) = ENNReal.ofReal (2/3) ∧
       (a.path.exactLevel (D \ {0}) 2).Nonempty := by
   sorry
-
-def diskFlow (k a β : ℝ) := Seed.flow k (a-2*chi k) β
 
 /-- 56.12. Using the disk coefficient without conversion
 would ask for a hit on a protected interval. -/

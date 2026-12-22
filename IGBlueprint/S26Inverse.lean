@@ -1,5 +1,11 @@
 import IGBlueprint.Capacity
 import IGBlueprint.S24Coordinate
+import IGBlueprint.Lib.N22_1FullLocalUnique
+import IGBlueprint.Lib.N26_1Root
+import IGBlueprint.Lib.N26_3_Recover
+import IGBlueprint.Lib.N26_3_Thick
+import IGBlueprint.Lib.N26_3_ThickLarge
+import IGBlueprint.Lib.N26_3_Tests
 
 set_option autoImplicit false
 noncomputable section
@@ -21,7 +27,8 @@ theorem n26_1 (k : ℝ) (hk : flowing k) (U : Window) (m : ℂ → ℝ) (hu : pr
       let Z := fun y : MaxPair U => fun i => (y.1 i).exitPath (V i)
       Recovers (J.restrict {y | divergent U (Z y)}) Z
         (fun y => fun i => (y.1 i).index ((y.1 i).exitTime (V i))) := by
-  sorry
+  exact Lib.N26_1.n26_1_of_exitUnique k hk U m hu (fun _ hV =>
+    Lib.N22_1.local_exit_unique (Seed.flow k 0 0) (Lib.N26_1.flow_seed_good hk) hu hV)
 
 /-- 26.3. Samples need only have their individual joint laws with
 the same field. In the plane h is stored in the period section.
@@ -34,6 +41,12 @@ theorem n26_3 {Ω : Type} [MeasurableSpace Ω] (b : Background) (k : ℝ)
     (b.U = ⊤ ∨ large → Recovers P Z h) ∧
     (b.U ≠ ⊤ → ((scDomain b.U → thickBoundary b.U) ∧
       (thickBoundary b.U → large))) := by
-  sorry
+  exact by
+    intro Z large
+    refine ⟨?_, fun hu => ⟨Lib.N26_3.sc_thick hu, Lib.N26_3.thick_large b k P z θ h γ hd hs hu⟩⟩
+    intro hlarge
+    letI : IsProbabilityMeasure P := hs.2.2.1
+    obtain ⟨hz, ha⟩ := Lib.N26_3.tests_of_rays b k P z θ h γ hd hs hlarge
+    exact Lib.N26_3.recover_of_predict hs.2.1 hs.2.2.2.1 hz ha
 
 end IGBlueprint

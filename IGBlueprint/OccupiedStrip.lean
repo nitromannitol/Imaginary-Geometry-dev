@@ -1,5 +1,5 @@
 import IGBlueprint.RegularPair
-import IGBlueprint.S44Order
+import IGBlueprint.S44OrderData
 
 set_option autoImplicit false
 noncomputable section
