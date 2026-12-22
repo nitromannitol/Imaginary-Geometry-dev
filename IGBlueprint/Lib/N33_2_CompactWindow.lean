@@ -1,4 +1,4 @@
-import IGBlueprint.S33Visits
+import IGBlueprint.S33VisitsData
 import IGBlueprint.Lib.N2_3Obs
 
 set_option autoImplicit false

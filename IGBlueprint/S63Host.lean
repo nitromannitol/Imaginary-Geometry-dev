@@ -33,7 +33,7 @@ def active (d : Host) (s : Side) := d.foot s ≠ pole
 def finalArc (d : Host) (s : Side) :=
   if d.active s then
     let h := moveField hWin (d.x s) 0 (d.inNativeD s)
-    (graphPath d.k (d.launch s) h).map (translate (d.x s))
+    (jointGraph ((d.k,d.launch s),h)).map (translate (d.x s))
   else Curve.const pole
 
 def genuineSide (d : Host) (s e : Side) :=

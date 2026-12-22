@@ -71,7 +71,7 @@ def change (c : HeldRay) (p : Seed) (h : PlaneField) (s θ : ℝ) : HeldRay :=
   let e := c.e
   let a := (c.marks s).turn ((θ-c.angle)*p.σ/lam p.q)
   let b := e.inDisk p s (shift h (θ*p.σ))
-  let d := diskVersion p.q p.b p.C a b
+  let d := jointDisk p.q p.b ((p.C,a),b)
   let u := fun t : ℝ => (t-s).toNNReal
   let j := c.stages.length+1
   let W := fun t => if t < s then e.U t else -d.W (u t)

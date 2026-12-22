@@ -42,7 +42,7 @@ def inGap (d : RoundCell) (K : ℝ) (u : ℂ) (C : Chamber) (X : Curve) (g : HFi
 
 def tracesGap (d : RoundCell) (K : ℝ) (u : ℂ) (C : Chamber) (X : Curve) (g : HField) :=
   let v := d.b.innerWord K
-  C.piece X = (graphPath K v (d.coverField K u g)).map (d.f ∘ exchange)
+  C.piece X = (jointGraph ((K,v),d.coverField K u g)).map (d.f ∘ exchange)
 
 end RoundCell
 

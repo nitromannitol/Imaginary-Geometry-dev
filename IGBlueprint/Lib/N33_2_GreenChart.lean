@@ -1,6 +1,6 @@
-import IGBlueprint.S33Visits
+import IGBlueprint.S33VisitsData
 import IGBlueprint.Lib.N21_3Stop
-import IGBlueprint.Lib.N24_3Proper
+import IGBlueprint.Lib.N24_3DiskChart
 
 set_option autoImplicit false
 noncomputable section
