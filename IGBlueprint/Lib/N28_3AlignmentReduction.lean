@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N28_3EntranceRanks
-import IGBlueprint.S28Graph
+import IGBlueprint.S28GraphData
 
 set_option autoImplicit false
 noncomputable section

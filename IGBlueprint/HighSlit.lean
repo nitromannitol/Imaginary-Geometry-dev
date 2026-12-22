@@ -1,6 +1,6 @@
 import IGBlueprint.Inherited
 import IGBlueprint.HalfRays
-import IGBlueprint.S19
+import IGBlueprint.S19Data
 
 set_option autoImplicit false
 noncomputable section
@@ -24,7 +24,9 @@ def Side.θ (s : Side) := -s.sign * π/2
 def exchangeField (k : ℝ) (h : HField) :=
   pullAdd hWin (fun z => -z⁻¹) (fun z => 2*chi k*z.arg-period k/2) h
 
-def flipField (h : HField) := pullAdd hWin (fun z => -star z) 0 (-h)
+def flipField (h : HField) :=
+  Classical.epsilon fun G : HField => ∀ φ : Test hWin,
+    G φ = -h (asTest hWin (fun z => φ (-star z)))
 
 structure ArmInput where
   K : ℝ

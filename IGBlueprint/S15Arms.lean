@@ -1,5 +1,8 @@
+import IGBlueprint.S15ArmsData
 import IGBlueprint.Arms
 import IGBlueprint.Lib.N15_6S
+import IGBlueprint.Lib.N15_5Root
+import IGBlueprint.Lib.N15_7Root
 
 set_option autoImplicit false
 noncomputable section
@@ -18,7 +21,7 @@ theorem n15_5 (K : ℝ) (hK : narrow K) (r : ℝ) (hr : r ∈ Ioc (-2) (-dual K/
         D₀.ofChord a.2 ∧ D₀.base = Side.left.physicalRay) ∧
       (r = -k/2 → μ.map exchangeArms = μ) ∧
       ∀ r' ∈ Ioc (-2) (-k/2), PlaneArms k r' (μ.map exchangeArms) ↔ r = -k/2 ∧ r' = r := by
-  sorry
+  exact IGBlueprint.Lib.N15_5.n15_5_root K hK r hr
 
 /-- 15.6. The lower seed is arbitrary in the physical strip. The
 coordinate of the landing is strictly less than -1 and finite. -/
@@ -32,15 +35,7 @@ theorem n15_6 (K : ℝ) (hK : narrow K) (z : ℝ) :
 theorem n15_7 (K : ℝ) (hK : narrow K) (μ : Measure Arms)
     (h : PlaneArms (dual K) (-dual K/2) μ) :
     (∀ᵐ z ∂μ, overOne z.2) ∧ Positive μ {z | overOne z.2 ∧ freeArc z} := by
-  sorry
-
-def stripGraphPair (k z : ℝ) (h : Fld UnitHeight) : Arms :=
-  let a := stripFlow k z h
-  let f := fun x : ℂ => (z : ℂ) + Complex.log (1+x)/π
-  let h₀ := pullAdd hWin f (fun x => chi k * (π/2 + (1+x).arg)) h
-  let h₁ := (incident a (-1)).inPocket k h₀
-  let h₂ := pullAdd hWin (fun x => -x⁻¹) (fun x => 2 * chi k * x.arg) h₁
-  (a,(graphPath k (incoming k a) h₂).map (incomingChart a))
+  exact IGBlueprint.Lib.N15_7.n15_7_root K hK μ h
 
 /-- 15.8. Both arms are functions of the same field. The relative
 two-half-turn correction is anchored on the floor. The reflection

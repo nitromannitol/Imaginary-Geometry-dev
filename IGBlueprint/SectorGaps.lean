@@ -1,4 +1,4 @@
-import IGBlueprint.S40Programs
+import IGBlueprint.S40ProgramsData
 import IGBlueprint.Switches
 import IGBlueprint.ContourCells
 

@@ -1,5 +1,4 @@
-import IGBlueprint.S57Rooted
-import IGBlueprint.S70Range
+import IGBlueprint.S48ReverseData
 
 set_option autoImplicit false
 noncomputable section
@@ -18,13 +17,6 @@ theorem n48_5 (K : ℝ) (hK : narrow K) :
     (∀ᵐ g ∂(criticalPair K).field K,
       ((pairedFill K g).rev.map exchange) = plainFill K (reverseSigned K g)) := by
   sorry
-
-def interiorCode (K : ℝ) (w : Word) (z : SeedList) (g : HField) :=
-  fun i (s : Side) =>
-    (stoppedArm K w (z i) g s).through (frontier half)
-
-def tourTargets (K : ℝ) (w : Word) (v : Sph) (g : HField) :=
-  (treeFill K w g,targetBranch K w v g)
 
 /-- 56.9. The target is prescribed. The interior code does
 not retain a choice of later boundary continuation. -/

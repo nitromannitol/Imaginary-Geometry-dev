@@ -1,5 +1,5 @@
 import IGBlueprint.S42Continuation
-import IGBlueprint.S35Targets
+import IGBlueprint.S35TargetsData
 
 set_option autoImplicit false
 noncomputable section
@@ -53,7 +53,7 @@ def stepMean (c : Outward) (k : ℝ) :=
 def tipWord (c : Outward) (K : ℝ) := (c.stepMean (dual K)).innerWord K
 def tipField (c : Outward) (K : ℝ) := signedIn (dual K) c.state.h
 def tipChord (c : Outward) (K : ℝ) :=
-  graphPath K (c.tipWord K) (c.tipField K)
+  jointGraph ((K,c.tipWord K),c.tipField K)
 
 def firstAt (c : Outward) (K : ℝ) (f : SphereMap) (q : Curve) :=
   let a := c.state.past.map f
