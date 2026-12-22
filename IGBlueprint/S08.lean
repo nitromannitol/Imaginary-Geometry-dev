@@ -1,6 +1,7 @@
 import IGBlueprint.S08Data
 import IGBlueprint.Updates
 import IGBlueprint.Lib.N8_1_n8_1_strict
+import IGBlueprint.Lib.N8_2ArcEnd
 import IGBlueprint.Lib.N8_3_n8_3_strict
 
 set_option autoImplicit false
@@ -29,7 +30,7 @@ theorem n8_2 (k : ℝ) (hk : ordinary k) (M : Curve) (hm : Middle M)
     (u : Wall) (hu : u.valid) (h : u.top < 0) (b : ℕ → ℝ)
     (hc : ∀ n, 0 < b n ∧ ∀ i, u.pos i < b n) (hb : Tendsto b atTop atTop) :
     u.shieldLimit (fun n => u.changeTop (b n)) k .left M := by
-  sorry
+  exact IGBlueprint.Lib.N8_2Arc.n8_2_strict k hk M hm u hu h b hc hb
 
 /-- 8.3. The same sequence of couplings works for every fixed old radius.
 Agreement concerns the stopped trace and its capacity driver. Mark locations

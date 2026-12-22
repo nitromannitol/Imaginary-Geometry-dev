@@ -274,14 +274,15 @@ theorem eval_idCode_realPt (x : ℝ) :
   rw [dif_pos (N4_5J.realPt_mem_closure x)]
   rfl
 
-theorem far_states {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (htop : w.top < 0) {c : ℕ → ℝ}
+theorem far_states_last {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (htop : w.top < 0) {c : ℕ → ℝ}
     (hc : ∀ n, 0 < c n ∧ ∀ i, w.pos i < c n) (hc' : Tendsto c atTop atTop) (m : ℕ) :
     ∃ δ : ℕ → ℝ≥0∞, Tendsto δ atTop (𝓝 0) ∧ ∀ n,
       let P := (passWord k .left (w.changeTop (c n))).field k
       let Q := (passWord k .left w).field k
       TVLe (P.map fun h => dropCur (farState k w (c n) m h)) (Q.map (origState k w m)) (δ n) ∧
       TVLe (Q.map (origState k w m)) (P.map fun h => dropCur (farState k w (c n) m h)) (δ n) ∧
-      P {h | ¬ FarInv (c n) (farState k w (c n) m h)} ≤ δ n := by
+      P {h | ¬ (FarInv (c n) (farState k w (c n) m h) ∧
+        LastFar (-2 * w.top) (farState k w (c n) m h))} ≤ δ n := by
   classical
   obtain ⟨g, R, hgm, hRm, huniq, hgeom, hlim⟩ := exists_farUniq hk hw
   obtain ⟨U, hUdef⟩ : ∃ U : ℝ → Set C(K, Sph), U = fun _ => R := ⟨_, rfl⟩
@@ -463,8 +464,9 @@ theorem far_states {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (htop :
     have e : (P.map (farState k w (c n) m)).map dropCur =
         P.map fun h => dropCur (farState k w (c n) m h) := Measure.map_map hdm hfm
     refine ⟨e ▸ (h n).1, e ▸ (h n).2.1, le_trans ?_ (h n).2.2⟩
-    rw [Measure.map_apply hfm (hInv n).compl]
-    exact measure_mono fun x hx hi => hx hi.1
+    rw [← hbdef, Measure.map_apply hfm (hInv n).compl]
+    exact le_rfl
+
   intro m
   induction m with
   | zero =>
@@ -724,5 +726,21 @@ theorem far_states {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (htop :
     refine add_le_add ?_ hGc
     refine le_trans (ih1 _ (hFm n) (hF1 n)) (add_le_add (le_of_eq ?_) le_rfl)
     exact lintegral_map (hFm n) hom
+
+theorem far_states {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (htop : w.top < 0) {c : ℕ → ℝ}
+    (hc : ∀ n, 0 < c n ∧ ∀ i, w.pos i < c n) (hc' : Tendsto c atTop atTop) (m : ℕ) :
+    ∃ δ : ℕ → ℝ≥0∞, Tendsto δ atTop (𝓝 0) ∧ ∀ n,
+      let P := (passWord k .left (w.changeTop (c n))).field k
+      let Q := (passWord k .left w).field k
+      TVLe (P.map fun h => dropCur (farState k w (c n) m h)) (Q.map (origState k w m)) (δ n) ∧
+      TVLe (Q.map (origState k w m)) (P.map fun h => dropCur (farState k w (c n) m h)) (δ n) ∧
+      P {h | ¬ FarInv (c n) (farState k w (c n) m h)} ≤ δ n := by
+  obtain ⟨δ, hδ, h⟩ := far_states_last hk hw htop hc hc' m
+  refine ⟨δ, hδ, fun n => ?_⟩
+  intro P Q
+  obtain ⟨h1, h2, h3⟩ := h n
+  refine ⟨h1, h2, le_trans (measure_mono ?_) h3⟩
+  intro x hx hb
+  exact hx hb.1
 
 end IGBlueprint.Lib.N8_2Arc

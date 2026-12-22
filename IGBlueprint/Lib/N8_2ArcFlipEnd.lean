@@ -133,6 +133,27 @@ private theorem passOK_one {k : ℝ} (hk : ordinary k) {nR : ℕ} (ρR : Fin nR 
   · unfold avoid
     linarith [hk.2]
 
+private theorem passOK_all {k : ℝ} (hk : ordinary k) {nR : ℕ} (ρR : Fin nR → ℝ) :
+    ∀ (yL : Fin 1 → ℝ) (yR : Fin nR → ℝ), (mkWord (fun _ => avoid k) ρR yL yR).ordered →
+      N7_3Base.PassWordOK k .right (mkWord (fun _ => avoid k) ρR yL yR) := by
+  intro yL yR h
+  set w := mkWord (fun _ : Fin 1 => avoid k) ρR yL yR with hwdef
+  have hmL : w.left.length = 1 := by simp [hwdef, mkWord]
+  have hmR : w.right.length = nR := by simp [hwdef, mkWord]
+  have eL : ∀ i, w.xL i = yL 0 := fun i => by
+    have h1 : ∀ p ∈ w.left, p.1 = yL 0 := by simp [hwdef, mkWord, List.ofFn_succ]
+    exact h1 _ (List.get_mem _ _)
+  have eR : ∀ j, w.xR j = yR (Fin.cast hmR j) := fun j => by simp [hwdef, mkWord, Word.xR] <;> rfl
+  unfold Word.ordered at h
+  obtain ⟨-, h2, h3, h4⟩ := h
+  refine passOK_one hk ρR ?_ (fun a b hab => ?_) (fun j => ?_)
+  · have := h2 (Fin.cast hmL.symm 0)
+    rwa [eL] at this
+  · have := h3 (show Fin.cast hmR.symm a ≤ Fin.cast hmR.symm b from hab)
+    rwa [eR, eR] at this
+  · have := h4 (Fin.cast hmR.symm j)
+    rwa [eR] at this
+
 private theorem strictMono_cons_zero {m : ℕ} {f : Fin m → ℝ} (h0 : ∀ j, 0 < f j)
     (hf : StrictMono f) : StrictMono (Fin.cons 0 f : Fin (m + 1) → ℝ) := by
   intro i j hij
@@ -181,7 +202,9 @@ theorem flipCollapse_of_cutNear {k : ℝ} (hk : ordinary k) (hcont : PassCont k)
     (hcut : ∀ (nR : ℕ) (hnR : 0 < nR) (ρL : Fin 1 → ℝ) (ρR : Fin nR → ℝ) (θ : ℝ), 0 < θ →
       ∀ N : ℕ, ∃ r₀ : ℝ, 0 < r₀ ∧
       ∀ (xL : Fin 1 → ℝ) (xR : Fin nR → ℝ) (r : ℝ), 0 < r → r < r₀ → r ≤ 4 →
-        (mkWord ρL ρR xL xR).ready → N7_3Base.PassWordOK k .right (mkWord ρL ρR xL xR) →
+        (mkWord ρL ρR xL xR).ready →
+        (∀ (yL : Fin 1 → ℝ) (yR : Fin nR → ℝ), (mkWord ρL ρR yL yR).ordered →
+          N7_3Base.PassWordOK k .right (mkWord ρL ρR yL yR)) →
         xR ⟨0, hnR⟩ - xL ⟨0, one_pos⟩ < r →
         ∀ B : Set Curve, MeasurableSet B →
           ((mkWord ρL ρR xL xR).field k).map
@@ -426,21 +449,17 @@ theorem flipCollapse_of_cutNear {k : ℝ} (hk : ordinary k) (hcont : PassCont k)
   have hreadyn : (mkWord ρL ρR (fun _ => -e n) (Fin.cons 0 (gn n))).ready := by
     rw [hρLdef]
     exact ready_one hk hρR0 (neg_nonpos.2 (he n).le) (hgn0 n) (hgnm n)
-  have hokn : N7_3Base.PassWordOK k .right
-      (mkWord ρL ρR (fun _ => -e n) (Fin.cons 0 (gn n))) := by
+  have hOK : ∀ (yL : Fin 1 → ℝ) (yR : Fin (m + 1) → ℝ), (mkWord ρL ρR yL yR).ordered →
+      N7_3Base.PassWordOK k .right (mkWord ρL ρR yL yR) := by
     rw [hρLdef]
-    refine passOK_one hk ρR (neg_nonpos.2 (he n).le)
-      (strictMono_cons_zero (hgn0 n) (hgnm n)).monotone fun j => ?_
-    induction j using Fin.cases with
-    | zero => simp
-    | succ j => simpa using (hgn0 n j).le
+    exact passOK_all hk ρR
   have hB : Near (ε / 8) (ENNReal.ofReal (ε / 8))
       (((mkWord ρL ρR (fun _ => -e n) (Fin.cons 0 (gn n))).field k).map
         (codedArc k .right (mkWord ρL ρR (fun _ => -e n) (Fin.cons 0 (gn n))) (m + 2 + 1)))
       ((cutLaw one_pos (Nat.succ_pos m) r k
         (mkWord ρL ρR (fun _ => -e n) (Fin.cons 0 (gn n)))).bind K) := by
     intro B hBm
-    have hc := hcutr (fun _ => -e n) (Fin.cons 0 (gn n)) r hr0 hrr hr4 hreadyn hokn
+    have hc := hcutr (fun _ => -e n) (Fin.cons 0 (gn n)) r hr0 hrr hr4 hreadyn hOK
       (by
         show (Fin.cons 0 (gn n) : Fin (m + 1) → ℝ) 0 - -e n < r
         rw [Fin.cons_zero]
@@ -451,9 +470,6 @@ theorem flipCollapse_of_cutNear {k : ℝ} (hk : ordinary k) (hcont : PassCont k)
   have hready : (mkWord ρL ρR (fun _ => 0) (Fin.cons 0 g)).ready := by
     rw [hρLdef]
     exact ready_one hk hρR0 le_rfl hg0 hgm
-  have hokl : N7_3Base.PassWordOK k .right (mkWord ρL ρR (fun _ => 0) (Fin.cons 0 g)) := by
-    rw [← hlimw]
-    exact N7_3Base.passWord_ok hk .right hu
   have hlawL : passLaw k .right u =
       ((mkWord ρL ρR (fun _ => 0) (Fin.cons 0 g)).field k).map
         (codedArc k .right (mkWord ρL ρR (fun _ => 0) (Fin.cons 0 g)) (m + 2 + 1)) := by
@@ -467,7 +483,7 @@ theorem flipCollapse_of_cutNear {k : ℝ} (hk : ordinary k) (hcont : PassCont k)
       (passLaw k .right u) := by
     rw [hlawL]
     intro B hBm
-    have hc := hcutr (fun _ => 0) (Fin.cons 0 g) r hr0 hrr hr4 hready hokl
+    have hc := hcutr (fun _ => 0) (Fin.cons 0 g) r hr0 hrr hr4 hready hOK
       (by
         show (Fin.cons 0 g : Fin (m + 1) → ℝ) 0 - 0 < r
         rw [Fin.cons_zero, sub_zero]
