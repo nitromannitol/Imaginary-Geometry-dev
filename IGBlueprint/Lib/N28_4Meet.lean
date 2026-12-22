@@ -31,7 +31,7 @@ private theorem sameIn_congr {a b A B : Passage} (ha : Tame a) (hb : Tame b) (hA
   unfold Passage.sameIn
   simp only [ha.all, hb.all, hA.all, hB.all, piece_congr ea, piece_congr eb]
 
-private theorem sameOut_congr {a b A B : Passage} (ha : Tame a) (hb : Tame b) (hA : Tame A)
+theorem sameOut_congr {a b A B : Passage} (ha : Tame a) (hb : Tame b) (hA : Tame A)
     (hB : Tame B) (ea : A.pos = a.pos) (eb : B.pos = b.pos) (s t : ℝ) :
     A.sameOut B s t ↔ a.sameOut b s t := by
   unfold Passage.sameOut

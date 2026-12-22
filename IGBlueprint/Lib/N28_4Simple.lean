@@ -120,6 +120,25 @@ private theorem line {y : Ray} (hy : NiceRay y) (z : ℂ) (p : Seed) (θ : ℝ) 
       exact Complex.exp_int_mul_two_pi_mul_I j
     rw [this, mul_one]
 
+/-- The ray passage of a nice ray is simple. -/
+theorem ray_inj {y : Ray} (hy : NiceRay y) (z : ℂ) (k θ : ℝ) :
+    Function.Injective (Passage.ray ⊤ z y k θ).pos := by
+  obtain ⟨-, -, -, hpos⟩ := line hy z (Seed.flow k 0 0) θ 0
+  have hapos : (Passage.ray ⊤ z y k θ).pos = fun t => Complex.exp (Ray.logPath ⊤ y t) + z := hpos
+  obtain ⟨-, -, -, hinj, -⟩ := hy
+  intro s t h
+  rw [hapos] at h
+  exact hinj (add_right_cancel h)
+
+/-- The ray passage of a nice ray never returns to its seed. -/
+theorem ray_ne {y : Ray} (hy : NiceRay y) (z : ℂ) (k θ : ℝ) (s : ℝ) :
+    (Passage.ray ⊤ z y k θ).pos s ≠ z := by
+  obtain ⟨-, -, -, hpos⟩ := line hy z (Seed.flow k 0 0) θ 0
+  have hapos : (Passage.ray ⊤ z y k θ).pos = fun t => Complex.exp (Ray.logPath ⊤ y t) + z := hpos
+  intro h
+  rw [hapos] at h
+  exact Complex.exp_ne_zero _ (add_right_cancel (h.trans (zero_add z).symm))
+
 /-- The ray passage of a nice ray is tame, never at its seed, and fresh at every time. -/
 private theorem ray_facts {y : Ray} (hy : NiceRay y) (z : ℂ) (k θ : ℝ) :
     let a := Passage.ray ⊤ z y k θ
