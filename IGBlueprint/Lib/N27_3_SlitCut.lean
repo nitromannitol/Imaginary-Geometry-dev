@@ -528,12 +528,12 @@ theorem slitCut {k : ℝ} {U : Set ℂ} {a b : Passage} {s t : ℝ} {z : Fin 2 �
   have cutA : Cut a C r u τ σ := by
     refine ⟨hur, hτ.1, hτs.trans hσ.1, hna.sub (hsubA ⟨(huτ.trans (hτs.trans hσ.1)).le, le_rfl⟩),
       hbefore, hτδ, hδΔ, huΔ, houtA, hσΔ, hbefore_a, hna.inj.mono hsubA, hna.cont.mono hsubA,
-      hsr, hsideV, hafterA⟩
+      hsr, hsideV, hafterA, huS.2⟩
   have huτ' : φ u < φ τ := hφu_lt.trans hφr_lt
   have cutB : Cut b C r' (φ u) (φ τ) σ' := by
     have hmemB : σ' ∈ Icc (φ u) σ' := ⟨(huτ'.trans (hφτ_lt.trans hσ'.1)).le, le_rfl⟩
     refine ⟨hφu_lt.trans hr'1, hr'2, hφτ_lt.trans hσ'.1, hnb.sub (hsubB hmemB), ?_, ?_, hδΔ, ?_,
-      houtB, hσΔ', ?_, hnb.inj.mono hsubB, hnb.cont.mono hsubB, hsr, ?_, ?_⟩
+      houtB, hσΔ', ?_, hnb.inj.mono hsubB, hnb.cont.mono hsubB, hsr, ?_, ?_, ?_⟩
     · intro x hx
       have hxw : x ∈ Icc w0 t :=
         ⟨(hwφu.trans (hφu_lt.trans hr'1)).le.trans hx.1, (hx.2.trans hφτ_lt).le⟩
@@ -561,6 +561,8 @@ theorem slitCut {k : ℝ} {U : Set ℂ} {a b : Passage} {s t : ℝ} {z : Fin 2 �
     · show b.pos '' Ioo (φ τ) σ' ⊆ connectedComponentIn (Δ.disk \ b.pos '' Icc (φ u) (φ τ))
         side.center
       rw [hK]; exact hafterB
+    · show b.pos (φ u) ∈ closure Δ.disk
+      rw [← hφ.pos u hmemu]; exact huS.2
   have hdat : datum k a u τ = datum k b (φ u) (φ τ) := by
     have hsub : Icc u τ ⊆ Icc c0 s := Icc_subset_Icc hc0u.le hτs.le
     have hcorr : Corr a b u τ (φ u) (φ τ) φ := by
