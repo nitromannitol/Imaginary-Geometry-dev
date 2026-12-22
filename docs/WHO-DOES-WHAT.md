@@ -53,7 +53,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 47.3 | not true as written when a continuation is a single point: see the issue; the corrected form is in work |
 | 49.2 | finished in Lean except for your 34.3 and 34.4 and of 35.3; true as written |
 | 37.4 | since 15:07; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
-| 42.4 | since 15:36; truth test and steps; 40.4 and 42.2 as hypotheses |
 | 51.3 | since 15:37; 7 of 14 steps are proved; it needs that `rootFill` visits its cells in blocks, which `rooted` does not say: see the question on the issue; until then this is an explicit hypothesis |
 | 48.3 | since 15:51; truth test and steps; your 34.4 and our 44.2, 48.2 as hypotheses |
 | 57.2 | since 15:57; truth test and steps; 34.4, 47.2, 50.2 and 51.1 as hypotheses |
@@ -69,7 +68,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 49.4 | finished in Lean except for its inputs 35.3 and 51.3; 42.2, 48.3 and 51.1 are not needed; true as written |
 | 63.1 | since 16:34; truth test and steps; your 34.4 and our 47.2, 50.2, 62.8 as hypotheses |
 | 46.2 | false as typed (see the issue); the corrected form is proved in Lean from your `N33_2.MarkedSplit`; waits for the repaired statement |
-| 42.2 | since 16:58; taken over from the same branch; in work: `caps422`; then only 35.3 is missing |
 | 60.3 | finished in Lean except for its inputs 35.3, 47.2 and 59.1; true as written |
 | 60.4 | since 16:58; truth test and steps; 47.2, 60.1 and 60.3 as hypotheses |
 | 51.2 | finished in Lean except for its input: it follows from 35.3 alone; 43.4 and 51.1 are not needed; true as written |
@@ -84,6 +82,10 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.4 | finished in Lean except for its inputs: it follows from 34.3, 34.4 and one clause of 48.3 (the projection to the pole); true as written |
 | 64.4 | since 17:26; truth test and steps; the open inputs as hypotheses |
 | 64.2 | since 17:27; truth test and steps; the open inputs as hypotheses |
+| 42.2 | finished in Lean except for its input: it follows from 35.3 alone (`caps422` is proved) |
+| 42.4 | finished in Lean except for its inputs: it follows from 40.4 and 42.2; true as written |
+| 48.6 | since 17:27; truth test and steps; 40.4, 42.4, 46.1 as hypotheses |
+| 65.1 | since 17:27; truth test and steps; the open inputs as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
