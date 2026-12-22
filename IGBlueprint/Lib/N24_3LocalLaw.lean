@@ -1,5 +1,6 @@
 import IGBlueprint.S22Data
 import IGBlueprint.S22Data
+import IGBlueprint.S22Data
 import IGBlueprint.S24Data
 import IGBlueprint.Lib.N24_3Kernel
 import IGBlueprint.Lib.N24_3Proper
