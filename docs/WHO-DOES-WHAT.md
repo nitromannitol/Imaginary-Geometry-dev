@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 14:19 US Eastern, by group L.
+Last change: 2026-12-22, 14:24 US Eastern, by group L.
 
 ## Rules
 
@@ -44,7 +44,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 40.3 | in work since 12:47, in the wording of `main`; it follows in Lean from four parts, two of them in work |
 | 33.1 on `main` | proved also with `jointDisk` as in `Targets.lean`; comes to `main` with the next batch |
 | 43.4 | since 13:18: truth test and reduction to steps in the wording of `main`, with 43.3 and 27.6 as hypotheses |
-| 77.3 | false as written: the negation is proved in Lean, see the issue; the first clause is in work, the second and third are left until the referee has read them |
+| 77.3 | false as written: the negation is proved in Lean, see the issue; the first clause is proved, the second and third are left until the referee has read them |
 | 36.2 | in work since 13:22; true as written; it follows in Lean from sixteen steps, with 34.3, 34.4, 34.5 and 35.3 as hypotheses |
 | 43.5 | since 13:31: truth test and reduction to steps in the wording of `main`, with 27.6, 43.3 and 43.4 as hypotheses |
 | 44.1 | proved in Lean in the wording of `main`, from 43.3 and 43.4 (open inputs: 43.4 and 27.6); comes to `main` with these |
