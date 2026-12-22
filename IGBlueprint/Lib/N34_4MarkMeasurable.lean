@@ -1,5 +1,6 @@
 import IGBlueprint.S29Cones
 import IGBlueprint.Lib.N34_4_MarkLaw
+import IGBlueprint.Lib.N34_4MarkChoice
 import IGBlueprint.Lib.N34_4TransitRead
 import IGBlueprint.Lib.N34_4ConicStandard
 import IGBlueprint.Lib.N34_4ConicContinuous
@@ -33,10 +34,6 @@ variable {Ω : Type} [MeasurableSpace Ω]
 /-- The three data as a function of the field and the two marked rays. -/
 def mkTriple (k : ℝ) (c : PlaneField × (Fin 2 → Ray)) : Ray × Ray × PlaneField :=
   ((c.2 0).ground, (c.2 0).companion (c.2 1), (c.2 0).groundField (fp k) c.1)
-
-/-- The scaled lens of the first ray which contains the point `m`. -/
-def markLens (k : ℝ) (m : ℂ) (a : Ray) : Lens :=
-  Classical.epsilon fun f : Lens => f.based (fp k) (π/2) a ∧ f.scaled ∧ m ∈ f.physical
 
 /-- The reading in the lens at the mark, together with its closed chart, has a measurable
 version. -/
