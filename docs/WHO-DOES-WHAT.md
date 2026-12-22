@@ -28,7 +28,7 @@ group A seems to be working on them now.
 
 - State `open` here: 9.5, 9.6, 9.7, 9.8, 10.3, 10.4, **10.7**, 10.8, 12.1, 13.1, 13.2, 15.8, 16.1, 17.1,
   17.3, 25.4, 25.7, 26.4, 26.5, **28.2**, **28.4**, **29.7**, **29.8**, 29.9, **29.11**, 29.12, 29.14,
-  29.15, 29.16, 30.1, 30.2, 30.3, 31.3, 40.1, 43.1, 73.1.
+  29.15, 29.16, 30.1, 30.2, 30.3, 31.3, 31.6, 40.1, 43.1, 73.1.
 - State `written` here: 16.2, 28.3, 29.1, 29.2, 29.5.
 - State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 10.6, 14.2, 15.5, 15.7, 27.3, 27.4,
   27.5.
@@ -39,13 +39,13 @@ group A seems to be working on them now.
 
 | Node | State |
 |---|---|
-| 10.9, 13.3, 18.1, 19.1, 29.13 | in work |
+| 13.3, 18.1, 19.1 | in work |
+| 10.9, 40.2 | partly done, resumed as soon as a worker is free |
 | 11.1 | in work; will follow the repaired statement of 22 December |
-| 30.4, 30.5, 31.1, 31.5, 31.6 | in work |
+| 30.4, 30.5, 31.1, 31.5, 31.7 | in work |
 | 31.2 | reduced to 31.1 and 30.5 |
-| 40.2 | in work |
-| 10.10, 13.4, 31.7, 31.8, 31.9, 32.1, 32.2, 32.3, 19.3, 33.1 | next, as their inputs are finished |
-| Alberts, Kozdron and Lawler; Johansson Viklund and Lawler (the open theorems in `External/`) | in work |
+| 10.10, 13.4, 31.8, 31.9, 32.1, 32.2, 32.3, 19.3, 33.1 | next, as their inputs are finished |
+| Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, resumed as soon as a worker is free |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
@@ -63,6 +63,8 @@ Filled in by group L from the commits of 22 December. Please correct it.
 Suggestions only; a row in a table is what counts.
 
 - Next to what group A has just proved: 27.6 (after 25.6), 41.1 (after 34.2), 14.4.
+- 29.13, and the two open theorems of Johansson Viklund and Lawler in `External/` (`dimH_upper_set`,
+  `dimH_trace_lower_set`): not started by group L.
 - The later sections, 34 to 81, except 40.2 and what group L lists above.
 - `Yu.one_sided_reversal`, needed by the present proofs of 6.5, 7.2, 7.4, 9.4 and 10.6 only until those
   of group L are in.
