@@ -110,18 +110,66 @@ theorem secant_preconnected (I : Set ℝ) (hI : Convex ℝ I) :
     subst hb1
     simp [← ha', h2]
 
-/-- A matched arrival between two passages which carry the same curve is
-a local coincidence of their reads. -/
-theorem same_read {k : ℝ} {a u : Passage} {s w l r l' r' : ℝ} {φ : ℝ → ℝ}
+/-- Along a common curve a matched arrival has a pair of earlier times, as close
+as wanted, at which the offsets agree. -/
+theorem matched_pair {k : ℝ} {a u : Passage} {s w l r l' r' : ℝ} {φ : ℝ → ℝ}
+    (hφ : Corr a u l r l' r' φ) (hls : l < s) (hsr : s < r) (hw : φ s = w)
+    (hm : a.matchedIn u k s w) {J : Set ℝ} (hJ : J ∈ 𝓝 s) :
+    ∃ t x : ℝ, t ∈ J ∧ x ∈ J ∧ t < x ∧
+      a.offset + chi k * a.arg t x = u.offset + chi k * u.arg (φ t) (φ x) := by
+  obtain ⟨u1, -, v1, -, hu1, hv1, hag⟩ := hm
+  have hφs : ContinuousAt φ s := hφ.cont.continuousAt (Icc_mem_nhds hls hsr)
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 (inter_mem hJ (Ioo_mem_nhds hls hsr))
+  rw [Real.ball_eq_Ioo] at hball
+  set K : Set ℝ := Ioo (s-δ) (s+δ) with hK
+  have hKlr : K ⊆ Icc l r := fun x hx => Ioo_subset_Icc_self (hball hx).2
+  have hsK : s ∈ K := ⟨by linarith, by linarith⟩
+  have hmono : StrictMonoOn φ K := hφ.mono.mono hKlr
+  have hpos : ∀ x ∈ K, u.pos (φ x) = a.pos x := fun x hx => (hφ.pos x (hKlr hx)).symm
+  have hφlt : ∀ᶠ y in 𝓝[<] s, v1 < φ y :=
+    (hφs.eventually (eventually_gt_nhds (hw ▸ hv1 : v1 < φ s))).filter_mono
+      nhdsWithin_le_nhds
+  have h1 : ∀ᶠ y in 𝓝[<] s, y ∈ K ∧ u1 < y :=
+    (((eventually_gt_nhds (by linarith : s-δ < s)).and
+      (eventually_gt_nhds hu1)).filter_mono nhdsWithin_le_nhds).mp
+      (eventually_nhdsWithin_of_forall fun y hy h =>
+        ⟨⟨h.1, lt_trans (show y < s from hy) (by linarith)⟩, h.2⟩)
+  obtain ⟨x, ⟨hxK, hxu⟩, hxv, hxs⟩ :=
+    (h1.and (hφlt.and self_mem_nhdsWithin)).exists
+  replace hxs : x < s := hxs
+  have hφxw : φ x < w := hw ▸ hmono hxK hsK hxs
+  have hev := hag.2 x ⟨hxu.le, hxs.le⟩ (φ x) ⟨hxv.le, hφxw.le⟩ (hpos x hxK).symm
+  have hφx : ContinuousAt φ x :=
+    hφ.cont.continuousAt (Icc_mem_nhds (hball hxK).2.1 (hball hxK).2.2)
+  have hT : Tendsto (fun t => ((t, φ t), (x, φ x))) (𝓝[<] x)
+      (𝓝 ((x, φ x), (x, φ x))) :=
+    (((continuousAt_id.prodMk hφx).prodMk continuousAt_const).tendsto).mono_left
+      nhdsWithin_le_nhds
+  have h2 : ∀ᶠ t in 𝓝[<] x, t ∈ K ∧ u1 < t ∧ v1 < φ t := by
+    refine Eventually.filter_mono nhdsWithin_le_nhds ?_
+    have hKx : ∀ᶠ t in 𝓝 x, t ∈ K := Ioo_mem_nhds hxK.1 hxK.2
+    exact hKx.and ((eventually_gt_nhds hxu).and (hφx.eventually (eventually_gt_nhds hxv)))
+  obtain ⟨t, ht, ⟨htK, htu, htv⟩, htx⟩ :=
+    ((hT.eventually hev).and (h2.and self_mem_nhdsWithin)).exists
+  replace htx : t < x := htx
+  have hφt : φ t < φ x := hmono htK hxK htx
+  refine ⟨t, x, (hball htK).1, (hball hxK).1, htx, ?_⟩
+  exact ht ⟨htu.le, (htx.trans hxs).le⟩ ⟨htv.le, (hφt.trans hφxw).le⟩
+    ⟨hxu.le, hxs.le⟩ ⟨hxv.le, hφxw.le⟩ htx hφt (hpos t htK).symm (hpos x hxK).symm
+
+/-- Two passages which carry the same curve and have pairs of times with equal
+offsets near a time have the same local read there. -/
+theorem same_read_of_pairs {k : ℝ} {a u : Passage} {s w l r l' r' : ℝ} {φ : ℝ → ℝ}
     (hφ : Corr a u l r l' r' φ) (hls : l < s) (hsr : s < r) (hw : φ s = w)
     (haI : OrdConnected a.I) (hac : ContinuousOn a.pos a.I)
     (huI : OrdConnected u.I) (huc : ContinuousOn u.pos u.I)
     (hlr : Icc l r ⊆ a.I) (hlr' : Icc l' r' ⊆ u.I)
-    (ha : a.localArc s) (hu : u.localArc w) (hm : a.matchedIn u k s w) :
+    (ha : a.localArc s) (hu : u.localArc w)
+    (hP : ∀ J ∈ 𝓝 s, ∃ t x : ℝ, t ∈ J ∧ x ∈ J ∧ t < x ∧
+      a.offset + chi k * a.arg t x = u.offset + chi k * u.arg (φ t) (φ x)) :
     SameRead k a u s w := by
   obtain ⟨d, hd, -, -, -, hsa⟩ := ha
   obtain ⟨d', hd', -, -, -, hsu⟩ := hu
-  obtain ⟨u1, -, v1, -, hu1, hv1, hag⟩ := hm
   have hsint : s ∈ Ioo l r := ⟨hls, hsr⟩
   have hφs : ContinuousAt φ s := hφ.cont.continuousAt (Icc_mem_nhds hls hsr)
   have hN : Ioo l r ∩ Ioo (s-d) (s+d) ∩ φ ⁻¹' Ioo (w-d') (w+d') ∈ 𝓝 s := by
@@ -161,38 +209,8 @@ theorem same_read {k : ℝ} {a u : Passage} {s w l r l' r' : ℝ} {φ : ℝ → 
     simp only [Prod.map_fst, Prod.map_snd] at this
     rwa [hpos _ hp.1, hpos _ hp.2.1] at this
   -- one pair where the offsets match
-  obtain ⟨t, x, htx, hzero⟩ : ∃ t x : ℝ, (t, x) ∈ S ∧
-      a.offset + chi k * a.arg t x = u.offset + chi k * u.arg (φ t) (φ x) := by
-    have hφlt : ∀ᶠ y in 𝓝[<] s, v1 < φ y :=
-      (hφs.eventually (eventually_gt_nhds (hw ▸ hv1 : v1 < φ s))).filter_mono
-        nhdsWithin_le_nhds
-    have h1 : ∀ᶠ y in 𝓝[<] s, y ∈ J ∧ u1 < y :=
-      (((eventually_gt_nhds (by linarith : s-δ < s)).and
-        (eventually_gt_nhds hu1)).filter_mono nhdsWithin_le_nhds).mp
-        (eventually_nhdsWithin_of_forall fun y hy h =>
-          ⟨⟨h.1, lt_trans (show y < s from hy) (by linarith)⟩, h.2⟩)
-    obtain ⟨x, ⟨hxJ, hxu⟩, hxv, hxs⟩ :=
-      (h1.and (hφlt.and self_mem_nhdsWithin)).exists
-    replace hxs : x < s := hxs
-    have hφxw : φ x < w := hw ▸ hmono hxJ hsJ hxs
-    have hev := hag.2 x ⟨hxu.le, hxs.le⟩ (φ x) ⟨hxv.le, hφxw.le⟩ (hpos x hxJ).symm
-    have hφx : ContinuousAt φ x :=
-      hφ.cont.continuousAt (Icc_mem_nhds (hball hxJ).1.1.1 (hball hxJ).1.1.2)
-    have hT : Tendsto (fun t => ((t, φ t), (x, φ x))) (𝓝[<] x)
-        (𝓝 ((x, φ x), (x, φ x))) :=
-      (((continuousAt_id.prodMk hφx).prodMk continuousAt_const).tendsto).mono_left
-        nhdsWithin_le_nhds
-    have h2 : ∀ᶠ t in 𝓝[<] x, t ∈ J ∧ u1 < t ∧ v1 < φ t := by
-      refine Eventually.filter_mono nhdsWithin_le_nhds ?_
-      have hJx : ∀ᶠ t in 𝓝 x, t ∈ J := Ioo_mem_nhds hxJ.1 hxJ.2
-      exact hJx.and ((eventually_gt_nhds hxu).and (hφx.eventually (eventually_gt_nhds hxv)))
-    obtain ⟨t, ht, ⟨htJ, htu, htv⟩, htx⟩ :=
-      ((hT.eventually hev).and (h2.and self_mem_nhdsWithin)).exists
-    replace htx : t < x := htx
-    have hφt : φ t < φ x := hmono htJ hxJ htx
-    refine ⟨t, x, ⟨htJ, hxJ, htx⟩, ?_⟩
-    exact ht ⟨htu.le, (htx.trans hxs).le⟩ ⟨htv.le, (hφt.trans hφxw).le⟩
-      ⟨hxu.le, hxs.le⟩ ⟨hxv.le, hφxw.le⟩ htx hφt (hpos t htJ).symm (hpos x hxJ).symm
+  obtain ⟨t, x, htJ, hxJ, htx', hzero⟩ := hP J (Ioo_mem_nhds (by linarith) (by linarith))
+  have htx : (t, x) ∈ S := ⟨htJ, hxJ, htx'⟩
   intro i hi j hj hij
   have hc := lifted_const (f := Function.uncurry a.arg)
     (g := fun p => u.arg (φ p.1) (φ p.2)) hSc hfc hgc
@@ -204,9 +222,38 @@ theorem same_read {k : ℝ} {a u : Passage} {s w l r l' r' : ℝ} {φ : ℝ → 
   rw [h3]
   linear_combination hzero
 
+/-- A matched arrival between two passages which carry the same curve is
+a local coincidence of their reads. -/
+theorem same_read {k : ℝ} {a u : Passage} {s w l r l' r' : ℝ} {φ : ℝ → ℝ}
+    (hφ : Corr a u l r l' r' φ) (hls : l < s) (hsr : s < r) (hw : φ s = w)
+    (haI : OrdConnected a.I) (hac : ContinuousOn a.pos a.I)
+    (huI : OrdConnected u.I) (huc : ContinuousOn u.pos u.I)
+    (hlr : Icc l r ⊆ a.I) (hlr' : Icc l' r' ⊆ u.I)
+    (ha : a.localArc s) (hu : u.localArc w) (hm : a.matchedIn u k s w) :
+    SameRead k a u s w :=
+  same_read_of_pairs hφ hls hsr hw haI hac huI huc hlr hlr' ha hu fun _ hJ =>
+    matched_pair hφ hls hsr hw hm hJ
+
+/-- Matched arrivals shortly before a time suffice. -/
+theorem same_read_near {k : ℝ} {a u : Passage} {s w l r l' r' : ℝ} {φ : ℝ → ℝ}
+    (hφ : Corr a u l r l' r' φ) (hls : l < s) (hsr : s < r) (hw : φ s = w)
+    (haI : OrdConnected a.I) (hac : ContinuousOn a.pos a.I)
+    (huI : OrdConnected u.I) (huc : ContinuousOn u.pos u.I)
+    (hlr : Icc l r ⊆ a.I) (hlr' : Icc l' r' ⊆ u.I)
+    (ha : a.localArc s) (hu : u.localArc w)
+    (hm : ∃ᶠ s' in 𝓝[<] s, a.matchedIn u k s' (φ s')) :
+    SameRead k a u s w := by
+  refine same_read_of_pairs hφ hls hsr hw haI hac huI huc hlr hlr' ha hu fun J hJ => ?_
+  have h1 : ∀ᶠ s' in 𝓝 s, J ∈ 𝓝 s' := eventually_mem_nhds_iff.2 hJ
+  have h2 : ∀ᶠ s' in 𝓝 s, s' ∈ Ioo l r := Ioo_mem_nhds hls hsr
+  obtain ⟨s', hm', hJs, hs'⟩ :=
+    (hm.and_eventually ((h1.and h2).filter_mono nhdsWithin_le_nhds)).exists
+  exact matched_pair hφ hs'.1 hs'.2 rfl hm' hJs
+
 /-- The disk of the test lies in the helper disk and in the window of the view. The
-helper disk itself need not lie in that window. -/
-theorem hitBanks_local {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB : Banks k)
+helper disk itself need not lie in that window. A helper which draws a stretch of
+the line is matched with it at every fresh marked time of the stretch. -/
+theorem hitBanks_core {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB : Banks k)
     (P : Measure Ω) (hp : IsProbabilityMeasure P)
     {O D U : Window} (hU : Disk U) (hDsubU : D ≤ U) (hDO : D ≤ O) (d : View Ω) (hd : d.valid P k O) (m : ℤ)
     {z : List2} {θ : Fin 2 → ℝ} {μ : Measure (Fld U × Draw)} {Q : Kernel (Fld U) Draw}
@@ -215,9 +262,14 @@ theorem hitBanks_local {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing 
       (∀ᵐ x ∂P, x ∈ A) ∧ (∀ᵐ f ∂diskLaw0 U, ∀ᵐ y ∂Q f, (f,y) ∈ B) ∧
       ∀ x ∈ A, ContinuousOn (d.line x m).pos (d.line x m).I ∧
         ∀ f y, (f,y) ∈ B → restrictField D f = restrictField D (d.read O x) →
-          ∀ s, (d.line x m).fresh s → (d.line x m).pos s ∈ points D →
-            d.l.marked d.b.U (d.γ x) s m → Appears D U (z i) y i (d.line x m) s →
-              HitCopy k U z θ y i (d.line x m) s := by
+          ∀ s, Appears D U (z i) y i (d.line x m) s →
+            ∃ (j n : ℕ) (l r l' r' : ℝ) (φ : ℝ → ℝ), let u := auxRay k U z θ y (i, j, n)
+              l < s ∧ s < r ∧ Icc l r ⊆ (d.line x m).I ∧ Icc l' r' ⊆ u.I ∧
+              Corr (d.line x m) u l r l' r' φ ∧ (∀ w ∈ Ioo l' r', u.fresh w) ∧
+              OrdConnected (d.line x m).I ∧ OrdConnected u.I ∧ ContinuousOn u.pos u.I ∧
+              ∀ s' ∈ Ioo l r, (d.line x m).fresh s' → (d.line x m).pos s' ∈ points D →
+                d.l.marked d.b.U (d.γ x) s' m →
+                  (d.line x m).matchedIn u k s' (φ s') := by
   obtain ⟨hf, hQ, hμ, -⟩ := he
   obtain ⟨-, hfits, hprob, hh, hsam, -⟩ := hf
   have hsf : SFinite (diskLaw0 U) := by
@@ -326,9 +378,9 @@ theorem hitBanks_local {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing 
     have hcont : ContinuousOn (d.line x m).pos (d.line x m).I := by
       rw [line_pos_eq d x m, hIm]
       exact hlr.1
-    refine ⟨hcont, fun f y hfy hread s hfr hpos hmark happ => ?_⟩
+    refine ⟨hcont, fun f y hfy hread s₀ happ => ?_⟩
     obtain ⟨hyreg, hyB⟩ := hfy
-    obtain ⟨l, r, hls, hsr, hlrI, hinj, j, n, e, hruns⟩ := happ
+    obtain ⟨l, r, hls₀, hsr₀, hlrI, hinj, j, n, e, hruns⟩ := happ
     set a := d.line x m with ha
     set u := auxRay k U z θ y (i, j, n) with hu
     obtain ⟨hlive, l', r', hl'r', hI', -, hpiece, hfresh⟩ :=
@@ -338,11 +390,19 @@ theorem hitBanks_local {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing 
     change Icc l' r' ⊆ u.I at hI'
     change u.piece l' r' = a.piece l r at hpiece
     change ∀ w ∈ Ioo l' r', u.fresh w at hfresh
-    have hlr0 : (l : ℝ) < r := hls.trans hsr
+    have hlr0 : (l : ℝ) < r := hls₀.trans hsr₀
     have hac : ContinuousOn a.pos (Icc (l : ℝ) r) := hcont.mono hlrI
     have huc : ContinuousOn u.pos u.I := hlive.2.2.2.1
     have hm : Moving u l' r' := fun w hw => (hlive.2.2.2.2.2 w (hI' hw)).2
     obtain ⟨φ, hφ⟩ := corr_of_piece_eq hlr0 hl'r' hac hinj (huc.mono hI') hm hpiece.symm
+    have haI : OrdConnected a.I := by
+      refine ⟨fun p _ q hq v hv => ?_⟩
+      exact hlr.2.1 q hq hv.2
+    have huI : OrdConnected u.I := by
+      refine ⟨fun p _ q hq v hv => ?_⟩
+      exact hlive.2.2.1 q hq hv.2
+    refine ⟨j, n, l, r, l', r', φ, hls₀, hsr₀, hlrI, hI', hφ, hfresh, haI, huI, huc, ?_⟩
+    rintro s ⟨hls, hsr⟩ hfr hpos hmark
     have hsIcc : s ∈ Icc (l : ℝ) r := ⟨hls.le, hsr.le⟩
     set w := φ s with hw
     have hwI : w ∈ Ioo l' r' :=
@@ -384,12 +444,6 @@ theorem hitBanks_local {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing 
       rw [← hat, ← hupos, ← hmeet]
       exact hmem
     obtain ⟨j', hj'⟩ := turnLog_branch hc.2.2 hatmem hat
-    have haI : OrdConnected a.I := by
-      refine ⟨fun p _ q hq v hv => ?_⟩
-      exact hlr.2.1 q hq hv.2
-    have huI : OrdConnected u.I := by
-      refine ⟨fun p _ q hq v hv => ?_⟩
-      exact hlive.2.2.1 q hq hv.2
     have hsame : a.sameIn u s w := by
       have hφls : Corr a u l s l' w φ := by
         have hsub : Icc (l : ℝ) s ⊆ Icc (l : ℝ) r := Icc_subset_Icc_right hsr.le
@@ -402,10 +456,65 @@ theorem hitBanks_local {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing 
         hls, hwI.1, ?_⟩
       exact piece_eq_of_corr hls hwI.1 hφls (hac.mono (Icc_subset_Icc_right hsr.le))
         (huc.mono ((Icc_subset_Icc_right hwI.2.le).trans hI'))
-    have hmatch := hAB ((( c, (j, n)), j')) hc x (hxA _) (f, y) (hyB _) hread s w hfr hmem
+    exact hAB ((( c, (j, n)), j')) hc x (hxA _) (f, y) (hyB _) hread s w hfr hmem
       hmark hufr hmeet hj' hsame
-    exact ⟨j, n, w, hufr, hmeet.symm,
-      same_read hφ hls hsr rfl haI hcont huI huc hlrI hI' hfr.1 hufr.1 hmatch⟩
+
+/-- Fresh marked times shortly before the time of the hit suffice. -/
+theorem hitBanks_near {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB : Banks k)
+    (P : Measure Ω) (hp : IsProbabilityMeasure P)
+    {O D U : Window} (hU : Disk U) (hDsubU : D ≤ U) (hDO : D ≤ O) (d : View Ω) (hd : d.valid P k O) (m : ℤ)
+    {z : List2} {θ : Fin 2 → ℝ} {μ : Measure (Fld U × Draw)} {Q : Kernel (Fld U) Draw}
+    (he : Ensemble k U z θ μ Q) (i : Fin 2) :
+    ∃ A : Set Ω, ∃ B : Set (Fld U × Draw),
+      (∀ᵐ x ∂P, x ∈ A) ∧ (∀ᵐ f ∂diskLaw0 U, ∀ᵐ y ∂Q f, (f,y) ∈ B) ∧
+      ∀ x ∈ A, ContinuousOn (d.line x m).pos (d.line x m).I ∧
+        ∀ f y, (f,y) ∈ B → restrictField D f = restrictField D (d.read O x) →
+          ∀ s, (d.line x m).localArc s → (d.line x m).pos s ∈ points D →
+            (∃ᶠ s' in 𝓝[<] s, (d.line x m).fresh s' ∧ d.l.marked d.b.U (d.γ x) s' m) →
+            Appears D U (z i) y i (d.line x m) s →
+              HitCopy k U z θ y i (d.line x m) s := by
+  obtain ⟨A, B, hA, hB', hAB⟩ := hitBanks_core hk hB P hp hU hDsubU hDO d hd m he i
+  refine ⟨A, B, hA, hB', fun x hx => ⟨(hAB x hx).1, fun f y hfy hread s hloc hpos hfr happ => ?_⟩⟩
+  obtain ⟨j, n, l, r, l', r', φ, hls, hsr, hlrI, hI', hφ, hfresh, haI, huI, huc, hm⟩ :=
+    (hAB x hx).2 f y hfy hread s happ
+  have hlr0 : l < r := hls.trans hsr
+  have hsIcc : s ∈ Icc l r := ⟨hls.le, hsr.le⟩
+  have hwI : φ s ∈ Ioo l' r' :=
+    ⟨hφ.left ▸ hφ.mono (left_mem_Icc.2 hlr0.le) hsIcc hls,
+      hφ.right ▸ hφ.mono hsIcc (right_mem_Icc.2 hlr0.le) hsr⟩
+  have hcs : ContinuousAt (d.line x m).pos s :=
+    ((hAB x hx).1.mono hlrI).continuousAt (Icc_mem_nhds hls hsr)
+  have h1 : ∀ᶠ s' in 𝓝[<] s, s' ∈ Ioo l r ∧ (d.line x m).pos s' ∈ points D :=
+    (Filter.Eventually.and (Ioo_mem_nhds hls hsr)
+      (hcs.eventually (D.isOpen.mem_nhds hpos))).filter_mono nhdsWithin_le_nhds
+  exact ⟨j, n, φ s, hfresh _ hwI, (hφ.pos s hsIcc).symm,
+    same_read_near hφ hls hsr rfl haI (hAB x hx).1 huI huc hlrI hI' hloc (hfresh _ hwI).1
+      ((hfr.and_eventually h1).mono fun s' h => hm s' h.2.1 h.1.1 h.2.2 h.1.2)⟩
+
+theorem hitBanks_local {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB : Banks k)
+    (P : Measure Ω) (hp : IsProbabilityMeasure P)
+    {O D U : Window} (hU : Disk U) (hDsubU : D ≤ U) (hDO : D ≤ O) (d : View Ω) (hd : d.valid P k O) (m : ℤ)
+    {z : List2} {θ : Fin 2 → ℝ} {μ : Measure (Fld U × Draw)} {Q : Kernel (Fld U) Draw}
+    (he : Ensemble k U z θ μ Q) (i : Fin 2) :
+    ∃ A : Set Ω, ∃ B : Set (Fld U × Draw),
+      (∀ᵐ x ∂P, x ∈ A) ∧ (∀ᵐ f ∂diskLaw0 U, ∀ᵐ y ∂Q f, (f,y) ∈ B) ∧
+      ∀ x ∈ A, ContinuousOn (d.line x m).pos (d.line x m).I ∧
+        ∀ f y, (f,y) ∈ B → restrictField D f = restrictField D (d.read O x) →
+          ∀ s, (d.line x m).fresh s → (d.line x m).pos s ∈ points D →
+            d.l.marked d.b.U (d.γ x) s m → Appears D U (z i) y i (d.line x m) s →
+              HitCopy k U z θ y i (d.line x m) s := by
+  obtain ⟨A, B, hA, hB', hAB⟩ := hitBanks_core hk hB P hp hU hDsubU hDO d hd m he i
+  refine ⟨A, B, hA, hB', fun x hx => ⟨(hAB x hx).1, fun f y hfy hread s hfr hpos hmark happ => ?_⟩⟩
+  obtain ⟨j, n, l, r, l', r', φ, hls, hsr, hlrI, hI', hφ, hfresh, haI, huI, huc, hm⟩ :=
+    (hAB x hx).2 f y hfy hread s happ
+  have hlr0 : l < r := hls.trans hsr
+  have hsIcc : s ∈ Icc l r := ⟨hls.le, hsr.le⟩
+  have hwI : φ s ∈ Ioo l' r' :=
+    ⟨hφ.left ▸ hφ.mono (left_mem_Icc.2 hlr0.le) hsIcc hls,
+      hφ.right ▸ hφ.mono hsIcc (right_mem_Icc.2 hlr0.le) hsr⟩
+  exact ⟨j, n, φ s, hfresh _ hwI, (hφ.pos s hsIcc).symm,
+    same_read hφ hls hsr rfl haI (hAB x hx).1 huI huc hlrI hI' hfr.1 (hfresh _ hwI).1
+      (hm s ⟨hls, hsr⟩ hfr hpos hmark)⟩
 
 theorem hitBanks {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : flowing k) (hB : Banks k)
     (P : Measure Ω) (hp : IsProbabilityMeasure P)
