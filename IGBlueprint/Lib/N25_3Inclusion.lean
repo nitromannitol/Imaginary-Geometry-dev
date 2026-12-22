@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N30_2CompletedMultiplier
 import IGBlueprint.Lib.N30_2CompletedTruncation
 import IGBlueprint.Lib.N30_2BoundaryGaussian
 import IGBlueprint.Lib.N30_2EnergyLocalRep
