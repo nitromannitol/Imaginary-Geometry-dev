@@ -3,12 +3,20 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
-- **REPAIR** (21): the statement as written has to be changed.
+- **REPAIR** (22): the statement as written has to be changed.
 - **CHECK_SCOPE** (7): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
 
 ## REPAIR
+
+### 10.10 Moving the two cuts
+
+`IGBlueprint.n10_10` in `IGBlueprint/S10Cuts.lean`
+
+In the fourth clause, for `full = false`, the mask of the visible tests is asked to be almost everywhere equal to a measurable map, but nothing says that `T.accept` is a Borel set. The counterexample is an argument on paper.
+
+Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
 
 ### 46.2 Conditional field at visits selected by two marked rays
 
