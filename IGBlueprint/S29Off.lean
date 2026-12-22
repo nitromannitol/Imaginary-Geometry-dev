@@ -1,6 +1,7 @@
 import IGBlueprint.S29OffData
 import IGBlueprint.RegularStarts
 import IGBlueprint.Lib.N29_12Fin
+import IGBlueprint.Lib.N29_13Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -33,6 +34,6 @@ theorem n29_13 (k α : ℝ) (hk : flowing k) (ha : -chi k < α) :
       b.fits p → 0 ∈ points b.U → Complex.exp u ∈ points b.U →
         ∀ᵐ h ∂b.law,
           (offGraph b p u v h).passage.selfCrossings.encard ≤ (crossingBound k α : ℕ∞) := by
-  sorry
+  exact Lib.N29_13Fin.n29_13 k α hk ha
 
 end IGBlueprint

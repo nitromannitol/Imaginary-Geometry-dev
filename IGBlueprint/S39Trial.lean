@@ -1,4 +1,5 @@
 import IGBlueprint.AnnularTrial
+import IGBlueprint.Lib.N39_2FinTop
 
 set_option autoImplicit false
 noncomputable section
@@ -11,7 +12,7 @@ namespace IGBlueprint
 the law of the stopped union and seed. -/
 theorem n39_2 (θ : ℝ) :
     ∃ d : AnnularTrial, d.setup θ ∧ d.onePoint := by
-  sorry
+  exact Lib.N39_2Fin.n39_2 θ
 
 /-- 39.3. Uniformity in the obstacle and the shift. The norm
 is dual to the Dirichlet Green covariance on the full annulus. -/

@@ -1,5 +1,6 @@
 import IGBlueprint.S10TestData
 import IGBlueprint.StripChain
+import IGBlueprint.Lib.N10_9Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -16,6 +17,6 @@ theorem n10_9 (p : Profile) (k : ℝ) (hp : p.valid) (hw : p.one = none) (hk : o
     ∃ L₀ R : ℝ, 0 < L₀ ∧ 0 < R ∧ ∀ L : ℝ, L₀ ≤ L → ∀ a : Fin n → ℝ,
       (∀ i, |a i| ≤ B*L) → ∃ T : BandTests, T.view ≤ R*L ∧
         T.valid p e b L a ∧ T.works p k e L q := by
-  sorry
+  exact Lib.N10_9Fin.n10_9 p k hp hw hk e b q hb hq n B hB
 
 end IGBlueprint

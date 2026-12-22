@@ -3,7 +3,7 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
-- **REPAIR** (22): the statement as written has to be changed.
+- **REPAIR** (24): the statement as written has to be changed.
 - **CHECK_SCOPE** (7): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
@@ -17,6 +17,22 @@ should not be read as theorems of the paper until they are repaired.
 In the fourth clause, for `full = false`, the mask of the visible tests is asked to be almost everywhere equal to a measurable map, but nothing says that `T.accept` is a Borel set. The counterexample is an argument on paper.
 
 Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
+
+### 11.3 Cutting an active terminal arc in either direction
+
+`IGBlueprint.n11_3` in `IGBlueprint/S11Box.lean`
+
+In the departures half, `BoxData.valid` asks only that the auxiliary point lies in the area of the box, so it may lie on the crosscut `F.box.w` itself; then no record is admitted and the conclusion fails. The counterexample is an argument on paper; the arrivals half is proved as written.
+
+Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
+
+### 37.2 Two marked conical observations
+
+`IGBlueprint.n37_2` in `IGBlueprint/S37Two.lean`
+
+When the second ray is stopped at the seed, the observed past still contains the exit index of that ray, although nothing of the ray has been observed; the conclusion then fails. The counterexample is an argument on paper.
+
+Resting on it: 29.10, 37.4, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 79.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
 
 ### 46.2 Conditional field at visits selected by two marked rays
 

@@ -18,27 +18,6 @@ namespace IGBlueprint.Lib.N19_1Rep
 
 open IGBlueprint IGBlueprint.Lib
 
-/-- A boundary contact inherits the old value only on a genuine old interval.
-Points of a new bank can touch the old shore without following it. -/
-def Chamber.inherits (C : Chamber) (K : ℝ) (w v : Word) (past : Bool) :=
-  v.filling K ∧
-  ∀ s, ∀ x ∈ s.ray, x ∉ v.marks →
-    let z := C.chart (realPt x)
-    (z ∈ half → v.cum s |x| = if past then crit K else 0) ∧
-    ∀ t : Side, ∀ y ∈ t.ray, z = realPt y → y ∉ w.marks →
-      (∃ a b : ℝ, x ∈ Ioo a b ∧
-        ∀ u ∈ Ioo a b, C.chart (realPt u) ∈ t.physicalRay) →
-      v.cum s |x| = w.cum t |y|
-
-namespace WideSplit
-
-def childLaws (a : WideSplit) (w : Word) (K : ℝ) (P : Measure Curve) :=
-  (∀ i ∈ a.order.used, let C := a.order.disk i
-    ∃ v, Chamber.inherits C K w v (a.past i) ∧ HasLawOn P C.piece (chordIn C.chart K v)) ∧
-  iIndepFun (fun i : a.order.used => (a.order.disk i.val).piece) P
-
-end WideSplit
-
 theorem hopen : IsOpen half := N1_1.isOpen_half
 
 theorem ray_frontier {t : Side} {z : Sph} (h : z ∈ t.physicalRay) : z ∈ frontier half := by

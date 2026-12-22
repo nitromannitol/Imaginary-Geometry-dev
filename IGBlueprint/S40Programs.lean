@@ -1,6 +1,7 @@
 import IGBlueprint.S40ProgramsData
 import IGBlueprint.PlaneSwitches
 import IGBlueprint.S25Germ
+import IGBlueprint.Lib.N40_2RepFinal
 
 set_option autoImplicit false
 noncomputable section
@@ -21,7 +22,7 @@ theorem n40_2 (K : ℝ) (p : Seed) (C : Set StrictPlan) (hp : p.sector K)
       (u.run p h.rep).proper p u.first) ∧
     ∀ q : ℕ → ℚ, Function.Surjective q → ∀ A ⊆ strictAngles,
       (PlaneDictionary.rational q).dense p A := by
-  sorry
+  exact Lib.N40_2Rep.n40_2_rep K p C hp hc hv
 
 /-- 40.3. These are the actual lifts in the same section.
 There is no restriction on the contact set of a switching test. -/
