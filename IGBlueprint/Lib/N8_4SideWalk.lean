@@ -14,7 +14,7 @@ def SideRefine (s : Side) (a b : CodedCursor) : Prop :=
 
 theorem follows_map (l : Marks) (g : ℕ → ℝ → ℝ)
     (h : ∀ p ∈ l, Tracks (p, fun n => (g n p.1, p.2))) :
-    Follows l (fun n => l.map fun p => (g n p.1, p.2)) := by
+    MarksFollow l (fun n => l.map fun p => (g n p.1, p.2)) := by
   refine ⟨l.map fun p => (p, fun n => (g n p.1, p.2)), fun t ht => ?_, ?_,
     Eventually.of_forall fun n => ?_⟩
   · obtain ⟨p, hp, rfl⟩ := List.mem_map.1 ht
@@ -40,8 +40,8 @@ theorem follows_behind {s : Side} {w : Word} {v : ℕ → Word} (hw : w.ordered)
     (ho : ∀ᶠ n in atTop, StrictMonoOn (f n) (↑w.breaks : Set ℝ)) {x : ℝ}
     (hx : 0 < s.sign * x) (hxb : x ∈ w.breaks) {X : ℕ → ℝ} (hX : Tendsto X atTop (𝓝 x))
     (hXf : ∀ᶠ n in atTop, X n = f n x) :
-    Follows (behind w s x) (fun n => behind (v n) s (X n)) := by
-  have hside : ∀ d : Side, Follows (w.atSide d) (fun n => (v n).atSide d) := fun d =>
+    MarksFollow (behind w s x) (fun n => behind (v n) s (X n)) := by
+  have hside : ∀ d : Side, MarksFollow (w.atSide d) (fun n => (v n).atSide d) := fun d =>
     follows_of_getD (fun n => hm.1 n d) (fun n i => hm.2.1 n d i) (fun i => hm.2.2.1 d i)
   have h00 : (0 : ℝ) ∈ (↑w.breaks : Set ℝ) := Finset.mem_coe.2 (Finset.mem_insert_self 0 _)
   have hmem : ∀ p ∈ w.atSide s, p.1 ∈ (↑w.breaks : Set ℝ) := fun p hp =>
@@ -70,7 +70,7 @@ theorem follows_behind {s : Side} {w : Word} {v : ℕ → Word} (hw : w.ordered)
     rw [he, List.filter_map, hF]
     refine congrArg _ (List.filter_congr fun p hp => ?_)
     simp only [Function.comp_apply, (hn p hp).1, (hn p hp).2]
-  have hFF : Follows F (fun n => ((v n).atSide s).filter
+  have hFF : MarksFollow F (fun n => ((v n).atSide s).filter
       (fun p => decide (0 < s.sign * p.1 ∧ s.sign * p.1 < s.sign * X n))) := by
     refine (follows_map F f fun p hp => ?_).congr hfilt
     obtain ⟨hp1, hp2, -⟩ := hFmem p hp
@@ -124,7 +124,7 @@ theorem follows_behind {s : Side} {w : Word} {v : ℕ → Word} (hw : w.ordered)
     refine ⟨?_, iff_of_false (neg_ne_zero.2 hn') (neg_ne_zero.2 hx0)⟩
     change 2 + _ + _ = 2 + _ + _
     rw [hn s, hn s.opp]
-  exact Follows.cons htip (Follows.append hFs (Follows.cons horigin hOs))
+  exact MarksFollow.cons htip (MarksFollow.append hFs (MarksFollow.cons horigin hOs))
 
 set_option maxHeartbeats 1000000 in
 attribute [local irreducible] compCode mapCurve root translateCode rawLine in

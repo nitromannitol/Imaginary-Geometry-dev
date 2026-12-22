@@ -18,22 +18,22 @@ def Tracks (t : (ℝ × ℝ) × (ℕ → ℝ × ℝ)) : Prop :=
     ∀ᶠ n in atTop, (t.2 n).2 = t.1.2 ∧ ((t.2 n).1 = 0 ↔ t.1.1 = 0)
 
 /-- The lists `L n` follow `l`, entry by entry. -/
-def Follows (l : Marks) (L : ℕ → Marks) : Prop :=
+def MarksFollow (l : Marks) (L : ℕ → Marks) : Prop :=
   ∃ T : List ((ℝ × ℝ) × (ℕ → ℝ × ℝ)), (∀ t ∈ T, Tracks t) ∧ l = T.map Prod.fst ∧
     ∀ᶠ n in atTop, L n = T.map fun t => t.2 n
 
-theorem Follows.congr {l : Marks} {L L' : ℕ → Marks} (h : Follows l L) (e : ∀ᶠ n in atTop, L' n = L n) :
-    Follows l L' := by
+theorem MarksFollow.congr {l : Marks} {L L' : ℕ → Marks} (h : MarksFollow l L) (e : ∀ᶠ n in atTop, L' n = L n) :
+    MarksFollow l L' := by
   obtain ⟨T, h1, h2, h3⟩ := h
   refine ⟨T, h1, h2, ?_⟩
   filter_upwards [e, h3] with n hn hn'
   rw [hn, hn']
 
-theorem Follows.nil : Follows [] (fun _ => []) :=
+theorem MarksFollow.nil : MarksFollow [] (fun _ => []) :=
   ⟨[], by simp, rfl, Eventually.of_forall fun _ => rfl⟩
 
-theorem Follows.cons {a : ℝ × ℝ} {b : ℕ → ℝ × ℝ} {l : Marks} {L : ℕ → Marks}
-    (ha : Tracks (a, b)) (h : Follows l L) : Follows (a :: l) (fun n => b n :: L n) := by
+theorem MarksFollow.cons {a : ℝ × ℝ} {b : ℕ → ℝ × ℝ} {l : Marks} {L : ℕ → Marks}
+    (ha : Tracks (a, b)) (h : MarksFollow l L) : MarksFollow (a :: l) (fun n => b n :: L n) := by
   obtain ⟨T, h1, h2, h3⟩ := h
   refine ⟨(a, b) :: T, ?_, by rw [h2, List.map_cons], ?_⟩
   · intro t ht
@@ -43,8 +43,8 @@ theorem Follows.cons {a : ℝ × ℝ} {b : ℕ → ℝ × ℝ} {l : Marks} {L : 
   · filter_upwards [h3] with n hn
     rw [hn, List.map_cons]
 
-theorem Follows.append {l l' : Marks} {L L' : ℕ → Marks} (h : Follows l L) (h' : Follows l' L') :
-    Follows (l ++ l') (fun n => L n ++ L' n) := by
+theorem MarksFollow.append {l l' : Marks} {L L' : ℕ → Marks} (h : MarksFollow l L) (h' : MarksFollow l' L') :
+    MarksFollow (l ++ l') (fun n => L n ++ L' n) := by
   obtain ⟨T, h1, h2, h3⟩ := h
   obtain ⟨T', h1', h2', h3'⟩ := h'
   refine ⟨T ++ T', ?_, by rw [h2, h2', List.map_append], ?_⟩
@@ -55,17 +55,17 @@ theorem Follows.append {l l' : Marks} {L L' : ℕ → Marks} (h : Follows l L) (
   · filter_upwards [h3, h3'] with n hn hn'
     rw [hn, hn', List.map_append]
 
-theorem Follows.reverse {l : Marks} {L : ℕ → Marks} (h : Follows l L) :
-    Follows l.reverse (fun n => (L n).reverse) := by
+theorem MarksFollow.reverse {l : Marks} {L : ℕ → Marks} (h : MarksFollow l L) :
+    MarksFollow l.reverse (fun n => (L n).reverse) := by
   obtain ⟨T, h1, h2, h3⟩ := h
   refine ⟨T.reverse, fun t ht => h1 t (List.mem_reverse.1 ht), by rw [h2, List.map_reverse], ?_⟩
   filter_upwards [h3] with n hn
   rw [hn, List.map_reverse]
 
 /-- Moving the origin: allowed when no listed point lands on the new origin. -/
-theorem Follows.shift {l : Marks} {L : ℕ → Marks} (h : Follows l L) {x : ℝ} {X : ℕ → ℝ}
+theorem MarksFollow.shift {l : Marks} {L : ℕ → Marks} (h : MarksFollow l L) {x : ℝ} {X : ℕ → ℝ}
     (hX : Tendsto X atTop (𝓝 x)) (hne : ∀ p ∈ l, p.1 - x ≠ 0) :
-    Follows (l.map fun p => (p.1 - x, p.2)) (fun n => (L n).map fun p => (p.1 - X n, p.2)) := by
+    MarksFollow (l.map fun p => (p.1 - x, p.2)) (fun n => (L n).map fun p => (p.1 - X n, p.2)) := by
   obtain ⟨T, h1, h2, h3⟩ := h
   refine ⟨T.map fun t => ((t.1.1 - x, t.1.2), fun n => ((t.2 n).1 - X n, (t.2 n).2)), ?_, ?_, ?_⟩
   · intro t ht
@@ -81,36 +81,36 @@ theorem Follows.shift {l : Marks} {L : ℕ → Marks} (h : Follows l L) {x : ℝ
     rw [hn, List.map_map, List.map_map]
     rfl
 
-theorem Follows.eventually_all {l : Marks} {L : ℕ → Marks} (T : List ((ℝ × ℝ) × (ℕ → ℝ × ℝ)))
+theorem MarksFollow.eventually_all {l : Marks} {L : ℕ → Marks} (T : List ((ℝ × ℝ) × (ℕ → ℝ × ℝ)))
     (h1 : ∀ t ∈ T, Tracks t) :
     ∀ᶠ n in atTop, ∀ t ∈ T, (t.2 n).2 = t.1.2 ∧ ((t.2 n).1 = 0 ↔ t.1.1 = 0) := by
   have := (eventually_all_finset T.toFinset).2 fun t ht => (h1 t (List.mem_toFinset.1 ht)).2
   exact this.mono fun n hn t ht => hn t (List.mem_toFinset.2 ht)
 
-theorem Follows.filter_ne {l : Marks} {L : ℕ → Marks} (h : Follows l L) :
-    Follows (l.filter fun p => decide (p.1 ≠ 0))
+theorem MarksFollow.filter_ne {l : Marks} {L : ℕ → Marks} (h : MarksFollow l L) :
+    MarksFollow (l.filter fun p => decide (p.1 ≠ 0))
       (fun n => (L n).filter fun p => decide (p.1 ≠ 0)) := by
   obtain ⟨T, h1, h2, h3⟩ := h
   refine ⟨T.filter fun t => decide (t.1.1 ≠ 0),
     fun t ht => h1 t (List.mem_filter.1 ht).1, ?_, ?_⟩
   · rw [h2, List.filter_map]
     rfl
-  · filter_upwards [h3, Follows.eventually_all (l := l) (L := L) T h1] with n hn hz
+  · filter_upwards [h3, MarksFollow.eventually_all (l := l) (L := L) T h1] with n hn hz
     rw [hn, List.filter_map]
     refine congrArg _ (List.filter_congr fun t ht => ?_)
     simp only [Function.comp_apply, ne_eq, (hz t ht).2]
 
-theorem Follows.sum_zero {l : Marks} {L : ℕ → Marks} (h : Follows l L) :
+theorem MarksFollow.sum_zero {l : Marks} {L : ℕ → Marks} (h : MarksFollow l L) :
     ∀ᶠ n in atTop, ((L n).map fun m => if m.1 = 0 then m.2 else 0).sum =
       (l.map fun m => if m.1 = 0 then m.2 else 0).sum := by
   obtain ⟨T, h1, h2, h3⟩ := h
-  filter_upwards [h3, Follows.eventually_all (l := l) (L := L) T h1] with n hn hz
+  filter_upwards [h3, MarksFollow.eventually_all (l := l) (L := L) T h1] with n hn hz
   rw [hn, h2, List.map_map, List.map_map]
   refine congrArg _ (List.map_congr_left fun t ht => ?_)
   simp only [Function.comp_apply, (hz t ht).1, (hz t ht).2]
 
-/-- What `Follows` says about weights, zero positions and limits. -/
-theorem Follows.moving {l : Marks} {L : ℕ → Marks} (h : Follows l L) :
+/-- What `MarksFollow` says about weights, zero positions and limits. -/
+theorem MarksFollow.moving {l : Marks} {L : ℕ → Marks} (h : MarksFollow l L) :
     (∀ᶠ n in atTop, (L n).map Prod.snd = l.map Prod.snd ∧
       ∀ i, (l.getD i (0, 0)).1 = 0 ↔ ((L n).getD i (0, 0)).1 = 0) ∧
     ∀ i, Tendsto (fun n => ((L n).getD i (0, 0)).1) atTop (𝓝 (l.getD i (0, 0)).1) := by
@@ -122,7 +122,7 @@ theorem Follows.moving {l : Marks} {L : ℕ → Marks} (h : Follows l L) :
       (T.map f).getD i (0, 0) = (0, 0) := fun f i hi =>
     List.getD_eq_default _ _ (by simpa using hi)
   constructor
-  · filter_upwards [h3, Follows.eventually_all (l := l) (L := L) T h1] with n hn hz
+  · filter_upwards [h3, MarksFollow.eventually_all (l := l) (L := L) T h1] with n hn hz
     refine ⟨?_, fun i => ?_⟩
     · rw [hn, h2, List.map_map, List.map_map]
       exact List.map_congr_left fun t ht => (hz t ht).1
@@ -149,7 +149,7 @@ theorem follows_of_getD {l : Marks} {L : ℕ → Marks}
     (hw : ∀ n, (L n).map Prod.snd = l.map Prod.snd)
     (hz : ∀ n i, (l.getD i (0, 0)).1 = 0 ↔ ((L n).getD i (0, 0)).1 = 0)
     (ht : ∀ i, Tendsto (fun n => ((L n).getD i (0, 0)).1) atTop (𝓝 (l.getD i (0, 0)).1)) :
-    Follows l L := by
+    MarksFollow l L := by
   have hlen : ∀ n, (L n).length = l.length := fun n => by simpa using congrArg List.length (hw n)
   refine ⟨List.ofFn fun i : Fin l.length => (l.get i, fun n => (L n).getD i (0, 0)), ?_, ?_,
     Eventually.of_forall fun n => ?_⟩
