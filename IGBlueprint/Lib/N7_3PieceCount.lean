@@ -245,14 +245,7 @@ theorem pieces_activeStep {k : ℝ} (hk : ordinary k) {s : Side} {u : Wall} {h0 
     (hreg : let a := sampleStage (k, c.w, c.h)
       a.generated ∧ Continuous a.W ∧ a.W 0 = 0 ∧ a.path.Simple ∧
       Disjoint a.path.trace s.opp.physicalRay ∧
-      (a.life = ⊤ → a.path.finish = pole) ∧
-      (∀ t : ℝ≥0, (t : ℝ≥0∞) = a.life →
-        PassWordOK k s (a.reword c.w t) ∧ sepSiteCount s (a.reword c.w t) < sepSiteCount s c.w ∧
-        ¬ (a.reword c.w t).ready ∧
-        (∀ i : Fin c.w.left.length, a.toDrive.left c.w i t =
-          -InteractingSLE.MartChar.RealFlow.rightImg (fun r => -a.toDrive.realDriver r) (-c.w.xL i) t) ∧
-        (∀ j : Fin c.w.right.length, a.toDrive.right c.w j t =
-          InteractingSLE.MartChar.RealFlow.rightImg a.toDrive.realDriver (c.w.xR j) t)))
+      (a.life = ⊤ → a.path.finish = pole))
     {N : ℕ} (hN : Pieces s u c.past N) :
     Pieces s u (c.activeStep k).past (N + 1) := by
   obtain ⟨y_star, α, hy_star, hcont, hmaps, hdiff, hinj, hdom, hpole, h0_eq,
@@ -262,7 +255,7 @@ theorem pieces_activeStep {k : ℝ} (hk : ordinary k) {s : Side} {u : Wall} {h0 
   have hpc := hgeom.piece
   have hfin_c : c.past.finish = c.chart (pt 0) := by simpa [hnd] using hgeom.finish_eq
   set a := sampleStage (k, c.w, c.h)
-  obtain ⟨hgen, hW, hW0, hasimp, hadisj, hlife_top, hlife_fin⟩ := hreg
+  obtain ⟨hgen, hW, hW0, hasimp, hadisj, hlife_top⟩ := hreg
   let d := a.path.map c.chart
   have ha_cl : a.path.trace ⊆ closure half := path_in_closure_half hgen
   let pAct : RawCurve := ⟨fun r : unitInterval => c.chart (a.path.run r),
