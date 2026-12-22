@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 13:39 US Eastern, by group L.
+Last change: 2026-12-22, 13:43 US Eastern, by group L.
 
 ## Rules
 
@@ -42,7 +42,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 10.9 | in work; most of its steps are proved |
 | 18.1 | in work; the statement follows in Lean from two limit statements, both in work |
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
-| 34.5 | in work; the statement follows in Lean from 34.2, 34.3, 34.4 and one last step, which is in work |
+| 34.5 | finished in Lean up to the two inputs 34.3 and 34.4 of group A (34.2 is proved on `main`) |
 | 10.10, 13.4 | next, as their inputs are finished |
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
 | 29.13 | in work since 12:45 |
