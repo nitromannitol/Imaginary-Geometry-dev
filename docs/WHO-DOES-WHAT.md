@@ -85,6 +85,8 @@ this is a claim, not a merged proof. The transfer has started.
 | 64.5 | since 17:31; truth test and steps; the open inputs as hypotheses |
 | 65.2 | since 17:31; truth test and steps; the open inputs as hypotheses |
 | 60.4 | finished in Lean except for its inputs: it follows from 47.2 and 59.1; true as written |
+| 47.4 | since 17:36; truth test and steps; 47.2 and 47.3 (corrected) as hypotheses |
+| 64.6 | since 17:36; truth test and steps; the open inputs as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
