@@ -1,5 +1,7 @@
 import IGBlueprint.S27CommonData
 import IGBlueprint.CommonGate
+import IGBlueprint.Lib.N27_5Final
+import IGBlueprint.Lib.N27_3_SlitTransfer
 
 set_option autoImplicit false
 noncomputable section
@@ -24,6 +26,7 @@ theorem n27_5 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (k : ℝ)
         A.freshAt B s t → A.pos s ∈ points O →
         l.marked b.U (γ x) s m → j.marked c.U (δ x) t n →
           LocalRule k T (l.field O p (h x)) A B s t := by
-  sorry
+  exact Lib.N27_5.n27_5_of_transfer P k O b c p q l j θ φ h g γ δ hk hp ha hb T ht
+    (Lib.N27_3.slitTransfer k hk)
 
 end IGBlueprint
