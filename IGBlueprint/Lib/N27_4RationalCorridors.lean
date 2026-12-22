@@ -1,4 +1,4 @@
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.Windows
 import IGBlueprint.Lib.N26_2
 

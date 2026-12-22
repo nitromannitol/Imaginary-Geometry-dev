@@ -1,4 +1,4 @@
-import IGBlueprint.S31Winding
+import IGBlueprint.S31WindingData
 import IGBlueprint.Lib.PlaneAlignment
 import IGBlueprint.Lib.PlaneIndex
 

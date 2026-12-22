@@ -1,4 +1,4 @@
-import IGBlueprint.S76Quantum
+import IGBlueprint.S76QuantumData
 import IGBlueprint.Lib.N76_1Reflection
 import IGBlueprint.Lib.N76_1CircleRead
 import IGBlueprint.Lib.N76_1InwardRead

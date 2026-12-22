@@ -1,5 +1,5 @@
-import IGBlueprint.S46Dual
-import IGBlueprint.S48Block
+import IGBlueprint.S46DualData
+import IGBlueprint.S48BlockData
 
 set_option autoImplicit false
 noncomputable section

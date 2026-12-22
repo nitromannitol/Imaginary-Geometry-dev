@@ -2,7 +2,7 @@ import IGBlueprint.Lib.N62_4PoleGerm
 import IGBlueprint.Lib.N62_4GermTransition
 import IGBlueprint.Lib.N62_4ExteriorOrder
 import IGBlueprint.Lib.N62_4SectorTransition
-import IGBlueprint.S62Terminal
+import IGBlueprint.S62TerminalData
 
 set_option autoImplicit false
 noncomputable section

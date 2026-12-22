@@ -1,4 +1,4 @@
-import IGBlueprint.S51Boundary
+import IGBlueprint.S51BoundaryData
 
 set_option autoImplicit false
 noncomputable section

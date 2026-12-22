@@ -1,4 +1,4 @@
-import IGBlueprint.S29Cones
+import IGBlueprint.S29ConesData
 import IGBlueprint.Targets
 
 set_option autoImplicit false

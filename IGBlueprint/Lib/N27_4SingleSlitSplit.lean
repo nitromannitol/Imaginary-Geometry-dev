@@ -1,4 +1,4 @@
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S02Field
 import IGBlueprint.Gauges
 import IGBlueprint.Lib.N2_2Clause

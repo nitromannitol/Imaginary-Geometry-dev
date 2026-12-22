@@ -1,4 +1,4 @@
-import IGBlueprint.S38Circle
+import IGBlueprint.S38CircleData
 import IGBlueprint.Lib.N39_1Thin
 
 set_option autoImplicit false
