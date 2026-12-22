@@ -1,4 +1,10 @@
-import IGBlueprint.S28Graph
+import IGBlueprint.S28GraphData
+import IGBlueprint.S24Order
+import IGBlueprint.Lib.N28_3RestartAlignment
+import IGBlueprint.Lib.N28_3ReplicaFamily
+import IGBlueprint.Lib.N28_3EqualAngleOrder
+import IGBlueprint.Lib.N28_3RankAssembly
+import IGBlueprint.Lib.N28_3Rank
 import IGBlueprint.Lib.N29_1MoveField
 import IGBlueprint.Lib.N29_1Dyadic
 import IGBlueprint.RayFamilies
@@ -110,12 +116,5 @@ theorem seed_eq_flow {p : Seed} (hp : p.good) :
     simp only [Seed.flow, Seed.mk.injEq, true_and, and_true]
     field_simp
     ring
-
-theorem exists_planeVersion_of_good {p : Seed} (hp : p.good) (hk : p.q < 4) :
-    ∃ F, PlaneVersion p F := by
-  obtain ⟨α, hα, hpe⟩ := seed_eq_flow hp
-  have h := (n28_3 p.q α p.b ⟨hp.1, hk⟩ hα).2.2.2.1
-  rw [← hpe] at h
-  exact h
 
 end IGBlueprint.Lib.N29_1
