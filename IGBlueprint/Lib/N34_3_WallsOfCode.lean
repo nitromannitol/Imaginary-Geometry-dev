@@ -228,7 +228,7 @@ theorem exhauster_exit (n : ℕ) :
   ⟨(N26_3.plane_levels.1 n).1.1,
     (N26_3.plane_levels.1 n).1.2.2.1.isBounded.subset subset_closure⟩
 
-theorem ofFun_congr {f g : ℝ → Sph} (h : ∀ u : unitInterval, f u = g u) :
+private theorem ofFun_congr {f g : ℝ → Sph} (h : ∀ u : unitInterval, f u = g u) :
     Curve.ofFun f = Curve.ofFun g := by
   unfold Curve.ofFun
   simp only [h]
