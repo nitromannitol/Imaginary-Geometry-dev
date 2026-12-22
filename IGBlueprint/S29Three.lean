@@ -1,4 +1,5 @@
 import IGBlueprint.S29ThreeData
+import IGBlueprint.Lib.N29_11Closed
 
 set_option autoImplicit false
 noncomputable section
@@ -41,6 +42,6 @@ theorem n29_11 (b : Background) (k : ℝ) (P : Measure Ω) (z : Fin 2 → ℂ) (
       let A := Passage.ray b.U (z 0) (γ x 0) k (θ 0)
       let B := Passage.ray b.U (z 1) (γ x 1) k (θ 1)
       (A.crossPairs B).encard ≤ 1 := by
-  sorry
+  exact (Lib.N29_11Closed.n29_11_of n27_5 n28_2) b k P z θ h γ hg
 
 end IGBlueprint

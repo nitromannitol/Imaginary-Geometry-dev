@@ -2,6 +2,7 @@ import IGBlueprint.S28GraphData
 import IGBlueprint.S24Order
 import IGBlueprint.Lib.N28_3RestartAlignment
 import IGBlueprint.Lib.N28_3EntranceRanks
+import IGBlueprint.Lib.N28_4Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -35,6 +36,6 @@ theorem n28_4 {Ω ι : Type} [MeasurableSpace Ω] [Countable ι] (k θ : ℝ)
     (b.U = ⊤ →
       (∀ᵐ x ∂P, ∀ i j, z i ≠ z j → coalesce k θ (z i) (z j) (γ x i) (γ x j)) ∧
       (denseList b.U z → Recovers P Z h)) := by
-  sorry
+  exact (Lib.N28_4Fin.n28_4_of n27_1 n27_5 n28_2) k θ b P z h γ hf
 
 end IGBlueprint

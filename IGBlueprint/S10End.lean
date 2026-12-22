@@ -1,5 +1,6 @@
 import IGBlueprint.S10EndData
 import IGBlueprint.Story
+import IGBlueprint.Lib.N10_7Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -19,6 +20,6 @@ theorem n10_7 (k : ℝ) (hk : ordinary k) (s : Side) (e : End) (u : Wall) (hu : 
         let r : SideRun := ⟨k,s,v,M⟩
         ∃ (T : TailPlan) (P : Measure (HField × (Leg → Curve))), T.allowed r ∧ T.samples r e m P ∧
           P.real {p | ¬ T.success r e m d ε p} ≤ C * Real.exp (-c*d) := by
-  sorry
+  exact Lib.N10_7Fin.n10_7 k hk s e u hu
 
 end IGBlueprint
