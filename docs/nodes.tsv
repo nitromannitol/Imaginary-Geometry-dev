@@ -228,7 +228,7 @@ node	declaration	title	file	state	external_theorems
 50.1	IGBlueprint.n50_1	Paired frontiers in a proper domain	IGBlueprint/S50Proper.lean	open	
 50.2	IGBlueprint.n50_2	Initial intersection disk for the unweighted branch	IGBlueprint/S50Proper.lean	open	
 51.1	IGBlueprint.n51_1	Disk decomposition from boundary branches	IGBlueprint/S51Boundary.lean	open	
-51.2	IGBlueprint.n51_2	Uniform approximation of boundary branches	IGBlueprint/S51Tour.lean	open	
+51.2	IGBlueprint.n51_2	Uniform approximation of boundary branches	IGBlueprint/S51Tour.lean	strict	
 51.3	IGBlueprint.n51_3	Continuous tour and erasures	IGBlueprint/S51Tour.lean	open	
 51.4	IGBlueprint.n51_4	Germ of the target for branchable profiles	IGBlueprint/S57Rooted.lean	open	
 52.1	IGBlueprint.n52_1	Dimension of lifted bank contacts	IGBlueprint/S52Dimension.lean	strict	
@@ -255,9 +255,9 @@ node	declaration	title	file	state	external_theorems
 56.12	IGBlueprint.n56_12	Ordinary disk argument and the first circle level	IGBlueprint/S56Examples.lean	open	
 56.13	IGBlueprint.n56_13	Impossible angles and two different second levels	IGBlueprint/S56Examples.lean	open	
 56.14	IGBlueprint.n56_14	Counterflow disk superscript and angle formulas	IGBlueprint/S56Banks.lean	open	
-57.1	IGBlueprint.n57_1	Separating cuts at a common root	IGBlueprint/S57Cuts.lean	open	
+57.1	IGBlueprint.n57_1	Separating cuts at a common root	IGBlueprint/S57Cuts.lean	strict	
 57.2	IGBlueprint.n57_2	Banks and components from a common root	IGBlueprint/S57Rooted.lean	open	
-58.1	IGBlueprint.n58_1	A single boundary branch witnessing fusion	IGBlueprint/S57Cuts.lean	open	
+58.1	IGBlueprint.n58_1	A single boundary branch witnessing fusion	IGBlueprint/S57Cuts.lean	strict	
 59.1	IGBlueprint.n59_1	Incoming bank and genuine direction	IGBlueprint/S59Side.lean	open	
 59.2	IGBlueprint.n59_2	Uniqueness of the calibrated deck	IGBlueprint/S59Deck.lean	strict	
 60.1	IGBlueprint.n60_1	Exposed arcs at first fusion	IGBlueprint/S60Shore.lean	open	
@@ -265,7 +265,7 @@ node	declaration	title	file	state	external_theorems
 60.3	IGBlueprint.n60_3	Jordan perimeter of one color	IGBlueprint/S60Lap.lean	open	
 60.4	IGBlueprint.n60_4	The lifted prefix at birth	IGBlueprint/S60Lap.lean	open	
 61.1	IGBlueprint.n61_1	Absolute continuity at strict record jumps	IGBlueprint/S61Jump.lean	strict	
-61.2	IGBlueprint.n61_2	Interior location of fusion	IGBlueprint/S61Jump.lean	open	
+61.2	IGBlueprint.n61_2	Interior location of fusion	IGBlueprint/S61Jump.lean	strict	
 61.3	IGBlueprint.n61_3	Local comparison through full fusion	IGBlueprint/S61Compare.lean	open	
 61.4	IGBlueprint.n61_4	Harmonic nullity of internal pinches on both sides	IGBlueprint/S61Jump.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.1	IGBlueprint.n62_1	Western and eastern arriving flanks	IGBlueprint/S62Jumps.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
@@ -285,7 +285,7 @@ node	declaration	title	file	state	external_theorems
 63.7	IGBlueprint.n63_7	Rooted radial banks from physical returns	IGBlueprint/S63Graphs.lean	open	
 63.8	IGBlueprint.n63_8	Exact probability of the corner error	IGBlueprint/S62Corner.lean	open	
 63.9	IGBlueprint.n63_9	Two common-root tests at five	IGBlueprint/S62Corner.lean	open	
-64.1	IGBlueprint.n64_1	Force side from the last turn	IGBlueprint/S64Turn.lean	open	
+64.1	IGBlueprint.n64_1	Force side from the last turn	IGBlueprint/S64Turn.lean	strict	
 64.2	IGBlueprint.n64_2	Reduction to one boundary-filling cell	IGBlueprint/S64Cell.lean	open	
 64.3	IGBlueprint.n64_3	First landing from a fused disk	IGBlueprint/S64Turn.lean	open	
 64.4	IGBlueprint.n64_4	Contact order on the old lap	IGBlueprint/S64Records.lean	open	
