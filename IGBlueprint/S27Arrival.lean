@@ -2,6 +2,8 @@ import IGBlueprint.S27ArrivalData
 import IGBlueprint.Arrivals
 import IGBlueprint.Capacity
 import IGBlueprint.Lib.N27_1Final
+import IGBlueprint.Lib.N27_3Final
+import IGBlueprint.Lib.N27_3_SlitTransfer
 
 set_option autoImplicit false
 noncomputable section
@@ -29,6 +31,6 @@ theorem n27_3 (k : ℝ) (hk : flowing k) :
         (∀ T s t, (a 0).firstAt (a 1) T s t → (a 0).rule (a 1) k s t) ∧
         ∀ s t, (a 0).freshAt (a 1) s t → (a 0).matchedIn (a 1) k s t →
           (a 0).matchedOut (a 1) k s t := by
-  sorry
+  exact Lib.N27_3.n27_3_of_transfer k hk (Lib.N27_3.slitTransfer k hk)
 
 end IGBlueprint
