@@ -131,8 +131,8 @@ variable {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
     {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray}
 
 /-- The measurable ground ray, field, and finite-cut means. -/
-theorem mean_limit (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
-    (hf : Anchored p P (θ 0) (fun x => γ x 0) h) :
+theorem mean_limit {t₀ : ℝ} {g : Ω → Ray} (hp : p.good) (hk : p.q < 4) (hg : OneRay p P t₀ h g)
+    (hf : Anchored p P (t₀) (fun x => g x) h) :
     ∃ G : Ω → Cont, Measurable G ∧ ∃ H : Ω → PlaneField, Measurable H ∧
     ∃ b : ℕ → PlaneRay → PlaneField, (∀ n, Measurable (b n)) ∧
     (∀ n (φ : PlaneTest) (c : ℝ),
@@ -142,32 +142,32 @@ theorem mean_limit (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
           (c ^ 2 * max (greenCov ((G x).1.outside n) φ φ) 0)) ∧
     ∀ᵐ x ∂P,
       N29_1.TipProps (G x).1 ∧ (G x).1.generated ∧
-      Slit p (θ 0) (G x).1.sequence = slitSet (G x).1 ∧
-      (γ x 0).ground = (G x).1.sequence ∧
-      recover (γ x 0).ground = (G x).1 ∧
-      H x = shift (h x) (θ 0 * p.σ + ((γ x 0).groundIndex : ℝ) * p.r) ∧
-      MeanLimit p (θ 0 * p.σ) (G x).1 (fun n => b n (cut n (G x)).1) := by
-  have : IsProbabilityMeasure P := hg.2.1
+      Slit p (t₀) (G x).1.sequence = slitSet (G x).1 ∧
+      (g x).ground = (G x).1.sequence ∧
+      recover (g x).ground = (G x).1 ∧
+      H x = shift (h x) (t₀ * p.σ + ((g x).groundIndex : ℝ) * p.r) ∧
+      MeanLimit p (t₀ * p.σ) (G x).1 (fun n => b n (cut n (G x)).1) := by
+  have : IsProbabilityMeasure P := hg.prob
   obtain ⟨G, hG, hdata⟩ := cut_data hp hk hg
   -- the measurable field
-  have hhm : AEMeasurable h P := hg.2.2.1.1
-  have hγm : AEMeasurable (fun x => γ x 0) P := (hg.2.2.2.1 0).2.1
+  have hhm : AEMeasurable h P := hg.law.1
+  have hγm : AEMeasurable (fun x => g x) P := hg.sample.2.1
   set J : Ω → ℤ := fun x => -((recover (hγm.mk _ x)).index 0) with hJdef
   have hJ : Measurable J :=
     ((N27_5.measurable_planeIndex 0).comp (measurable_recover.comp hγm.measurable_mk)).neg
   set H : Ω → PlaneField :=
-    fun x => shift (hhm.mk h x) (θ 0 * p.σ + (J x : ℝ) * p.r) with hHdef
+    fun x => shift (hhm.mk h x) (t₀ * p.σ + (J x : ℝ) * p.r) with hHdef
   have hH : Measurable H := by
-    have hc : Measurable fun x => θ 0 * p.σ + (J x : ℝ) * p.r :=
+    have hc : Measurable fun x => t₀ * p.σ + (J x : ℝ) * p.r :=
       measurable_const.add (((measurable_of_countable fun j : ℤ => (j : ℝ)).comp hJ).mul_const _)
     exact (N21_2.measurable_shift_eval (U := ⊤)).comp (hc.prodMk hhm.measurable_mk)
   have hHae : ∀ᵐ x ∂P,
-      H x = shift (h x) (θ 0 * p.σ + ((γ x 0).groundIndex : ℝ) * p.r) := by
+      H x = shift (h x) (t₀ * p.σ + ((g x).groundIndex : ℝ) * p.r) := by
     filter_upwards [hdata, hhm.ae_eq_mk, hγm.ae_eq_mk] with x hx h1 h2
-    have hJx : J x = (γ x 0).groundIndex := by
+    have hJx : J x = (g x).groundIndex := by
       change -((recover (hγm.mk _ x)).index 0) = _
       rw [← h2, hx.2.2.2.2.1, neg_neg]
-    change shift (hhm.mk h x) (θ 0 * p.σ + (J x : ℝ) * p.r) = _
+    change shift (hhm.mk h x) (t₀ * p.σ + (J x : ℝ) * p.r) = _
     rw [← h1, hJx]
   -- the finite-cut means
   have hM' (n : ℕ) : ∃ b : PlaneRay → PlaneField, Measurable b ∧
@@ -178,23 +178,23 @@ theorem mean_limit (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
       ∀ᵐ x ∂P, Represents (b (cut n (G x)).1) ((G x).1.outside n) ((G x).1.mean p n) := by
     obtain ⟨M, hGreen, hRep⟩ := hf 0 n (Nat.cast_nonneg n)
     simp only [Rat.cast_natCast, Rat.cast_zero] at hGreen hRep
-    set e := fun x => Ray.atClock ⊤ (γ x 0) (n : ℝ) with he
+    set e := fun x => Ray.atClock ⊤ (g x) (n : ℝ) with he
     set i := fun x => -((e x).index 0) with hi
     set Y := fun x => (e x).addIndex (i x) with hY
-    set F := fun x => shift (h x) (θ 0 * p.σ + (i x : ℝ) * p.r) with hF
+    set F := fun x => shift (h x) (t₀ * p.σ + (i x : ℝ) * p.r) with hF
     set F' : Ω → PlaneRay := fun x => (cut n (G x)).1 with hF'
     have hF'm : Measurable F' :=
       measurable_subtype_coe.comp ((measurable_cut n).comp hG)
     have hae : ∀ᵐ x ∂P, Y x = F' x ∧ F x = H x ∧ (e x).outside n = (G x).1.outside n := by
       filter_upwards [hdata, hHae] with x hx hHx
       have ht := hx.2.2.2.2.2 n (Nat.cast_nonneg n)
-      have h1 : i x = (γ x 0).groundIndex := ht.1
+      have h1 : i x = (g x).groundIndex := ht.1
       have h2 : Y x = (G x).1.absolute n := by
         change (e x).addIndex (i x) = _
         rw [h1]
         exact ht.2
       refine ⟨h2, ?_, ?_⟩
-      · change shift (h x) (θ 0 * p.σ + (i x : ℝ) * p.r) = H x
+      · change shift (h x) (t₀ * p.σ + (i x : ℝ) * p.r) = H x
         rw [h1, hHx]
       · have h3 : (Y x).outside n = (e x).outside n := rfl
         rw [← h3, h2]
@@ -270,7 +270,7 @@ theorem mean_limit (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
   choose b hb hcond hrep using hM'
   refine ⟨G, hG, H, hH, b, hb, hcond, ?_⟩
   have htip : ∀ᵐ x ∂P, N29_1.TipProps (G x).1 ∧ (G x).1.generated ∧
-      Slit p (θ 0) (G x).1.sequence = slitSet (G x).1 := by
+      Slit p (t₀) (G x).1.sequence = slitSet (G x).1 := by
     filter_upwards [hdata] with x hx
     obtain ⟨e, hgen, hl, j, hGj⟩ := hx.1
     refine ⟨?_, ?_, ?_⟩
@@ -278,14 +278,14 @@ theorem mean_limit (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
     · rw [hGj]; exact fun T => N26_1.geometricTo_addIndex (hgen T) j
     · rw [hGj]
       have hpos (t : ℝ) :
-          Complex.exp ((sheets p (θ 0) (e.addIndex j).sequence 0).pos t) = e.η t := by
+          Complex.exp ((sheets p (t₀) (e.addIndex j).sequence 0).pos t) = e.η t := by
         rw [N34_3.sheets_pos, N29_1.logPath_sequence hl.toTipProps j t, N34_3.exp_deck,
           N34_3.exp_deck, N29_1.exp_tipLog (hl.tip t) (hl.ne t)]
-      have hrange : Complex.exp '' range (sheets p (θ 0) (e.addIndex j).sequence 0).pos
+      have hrange : Complex.exp '' range (sheets p (t₀) (e.addIndex j).sequence 0).pos
           = range e.η := by
         rw [← range_comp]
         exact congrArg range (funext hpos)
-      change (insert 0 (Complex.exp '' range (sheets p (θ 0) (e.addIndex j).sequence 0).pos))ᶜ
+      change (insert 0 (Complex.exp '' range (sheets p (t₀) (e.addIndex j).sequence 0).pos))ᶜ
         = (insert 0 (range e.η))ᶜ
       rw [hrange]
   -- the filtration of finite cuts
@@ -420,7 +420,7 @@ theorem mean_limit (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
     ae_all_iff.2 hrep
   filter_upwards [hdiscs, hrepall, hdata, htip, hHae] with x hd hR hxd hx hHx
   refine ⟨hx.1, hx.2.1, hx.2.2, hxd.2.2.1, hxd.2.2.2.1, hHx, ?_⟩
-  set u := θ 0 * p.σ with hu
+  set u := t₀ * p.σ with hu
   set S := slitSet (G x).1 with hS
   have hSo : IsOpen S := isOpen_slitSet hx.1
   set m : ℂ → ℝ := fun z => limUnder atTop (fun n : ℕ => (G x).1.mean p n z) - u with hm

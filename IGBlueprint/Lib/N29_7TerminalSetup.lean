@@ -183,24 +183,24 @@ variable {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
     {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray}
 
 /-- The measurable ground ray of a conic pair. -/
-theorem cut_data (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ) :
+theorem cut_data {t₀ : ℝ} {g : Ω → Ray} (hp : p.good) (hk : p.q < 4) (hg : OneRay p P t₀ h g) :
     ∃ G : Ω → Cont, Measurable G ∧ ∀ᵐ x ∂P,
       (∃ e : PlaneRay, e.generated ∧ N29_1.LogProps e ∧ ∃ j : ℤ, (G x).1 = e.addIndex j) ∧
       (∀ t, (G x).1.hasBanks p t) ∧
-      (γ x 0).ground = (G x).1.sequence ∧
-      recover (γ x 0).ground = (G x).1 ∧
-      (recover (γ x 0)).index 0 = -((γ x 0).groundIndex) ∧
+      (g x).ground = (G x).1.sequence ∧
+      recover (g x).ground = (G x).1 ∧
+      (recover (g x)).index 0 = -((g x).groundIndex) ∧
       ∀ t : ℝ, 0 ≤ t →
-        (-((Ray.atClock ⊤ (γ x 0) t).index 0) = (γ x 0).groundIndex) ∧
-        (Ray.atClock ⊤ (γ x 0) t).addIndex ((γ x 0).groundIndex) = (G x).1.absolute t := by
-  have : IsProbabilityMeasure P := hg.2.1
-  have hS := hg.2.2.2.1 0
+        (-((Ray.atClock ⊤ (g x) t).index 0) = (g x).groundIndex) ∧
+        (Ray.atClock ⊤ (g x) t).addIndex ((g x).groundIndex) = (G x).1.absolute t := by
+  have : IsProbabilityMeasure P := hg.prob
+  have hS := hg.sample
   simp only [RaySample, Background.plane, ↓reduceIte,
     N34_3.moveField_zero_eq_shift] at hS
   obtain ⟨-, -, e, hlaw, hseq⟩ := hS
   have hem : AEMeasurable e P := measurable_fst.comp_aemeasurable hlaw.1
   have hmap : P.map e = p.rayLaw := by
-    have h1 : (P.map fun x => (e x, reduceField p.r (shift (h x) (θ 0 * p.σ)))).map Prod.fst
+    have h1 : (P.map fun x => (e x, reduceField p.r (shift (h x) (t₀ * p.σ)))).map Prod.fst
         = P.map e := by
       rw [AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable hlaw.1]
       rfl
@@ -236,23 +236,23 @@ theorem cut_data (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ) :
     change decodePlane (encodePlane ((em x).addIndex (-(em x).index 0))) = _
     rw [show em x = a from hm.symm]
     exact decodePlane_encode hmem
-  have hclock (t : ℝ) : Ray.atClock ⊤ (γ x 0) t = (a.addIndex i).absolute t := by
+  have hclock (t : ℝ) : Ray.atClock ⊤ (g x) t = (a.addIndex i).absolute t := by
     rw [hγ]
     exact Cuts.atClock_sequence hl.toTipProps i t
   have hidx (t : ℝ) (ht : 0 ≤ t) :
-      (Ray.atClock ⊤ (γ x 0) t).index 0 = a.index 0 + i := by
+      (Ray.atClock ⊤ (g x) t).index 0 = a.index 0 + i := by
     rw [hclock, Cuts.index_absolute _ ht, N26_1.index_addIndex]
-  have hgi : (γ x 0).groundIndex = -(a.index 0 + i) := by
-    change -((Ray.atClock ⊤ (γ x 0) 0).index 0) = _
+  have hgi : (g x).groundIndex = -(a.index 0 + i) := by
+    change -((Ray.atClock ⊤ (g x) 0).index 0) = _
     rw [hidx 0 le_rfl]
-  have hground : (γ x 0).ground = (a.addIndex j).sequence := by
-    change Ray.addIndex (γ x 0) (γ x 0).groundIndex = _
+  have hground : (g x).ground = (a.addIndex j).sequence := by
+    change Ray.addIndex (g x) (g x).groundIndex = _
     rw [hgi, hγ, PlaneTurn.sequence_addIndex, PlaneTurn.addIndex_addIndex]
     congr 2
     omega
   have hmemi : a.addIndex i ∈ N20_0.planeCont :=
     ⟨⟨hcont.1.add continuous_const, hcont.2⟩, hx.2⟩
-  have hfull : recover (γ x 0) = a.addIndex i := by
+  have hfull : recover (g x) = a.addIndex i := by
     rw [hγ]
     exact recover_sequence hx.1 hl.toTipProps.cont hl.toTipProps.zero i hmemi
   refine ⟨⟨a, hx.1, hl, j, hG⟩, fun t => ?_, ?_, ?_, ?_, fun t ht => ⟨?_, ?_⟩⟩
