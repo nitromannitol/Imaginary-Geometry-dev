@@ -168,4 +168,120 @@ theorem exists_farPos {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) :
     rw [h, ENNReal.toReal_ofReal (neg_pos.2 hx).le, neg_neg]
   · exact tendsto_neg_atTop_atBot.comp (farTime_tendsto (leftValues hz))
 
+/-- Height of the left boundary value of a chart at distance `t`. -/
+def leftVal (F : C(K,Sph)) (t : ℝ) : ℝ :=
+  -(value (F ⟨realPt (-t), N4_5J.realPt_mem_closure (-t)⟩)).re
+
+/-- Charts whose left boundary values increase at the rationals. -/
+def FarReg : Set C(K,Sph) :=
+  {F | ∀ p q : ℚ, 0 < (p:ℝ) → p < q → leftVal F p < leftVal F q}
+
+theorem measurableSet_FarReg : MeasurableSet FarReg := by
+  have hm : ∀ t : ℝ, Measurable fun F : C(K,Sph) => leftVal F t := by
+    intro t
+    have he : Measurable fun F : C(K,Sph) => F (farPt (-t)) :=
+      (continuous_eval_const (farPt (-t))).measurable
+    exact (Complex.measurable_re.comp (N1_1.measurable_value.comp he)).neg
+  have e : FarReg = ⋂ (p : ℚ) (q : ℚ) (_ : 0 < (p:ℝ)) (_ : p < q),
+      {F | leftVal F p < leftVal F q} := by
+    ext F
+    simp only [FarReg, mem_setOf_eq, mem_iInter]
+  rw [e]
+  exact MeasurableSet.iInter fun p => MeasurableSet.iInter fun q =>
+    MeasurableSet.iInter fun _ => MeasurableSet.iInter fun _ => measurableSet_lt (hm p) (hm q)
+
+private theorem farTime_reg {F : C(K,Sph)} (hF : F ∈ FarReg) {c t : ℝ} (ht : 0 < t)
+    (he : F (farPt (-t)) = realPt (-c)) : farTime c F = ENNReal.ofReal t := by
+  classical
+  have hcont : ContinuousAt (leftVal F) t := by
+    have h1 : Continuous fun s : ℝ => farPt (-s) :=
+      (OnePoint.continuous_coe.comp (Complex.continuous_ofReal.comp continuous_neg)).subtype_mk _
+    have h2 : ContinuousAt value (F (farPt (-t))) := by
+      rw [he]
+      change ContinuousAt value (((-c : ℝ) : ℂ) : Sph)
+      rw [OnePoint.continuousAt_coe]
+      exact continuousAt_id
+    have h3 : ContinuousAt (fun s : ℝ => F (farPt (-s))) t := (F.continuous.comp h1).continuousAt
+    have h4 : ContinuousAt (fun s : ℝ => value (F (farPt (-s)))) t :=
+      ContinuousAt.comp (g := value) (f := fun s : ℝ => F (farPt (-s))) h2 h3
+    exact (Complex.continuous_re.continuousAt.comp h4).neg
+  have hc : leftVal F t = c := by
+    change -(value (F (farPt (-t)))).re = c
+    rw [he]
+    change -(((-c : ℝ) : ℂ).re) = c
+    rw [Complex.ofReal_re, neg_neg]
+  have hup : ∀ q : ℚ, t < q → c < leftVal F q := by
+    intro q hq
+    obtain ⟨p, hp1, hp2⟩ := exists_rat_btwn hq
+    have hs : ∀ n : ℕ, ∃ s : ℚ, t < s ∧ (s:ℝ) < min (p:ℝ) (t + 1 / (n + 1)) := fun n =>
+      exists_rat_btwn (lt_min hp1 (lt_add_of_pos_right _ Nat.one_div_pos_of_nat))
+    choose s hs1 hs2 using hs
+    have hlim : Tendsto (fun n => (s n : ℝ)) atTop (𝓝 t) := by
+      have h0 : Tendsto (fun n : ℕ => t + 1 / ((n:ℝ) + 1)) atTop (𝓝 t) := by
+        have := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+        simpa using this.const_add t
+      exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0
+        (fun n => (hs1 n).le) (fun n => (hs2 n).le.trans (min_le_right _ _))
+    have hle : c ≤ leftVal F p := by
+      rw [← hc]
+      refine le_of_tendsto (hcont.tendsto.comp hlim) (Eventually.of_forall fun n => ?_)
+      exact (hF (s n) p (ht.trans (hs1 n))
+        (by exact_mod_cast (hs2 n).trans_le (min_le_left _ _))).le
+    exact hle.trans_lt (hF p q (ht.trans hp1) (by exact_mod_cast hp2))
+  have hdown : ∀ q : ℚ, 0 < (q:ℝ) → (q:ℝ) < t → leftVal F q < c := by
+    intro q hq0 hq
+    obtain ⟨p, hp1, hp2⟩ := exists_rat_btwn hq
+    have hs : ∀ n : ℕ, ∃ s : ℚ, max (p:ℝ) (t - 1 / (n + 1)) < s ∧ (s:ℝ) < t := fun n =>
+      exists_rat_btwn (max_lt hp2 (sub_lt_self _ Nat.one_div_pos_of_nat))
+    choose s hs1 hs2 using hs
+    have hlim : Tendsto (fun n => (s n : ℝ)) atTop (𝓝 t) := by
+      have h0 : Tendsto (fun n : ℕ => t - 1 / ((n:ℝ) + 1)) atTop (𝓝 t) := by
+        have := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+        simpa using this.const_sub t
+      exact tendsto_of_tendsto_of_tendsto_of_le_of_le h0 tendsto_const_nhds
+        (fun n => (le_max_right _ _).trans (hs1 n).le) (fun n => (hs2 n).le)
+    have hle : leftVal F p ≤ c := by
+      rw [← hc]
+      refine ge_of_tendsto (hcont.tendsto.comp hlim) (Eventually.of_forall fun n => ?_)
+      exact (hF p (s n) (hq0.trans hp1)
+        (by exact_mod_cast (le_max_left _ _).trans_lt (hs1 n))).le
+    exact (hF q p hq0 (by exact_mod_cast hp1)).trans_le hle
+  apply le_antisymm
+  · refine le_of_forall_gt_imp_ge_of_dense fun b hb => ?_
+    obtain ⟨q, _, hq1, hq2⟩ := ENNReal.lt_iff_exists_rat_btwn.1 hb
+    have htq : t < q := (ENNReal.ofReal_lt_ofReal_iff_of_nonneg ht.le).1
+      (show ENNReal.ofReal t < ENNReal.ofReal q from hq1)
+    have hcond : 0 < (q : ℝ) ∧ (value (F (farPt (-q)))).re ≤ -c := by
+      refine ⟨ht.trans htq, ?_⟩
+      have h : c < -(value (F (farPt (-q)))).re := hup q htq
+      linarith
+    refine le_trans (iInf_le _ q) ?_
+    rw [if_pos hcond]
+    exact le_of_lt hq2
+  · refine le_iInf fun q => ?_
+    split_ifs with hq
+    · refine ENNReal.ofReal_le_ofReal (not_lt.1 fun hlt => ?_)
+      have h : -(value (F (farPt (-q)))).re < c := hdown q hq.1 hlt
+      linarith [hq.2]
+    · exact le_top
+
+/-- The far position is exact on a measurable set of charts that holds every coded pass chart. -/
+theorem exists_farReg {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) :
+    ∃ (g : ℝ → C(K,Sph) → ℝ) (R : Set C(K,Sph)), (∀ c, Measurable (g c)) ∧ MeasurableSet R ∧
+      (∀ z : CodedCursor, CodeGeom k w z → z.1 ∈ R) ∧
+      (∀ F ∈ R, ∀ c, ∀ x < 0,
+        F ⟨realPt x, N4_5J.realPt_mem_closure x⟩ = realPt (-c) → x = g c F) ∧
+      ∀ z : CodedCursor, CodeGeom k w z → Tendsto (fun c => g c z.1) atTop atBot := by
+  refine ⟨fun c F => -(farTime c F).toReal, FarReg,
+    fun c => (measurable_farTime c).ennreal_toReal.neg, measurableSet_FarReg,
+    fun z hz p q hp hpq => ?_, fun F hF c x hx he => ?_, fun z hz => ?_⟩
+  · exact (leftValues hz).mono hp (hp.trans (by exact_mod_cast hpq)) (by exact_mod_cast hpq)
+  · have hpt : farPt (-(-x)) = ⟨realPt x, N4_5J.realPt_mem_closure x⟩ := by
+      unfold farPt
+      simp only [neg_neg]
+    have h := farTime_reg hF (c := c) (neg_pos.2 hx) (by rw [hpt]; exact he)
+    change x = -(farTime c F).toReal
+    rw [h, ENNReal.toReal_ofReal (neg_pos.2 hx).le, neg_neg]
+  · exact tendsto_neg_atTop_atBot.comp (farTime_tendsto (leftValues hz))
+
 end IGBlueprint.Lib.N8_2Arc

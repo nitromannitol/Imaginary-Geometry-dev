@@ -37,6 +37,19 @@ private theorem cast_coordField {U V W : Window} (h : U = V) (f : ℂ → ℂ) (
   subst h
   rfl
 
+/-- What the landing proof gives for the cap: it is valid, its chart is continuous up to radius `3`,
+and the receiver up to the exit time `localRec_uEx` is a witness for the shore clause of `valid`. -/
+def CapReads {δ_col : ℝ} (k : ℝ) (e : Side) {g : GatePair} {p : CorridorNestSpec g δ_col}
+    (Ψ : Fld p.obsWin → Curve × Curve) (j : LocalRecSpec p) (w : Fld p.obsWin) : Prop :=
+  let R := localRec_Robs Ψ j w
+  let a := boundaryPassage k g.α (Ψ w).1
+  let b := boundaryPassage k g.β (Ψ w).2
+  R.valid e a b ∧
+  ContinuousOn (localRec_Fext Ψ j w) (closure (halfDisk 3)) ∧
+  Disjoint (R.chart.f '' halfDisk 2)
+    (a.pos '' Icc 0 (localRec_uEx Ψ j w) ∪ b.pos '' Icc 0 R.incoming) ∧
+  R.chart.f '' (Complex.ofReal '' (e.opp.ray ∩ Icc (-2) 2)) ⊆ a.pos '' Ioc R.old (localRec_uEx Ψ j w)
+
 theorem localRec_landing_and_transition {k d δ_col : ℝ} {e : Side} {g : GatePair}
     (hk : flowing k) (hg : g.ordered k e) (hd : d = e.sign * g.height k)
     {p : CorridorNestSpec g δ_col} {Ψ : Fld p.obsWin → Curve × Curve}
@@ -81,7 +94,7 @@ theorem localRec_landing_and_transition {k d δ_col : ℝ} {e : Side} {g : GateP
     let N := N6_3Nest.semiNest 1
     let a := boundaryPassage k g.α (Ψ w).1
     let b := boundaryPassage k g.β (Ψ w).2
-    ∃ (τ_rec : ℝ≥0) (L_tr : Launch),
+    ∃ (τ_rec : ℝ≥0) (L_tr : Launch), τ_rec = φ_y (localRec_tRec Ψ j w) ∧
       Q_q.landingEnd w_q e.opp (d / lam k - 2) τ_rec ∧
       L_tr.word = Q_q.reword w_q τ_rec ∧
       L_tr.word = Word.one e.opp 0 (d / lam k - 2) ∧
@@ -93,7 +106,7 @@ theorem localRec_landing_and_transition {k d δ_col : ℝ} {e : Side} {g : GateP
       (∀ z ∈ halfDisk 4, Φ_q (f₀ (localRec_F Ψ j w z)) ∈ (N37_3.lchart Q_q.toDrive.realDriver τ_rec).dom ∧
         localCoord L_tr.embed z = (N37_3.lchart Q_q.toDrive.realDriver τ_rec).1 (Φ_q (f₀ (localRec_F Ψ j w z)))) ∧
       (∀ z ∈ halfDisk 2, L_tr.arg z = vertDerivArgLift (deriv (localCoord L_tr.embed)) z) ∧
-      (localRec_Robs Ψ j w).valid e a b ∧
+      CapReads k e Ψ j w ∧
       localRec_segObs Ψ e k j w =
         (L_tr.segment N (Q_q.liftedFuture τ_rec),
          cast (congrArg Fld (show N.middle.inside = hCap 2 by
@@ -151,6 +164,39 @@ theorem localRec_landing_and_transition {k d δ_col : ℝ} {e : Side} {g : GateP
     ⟨hz.1, ball_subset_ball (by norm_num) hz.2⟩
   have hreal4 : ∀ x : ℝ, x ∈ Icc (-2 : ℝ) 2 → x ∈ Ioo (-4 : ℝ) 4 := fun x hx =>
     ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  have hcont : ContinuousOn (localRec_Fext Ψ j w) (closure (halfDisk 3)) := by
+    rw [hEF, closure_halfDisk_eq three_pos]
+    exact c.ext_cont.mono (N27_4CapBoundary.closedHalf_subset (by norm_num : (3:ℝ) < 4))
+  have hdis : Disjoint ((localRec_Robs Ψ j w).chart.f '' halfDisk 2)
+      (a.pos '' Icc 0 (localRec_uEx Ψ j w) ∪ b.pos '' Icc 0 (localRec_Robs Ψ j w).incoming) := by
+    rw [Set.disjoint_left]
+    rintro _ ⟨z, hz, rfl⟩ hmem
+    have hFz : localRec_Fext Ψ j w z = localRec_F Ψ j w z := if_pos hz.1
+    change localRec_Fext Ψ j w z ∈ a.pos '' Icc 0 (localRec_uEx Ψ j w) ∪
+      b.pos '' Icc 0 (localRec_tRec Ψ j w) at hmem
+    rw [hFz] at hmem
+    have huH : localRec_F Ψ j w z ∈ H := h.K_sub (c.sub (c.maps (h24 hz)))
+    have hmiss := shore_miss hcut htI h huH (c.G_H (h24 hz)) (c.eq z (h24 hz))
+    apply hmiss
+    rcases hmem with ⟨s, hs, he⟩ | ⟨s, hs, he⟩
+    · refine Or.inl ⟨s, ⟨hs.1, hs.2.trans hu1.le⟩, ?_⟩
+      rw [← N74_1Full.pt_value (hΨ1_fin s ⟨hs.1, hs.2.trans_lt hu1⟩)]
+      exact congrArg pt he
+    · refine Or.inr ⟨s, hs, ?_⟩
+      rw [← N74_1Full.pt_value (hΨ2_fin s ⟨hs.1, hs.2.trans_lt ht1⟩)]
+      exact congrArg pt he
+  have hfront : (localRec_Robs Ψ j w).chart.f '' (Complex.ofReal '' (e.opp.ray ∩ Icc (-2) 2)) ⊆
+      a.pos '' Ioc (localRec_Robs Ψ j w).old (localRec_uEx Ψ j w) := by
+    rintro _ ⟨_, ⟨x, ⟨hx, hx2⟩, rfl⟩, rfl⟩
+    have hout : a.pos (localRec_uEx Ψ j w) ∉
+        Metric.closedBall j.D.center ((j.D.rad : ℝ) * 7 / 8) := fun hmem => by
+      have hr : 0 < (j.D.rad : ℝ) := j.hDv.1
+      rw [Metric.mem_closedBall] at hmem
+      linarith
+    obtain ⟨u, hu, he⟩ := c.front (hreal4 x hx2) hx ⟨hsu, hu1⟩ hout
+    refine ⟨u, ⟨hu.1, hu.2.le⟩, ?_⟩
+    change value ((Ψ w).1.run u) = localRec_Fext Ψ j w (x : ℂ)
+    rw [hEF]; exact he.symm
   have hRvalid : (localRec_Robs Ψ j w).valid e a b := by
     refine ⟨rfl, hwl, hga _ hs0 (hsu.trans hu1), hgb,
       ⟨lt_of_le_of_lt j.hq_inc.1.le hqt, htf⟩, hreal, ?_, ?_, ?_, hstop1, hstop2⟩
@@ -159,33 +205,7 @@ theorem localRec_landing_and_transition {k d δ_col : ℝ} {e : Side} {g : GateP
       rw [hEF]
       refine c.ext_H (N27_4CapBoundary.closedHalf_subset (by norm_num : (2:ℝ) < 4) ?_)
       rwa [closure_halfDisk_eq two_pos] at hz
-    · refine ⟨localRec_uEx Ψ j w, hsu, hga _ (hs0.trans hsu) hu1, ?_, ?_⟩
-      · rw [Set.disjoint_left]
-        rintro _ ⟨z, hz, rfl⟩ hmem
-        have hFz : localRec_Fext Ψ j w z = localRec_F Ψ j w z := if_pos hz.1
-        change localRec_Fext Ψ j w z ∈ a.pos '' Icc 0 (localRec_uEx Ψ j w) ∪
-          b.pos '' Icc 0 (localRec_tRec Ψ j w) at hmem
-        rw [hFz] at hmem
-        have huH : localRec_F Ψ j w z ∈ H := h.K_sub (c.sub (c.maps (h24 hz)))
-        have hmiss := shore_miss hcut htI h huH (c.G_H (h24 hz)) (c.eq z (h24 hz))
-        apply hmiss
-        rcases hmem with ⟨s, hs, he⟩ | ⟨s, hs, he⟩
-        · refine Or.inl ⟨s, ⟨hs.1, hs.2.trans hu1.le⟩, ?_⟩
-          rw [← N74_1Full.pt_value (hΨ1_fin s ⟨hs.1, hs.2.trans_lt hu1⟩)]
-          exact congrArg pt he
-        · refine Or.inr ⟨s, hs, ?_⟩
-          rw [← N74_1Full.pt_value (hΨ2_fin s ⟨hs.1, hs.2.trans_lt ht1⟩)]
-          exact congrArg pt he
-      · rintro _ ⟨_, ⟨x, ⟨hx, hx2⟩, rfl⟩, rfl⟩
-        have hout : a.pos (localRec_uEx Ψ j w) ∉
-            Metric.closedBall j.D.center ((j.D.rad : ℝ) * 7 / 8) := fun hmem => by
-          have hr : 0 < (j.D.rad : ℝ) := j.hDv.1
-          rw [Metric.mem_closedBall] at hmem
-          linarith
-        obtain ⟨u, hu, he⟩ := c.front (hreal4 x hx2) hx ⟨hsu, hu1⟩ hout
-        refine ⟨u, ⟨hu.1, hu.2.le⟩, ?_⟩
-        change value ((Ψ w).1.run u) = localRec_Fext Ψ j w (x : ℂ)
-        rw [hEF]; exact he.symm
+    · refine ⟨localRec_uEx Ψ j w, hsu, hga _ (hs0.trans hsu) hu1, hdis, hfront⟩
     · rintro _ ⟨_, ⟨x, ⟨hx, hx2⟩, rfl⟩, rfl⟩
       have hx' : e.opp.sign * x < 0 := by
         change 0 < e.sign * x at hx
@@ -199,8 +219,8 @@ theorem localRec_landing_and_transition {k d δ_col : ℝ} {e : Side} {g : GateP
     change hCap (2 * 1) = hCap 2
     norm_num
   refine ⟨φ_y (localRec_tRec Ψ j w),
-    Launch.mk (Word.one e.opp 0 (d / lam k - 2)) (pt ∘ G ∘ value) α,
-    hland, hre.symm, rfl, hvalid, ?_, ?_, c.G_diff, ?_, hαv, hRvalid, ?_⟩
+    Launch.mk (Word.one e.opp 0 (d / lam k - 2)) (pt ∘ G ∘ value) α, rfl,
+    hland, hre.symm, rfl, hvalid, ?_, ?_, c.G_diff, ?_, hαv, ⟨hRvalid, hcont, hdis, hfront⟩, ?_⟩
   · change (G 0).re = 0
     exact congrArg Complex.re c.G_zero
   · intro x hx
