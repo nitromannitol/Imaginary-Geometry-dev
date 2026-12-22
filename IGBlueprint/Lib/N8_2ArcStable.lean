@@ -340,7 +340,7 @@ theorem foldChart_apply (F : C(K,Sph)) (z : Sph) (hz : z ∈ closure half) :
   rw [h1]
   simp [N42_1ChartRead.eval, hz]
 
-private theorem measurableSet_Inv : MeasurableSet {c : CodedCursor | Inv c} := by
+theorem measurableSet_Inv : MeasurableSet {c : CodedCursor | Inv c} := by
   have hpast : Measurable fun c : CodedCursor => c.2.2.2 :=
     measurable_snd.comp (measurable_snd.comp measurable_snd)
   have hF : Measurable fun c : CodedCursor => c.1 := measurable_fst
@@ -434,28 +434,38 @@ theorem line_piece (x : ℝ) :
     rintro _ ⟨u, rfl⟩
     exact N2_9.realPt_mem_closure_half _
 
-/-- The invariant is carried through any number of steps. -/
-private theorem ae_inv {k : ℝ} (hk : ordinary k) (s : Side) (n : ℕ) :
+/-- The invariant is carried through any number of steps, together with any measurable property
+of the state which holds almost surely under the field of every active word and on finished
+states. -/
+theorem ae_iterate_of {k : ℝ} (hk : ordinary k) (s : Side) {Q : Set (CodedCursor × HField)}
+    (hQ : MeasurableSet Q)
+    (h0 : ∀ w : Word, PassWordOK k s w → ∀ (F : C(K,Sph)) (q : Curve), Inv (F, w, false, q) →
+      ∀ᵐ h ∂w.field k, ((F, w, false, q), h) ∈ Q)
+    (hd : ∀ (F : C(K,Sph)) (w : Word) (q : Curve) (h : HField), ((F, w, true, q), h) ∈ Q)
+    (n : ℕ) :
     ∀ w : Word, PassWordOK k s w → ∀ (F : C(K,Sph)) (q : Curve), Inv (F, w, false, q) →
-      ∀ᵐ h ∂w.field k, Inv ((stepCode k s)^[n] ((F, w, false, q), h)).1 := by
+      ∀ᵐ h ∂w.field k, Inv ((stepCode k s)^[n] ((F, w, false, q), h)).1 ∧
+        (stepCode k s)^[n] ((F, w, false, q), h) ∈ Q := by
   induction n with
-  | zero => exact fun w _ F q hI => Eventually.of_forall fun _ => hI
+  | zero =>
+    exact fun w hw F q hI => (h0 w hw F q hI).mono fun _ hh => ⟨hI, hh⟩
   | succ n ih =>
     intro w hw F q hI
     obtain ⟨hq, hqt, hrun⟩ := hI
     obtain ⟨hF, hqf⟩ := hrun rfl
     have hdone : ∀ (w' : Word) (r : Curve), r.start = pt 0 → r.trace ⊆ closure half →
-        ∀ h : HField, Inv ((stepCode k s)^[n] ((F, w', true, r), h)).1 := by
+        ∀ h : HField, Inv ((stepCode k s)^[n] ((F, w', true, r), h)).1 ∧
+          (stepCode k s)^[n] ((F, w', true, r), h) ∈ Q := by
       intro w' r h1 h2 h
       rw [iterate_done _ _ _ _ rfl]
-      exact ⟨h1, h2, fun h0 => absurd h0 (by simp)⟩
+      exact ⟨⟨h1, h2, fun h0 => absurd h0 (by simp)⟩, hd _ _ _ _⟩
     by_cases hr : w.ready
     · set S : Set (CodedCursor × HField) :=
-        {st | (stepCode k s)^[n] st |>.1 |> Inv} with hS
+        {st | Inv ((stepCode k s)^[n] st).1 ∧ (stepCode k s)^[n] st ∈ Q} with hS
       have hSm : MeasurableSet S := by
-        have h1 : Measurable fun st : CodedCursor × HField => ((stepCode k s)^[n] st).1 :=
-          measurable_fst.comp ((N7_3Geometry.measurable_stepCode k s).iterate n)
-        exact h1 measurableSet_Inv
+        have h1 : Measurable fun st : CodedCursor × HField => (stepCode k s)^[n] st :=
+          (N7_3Geometry.measurable_stepCode k s).iterate n
+        exact ((measurable_fst.comp h1) measurableSet_Inv).inter (h1 hQ)
       set Φ : Stage → C(K,Sph) × Curve := fun a =>
         (compCode (F, N42_1StageChartCode.chartCode a a.life.toNNReal),
           q.join (mapCurve F (Curve.ofRaw (PathMeasurable.raw a)))) with hΦ
@@ -542,26 +552,31 @@ private theorem ae_inv {k : ℝ} (hk : ordinary k) (s : Side) (n : ℕ) :
         rw [Function.iterate_succ_apply, N7_3OnePass.stepCode_connect hw.1 hr hE hx]
         exact hh
 
+/-- The invariant holds at the start of a pass. -/
+theorem inv_initial (w : Word) : Inv (idCode, w, false, Curve.const (pt 0)) := by
+  have hst : (Curve.const (pt 0)).start = pt 0 := N17_2Big.start_const _
+  have htr : (Curve.const (pt 0)).trace = {pt 0} := by
+    have h : (Curve.const (pt 0)).trace = (fun _ : ℝ => pt 0) '' unitInterval :=
+      N5_2.trace_ofFun continuousOn_const
+    rw [h]
+    exact Nonempty.image_const ⟨0, unitInterval.zero_mem⟩ _
+  have hfin : (Curve.const (pt 0)).finish = pt 0 := by
+    have h : (Curve.const (pt 0)).finish ∈ (Curve.const (pt 0)).trace :=
+      ⟨1, unitInterval.one_mem, rfl⟩
+    rwa [htr] at h
+  refine ⟨hst, htr ▸ singleton_subset_iff.2 pt_zero_mem, fun _ => ⟨fun z => z.2, ?_⟩⟩
+  show (Curve.const (pt 0)).finish = N8_2CodeCont.foldChart idCode (pt 0)
+  rw [hfin, foldChart_apply _ _ pt_zero_mem]
+  rfl
+
 theorem ae_codedArc_trace {k : ℝ} (hk : ordinary k) {s : Side} {w : Word}
     (hw : N7_3Base.PassWordOK k s w) (N : ℕ) :
     ∀ᵐ h ∂w.field k, (codedArc k s w N h).trace ⊆ closure half ∧
       (codedArc k s w N h).start = pt 0 := by
-  have hI : Inv (idCode, w, false, Curve.const (pt 0)) := by
-    have hst : (Curve.const (pt 0)).start = pt 0 := N17_2Big.start_const _
-    have htr : (Curve.const (pt 0)).trace = {pt 0} := by
-      have h : (Curve.const (pt 0)).trace = (fun _ : ℝ => pt 0) '' unitInterval :=
-        N5_2.trace_ofFun continuousOn_const
-      rw [h]
-      exact Nonempty.image_const ⟨0, unitInterval.zero_mem⟩ _
-    have hfin : (Curve.const (pt 0)).finish = pt 0 := by
-      have h : (Curve.const (pt 0)).finish ∈ (Curve.const (pt 0)).trace :=
-        ⟨1, unitInterval.one_mem, rfl⟩
-      rwa [htr] at h
-    refine ⟨hst, htr ▸ singleton_subset_iff.2 pt_zero_mem, fun _ => ⟨fun z => z.2, ?_⟩⟩
-    show (Curve.const (pt 0)).finish = N8_2CodeCont.foldChart idCode (pt 0)
-    rw [hfin, foldChart_apply _ _ pt_zero_mem]
-    rfl
-  filter_upwards [ae_inv hk s N w hw idCode (Curve.const (pt 0)) hI] with h hh
+  filter_upwards [ae_iterate_of hk s (Q := univ) MeasurableSet.univ
+    (fun _ _ _ _ _ => Eventually.of_forall fun _ => mem_univ _) (fun _ _ _ _ => mem_univ _)
+    N w hw idCode (Curve.const (pt 0)) (inv_initial w)] with h hh'
+  have hh := hh'.1
   exact ⟨hh.2.1, hh.1⟩
 
 end IGBlueprint.Lib.N8_2Arc
