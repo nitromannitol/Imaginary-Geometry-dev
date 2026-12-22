@@ -63,6 +63,7 @@ structure Cut (a : Passage) (c : SlitCode) (r : ℚ) (u τ σ : ℝ) : Prop wher
   sideR : (0 : ℝ) < c.side.r
   sideFree : c.side.disk ⊆ c.out.disk \ a.pos '' Icc u τ
   after : a.pos '' Ioo τ σ ⊆ c.dom (a.pos '' Icc u τ)
+  hit : a.pos u ∈ closure c.out.disk
 
 /-- The slit: the piece up to the tip and the heights along it. -/
 abbrev Datum := Curve × Set (ℂ × ℂ × ℝ)
