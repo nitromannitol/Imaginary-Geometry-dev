@@ -7,12 +7,11 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-/-- A regular arc on the exterior of the planar fill. The
-other bank of the test disk cuts into the occupied side.
-The sign is determined locally by that side. -/
+/-- A regular exterior bank, directed from the tip toward the original opening.
+The other bank of the test disk cuts into the occupied side. -/
 def exposedArc (X : Curve) (s : Side) (a : Curve) :=
   let F := planarFill X.trace
-  a.Simple ∧ a.trace ⊆ disc \ {X.finish} ∧ a.trace ⊆ frontier F ∧
+  a.Simple ∧ BackwardsOn X a ∧ a.trace ⊆ disc \ {X.finish} ∧ a.trace ⊆ frontier F ∧
   ∃ U f, StripChart f U a.start a.finish ∧ bank f s = a.openTrace ∧ U ⊆ interior F ∧
     ∃ B : Region, IsOpen B ∧ a.openTrace ⊆ B ∧ F ∩ B = closure U ∩ B
 
