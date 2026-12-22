@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 12:21 US Eastern, by group L.
+Last change: 2026-12-22, 12:24 US Eastern, by group L.
 
 ## Rules
 
@@ -26,8 +26,8 @@ from (the state of 18 December). They still have to be compiled against the pres
 this is a claim, not a merged proof. The transfer has started.
 
 - State `open` here: 9.5, 9.6, 9.7, 9.8, 10.3, 10.4, 10.7, 10.8, 12.1, 13.1, 13.2, 13.3, 15.8, 16.1,
-  17.1, 17.3, 19.1, 25.4, 25.7, 26.4, 26.5, 28.2, 29.9, 29.12, 29.14, 29.15, 29.16, 30.1, 30.2,
-  30.3, 31.1, 31.3, 31.5, 31.6, 31.7, 32.1, 32.2, 40.1, 43.1, 73.1.
+  17.1, 17.3, 19.1, 19.3, 25.4, 25.7, 26.4, 26.5, 28.2, 29.9, 29.12, 29.14, 29.15, 29.16, 30.1,
+  30.2, 30.3, 30.4, 30.5, 31.1, 31.2, 31.3, 31.5, 31.6, 31.7, 32.1, 32.2, 40.1, 43.1, 73.1.
 - State `written` here: 16.2, 28.3, 29.1, 29.2, 29.5.
 - State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 10.6, 14.2, 15.5, 15.7, 27.3,
   27.4, 27.5.
@@ -39,15 +39,12 @@ this is a claim, not a merged proof. The transfer has started.
 | Node | State |
 |---|---|
 | 10.7, 28.2, 28.3 | proved; compiling against the present `main` now and pushed first, as the owner of the repository asked on 22 December |
-| 19.3 | in work, four of six steps proved; 19.1 is proved in the repaired form of group A |
 | 10.9, 18.1, 31.8 | partly done, continued from the late afternoon of 22 December |
 | 11.1 | in work, in the repaired form of 22 December; reduced to nine pieces, three of them proved |
-| 30.4, 30.5 | in work; both, and 31.2, follow in Lean from one fact which is being proved |
-| 31.2 | proved from the one open fact of 30.4 |
-| 32.3 | in work, three of eight steps proved; 32.2 is proved |
+| 32.3 | in work; it follows in Lean from eight steps, three of them proved; 32.2 is proved |
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
 | 35.4, 36.1, 43.2 | since 12:25: truth test and reduction to steps, with the open inputs as hypotheses; 34.4 and 35.3 stay with group A |
-| 33.1 | in work, nine of eleven steps proved |
+| 33.1 | in work, ten of eleven steps proved |
 | 40.2 | in work, with the jointly measurable readers of group A |
 | 10.10, 13.4, 31.9 | next, as their inputs are finished |
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
