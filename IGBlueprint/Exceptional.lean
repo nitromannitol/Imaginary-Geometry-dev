@@ -110,7 +110,8 @@ def attachment (d : Host) (s : Side) := d.outD (d.foot s)
 def oldSide (d : Host) (s : Side) := (alongRay s).through {d.foot s}
 def old (d : Host) (s : Side) := (d.oldSide s).openTrace
 def newSide (d : Host) (s : Side) := (alongRay s).after (d.oldSide s)
-def fresh (d : Host) (s : Side) := (d.newSide s).openTrace
+def fresh (d : Host) (s : Side) :=
+  if d.foot s = pole then ∅ else (d.newSide s).openTrace
 
 end Host
 
