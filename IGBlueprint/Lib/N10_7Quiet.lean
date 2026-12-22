@@ -282,11 +282,13 @@ theorem root_mono {k : ℝ} {s : Side} {u : Wall} {h0 : HField} {c : Cursor}
     rfl
   exact hv ▸ hle
 
-/-- **No later used piece of the first walk starts near the bottom end.** -/
-theorem quiet_start (r : SideRun) (hk : ordinary r.k) (hv : (r.u.inSide r.disk).valid)
-    (hM : Middle r.M) (hfree : ∀ i, 1 ≤ r.u.pos i) {d : ℝ} (hd : 0 < d) :
-    ∀ᵐ h ∂r.law, ∀ n, r.used h (false, n) → 0 < n →
-      (r.piece h (false, n)).start ∉ End.bottom.near d := by
+/-- After the first cursor, the root of the walk and the whole ray of its side lie on the
+boundary of the disk at modulus at least one. -/
+theorem root_far (r : SideRun) (hk : ordinary r.k) (hv : (r.u.inSide r.disk).valid)
+    (hM : Middle r.M) (hfree : ∀ i, 1 ≤ r.u.pos i) :
+    ∀ᵐ h ∂r.law, ∀ n, 0 < n → ((r.up h).cursor n).done = false →
+      ∀ x : ℝ, x = 0 ∨ x ∈ r.s.ray →
+      ∃ z : ℝ, r.disk.chart (((r.up h).cursor n).chart (pt x)) = realPt z ∧ 1 ≤ |z| := by
   have hsgn : r.s.sign * r.s.sign = 1 := by
     cases r.s <;> norm_num [Side.sign]
   have habs1 : |r.s.sign| = 1 := by cases r.s <;> norm_num [Side.sign]
@@ -313,7 +315,7 @@ theorem quiet_start (r : SideRun) (hk : ordinary r.k) (hv : (r.u.inSide r.disk).
       filter_upwards [h2] with h hh _ using hh.2.2
     · exact Filter.Eventually.of_forall fun h hr' => absurd hr' hr
   filter_upwards [walkFacts_ae r hk hv, walk_stage_end_ae r hk hv, hfirst]
-    with h hf hends hfin n hused hn
+    with h hf hends hfin
   -- the root of the walk stays at or beyond one wall position
   have inv : ∀ m, 0 < m → ((r.up h).cursor m).done = false →
       ∃ i : (r.u.inSide r.disk).Idx, ∃ y : ℝ,
@@ -376,27 +378,14 @@ theorem quiet_start (r : SideRun) (hk : ordinary r.k) (hv : (r.u.inSide r.disk).
       · obtain ⟨i, y, hy, hle⟩ := ih hm hnd
         obtain ⟨y', hy', hyy⟩ := root_mono (hf.up_geom m) hnd (y := y) (x := x) hy hx
         exact ⟨i, y', heq.trans hy', le_trans hle hyy⟩
-  have hnl : n < (r.up h).length := hused
-  have hnd := running_of_lt_length (r.up h) hnl
-  obtain ⟨i, y, hy, hle⟩ := inv n hn hnd
-  -- the start of the segment is the root of the cursor
-  have hstart : (segment (r.up h) n).start = realPt y := by
-    obtain ⟨c, hc, hm⟩ := step_join (r.up h) (hf.up_geom n) hnd (hf.up_gen n hnd)
-    have hseg : segment (r.up h) n = c := by
-      unfold segment
-      rw [hc]
-      exact after_join_simple hm (hf.up_geom n).piece.simple
-        (hc ▸ (hf.up_geom (n + 1)).piece.simple)
-    have hfe := (hf.up_geom n).finish_eq
-    rw [if_neg (by rw [hnd]; exact Bool.false_ne_true)] at hfe
-    rw [hseg, ← hm, hfe, hy]
-  have htr : (segment (r.up h) n).trace ⊆ closure half :=
-    (segment_trace_subset (r.up h) hf.up_geom hf.up_gen hnl).trans hf.up_good.2.1.2.2
-  have hps : (r.piece h (false, n)).start = r.disk.chart (realPt y) := by
-    have h1 : (r.piece h (false, n)) = (segment (r.up h) n).map r.disk.chart := rfl
-    rw [h1, N7_3Base.curve_start_map isClosed_closure.isCompact
-      (show ContinuousOn r.disk.chart (closure half) from
-        N8_2Pocket.continuousOn_incident hM r.s) htr, hstart]
+  intro n hn hnd x hx
+  obtain ⟨i, y₀, hy₀, hle₀⟩ := inv n hn hnd
+  obtain ⟨y, hy, hyy⟩ : ∃ y : ℝ, ((r.up h).cursor n).chart (pt x) = realPt y ∧
+      r.s.sign * y₀ ≤ r.s.sign * y := by
+    rcases hx with rfl | hx
+    · exact ⟨y₀, by rw [Complex.ofReal_zero]; exact hy₀, le_rfl⟩
+    · exact root_mono (hf.up_geom n) hnd hy₀ hx
+  have hle := le_trans hle₀ hyy
   -- in the disk the real point has modulus at least one
   have hfull := N7_3ActiveStep.full_ray_pocket_ext (c := r.M) (s := r.s) hM.2.1 hM.1
     (disjoint_middle_physicalRay hM r.s)
@@ -448,21 +437,51 @@ theorem quiet_start (r : SideRun) (hk : ordinary r.k) (hv : (r.u.inSide r.disk).
       calc r.s.sign * r.disk.atReal y ≤ |r.s.sign * r.disk.atReal y| := le_abs_self _
         _ = |r.disk.atReal y| := by rw [abs_mul, habs1, one_mul]
     linarith
+  exact ⟨r.disk.atReal y, by rw [hy]; exact (hat y hyray).2, hbig⟩
+
+/-- Almost surely no later piece of the first walk starts near the bottom end. -/
+theorem quiet_start (r : SideRun) (hk : ordinary r.k) (hv : (r.u.inSide r.disk).valid)
+    (hM : Middle r.M) (hfree : ∀ i, 1 ≤ r.u.pos i) {d : ℝ} (hd : 0 < d) :
+    ∀ᵐ h ∂r.law, ∀ n, r.used h (false, n) → 0 < n →
+      (r.piece h (false, n)).start ∉ End.bottom.near d := by
+  filter_upwards [walkFacts_ae r hk hv, root_far r hk hv hM hfree] with h hf hroot n hused hn
+  have hnl : n < (r.up h).length := hused
+  have hnd := running_of_lt_length (r.up h) hnl
+  -- the start of the segment is the root of the cursor
+  have hstart : (segment (r.up h) n).start = ((r.up h).cursor n).chart (pt 0) := by
+    obtain ⟨c, hc, hm⟩ := step_join (r.up h) (hf.up_geom n) hnd (hf.up_gen n hnd)
+    have hseg : segment (r.up h) n = c := by
+      unfold segment
+      rw [hc]
+      exact after_join_simple hm (hf.up_geom n).piece.simple
+        (hc ▸ (hf.up_geom (n + 1)).piece.simple)
+    have hfe := (hf.up_geom n).finish_eq
+    rw [if_neg (by rw [hnd]; exact Bool.false_ne_true)] at hfe
+    rw [hseg, ← hm, hfe]
+  have htr : (segment (r.up h) n).trace ⊆ closure half :=
+    (segment_trace_subset (r.up h) hf.up_geom hf.up_gen hnl).trans hf.up_good.2.1.2.2
+  have hps : (r.piece h (false, n)).start
+      = r.disk.chart (((r.up h).cursor n).chart (pt 0)) := by
+    have h1 : (r.piece h (false, n)) = (segment (r.up h) n).map r.disk.chart := rfl
+    rw [h1, N7_3Base.curve_start_map isClosed_closure.isCompact
+      (show ContinuousOn r.disk.chart (closure half) from
+        N8_2Pocket.continuousOn_incident hM r.s) htr, hstart]
+  obtain ⟨z, hz, hz1⟩ := hroot n hn hnd 0 (Or.inl rfl)
+  rw [Complex.ofReal_zero] at hz
   intro hnear
-  have hchart : r.disk.chart (realPt y) = realPt (r.disk.atReal y) := (hat y hyray).2
-  rw [hps, hchart] at hnear
-  have hlow : low (-d) (realPt (r.disk.atReal y)) := hnear
+  rw [hps, hz] at hnear
+  have hlow : low (-d) (realPt z) := hnear
   rcases hlow with h0 | ⟨_, hl⟩
-  · have h1 : r.disk.atReal y = 0 := by
-      have h2 : (pt (r.disk.atReal y : ℂ) : Sph) = pt 0 := h0
+  · have h1 : z = 0 := by
+      have h2 : (pt (z : ℂ) : Sph) = pt 0 := h0
       exact_mod_cast OnePoint.coe_injective h2
-    rw [h1, abs_zero] at hbig
+    rw [h1, abs_zero] at hz1
     linarith
-  · have h1 : level (realPt (r.disk.atReal y)) = Real.log |r.disk.atReal y| := by
-      show Real.log ‖((r.disk.atReal y : ℝ) : ℂ)‖ = _
+  · have h1 : level (realPt z) = Real.log |z| := by
+      show Real.log ‖((z : ℝ) : ℂ)‖ = _
       rw [Complex.norm_real, Real.norm_eq_abs]
     rw [h1] at hl
-    have h2 := Real.log_nonneg hbig
+    have h2 := Real.log_nonneg hz1
     linarith
 
 end IGBlueprint.Lib.N10_7
