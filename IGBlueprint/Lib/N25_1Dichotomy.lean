@@ -206,10 +206,12 @@ theorem zero_only_field_law {Ω : Type} [MeasurableSpace Ω] {n l : ℕ}
       (restrict_of_positive hpos).2
     rw [hP₀, Measure.map_zero, Measure.coe_zero, Pi.zero_apply, zero_smul]
 
-/-- Under the zero measure `P = 0`, `SplitMean b 0 G h A (fun _ => 0)` holds trivially. -/
-theorem splitMean_zero_measure {Ω : Type} [mΩ : MeasurableSpace Ω]
-    (b : Background) (G : MeasurableSpace Ω) (h : Ω → Fld b.U) (A : Ω → Window) :
-    SplitMean b (0 : Measure Ω) G h A (fun _ => 0) := by
+/-- Under the zero measure every mean splits, for every σ-algebra `G`. The measure is bound
+before `G`, so that it lives on the ambient σ-algebra of `Ω` and not on `G` itself. -/
+theorem splitMean_zero_measure {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
+    (hP : P = 0) (b : Background) (h : Ω → Fld b.U) (A : Ω → Window) (M : Ω → Fld b.U)
+    (G : MeasurableSpace Ω) : @SplitMean Ω mΩ b P G h A M := by
+  subst hP
   refine ⟨⟨aemeasurable_zero_measure, fun B _ => ⟨∅, @MeasurableSet.empty Ω G, by simp⟩⟩,
     aemeasurable_zero_measure,
     ⟨aemeasurable_zero_measure, fun B _ => ⟨∅, @MeasurableSet.empty Ω G, by simp⟩⟩,

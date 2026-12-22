@@ -11,7 +11,7 @@ open InteractingSLE QuantumZipper
 namespace IGBlueprint.Lib.N4_1
 open IGBlueprint
 
-theorem cap_image_fill {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
+private theorem cap_image_fill_jordan {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
     (hfc : ContinuousOn f (closure (points C.inside)))
     (hfi : InjOn f (closure (points C.inside)))
     (hfd : DifferentiableOn ℂ f (points C.inside))
@@ -19,7 +19,8 @@ theorem cap_image_fill {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
     (hfedge : ∀ z, pt z ∈ C.edge.openTrace → f z ∈ H)
     (hflat : ∀ x ∈ C.flat, f (x : ℂ) = ((f x).re : ℂ))
     (hmono : StrictMonoOn (fun x : ℝ => (f x).re) C.flat) :
-    fillH (f '' closure (points C.inside)) = f '' closure (points C.inside) ∩ H := by
+    (fillH (f '' closure (points C.inside)) = f '' closure (points C.inside) ∩ H) ∧
+      LQGMetric.JordanMap.IsJordanCurve (frontier (f '' points C.inside)) := by
   let U := points C.inside
   let D := f '' U
   have hUcpt : IsCompact (closure U) := isCompact_closure_cap hC
@@ -132,7 +133,31 @@ theorem cap_image_fill {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
         · rw [ofReal_injective he]; exact right_mem_Icc.2 hab.le
       · exact ofReal_injective he ▸ hy
     · exact fun h => Or.inr ⟨x,h,rfl⟩
+  refine ⟨?_,hJordan⟩
   rw [← hcl]
   exact fillH_closure_of_jordan_frontier hDo hDc hDb hfH.image_subset hJordan hJR
+
+
+theorem cap_image_fill {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
+    (hfc : ContinuousOn f (closure (points C.inside)))
+    (hfi : InjOn f (closure (points C.inside)))
+    (hfd : DifferentiableOn ℂ f (points C.inside))
+    (hfH : MapsTo f (points C.inside) H)
+    (hfedge : ∀ z, pt z ∈ C.edge.openTrace → f z ∈ H)
+    (hflat : ∀ x ∈ C.flat, f (x : ℂ) = ((f x).re : ℂ))
+    (hmono : StrictMonoOn (fun x : ℝ => (f x).re) C.flat) :
+    fillH (f '' closure (points C.inside)) = f '' closure (points C.inside) ∩ H :=
+  (cap_image_fill_jordan hC hfc hfi hfd hfH hfedge hflat hmono).1
+
+theorem cap_image_jordan {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
+    (hfc : ContinuousOn f (closure (points C.inside)))
+    (hfi : InjOn f (closure (points C.inside)))
+    (hfd : DifferentiableOn ℂ f (points C.inside))
+    (hfH : MapsTo f (points C.inside) H)
+    (hfedge : ∀ z, pt z ∈ C.edge.openTrace → f z ∈ H)
+    (hflat : ∀ x ∈ C.flat, f (x : ℂ) = ((f x).re : ℂ))
+    (hmono : StrictMonoOn (fun x : ℝ => (f x).re) C.flat) :
+    LQGMetric.JordanMap.IsJordanCurve (frontier (f '' points C.inside)) :=
+  (cap_image_fill_jordan hC hfc hfi hfd hfH hfedge hflat hmono).2
 
 end IGBlueprint.Lib.N4_1
