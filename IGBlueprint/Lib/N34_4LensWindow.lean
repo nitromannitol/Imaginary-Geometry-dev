@@ -147,42 +147,147 @@ theorem dualCov_add_of_split {V C : Set ℂ} (hC : IsOpen C) (hVC : IsOpen (V \ 
     ENNReal.toReal_add hμ.1 hν.1, ENNReal.toReal_add hμ'.1 hν'.1]
   ring
 
-/-- The variance of the sum of a test in one part and a test in the rest of the domain is
-the sum of the two variances. -/
+/-- The covariance in an open set depends on the two measures only through their parts in
+it. -/
+theorem dualCov_congr_restrict {D : Set ℂ} (hD : IsOpen D) {m m' n n' : Measure ℂ}
+    [IsFiniteMeasure m] [IsFiniteMeasure m'] [IsFiniteMeasure n] [IsFiniteMeasure n']
+    (h : m.restrict D = n.restrict D) (h' : m'.restrict D = n'.restrict D) :
+    dualCov D (zeroSpace D) m m' = dualCov D (zeroSpace D) n n' := by
+  have key : ∀ a b : Measure ℂ, [IsFiniteMeasure a] → [IsFiniteMeasure b] →
+      a.restrict D = b.restrict D →
+      dualNormSq D (zeroSpace D) a = dualNormSq D (zeroSpace D) b := by
+    intro a b _ _ hab
+    rw [QuantumZipper.K3.dualNormSq_zeroSpace_restrict hD (μ := a),
+      QuantumZipper.K3.dualNormSq_zeroSpace_restrict hD (μ := b), hab]
+  unfold dualCov
+  rw [key (m + m') (n + n') (by rw [Measure.restrict_add, Measure.restrict_add, h, h']),
+    key m n h, key m' n' h']
+
+/-- The test measures of a plane test are finite. -/
+theorem isFiniteMeasure_testMeas (φ : PlaneTest) :
+    ∀ m ∈ ({testMeasPos φ, testMeasNeg φ} : Set (Measure ℂ)), IsFiniteMeasure m := by
+  have hi : Integrable (φ : ℂ → ℝ) volume :=
+    φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport
+  intro m hm
+  rcases hm with rfl | hm
+  · exact isFiniteMeasure_withDensity_ofReal hi.hasFiniteIntegral
+  · rw [mem_singleton_iff] at hm
+    subst hm
+    exact isFiniteMeasure_withDensity_ofReal hi.neg.hasFiniteIntegral
+
+/-- Two tests which agree on an open set have the same variance there. -/
+theorem greenCov_congr_on {D : Set ℂ} (hD : IsOpen D) (φ ψ : PlaneTest)
+    (h : ∀ u ∈ D, φ u = ψ u) : greenCov D φ φ = greenCov D ψ ψ := by
+  have hp : (testMeasPos φ).restrict D = (testMeasPos ψ).restrict D := by
+    unfold testMeasPos
+    rw [restrict_withDensity hD.measurableSet, restrict_withDensity hD.measurableSet]
+    refine withDensity_congr_ae ?_
+    filter_upwards [ae_restrict_mem hD.measurableSet] with u hu
+    rw [h u hu]
+  have hn : (testMeasNeg φ).restrict D = (testMeasNeg ψ).restrict D := by
+    unfold testMeasNeg
+    rw [restrict_withDensity hD.measurableSet, restrict_withDensity hD.measurableSet]
+    refine withDensity_congr_ae ?_
+    filter_upwards [ae_restrict_mem hD.measurableSet] with u hu
+    rw [h u hu]
+  have := isFiniteMeasure_testMeas φ _ (Or.inl rfl)
+  have := isFiniteMeasure_testMeas φ _ (Or.inr rfl)
+  have := isFiniteMeasure_testMeas ψ _ (Or.inl rfl)
+  have := isFiniteMeasure_testMeas ψ _ (Or.inr rfl)
+  unfold greenCov zeroGFFTestCov
+  rw [dualCov_congr_restrict hD hp hp, dualCov_congr_restrict hD hp hn,
+    dualCov_congr_restrict hD hn hp, dualCov_congr_restrict hD hn hn]
+
+/-- The variance of the sum of a test in one part and a test which vanishes near that part
+is the sum of the variance in the part and the variance in the rest of the domain. The
+second test may cross the boundary of the domain. -/
 theorem greenCov_add_of_split {V C : Set ℂ} (hC : IsOpen C) (hVC : IsOpen (V \ C))
     (hCV : C ⊆ V) (hne : C.Nonempty) (φ χ ψ : PlaneTest) (hφ : tsupport φ ⊆ C)
-    (hχ : tsupport χ ⊆ V \ C) (hψ : ∀ u, ψ u = φ u + χ u) :
+    (hχ : Disjoint (tsupport χ) (closure C)) (hψ : ∀ u, ψ u = φ u + χ u) :
     greenCov V ψ ψ = greenCov C φ φ + greenCov (V \ C) χ χ := by
+  have hV : IsOpen V := by
+    rw [← union_sdiff_cancel hCV]
+    exact hC.union hVC
+  have hχC : ∀ u ∈ C, χ u = 0 := fun u hu =>
+    image_eq_zero_of_notMem_tsupport fun h => disjoint_left.1 hχ h (subset_closure hu)
   rcases (V \ C).eq_empty_or_nonempty with he | hne'
-  · have hχ0 : ∀ u, χ u = 0 := fun u =>
-      image_eq_zero_of_notMem_tsupport fun h => by simpa [he] using hχ h
-    have e : (ψ : ℂ → ℝ) = φ := funext fun u => by rw [hψ u, hχ0 u, add_zero]
-    have eV : V = C := Subset.antisymm (sdiff_eq_empty.1 he) hCV
-    have hm : testMeasPos χ = 0 ∧ testMeasNeg χ = 0 := by
-      constructor
-      · unfold testMeasPos
-        simp [hχ0]
-      · unfold testMeasNeg
-        simp [hχ0]
+  · have eV : V = C := Subset.antisymm (sdiff_eq_empty.1 he) hCV
     have h00 : greenCov (V \ C) χ χ = 0 := by
-      have hn : dualNormSq (V \ C) (zeroSpace (V \ C)) 0 = 0 :=
-        InteractingSLE.Theorem14.GW3Joint.dualNormSq_zero_measure _
+      have hz : ∀ m : Measure ℂ, [IsFiniteMeasure m] →
+          dualNormSq (V \ C) (zeroSpace (V \ C)) m = 0 := by
+        intro m _
+        rw [QuantumZipper.K3.dualNormSq_zeroSpace_restrict hVC (μ := m), he,
+          Measure.restrict_empty,
+          InteractingSLE.Theorem14.GW3Joint.dualNormSq_zero_measure]
+      have := isFiniteMeasure_testMeas χ _ (Or.inl rfl)
+      have := isFiniteMeasure_testMeas χ _ (Or.inr rfl)
       unfold greenCov zeroGFFTestCov dualCov
-      rw [hm.1, hm.2, add_zero, hn]
-      simp
-    rw [h00, add_zero, e, eV]
+      simp [hz]
+    rw [h00, add_zero, eV]
+    exact greenCov_congr_on hC ψ φ fun u hu => by rw [hψ u, hχC u hu, add_zero]
   obtain ⟨a, ha⟩ := hne
   obtain ⟨b, hb⟩ := hne'
   obtain ⟨r, hr, hrC⟩ := Metric.isOpen_iff.1 hC a ha
   obtain ⟨s, hs, hsR⟩ := Metric.isOpen_iff.1 hVC b hb
+  have hball : closedBall a (r / 2) ⊆ C :=
+    (closedBall_subset_ball (by linarith)).trans hrC
+  set D : Set ℂ := (closedBall a (r / 2))ᶜ with hD
+  have hDo : IsOpen D := isClosed_closedBall.isOpen_compl
+  have hχD : tsupport χ ⊆ D := fun u hu h =>
+    disjoint_left.1 hχ hu (subset_closure (hball h))
+  have hDsub : V \ C ⊆ D := fun u hu h => hu.2 (hball h)
   have hφd := testMeas_data hC hs
     (disjoint_left.2 fun u huC hu => (hsR hu).2 huC) φ hφ
-  have hχd := testMeas_data hVC hr
-    (disjoint_left.2 fun u huR hu => huR.2 (hrC hu)) χ hχ
+  have hχd := testMeas_data hDo (half_pos hr)
+    (disjoint_left.2 fun u huD hu => huD (ball_subset_closedBall hu)) χ hχD
+  have hχn : ∀ n ∈ ({testMeasPos χ, testMeasNeg χ} : Set (Measure ℂ)), n C = 0 := by
+    have hsub : C ⊆ (tsupport χ)ᶜ := fun u hu h =>
+      disjoint_left.1 hχ h (subset_closure hu)
+    intro n hn
+    rcases hn with rfl | hn
+    · exact measure_mono_null hsub (LQGMetric.testMeasPos_compl_tsupport χ)
+    · rw [mem_singleton_iff] at hn
+      subst hn
+      exact measure_mono_null hsub (LQGMetric.testMeasNeg_compl_tsupport χ)
+  have key : ∀ m ∈ ({testMeasPos φ, testMeasNeg φ} : Set (Measure ℂ)),
+      ∀ m' ∈ ({testMeasPos φ, testMeasNeg φ} : Set (Measure ℂ)),
+      ∀ n ∈ ({testMeasPos χ, testMeasNeg χ} : Set (Measure ℂ)),
+      ∀ n' ∈ ({testMeasPos χ, testMeasNeg χ} : Set (Measure ℂ)),
+      dualCov V (zeroSpace V) (m + n) (m' + n')
+        = dualCov C (zeroSpace C) m m' + dualCov (V \ C) (zeroSpace (V \ C)) n n' := by
+    intro m hm m' hm' n hnn n' hn'
+    have := (hφd m hm).1
+    have := (hφd m' hm').1
+    have := (hχd n hnn).1
+    have := (hχd n' hn').1
+    have hres : ∀ x y : Measure ℂ, y C = 0 →
+        (x + y).restrict V = (x + y.restrict (V \ C)).restrict V := by
+      intro x y hy
+      rw [Measure.restrict_add, Measure.restrict_add,
+        Measure.restrict_restrict hV.measurableSet, inter_eq_right.2 sdiff_subset]
+      congr 1
+      exact Measure.restrict_congr_set (sdiff_null_ae_eq_self hy).symm
+    have hfin : ∀ y ∈ ({testMeasPos χ, testMeasNeg χ} : Set (Measure ℂ)),
+        dualNormSq (V \ C) (zeroSpace (V \ C)) (y.restrict (V \ C)) ≠ ⊤ ∧
+          (y.restrict (V \ C)) (V \ C)ᶜ = 0 := by
+      intro y hy
+      have := (hχd y hy).1
+      refine ⟨?_, by
+        rw [Measure.restrict_apply hVC.measurableSet.compl, compl_inter_self, measure_empty]⟩
+      rw [← QuantumZipper.K3.dualNormSq_zeroSpace_restrict hVC (μ := y)]
+      exact ne_top_of_le_ne_top (hχd y hy).2.1
+        (QuantumZipper.K3.dualNormSq_zeroSpace_mono hVC hDsub)
+    have hself : ∀ y : Measure ℂ,
+        (y.restrict (V \ C)).restrict (V \ C) = y.restrict (V \ C) := fun y => by
+      rw [Measure.restrict_restrict hVC.measurableSet, inter_self]
+    rw [dualCov_congr_restrict hV (hres m n (hχn n hnn)) (hres m' n' (hχn n' hn')),
+      dualCov_add_of_split hC hVC hCV (hφd m hm).2 (hφd m' hm').2 (hfin n hnn) (hfin n' hn')]
+    congr 1
+    exact dualCov_congr_restrict hVC (hself n) (hself n')
   have h0 : ∀ u, φ u = 0 ∨ χ u = 0 := by
     intro u
     by_cases hu : u ∈ C
-    · exact Or.inr (image_eq_zero_of_notMem_tsupport fun h => (hχ h).2 hu)
+    · exact Or.inr (hχC u hu)
     · exact Or.inl (image_eq_zero_of_notMem_tsupport fun h => hu (hφ h))
   have hp : testMeasPos ψ = testMeasPos φ + testMeasPos χ := by
     unfold testMeasPos
@@ -198,19 +303,6 @@ theorem greenCov_add_of_split {V C : Set ℂ} (hC : IsOpen C) (hVC : IsOpen (V \
     congr 1
     funext u
     rcases h0 u with h | h <;> simp [hψ u, h]
-  have key : ∀ m ∈ ({testMeasPos φ, testMeasNeg φ} : Set (Measure ℂ)),
-      ∀ m' ∈ ({testMeasPos φ, testMeasNeg φ} : Set (Measure ℂ)),
-      ∀ n ∈ ({testMeasPos χ, testMeasNeg χ} : Set (Measure ℂ)),
-      ∀ n' ∈ ({testMeasPos χ, testMeasNeg χ} : Set (Measure ℂ)),
-      dualCov V (zeroSpace V) (m + n) (m' + n')
-        = dualCov C (zeroSpace C) m m' + dualCov (V \ C) (zeroSpace (V \ C)) n n' := by
-    intro m hm m' hm' n hnn n' hn'
-    have := (hφd m hm).1
-    have := (hφd m' hm').1
-    have := (hχd n hnn).1
-    have := (hχd n' hn').1
-    exact dualCov_add_of_split hC hVC hCV (hφd m hm).2 (hφd m' hm').2 (hχd n hnn).2
-      (hχd n' hn').2
   have m1 : testMeasPos φ ∈ ({testMeasPos φ, testMeasNeg φ} : Set (Measure ℂ)) := Or.inl rfl
   have m2 : testMeasNeg φ ∈ ({testMeasPos φ, testMeasNeg φ} : Set (Measure ℂ)) := Or.inr rfl
   have n1 : testMeasPos χ ∈ ({testMeasPos χ, testMeasNeg χ} : Set (Measure ℂ)) := Or.inl rfl
