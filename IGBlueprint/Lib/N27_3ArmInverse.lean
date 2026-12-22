@@ -108,7 +108,7 @@ theorem eq_of_isPreconnected_of_int {S : Set ℂ} (hS : IsPreconnected S) {g : �
     omega
   exact le_antisymm (not_lt.1 (key y hy x hx)) (not_lt.1 (key x hx y hy))
 
-theorem cis_eq_of_argOf {a b : ℝ} {z : ℂ} (ha : ArgOf a z) (hb : ArgOf b z) : cis a = cis b := by
+private theorem cisEq_argOf {a b : ℝ} {z : ℂ} (ha : ArgOf a z) (hb : ArgOf b z) : cis a = cis b := by
   have hn : (‖z‖ : ℂ) ≠ 0 := by
     exact_mod_cast (norm_ne_zero_iff.2 ha.1)
   exact mul_left_cancel₀ hn (ha.2.symm.trans hb.2)
@@ -153,7 +153,7 @@ theorem exists_collarLift {q : ℂ → ℂ} {r : ℝ} (hr : 0 < r) (hq : CollarM
     have hint : ∀ z ∈ B, ∃ n : ℤ, g z = n := by
       intro z hz
       have h1 := ha.2 z hz.2
-      have h2 := cis_eq_of_argOf h1 (argOf_arg h1.1)
+      have h2 := cisEq_argOf h1 (argOf_arg h1.1)
       have h3 : cis (a z - Complex.arg (deriv q z)) = 1 := by
         have : cis (a z - Complex.arg (deriv q z)) * cis (Complex.arg (deriv q z)) = cis (a z) := by
           unfold cis
@@ -419,7 +419,7 @@ theorem measurable_collarInverse {X : Type} [MeasurableSpace X] (Q : X → ℂ �
     rw [hQq _ (hh n), hQq v hv, smul_eq_mul, inv_mul_eq_div]
   obtain ⟨n, hn⟩ : ∃ n : ℤ, L Complex.I - Complex.arg (deriv q Complex.I) = n * (2 * π) := by
     have h1 := hL.2 _ hI1
-    have h2 := cis_eq_of_argOf h1 (argOf_arg h1.1)
+    have h2 := cisEq_argOf h1 (argOf_arg h1.1)
     have h3 : cis (L Complex.I - Complex.arg (deriv q Complex.I)) = 1 := by
       have : cis (L Complex.I - Complex.arg (deriv q Complex.I)) *
           cis (Complex.arg (deriv q Complex.I)) = cis (L Complex.I) := by
