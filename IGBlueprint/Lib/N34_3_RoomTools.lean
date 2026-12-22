@@ -1,4 +1,4 @@
-import IGBlueprint.S34Cells
+import IGBlueprint.S34CellsData
 import IGBlueprint.S32Walls
 import IGBlueprint.Lib.N34_3_LensShift
 import IGBlueprint.Lib.N34_3_SepTools
