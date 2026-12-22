@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 13:31 US Eastern, by group L.
+Last change: 2026-12-22, 13:39 US Eastern, by group L.
 
 ## Rules
 
@@ -40,9 +40,9 @@ this is a claim, not a merged proof. The transfer has started.
 | Node | State |
 |---|---|
 | 10.9 | in work; most of its steps are proved |
-| 18.1 | in work; seven of its pieces proved |
+| 18.1 | in work; the statement follows in Lean from two limit statements, both in work |
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
-| 34.5 | in work since 12:28; it follows in Lean from 34.2, 32.3, 34.3, 34.4 and ten steps; three of them proved, the largest has only two of its twelve parts open, all others in work |
+| 34.5 | in work; the statement follows in Lean from 34.2, 34.3, 34.4 and one last step, which is in work |
 | 10.10, 13.4 | next, as their inputs are finished |
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
 | 29.13 | in work since 12:45 |
@@ -53,11 +53,12 @@ this is a claim, not a merged proof. The transfer has started.
 | 45.1 | in work since 13:05; it follows in Lean from nine steps and needs no open node |
 | 38.6 | in work since 13:08; it follows in Lean from eight steps and needs no open node |
 | 43.4 | since 13:18: truth test and reduction to steps in the wording of `main`, with 43.3 and 27.6 as hypotheses |
-| 77.3 | since 13:18: truth test and reduction to steps, in the wording of `main` |
-| 11.2 | since 13:18: truth test and proof, with 10.9 as a hypothesis |
+| 77.3 | false as written: the negation is proved in Lean, see the issue; the first clause is in work, the second and third wait for the text on `main` |
+| 11.2 | in work since 13:15; true as written, follows in Lean from four steps, all in work |
 | 36.2 | since 13:22: truth test and reduction to steps, with 34.3, 34.4, 34.5 and 35.3 as hypotheses |
 | 43.5 | since 13:31: truth test and reduction to steps in the wording of `main`, with 27.6, 43.3 and 43.4 as hypotheses |
 | 56.7 | in work since 13:32 |
+| 44.1 | since 13:42: truth test and reduction to steps in the wording of `main`, with 43.3 and 43.4 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
