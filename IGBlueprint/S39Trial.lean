@@ -1,5 +1,6 @@
 import IGBlueprint.AnnularTrial
 import IGBlueprint.Lib.N39_2FinTop
+import IGBlueprint.Lib.N39_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -18,7 +19,7 @@ theorem n39_2 (θ : ℝ) :
 is dual to the Dirichlet Green covariance on the full annulus. -/
 theorem n39_3 (θ : ℝ) (d : AnnularTrial) (hd : d.setup θ) (h : d.onePoint) :
     d.stable := by
-  sorry
+  exact Lib.N39_3Fin.n39_3 θ d hd h
 
 /-- 39.4. Divergence on individual rays. The compact exit list
 is cofinal, hence any increasing exhaustion gives the same result. -/

@@ -1,5 +1,6 @@
 import IGBlueprint.S54SourceData
 import IGBlueprint.SectorGaps
+import IGBlueprint.Lib.N54_2Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -13,7 +14,7 @@ copies. In the integral case one further copy is already
 excluded by the strict contact test. -/
 theorem n54_2 (k r μ : ℝ) (hk : flowing k) (hr : r ∈ Ioo 0 (2*lp k)) :
     ∀ᵐ a ∂wpLaw k (r/lam k-2) μ, planeMultiplicity a (sourceMax k r) := by
-  sorry
+  exact Lib.N54_2Fin.n54_2 k r μ hk hr
 
 /-- 54.3. The angular heights are P/4 and 3P/4, and deck
 translation of the first adds M r. -/

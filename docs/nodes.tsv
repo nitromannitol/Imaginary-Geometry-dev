@@ -186,7 +186,7 @@ node	declaration	title	file	state	external_theorems
 38.6	IGBlueprint.n38_6	Transfer of a maximal visit bound	IGBlueprint/S38Circle.lean	strict	
 39.1	IGBlueprint.n39_1	Ends accessible at bounded condenser capacity	IGBlueprint/S39Ends.lean	strict	
 39.2	IGBlueprint.n39_2	A blocking pocket at two	IGBlueprint/S39Trial.lean	strict	
-39.3	IGBlueprint.n39_3	Stability under a small-capacity obstacle	IGBlueprint/S39Trial.lean	open	
+39.3	IGBlueprint.n39_3	Stability under a small-capacity obstacle	IGBlueprint/S39Trial.lean	strict	
 39.4	IGBlueprint.n39_4	Bounded-domain inverse at two	IGBlueprint/S39Trial.lean	open	
 40.1	IGBlueprint.n40_1	Changing the stopping dictionary at fresh tips	IGBlueprint/S40Dictionary.lean	strict	
 40.2	IGBlueprint.n40_2	Lift of a finite strict program	IGBlueprint/S40Programs.lean	strict	
@@ -238,7 +238,7 @@ node	declaration	title	file	state	external_theorems
 53.4	IGBlueprint.n53_4	Conical entrance below eight	IGBlueprint/S53Dual.lean	open	
 53.5	IGBlueprint.n53_5	Whole conical duality and range	IGBlueprint/S53Dual.lean	open	
 54.1	IGBlueprint.n54_1	Hitting the further intersection on the outer side	IGBlueprint/S54Outer.lean	strict	
-54.2	IGBlueprint.n54_2	Maximal folds of an ordinary conical source	IGBlueprint/S54Source.lean	open	
+54.2	IGBlueprint.n54_2	Maximal folds of an ordinary conical source	IGBlueprint/S54Source.lean	strict	
 54.3	IGBlueprint.n54_3	Additional incidence of the opposite bank	IGBlueprint/S54Source.lean	open	
 55.1	IGBlueprint.n55_1	Exact whole-plane levels on the two counterflow banks	IGBlueprint/S55Levels.lean	open	
 56.1	IGBlueprint.n56_1	High-variance original-circle spectrum	IGBlueprint/S56Circle.lean	open	
@@ -267,7 +267,7 @@ node	declaration	title	file	state	external_theorems
 61.1	IGBlueprint.n61_1	Absolute continuity at strict record jumps	IGBlueprint/S61Jump.lean	strict	
 61.2	IGBlueprint.n61_2	Interior location of fusion	IGBlueprint/S61Jump.lean	open	
 61.3	IGBlueprint.n61_3	Local comparison through full fusion	IGBlueprint/S61Compare.lean	open	
-61.4	IGBlueprint.n61_4	Harmonic nullity of internal pinches on both sides	IGBlueprint/S61Jump.lean	open	
+61.4	IGBlueprint.n61_4	Harmonic nullity of internal pinches on both sides	IGBlueprint/S61Jump.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.1	IGBlueprint.n62_1	Western and eastern arriving flanks	IGBlueprint/S62Jumps.lean	open	
 62.2	IGBlueprint.n62_2	Positive probability for each allowed landing integer	IGBlueprint/S62Jumps.lean	open	
 62.3	IGBlueprint.n62_3	Eastern corner obstruction in revision §57.13	IGBlueprint/S62Corner.lean	open	
