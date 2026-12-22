@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 14:14 US Eastern, by group L.
+Last change: 2026-12-22, 14:16 US Eastern, by group L.
 
 ## Rules
 
@@ -42,7 +42,7 @@ this is a claim, not a merged proof. The transfer has started.
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
 | 29.13 | in work since 12:45 |
 | 39.2 | in work; it follows in Lean from one estimate of Alberts, Kozdron and Lawler (only the upper bound), which is in work |
-| 43.3 | in work, in the wording of `main`; all parts but the last assembly are proved in Lean, with 25.6 and 27.6 as inputs |
+| 43.3 | proved in Lean in the wording of `main`, with 27.6 as the only open input; comes to `main` with 27.6 |
 | 40.3 | in work since 12:47, in the wording of `main`; it follows in Lean from four parts, two of them in work |
 | 33.1 on `main` | proved also with `jointDisk` as in `Targets.lean`; comes to `main` with the next batch |
 | 43.4 | since 13:18: truth test and reduction to steps in the wording of `main`, with 43.3 and 27.6 as hypotheses |
