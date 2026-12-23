@@ -1,4 +1,14 @@
 import IGBlueprint.S72CollisionData
+import IGBlueprint.Lib.N72_3FinEnd
+import IGBlueprint.Lib.N33_2_MarkedSplit
+import IGBlueprint.S34Inward
+import IGBlueprint.S34Cells
+import IGBlueprint.S25Interior
+import IGBlueprint.S35Targets
+import IGBlueprint.S42First
+import IGBlueprint.S46Strip
+import IGBlueprint.Lib.N72_4FinFstTop
+import IGBlueprint.Lib.N72_5Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -13,7 +23,7 @@ theorem _root_.IGBlueprint.n72_3 (p : ConeProfile) (hp : p.good) (hr : p.a₀ �
     (hc : p.c < avoid p.K) :
     ∀ᵐ x ∂p.markedLaw, oriented p x fun q y =>
       ∃ d : ConeCollision, d.record q y := by
-  sorry
+  exact (Lib.N72_3Fin.n72_3_of Lib.N33_2.MarkedSplit n34_2 n34_3 n34_4 n25_6 n35_3 n42_2 n46_1) p hp hr hc
 
 theorem _root_.IGBlueprint.n72_4 (p : ConeProfile) (hp : p.good) (hr : p.a₀ ≤ p.r)
     (hc : p.c < avoid p.K) :
@@ -35,13 +45,13 @@ theorem _root_.IGBlueprint.n72_4 (p : ConeProfile) (hp : p.good) (hr : p.a₀ �
             (∀ s j t, 1 ≤ j → 0 < gap q s j → d.excursionRecord s j t →
               d.ordinaryRecord q T s j t) ∧
             d.denseProbes q T z) := by
-  sorry
+  exact (Lib.N72_4Fin.n72_4_of Lib.N33_2.MarkedSplit n34_2 n34_3 n34_4 n25_6 n35_3 n42_2 n46_1) p hp hr hc
 
 theorem _root_.IGBlueprint.n72_5 (p : ConeProfile) (hp : p.good) (hr : p.a₀ ≤ p.r)
     (hc : p.c < avoid p.K) (T : WalkTests) (hT : T.Full (dual p.K)) :
     ∀ᵐ x ∂p.markedLaw, oriented p x fun q y =>
       ∃ d : ConeCollision, d.record q y ∧ d.OldLap T q y := by
-  sorry
+  exact (Lib.N72_5Fin.n72_5_of_inputs Lib.N33_2.MarkedSplit n34_2 n34_3 n34_4 n25_6 n35_3 n42_2 n46_1) p hp hr hc T hT
 
 /-- The first half is stated for every test of the walks, as in 72.5 and 72.7. It also says that
 the chosen pair of banks has its shape, as in 72.0. -/

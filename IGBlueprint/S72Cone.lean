@@ -2,6 +2,13 @@ import IGBlueprint.S72ConeData
 import IGBlueprint.S21Radial
 import IGBlueprint.Lib.N72_2Fin
 import IGBlueprint.S42First
+import IGBlueprint.Lib.N72_0Fin
+import IGBlueprint.Lib.N33_2_MarkedSplit
+import IGBlueprint.S34Inward
+import IGBlueprint.S34Cells
+import IGBlueprint.S25Interior
+import IGBlueprint.S35Targets
+import IGBlueprint.S46Strip
 
 set_option autoImplicit false
 noncomputable section
@@ -26,7 +33,7 @@ theorem n72_0 (p : ConeProfile) (hp : p.good) (hr : p.a₀ ≤ p.r)
     (z : ℕ → ℂ) (hz : denseList hWin z) :
     ∀ᵐ x ∂p.markedLaw,
       p.shape x (p.banks x) ∧ p.Germs x (p.banks x) ∧ p.Late T z x (p.banks x) := by
-  sorry
+  exact (Lib.N72_0Fin.n72_0_of_inputs Lib.N33_2.MarkedSplit n34_2 n34_3 n34_4 n25_6 n35_3 n42_2 n46_1) p hp hr hc T hT z hz
 
 theorem n72_1 (p : ConeProfile) (hp : p.good) (hr : p.a₀ ≤ p.r) :
     AEMeasurable p.banks p.markedLaw ∧
