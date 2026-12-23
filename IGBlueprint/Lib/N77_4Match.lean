@@ -380,10 +380,8 @@ theorem arg_exp_int (w : ℂ) : ∃ n : ℤ, (Complex.exp w).arg = w.im + n * (2
   have := congrArg Complex.im hn
   simpa using this
 
-/-- **The matching of the lifts.** Two paths with the same stubs and the same winding between them:
-the line of the first one runs, up to one translation, on the line of the second one before the
-entry and after the exit, and over the middle arc in between. -/
-theorem match_lines {A D X1 X2 : Curve} {a1 a2 : Passage} (l1 : a1.line) (l2 : a2.line)
+/-- `match_lines` with the clocks of the two lines and the parameters of the entry and the exit. -/
+theorem match_lines_at {A D X1 X2 : Curve} {a1 a2 : Passage} (l1 : a1.line) (l2 : a2.line)
     (hX1 : a1.packedLine.map expPacked = X1) (hX2 : a2.packedLine.map expPacked = X2)
     (hA1 : A.Prefix X1) (hD1 : D.rev.Prefix X1.rev) (hA2 : A.Prefix X2) (hD2 : D.rev.Prefix X2.rev)
     (hrr : D.rev.rev = D) (vA1 : X1.visits A.finish = 1) (vD1 : X1.visits D.start = 1)
@@ -398,7 +396,12 @@ theorem match_lines {A D X1 X2 : Curve} {a1 a2 : Passage} (l1 : a1.line) (l2 : a
           Classical.epsilon X2.argLift (X2.firstTime {A.finish}) -
           (value (X2.run (X2.firstTime {D.start}))).arg +
           (value (X2.run (X2.firstTime {A.finish}))).arg) / fullTurn⌋) :
-    ∃ (k : ℤ) (s t : ℝ), s < t ∧ (∀ u ≤ s, a1.pos u ∈ range (deck k ∘ a2.pos)) ∧
+    ∃ (k : ℤ) (e1 e2 : ℝ ≃o Ioo (0 : ℝ) 1) (s t s' t' : ℝ),
+      (∀ u, X1.run (e1 u) = pt (Complex.exp (a1.pos u))) ∧
+      (∀ u, X2.run (e2 u) = pt (Complex.exp (a2.pos u))) ∧
+      (e1 s : ℝ) = X1.firstTime {A.finish} ∧ (e1 t : ℝ) = X1.firstTime {D.start} ∧
+      (e2 s' : ℝ) = X2.firstTime {A.finish} ∧ (e2 t' : ℝ) = X2.firstTime {D.start} ∧
+      s < t ∧ a1.pos s = deck k (a2.pos s') ∧ (∀ u ≤ s, a1.pos u ∈ range (deck k ∘ a2.pos)) ∧
       (∀ u, t ≤ u → a1.pos u ∈ range (deck k ∘ a2.pos)) ∧
       ∀ u ∈ Icc s t, pt (Complex.exp (a1.pos u)) ∈
         (X1.part (X1.firstTime {A.finish}) (X1.firstTime {D.start})).trace := by
@@ -576,7 +579,11 @@ theorem match_lines {A D X1 X2 : Curve} {a1 a2 : Passage} (l1 : a1.line) (l2 : a
     rw [hk, hm] at him
     simp [Real.pi_ne_zero] at him
     exact_mod_cast him
-  refine ⟨k, s1, s1', hss, fun u hu => ⟨wP u, ?_⟩, fun u hu => ⟨wQ u, ?_⟩, fun u hu => ?_⟩
+  have h00 : a1.pos s1 = deck k (a2.pos s2) := by
+    unfold deck fullTurn; push_cast; linear_combination hk
+  refine ⟨k, e1, e2, s1, s1', s2, s2', r1, r2, es1.trans T1.symm, es1'.trans T1'.symm,
+    es2.trans T2.symm, es2'.trans T2'.symm, hss, h00,
+    fun u hu => ⟨wP u, ?_⟩, fun u hu => ⟨wQ u, ?_⟩, fun u hu => ?_⟩
   · have h := lift_const (L := a1.pos) (M := fun z => a2.pos (wP z)) ordConnected_Iic
       l1.2.1.continuousOn (l2.2.1.comp_continuousOn wPc) expP (v := s1) (w := u) self_mem_Iic hu
     rw [wP1, hk] at h
@@ -606,5 +613,31 @@ theorem match_lines {A D X1 X2 : Curve} {a1 a2 : Passage} (l1 : a1.line) (l2 : a
       ⟨div_nonneg (sub_nonneg.2 h1) hd.le, (div_le_one hd).2 (by linarith)⟩, ?_⟩
     show X1.run (t1 + (t1' - t1) * (((e1 u : ℝ) - t1) / (t1' - t1))) = _
     rw [mul_div_cancel₀ _ hd.ne', show t1 + ((e1 u : ℝ) - t1) = e1 u by ring, r1]
+
+/-- **The matching of the lifts.** Two paths with the same stubs and the same winding between them:
+the line of the first one runs, up to one translation, on the line of the second one before the
+entry and after the exit, and over the middle arc in between. -/
+theorem match_lines {A D X1 X2 : Curve} {a1 a2 : Passage} (l1 : a1.line) (l2 : a2.line)
+    (hX1 : a1.packedLine.map expPacked = X1) (hX2 : a2.packedLine.map expPacked = X2)
+    (hA1 : A.Prefix X1) (hD1 : D.rev.Prefix X1.rev) (hA2 : A.Prefix X2) (hD2 : D.rev.Prefix X2.rev)
+    (hrr : D.rev.rev = D) (vA1 : X1.visits A.finish = 1) (vD1 : X1.visits D.start = 1)
+    (vA2 : X2.visits A.finish = 1) (vD2 : X2.visits D.start = 1) (hd : Disjoint A.trace D.trace)
+    (hA0 : A.finish ≠ pt 0) (hD0 : D.start ≠ pole)
+    (hturn :
+      ⌊(Classical.epsilon X1.argLift (X1.firstTime {D.start}) -
+          Classical.epsilon X1.argLift (X1.firstTime {A.finish}) -
+          (value (X1.run (X1.firstTime {D.start}))).arg +
+          (value (X1.run (X1.firstTime {A.finish}))).arg) / fullTurn⌋ =
+      ⌊(Classical.epsilon X2.argLift (X2.firstTime {D.start}) -
+          Classical.epsilon X2.argLift (X2.firstTime {A.finish}) -
+          (value (X2.run (X2.firstTime {D.start}))).arg +
+          (value (X2.run (X2.firstTime {A.finish}))).arg) / fullTurn⌋) :
+    ∃ (k : ℤ) (s t : ℝ), s < t ∧ (∀ u ≤ s, a1.pos u ∈ range (deck k ∘ a2.pos)) ∧
+      (∀ u, t ≤ u → a1.pos u ∈ range (deck k ∘ a2.pos)) ∧
+      ∀ u ∈ Icc s t, pt (Complex.exp (a1.pos u)) ∈
+        (X1.part (X1.firstTime {A.finish}) (X1.firstTime {D.start})).trace := by
+  obtain ⟨k, -, -, s, t, -, -, -, -, -, -, -, -, h1, -, h2, h3, h4⟩ :=
+    match_lines_at l1 l2 hX1 hX2 hA1 hD1 hA2 hD2 hrr vA1 vD1 vA2 vD2 hd hA0 hD0 hturn
+  exact ⟨k, s, t, h1, h2, h3, h4⟩
 
 end IGBlueprint.Lib.N77_4Match
