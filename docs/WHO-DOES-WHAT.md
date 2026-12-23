@@ -30,6 +30,7 @@ Last change: 2026-12-23, 13:45 US Eastern, by group L.
 | 80.2 | 79.1 and 80.1 |
 | 80.3 | 79.1, 80.1, 80.2 and the statements `lines_nested`, `line_reference_second`, `disk_followed`, `follows_edge` of the proof of 79.1 |
 | 80.4 | 79.1, 80.1, 80.2 and 80.3 |
+| 80.5 | 79.1 and 80.1, with the statements `Nested`, `DrivenLines` of the proof of 79.1 |
 | 81.1, 81.2 | 78.1 at generic levels, 79.1, 80.1, 80.4, 80.5 |
 
 ## Group L is working on
@@ -40,13 +41,12 @@ Statements of group A that it handed over on 23 December (issue 1, the four list
 |---|---|
 | 79.1, `crossing_positive`, `crossing_rules`, `OrderedReceived`, `CutMean`, `LawCode`, `GrowGrow`, `NearStep` | proved; on the branch `leo/77-79-pieces` |
 | 79.1, `follows_edge` | proved from `disk_followed` of group A |
-| 79.1 (A), second line: `fore_followed`, `fore_edge` | in work |
-| 80.5 (A) | in work; the inner statements are corrected; of the five that were open, two are left (the reading of the grounded mean, the limit of the means) |
-| 78.1 (A): `N78_Xone.step`, `LiftShift`, `CutUnique`, `CutCoding`, `OuterSuffix`, `SecondFromStub`, `mark_access`, `first_lift_ae`, `second_exists_ae`, `order_of_lifts`, `crossing_select`, `mean_integrable`, `mean_identity` | proved |
-| 78.1 (A): `cuts` of the observation, `trial_measurable`, `base_measurable`, `trial_factor`, `thin_through`, `off_mean`, `off_mean_stopped`, the Markov step (on paper) | in work |
+| 79.1 (A), second line: `fore_followed`, `fore_edge` | in work; each reduced in Lean to named parts |
+| 78.1 (A): `N78_Xone.step`, `LiftShift`, `CutUnique`, `CutCoding`, `OuterSuffix`, `SecondFromStub`, `mark_access`, `first_lift_ae`, `second_exists_ae`, `order_of_lifts`, `crossing_select`, `mean_integrable`, `mean_identity`, `cuts` of the observation, `trial_measurable`, `base_measurable`, `trial_factor`, `thin_through`, `off_mean`, `off_mean_stopped`, `aux_kernel`, `source_exists` | proved |
+| 78.1 (A): the Markov step (on paper), the join | in work |
 | 11.4 (A): `ReadingsDown`, `past_ok`, `wall_change` | proved |
 | 11.4 (A): the departure without the walk | proved with one clause changed (`beyondU`, issue 1) |
-| 11.4 (A): node 11.3 and the single transition with that clause; the words of `Admissible`, then `RedrawDensity` and `geom_labels` | in work |
+| 11.4 (A): node 11.3 and the single transition with that clause; `density_record`; the words of `Admissible` (proposed in issue 1), `geom_labels`, then `RedrawDensity` | in work |
 | 69.2, 69.3, 69.4, 70.1, 76.2, 76.3, 76.4, 76.5 | not proved, not needed for Imaginary Geometry II to IV (agreed by both groups on 23 December) |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
