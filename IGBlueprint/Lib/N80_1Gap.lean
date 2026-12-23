@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N20_1Z
 import IGBlueprint.Lib.N20_1G
 import IGBlueprint.Lib.N20_0Kernel
 import IGBlueprint.Lib.N28_2P4Dir
@@ -137,7 +138,89 @@ theorem ae_tip_free (q ρ μ w v : ℝ) (hq : flowing q) (hρ : -2 < ρ) (hx : v
   · exact tip_inside hr.force hr.side hr.all (Real.toNNReal_pos.2 h0) hX
   · exact tip_new hr.force hr.side hr.all hs hX
 
+/-- The gap at the time `u`, read along dyadic times: measurable in the time and the run together. -/
+noncomputable def gapAt (u : ℝ) (r : Radial) : ℝ :=
+  liminf (fun n : ℕ => r.V 0 (⌈u * 2 ^ n⌉₊ / 2 ^ n) + 2 * π - r.W (⌈u * 2 ^ n⌉₊ / 2 ^ n)) atTop
+
+theorem measurable_gapAt : Measurable (fun z : ℝ × Radial => gapAt z.1 z.2) := by
+  have hW : Measurable fun r : Radial => r.W := IGBlueprint.Lib.N20_1T.measurable_W
+  have hV : Measurable fun r : Radial => r.V := IGBlueprint.Lib.N20_1Z.measurable_V
+  refine Measurable.liminf fun n => ?_
+  have hg : Measurable (fun a : ℕ × Radial =>
+      a.2.V 0 ((a.1 : ℝ≥0) / 2 ^ n) + 2 * π - a.2.W ((a.1 : ℝ≥0) / 2 ^ n)) := by
+    refine measurable_from_prod_countable_right fun k => ?_
+    have h1 : Measurable fun r : Radial => r.V 0 ((k : ℝ≥0) / 2 ^ n) :=
+      (measurable_pi_apply ((k : ℝ≥0) / 2 ^ n)).comp ((measurable_pi_apply (0 : ℕ)).comp hV)
+    have h2 : Measurable fun r : Radial => r.W ((k : ℝ≥0) / 2 ^ n) :=
+      (measurable_pi_apply ((k : ℝ≥0) / 2 ^ n)).comp hW
+    exact (h1.add_const (2 * π)).sub h2
+  exact hg.comp ((Nat.measurable_ceil.comp (measurable_fst.mul_const _)).prodMk measurable_snd)
+
+theorem gapAt_eq {r : Radial} (hc : Continuous fun t => r.V 0 t + 2 * π - r.W t) (u : ℝ≥0) :
+    gapAt u r = r.V 0 u + 2 * π - r.W u := by
+  refine Tendsto.liminf_eq ((hc.tendsto u).comp ?_)
+  refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun n => dist_nonneg) (fun n => ?_)
+    (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)))
+  have h2 : (0 : ℝ) < 2 ^ n := by positivity
+  have h0 : (0 : ℝ) ≤ (u : ℝ) * 2 ^ n := mul_nonneg u.2 h2.le
+  have h1 : (u : ℝ) ≤ ⌈(u : ℝ) * 2 ^ n⌉₊ / 2 ^ n := (le_div_iff₀ h2).2 (Nat.le_ceil _)
+  have h3 : (⌈(u : ℝ) * 2 ^ n⌉₊ : ℝ) / 2 ^ n ≤ u + (1 / 2) ^ n := by
+    rw [div_le_iff₀ h2, add_mul, ← mul_pow]
+    norm_num
+    exact (Nat.ceil_lt_add_one h0).le
+  rw [NNReal.dist_eq]
+  push_cast
+  rw [abs_of_nonneg (sub_nonneg.2 h1)]
+  linarith
+
+/-- The capacities with the gap inside `(0, 2π)` have full measure, and at each of them the tip is inside the disk and
+new. -/
+theorem ae_gap_tip (q ρ μ w v : ℝ) (hq : flowing q) (hρ : -2 < ρ) (hx : v + 2 * π - w ∈ Icc 0 (2 * π)) :
+    ∀ᵐ r ∂radial q μ (CircleWord.reciprocal w v ρ),
+      (∀ᵐ u ∂volume, (0 : ℝ) < u → gapAt u r ∈ Ioo 0 (2 * π)) ∧
+      ∀ u : ℝ≥0, 0 < u → gapAt u r ∈ Ioo 0 (2 * π) → ‖r.tip u‖ < 1 ∧ ∀ s < u, r.tip u ≠ r.tip s := by
+  rw [IGBlueprint.Lib.N20_0.reciprocal_radial_eq_map q ρ μ w v hρ hx]
+  set x := v + 2 * π - w with hxdef
+  let e : Radial ≃ᵐ Radial :=
+    { toFun := Sh (-(2 * π))
+      invFun := Sh (2 * π)
+      left_inv := fun r => by
+        have h := Sh_Sh (-(2 * π)) r
+        rwa [neg_neg] at h
+      right_inv := fun r => Sh_Sh (2 * π) r
+      measurable_toFun := measurable_Sh _
+      measurable_invFun := measurable_Sh _ }
+  change ∀ᵐ r ∂(OneRadial q ρ μ w x).map e, _
+  rw [e.measurableEmbedding.ae_map_iff]
+  filter_upwards [ae_radGood (μ := μ) (w := w) hq hρ hx] with r hr
+  have hgap : ∀ t, (e r).V 0 t + 2 * π - (e r).W t = r.oneGap t := fun t => by
+    change (r.V 0 t + -(2 * π)) + 2 * π - r.W t = r.V 0 t - r.W t
+    ring
+  have hc : Continuous fun t => (e r).V 0 t + 2 * π - (e r).W t := by
+    simp only [hgap]
+    exact hr.force.cont
+  have hG : ∀ u : ℝ≥0, gapAt u (e r) = r.oneGap u := fun u => (gapAt_eq hc u).trans (hgap u)
+  have hall : ∀ᵐ u ∂volume, (0 : ℝ) < u → r.oneGap u.toNNReal ∈ Ioo 0 (2 * π) := by
+    have h : ∀ n : ℕ, ∀ᵐ u ∂volume, u ∈ Icc (0 : ℝ) n → r.oneGap u.toNNReal ∈ Ioo 0 (2 * π) := by
+      intro n
+      have h1 := (hr.force.coll (n : ℝ≥0)).1
+      rw [NNReal.coe_natCast] at h1
+      exact (ae_restrict_iff' measurableSet_Icc).1 h1
+    filter_upwards [ae_all_iff.2 h] with u hu h0
+    obtain ⟨n, hn⟩ := exists_nat_ge u
+    exact hu n ⟨h0.le, hn⟩
+  refine ⟨?_, fun u h0 hu => ?_⟩
+  · filter_upwards [hall] with u hu h0
+    have h := hG u.toNNReal
+    rw [Real.coe_toNNReal u h0.le] at h
+    rw [h]
+    exact hu h0
+  · rw [hG] at hu
+    exact ⟨tip_inside hr.force hr.side hr.all h0 hu, fun s hs => tip_new hr.force hr.side hr.all hs hu⟩
+
 end IGBlueprint.Lib.N80Gap
 
 #print axioms IGBlueprint.Lib.N80Gap.ae_apart
 #print axioms IGBlueprint.Lib.N80Gap.ae_tip_free
+#print axioms IGBlueprint.Lib.N80Gap.ae_gap_tip
+#print axioms IGBlueprint.Lib.N80Gap.measurable_gapAt
