@@ -1,11 +1,14 @@
-import IGBlueprint.S78AnnulusData
+import IGBlueprint.S29LiftsData
 import IGBlueprint.Lib.N29_2B
 import IGBlueprint.Lib.N17_2Window
 
 /-! Node 77.4: a crossing pair does not pass through infinity. "Trace in the closure of the strip"
 alone allows it, the lifted line taking the value `value pole = 0` there; the two `lower` clauses
 forbid it, because a line which goes to infinity inside the strip has no far right points on the
-closure of one of its sides. -/
+closure of one of its sides.
+
+The annular cut enters only through its three numbers (`Frame`), with the same words as in the
+root file, so that this module imports no round data file. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -16,6 +19,34 @@ open IGBlueprint.Lib.N29_1
 namespace IGBlueprint.Lib.N77_4
 
 open IGBlueprint
+
+/-- The three numbers of an annular cut which the planar argument uses. -/
+structure Frame where
+  modulus : ℝ
+  driver : ℝ
+  force : ℝ
+
+namespace Frame
+
+def oneEdge (I : Frame) := pt '' {z : ℂ | z.re = I.modulus}
+
+def strip (I : Frame) := pt '' {z : ℂ | z.re ∈ Ioo 0 I.modulus}
+
+def start (I : Frame) (s : Bool) := pt ((if s then I.force else I.driver)*Complex.I)
+
+def extendedLine (A : Curve) (I : Frame) : Passage :=
+  ⟨univ,fun t => if t < 0 then value A.start+t else if t ≤ 1 then value (A.run t)
+    else value A.finish+(t-1 : ℝ), 0, I.modulus⟩
+
+end Frame
+
+/-- `Passage.translate`, unfolded. -/
+def ptr (a : Passage) (i : ℤ) : Passage := {a with pos := deck i ∘ a.pos}
+
+/-- `Passage.lower`, unfolded. -/
+def plower (a b : Passage) : Prop :=
+  a.below ⊆ b.below ∧ b.above ⊆ a.above ∧
+    range a.pos ⊆ closure b.below ∧ range b.pos ⊆ closure a.above
 
 /-- A set which contains every connected set of the complement of the line that it meets. -/
 def Saturated (L T : Set ℂ) : Prop :=
@@ -427,18 +458,18 @@ theorem escape {m h : ℝ} {X : Curve} (hX : X.Simple) (hs : X.start = pt ((h : 
     exact abs_of_neg (hneg t ht)
 
 /-- A crossing pair with the two `lower` clauses does not pass through infinity. -/
-theorem no_pole (I : AnnularCut) (X Y : Curve)
+theorem no_pole (I : Frame) (X Y : Curve)
     (hX : X.Simple ∧ X.start = I.start false ∧ X.finish ∈ I.oneEdge ∧ X.trace ⊆ closure I.strip)
     (hY : Y.Simple ∧ Y.start = I.start true ∧ Y.finish ∈ I.oneEdge ∧ Y.trace ⊆ closure I.strip)
-    (hl : ∀ j : ℤ, let C := (I.extendedLine X).translate j
-      let D := (I.extendedLine Y).translate j
-      C.lower D ∧ D.lower ((I.extendedLine X).translate (j + 1))) :
+    (hl : ∀ j : ℤ, let C := ptr (I.extendedLine X) j
+      let D := ptr (I.extendedLine Y) j
+      plower C D ∧ plower D (ptr (I.extendedLine X) (j + 1))) :
     pole ∉ X.trace ∧ pole ∉ Y.trace := by
   set a := I.extendedLine X with ha
   set b := I.extendedLine Y with hb
   -- far right points of every translate
   have far : ∀ (Z : Curve), Z.finish ∈ I.oneEdge → ∀ j : ℤ,
-      ∃ w ∈ range ((I.extendedLine Z).translate j).pos, I.modulus < w.re := by
+      ∃ w ∈ range (ptr (I.extendedLine Z) j).pos, I.modulus < w.re := by
     intro Z hZ j
     obtain ⟨z, hz, e⟩ := hZ
     refine ⟨_, ⟨2, rfl⟩, ?_⟩
@@ -466,22 +497,22 @@ theorem no_pole (I : AnnularCut) (X Y : Curve)
     · refine ⟨s, ?_⟩
       show (if s < 0 then _ else if s ≤ 1 then _ else _) = _
       rw [if_pos h0, hv]
-  have z0 : ∀ c : Passage, (c.translate 0).pos = c.pos := by
+  have z0 : ∀ c : Passage, (ptr c 0).pos = c.pos := by
     intro c
     funext t
     show deck 0 (c.pos t) = c.pos t
     simp [deck]
-  have above0 : ∀ c : Passage, (c.translate 0).above =
+  have above0 : ∀ c : Passage, (ptr c 0).above =
       {z : ℂ | ∀ᶠ y : ℝ in atTop, z ∈ connectedComponentIn (range c.pos)ᶜ (y * Complex.I)} := by
     intro c
     show {z : ℂ | ∀ᶠ y : ℝ in atTop,
-      z ∈ connectedComponentIn (range (c.translate 0).pos)ᶜ (y * Complex.I)} = _
+      z ∈ connectedComponentIn (range (ptr c 0).pos)ᶜ (y * Complex.I)} = _
     rw [z0]
-  have below0 : ∀ c : Passage, (c.translate 0).below =
+  have below0 : ∀ c : Passage, (ptr c 0).below =
       {z : ℂ | ∀ᶠ y : ℝ in atBot, z ∈ connectedComponentIn (range c.pos)ᶜ (y * Complex.I)} := by
     intro c
     show {z : ℂ | ∀ᶠ y : ℝ in atBot,
-      z ∈ connectedComponentIn (range (c.translate 0).pos)ᶜ (y * Complex.I)} = _
+      z ∈ connectedComponentIn (range (ptr c 0).pos)ᶜ (y * Complex.I)} = _
     rw [z0]
   constructor
   · intro hp
