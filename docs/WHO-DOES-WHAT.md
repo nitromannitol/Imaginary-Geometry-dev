@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 21:39 US Eastern, by group L.
+Last change: 2026-12-22, 21:40 US Eastern, by group L.
 
 ## Rules
 
@@ -84,7 +84,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 81.3 | proved in Lean with the agreed `CircleBrownian`, no open inputs; waits for the corrected text on `main` |
 | 76.9 | proved in Lean in the agreed text, no open inputs; waits for the corrected text on `main` |
 | 64.6 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 63.7; true as written |
-| 46.3 | proved from two steps, both in work (change of the field inside the domain of zero; conditional mean at a visit) |
+| 46.3 | proved from 46.1 and one step, which is in work (conditional mean at a visit) |
 | 68.2 | finished in Lean except for its inputs: one step of 65.4, a part of 66.3, and 67.1 |
 | 63.9 | finished in Lean except for its input 63.7; true as written |
 | 50.1 | finished in Lean except for its input 66.3 (only for one word); true as written |
@@ -104,7 +104,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 40.4 | proved in Lean, no open inputs; comes to `main` after your round that changes the import of `S42OccupiedData` |
 | 42.4 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
 | 48.6 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
-| 69.2 | begun, paused for the moment |
+| 69.2 | in work; from 65.1, 65.4, 67.1, 69.1 as hypotheses |
 | 69.3 | begun, paused for the moment |
 | 69.4 | in work; from 69.1 and 69.2 as hypotheses; 40.4 is proved |
 | 11.1 | proved on `main`; extension to the wider gates in work (issue, 12-23) |
