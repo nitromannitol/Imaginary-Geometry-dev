@@ -1424,7 +1424,8 @@ theorem good_chain_of_planar (hP : IGBlueprint.Lib.N77_4Chain.Planar)
     (hr : ∀ s, IsPreconnected (I.receive s)) (m m' : Curve × Curve) (hm : Good I m) (hm' : Good I m') :
     ∃ (N : ℕ) (r s : ℕ → Curve), r 0 = m.2 ∧ r N = m'.2 ∧
       ∀ k < N, Good I (s k, r k) ∧ Good I (s k, r (k+1)) := by
-  obtain ⟨hg, hsub, -, hmod, hmap, -, -, ⟨e, he, hstub⟩, h1, -, hE⟩ := hI
+  obtain ⟨hg, hsub, -, hmod, hmap, -, -, ⟨e, he, hr0⟩, h1, -, hE⟩ := hI
+  have hstub : I.stub = e.prefixTo I.time := by first | exact hr0.1 | exact hr0
   obtain ⟨hf1, -, h00, hφ, -, -, -, -, hdis, -⟩ := hg
   have h0W : pt 0 ∉ I.region := by
     intro h
