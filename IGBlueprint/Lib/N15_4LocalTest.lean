@@ -4,6 +4,7 @@ import IGBlueprint.Lib.N15_4MapEvent
 import IGBlueprint.Lib.N5_2FiniteSimple
 import IGBlueprint.Lib.N5_2FullBoundary
 import IGBlueprint.Lib.N37_3Opening
+import IGBlueprint.Lib.N3_2Read
 
 set_option autoImplicit false
 noncomputable section

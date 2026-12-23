@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.ExtYuShiftLaw
 import IGBlueprint.S03Data
 import IGBlueprint.Lib.ExtYuPair
+import IGBlueprint.S03
 
 /-!
 # Lowering the weights by two in the one-sided reversal, one mark
