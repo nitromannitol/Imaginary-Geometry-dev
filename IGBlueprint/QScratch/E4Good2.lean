@@ -1,12 +1,12 @@
 import IGBlueprint.QScratch.E4Good1
 
 /-!
-`goodOn_of_trueData` (PiecesData) from two geometric statements about an outcome on `Base`, both sorried here:
+`goodOn_of_trueData` (PiecesData) from geometric statements, sorried here:
 
 * `receiver_arc`: the receiver of line `j` is one open arc of the circle (and its turns): the side of the free arc from
   which path `j` arrives. It runs over the middle of the arc, and path `j`, read in the disk chart, lands in it.
-* `receiver_heights`: on the receivers the marks show the height of a line of the right colour (second clause of
-  `matched`; it needs that the marks are finitely many jumps).
+* `boundary_steps` (almost surely, the ray fact): the outer datum is a finite step function.
+* `heights_of_stepped`: then on the receivers the marks show the height of a line of the right colour.
 
 Proved from them: the receivers are not empty, their order with the offsets, the arrival, and `GoodOn`.
 -/
@@ -35,8 +35,33 @@ theorem receiver_arc (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e 
 def trueObs (p : PairParameters) (e : Exp) (m : Curve × Curve) : OuterObservation :=
   ⟨m, Datum.receiverEnds e m, Datum.jumps p e m, Datum.offsets e m, e.seed, fun j => (e.seed j, e.radius j)⟩
 
-/-- **The heights on the receivers**, almost surely: the second clause of `matched` for the true marks. It is not asked for
-every outcome on `Base`: a proper curve may touch itself, the breaks could then be infinitely many, and `jumps` is `[]`. -/
+/-- The outer datum of two lines is a finite step function: finitely many breaks, continuous from the right at 0 and at
+each of them. -/
+def Stepped (p : PairParameters) (e : Exp) (m : Curve × Curve) : Prop :=
+  (Datum.breaks p e m).Finite ∧ ∀ b ∈ insert (0 : ℝ) (Datum.breaks p e m),
+    ∃ ε > 0, ∀ y ∈ Ioo b (b + ε), Datum.heightFrom p e m y = Datum.heightFrom p e m b
+
+/-- **The ray fact**, almost surely. It is not a property of `Base`: `simpleEnd` says nothing about the initial piece of
+an auxiliary, a flow line from an interior point. Seen from outside it has two banks which follow its time forward from
+one force point to the tip, and it retraces no arc (IG.tex lem:exteriorword, l.13143). No supplier in Lean. -/
+theorem boundary_steps (p : PairParameters) (P : Measure DirectedPair) (hp : p.good) (hP : OrderedResampling p P)
+    (J : Measure DirectedPair) (hJ : J = P) (e : Exp) (S : Source p J e) :
+    ∀ᵐ ω ∂S.μ, Base e (S.X ω) (S.Γ ω) →
+      Stepped p e (line e (S.X ω) (S.Γ ω) false, line e (S.X ω) (S.Γ ω) true) := by
+  sorry
+
+/-- **The heights on the receivers**, when the datum is a finite step function: the second clause of `matched`. -/
+theorem heights_of_stepped (p : PairParameters) (hp : p.good) (e : Exp) (x : DirectedPair) (γ : Ray × Ray)
+    (h : Base e x γ) (hs : Stepped p e (line e x γ false, line e x γ true)) :
+    let M := trueObs p e (line e x γ false, line e x γ true)
+    ∀ s : Bool, ∃ c : ℝ, (c = π * chi p.q / 2 - lam p.q ∨ c = lam p.q - 3 * π * chi p.q / 2) ∧
+      ∀ a ∈ M.receivers s,
+        let x := a + fullTurn * M.offsets s
+        let u := x - fullTurn * (⌊x / fullTurn⌋ : ℤ)
+        u ∈ Ioo 0 fullTurn → u ∉ M.boundary.changes → M.height p x + (if s then p.d else 0) = c := by
+  sorry
+
+/-- The second clause of `matched` for the true marks, almost surely. -/
 theorem receiver_heights (p : PairParameters) (P : Measure DirectedPair) (hp : p.good) (hP : OrderedResampling p P)
     (J : Measure DirectedPair) (hJ : J = P) (e : Exp) (S : Source p J e) :
     ∀ᵐ ω ∂S.μ, Base e (S.X ω) (S.Γ ω) →
@@ -46,7 +71,8 @@ theorem receiver_heights (p : PairParameters) (P : Measure DirectedPair) (hp : p
           let x := a + fullTurn * M.offsets s
           let u := x - fullTurn * (⌊x / fullTurn⌋ : ℤ)
           u ∈ Ioo 0 fullTurn → u ∉ M.boundary.changes → M.height p x + (if s then p.d else 0) = c := by
-  sorry
+  filter_upwards [boundary_steps p P hp hP J hJ e S] with ω hω hb
+  exact heights_of_stepped p hp e _ _ hb (hω hb)
 
 theorem fullTurn_pos' : (0 : ℝ) < fullTurn := by
   unfold fullTurn
