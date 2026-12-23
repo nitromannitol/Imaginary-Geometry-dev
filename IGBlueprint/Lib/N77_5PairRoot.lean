@@ -1,6 +1,7 @@
 import IGBlueprint.S77Support
 import IGBlueprint.S77Ordered
 import IGBlueprint.Lib.CurveBorel
+import IGBlueprint.Lib.N1_1RestartJoin
 import IGBlueprint.Lib.N77_5Stubs
 import IGBlueprint.Lib.N27_1PrefixState
 import IGBlueprint.Lib.N31_6
@@ -254,12 +255,12 @@ theorem tips_free (hray : RayWords) (p : PairParameters) (hp : p.good) (P : Meas
   have h := Lib.N77_5Tips.tips_free p hp P hP hgeo (s : ℝ) (t : ℝ)
     (Z₁ := fun A => (Lib.N77_5RayMeas.prefMap s A).finish)
     (Z₂ := fun A => invert (Lib.N77_5RayMeas.prefMap t (invertedReverse A)).finish)
-    (measurable_finish.comp (Lib.N77_5RayMeas.measurable_prefMap _))
-    (Lib.SphereTopology.continuous_invert.measurable.comp (measurable_finish.comp
-      ((Lib.N77_5RayMeas.measurable_prefMap _).comp continuous_invertedReverse.measurable)))
+    (Lib.N1_1.measurable_finish.comp (Lib.N77_5RayMeas.measurable_prefMap _))
+    (Lib.SphereTopology.continuous_invert.measurable.comp (Lib.N1_1.measurable_finish.comp
+      ((Lib.N77_5RayMeas.measurable_prefMap _).comp Lib.N77_5RayMeas.continuous_invertedReverse.measurable)))
     (hgeo.mono fun x hx => by rw [Lib.N77_5RayMeas.prefMap_eq hx.1 hx.2.1])
     (hgeo.mono fun x hx => by
-      rw [Lib.N77_5RayMeas.prefMap_eq (proper_invertedReverse hx.1) hx.2.2,
+      rw [Lib.N77_5RayMeas.prefMap_eq (Lib.N77_5RayMeas.proper_invertedReverse hx.1) hx.2.2,
         Lib.N77_5Tips.start_invertedReverse])
   filter_upwards [h] with x hx hs
   exact ⟨hx.1 hs.1, hx.2 hs.2.1⟩
@@ -319,9 +320,9 @@ value of the retained data. -/
 theorem ae_fibre (R : Measure DirectedPair) [IsFiniteMeasure R] (F F' : DirectedPair → Data)
     (hF' : Measurable F') (hFF : F =ᵐ[R] F') (K : Kernel Data DirectedPair) [IsMarkovKernel K]
     (hK : (R.map F) ⊗ₘ K = R.map fun x => (F x, x))
-    (Q : Data → DirectedPair → Prop) (h : ∀ᵐ x ∂R, Q (F x) x) :
-    ∀ᵐ w ∂R.map F, ∀ᵐ x ∂K w, Q w x := by
-  have h' : ∀ᵐ x ∂R, F' x = F x ∧ Q (F x) x := by
+    (Q : Data → DirectedPair → Prop) (h : ∀ᵐ x ∂ R, Q (F x) x) :
+    ∀ᵐ w ∂ R.map F, ∀ᵐ x ∂K w, Q w x := by
+  have h' : ∀ᵐ x ∂ R, F' x = F x ∧ Q (F x) x := by
     filter_upwards [hFF, h] with x a b
     exact ⟨a.symm, b⟩
   set N := toMeasurable R {x | ¬(F' x = F x ∧ Q (F x) x)} with hN
@@ -336,7 +337,7 @@ theorem ae_fibre (R : Measure DirectedPair) [IsFiniteMeasure R] (F F' : Directed
   have hae : ∀ᵐ z ∂(R.map F) ⊗ₘ K, z ∈ S := by
     rw [hK]
     refine (ae_map_iff hpair hSm).2 ?_
-    have : ∀ᵐ x ∂R, x ∉ N := by
+    have : ∀ᵐ x ∂ R, x ∉ N := by
       rw [ae_iff]; simpa using hN0
     filter_upwards [this, hFF] with x hx hx'
     exact ⟨hx'.symm, hx⟩
@@ -352,11 +353,11 @@ theorem ae_fibre (R : Measure DirectedPair) [IsFiniteMeasure R] (F F' : Directed
 theorem assembly (p : PairParameters) (hp : p.good) (R : Measure DirectedPair) [IsFiniteMeasure R]
     (W : DirectedPair → Data) (hWR : AEMeasurable W R) (F : DirectedPair → ℝ)
     (g1 g2 : Curve → ℝ) (hg1m : Measurable g1) (hg2m : Measurable g2) (M : ℝ)
-    (hg1e : ∀ᵐ x ∂R, g1 x.1 = F x) (hg2e : ∀ᵐ x ∂R, g2 x.2 = F x) (hM : ∀ᵐ x ∂R, |F x| ≤ M)
-    (hkeep : ∀ᵐ x ∂R, keepsStubs (W x).1 (stubD (W x)) (W x).2.2 x ∧
+    (hg1e : ∀ᵐ x ∂ R, g1 x.1 = F x) (hg2e : ∀ᵐ x ∂ R, g2 x.2 = F x) (hM : ∀ᵐ x ∂ R, |F x| ≤ M)
+    (hkeep : ∀ᵐ x ∂ R, keepsStubs (W x).1 (stubD (W x)) (W x).2.2 x ∧
       Disjoint (innerFill (W x).1) (outerFill (stubD (W x))))
     (hsup : ∀ K : Kernel Data DirectedPair, IsMarkovKernel K → (R.map W) ⊗ₘ K = R.map (fun x => (W x, x)) →
-      ∀ᵐ w ∂R.map W, Disjoint (innerFill w.1) (outerFill (stubD w)) →
+      ∀ᵐ w ∂ R.map W, Disjoint (innerFill w.1) (outerFill (stubD w)) →
         pairSupport (K w) w.1 (stubD w) w.2.2 p) :
     Recovers R W F := by
   obtain ⟨W', hW'm, hWW⟩ : ∃ W' : DirectedPair → Data, Measurable W' ∧ W =ᵐ[R] W' :=
@@ -387,7 +388,7 @@ theorem assembly (p : PairParameters) (hp : p.good) (R : Measure DirectedPair) [
   have hcm : Measurable c :=
     (StronglyMeasurable.integral_kernel (κ := K) (f := fun x : DirectedPair => g1 x.1)
       (hg1m.comp measurable_fst).stronglyMeasurable).measurable
-  have hfib : ∀ᵐ w ∂R.map W, ∀ᵐ x ∂K w, g1 x.1 = c w := by
+  have hfib : ∀ᵐ w ∂ R.map W, ∀ᵐ x ∂K w, g1 x.1 = c w := by
     filter_upwards [T1, T2, hS] with w h1 h2 s1
     have hdis : Disjoint (innerFill w.1) (outerFill (stubD w)) :=
       (h1.exists.choose_spec).2
@@ -408,7 +409,7 @@ theorem assembly (p : PairParameters) (hp : p.good) (R : Measure DirectedPair) [
       simp
     rw [this]
     exact hg
-  have hjoint : ∀ᵐ x ∂R, g1 x.1 = c (W' x) := by
+  have hjoint : ∀ᵐ x ∂ R, g1 x.1 = c (W' x) := by
     have hm : MeasurableSet {z : Data × DirectedPair | g1 z.2.1 = c z.1} :=
       measurableSet_eq_fun (hg1m.comp (measurable_fst.comp measurable_snd))
         (hcm.comp measurable_fst)
