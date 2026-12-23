@@ -12,6 +12,7 @@ import IGBlueprint.Lib.N79_1HitEdgeLineGlue
 import IGBlueprint.Lib.N79_1HitTailRestGlue
 import IGBlueprint.Lib.N79_1HitTailAERoot
 import IGBlueprint.Lib.N79_1HitStepOpen
+import IGBlueprint.Lib.N79_1HitReachOpen
 import IGBlueprint.Lib.N79_1DkmEdg
 
 /-!
