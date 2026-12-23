@@ -1,11 +1,11 @@
 import IGBlueprint.Lib.N11_4MiddleRoot
-import IGBlueprint.Lib.N11_4Rdm2Wish
+import IGBlueprint.Lib.N11_4RtmWrd
 import IGBlueprint.Lib.N30_2Trace
 
 /-!
 # The middle comparison of 11.4 with a reference which sees only the record of the flanks
 
-`MiddleTrimAt κ` (N11_4Rdm2Wish) from three statements at the shape `κ`:
+`MiddleTrimAtS κ` (N11_4RtmWrd) from three statements at the shape `κ`:
 
 * `TrimFirstGates κ`: the alternative chord as a function of the trimmed record, and the two gates
   at the first end, from the crossing to the flanks;
@@ -16,7 +16,8 @@ They replace `MidFirstGates`, `MidFarGate`, `MidChoice`: `x.trim` for `x.record`
 chart and the gates are Borel in the point too; chords with one key whose flanks match near an end
 have the accesses of their alternative chords in one order; the gates lie within a uniform distance
 of the level of one end; and the common part sees the flanks only between the cuts.
-Every flank of a chord which is compared is simple.
+Every flank of
+a chord which is compared is a simple half chord (`HalfFlanks`).
 -/
 
 noncomputable section
@@ -69,10 +70,10 @@ def GateLevels {n : ℕ} (J₀ J₁ : Junction) (place : (ℝ × ℝ) × Key × 
   ∃ H : ℝ, ∀ k ∈ s, ∀ i, |level (place k i rCenter) - J₀.e.sign * k.1.1| ≤ H ∨
     |level (place k i rCenter) - J₁.e.sign * k.1.2| ≤ H
 
-/-- The keys of the chords with simple flanks. -/
+/-- The keys of the chords which are compared. -/
 def trimKeys (J₀ J₁ : Junction) (κ : Shape) (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ)
     (B₀ : ℝ) : Set ((ℝ × ℝ) × Key × Key) :=
-  {k | ∃ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ ∧ (∀ t, (x.c t).Simple) ∧ x.key J₀ J₁ κ = k}
+  {k | ∃ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ ∧ HalfFlanks x ∧ x.key J₀ J₁ κ = k}
 
 /-- The two gates at the first end at one chord.  The arcs lie in the part of both domains which
 these two gates cut off, on the side `z.re < 0`. -/
@@ -117,21 +118,21 @@ def TrimFirstGates (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ 
     Measurable alt ∧ Measurable (fun p : ((ℝ × ℝ) × Key) × Sph => (alt p.1).f p.2) ∧
     (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => g₁ p.1 i p.2) ∧
     (∃ R : Set ((ℝ × ℝ) × Key), MeasurableSet R ∧
-      (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) → trim J₀ J₁ κ x ∈ R) ∧
+      (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ R) ∧
       ∀ z ∈ R, ContinuousOn (alt z).f (closure half) ∧ InjOn (alt z).f half ∧
         ∀ i, ContinuousOn (g₁ z i) withRails) ∧
     (∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
-      (∀ t, (x.c t).Simple) → (∀ t, (y.c t).Simple) →
+      HalfFlanks x → HalfFlanks y →
       x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, x.d.agrees y.d Z →
         (alt (trim J₀ J₁ κ x)).agrees (alt (trim J₀ J₁ κ y)) Z) ∧
     (∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
-      (∀ t, (x.c t).Simple) → (∀ t, (y.c t).Simple) →
+      HalfFlanks x → HalfFlanks y →
       x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ J ∈ ({J₀, J₁} : Set Junction), ∀ a : ℝ,
         (∀ s, OrderedMatch (J.e.near a) (x.c s) (y.c s)) →
         InOrder (alt (trim J₀ J₁ κ x)) (alt (trim J₀ J₁ κ y)) (J.e.near a)) ∧
     GateBounds phys (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
     GateLevels J₀ J₁ phys (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
-    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) → TrimFirstAt J₀ J₁ κ alt phys g₀ g₁ x N B
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimFirstAt J₀ J₁ κ alt phys g₀ g₁ x N B
 
 /-- The alternative chord and the cores are measurable in the record, and near a region the
 alternative chord depends only on the key and on the chord there. -/
@@ -144,16 +145,16 @@ structure TrimCoherent (J₀ J₁ : Junction) (κ : Shape) (r₀ r₁ : Side →
   meas_gate : ∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => F.gate p.1 i p.2
   -- a measurable set of records on which the common chart is a chart
   records : ∃ R : Set ((ℝ × ℝ) × Key), MeasurableSet R ∧
-    (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) → trim J₀ J₁ κ x ∈ R) ∧
+    (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ R) ∧
     ∀ z ∈ R, ContinuousOn (F.phi z) (closure half) ∧ InjOn (F.phi z) half ∧
       ContinuousOn (F.core z) (closure half) ∧ InjOn (F.core z) (closure half) ∧
       ∀ i, ContinuousOn (F.gate z i) withRails
   locality : ∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
-      (∀ t, (x.c t).Simple) → (∀ t, (y.c t).Simple) →
+      HalfFlanks x → HalfFlanks y →
     x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, x.d.agrees y.d Z →
       (F.alt (trim J₀ J₁ κ x)).agrees (F.alt (trim J₀ J₁ κ y)) Z
   order : ∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
-      (∀ t, (x.c t).Simple) → (∀ t, (y.c t).Simple) →
+      HalfFlanks x → HalfFlanks y →
     x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ J ∈ ({J₀, J₁} : Set Junction), ∀ a : ℝ,
       (∀ s, OrderedMatch (J.e.near a) (x.c s) (y.c s)) →
       InOrder (F.alt (trim J₀ J₁ κ x)) (F.alt (trim J₀ J₁ κ y)) (J.e.near a)
@@ -194,7 +195,7 @@ def TrimFrames (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N
     TrimCoherent J₀ J₁ κ r₀ r₁ ρ N₀ B₀ F ∧
     GateBounds F.place (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
     GateLevels J₀ J₁ F.place (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
-    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) → TrimFrameAt J₀ J₁ κ F x N B
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimFrameAt J₀ J₁ κ F x N B
 
 /-- (B) The third gate and the cores. -/
 def TrimFarGate (κ : Shape) : Prop := TrimFirstGates κ → TrimFrames κ
@@ -207,28 +208,28 @@ structure TrimChosen (J₀ J₁ : Junction) (κ : Shape) (r₀ r₁ : Side → �
   meas_out : Measurable out
   meas_g : Measurable g
   meas_T : MeasurableSet T
-  out_eq : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) → ∀ y : Curve, y.trace ⊆ closure half →
+  out_eq : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ y : Curve, y.trace ⊆ closure half →
     out (trim J₀ J₁ κ x, y) = y.map (F.phi (trim J₀ J₁ κ x))
-  into_eq : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) → ∀ m, x.Arc J₀ J₁ κ m →
+  into_eq : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ m, x.Arc J₀ J₁ κ m →
     ∀ a : Curve, a.trace ⊆ closure half → a.map (F.phi (trim J₀ J₁ κ x)) = m →
       into (trim J₀ J₁ κ x, m) = a
-  g_eq : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) → ∀ c : Curve,
+  g_eq : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ c : Curve,
     g (trim J₀ J₁ κ x, c) =
       (F.new (trim J₀ J₁ κ x)).read (midStop J₁ κ F (trim J₀ J₁ κ x)) c
-  T_iff : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) → ∀ c : Curve,
+  T_iff : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ c : Curve,
     ((trim J₀ J₁ κ x, c) ∈ T ↔
       (F.new (trim J₀ J₁ κ x)).confined (midStop J₁ κ F (trim J₀ J₁ κ x)) c ∧
       (F.new (trim J₀ J₁ κ x)).read (midStop J₁ κ F (trim J₀ J₁ κ x)) c ∈
         midKeep J₀ J₁ κ out (trim J₀ J₁ κ x))
-  meas_old : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) →
+  meas_old : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x →
     Measurable ((F.old x).read (midStop J₁ κ F (trim J₀ J₁ κ x)))
-  meas_oldT : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) →
+  meas_oldT : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x →
     MeasurableSet {c | (F.old x).confined (midStop J₁ κ F (trim J₀ J₁ κ x)) c}
 
 /-- (D) The measurable choice. -/
 def TrimChoice (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   ∀ (N : ℕ) (B : ℝ) (F : MidFrame), TrimCoherent J₀ J₁ κ r₀ r₁ ρ N₀ B₀ F →
-    (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) → TrimFrameAt J₀ J₁ κ F x N B) →
+    (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimFrameAt J₀ J₁ κ F x N B) →
     ∃ into out g T, TrimChosen J₀ J₁ κ r₀ r₁ ρ N₀ B₀ F into out g T
 
 /-- **The design of the middle comparison.** -/
@@ -248,7 +249,7 @@ def TrimDesign (κ : Shape) : Prop :=
           (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => (alt p.1).f (gate p.1 i p.2)) ∧
           Measurable into ∧ Measurable out ∧ Measurable g ∧
           MeasurableSet E ∧ MeasurableSet T ∧
-          (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) →
+          (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x →
             let z := trim J₀ J₁ κ x
             let C := midCmp alt core gate S keep z x.d (core₀ x) (gate₀ x)
             (∀ c, g (z, c) = (C.A true).read C.S c ∧
@@ -274,7 +275,7 @@ def TrimDesign (κ : Shape) : Prop :=
               ((C.A false).confined C.S c → (C.A false).read C.S c ∈ C.keep →
                 (C.A false).read C.S c = into (z, midRead J₁ κ (z, c.map x.d.f)))) ∧
           ∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
-      (∀ t, (x.c t).Simple) → (∀ t, (y.c t).Simple) →
+      HalfFlanks x → HalfFlanks y →
             x.key J₀ J₁ κ = y.key J₀ J₁ κ →
               (∀ Z : Region, x.d.agrees y.d Z →
                 (alt (trim J₀ J₁ κ x)).agrees (alt (trim J₀ J₁ κ y)) Z) ∧
@@ -585,7 +586,7 @@ theorem trimDesign_of_frames {κ : Shape} (hF' : TrimFrames κ) (hD : TrimChoice
         exact hak
     exact ⟨⟨fun h => (hfwd h.1 h.2).1, hbwd⟩, fun h1 h2 => (hfwd h1 h2).2⟩
 
-theorem middleTrimAt_of_design {κ : Shape} (h : TrimDesign κ) : MiddleTrimAt κ := by
+theorem middleTrimAtS_of_design {κ : Shape} (h : TrimDesign κ) : MiddleTrimAtS κ := by
   intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   obtain ⟨N, B, δ, H, hB, hδ, alt, core, gate, S, keep, place, core₀, gate₀, into, out, g, E, T,
     halt, haltf, hphi, hpic, hinto, hout, hgm, hEm, hTm, hx, hloc⟩ := h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
@@ -697,9 +698,9 @@ theorem middleTrimAt_of_design {κ : Shape} (h : TrimDesign κ) : MiddleTrimAt �
   · obtain ⟨-, hv, hplace, hpl, hlev, hcom, -, harc, -⟩ := hx x ok hsim
     exact ⟨hv, rfl, rfl, hplace, hpl, hlev, hcom, fun m hm t => (harc m hm).2 t⟩
 
-theorem middleTrimAt_of_parts {κ : Shape} (hA : TrimFirstGates κ) (hB : TrimFarGate κ)
-    (hD : TrimChoice κ) : MiddleTrimAt κ :=
-  middleTrimAt_of_design (trimDesign_of_frames (hB hA) hD)
+theorem middleTrimAtS_of_parts {κ : Shape} (hA : TrimFirstGates κ) (hB : TrimFarGate κ)
+    (hD : TrimChoice κ) : MiddleTrimAtS κ :=
+  middleTrimAtS_of_design (trimDesign_of_frames (hB hA) hD)
 
 /-! ## The frozen statement of the middle -/
 
