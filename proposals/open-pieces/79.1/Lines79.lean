@@ -33,6 +33,7 @@ import IGBlueprint.Lib.CurvePartClock
 import IGBlueprint.Lib.N46_1LoopCurves
 import IGBlueprint.Lib.N21_2FinTurn
 import IGBlueprint.Lib.N79_1DiskFollowed
+import IGBlueprint.Lib.N79_1NestedLines
 import IGBlueprint.Lib.N79_1DrivenPrefix
 import IGBlueprint.S28Graph
 
@@ -3125,7 +3126,25 @@ theorem lines_nested (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I
     (hs : I.separated) (s : Bool) :
     ∀ᵐ h ∂I.gaussian p, ∀ A B : Curve, I.lineBefore p h s A → I.lineBefore p h s B →
       A.Prefix B ∨ B.Prefix A := by
-  sorry
+  have hmean := physicalMean_harmonic p hI
+  obtain ⟨-, -, him, -, -, hturn, hper⟩ := cut_lift hI
+  have hcl := cut_lift hI
+  have hshift : ∀ w ∈ I.openStrip, I.diskLift (deck 1 w) = deck 1 (I.diskLift w) := by
+    intro w hw
+    have h := hcl.2.1 w hw
+    simpa [deck, fullTurn] using h
+  have hturnper : ∀ w ∈ I.openStrip, I.diskTurn (deck 1 w) = I.diskTurn w := by
+    intro w hw
+    have h := hper w hw
+    simpa [deck, fullTurn] using h
+  have hangle := I.angle_of_harmonic p him hturn
+  have hray := IGBlueprint.AnnularCut.rayFacts_of_marked p I hI hmean hangle
+  have hread := I.read_of_lift p hI (IGBlueprint.AnnularCut.exists_harmonicCylinder p hI) hshift hturnper
+  have hedge := IGBlueprint.AnnularCut.edgeFacts_of_marked p I hI hray hread
+    (IGBlueprint.AnnularCut.regularMean_bounded p hI) (IGBlueprint.AnnularCut.regularMean_bank p hI)
+  filter_upwards [IGBlueprint.AnnularCut.rays_ae p I s hp hray,
+    IGBlueprint.AnnularCut.lines_ae_of_facts p I hp hedge s] with h h2 h134 A B hA hB
+  exact IGBlueprint.AnnularCut.lineBefore_nested ⟨h134.1, h2, h134.2.1, h134.2.2⟩ hA hB
 
 /-- Proved in `Lib/N79_1DrivenPrefix` (compiled alone: that module cannot be imported beside the revised texts of
 `Joint3`, since it reaches the tree's `S77OrderedData`). -/
