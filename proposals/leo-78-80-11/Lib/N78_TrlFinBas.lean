@@ -2,8 +2,8 @@ import IGBlueprint.Lib.N78_1FinWrd
 import IGBlueprint.Lib.N36_3NullAnalytic
 
 /-! Node 78.1. Taken over from `proposals/open-pieces/78.1/TrialProofs.lean.txt` of the other group, l. 1443 to 2239, with names unchanged,
-over the common words `N78_1FinWrd`. `base_measurable` from four
-parts. New here: the last conjunct of `Base` (in `Geo`, with `um_disk`). -/
+over the common words `N78_1FinWrd`. `base_measurable` from five
+parts. New here: the disk clause of `Base` (in `Geo`, with `um_disk`), and its last clause `GapZero` with the part `GapMeas`. -/
 
 section
 /-! `base_measurable` of node 78.1 (E6b) from five named parts.
@@ -65,13 +65,13 @@ def Landed (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (j : Bool) : Prop :=
 
 theorem base_iff (e : Exp) (x : DirectedPair) (γ : Ray × Ray) :
     Base e x γ ↔ orderedLifts (liftA x) (liftB x) x ∧ (∀ j, ChartOK e x j) ∧ (∀ j, Landed e x γ j) ∧
-      Geo e x (aux e x γ) := by
+      Geo e x (aux e x γ) ∧ GapZero e x γ := by
   constructor
-  · rintro ⟨h1, h2, ho, h3, h4, h5, h⟩
-    refine ⟨ho, fun j => ⟨(h j).1, (h j).2.1⟩, fun j => (h j).2.2.1, h1, h2, h3, h4, h5, fun j => ?_⟩
+  · rintro ⟨h1, h2, ho, h3, h4, h5, h, hz⟩
+    refine ⟨ho, fun j => ⟨(h j).1, (h j).2.1⟩, fun j => (h j).2.2.1, ⟨h1, h2, h3, h4, h5, fun j => ?_⟩, hz⟩
     exact (h j).2.2.2
-  · rintro ⟨ho, hc, hl, h1, h2, h3, h4, h5, h⟩
-    exact ⟨h1, h2, ho, h3, h4, h5, fun j => ⟨(hc j).1, (hc j).2, hl j, h j⟩⟩
+  · rintro ⟨ho, hc, hl, ⟨h1, h2, h3, h4, h5, h⟩, hz⟩
+    exact ⟨h1, h2, ho, h3, h4, h5, fun j => ⟨(hc j).1, (hc j).2, hl j, h j⟩, hz⟩
 
 /-! ### The five parts
 
@@ -109,10 +109,16 @@ def LandingMeas : Prop := ∀ (p : PairParameters) (P : Measure DirectedPair) (e
 def GeoUniversal : Prop := ∀ (e : Exp) (ν : Measure (DirectedPair × (Bool → Curve))) [IsFiniteMeasure ν],
   NullMeasurableSet {w : DirectedPair × (Bool → Curve) | Geo e w.1 w.2} ν
 
+/-- Where the lens exists and the ray lands, `GapZero` is a null-measurable condition, up to a null set. -/
+def GapMeas : Prop := ∀ (p : PairParameters) (P : Measure DirectedPair) (e : Exp)
+    (κ : Kernel DirectedPair (Ray × Ray)), Setting p P e κ → ∃ T : Set (DirectedPair × (Ray × Ray)),
+  NullMeasurableSet T (P ⊗ₘ κ) ∧ ∀ᵐ q ∂(P ⊗ₘ κ), (∀ j, ChartOK e q.1 j) → (∀ j, Landed e q.1 q.2 j) →
+    (GapZero e q.1 q.2 ↔ q ∈ T)
+
 /-! ### The root -/
 
 theorem base_measurable_of_parts (hO : OrderedMeas) (hC : ChartsMeas) (hA : AuxMeas) (hL : LandingMeas)
-    (hG : GeoUniversal) (p : PairParameters) (P : Measure DirectedPair)
+    (hG : GeoUniversal) (hZ : GapMeas) (p : PairParameters) (P : Measure DirectedPair)
     (hp : p.good) (hP : OrderedResampling p P) (e : Exp) (κ : Kernel DirectedPair (Ray × Ray))
     [IsMarkovKernel κ] (hκ : ∀ᵐ x ∂P, κ x = (auxLaw p e x false).prod (auxLaw p e x true)) :
     NullMeasurableSet {q : DirectedPair × (Ray × Ray) | Base e q.1 q.2} (P ⊗ₘ κ) := by
@@ -140,16 +146,14 @@ theorem base_measurable_of_parts (hO : OrderedMeas) (hC : ChartsMeas) (hA : AuxM
     filter_upwards [hΦ.ae_eq_mk] with q hq'
     show (Geo e (hΦ.mk Φ q).1 (hΦ.mk Φ q).2) = (Geo e q.1 (aux e q.1 q.2))
     rw [← hq']
-  have e1 : {q : DirectedPair × (Ray × Ray) | Base e q.1 q.2} =
-      Prod.fst ⁻¹' {x : DirectedPair | orderedLifts (liftA x) (liftB x) x} ∩
-      ((⋂ j : Bool, {q : DirectedPair × (Ray × Ray) | ChartOK e q.1 j}) ∩
-      ((⋂ j : Bool, {q : DirectedPair × (Ray × Ray) | Landed e q.1 q.2 j}) ∩
-      {q : DirectedPair × (Ray × Ray) | Geo e q.1 (aux e q.1 q.2)})) := by
-    ext q
-    simp only [mem_ofPred_eq, mem_inter_iff, mem_preimage, mem_iInter]
-    exact base_iff e q.1 q.2
-  rw [e1]
-  exact h1.inter (h2.inter (h3.inter h4))
+  obtain ⟨T, hT, hZT⟩ := hZ p P e κ s
+  refine (h1.inter (h2.inter (h3.inter (h4.inter hT)))).congr ?_
+  filter_upwards [hZT] with q hq
+  refine propext (Iff.trans ?_ (base_iff e q.1 q.2).symm)
+  show (orderedLifts (liftA q.1) (liftB q.1) q.1 ∧ q ∈ (⋂ j : Bool, {q : DirectedPair × (Ray × Ray) | ChartOK e q.1 j}) ∧
+    q ∈ (⋂ j : Bool, {q : DirectedPair × (Ray × Ray) | Landed e q.1 q.2 j}) ∧ Geo e q.1 (aux e q.1 q.2) ∧ q ∈ T) ↔ _
+  rw [mem_iInter, mem_iInter]
+  exact and_congr_right fun _ => and_congr_right fun hc => and_congr_right fun hl => and_congr_right fun _ => (hq hc hl).symm
 
 /-! ### Two of the parts from their suppliers -/
 
@@ -810,13 +814,13 @@ theorem geoUniversal : GeoUniversal := by
     (UM.and (um_before j) (UM.and (um_arc e j) (UM.and (um_after e j) (UM.and (UM.const _)
     (UM.and (um_off e j) (UM.and (um_once e j) (UM.and (um_frontier e j) (um_disk e j)))))))))))))))
 
-/-- `base_measurable` from the four parts which remain. -/
-theorem base_measurable_of_four (hO : OrderedMeas) (hC : ChartsMeas) (hA : AuxMeas) (hL : LandingMeas)
+/-- `base_measurable` from the five parts which remain. -/
+theorem base_measurable_of_four (hO : OrderedMeas) (hC : ChartsMeas) (hA : AuxMeas) (hL : LandingMeas) (hZ : GapMeas)
     (p : PairParameters) (P : Measure DirectedPair)
     (hp : p.good) (hP : OrderedResampling p P) (e : Exp) (κ : Kernel DirectedPair (Ray × Ray))
     [IsMarkovKernel κ] (hκ : ∀ᵐ x ∂P, κ x = (auxLaw p e x false).prod (auxLaw p e x true)) :
     NullMeasurableSet {q : DirectedPair × (Ray × Ray) | Base e q.1 q.2} (P ⊗ₘ κ) :=
-  base_measurable_of_parts hO hC hA hL geoUniversal p P hp hP e κ hκ
+  base_measurable_of_parts hO hC hA hL geoUniversal hZ p P hp hP e κ hκ
 
 
 end IGBlueprint.E3

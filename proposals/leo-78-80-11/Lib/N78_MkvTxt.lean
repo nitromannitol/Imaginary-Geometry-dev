@@ -185,11 +185,6 @@ def LinesLocal : Prop :=
   ∀ p : PairParameters, p.good → ∀ (j σ : Bool) (zm zh : ℂ), zm ∈ H → zh ∈ H →
     ∃ Cn : HField → Curve, Continued p j σ zm zh Cn ∧ ∀ C : Set Sph, IsClosed C → CutLocal p j σ zm zh Cn C
 
-/-- The clause missing in `Base` for `8/3 < κ`: each auxiliary lands on its line at gap zero. -/
-def GapZero (e : Exp) (x : DirectedPair) (γ : Ray × Ray) : Prop :=
-  ∀ (j : Bool) (y : ℝ), landsAt e x j (rayOf γ j) y →
-    (Passage.ray hWin (chartSeed e x j) (rayOf γ j) 1 0).terminalIndex y (if 0 < y then 0 else 1)
-
 /-! ### Part 4. The steps -/
 
 /-! #### Steps of `SeedLineSpec` -/
