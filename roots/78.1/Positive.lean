@@ -16,6 +16,7 @@ import IGBlueprint.Lib.N74_1Cross
 import IGBlueprint.Lib.N29_5Jordan
 import IGBlueprint.Lib.N78_1NearWall
 import IGBlueprint.Lib.N78_1Transport
+import IGBlueprint.Lib.N78_1GapWall
 import IGBlueprint.Lib.N34_4PocketRoom
 import IGBlueprint.S77OrderedData
 import IGBlueprint.Lib.N77_1FinHeld
@@ -726,6 +727,11 @@ def obs (e : Exp) (δ : Decor) (x : DirectedPair) (γ : Ray × Ray) : OuterObser
   let m := (line e x γ false, line e x γ true)
   ⟨m, (δ e m).1, (δ e m).2.1, (δ e m).2.2, e.seed, fun j => (e.seed j, e.radius j)⟩
 
+/-- The clause missing in `Base` for `8/3 < κ`: each auxiliary lands on its line at gap zero. -/
+def GapZero (e : Exp) (x : DirectedPair) (γ : Ray × Ray) : Prop :=
+  ∀ (j : Bool) (y : ℝ), landsAt e x j (rayOf γ j) y →
+    (Passage.ray hWin (chartSeed e x j) (rayOf γ j) 1 0).terminalIndex y (if 0 < y then 0 else 1)
+
 /-- The success conditions which do not concern the cut and do not depend on `δ` (IG.tex 35393-35484). The region of the
 observation depends on the two lines only. The order of the two observed lines is not asked apart: their tails are tails of
 `x.1` and `x.2`, ordered by the third clause. An observed line starts at its seed, so it has no lift in the sense of
@@ -737,7 +743,7 @@ def Base (e : Exp) (x : DirectedPair) (γ : Ray × Ray) : Prop :=
   Disjoint (aux e x γ false).trace (aux e x γ true).trace ∧
   Disjoint (points (win (Metric.ball (e.seed false) (e.radius false))))
     (points (win (Metric.ball (e.seed true) (e.radius true)))) ∧
-  ∀ j : Bool, (∃ l, lensProp e x j l) ∧ (∃ u ∈ H, (lensOf e x j).liftMap u = e.logSeed j) ∧
+  (∀ j : Bool, (∃ l, lensProp e x j l) ∧ (∃ u ∈ H, (lensOf e x j).liftMap u = e.logSeed j) ∧
     (∃ y, landsAt e x j (rayOf γ j) y ∧ (aux e x γ j).finish = pt ((lensOf e x j).project (y : ℂ))) ∧
     simpleEnd (aux e x γ j) ∧ (aux e x γ j).start = pt (e.seed j) ∧
     (aux e x γ j).openTrace ⊆ onSphere (win (Metric.ball (e.seed j) (e.radius j))) ∧
@@ -756,7 +762,8 @@ def Base (e : Exp) (x : DirectedPair) (γ : Ray × Ray) : Prop :=
     (line e x γ j).run '' e.arc j ⊆ frontier U ∧
     -- the whole initial portion of the line, up to the end of the arc, is in the disk of the seed (IG.tex, before
     -- lem:annobserver)
-    (line e x γ j).run '' Icc 0 ((e.2.2.2.2 j).2 : ℝ) ⊆ onSphere (win (Metric.ball (e.seed j) (e.radius j)))
+    (line e x γ j).run '' Icc 0 ((e.2.2.2.2 j).2 : ℝ) ⊆ onSphere (win (Metric.ball (e.seed j) (e.radius j)))) ∧
+  GapZero e x γ
 
 /-! ### The cut -/
 
@@ -1119,7 +1126,7 @@ theorem trial_success_spec (v : ℝ) (hM : (obs e δ x γ).good) (h : Succeeds e
   have hB : crossProp I x (Classical.epsilon (crossProp I x)) := Classical.epsilon_spec hB₀
   obtain ⟨hc, -, -, hl1, hl2, happ⟩ := hB
   have hbase := h.1
-  obtain ⟨-, -, -, -, -, -, hj⟩ := hbase
+  obtain ⟨-, -, -, -, -, -, hj, -⟩ := hbase
   rw [hT]
   refine ⟨?_, hD, ?_⟩
   · refine ⟨hIo.symm, hmk, hsep, hstub, ?_, ?_, hc, hl1, hl2, ?_, ?_⟩
@@ -1557,7 +1564,9 @@ def rayGood (e : Exp) (x : DirectedPair) (I : Bool → ℚ × ℚ) (j : Bool) (�
       Disjoint ((auxPath e x j γ).run '' Ico 0 σ) ((auxPath e x j γ).run '' Icc σ 1)) ∧ (auxPath e x j γ).start = pt (e.seed j) ∧
     (auxPath e x j γ).openTrace ⊆ onSphere (win (Metric.ball (e.seed j) (e.radius j))) ∧
     Disjoint ((auxPath e x j γ).trace \ {(auxPath e x j γ).finish}) (x.1.trace ∪ x.2.trace) ∧
-    (lensOf e x j).project (y : ℂ) ∈ Metric.ball (e.seed j) (e.radius j)
+    (lensOf e x j).project (y : ℂ) ∈ Metric.ball (e.seed j) (e.radius j) ∧
+    ∀ y' : ℝ, landsAt e x j γ y' →
+      (Passage.ray hWin (chartSeed e x j) γ 1 0).terminalIndex y' (if 0 < y' then 0 else 1)
 
 /-- The same experiment with other receiver arcs. The auxiliaries and their law do not change. -/
 def Exp.withArc (e : Exp) (A : Bool → ℚ × ℚ) : Exp := (e.1, e.2.1, e.2.2.1, e.2.2.2.1, A)
@@ -1763,7 +1772,7 @@ theorem base_of_place (e : Exp) (x : DirectedPair) (I : Bool → ℚ × ℚ) (h1
     (γ : Ray × Ray) (hγ : ∀ j : Bool, rayGood e x I j (rayOf γ j)) :
     ∃ A : Bool → ℚ × ℚ, Base (e.withArc A) x γ := by
   unfold rayGood at hγ
-  choose y hl ha hfin hs hst hot hdis hyb using hγ
+  choose y hl ha hfin hs hst hot hdis hyb hgz using hγ
   choose σ hσ hσi hσd using hs
   choose a haI hpa using ha
   have hfa : ∀ j, (aux e x γ j).finish = (pr x j).run (a j) := fun j => (hfin j).trans (hpa j)
@@ -2453,7 +2462,8 @@ theorem base_of_place (e : Exp) (x : DirectedPair) (I : Bool → ℚ × ℚ) (h1
       have h3 := hsub hz
       cases j
       exacts [Or.inl h3, Or.inr h3]
-  exact key
+  obtain ⟨k1, k2, k3, k4, k5, k6, k7⟩ := key
+  exact ⟨k1, k2, k3, k4, k5, k6, k7, fun j y h => hgz j y h⟩
 
 
 end IGBlueprint.E3
@@ -2538,14 +2548,17 @@ def oneRay (q : ℝ) (u : ℂ) (m : ℂ → ℝ) : Measure Ray :=
   (maximal (Seed.flow q 0 0) (around hWin u) (fun w => m (w + u))).map Prod.fst
 
 theorem wall_near (q : ℝ) (hq : q ∈ Ioo (0:ℝ) 4) (c : ℝ) (hc : c = lam q ∨ c = -lam q) :
-    0 < maximal (Seed.flow q 0 0) (around hWin Complex.I) (fun _ => c) {x | nearRay Complex.I x.1} :=
-  IGBlueprint.Lib.N78_1.wall_near q hq c hc
+    0 < maximal (Seed.flow q 0 0) (around hWin Complex.I) (fun _ => c)
+      {x | nearRay Complex.I x.1 ∧
+        IGBlueprint.Lib.N78_1.LandIdx Complex.I x.1 (if c = lam q then 1 else 0)} :=
+  IGBlueprint.Lib.N78_1.wall_near_gap q hq c hc
 
 theorem transport_near (q : ℝ) (hq : q ∈ Ioo (0:ℝ) 4) (L R c : ℝ) (u : ℂ) (hu : u ∈ H) (hu1 : u.im = 1)
-    (hfar : 3 * u.im < |u.re|) (hR : 0 < u.re → R = c) (hL : u.re < 0 → L = c)
-    (h : 0 < maximal (Seed.flow q 0 0) (around hWin Complex.I) (fun _ => c) {x | nearRay Complex.I x.1}) :
-    0 < oneRay q u (lensMean L R) {γ | nearRay u γ} :=
-  IGBlueprint.Lib.N78_1.transport_near q hq L R c u hu1 hfar hR hL h
+    (hfar : 3 * u.im < |u.re|) (hR : 0 < u.re → R = c) (hL : u.re < 0 → L = c) (j : ℤ)
+    (h : 0 < maximal (Seed.flow q 0 0) (around hWin Complex.I) (fun _ => c)
+      {x | nearRay Complex.I x.1 ∧ IGBlueprint.Lib.N78_1.LandIdx Complex.I x.1 j}) :
+    0 < oneRay q u (lensMean L R) {γ | nearRay u γ ∧ IGBlueprint.Lib.N78_1.LandIdx u γ j} :=
+  IGBlueprint.Lib.N78_1.transport_near_gap q hq L R c u hu1 hfar hR hL j h
 
 local notation "PL" => IGBlueprint.Lib.N29_1.ProperLine
 local notation "Bel" => IGBlueprint.Lib.N29_5Fin.Below
@@ -3050,8 +3063,10 @@ variable (p : PairParameters) (P : Measure DirectedPair)
 
 theorem near_good (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) :
     ∀ᵐ x ∂P, ∀ (e : Exp) (I : Bool → ℚ × ℚ), goodTimes x I → placeNear e x I → ∀ (j : Bool) (γ : Ray),
-      nearRay (chartSeed e x j) γ → rayGood e x I j γ := by
-  filter_upwards [IGBlueprint.Lib.N77_1Fin.lifts_ordered p P hP] with x hord e I _ hpl j γ hγ
+      nearRay (chartSeed e x j) γ →
+      IGBlueprint.Lib.N78_1.LandIdx (chartSeed e x j) γ (if e.side j ≠ j then 0 else 1) →
+      rayGood e x I j γ := by
+  filter_upwards [IGBlueprint.Lib.N77_1Fin.lifts_ordered p P hP] with x hord e I _ hpl j γ hγ hli
   change orderedLifts (liftA x) (liftB x) x at hord
   obtain ⟨hl, hex, h0, -, hfar, hside, hown, hball⟩ := hpl.2.2 j
   obtain ⟨⟨hu, hΦu⟩, hcont, hinj, hoff, -, hsep⟩ := chart_facts hord e j hl hex h0
@@ -3183,7 +3198,7 @@ theorem near_good (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Sin
     obtain ⟨s, hs, rfl⟩ := hφ.surj (show r ∈ Icc (0 : ℝ) 1 from ⟨hr.1, (hr.2.trans hφσ.2).le⟩)
     refine ⟨s, ⟨hs.1, not_le.1 fun h => ?_⟩, rfl⟩
     exact absurd (hφ.mono hσI hs h) (not_le.2 hr.2)
-  refine ⟨y, ⟨hsign, hlands⟩, hown y hyu, hfinish, ⟨φ σ, hφσ, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
+  refine ⟨y, ⟨hsign, hlands⟩, hown y hyu, hfinish, ⟨φ σ, hφσ, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_⟩
   · intro r hr r' hr' h
     obtain ⟨s, hs, rfl⟩ := hback r hr
     obtain ⟨t, ht, rfl⟩ := hback r' hr'
@@ -3222,6 +3237,16 @@ theorem near_good (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Sin
   · refine hball _ ?_ (by simp)
     rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
     linarith [abs_nonneg (y - u.re)]
+  · intro y' hy'
+    have e' : (if e.side j ≠ j then (0:ℤ) else 1) = if 0 < y' then 0 else 1 := by
+      have hs := hy'.1
+      split at hs
+      · rename_i h
+        rw [if_pos h, if_pos hs]
+      · rename_i h
+        rw [if_neg h, if_neg (not_lt.2 hs.le)]
+    rw [← e']
+    exact hli y' hy'.2
 
 #print axioms chart_facts
 #print axioms tube_facts
@@ -3315,8 +3340,16 @@ theorem ray_support (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : S
     · exact Or.inr rfl
     · exact Or.inl rfl
   rw [haux, hflow]
-  exact (transport_near p.q hp.1 L R c u hu hu1 hfar hwR hwL (wall_near p.q hp.1 c hc)).trans_le
-    (measure_mono fun γ hγ => hx e I hg hpl j γ hγ)
+  have hidx : (if c = lam p.q then (1:ℤ) else 0) = if e.side j ≠ j then 0 else 1 := by
+    have h0 : lam p.q ≠ 0 := IGBlueprint.Lib.N78_1.lam_ne ⟨hp.1.1, hp.1.2⟩
+    rw [hcd]
+    by_cases hs : e.side j ≠ j
+    · rw [if_pos hs, if_pos hs, if_neg fun h => h0 (by linarith)]
+    · rw [if_neg hs, if_neg hs, if_pos rfl]
+  have hwall := wall_near p.q hp.1 c hc
+  rw [hidx] at hwall
+  exact (transport_near p.q hp.1 L R c u hu hu1 hfar hwR hwL _ hwall).trans_le
+    (measure_mono fun γ hγ => hx e I hg hpl j γ hγ.1 hγ.2)
 
 end IGBlueprint.E3
 
