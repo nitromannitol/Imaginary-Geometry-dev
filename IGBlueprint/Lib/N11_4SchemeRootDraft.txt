@@ -1,0 +1,1319 @@
+import IGBlueprint.S11Factor
+import IGBlueprint.Lib.N11_4Models
+import IGBlueprint.Lib.N11_4Check
+import IGBlueprint.Lib.N11_4ApartGeom
+import IGBlueprint.Lib.N11_4Repaired
+import IGBlueprint.Lib.N11_4Label
+import IGBlueprint.Lib.N11_4Sep
+
+/-! THIS FILE RESTS ON A CHANGE OF `BoxData.valid`: the crossings in `F.K` satisfy `Lib.N11_4R.Crosses` (no
+`Disjoint c.openTrace (v ∪ w)`), see Lib/N11_4Repaired; with the frozen clause `SchemeStmt` is false. The change is
+now in `Lib.N11_4.LabelBox` (files N11_4Models, N11_4Check, N11_4LabelBox of branch team/c6), used as they are.
+The same clause is in `BoxData.valid` from commit 42e52884 (branch leo/box-valid, not on main).
+
+11.4, `SchemeStmt` of RootCheck from named pieces. Uses Q = Lib.N11_4Models of team/c6 42d590d5 (`startIn K e n m` with 20L, 15L).
+
+`fits i h j a b` is DEFINED as "some good configuration realizes the triple", so `covers` and the swap
+symmetry are proved here. `geom_labels` is proved here from the modules Lib/N11_4*: the models are the
+limits of the arcs of good chords, each label is a box at the first point of level -L/5 with tubes built
+round one model arc. `apart_of_tight` is the triangle inequality from the margin of the test. The routes
+cannot be a statement about all data with `Geom` and `Data.Tight`: a patch may have several components,
+so a tube may have a second disjoint corridor whose end is cut off by the middle route. -/
+
+set_option autoImplicit false
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+noncomputable section
+
+namespace IGBlueprint.Root11_4Scheme
+open IGBlueprint IGBlueprint.Lib.N11_4
+
+def Admissible (p : Profile) (L : ℝ) (A : Scheme) : Prop :=
+  (∀ e, (A e).valid p e L) ∧ ∀ e, Modelled (A e) p e L
+
+def SchemeStmt : Prop :=
+  ∀ (k : ℝ), ordinary k → ∀ (p : Profile), p.valid → p.one = none →
+    ∃ (n : ℕ) (a : Fin n → ℝ), coversGates a ∧
+      ∀ᶠ L : ℝ in atTop, ∀ T : End → BandTests,
+        (∀ e, (T e).valid p e 40 L (fun i => a i * L)) →
+        ∃ A : Scheme, Admissible p L A ∧
+          (∀ e i h j a b, (A e).fits i h j a b → ∀ s, e.wallValue (p.wall s) ≠ 0 →
+            ∃ c, Uses ((A e).edge h s) e c) ∧
+          ∀ e, (A e).covers p e L (T e)
+
+/-! ### The gates -/
+
+def gates : Fin 18 → ℝ := ![0,4,7,8,11,12,15,16,0,-4,-7,-8,-11,-12,-15,-16,20,-20]
+
+theorem gates_cover : coversGates gates := by
+  refine ⟨fun i => ?_, fun s h hh => ?_⟩
+  · fin_cases i <;> norm_num [gates]
+  · have key : (∃ i, gates i = h) ∧ ∃ i, gates i = -h := by
+      simp only [mem_insert_iff, mem_singleton_iff] at hh
+      rcases hh with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact ⟨⟨0, rfl⟩, ⟨0, neg_zero.symm⟩⟩
+      · exact ⟨⟨1, rfl⟩, ⟨9, rfl⟩⟩
+      · exact ⟨⟨2, rfl⟩, ⟨10, rfl⟩⟩
+      · exact ⟨⟨3, rfl⟩, ⟨11, rfl⟩⟩
+      · exact ⟨⟨4, rfl⟩, ⟨12, rfl⟩⟩
+      · exact ⟨⟨5, rfl⟩, ⟨13, rfl⟩⟩
+      · exact ⟨⟨6, rfl⟩, ⟨14, rfl⟩⟩
+      · exact ⟨⟨7, rfl⟩, ⟨15, rfl⟩⟩
+    cases s
+    · obtain ⟨i, hi⟩ := key.2
+      exact ⟨i, by simp [hi, Side.sign]⟩
+    · obtain ⟨i, hi⟩ := key.1
+      exact ⟨i, by simp [hi, Side.sign]⟩
+
+/-! ### Good configurations, the canonical arc test, the data of one end -/
+
+/-- A visible configuration of simple chords which passes the band tests. -/
+def Good (T : BandTests) (V : Visible) : Prop :=
+  (∀ c ∈ ({V.1, V.2.1.1, V.2.1.2, V.2.2} : Set Curve), halfChord c ∧ c.Simple) ∧
+    V.localView 0 T.view ∈ T.accept
+
+def shieldArc (V : Visible) (s : Side) : Curve := s.select V.2.1.1 V.2.1.2
+
+structure Data where
+  m : ℕ
+  w : ℕ
+  N : ℕ
+  H : ℝ
+  mid : Fin m → ArcLabel
+  edge : Fin w → Side → ArcLabel
+  midF : Fin m → BoxData
+  edgeF : Fin w → Side → BoxData
+  midK : Fin m → Set Curve
+  edgeK : Fin w → Side → Set Curve
+
+def Data.labels (d : Data) (F : Fin d.m → Fin d.w → Fin d.m → ℕ → ℕ → Prop) : Labels :=
+  ⟨d.m, d.w, d.mid, d.edge, F⟩
+
+/-- The triples which some good configuration realizes. -/
+def Data.Realized (d : Data) (p : Profile) (e : End) (L : ℝ) (T : BandTests)
+    (i : Fin d.m) (h : Fin d.w) (j : Fin d.m) (a b : ℕ) : Prop :=
+  a ≤ 1 ∧ b ≤ 1 ∧ min a b = 0 ∧ ∃ (D : ℝ) (u : Curve) (w : Walks) (v : Curve),
+    w.proper ∧ central u (shields w) ∧ central v (shields w) ∧ w.uninterrupted p e (D - 40 * L) ∧
+    Labels.good T e (D + a * L) (u, shields w, v) ∧ Labels.good T e (D + b * L) (u, shields w, v) ∧
+    (d.mid i).fits e (D + a * L) true u ∧ (d.mid j).fits e (D + b * L) true v ∧
+    ∀ s, e.wallValue (p.wall s) ≠ 0 →
+      (d.edge h s).fits e (max (D + a * L) (D + b * L)) false (walkArc w s false)
+
+/-- Every clause of the geometry which speaks of one label. -/
+structure Geom (d : Data) (p : Profile) (e : End) (L δ : ℝ) : Prop where
+  midCheck : ∀ i, (d.mid i).checkArc = checkArc e L (d.midK i)
+  edgeCheck : ∀ j s, e.wallValue (p.wall s) ≠ 0 → (d.edge j s).checkArc = checkArc e L (d.edgeK j s)
+  midBasic : ∀ i, (d.mid i).B.valid ∧ (d.mid i).B.area ⊆ band 0 (L / 2) ∧
+    (d.mid i).broad.valid ∧ (d.mid i).longer.valid
+  edgeBasic : ∀ j s, e.wallValue (p.wall s) ≠ 0 → (d.edge j s).B.valid ∧
+    (d.edge j s).B.area ⊆ band 0 (L / 2) ∧ (d.edge j s).broad.valid
+  midNear : ∀ i, ∀ T ∈ ({(d.mid i).broad, (d.mid i).longer} : Set Tube), ∀ k < T.n,
+    T.patch k ∩ closure half ⊆ e.near (-L)
+  edgeNear : ∀ j s, e.wallValue (p.wall s) ≠ 0 → ∀ k < (d.edge j s).broad.n,
+    (d.edge j s).broad.patch k ∩ closure half ⊆ e.near (-L)
+  midBox : ∀ i, LabelBox (d.mid i) e d.N d.H (d.midF i)
+  edgeBox : ∀ j s, e.wallValue (p.wall s) ≠ 0 → LabelBox (d.edge j s) e d.N d.H (d.edgeF j s)
+  midInner : ∀ i, Inner (d.midF i)
+  edgeInner : ∀ j s, e.wallValue (p.wall s) ≠ 0 → Inner (d.edgeF j s)
+  midThrough : ∀ i, Through (d.mid i).broad e L 8 ∧ Through (d.mid i).longer e L 16
+  narrower : ∀ i c, (d.mid i).longer.follows c → (d.mid i).broad.follows c
+  edgeThrough : ∀ j s, e.wallValue (p.wall s) ≠ 0 → Through (d.edge j s).broad e L 12
+  midEnd : ∀ i, (d.mid i).broad.patch ((d.mid i).broad.n - 1) = e.near (8 * L) ∧
+    (d.mid i).longer.patch ((d.mid i).longer.n - 1) = e.near (16 * L)
+  edgeEnd : ∀ j s, e.wallValue (p.wall s) ≠ 0 →
+    (d.edge j s).broad.patch ((d.edge j s).broad.n - 1) = e.near (12 * L)
+  midCompact : ∀ i, compactCurves (d.midK i) ∧ ∀ c ∈ d.midK i, c.Simple ∧ c.trace ⊆ half ∧
+    OffTube e 0 (d.mid i).broad 1 c ∧ OffTube e 0 (d.mid i).longer 1 c ∧ Staged e L c ∧
+      Straight (d.mid i).B c
+  edgeCompact : ∀ j s, e.wallValue (p.wall s) ≠ 0 → compactCurves (d.edgeK j s) ∧
+    ∀ c ∈ d.edgeK j s, c.Simple ∧ WallShape p e s c ∧ OffTube e 0 (d.edge j s).broad 1 c ∧
+      Staged e L c ∧ Straight (d.edge j s).B c
+  midRoute : ∀ i, ∀ x ∈ (d.midF i).K, ∃ r, Route (d.mid i).longer e (d.mid i).B δ x r
+  edgeRoute : ∀ j s, e.wallValue (p.wall s) ≠ 0 → ∀ x ∈ (d.edgeF j s).K,
+    ∃ r, Route (d.edge j s).broad e (d.edge j s).B δ x r
+
+/-- `S` stays in the levels `|·| < Λ`, each of its points within the relative distance `ρ` of `c`. -/
+def NearTo (ρ Λ : ℝ) (S : Set Sph) (c : Curve) : Prop :=
+  ∀ z ∈ S, z ≠ pt 0 ∧ z ≠ pole ∧ |level z| < Λ ∧
+    ∃ z' ∈ c.trace, z' ≠ pt 0 ∧ z' ≠ pole ∧ ‖value z' - value z‖ < ρ * ‖value z‖
+
+/-- Everything of the label stays near every curve which uses it (in the label's frame). -/
+def TightOne (ρ L : ℝ) (e : End) (A : ArcLabel) (F : BoxData) (K : Set Curve) (ts : Set Tube) : Prop :=
+  ∀ c, Uses A e c → (∀ x ∈ K, NearTo ρ (30 * L) x.trace c) ∧ (∀ x ∈ F.K, NearTo ρ (30 * L) x.trace c) ∧
+    NearTo ρ (30 * L) A.B.area c ∧ ∀ T ∈ ts, ∀ k, k + 1 < T.n → NearTo ρ (30 * L) (T.patch k) c
+
+/-- The longer tube stays near every curve which passes its own test. -/
+def TightLong (ρ L : ℝ) (e : End) (A : ArcLabel) : Prop :=
+  ∀ c, Uses A e c → A.uses e true c → ∀ k, k + 1 < A.longer.n → NearTo ρ (30 * L) (A.longer.patch k) c
+
+structure Data.Tight (d : Data) (ρ : ℝ) (p : Profile) (e : End) (L : ℝ) : Prop where
+  mid : ∀ i, TightOne ρ L e (d.mid i) (d.midF i) (d.midK i) {(d.mid i).broad}
+  long : ∀ i, TightLong ρ L e (d.mid i)
+  edge : ∀ j s, e.wallValue (p.wall s) ≠ 0 →
+    TightOne ρ L e (d.edge j s) (d.edgeF j s) (d.edgeK j s) {(d.edge j s).broad}
+
+theorem Data.Tight.mono {d : Data} {ρ ρ' : ℝ} {p : Profile} {e : End} {L : ℝ}
+    (h : d.Tight ρ p e L) (hρ : ρ ≤ ρ') : d.Tight ρ' p e L := by
+  have near : ∀ {S c}, NearTo ρ (30 * L) S c → NearTo ρ' (30 * L) S c := by
+    intro S c hS z hz
+    obtain ⟨h1, h2, h3, z', hz', h4, h5, h6⟩ := hS z hz
+    exact ⟨h1, h2, h3, z', hz', h4, h5, h6.trans_le (mul_le_mul_of_nonneg_right hρ (norm_nonneg _))⟩
+  have one : ∀ {A F K ts}, TightOne ρ L e A F K ts → TightOne ρ' L e A F K ts := by
+    intro A F K ts ht c hc
+    obtain ⟨h1, h2, h3, h4⟩ := ht c hc
+    exact ⟨fun x hx => near (h1 x hx), fun x hx => near (h2 x hx), near h3,
+      fun T hT k hk => near (h4 T hT k hk)⟩
+  exact ⟨fun i => one (h.mid i), fun i c hc h2 k hk => near (h.long i c hc h2 k hk),
+    fun j s hs => one (h.edge j s hs)⟩
+
+/-- An edge label of a realized triple is used by a chord: the walk itself, zoomed. -/
+theorem realized_uses {d : Data} {p : Profile} {e : End} {L : ℝ} {T : BandTests} {i h j a b}
+    (hr : d.Realized p e L T i h j a b) :
+    ∀ s, e.wallValue (p.wall s) ≠ 0 → ∃ c, Uses (d.edge h s) e c := by
+  obtain ⟨-, -, -, D, u, w, v, hw, -, -, -, -, -, -, -, f3⟩ := hr
+  intro s hs
+  obtain ⟨hsimple, hhalf⟩ := hw.2 s false
+  exact ⟨_, Lib.N6_5.halfChord_map_dilation hhalf (Real.exp_pos _),
+    Lib.N6_5.simple_map_dilation hsimple (Real.exp_pos _), f3 s hs⟩
+
+/-! ### The labels keep apart -/
+
+section Apart
+open IGBlueprint.Lib.N11_4Apart
+
+/-- Everything of a used label hugs the curve which uses it. -/
+theorem held {ρ L g : ℝ} {e : End} {X : ArcLabel} {F : BoxData} {K : Set Curve} {ts : Set Tube}
+    {c : Curve} (ht : TightOne ρ L e X F K ts) (hu : Uses X e (moveHeight g c)) :
+    (∀ x ∈ K, Hugs ρ (30 * L) g g c x.trace) ∧ Hugs ρ (30 * L) g g c X.B.area ∧
+      ∀ T ∈ ts, ∀ k, k + 1 < T.n → Hugs ρ (30 * L) g g c (closure (T.patch k)) := by
+  obtain ⟨h1, -, h3, h4⟩ := ht _ hu
+  exact ⟨fun x hx => hugs_of_near (h1 x hx), hugs_of_near h3,
+    fun T hT k hk => (hugs_of_near (h4 T hT k hk)).closure⟩
+
+theorem held_long {ρ L g : ℝ} {e : End} {X : ArcLabel} {c : Curve} (ht : TightLong ρ L e X)
+    (hu : Uses X e (moveHeight g c)) (h2 : X.uses e true (moveHeight g c)) :
+    ∀ k, k + 1 < X.longer.n → Hugs ρ (30 * L) g g c (closure (X.longer.patch k)) :=
+  fun k hk => (hugs_of_near (ht _ hu h2 k hk)).closure
+
+theorem closure_patchAt (e : End) (o : ℝ) (T : Tube) (k : ℕ) :
+    closure (patchAt e o T k) = dilation (Real.exp (e.sign * o)) '' closure (T.patch k) :=
+  dil_closure _ _
+
+theorem trace_movedTo (e : End) (o : ℝ) (x : Curve) :
+    (movedTo e o x).trace = dilation (Real.exp (e.sign * o)) '' x.trace :=
+  Lib.N30_2Trace.trace_map x (dil_cont _)
+
+/-- The last patch of a tube moved by `o` misses a box moved by `o'`. -/
+theorem last_box {e : End} {L n o o' : ℝ} {T : Tube} {k : ℕ} {B : EndBox}
+    (hT : T.patch k = e.near (n * L)) (hB : B.area ⊆ band 0 (L / 2)) (hL : 0 < L)
+    (hn : 8 ≤ n) (ho : o' - o ≤ L) :
+    Disjoint (closure (patchAt e o T k)) (boxAt e o' B) := by
+  have e1 : boxAt e o' B = dilation (Real.exp (e.sign * o)) ''
+      (dilation (Real.exp (e.sign * (o' - o))) '' B.area) := by
+    rw [dil_exp_image, ← mul_add, add_sub_cancel]; rfl
+  rw [closure_patchAt, e1, disjoint_image_iff (dil_inj _)]
+  refine disjoint_closure_near hT.subset fun z hz => ?_
+  obtain ⟨w, hw, h0, hl⟩ := box_levels hB z hz
+  have : 8 * L ≤ n * L := mul_le_mul_of_nonneg_right hn hL.le
+  exact ⟨w, hw, h0, by linarith⟩
+
+/-- Two used labels whose curves are far are apart. -/
+theorem apart_pair {ρ L h μ D o o' n n' : ℝ} {e : End} {c c' : Curve} {X Y : ArcLabel}
+    (K : Setting ρ (30 * L) h (40 * L) μ c c') (hL : 0 < L)
+    (r : |e.sign * (D + o) - h| + 30 * L + 1 ≤ 40 * L)
+    (r' : |e.sign * (D + o') - h| + 30 * L + 1 ≤ 40 * L)
+    (ho : o' - o ≤ L) (ho' : o - o' ≤ L)
+    (hA : Hugs ρ (30 * L) (e.sign * (D + o)) (e.sign * (D + o)) c X.B.area)
+    (hA' : Hugs ρ (30 * L) (e.sign * (D + o')) (e.sign * (D + o')) c' Y.B.area)
+    (hT : ∀ k, k + 1 < X.broad.n →
+      Hugs ρ (30 * L) (e.sign * (D + o)) (e.sign * (D + o)) c (closure (X.broad.patch k)))
+    (hT' : ∀ k, k + 1 < Y.broad.n →
+      Hugs ρ (30 * L) (e.sign * (D + o')) (e.sign * (D + o')) c' (closure (Y.broad.patch k)))
+    (hb : X.B.area ⊆ band 0 (L / 2)) (hb' : Y.B.area ⊆ band 0 (L / 2))
+    (hn : 8 ≤ n) (hn' : 8 ≤ n') (hz : X.broad.patch (X.broad.n - 1) = e.near (n * L))
+    (hz' : Y.broad.patch (Y.broad.n - 1) = e.near (n' * L)) : Apart e o o' X Y := by
+  have fr : ∀ v : ℝ, e.sign * D + e.sign * v = e.sign * (D + v) := fun v => (mul_add _ _ _).symm
+  have box : Hugs ρ (30 * L) (e.sign * D) (e.sign * (D + o)) c (boxAt e o X.B) :=
+    hA.frame _ _ (fr o)
+  have box' : Hugs ρ (30 * L) (e.sign * D) (e.sign * (D + o')) c' (boxAt e o' Y.B) :=
+    hA'.frame _ _ (fr o')
+  refine ⟨K.disjoint box box' r r', ?_, ?_⟩
+  · rw [tubeAt, (finite_Iio _).closure_biUnion, disjoint_iUnion₂_left]
+    intro k hk
+    by_cases h1 : k + 1 < X.broad.n
+    · have q : Hugs ρ (30 * L) (e.sign * D) (e.sign * (D + o)) c (closure (patchAt e o X.broad k)) := by
+        rw [closure_patchAt]; exact (hT k h1).frame _ _ (fr o)
+      exact K.disjoint q box' r r'
+    · have : k = X.broad.n - 1 := by
+        have : k < X.broad.n := hk
+        omega
+      subst this
+      exact last_box hz hb' hL hn ho
+  · rw [tubeAt, (finite_Iio _).closure_biUnion, disjoint_iUnion₂_right]
+    intro k hk
+    by_cases h1 : k + 1 < Y.broad.n
+    · have q : Hugs ρ (30 * L) (e.sign * D) (e.sign * (D + o')) c' (closure (patchAt e o' Y.broad k)) := by
+        rw [closure_patchAt]; exact (hT' k h1).frame _ _ (fr o')
+      exact K.disjoint box q r r'
+    · have : k = Y.broad.n - 1 := by
+        have : k < Y.broad.n := hk
+        omega
+      subst this
+      exact (last_box hz' hb hL hn' ho').symm
+
+theorem clear_pair {ρ L h μ D o o' m : ℝ} {e : End} {c c' : Curve} {S T : Tube}
+    (K : Setting ρ (30 * L) h (40 * L) μ c c')
+    (r : |e.sign * (D + o) - h| + 30 * L + 1 ≤ 40 * L)
+    (r' : |e.sign * (D + o') - h| + 30 * L + 1 ≤ 40 * L)
+    (hT : ∀ k, k + 1 < S.n →
+      Hugs ρ (30 * L) (e.sign * (D + o)) (e.sign * (D + o)) c (closure (S.patch k)))
+    (hT' : ∀ k, k + 1 < T.n →
+      Hugs ρ (30 * L) (e.sign * (D + o')) (e.sign * (D + o')) c' (closure (T.patch k))) :
+    Clear e o o' m S T := by
+  intro k l hk hl
+  have fr : ∀ v : ℝ, e.sign * D + e.sign * v = e.sign * (D + v) := fun v => (mul_add _ _ _).symm
+  have q : Hugs ρ (30 * L) (e.sign * D) (e.sign * (D + o)) c (closure (patchAt e o S k)) := by
+    rw [closure_patchAt]; exact (hT k hk).frame _ _ (fr o)
+  have q' : Hugs ρ (30 * L) (e.sign * D) (e.sign * (D + o')) c' (closure (patchAt e o' T l)) := by
+    rw [closure_patchAt]; exact (hT' l hl).frame _ _ (fr o')
+  exact (K.disjoint q q' r r').mono_left sdiff_subset
+
+end Apart
+
+/-! ### Facts for the construction of the data -/
+
+theorem gates_neg (i : Fin 18) : ∃ j, gates j = -gates i := by
+  refine ⟨![0,9,10,11,12,13,14,15,8,1,2,3,4,5,6,7,17,16] i, ?_⟩
+  fin_cases i <;> simp [gates]
+
+theorem gates_sym (e : End) (L : ℝ) : ∀ i, ∃ j, gates j * L = -e.sign * (gates i * L) := by
+  intro i
+  cases e
+  · exact ⟨i, by simp [End.sign]⟩
+  · obtain ⟨j, hj⟩ := gates_neg i
+    exact ⟨j, by simp [End.sign, hj]⟩
+
+theorem gates_val {h : ℝ} (hh : h ∈ ({0, 4, 7, 8, 11, 12, 15, 16} : Set ℝ)) (s : Side) :
+    ∃ i, gates i = s.sign * h :=
+  gates_cover.2 s h hh
+
+theorem common_radius {ι : Type*} [Finite ι] {P : ι → ℝ → Prop}
+    (mono : ∀ i δ δ', 0 < δ' → δ' ≤ δ → P i δ → P i δ') (h : ∀ i, ∃ δ > 0, P i δ) :
+    ∃ δ > 0, ∀ i, P i δ := by
+  choose δ hδ hP using h
+  cases isEmpty_or_nonempty ι
+  · exact ⟨1, one_pos, fun i => isEmptyElim i⟩
+  · have : Fintype ι := Fintype.ofFinite ι
+    have hpos : 0 < Finset.univ.inf' Finset.univ_nonempty δ :=
+      (Finset.lt_inf'_iff _).2 fun i _ => hδ i
+    exact ⟨_, hpos, fun i => mono i _ _ hpos (Finset.inf'_le _ (Finset.mem_univ i)) (hP i)⟩
+
+theorem route_mono {T : Tube} {e : End} {B : EndBox} {δ δ' : ℝ} {x r : Curve} (h : δ' ≤ δ)
+    (hr : Route T e B δ x r) : Route T e B δ' x r := by
+  obtain ⟨a, ha, hb⟩ := hr.room
+  refine ⟨hr.start, hr.finish, hr.simple, hr.inside, hr.off, hr.out, a, ha, fun i hi z hz => ?_⟩
+  exact (inter_subset_inter_left _ fun y hy => lt_of_lt_of_le hy h).trans (hb i hi z hz)
+
+theorem routed_mono {e : End} {δ δ' s t : ℝ} {X : ArcLabel} {FX : BoxData} {Y : Side → ArcLabel}
+    {FY : Side → BoxData} {active : Side → Prop} (h : δ' ≤ δ)
+    (hr : Routed e δ s t X FX Y FY active) : Routed e δ' s t X FX Y FY active := by
+  intro x hx y hy
+  obtain ⟨r, q, h1, h2, h3⟩ := hr x hx y hy
+  exact ⟨r, q, route_mono h h1, fun i hi => route_mono h (h2 i hi), h3⟩
+
+theorem noInterval_mono {c c' : Curve} {s : Side} (h : c'.trace ⊆ c.trace)
+    (hc : noRealInterval c s) : noRealInterval c' s :=
+  subset_eq_empty (interior_mono (inter_subset_inter_left _ (preimage_mono h))) hc
+
+theorem wallShape_mono {p : Profile} {e : End} {s : Side} {c c' : Curve} (h : c'.trace ⊆ c.trace)
+    (hc : WallShape p e s c) : WallShape p e s c' := by
+  unfold WallShape at hc ⊢
+  split_ifs with h0
+  · rw [if_pos h0] at hc
+    exact h.trans hc
+  · rw [if_neg h0] at hc
+    exact ⟨hc.1.mono_left h, noInterval_mono h hc.2⟩
+
+theorem moved_chord {c : Curve} (g : ℝ) (h1 : halfChord c) (h2 : c.Simple) :
+    halfChord (moveHeight g c) ∧ (moveHeight g c).Simple :=
+  ⟨Lib.N6_5.halfChord_map_dilation h1 (Real.exp_pos _),
+    Lib.N6_5.simple_map_dilation h2 (Real.exp_pos _)⟩
+
+/-- What a realized triple gives: the middle, the other middle and the two walks, their labels,
+their separation in the zoom and the points where they meet. -/
+theorem config {p : Profile} {e : End} {L ρ : ℝ} {T : BandTests} {d : Data} {i h j a b}
+    (hT : T.valid p e 40 L (fun i => gates i * L)) (hL : 0 < L) (hρ0 : 0 < ρ)
+    (hρ1 : ρ ≤ 1 / 16) (hρ2 : ρ ≤ T.margin / 16)
+    (hnar : ∀ i c, (d.mid i).longer.follows c → (d.mid i).broad.follows c)
+    (hf : d.Realized p e L T i h j a b) :
+    ∃ (D : ℝ) (u v : Curve) (c : Side → Curve),
+      (0 ≤ (a : ℝ) * L ∧ (a : ℝ) * L ≤ ((max a b : ℕ) : ℝ) * L ∧
+        0 ≤ (b : ℝ) * L ∧ (b : ℝ) * L ≤ ((max a b : ℕ) : ℝ) * L ∧
+        ((max a b : ℕ) : ℝ) * L ≤ L) ∧
+      (Uses (d.mid i) e (moveHeight (e.sign * (D + a * L)) u) ∧
+        (d.mid i).uses e true (moveHeight (e.sign * (D + a * L)) u)) ∧
+      (Uses (d.mid j) e (moveHeight (e.sign * (D + b * L)) v) ∧
+        (d.mid j).uses e true (moveHeight (e.sign * (D + b * L)) v)) ∧
+      (∀ s, e.wallValue (p.wall s) ≠ 0 →
+        Uses (d.edge h s) e (moveHeight (e.sign * (D + (max a b : ℕ) * L)) (c s))) ∧
+      (halfChord u ∧ u.Simple ∧ ∀ s, halfChord (c s) ∧ (c s).Simple) ∧
+      (∀ s, ∀ q ∈ u.trace, q ∈ (c s).trace → q = pt 0 ∨ q = pole) ∧
+      (∀ s s', s ≠ s' → ∀ q ∈ (c s).trace, q ∈ (c s').trace → q = pt 0 ∨ q = pole) ∧
+      (∀ s, Lib.N11_4Apart.Setting ρ (30 * L) (e.sign * (D + a * L)) (40 * L) T.margin u (c s)) ∧
+      (∀ s, Lib.N11_4Apart.Setting ρ (30 * L) (e.sign * (D + b * L)) (40 * L) T.margin v (c s)) ∧
+      ∀ s s', s ≠ s' →
+        Lib.N11_4Apart.Setting ρ (30 * L) (e.sign * (D + a * L)) (40 * L) T.margin (c s) (c s') := by
+  have hμ : 0 < T.margin := hT.1
+  obtain ⟨ha, hb, -, D, u, w, v, hw', hu, hv, -, g1, g2, f1, f2, f3⟩ := hf
+  have cast1 : ∀ n : ℕ, n ≤ 1 → 0 ≤ (n : ℝ) * L ∧ (n : ℝ) * L ≤ L := by
+    intro n hn
+    have : (n : ℝ) ≤ 1 := by exact_mod_cast hn
+    exact ⟨mul_nonneg (Nat.cast_nonneg _) hL.le, mul_le_of_le_one_left hL.le this⟩
+  have mono : ∀ n m : ℕ, n ≤ m → (n : ℝ) * L ≤ (m : ℝ) * L := fun n m h =>
+    mul_le_mul_of_nonneg_right (by exact_mod_cast h) hL.le
+  have hmax : max (D + (a : ℝ) * L) (D + (b : ℝ) * L) = D + ((max a b : ℕ) : ℝ) * L := by
+    rw [max_add_add_left, Nat.cast_max, max_mul_of_nonneg _ _ hL.le]
+  have hw1 := hw'
+  obtain ⟨⟨s1, s2, s3, s4, -⟩, -⟩ := hw1
+  have hc : ∀ s, halfChord (walkArc w s false) ∧ (walkArc w s false).Simple := by
+    intro s
+    cases s
+    · exact ⟨s1, s3⟩
+    · exact ⟨s2, s4⟩
+  have mid : ∀ (i : Fin d.m) (x : ℝ) (u : Curve), halfChord u → u.Simple →
+      (d.mid i).fits e x true u → Uses (d.mid i) e (moveHeight (e.sign * x) u) ∧
+        (d.mid i).uses e true (moveHeight (e.sign * x) u) := by
+    intro i x u h1 h2 h3
+    obtain ⟨m1, m2⟩ := moved_chord (e.sign * x) h1 h2
+    exact ⟨⟨m1, m2, h3.1, h3.2.1, hnar i _ h3.2.2⟩, h3⟩
+  have G1 := Lib.N11_4Apart.far_of_good hT hu.1.1 hv.1.1 s1 s2 g1
+  have G2 := Lib.N11_4Apart.far_of_good hT hu.1.1 hv.1.1 s1 s2 g2
+  have set : ∀ (h : ℝ) (c c' : Curve), halfChord c → halfChord c' →
+      Lib.N11_4Apart.Far T.margin h (40 * L) c c' →
+      Lib.N11_4Apart.Setting ρ (30 * L) h (40 * L) T.margin c c' :=
+    fun h c c' h1 h2 h3 => ⟨hρ0.le, hρ1, hρ2, hμ, h3, h1.2.2, h2.2.2⟩
+  refine ⟨D, u, v, fun s => walkArc w s false,
+    ⟨(cast1 a ha).1, mono _ _ (le_max_left _ _), (cast1 b hb).1, mono _ _ (le_max_right _ _),
+      (cast1 _ (max_le ha hb)).2⟩,
+    mid i _ u hu.1.1 hu.1.2.1 f1, mid j _ v hv.1.1 hv.1.2.1 f2, fun s hs => ?_,
+    ⟨hu.1.1, hu.1.2.1, hc⟩, fun s => Lib.N11_4Sp.central_meet hw' hu s,
+    fun s s' hss => Lib.N11_4Sp.walk_meet hw' hss, fun s => ?_, fun s => ?_, fun s s' hss => ?_⟩
+  · have f := f3 s hs
+    rw [hmax] at f
+    obtain ⟨m1, m2⟩ := moved_chord (e.sign * (D + (max a b : ℕ) * L)) (hc s).1 (hc s).2
+    exact ⟨m1, m2, f⟩
+  · refine set _ _ _ hu.1.1 (hc s).1 ?_
+    cases s
+    · exact G1.1
+    · exact G1.2.1
+  · refine set _ _ _ hv.1.1 (hc s).1 ?_
+    cases s
+    · exact G2.2.2.1
+    · exact G2.2.2.2.1
+  · refine set _ _ _ (hc s).1 (hc s').1 ?_
+    cases s <;> cases s'
+    · exact absurd rfl hss
+    · exact G1.2.2.2.2
+    · exact G1.2.2.2.2.symm
+    · exact absurd rfl hss
+
+/-- The distance in levels of two zooms of one configuration. -/
+theorem level_near {e : End} {D L o k : ℝ} (h1 : 0 ≤ o) (h2 : o ≤ L) (h3 : 0 ≤ k) (h4 : k ≤ L)
+    (hL : 1 ≤ L) : |e.sign * (D + o) - e.sign * (D + k)| + 30 * L + 1 ≤ 40 * L := by
+  have s1 : |e.sign| = 1 := by cases e <;> norm_num [End.sign]
+  have : |e.sign * (D + o) - e.sign * (D + k)| ≤ L := by
+    rw [← mul_sub, abs_mul, s1, one_mul, add_sub_add_left_eq_sub, abs_le]
+    constructor <;> linarith
+  linarith
+
+/-! ### One label from one cell -/
+
+section OneCell
+open IGBlueprint.Lib.N11_4La
+open IGBlueprint.Lib.N11_4Md (box box_cont box_inj box_openEmbedding turn_cont turn_turn tubeOf)
+
+variable {e : End} {L r n1 n2 r' ρ δ : ℝ} {μ c0 : Curve} {Λ : Set Curve}
+
+/-- The label of a cell and one compact piece of its arcs. -/
+def cellLabel (L : ℝ) (C : Lib.N11_4Fam.Cell e L r n1 n2 μ) (P : Set Curve) : ArcLabel :=
+  ⟨box e C.H, checkArc e L P, broad C, longer C⟩
+
+theorem cell_box (C : Lib.N11_4Fam.Cell e L r n1 n2 μ) (hL : 0 < L) (h1 : 1 ≤ n1)
+    (hΛc : IsCompact Λ) (hΛ : Sound e L Λ) (c0 : Curve) {N : ℕ} (hN : C.K + 2 ≤ N) :
+    ∃ G : BoxData, G.box = box e C.H ∧ G.endAt = e ∧ G.outer = broad C ∧
+      G.K = crossings (box e C.H) (piece C Λ c0 r') ∧ Lib.N11_4R.boxValid G N (L / 2) ∧ Inner G ∧
+      G.fixed.launch ∈ G.box.F '' {z ∈ EndBox.frame | 2 < z.re} := by
+  obtain ⟨f, hfg, hfw, hfl, hfgo, hfr⟩ := fixed_chart C
+  have hBv := box_valid' C
+  obtain ⟨tv, tn, t0, -, -, -, -, tw, tex⟩ := tube_of_cell C hL h1 C.MK
+  have hP : ∀ x ∈ piece C Λ c0 r', x.Simple := fun x hx => (piece_arc C hΛ hx).1
+  have h3 : (⟨3, 0⟩ : ℂ) ∈ EndBox.frame := ⟨⟨by norm_num, by norm_num⟩, by norm_num⟩
+  let F0 : BoxData := ⟨box e C.H, e, broad C, ⟨1, fun _ => ∅⟩,
+    crossings (box e C.H) (piece C Λ c0 r'), f⟩
+  have hbv : Lib.N11_4R.boxValid F0 N (L / 2) := by
+    refine ⟨hBv, area_band C hL, tv, ?_, ⟨Nat.zero_lt_one, fun _ _ => isOpen_empty⟩, ?_,
+      Lib.N10_9Fin.compact_curves (crossings_compact (box_cont e C.H) (piece_compact C hΛc c0)),
+      fun x hx => (crossings_good hP hBv.2.1 hx).1, hfg, hfw, ?_, tw, tex, ?_⟩
+    · show (broad C).n ≤ N
+      rw [show (broad C).n = C.M + 2 from tn]
+      exact (Nat.add_le_add_right C.MK 2).trans hN
+    · show 1 ≤ N
+      omega
+    · show f.launch ∈ (box e C.H).F '' EndBox.frame
+      exact ⟨_, h3, hfl.symm⟩
+    · intro c hc
+      obtain ⟨a, ⟨a0, a1, -⟩, h⟩ := hc
+      have h0 := h 0 Nat.zero_lt_one
+      change a 1 = 1 at a1
+      rw [zero_add, a0, a1, StrongMarkov.part_zero_one'] at h0
+      exact (empty_disjoint _).mono_left h0
+  have hopen : IsOpen (F0.box.F '' tipPatch (1 / 4)) := by
+    refine (box_openEmbedding e C.H).isOpenMap _ ?_
+    exact (isOpen_Ioo.preimage Complex.continuous_re).inter
+      (isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const)
+  have hfin : ∀ c ∈ F0.K, c.finish ∈ F0.box.F '' tipPatch (1 / 4) := by
+    intro c hc
+    refine image_mono (fun z hz => ?_) (crossings_good hP hBv.2.1 hc).2
+    refine ⟨?_, hz.2.trans_lt (by norm_num)⟩
+    rw [hz.1]
+    exact ⟨by norm_num, by norm_num⟩
+  have hfix : ∃ s ∈ Ioo (5 / 2 : ℝ) 4, F0.fixed.launch = F0.box.F ⟨s, 0⟩ ∧
+      F0.fixed.goal = F0.box.F ⟨-1, 0⟩ ∧
+      F0.fixed.region = F0.box.F '' {z : ℂ | z.re ∈ Ioo (-1) s ∧ |z.im| < 2} :=
+    ⟨3, ⟨by norm_num, by norm_num⟩, hfl, hfgo, hfr⟩
+  have hstart : closure (F0.outer.patch 0) ⊆ F0.box.F '' {z ∈ EndBox.frame | |z.im| ≤ 2} := by
+    show closure ((broad C).patch 0) ⊆ _
+    rw [show (broad C).patch 0 = (box e C.H).F '' boxPatch from t0]
+    exact patch0_closure C
+  obtain ⟨g1, g2⟩ := inner_tip hbv (by norm_num : (1 / 4 : ℝ) ∈ Ioo (0 : ℝ) 1) hopen hfin hfix
+    hstart
+  refine ⟨_, ?_, ?_, ?_, ?_, g1, g2, ?_⟩
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · show f.launch ∈ (box e C.H).F '' {z ∈ EndBox.frame | 2 < z.re}
+    exact ⟨⟨3, 0⟩, ⟨h3, by norm_num⟩, hfl.symm⟩
+
+/-- A chord which uses the label has an arc of the piece inside it. -/
+theorem used_arc (C : Lib.N11_4Fam.Cell e L r n1 n2 μ) (hΛ : Sound e L Λ) {c : Curve}
+    {extra : Bool} (hu : (cellLabel L C (piece C Λ c0 r')).uses e extra c) :
+    ∃ y ∈ piece C Λ c0 r', y.start ∈ (box e C.H).v ∧ y.trace ⊆ c.trace ∧
+      ((box e C.H).toV (e.outward c)).rev.trace ⊆ c.trace := by
+  obtain ⟨hp, hchk, -⟩ := hu
+  have hy : ((box e C.H).fromV (e.outward c)).through (e.near (-(20 * L)))ᶜ ∈
+      piece C Λ c0 r' := hchk.1
+  have h1 := (crossing_mem C hΛ hp hy).2
+  rw [trace_outward] at h1
+  refine ⟨_, hy, piece_start C hy, h1, ?_⟩
+  obtain ⟨T, σ, hc, -⟩ := Lib.N11_3Fin.exists_cut (box_valid' C) (e.outward c)
+  rw [Lib.N10_7Fin.rev_trace, hc.toV, ← trace_outward e c]
+  exact Lib.N46_1.part_trace_subset (e.outward c) 0 σ
+
+theorem near_trans {S : Set Sph} {c c' : Curve} (h : Near ρ L S c') (hc : c'.trace ⊆ c.trace) :
+    NearTo ρ (30 * L) S c := by
+  intro z hz
+  obtain ⟨h1, h2, h3, z', hz', h4⟩ := h z hz
+  exact ⟨h1, h2, h3, z', hc hz', h4⟩
+
+/-- The patches of a tube of the cell, but the last, stay near a chord whose arc it follows. -/
+theorem near_tube (C : Lib.N11_4Fam.Cell e L r n1 n2 μ) (hs : Scale ρ L δ r r') (hL : 0 < L)
+    {n : ℝ} (hn : 1 ≤ n) {M : ℕ} (hM : M ≤ C.K) {y c z : Curve} (hy : y ∈ piece C Λ c0 r')
+    (hv : y.start ∈ (box e C.H).v) (hyc : y.trace ⊆ c.trace) (hz : z.trace ⊆ c.trace)
+    (hf : (tubeOf e C.H μ C.p C.ρ L n M).follows z) :
+    ∀ k, k + 1 < (tubeOf e C.H μ C.p C.ρ L n M).n →
+      NearTo ρ (30 * L) ((tubeOf e C.H μ C.p C.ρ L n M).patch k) c := by
+  obtain ⟨-, tn, t0, -⟩ := tube_of_cell C hL hn hM
+  intro k hk
+  rw [show (tubeOf e C.H μ C.p C.ρ L n M).n = M + 2 from tn] at hk
+  rcases Nat.eq_zero_or_pos k with rfl | hk0
+  · refine near_trans (c' := c) (near_box C hs hy hv hyc ?_) Subset.rfl
+    rw [show (tubeOf e C.H μ C.p C.ρ L n M).patch 0 = (box e C.H).F '' boxPatch from t0]
+    exact image_mono fun w hw => Lib.N11_4Md.frame_ball (Lib.N11_4Md.boxPatch_frame hw)
+  · exact near_trans (near_patch C hs hM hk0.ne' (by omega) hf) hz
+
+theorem cell_tight (C : Lib.N11_4Fam.Cell e L r n1 n2 μ) (hs : Scale ρ L δ r r') (hL : 0 < L)
+    (h1 : 1 ≤ n1) (h2 : 1 ≤ n2) (hΛ : Sound e L Λ) {F : BoxData}
+    (hF : F.K = crossings (box e C.H) (piece C Λ c0 r')) :
+    TightOne ρ L e (cellLabel L C (piece C Λ c0 r')) F (piece C Λ c0 r') {broad C} ∧
+      TightLong ρ L e (cellLabel L C (piece C Λ c0 r')) := by
+  constructor
+  · intro c hc
+    have hu : (cellLabel L C (piece C Λ c0 r')).uses e false c := hc.2.2
+    obtain ⟨y, hy, hv, hyc, hz⟩ := used_arc C hΛ hu
+    refine ⟨fun x hx => near_trans (near_arcs C hs hΛ hy hyc hx Subset.rfl) Subset.rfl,
+      fun x hx => ?_, ?_, fun T hT => ?_⟩
+    · rw [hF] at hx
+      obtain ⟨⟨m, hm, a, -, b, -, -, rfl⟩, -⟩ := hx
+      exact near_trans (near_arcs C hs hΛ hy hyc hm (Lib.N46_1.part_trace_subset m a b))
+        Subset.rfl
+    · exact near_trans (near_box C hs hy hv hyc
+        (image_mono fun w hw => Lib.N11_4Md.frame_ball hw)) Subset.rfl
+    · obtain rfl := mem_singleton_iff.1 hT
+      have hfol : (broad C).follows ((box e C.H).toV (e.outward c)).rev := hu.2.2
+      exact near_tube C hs hL h1 C.MK hy hv hyc hz hfol
+  · intro c hc h2u
+    obtain ⟨y, hy, hv, hyc, hz⟩ := used_arc C hΛ h2u
+    have hfol : (longer C).follows ((box e C.H).toV (e.outward c)).rev := h2u.2.2
+    exact near_tube C hs hL h2 le_rfl hy hv hyc hz hfol
+
+theorem cell_through (C : Lib.N11_4Fam.Cell e L r n1 n2 μ) (hL : 0 < L) {n : ℝ} (hn : 1 ≤ n)
+    {M : ℕ} (hM : M ≤ C.K) : Through (tubeOf e C.H μ C.p C.ρ L n M) e L n := by
+  obtain ⟨tv, -, -, tlast, tdisj, tnear, -⟩ := tube_of_cell C hL hn hM
+  exact Lib.N11_4.through_of tv hL tlast tdisj fun i hi =>
+    inter_subset_left.trans ((tnear i hi).trans (Lib.N11_4Md.near_mono (by linarith)))
+
+theorem patchAt_zero (e : End) (T : Tube) (k : ℕ) : patchAt e 0 T k = T.patch k := by
+  unfold patchAt
+  rw [mul_zero, Real.exp_zero]
+  exact (image_congr fun p _ => Lib.N11_4Sp.dil_one p).trans (image_id' _)
+
+theorem cell_arcs (C : Lib.N11_4Fam.Cell e L r n1 n2 μ) (hΛ : Sound e L Λ) {x : Curve}
+    (hx : x ∈ piece C Λ c0 r') :
+    x.Simple ∧ OffTube e 0 (broad C) 1 x ∧ OffTube e 0 (longer C) 1 x ∧ Staged e L x ∧
+      Straight (box e C.H) x := by
+  obtain ⟨h1, h2, h3, h4⟩ := piece_arc C hΛ hx
+  refine ⟨h1, fun k hk hk' => ?_, fun k hk hk' => ?_, h2, h3⟩
+  · rw [patchAt_zero]
+    exact (h4 k hk).1 hk'
+  · rw [patchAt_zero]
+    exact (h4 k hk).2 hk'
+
+/-- An arc of a piece is part of one of the chords of the family. -/
+theorem cell_under (C : Lib.N11_4Fam.Cell e L r n1 n2 μ) {K : Set Curve} {ι : Type} {g : ι → ℝ}
+    {x : Curve} (hx : x ∈ piece C (Lib.N11_4Fam.Fam e L g K) c0 r') :
+    ∃ c ∈ K, x.trace ⊆ c.trace := by
+  obtain ⟨y, ⟨⟨m, hm, a, -, b, -, -, rfl⟩, -⟩, rfl⟩ := hx.1
+  obtain ⟨c, hc, rfl⟩ := hm.1.1
+  refine ⟨c, hc, ?_⟩
+  rw [Lib.N30_2Trace.trace_map _ (turn_cont e)]
+  rintro _ ⟨w, hw, rfl⟩
+  have h := Lib.N46_1.part_trace_subset (Lib.N11_4Ar.model e c) a b hw
+  have hm : (Lib.N11_4Ar.model e c).trace = e.turn '' (e.outward c).trace :=
+    Lib.N30_2Trace.trace_map _ (turn_cont e)
+  rw [hm] at h
+  obtain ⟨v, hv, rfl⟩ := h
+  rw [turn_turn, ← trace_outward e c]
+  exact hv
+
+/-- The routes of a box can be laid for any chord which uses the label. -/
+theorem cell_ready (C : Lib.N11_4Fam.Cell e L r n1 n2 μ) (hL : 0 < L) (h1 : 1 ≤ n1)
+    (h2 : 1 ≤ n2) (hΛ : Sound e L Λ) {F : BoxData}
+    (hF : F.K = crossings (box e C.H) (piece C Λ c0 r')) {long : Bool} {a : Curve}
+    (ha : halfChord a) (has : a.Simple)
+    (hu : (cellLabel L C (piece C Λ c0 r')).uses e long a) :
+    Lib.N11_4Rs.Ready e (box e C.H) (if long then longer C else broad C) a F.K
+      (closure (⋃ x ∈ F.K, x.trace)) := by
+  have htube : (if long then longer C else broad C).valid ∧
+      (∀ s < (1 / 2 : ℝ), (box e C.H).F '' Lib.N11_4Ro.square s ⊆
+        (if long then longer C else broad C).patch 0) ∧
+      ∀ i, 1 ≤ i → i < (if long then longer C else broad C).n → ∀ s < (1 / 2 : ℝ),
+        Disjoint ((if long then longer C else broad C).patch i)
+          ((box e C.H).F '' Lib.N11_4Ro.square s) := by
+    cases long
+    · exact ⟨(tube_of_cell C hL h1 C.MK).1, (route_tube C hL h1 C.MK).1,
+        (route_tube C hL h1 C.MK).2⟩
+    · exact ⟨(tube_of_cell C hL h2 le_rfl).1, (route_tube C hL h2 le_rfl).1,
+        (route_tube C hL h2 le_rfl).2⟩
+  obtain ⟨hp, hchk, hfol⟩ := hu
+  have hy : ((box e C.H).fromV (e.outward a)).through (e.near (-(20 * L)))ᶜ ∈
+      piece C Λ c0 r' := hchk.1
+  refine ⟨box_openEmbedding e C.H, (box_valid' C).2.2, htube.1, htube.2.1, htube.2.2, ha, has,
+    hp, hfol, ?_, fun x hx => ?_, isClosed_closure⟩
+  · rw [hF]
+    exact (crossing_mem C hΛ hp hy).1
+  · have hx' := hx
+    rw [hF] at hx'
+    exact ⟨hx'.2.1.1, hx'.2.2, (subset_iUnion₂ (s := fun x (_ : x ∈ F.K) => x.trace) x hx).trans
+      subset_closure⟩
+
+end OneCell
+
+/-! ### The labels and their data -/
+
+open IGBlueprint.Lib.N11_4La in
+open IGBlueprint.Lib.N11_4Md (box) in
+set_option maxHeartbeats 1600000 in
+theorem geom_labels (p : Profile) (hp : p.valid) (hw : p.one = none) :
+    ∀ᶠ L : ℝ in atTop, ∀ (e : End) (T : BandTests), T.valid p e 40 L (fun i => gates i * L) →
+      ∀ ρ : ℝ, 0 < ρ → ∃ (d : Data) (δ : ℝ), 0 < δ ∧ Geom d p e L δ ∧ d.Tight ρ p e L ∧
+        (∀ i h j a b, d.Realized p e L T i h j a b →
+          Routed e δ (a * L) ((max a b : ℕ) * L) (d.mid i) (d.midF i) (d.edge h) (d.edgeF h)
+            (fun s => e.wallValue (p.wall s) ≠ 0)) ∧
+        (∀ V, Good T V → ∃ i, (d.mid i).uses e true V.1) ∧
+        ∀ V, Good T V → ∃ h, ∀ s, e.wallValue (p.wall s) ≠ 0 →
+          (d.edge h s).uses e false (shieldArc V s) := by
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with L hL1
+  intro e T hT ρg hρg
+  have hL : 0 < L := by linarith
+  have hμ : 0 < T.margin := hT.1
+  set ρ : ℝ := min ρg (min T.margin 1 / 16) with hρdef
+  have hρ0 : 0 < ρ := lt_min hρg (div_pos (lt_min hμ one_pos) (by norm_num))
+  have hρ1 : ρ ≤ 1 / 16 := (min_le_right _ _).trans
+    (div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num))
+  have hρ2 : ρ ≤ T.margin / 16 := (min_le_right _ _).trans
+    (div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num))
+  obtain ⟨δ0, hδ0, rel⟩ := Lib.N11_4Re.rel_of_sdist (25 * L)
+    (lt_min hρ0 (by norm_num : (0 : ℝ) < 1 / 2))
+  have hs : Scale ρ L δ0 (δ0 / 4) (δ0 / 4) := ⟨hL1, hδ0, rel, le_rfl, le_rfl⟩
+  have hr : 0 < δ0 / 4 := by linarith
+  have : Finite Side := Finite.of_injective (fun s => s.select false true) (by
+    intro a b h
+    cases a <;> cases b <;> first | rfl | exact absurd h (by decide))
+  -- the middle and the active shields
+  set κ := Option {s : Side // e.wallValue (p.wall s) ≠ 0} with hκ
+  let KK : κ → Set Curve := fun k => k.elim T.middle (fun s => T.edge s.1)
+  let n1 : κ → ℝ := fun k => k.elim 8 (fun _ => 12)
+  let n2 : κ → ℝ := fun k => k.elim 16 (fun _ => 12)
+  let g : Fin 18 → ℝ := fun i => gates i * L
+  let Λ : κ → Set Curve := fun k => Lib.N11_4Fam.Fam e L g (KK k)
+  have fam : ∀ k, T.family (KK k) := by
+    rintro (_ | s)
+    exacts [hT.2.2.2.1, (hT.2.2.2.2.2.1 s.1).1]
+  have hΛc : ∀ k, IsCompact (Λ k) := fun k => Lib.N11_4Fam.fam_compact (fam k).1 e L g
+  have g0 : ∃ i, g i = 0 := ⟨0, show (0 : ℝ) * L = 0 from zero_mul L⟩
+  have g20 : ∃ i, g i = -(20 * L) := ⟨17, show (-20 : ℝ) * L = -(20 * L) by ring⟩
+  have g4 : ∃ i, g i = -(4 * L) := ⟨9, show (-4 : ℝ) * L = -(4 * L) by ring⟩
+  have g7 : ∃ i, g i = 7 * L := ⟨2, show (7 : ℝ) * L = 7 * L from rfl⟩
+  have simple : ∀ k, ∀ c ∈ KK k, c.Simple := fun k c hc => ((fam k).2 c hc).1
+  have good : ∀ k, ∀ m ∈ Λ k, Lib.N11_4Fam.Good e L m ∧ Lib.N11_4Fam.Anchored L m := by
+    intro k m hm
+    obtain ⟨hg, c, hc, rfl⟩ := Lib.N11_4Fam.good_of_fam hL (simple k) g0 g20 g4 g7 hm
+    refine ⟨hg, ?_⟩
+    rcases k with _ | s
+    · exact Lib.N11_4Fam.anchored_open hL (simple none c hc) (hT.2.2.2.2.1 c hc) hg
+    · have w := (hT.2.2.2.2.2.1 s.1).2 c hc
+      have hd : e.displacement (p.wall s.1) ≠ 0 := by
+        have := s.2
+        cases e <;> simpa [End.wallValue, End.displacement] using this
+      unfold WallShape at w
+      rw [if_neg hd] at w
+      exact Lib.N11_4Fam.anchored_closed hL (simple _ c hc)
+        (((fam _).2 c hc).2.trans inter_subset_left) w.1 w.2 hg
+  have sound : ∀ k, Sound e L (Λ k) := by
+    intro k m hm
+    obtain ⟨hg, c, hc, rfl⟩ := Lib.N11_4Fam.good_of_fam hL (simple k) g0 g20 g4 g7 hm
+    exact ⟨c, rfl, simple k c hc, hg⟩
+  have h1 : ∀ k, 1 ≤ n1 k := by rintro (_ | s) <;> norm_num [n1]
+  have h2 : ∀ k, 1 ≤ n2 k := by rintro (_ | s) <;> norm_num [n2]
+  have h12 : ∀ k, n1 k ≤ n2 k := by rintro (_ | s) <;> norm_num [n1, n2]
+  have h19 : ∀ k, n2 k ≤ 19 := by rintro (_ | s) <;> norm_num [n2]
+  -- the cells and the pieces
+  choose TT C S hmem hnet hS using fun k =>
+    Lib.N11_4Fam.exists_pieces (e := e) (r := δ0 / 4) (r' := δ0 / 4) hL hr hr (h1 k) (h12 k)
+      (h19 k) (hΛc k) (good k)
+  let J : κ → Type := fun k => Σ μ : TT k, {c // c ∈ S k μ}
+  let P : ∀ k, J k → Set Curve := fun k j => piece (C k j.1) (Λ k) j.2.1 (δ0 / 4)
+  let lab : ∀ k, J k → ArcLabel := fun k j => cellLabel L (C k j.1) (P k j)
+  have : Fintype κ := Fintype.ofFinite κ
+  set N : ℕ := 2 + ∑ k : κ, ∑ μ : TT k, (C k μ).K with hNdef
+  have hN : ∀ k (μ : TT k), (C k μ).K + 2 ≤ N := by
+    intro k μ
+    have a := Finset.single_le_sum (f := fun μ : TT k => (C k μ).K) (fun _ _ => Nat.zero_le _)
+      (Finset.mem_univ μ)
+    have b := Finset.single_le_sum (f := fun k : κ => ∑ μ : TT k, (C k μ).K)
+      (fun _ _ => Nat.zero_le _) (Finset.mem_univ k)
+    omega
+  choose G gbox gend gout gK gvalid ginner glaunch using fun (k : κ) (j : J k) =>
+    cell_box (r' := δ0 / 4) (C k j.1) hL (h1 k) (hΛc k) (sound k) j.2.1 (hN k j.1)
+  have lbox : ∀ k j, LabelBox (lab k j) e N (L / 2) (G k j) := by
+    intro k j
+    refine ⟨gbox k j, gend k j, gout k j, gvalid k j, glaunch k j, fun c _ _ hu => ?_⟩
+    rw [gbox k j, gK k j]
+    obtain ⟨hpass, hchk, -⟩ := hu
+    exact (crossing_mem (C k j.1) (sound k) hpass hchk.1).1
+  -- a chord which passes the tests of one kind uses a label of that kind
+  have catch_ : ∀ k c, halfChord c → c.Simple → subarcIn (KK k) (40 * L) T.margin c →
+      (∀ i, noReturn (g i) (L / 10) c) → ∃ j : J k, (lab k j).uses e k.isNone c := by
+    intro k c _ hcs hsub hret
+    obtain ⟨u, t, hu, hut, ht, hK, hbef, haft⟩ := hsub
+    obtain ⟨hm, a, b, ha, hab, hb, hmid, hout⟩ := Lib.N11_4Fam.mem_fam (e := e) hL hμ
+      (gates_sym e L) hcs hu hut ht hK hbef haft hret
+    obtain ⟨μ, hμd⟩ := hnet k _ hm
+    rw [hmid] at hm hμd
+    obtain ⟨hP, hbr, hlo, α, hα, β, hβ, hαβ, -, hfromV, hthr, -, -, harc⟩ :=
+      Lib.N11_4Fam.arc_of_fit hL (C k μ) (Λ := Λ k) (d := e.outward c)
+        (Lib.N11_4Ce.simple_outward e hcs) ha hab hb hm hμd hout
+    obtain ⟨c0, hc0, hdist⟩ := (hS k μ).2 _ harc
+    have hy : (e.outward c).part α β ∈ piece (C k μ) (Λ k) c0 (δ0 / 4) :=
+      ⟨harc, Metric.mem_closedBall.2 hdist⟩
+    refine ⟨⟨μ, c0, hc0⟩, hP.passes, ?_, ?_⟩
+    · show (box e (C k μ).H).fromV (e.outward c) ∈ checkArc e L (P k ⟨μ, c0, hc0⟩)
+      rw [hfromV]
+      refine ⟨?_, fun h hh s => ?_⟩
+      · rw [hthr]
+        exact hy
+      · have hh' : h ∈ ({0, 4, 7, 8, 11, 12, 15, 16} : Set ℝ) := by
+          simp only [mem_insert_iff, mem_singleton_iff] at hh ⊢
+          rcases hh with rfl | rfl | rfl <;> norm_num
+        obtain ⟨i, hi⟩ := gates_val hh' s
+        obtain ⟨j, hj⟩ := gates_sym e L i
+        have hr' := hret j
+        rw [show g j = -e.sign * (s.sign * (h * L)) by
+          show gates j * L = _
+          rw [hj, hi]; ring] at hr'
+        have hm' := Lib.N11_4Ar.noReturn_model (e := e) (c := c) (a := s.sign * (h * L))
+          (d := L / 10) (by positivity) hr'
+        exact Lib.N11_4Fam.ret_arc (e := e) (d := e.outward c) (by positivity) hα.1 hα.2 le_rfl
+          hm'
+    · rcases k with _ | s
+      · exact hlo
+      · exact hbr
+  -- the used labels
+  let U : κ → Type := fun k => {j : J k // ∃ c, halfChord c ∧ c.Simple ∧ (lab k j).uses e k.isNone c}
+  have : ∀ k, Finite (J k) := fun k => by dsimp only [J]; infer_instance
+  have : ∀ k, Finite (U k) := fun k => by dsimp only [U]; infer_instance
+  let Uw := ∀ a : {s : Side // e.wallValue (p.wall s) ≠ 0}, U (some a)
+  have : Finite Uw := by dsimp only [Uw]; infer_instance
+  let em : U none ≃ Fin (Nat.card (U none)) := Finite.equivFin _
+  let ew : Uw ≃ Fin (Nat.card Uw) := Finite.equivFin _
+  let junkT : Tube := ⟨1, fun _ => ∅⟩
+  let junkL : ArcLabel := ⟨box e (Homeomorph.refl ℂ), ∅, junkT, junkT⟩
+  let junkF : BoxData := ⟨box e (Homeomorph.refl ℂ), e, junkT, junkT, ∅, ⟨Word.bare, id⟩⟩
+  set d : Data :=
+    { m := Nat.card (U none)
+      w := Nat.card Uw
+      N := N
+      H := L / 2
+      mid := fun i => lab none (em.symm i).1
+      edge := fun h s => if hs : e.wallValue (p.wall s) ≠ 0 then
+        lab (some ⟨s, hs⟩) (ew.symm h ⟨s, hs⟩).1 else junkL
+      midF := fun i => G none (em.symm i).1
+      edgeF := fun h s => if hs : e.wallValue (p.wall s) ≠ 0 then
+        G (some ⟨s, hs⟩) (ew.symm h ⟨s, hs⟩).1 else junkF
+      midK := fun i => P none (em.symm i).1
+      edgeK := fun h s => if hs : e.wallValue (p.wall s) ≠ 0 then
+        P (some ⟨s, hs⟩) (ew.symm h ⟨s, hs⟩).1 else ∅ } with hd
+  have edge_eq : ∀ h s (hs : e.wallValue (p.wall s) ≠ 0),
+      d.edge h s = lab (some ⟨s, hs⟩) (ew.symm h ⟨s, hs⟩).1 := fun h s hs => dif_pos hs
+  have edgeF_eq : ∀ h s (hs : e.wallValue (p.wall s) ≠ 0),
+      d.edgeF h s = G (some ⟨s, hs⟩) (ew.symm h ⟨s, hs⟩).1 := fun h s hs => dif_pos hs
+  have edgeK_eq : ∀ h s (hs : e.wallValue (p.wall s) ≠ 0),
+      d.edgeK h s = P (some ⟨s, hs⟩) (ew.symm h ⟨s, hs⟩).1 := fun h s hs => dif_pos hs
+  -- the clauses of one label
+  have basic : ∀ k j, (lab k j).B.valid ∧ (lab k j).B.area ⊆ band 0 (L / 2) ∧
+      (lab k j).broad.valid ∧ (lab k j).longer.valid := fun k j =>
+    ⟨box_valid' (C k j.1), area_band (C k j.1) hL, (tube_of_cell (C k j.1) hL (h1 k) (C k j.1).MK).1,
+      (tube_of_cell (C k j.1) hL (h2 k) le_rfl).1⟩
+  have nears : ∀ k j, ∀ T' ∈ ({(lab k j).broad, (lab k j).longer} : Set Tube), ∀ i < T'.n,
+      T'.patch i ∩ closure half ⊆ e.near (-L) := by
+    intro k j T' hT' i hi
+    rcases hT' with rfl | hT'
+    · exact inter_subset_left.trans
+        ((tube_of_cell (C k j.1) hL (h1 k) (C k j.1).MK).2.2.2.2.2.1 i hi)
+    · obtain rfl := mem_singleton_iff.1 hT'
+      exact inter_subset_left.trans
+        ((tube_of_cell (C k j.1) hL (h2 k) le_rfl).2.2.2.2.2.1 i hi)
+  have thr : ∀ k j, Through (lab k j).broad e L (n1 k) ∧ Through (lab k j).longer e L (n2 k) :=
+    fun k j => ⟨cell_through (C k j.1) hL (h1 k) (C k j.1).MK,
+      cell_through (C k j.1) hL (h2 k) le_rfl⟩
+  have ends : ∀ k j, (lab k j).broad.patch ((lab k j).broad.n - 1) = e.near (n1 k * L) ∧
+      (lab k j).longer.patch ((lab k j).longer.n - 1) = e.near (n2 k * L) := fun k j =>
+    ⟨(tube_of_cell (C k j.1) hL (h1 k) (C k j.1).MK).2.2.2.1,
+      (tube_of_cell (C k j.1) hL (h2 k) le_rfl).2.2.2.1⟩
+  have compact : ∀ k j, compactCurves (P k j) := fun k j =>
+    Lib.N10_9Fin.compact_curves (piece_compact (C k j.1) (hΛc k) j.2.1)
+  have under : ∀ k j, ∀ x ∈ P k j, ∃ c ∈ KK k, x.trace ⊆ c.trace := fun k j x hx =>
+    cell_under (C k j.1) hx
+  have arcs_ : ∀ k j, ∀ x ∈ P k j, x.Simple ∧ OffTube e 0 (lab k j).broad 1 x ∧
+      OffTube e 0 (lab k j).longer 1 x ∧ Staged e L x ∧ Straight (lab k j).B x :=
+    fun k j x hx => cell_arcs (C k j.1) (sound k) hx
+  have tight : ∀ k j, TightOne ρ L e (lab k j) (G k j) (P k j) {(lab k j).broad} ∧
+      TightLong ρ L e (lab k j) := fun k j =>
+    cell_tight (C k j.1) hs hL (h1 k) (h2 k) (sound k) (gK k j)
+  have ready : ∀ k j (a : Curve), halfChord a → a.Simple → (lab k j).uses e k.isNone a →
+      Lib.N11_4Rs.Ready e (lab k j).B (if k.isNone then (lab k j).longer else (lab k j).broad) a
+        (G k j).K (closure (⋃ x ∈ (G k j).K, x.trace)) := fun k j a ha has hu =>
+    cell_ready (C k j.1) hL (h1 k) (h2 k) (sound k) (gK k j) ha has hu
+  have narrower : ∀ i c, (d.mid i).longer.follows c → (d.mid i).broad.follows c :=
+    fun i c hc => (C none (em.symm i).1.1).fol c hc
+  -- routes for one label
+  have single : ∀ k (u : U k), ∃ δ > 0, ∀ x ∈ (G k u.1).K, ∃ r,
+      Route (if k.isNone then (lab k u.1).longer else (lab k u.1).broad) e (lab k u.1).B δ x r := by
+    intro k u
+    obtain ⟨c, hch, hcs, huse⟩ := u.2
+    obtain ⟨δ, hδ, hR⟩ := Lib.N11_4Rs.exists_routes (ι := Unit) e (fun _ => 0)
+      (fun _ => (lab k u.1).B)
+      (fun _ => if k.isNone then (lab k u.1).longer else (lab k u.1).broad) (fun _ => c)
+      (fun _ => closure (⋃ x ∈ (G k u.1).K, x.trace)) (fun _ => (G k u.1).K)
+      (fun _ => ready k u.1 c hch hcs huse) (fun a b h => absurd (Subsingleton.elim a b) h)
+    refine ⟨δ, hδ, fun x hx => ?_⟩
+    obtain ⟨r, hr1, -⟩ := hR (fun _ => x) (fun _ => hx)
+    obtain ⟨c1, c2, c3, c4, c5, c6, c7⟩ := hr1 ()
+    exact ⟨r (), ⟨c1, c2, c3, c4, c5, c6, c7⟩⟩
+  -- routes for one realized triple
+  have triple : ∀ i h j a b, d.Realized p e L T i h j a b → ∃ δ > 0,
+      Routed e δ (a * L) ((max a b : ℕ) * L) (d.mid i) (d.midF i) (d.edge h) (d.edgeF h)
+        (fun s => e.wallValue (p.wall s) ≠ 0) := by
+    intro i h j a b hf
+    obtain ⟨D, u, v, c, ⟨a0, at', -, -, t1⟩, ⟨Ui, Ui2⟩, -, Uc, -, muc, mcc, Suc, -, Scc⟩ :=
+      config hT hL hρ0 hρ1 hρ2 narrower hf
+    have aL := at'.trans t1
+    have t0 := a0.trans at'
+    let jj : ∀ k : κ, J k := fun k =>
+      match k with
+      | none => (em.symm i).1
+      | some x => (ew.symm h x).1
+    let τ : κ → ℝ := fun k => k.elim (a * L) (fun _ => ((max a b : ℕ) : ℝ) * L)
+    let orig : κ → Curve := fun k => k.elim u (fun x => c x.1)
+    let chord : κ → Curve := fun k => moveHeight (e.sign * (D + τ k)) (orig k)
+    have huse : ∀ k, Uses (lab k (jj k)) e (chord k) ∧ (lab k (jj k)).uses e k.isNone (chord k) := by
+      rintro (_ | x)
+      · exact ⟨Ui, Ui2⟩
+      · have h' := Uc x.1 x.2
+        rw [edge_eq h x.1 x.2] at h'
+        exact ⟨h', h'.2.2⟩
+    have held : ∀ k, Lib.N11_4Apart.Hugs ρ (30 * L) (e.sign * (D + τ k)) (e.sign * (D + τ k))
+          (orig k) (lab k (jj k)).B.area ∧
+        ∀ x ∈ (G k (jj k)).K, Lib.N11_4Apart.Hugs ρ (30 * L) (e.sign * (D + τ k))
+          (e.sign * (D + τ k)) (orig k) x.trace := by
+      intro k
+      obtain ⟨-, t2, t3, -⟩ := (tight k (jj k)).1 _ (huse k).1
+      exact ⟨Lib.N11_4Apart.hugs_of_near t3, fun x hx => Lib.N11_4Apart.hugs_of_near (t2 x hx)⟩
+    have Lb : ∀ k, Lib.N11_4Sp.Lab ρ (30 * L) (e.sign * D) e (τ k) (e.sign * (D + τ k)) (orig k)
+        (chord k) (lab k (jj k)).B (closure (⋃ x ∈ (G k (jj k)).K, x.trace)) := fun k =>
+      Lib.N11_4Sp.lab_of (held k).1 (held k).2
+    have lv : ∀ k, |e.sign * (D + τ k) - e.sign * (D + a * L)| + 30 * L + 1 ≤ 40 * L := by
+      rintro (_ | x)
+      · exact level_near a0 aL a0 aL hL1
+      · exact level_near t0 t1 a0 aL hL1
+    have hsep : ∀ k k', k ≠ k' → Lib.N11_4Rs.Sep e (τ k) (τ k') (lab k (jj k)).B
+        (lab k' (jj k')).B (chord k) (chord k') (closure (⋃ x ∈ (G k (jj k)).K, x.trace))
+        (closure (⋃ x ∈ (G k' (jj k')).K, x.trace)) := by
+      rintro (_ | x) (_ | y) hne
+      · exact absurd rfl hne
+      · exact Lib.N11_4Sp.sep_of (Suc y.1) (Lb none) (Lb (some y)) (lv _) (lv _)
+          (Lib.N11_4Sp.meet_moved (muc y.1))
+      · exact Lib.N11_4Sp.sep_of (Lib.N11_4Sp.swap_setting (Suc x.1)) (Lb (some x)) (Lb none)
+          (lv _) (lv _) (Lib.N11_4Sp.meet_moved fun q q1 q2 => muc x.1 q q2 q1)
+      · have hxy : x.1 ≠ y.1 := fun h' => hne (congrArg some (Subtype.ext h'))
+        exact Lib.N11_4Sp.sep_of (Scc x.1 y.1 hxy) (Lb (some x)) (Lb (some y)) (lv _) (lv _)
+          (Lib.N11_4Sp.meet_moved (mcc x.1 y.1 hxy))
+    obtain ⟨δ, hδ, hR⟩ := Lib.N11_4Rs.exists_routes e τ (fun k => (lab k (jj k)).B)
+      (fun k => if k.isNone then (lab k (jj k)).longer else (lab k (jj k)).broad) chord
+      (fun k => closure (⋃ x ∈ (G k (jj k)).K, x.trace)) (fun k => (G k (jj k)).K)
+      (fun k => ready k (jj k) (chord k) (huse k).1.1 (huse k).1.2.1 (huse k).2) hsep
+    refine ⟨δ, hδ, fun x hx y hy => ?_⟩
+    let yy : κ → Curve := fun k => k.elim x (fun z => y z.1)
+    have hyy : ∀ k, yy k ∈ (G k (jj k)).K := by
+      rintro (_ | z)
+      · exact hx
+      · have h' := hy z.1 z.2
+        rw [edgeF_eq h z.1 z.2] at h'
+        exact h'
+    obtain ⟨r, hr1, hr2⟩ := hR yy hyy
+    have route : ∀ k, Route (if k.isNone then (lab k (jj k)).longer else (lab k (jj k)).broad) e
+        (lab k (jj k)).B δ (yy k) (r k) := fun k => by
+      obtain ⟨c1, c2, c3, c4, c5, c6, c7⟩ := hr1 k
+      exact ⟨c1, c2, c3, c4, c5, c6, c7⟩
+    let q : Side → Curve := fun s =>
+      if hs : e.wallValue (p.wall s) ≠ 0 then r (some ⟨s, hs⟩) else x
+    have qe : ∀ s (hs : e.wallValue (p.wall s) ≠ 0), q s = r (some ⟨s, hs⟩) :=
+      fun s hs => dif_pos hs
+    refine ⟨r none, q, route none, fun s hs => ?_, fun s hs => ?_, fun s s' hss hs hs' => ?_⟩
+    · rw [qe s hs, edge_eq h s hs]
+      exact route (some ⟨s, hs⟩)
+    · rw [qe s hs]
+      have A := hr2 none (some ⟨s, hs⟩) (by simp)
+      have B := hr2 (some ⟨s, hs⟩) none (by simp)
+      unfold meetAtEnd
+      rw [trace_movedTo, trace_movedTo, trace_movedTo, trace_movedTo]
+      exact ⟨A.1, A.2, B.2⟩
+    · rw [qe s hs, qe s' hs']
+      have A := hr2 (some ⟨s, hs⟩) (some ⟨s', hs'⟩) (by simpa using hss)
+      unfold meetAtEnd
+      rw [trace_movedTo, trace_movedTo, trace_movedTo]
+      exact A
+  -- one buffer for all
+  obtain ⟨δ1, hδ1, R1⟩ := common_radius
+    (ι := Fin d.m × Fin d.w × Fin d.m × Fin 2 × Fin 2)
+    (P := fun t δ => d.Realized p e L T t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2 →
+      Routed e δ ((t.2.2.2.1 : ℕ) * L) ((max (t.2.2.2.1 : ℕ) (t.2.2.2.2 : ℕ) : ℕ) * L)
+        (d.mid t.1) (d.midF t.1) (d.edge t.2.1) (d.edgeF t.2.1)
+        (fun s => e.wallValue (p.wall s) ≠ 0))
+    (fun _ _ _ _ hle h hf => routed_mono hle (h hf))
+    (fun t => by
+      by_cases hf : d.Realized p e L T t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2
+      · obtain ⟨δ, hδ, h⟩ := triple _ _ _ _ _ hf
+        exact ⟨δ, hδ, fun _ => h⟩
+      · exact ⟨1, one_pos, fun h => absurd h hf⟩)
+  have : Finite (Σ k, U k) := inferInstance
+  obtain ⟨δ2, hδ2, R2⟩ := common_radius (ι := Σ k, U k)
+    (P := fun t δ => ∀ x ∈ (G t.1 t.2.1).K, ∃ r,
+      Route (if t.1.isNone then (lab t.1 t.2.1).longer else (lab t.1 t.2.1).broad) e
+        (lab t.1 t.2.1).B δ x r)
+    (fun _ _ _ _ hle h x hx => let ⟨r, hr⟩ := h x hx; ⟨r, route_mono hle hr⟩)
+    (fun t => single t.1 t.2)
+  have geom : Geom d p e L (min δ1 δ2) :=
+    { midCheck := fun _ => rfl
+      edgeCheck := fun h s hs => by rw [edge_eq h s hs, edgeK_eq h s hs]; rfl
+      midBasic := fun i => basic none (em.symm i).1
+      edgeBasic := fun h s hs => by
+        rw [edge_eq h s hs]
+        exact ⟨(basic _ _).1, (basic _ _).2.1, (basic _ _).2.2.1⟩
+      midNear := fun i => nears none (em.symm i).1
+      edgeNear := fun h s hs => by
+        rw [edge_eq h s hs]
+        exact nears _ _ _ (Or.inl rfl)
+      midBox := fun i => lbox none (em.symm i).1
+      edgeBox := fun h s hs => by
+        rw [edge_eq h s hs, edgeF_eq h s hs]
+        exact lbox _ _
+      midInner := fun i => ginner none (em.symm i).1
+      edgeInner := fun h s hs => by
+        rw [edgeF_eq h s hs]
+        exact ginner _ _
+      midThrough := fun i => thr none (em.symm i).1
+      narrower := narrower
+      edgeThrough := fun h s hs => by
+        rw [edge_eq h s hs]
+        exact (thr _ _).1
+      midEnd := fun i => ends none (em.symm i).1
+      edgeEnd := fun h s hs => by
+        rw [edge_eq h s hs]
+        exact (ends _ _).1
+      midCompact := fun i => by
+        refine ⟨compact none (em.symm i).1, fun x hx => ?_⟩
+        have a := arcs_ none (em.symm i).1 x hx
+        obtain ⟨c, hc, hxc⟩ := under none (em.symm i).1 x hx
+        exact ⟨a.1, hxc.trans (hT.2.2.2.2.1 c hc), a.2.1, a.2.2.1, a.2.2.2.1, a.2.2.2.2⟩
+      edgeCompact := fun h s hs => by
+        rw [edgeK_eq h s hs, edge_eq h s hs]
+        refine ⟨compact _ _, fun x hx => ?_⟩
+        have a := arcs_ _ _ x hx
+        obtain ⟨c, hc, hxc⟩ := under _ _ x hx
+        exact ⟨a.1, wallShape_mono hxc ((hT.2.2.2.2.2.1 s).2 c hc), a.2.1, a.2.2.2.1, a.2.2.2.2⟩
+      midRoute := fun i x hx => by
+        obtain ⟨r, hr⟩ := R2 ⟨none, em.symm i⟩ x hx
+        exact ⟨r, route_mono (min_le_right _ _) hr⟩
+      edgeRoute := fun h s hs x hx => by
+        rw [edgeF_eq h s hs] at hx
+        obtain ⟨r, hr⟩ := R2 ⟨some ⟨s, hs⟩, ew.symm h ⟨s, hs⟩⟩ x hx
+        rw [edge_eq h s hs]
+        exact ⟨r, route_mono (min_le_right _ _) hr⟩ }
+  have tightd : d.Tight ρ p e L :=
+    { mid := fun i => (tight none (em.symm i).1).1
+      long := fun i => (tight none (em.symm i).1).2
+      edge := fun h s hs => by
+        rw [edge_eq h s hs, edgeF_eq h s hs, edgeK_eq h s hs]
+        exact (tight _ _).1 }
+  refine ⟨d, min δ1 δ2, lt_min hδ1 hδ2, geom, tightd.mono (min_le_left _ _), ?_, ?_, ?_⟩
+  · intro i h j a b hf
+    have a2 : a < 2 := Nat.lt_succ_of_le hf.1
+    have b2 : b < 2 := Nat.lt_succ_of_le hf.2.1
+    exact routed_mono (min_le_left _ _) (R1 (i, h, j, ⟨a, a2⟩, ⟨b, b2⟩) hf)
+  all_goals
+    have regular : ∀ V, Good T V → T.regular 40 L g V := fun V hV =>
+      hT.2.2.2.2.2.2.2.2 V (fun c hc => (hV.1 c hc).1) hV.2
+  · intro V hV
+    obtain ⟨-, m1, -, -, -, hret⟩ := regular V hV
+    have hc := hV.1 V.1 (Or.inl rfl)
+    obtain ⟨j, hj⟩ := catch_ none V.1 hc.1 hc.2 m1 (fun i => hret i _ (Or.inl rfl))
+    refine ⟨em ⟨j, V.1, hc.1, hc.2, hj⟩, ?_⟩
+    change (lab none (em.symm (em ⟨j, V.1, hc.1, hc.2, hj⟩)).1).uses e true V.1
+    rw [em.symm_apply_apply]
+    exact hj
+  · intro V hV
+    obtain ⟨-, -, -, el, er, hret⟩ := regular V hV
+    have pick : ∀ a : {s : Side // e.wallValue (p.wall s) ≠ 0},
+        ∃ u : U (some a), (lab (some a) u.1).uses e false (shieldArc V a.1) := by
+      rintro ⟨s, hs⟩
+      cases s
+      · have hc := hV.1 V.2.1.1 (Or.inr (Or.inl rfl))
+        obtain ⟨j, hj⟩ := catch_ (some ⟨.left, hs⟩) V.2.1.1 hc.1 hc.2 el
+          (fun i => hret i _ (Or.inr (Or.inl rfl)))
+        exact ⟨⟨j, V.2.1.1, hc.1, hc.2, hj⟩, hj⟩
+      · have hc := hV.1 V.2.1.2 (Or.inr (Or.inr (Or.inl rfl)))
+        obtain ⟨j, hj⟩ := catch_ (some ⟨.right, hs⟩) V.2.1.2 hc.1 hc.2 er
+          (fun i => hret i _ (Or.inr (Or.inr (Or.inl rfl))))
+        exact ⟨⟨j, V.2.1.2, hc.1, hc.2, hj⟩, hj⟩
+    choose f hf using pick
+    refine ⟨ew f, fun s hs => ?_⟩
+    rw [edge_eq (ew f) s hs, ew.symm_apply_apply]
+    exact hf ⟨s, hs⟩
+
+/-! ### The labels keep apart, continued -/
+
+open IGBlueprint.Lib.N11_4Apart in
+theorem apart_of_tight (p : Profile) (hp : p.valid) (hw : p.one = none) :
+    ∀ᶠ L : ℝ in atTop, ∀ (e : End) (T : BandTests), T.valid p e 40 L (fun i => gates i * L) →
+      ∃ ρ : ℝ, 0 < ρ ∧ ∀ (d : Data) (δ : ℝ), 0 < δ → Geom d p e L δ → d.Tight ρ p e L →
+        let A := d.labels (d.Realized p e L T)
+        Separated A p e L ∧
+        (∀ i h j a b, A.fits i h j a b → ∀ s, e.wallValue (p.wall s) ≠ 0 →
+          let t := ((max a b : ℕ) : ℝ) * L
+          Clear e (a * L) t (a * L + 7 * L) (A.mid i).broad (A.edge h s).broad ∧
+          Clear e (a * L) t (t + 11 * L) (A.mid i).longer (A.edge h s).broad ∧
+          ∀ s', s' ≠ s → e.wallValue (p.wall s') ≠ 0 →
+            Clear e t t (t + 11 * L) (A.edge h s).broad (A.edge h s').broad) ∧
+        ∃ σ : ℝ, 0 < σ ∧
+          (∀ i h j a b, A.fits i h j a b → ∀ s, e.wallValue (p.wall s) ≠ 0 →
+            ∀ x ∈ d.midK i, ∀ y ∈ d.edgeK h s,
+            let m := (a : ℝ) * L - ((max a b : ℕ) : ℝ) * L
+            separation (inBand (20 * L) (movedTo e m x)) (inBand (20 * L) y) σ ∧
+            OffTube e 0 (A.edge h s).broad 0 (movedTo e m x) ∧
+            OffTube e m (A.mid i).broad 0 y ∧ OffTube e m (A.mid i).longer 0 y ∧
+            Disjoint (movedTo e m x).trace (boxAt e 0 (A.edge h s).B) ∧
+            Disjoint y.trace (boxAt e m (A.mid i).B)) ∧
+          ∀ i h j a b, A.fits i h j a b → ∀ s s', s ≠ s' →
+            e.wallValue (p.wall s) ≠ 0 → e.wallValue (p.wall s') ≠ 0 →
+            ∀ y ∈ d.edgeK h s, ∀ y' ∈ d.edgeK h s',
+            separation (inBand (20 * L) y) (inBand (20 * L) y') σ ∧
+            OffTube e 0 (A.edge h s').broad 0 y ∧ Disjoint y.trace (boxAt e 0 (A.edge h s').B) := by
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with L hL1
+  intro e T hT
+  have hL : 0 < L := by linarith
+  have hμ : 0 < T.margin := hT.1
+  set ρ : ℝ := min T.margin 1 / 16 with hρ
+  have hρ0 : 0 < ρ := div_pos (lt_min hμ one_pos) (by norm_num)
+  have hρ1 : ρ ≤ 1 / 16 := div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num)
+  have hρ2 : ρ ≤ T.margin / 16 := div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num)
+  refine ⟨ρ, hρ0, ?_⟩
+  intro d δ _ hg ht A
+  have level : ∀ D o k : ℝ, 0 ≤ o → o ≤ L → 0 ≤ k → k ≤ L →
+      |e.sign * (D + o) - e.sign * (D + k)| + 30 * L + 1 ≤ 40 * L :=
+    fun D o k h1 h2 h3 h4 => level_near h1 h2 h3 h4 hL1
+  have cfg := fun i h j a b (hf : A.fits i h j a b) =>
+    config (d := d) hT hL hρ0 hρ1 hρ2 hg.narrower hf
+  refine ⟨?_, ?_, ρ / 2, by positivity, ?_, ?_⟩
+  · -- the boxes and the tubes
+    intro i h j a b hf s hs
+    obtain ⟨D, u, v, c, ⟨a0, at', b0, bt, t1⟩, ⟨Ui, -⟩, ⟨Uj, -⟩, Uc, -, -, -, Suc, Svc, Scc⟩ :=
+      cfg i h j a b hf
+    have aL := at'.trans t1
+    have bL := bt.trans t1
+    have t0 := a0.trans at'
+    obtain ⟨-, Ai, Ti⟩ := held (ht.mid i) Ui
+    obtain ⟨-, Aj, Tj⟩ := held (ht.mid j) Uj
+    have E := fun s hs => held (ht.edge h s hs) (Uc s hs)
+    obtain ⟨-, Ae, Te⟩ := E s hs
+    have be := (hg.edgeBasic h s hs).2.1
+    refine ⟨?_, ?_, fun s' hs' hw'' => ?_⟩
+    · exact apart_pair (Suc s) hL (level D _ _ a0 aL a0 aL) (level D _ _ t0 t1 a0 aL)
+        (by linarith) (by linarith) Ai Ae (Ti _ rfl) (Te _ rfl)
+        (hg.midBasic i).2.1 be (le_refl 8) (by norm_num : (8 : ℝ) ≤ 12) (hg.midEnd i).1
+        (hg.edgeEnd h s hs)
+    · exact apart_pair (Svc s) hL (level D _ _ b0 bL b0 bL) (level D _ _ t0 t1 b0 bL)
+        (by linarith) (by linarith) Aj Ae (Tj _ rfl) (Te _ rfl)
+        (hg.midBasic j).2.1 be (le_refl 8) (by norm_num : (8 : ℝ) ≤ 12) (hg.midEnd j).1
+        (hg.edgeEnd h s hs)
+    · obtain ⟨-, Ae', Te'⟩ := E s' hw''
+      exact apart_pair (Scc s s' (Ne.symm hs')) hL (level D _ _ t0 t1 a0 aL)
+        (level D _ _ t0 t1 a0 aL) (by linarith) (by linarith) Ae Ae' (Te _ rfl) (Te' _ rfl)
+        be (hg.edgeBasic h s' hw'').2.1 (by norm_num : (8 : ℝ) ≤ 12) (by norm_num : (8 : ℝ) ≤ 12)
+        (hg.edgeEnd h s hs) (hg.edgeEnd h s' hw'')
+  · -- the clear patches
+    intro i h j a b hf s hs
+    obtain ⟨D, u, v, c, ⟨a0, at', -, -, t1⟩, ⟨Ui, Ui2⟩, -, Uc, -, -, -, Suc, -, Scc⟩ :=
+      cfg i h j a b hf
+    have aL := at'.trans t1
+    have t0 := a0.trans at'
+    obtain ⟨-, -, Ti⟩ := held (ht.mid i) Ui
+    have E := fun s hs => held (ht.edge h s hs) (Uc s hs)
+    obtain ⟨-, -, Te⟩ := E s hs
+    refine ⟨?_, ?_, fun s' hs' hw'' => ?_⟩
+    · exact clear_pair (Suc s) (level D _ _ a0 aL a0 aL) (level D _ _ t0 t1 a0 aL)
+        (Ti _ rfl) (Te _ rfl)
+    · exact clear_pair (Suc s) (level D _ _ a0 aL a0 aL) (level D _ _ t0 t1 a0 aL)
+        (held_long (ht.long i) Ui Ui2) (Te _ rfl)
+    · obtain ⟨-, -, Te'⟩ := E s' hw''
+      exact clear_pair (Scc s s' (Ne.symm hs')) (level D _ _ t0 t1 a0 aL)
+        (level D _ _ t0 t1 a0 aL) (Te _ rfl) (Te' _ rfl)
+  · -- a middle and a shield
+    intro i h j a b hf s hs x hx y hy m
+    obtain ⟨D, u, v, c, ⟨a0, at', -, -, t1⟩, ⟨Ui, Ui2⟩, -, Uc, -, -, -, Suc, -, -⟩ :=
+      cfg i h j a b hf
+    have aL := at'.trans t1
+    have t0 := a0.trans at'
+    obtain ⟨Ki, Ai, Ti⟩ := held (ht.mid i) Ui
+    obtain ⟨Ke, Ae, Te⟩ := held (ht.edge h s hs) (Uc s hs)
+    set t : ℝ := ((max a b : ℕ) : ℝ) * L with htm
+    have K := Suc s
+    have r := level D _ _ a0 aL a0 aL
+    have r' := level D _ _ t0 t1 a0 aL
+    have fr : e.sign * (D + t) + e.sign * m = e.sign * (D + a * L) := by
+      show e.sign * (D + t) + e.sign * ((a : ℝ) * L - t) = _
+      ring
+    have f0 : e.sign * (D + t) + e.sign * 0 = e.sign * (D + t) := by ring
+    have X : Hugs ρ (30 * L) (e.sign * (D + t)) (e.sign * (D + a * L)) u (movedTo e m x).trace := by
+      rw [trace_movedTo]; exact (Ki x hx).frame _ _ fr
+    have Y := Ke y hy
+    have B0 : Hugs ρ (30 * L) (e.sign * (D + t)) (e.sign * (D + t)) (c s)
+        (boxAt e 0 (d.edge h s).B) := Ae.frame _ _ f0
+    have Bm : Hugs ρ (30 * L) (e.sign * (D + t)) (e.sign * (D + a * L)) u
+        (boxAt e m (d.mid i).B) := Ai.frame _ _ fr
+    have mT : ∀ T : Tube, (∀ k, k + 1 < T.n →
+          Hugs ρ (30 * L) (e.sign * (D + a * L)) (e.sign * (D + a * L)) u (closure (T.patch k))) →
+        OffTube e m T 0 y := by
+      intro T hT' k _ hk
+      have q : Hugs ρ (30 * L) (e.sign * (D + t)) (e.sign * (D + a * L)) u
+          (closure (patchAt e m T k)) := by
+        rw [closure_patchAt]; exact (hT' k hk).frame _ _ fr
+      exact K.disjoint q Y r r'
+    refine ⟨K.separation X Y r r', fun k _ hk => ?_, mT _ (Ti _ rfl),
+      mT _ (held_long (ht.long i) Ui Ui2),
+      K.disjoint X B0 r r', (K.disjoint Bm Y r r').symm⟩
+    have q : Hugs ρ (30 * L) (e.sign * (D + t)) (e.sign * (D + t)) (c s)
+        (closure (patchAt e 0 (d.edge h s).broad k)) := by
+      rw [closure_patchAt]; exact (Te _ rfl k hk).frame _ _ f0
+    exact (K.disjoint X q r r').symm
+  · -- the two shields
+    intro i h j a b hf s s' hss hs hs' y hy y' hy'
+    obtain ⟨D, u, v, c, ⟨a0, at', -, -, t1⟩, -, -, Uc, -, -, -, -, -, Scc⟩ := cfg i h j a b hf
+    have aL := at'.trans t1
+    have t0 := a0.trans at'
+    obtain ⟨Ke, -, -⟩ := held (ht.edge h s hs) (Uc s hs)
+    obtain ⟨Ke', Ae', Te'⟩ := held (ht.edge h s' hs') (Uc s' hs')
+    set t : ℝ := ((max a b : ℕ) : ℝ) * L with htm
+    have K := Scc s s' hss
+    have r := level D _ _ t0 t1 a0 aL
+    have f0 : e.sign * (D + t) + e.sign * 0 = e.sign * (D + t) := by ring
+    have B0 : Hugs ρ (30 * L) (e.sign * (D + t)) (e.sign * (D + t)) (c s')
+        (boxAt e 0 (d.edge h s').B) := Ae'.frame _ _ f0
+    refine ⟨K.separation (Ke y hy) (Ke' y' hy') r r, fun k _ hk => ?_, K.disjoint (Ke y hy) B0 r r⟩
+    have q : Hugs ρ (30 * L) (e.sign * (D + t)) (e.sign * (D + t)) (c s')
+        (closure (patchAt e 0 (d.edge h s').broad k)) := by
+      rw [closure_patchAt]; exact (Te' _ rfl k hk).frame _ _ f0
+    exact (K.disjoint (Ke y hy) q r r).symm
+
+/-! ### The assembly -/
+
+theorem height_zero (c : Curve) : moveHeight 0 c = c := by
+  have e : dilation (Real.exp (-0)) = id := funext fun q => by
+    induction q using OnePoint.rec with
+    | infty => rfl
+    | coe z => show pt (((Real.exp (-0) : ℝ) : ℂ) * z) = pt z; simp
+  unfold moveHeight
+  rw [e]
+  exact IGBlueprint.Lib.N42_1Fin.ofFun_run c
+
+theorem view_zoom (h b : ℝ) (V : Visible) :
+    (Visible.map (moveHeight h) V).localView 0 b = V.localView h b := by
+  simp only [Visible.localView, Visible.map, height_zero]
+
+theorem uninterrupted_mono {w : Walks} {p : Profile} {e : End} {R R' : ℝ} (h : R ≤ R')
+    (hw : w.uninterrupted p e R) : w.uninterrupted p e R' := by
+  have sub : e.near R' ⊆ e.near R := by
+    intro z hz
+    rcases hz with h0 | ⟨h0, h1⟩
+    · exact Or.inl h0
+    · exact Or.inr ⟨h0, h1.trans_le (neg_le_neg h)⟩
+  have same : ∀ {c d}, SameEndVisits (e.near R) c d → SameEndVisits (e.near R') c d := by
+    rintro c d ⟨x, h1, h2, h3, h4⟩
+    exact ⟨x, h1, h2, h3.mono_right sub, h4.mono_right sub⟩
+  intro s a b u Z
+  obtain ⟨h1, h2, h3, h4⟩ := hw s
+  refine ⟨fun hu => same (h1 hu), fun hu => ?_, fun hu => same (h3 hu), fun hu => ?_⟩
+  · obtain ⟨h5, x, h6, h7, h8⟩ := h2 hu
+    exact ⟨fun z hz => h5 ⟨hz.1, sub hz.2⟩, x, h6, h7, h8.mono_right sub⟩
+  · obtain ⟨x, h6, h7, h8⟩ := h4 hu
+    exact ⟨x, h6, h7, h8.mono_right sub⟩
+
+theorem swap_good {T : BandTests} (hT : ∀ v, v ∈ T.accept ↔ v.swap ∈ T.accept) {e : End} {x : ℝ}
+    {u v : Curve} {s : Shields} (h : Labels.good T e x (u, s, v)) : Labels.good T e x (v, s, u) :=
+  (hT _).1 h
+
+theorem realized_swap {d : Data} {p : Profile} {e : End} {L : ℝ} {T : BandTests}
+    (hT : ∀ v, v ∈ T.accept ↔ v.swap ∈ T.accept) {i h j a b} (hr : d.Realized p e L T i h j a b) :
+    d.Realized p e L T j h i b a := by
+  obtain ⟨ha, hb, hab, D, u, w, v, hw, hu, hv, hun, g1, g2, f1, f2, f3⟩ := hr
+  refine ⟨hb, ha, min_comm a b ▸ hab, D, v, w, u, hw, hv, hu, hun, swap_good hT g2, swap_good hT g1,
+    f2, f1, fun s hs => ?_⟩
+  rw [max_comm]
+  exact f3 s hs
+
+set_option maxHeartbeats 800000 in
+theorem scheme : SchemeStmt := by
+  intro k _ p hp hw
+  refine ⟨18, gates, gates_cover, ?_⟩
+  filter_upwards [geom_labels p hp hw, apart_of_tight p hp hw,
+    eventually_gt_atTop (0 : ℝ)] with L hgeom hap hL
+  intro T hT
+  have one : ∀ e, ∃ A : Labels, A.valid p e L ∧ Modelled A p e L ∧
+      (∀ i h j a b, A.fits i h j a b → ∀ s, e.wallValue (p.wall s) ≠ 0 →
+        ∃ c, Uses (A.edge h s) e c) ∧ A.covers p e L (T e) := by
+    intro e
+    have hTe := hT e
+    have hswap := hTe.2.2.2.2.2.2.2.1
+    obtain ⟨ρ1, hρ1, h1⟩ := hap e (T e) hTe
+    obtain ⟨d, δ, hδ, hg, ht, hrouted, catchMid, catchEdge⟩ := hgeom e (T e) hTe _ hρ1
+    obtain ⟨hsep, hclear, σ, hσ, hmixed, hshields⟩ := h1 d δ hδ hg ht
+    set F := d.Realized p e L (T e) with hF
+    have meas : ∀ i, MeasurableSet (d.midK i) := fun i => (hg.midCompact i).1.1
+    have emeas : ∀ j s, e.wallValue (p.wall s) ≠ 0 → MeasurableSet (d.edgeK j s) :=
+      fun j s hs => (hg.edgeCompact j s hs).1.1
+    have midValid : ∀ i, (d.mid i).valid e L 8 true := by
+      intro i
+      obtain ⟨hB, ha, hbr, hlo⟩ := hg.midBasic i
+      have n1 := hg.midNear i (d.mid i).broad (Or.inl rfl)
+      have n2 := hg.midNear i (d.mid i).longer (Or.inr rfl)
+      refine ⟨hB, ha, hg.midCheck i ▸ check_measurable e hL (meas i), hbr,
+        check_local hL (meas i) (hg.midCheck i) hB ha false hbr n1,
+        check_margins hL (by norm_num) (hg.midCheck i) hB ha false (hg.midThrough i).1 n1,
+        fun _ => ⟨hlo, check_local hL (meas i) (hg.midCheck i) hB ha true hlo n2,
+          check_margins hL (by norm_num) (hg.midCheck i) hB ha true (hg.midThrough i).2 n2, ?_⟩⟩
+      intro c hc
+      exact ⟨hc.1, hc.2.1, hg.narrower i _ hc.2.2⟩
+    have edgeValid : ∀ j s, e.wallValue (p.wall s) ≠ 0 → (d.edge j s).valid e L 12 false := by
+      intro j s hs
+      obtain ⟨hB, ha, hbr⟩ := hg.edgeBasic j s hs
+      exact ⟨hB, ha, hg.edgeCheck j s hs ▸ check_measurable e hL (emeas j s hs), hbr,
+        check_local hL (emeas j s hs) (hg.edgeCheck j s hs) hB ha false hbr (hg.edgeNear j s hs),
+        check_margins hL (by norm_num) (hg.edgeCheck j s hs) hB ha false (hg.edgeThrough j s hs)
+          (hg.edgeNear j s hs), fun h => absurd h Bool.false_ne_true⟩
+    refine ⟨d.labels F, ⟨midValid, edgeValid, fun i j h a b =>
+      ⟨realized_swap hswap, realized_swap hswap⟩⟩, ?_,
+      fun i h j a b hf => realized_uses hf, ?_⟩
+    · refine ⟨d.N, d.H, δ, σ, d.midF, d.edgeF, d.midK, d.edgeK,
+        ⟨hδ, hg.midBox, hg.edgeBox, hg.midInner, hg.edgeInner, hsep, hg.midThrough, hg.narrower,
+          hg.edgeThrough, hclear, fun i h j a b hf => hrouted i h j a b hf⟩,
+        ⟨hσ, fun i c hc => ?_, fun j s hs c hc => ?_, hg.midCompact, hg.edgeCompact, hmixed,
+          hshields⟩⟩
+      · exact check_startIn hL (hg.midCheck i) (hg.midBasic i).1 c hc
+      · exact check_startIn hL (hg.edgeCheck j s hs) (hg.edgeBasic j s hs).1 c hc
+    · intro D a b ha hb hab x y u w v hw' hu hv hun gx gy
+      have zoom : ∀ (t : ℝ) (u v : Curve), central u (shields w) → central v (shields w) →
+          Labels.good (T e) e t (u, shields w, v) →
+          Good (T e) (Visible.map (moveHeight (e.sign * t)) (u, shields w, v)) := by
+        intro t u v hu hv hgood
+        refine ⟨fun c hc => ?_, by rw [view_zoom]; exact hgood⟩
+        have move : ∀ c : Curve, halfChord c → c.Simple →
+            halfChord (moveHeight (e.sign * t) c) ∧ (moveHeight (e.sign * t) c).Simple :=
+          fun c h1 h2 => ⟨Lib.N6_5.halfChord_map_dilation h1 (Real.exp_pos _),
+            Lib.N6_5.simple_map_dilation h2 (Real.exp_pos _)⟩
+        obtain ⟨⟨s1, s2, s3, s4, -⟩, -⟩ := hw'
+        rcases hc with rfl | rfl | rfl | rfl
+        · exact move _ hu.1.1 hu.1.2.1
+        · exact move _ s1 s3
+        · exact move _ s2 s4
+        · exact move _ hv.1.1 hv.1.2.1
+      have zx := zoom x u v hu hv gx
+      have zy := zoom y v u hv hu (swap_good hswap gy)
+      have m1 := catchMid _ zx
+      have m2 := catchMid _ zy
+      refine ⟨m1, m2, fun i j fi fj => ?_⟩
+      have gmax : Labels.good (T e) e (max x y) (u, shields w, v) := by
+        rcases max_choice x y with h | h <;> rw [h] <;> assumption
+      obtain ⟨h, hh⟩ := catchEdge _ (zoom (max x y) u v hu hv gmax)
+      have walk : ∀ s, e.wallValue (p.wall s) ≠ 0 →
+          (d.edge h s).fits e (max x y) false (walkArc w s false) := by
+        intro s hs
+        have := hh s hs
+        cases s <;> exact this
+      refine ⟨h, ⟨ha, hb, hab, D, u, w, v, hw', hu, hv, hun, gx, gy, fi, fj, walk⟩,
+        uninterrupted_mono ?_ hun, walk⟩
+      have h0 : (0 : ℝ) ≤ a * L := mul_nonneg (Nat.cast_nonneg _) hL.le
+      have : D ≤ max (D + a * L) (D + b * L) := (by linarith : D ≤ D + a * L).trans (le_max_left _ _)
+      linarith
+  choose A hA using one
+  exact ⟨A, ⟨fun e => (hA e).1, fun e => (hA e).2.1⟩, fun e => (hA e).2.2.1,
+    fun e => (hA e).2.2.2⟩
+
+end IGBlueprint.Root11_4Scheme
+
+end
+
+#print axioms IGBlueprint.Root11_4Scheme.geom_labels
+#print axioms IGBlueprint.Root11_4Scheme.apart_of_tight
+#print axioms IGBlueprint.Root11_4Scheme.scheme

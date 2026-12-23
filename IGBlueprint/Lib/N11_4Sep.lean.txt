@@ -1,0 +1,178 @@
+import IGBlueprint.Lib.N11_4Routes
+import IGBlueprint.Lib.N13_1FinFrame
+
+/-!
+# The labels of one configuration are apart
+
+The routes of several labels need their boxes, crossings and chords apart, each moved by its own
+offset. In the common frame of the configuration they hug the middle and the shields, which are far
+from one another in the levels of the zoom and meet only at the two ends.
+-/
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Filter Topology Metric
+open scoped Real
+
+attribute [local irreducible] IGBlueprint.sdist
+
+namespace IGBlueprint.Lib.N11_4Sp
+
+open IGBlueprint IGBlueprint.Lib.N11_4Apart IGBlueprint.Lib.N11_4Rs N11_4Md
+
+theorem dil_one (p : Sph) : dilation 1 p = p := by
+  induction p using OnePoint.rec with
+  | infty => rfl
+  | coe z =>
+    change pt (((1 : ℝ) : ℂ) * z) = pt z
+    rw [Complex.ofReal_one, one_mul]
+
+theorem swap_setting {ρ Λ h R μ : ℝ} {c d : Curve} (K : Setting ρ Λ h R μ c d) :
+    Setting ρ Λ h R μ d c :=
+  ⟨K.nonneg, K.small, K.margin, K.pos, K.far.symm, K.right, K.left⟩
+
+/-- A set which hugs one curve misses a set carried by a far one. -/
+theorem off_curve {ρ Λ h h1 R μ f : ℝ} {c d : Curve} {A S : Set Sph}
+    (K : Setting ρ Λ h R μ c d) (hA : Hugs ρ Λ f h1 c A) (r1 : |h1 - h| + Λ + 1 ≤ R)
+    (hS : ∀ z ∈ S, dilation (Real.exp f) z ∈ d.trace) : Disjoint A S := by
+  rw [Set.disjoint_left]
+  intro z hzA hzS
+  obtain ⟨w, -, hw, hw0, hl, -, -⟩ := hA z hzA
+  have hB : Hugs ρ Λ f h1 d {z} := by
+    intro y hy
+    rw [mem_singleton_iff.1 hy]
+    refine ⟨w, w, hw, hw0, hl, hw ▸ hS z hzS, ?_⟩
+    rw [sub_self, norm_zero]
+    exact mul_nonneg K.nonneg (norm_nonneg _)
+  exact Set.disjoint_left.1 (K.disjoint (hA.mono (singleton_subset_iff.2 hzA)) hB r1 r1)
+    (mem_singleton z) (mem_singleton z)
+
+/-! ### A chord moved by the zoom of its offset -/
+
+theorem shift_moved (e : End) (D t : ℝ) (c : Curve) :
+    shift e t (moveHeight (e.sign * (D + t)) c).trace =
+      dilation (Real.exp (-(e.sign * D))) '' c.trace := by
+  unfold shift
+  rw [move_trace, dil_exp_image,
+    show e.sign * t + -(e.sign * (D + t)) = -(e.sign * D) by ring]
+
+theorem unframe {f : ℝ} {S : Set Sph} :
+    ∀ z ∈ dilation (Real.exp (-f)) '' S, dilation (Real.exp f) z ∈ S := by
+  rintro _ ⟨p, hp, rfl⟩
+  rw [dil_exp, add_neg_cancel, Real.exp_zero, dil_one]
+  exact hp
+
+theorem ends_turn (e : End) {p : Sph} (hp : p = pt 0 ∨ p = pole) :
+    p = e.turn (pt 0) ∨ p = e.turn pole := by
+  cases e
+  · exact hp
+  · have h0 : End.top.turn (pt 0) = pole := N17_2Ends.exchange_pt_zero
+    have h1 : End.top.turn pole = pt 0 := by
+      rw [← h0]
+      exact turn_turn _ _
+    rw [h0, h1]
+    exact hp.symm
+
+theorem meet_moved {e : End} {D t t' : ℝ} {c c' : Curve}
+    (h : ∀ p ∈ c.trace, p ∈ c'.trace → p = pt 0 ∨ p = pole) :
+    shift e t (moveHeight (e.sign * (D + t)) c).trace ∩
+      shift e t' (moveHeight (e.sign * (D + t')) c').trace ⊆ {e.turn (pt 0), e.turn pole} := by
+  rw [shift_moved, shift_moved, ← image_inter (dil_inj _)]
+  rintro _ ⟨p, ⟨h1, h2⟩, rfl⟩
+  have fix : dilation (Real.exp (-(e.sign * D))) p = p := by
+    rcases h p h1 h2 with rfl | rfl
+    exacts [dil_zero _, dil_pole _]
+  rw [fix]
+  exact ends_turn e (h p h1 h2)
+
+/-! ### Boxes, crossings and chords in the common frame -/
+
+/-- One label in the frame `f`: its box and its crossings hug the chord `c` at the level `h`, and
+its own chord `a`, moved, is carried by `c`. -/
+structure Lab (ρ Λ f : ℝ) (e : End) (t h : ℝ) (c a : Curve) (B : EndBox) (U : Set Sph) : Prop where
+  box : Hugs ρ Λ f h c (shift e t B.area)
+  set : Hugs ρ Λ f h c (shift e t U)
+  arc : ∀ z ∈ shift e t a.trace, dilation (Real.exp f) z ∈ c.trace
+
+theorem lab_of {ρ Λ D t : ℝ} {e : End} {c : Curve} {B : EndBox} {K : Set Curve}
+    (hA : Hugs ρ Λ (e.sign * (D + t)) (e.sign * (D + t)) c B.area)
+    (hK : ∀ x ∈ K, Hugs ρ Λ (e.sign * (D + t)) (e.sign * (D + t)) c x.trace) :
+    Lab ρ Λ (e.sign * D) e t (e.sign * (D + t)) c (moveHeight (e.sign * (D + t)) c) B
+      (closure (⋃ x ∈ K, x.trace)) := by
+  have fr : e.sign * D + e.sign * t = e.sign * (D + t) := (mul_add _ _ _).symm
+  refine ⟨hA.frame _ _ fr, ?_, fun z hz => ?_⟩
+  · have hU : Hugs ρ Λ (e.sign * (D + t)) (e.sign * (D + t)) c (⋃ x ∈ K, x.trace) := by
+      intro z hz
+      obtain ⟨x, hx, hz⟩ := mem_iUnion₂.1 hz
+      exact hK x hx z hz
+    exact hU.closure.frame _ _ fr
+  · rw [shift_moved] at hz
+    exact unframe z hz
+
+theorem sep_of {ρ Λ f h h1 h2 R μ t t' : ℝ} {e : End} {c c' a a' : Curve} {B B' : EndBox}
+    {U U' : Set Sph} (K : Setting ρ Λ h R μ c c') (A : Lab ρ Λ f e t h1 c a B U)
+    (A' : Lab ρ Λ f e t' h2 c' a' B' U') (r1 : |h1 - h| + Λ + 1 ≤ R) (r2 : |h2 - h| + Λ + 1 ≤ R)
+    (meet : shift e t a.trace ∩ shift e t' a'.trace ⊆ {e.turn (pt 0), e.turn pole}) :
+    Sep e t t' B B' a a' U U' :=
+  ⟨K.disjoint A.box A'.box r1 r2, K.disjoint A.box A'.set r1 r2, off_curve K A.box r1 A'.arc,
+    (off_curve (swap_setting K) A'.set r2 A.arc).symm, meet⟩
+
+theorem Sep.symm {e : End} {s t : ℝ} {B B' : EndBox} {a a' : Curve} {U U' : Set Sph}
+    (h : Sep e s t B B' a a' U U') (h1 : Disjoint (shift e t B'.area) (shift e s U))
+    (h2 : Disjoint (shift e t B'.area) (shift e s a.trace))
+    (h3 : Disjoint (shift e t a'.trace) (shift e s U)) : Sep e t s B' B a' a U' U :=
+  ⟨h.boxes.symm, h1, h2, h3, by rw [inter_comm]; exact h.chords⟩
+
+/-! ### The middle and the shields meet only at the ends -/
+
+theorem shield_chord {w : Walks} (hw : w.proper) (s : Side) : halfChord (walkArc w s false) := by
+  have hp := N13_1Fin.pr_of_usable hw.1
+  cases s
+  · exact hp.chordL
+  · exact hp.chordR
+
+theorem walk_meet {w : Walks} (hw : w.proper) {s s' : Side} (h : s ≠ s') :
+    ∀ p ∈ (walkArc w s false).trace, p ∈ (walkArc w s' false).trace → p = pt 0 ∨ p = pole := by
+  intro p h1 h2
+  have hp := N13_1Fin.pr_of_usable hw.1
+  cases s <;> cases s'
+  · exact absurd rfl h
+  · exact hp.meet p h1 h2
+  · exact hp.meet p h2 h1
+  · exact absurd rfl h
+
+theorem central_meet {u : Curve} {w : Walks} (hw : w.proper) (hu : central u (shields w))
+    (s : Side) : ∀ p ∈ u.trace, p ∈ (walkArc w s false).trace → p = pt 0 ∨ p = pole := by
+  intro p h1 h2
+  have hB := N13_1Fin.btw_of_usable hw.1
+  have hs := shield_chord hw s
+  rcases N9_3Fin.trace_split _ h1 with h3 | h3 | h3
+  · rcases N9_3Fin.trace_split _ h2 with h4 | h4 | h4
+    · have hb : bank (betweenChart (shields w).1 (shields w).2) s =
+          (walkArc w s false).openTrace := by
+        cases s
+        · exact hB.left
+        · exact hB.right
+      rw [← hb] at h4
+      obtain ⟨x, hx, ex⟩ := h4
+      obtain ⟨y, hy, ey⟩ := hu.2 h3
+      have hxc : x ∈ closure half := by
+        obtain ⟨r, -, rfl⟩ := hx
+        exact N7_3Fin.realPt_mem r
+      have := hB.emb.inj (subset_closure hy) hxc (ey.trans ex.symm)
+      subst this
+      obtain ⟨r, -, hr⟩ := hx
+      obtain ⟨z, hz, ez⟩ := hy
+      have : z = (r : ℂ) := OnePoint.coe_injective (ez.trans hr.symm)
+      subst this
+      exact absurd hz (by simp)
+    · exact Or.inl (h4.trans hs.1)
+    · exact Or.inr (h4.trans hs.2.1)
+  · exact Or.inl (h3.trans hu.1.1.1)
+  · exact Or.inr (h3.trans hu.1.1.2.1)
+
+end IGBlueprint.Lib.N11_4Sp
+
+end
