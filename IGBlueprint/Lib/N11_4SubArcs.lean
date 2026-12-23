@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N11_4Track
-import IGBlueprint.Lib.N11_3FinSeg
+import IGBlueprint.Lib.N11_3FinGeo
 import IGBlueprint.Lib.N47_3FinLim
+import IGBlueprint.Lib.N17_2
 
 /-!
 # Node 11.4: limits of parts of converging curves
@@ -18,16 +19,18 @@ open Set Filter Topology Metric
 namespace IGBlueprint.Lib.N11_4S
 open IGBlueprint IGBlueprint.Lib
 attribute [local irreducible] sdist
+attribute [-instance] IGBlueprint.curveTopology
+attribute [local instance] IGBlueprint.Lib.CurveBorel.sphMetric
 
 local notation "I" => unitInterval
 
 theorem dist_ofFun_le {P Q : ℝ → Sph} (hP : ContinuousOn P I) (hQ : ContinuousOn Q I) {c : ℝ}
     (h : ∀ x ∈ I, sdist (P x) (Q x) ≤ c) : dist (Curve.ofFun P) (Curve.ofFun Q) ≤ c := by
-  let p : RawCurve := ⟨fun u => P u, hP.restrict⟩
-  let q : RawCurve := ⟨fun u => Q u, hQ.restrict⟩
-  rw [N1_2.ofFun_eq_ofRaw (f := p) (fun _ => rfl), N1_2.ofFun_eq_ofRaw (f := q) (fun _ => rfl),
+  let p : RawCurve := ⟨fun u => P u, hP.domRestrict⟩
+  let q : RawCurve := ⟨fun u => Q u, hQ.domRestrict⟩
+  rw [N1_2.ofFun_eq_ofRaw (q := p) (fun _ => rfl), N1_2.ofFun_eq_ofRaw (q := q) (fun _ => rfl),
     CurveBorel.dist_ofRaw]
-  refine N17_2.matchCost_le p q (OrderIso.refl _) c fun u => ?_
+  refine IGBlueprint.Lib.matchCost_le p q (OrderIso.refl _) c fun u => ?_
   exact h u u.2
 
 /-- A curve close to `m`, on the clock of `m`. -/
@@ -37,7 +40,7 @@ theorem exists_clock_near {d m : Curve} {η : ℝ} (h : dist d m < η) :
       Curve.ofFun (fun x => d.run (φ x)) = d := by
   obtain ⟨e, he⟩ := N11_4Tr.exists_matching h
   set φ : ℝ → ℝ := fun x => (e.symm (projIcc (0 : ℝ) 1 zero_le_one x) : ℝ) with hφ
-  have hval : ∀ x ∈ I, φ x = (e.symm ⟨x, ‹x ∈ I›⟩ : ℝ) := by
+  have hval : ∀ (x : ℝ) (hx : x ∈ I), φ x = (e.symm ⟨x, hx⟩ : ℝ) := by
     intro x hx
     change (e.symm (projIcc (0 : ℝ) 1 zero_le_one x) : ℝ) = _
     rw [projIcc_of_mem zero_le_one hx]
@@ -62,10 +65,10 @@ theorem exists_clock_near {d m : Curve} {η : ℝ} (h : dist d m < η) :
   have hI : MapsTo φ I I := fun x _ => (e.symm _).2
   have hrun : ∀ u : I, d.run (u : ℝ) = d.rep u := fun u => by
     unfold Curve.run
-    rw [dif_pos u.2]
+    rw [dite_eq_left u.2]
   have hmrun : ∀ u : I, m.run (u : ℝ) = m.rep u := fun u => by
     unfold Curve.run
-    rw [dif_pos u.2]
+    rw [dite_eq_left u.2]
   refine ⟨φ, hm, hc, hI, h0, h1, fun x hx => ?_, ?_⟩
   · rw [hval x hx, hrun, hmrun ⟨x, hx⟩]
     have := he (e.symm ⟨x, hx⟩)
