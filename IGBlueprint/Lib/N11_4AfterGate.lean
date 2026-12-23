@@ -77,6 +77,21 @@ private theorem sign_abs (s : Side) {v : ℝ} (hv : v ∈ s.ray) : s.sign * |v| 
     cases s <;> simp [Side.sign]
   exact ⟨by rw [habs, ← mul_assoc, sign_sq, one_mul], habs⟩
 
+/-- The region after a segment is a component of the half-plane off what was there before and the
+segment. -/
+theorem gate_region {w : Word} {a : Stage} (h : N42_1Fin.Reg w a) {t : ℝ≥0} (ht0 : 0 < t)
+    (ht : (t : ℝ≥0∞) ≤ a.life) (hS : (a.segment t).trace ⊆ closure half) {φ : SphereMap}
+    {V : Region} {A : Set Sph} (hφ : Extended φ half V) (hV : V ⊆ half) (hA : IsComp (half \ A) V) :
+    IsComp (half \ (A ∪ φ '' (a.segment t).trace)) ((φ ∘ a.zipChart t) '' half) := by
+  obtain ⟨b, hb, -, -, hbZ, hbs, -⟩ := h.exists_fine ht0 ht
+  obtain ⟨U, hU, ⟨hE, -, -⟩⟩ := Lib.StrongMarkov.zipChart_chord hb.good.2.2.1 hb.good.2.2.2
+    hb.good.1 hb.good.2.1 ht0
+  rw [hbZ, hbs] at *
+  have hVe : φ '' half = V := hφ.1.2.2.1.image_eq
+  have hUe : a.zipChart t '' half = U := hE.1.2.2.1.image_eq
+  exact isComp_comp hφ.2 hφ.1.2.2.1.injOn (fun W => isOpen_image_uniform hφ hV) (hVe ▸ hA)
+    ((h.geo ht0 ht).up.mono_right sdiff_subset) (hUe ▸ hU) hS
+
 /-- **The readings after a segment.**  `N` is the window of an end, `F` the two flanks and `P` the
 path drawn before. -/
 theorem gate_reading {w : Word} (hw : w.ordered) {a : Stage} (h : N42_1Fin.Reg w a) {t : ℝ≥0}
