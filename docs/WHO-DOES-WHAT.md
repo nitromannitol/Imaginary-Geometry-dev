@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 21:28 US Eastern, by group L.
+Last change: 2026-12-22, 21:30 US Eastern, by group L.
 
 ## Rules
 
@@ -64,7 +64,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.4 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 64.4 | finished in Lean except for its inputs: it follows from 35.3, 63.7 and the lifted geometry of the root words of 57.2; true as written |
 | 64.2 | proved in Lean in the corrected form (one hypothesis in the first clause), from 35.3, which is proved on `main`; the old text is refuted in Lean; waits for the corrected text |
-| 65.1 | strong form (cuts from a countable set fixed before the sample): three of six steps proved, three in work |
+| 65.1 | strong form (cuts from a countable set fixed before the sample): four of six steps proved, two in work |
 | 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
 | 64.5 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 64.4; 34.4 is not needed; true as written |
 | 65.3 | proved except for the passage at the birth lift; one of its parts is proved, the others in work |
