@@ -1,0 +1,125 @@
+import IGBlueprint.Lib.N66_3FinMsh
+import IGBlueprint.Lib.N44_2FinTgt
+import IGBlueprint.Lib.N48_3FinShf
+import IGBlueprint.Lib.N42_1FinSkel
+
+/-!
+# Node 66.3: the mean of a cell, tested in the frame of the half path
+
+`tgtG`: the change of coordinates by a conformal chart of the half-plane as a map of tests (as `N44_2Fin.tgt`, for a general chart).
+`cell_tested`: if the word function of the mean in the frame of the half path is the one of `mean_shift`, then the field of the cell has the
+tested mean `Fe` of the label laws with an integer at the edges.
+-/
+
+set_option autoImplicit false
+noncomputable section
+open MeasureTheory Set Filter Topology Metric
+open scoped NNReal Real
+
+namespace IGBlueprint.Lib.N66_3Fin
+open IGBlueprint IGBlueprint.Lib
+open IGBlueprint.Lib.N29_4Fin (Kf Gf)
+open IGBlueprint.Lib.N29_8Fin (Fi Fi_conf Fi_Gf Gf_Fi bR)
+open IGBlueprint.Lib.N43_5Fin (word harm_hvalue)
+open IGBlueprint.Lib.N44_2Fin (Tgt Sp)
+open IGBlueprint.Lib.N42_1Fin (Conf)
+open SupercriticalConformalCovariance (IsConformalBijection confPushTest)
+
+variable {ρ : ℂ → ℂ} {a : ℂ → ℝ} {K c W : ℝ} {X : HalfPath} {t : ℝ≥0} {v : Word} {A : Set ℂ} {M : HField}
+
+/-- A test against a continuous function. -/
+theorem int_on {O : Set ℂ} (hO : IsOpen O) {φ : HTest} (hs : tsupport (φ : ℂ → ℝ) ⊆ O) {f : ℂ → ℝ} (hf : ContinuousOn f O) :
+    Integrable fun z => f z * φ z := by
+  have h : Continuous fun z => f z * φ z := by
+    refine continuous_iff_continuousAt.2 fun z => ?_
+    by_cases hz : z ∈ tsupport (φ : ℂ → ℝ)
+    · exact ((hf z (hs hz)).continuousAt (hO.mem_nhds (hs hz))).mul φ.contDiff.continuous.continuousAt
+    · have h2 : ∀ᶠ y in 𝓝 z, f y * φ y = 0 := by
+        filter_upwards [(isClosed_tsupport _).isOpen_compl.mem_nhds hz] with y hy
+        rw [image_eq_zero_of_notMem_tsupport hy, mul_zero]
+      exact (continuousAt_const (y := (0 : ℝ))).congr (h2.mono fun y hy => hy.symm)
+  exact h.integrable_of_hasCompactSupport φ.hasCompactSupport.mul_left
+
+/-- **The change of coordinates by a chart.** -/
+theorem tgtG (K : ℝ) (hρ : Conf ρ) (ha : Lift H ρ a) : ∃ T : HTest → HTest, Tgt (coordField hWin ρ a (chi K)) T (fun φ => ∫ z, -chi K * a z * φ z) ρ := by
+  have hd := hρ.hol
+  have hi := hρ.inj
+  have hd0 : ∀ z ∈ points hWin, deriv ρ z ≠ 0 := fun z hz => (ha.2 z hz).1
+  have hg : ContinuousOn (fun z => -chi K * a z) (points hWin) := continuousOn_const.mul ha.1
+  obtain ⟨T, h1, h2, h3, h4⟩ := N4_1.pullAdd_eq (V := hWin) (g := fun z => -chi K * a z) hd hi (fun z hz => hρ.maps hz) hd0 hg
+  have hcb := N4_1.bij_imgWin (O := hWin) hd hi
+  have hpush : ∀ φ : HTest, (T φ : ℂ → ℝ) = confPushTest hcb φ := fun φ => by
+    funext y
+    by_cases hy : y ∈ ρ '' points hWin
+    · obtain ⟨z, hz, rfl⟩ := hy
+      have k3 : ‖deriv ρ z‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 (hd0 z hz))
+      exact mul_right_cancel₀ k3 ((h4 φ z hz).trans (N4_1.confPush_apply_image hd hi hd0 φ hz).symm)
+    · rw [image_eq_zero_of_notMem_tsupport fun h => hy (h1 φ h), image_eq_zero_of_notMem_tsupport fun h => hy ((confPushTest hcb φ).tsupport_subset h)]
+  refine ⟨T, ⟨N4_1.measurable_pullAdd hd hi (fun z hz => hρ.maps hz) hd0 hg, fun h φ => h2 h φ, fun B hB hBH φ => ?_, fun φ => ?_, fun g φ => h3 g φ, fun A hA hAH M hM => ?_⟩⟩
+  · have := N4_1Field.cov_push (f := ρ) (m := hWin) (R := ⟨B, hB⟩) hd hi hBH φ
+    unfold greenCov
+    rw [hpush φ]; exact this
+  · rw [hpush φ]; exact InteractingSLE.WangWu.tsupport_confPushTest_subset hcb φ
+  · obtain ⟨g, a1, a2⟩ := hM
+    have hO : IsOpen (H ∩ ρ ⁻¹' A) := hd.continuousOn.isOpen_inter_preimage QuantumZipper.isOpen_H hA
+    have b1 : Harmonic (H ∩ ρ ⁻¹' A) (g ∘ ρ) := fun z hz =>
+      N4_1.harmonicAt_comp (a1 _ hz.2) (hd.analyticAt (QuantumZipper.isOpen_H.mem_nhds hz.1))
+    have b2 : Harmonic (H ∩ ρ ⁻¹' A) fun z => -chi K * a z := fun z hz =>
+      InteractingSLE.Impl.harmonicOnNhd_const_mul (-chi K) (N43_3Fin.Rst.lift_harm hd ha) z hz.1
+    refine ⟨fun z => g (ρ z) + -chi K * a z, b1.add b2, fun φ hφ => ?_⟩
+    have c1 : ContinuousOn (fun z => g (ρ z)) (H ∩ ρ ⁻¹' A) := fun z hz => (b1 z hz).1.continuousAt.continuousWithinAt
+    have c2 : ContinuousOn (fun z => -chi K * a z) (H ∩ ρ ⁻¹' A) := hg.mono inter_subset_left
+    have hs : tsupport (T φ : ℂ → ℝ) ⊆ A := by
+      rw [hpush φ]
+      refine (InteractingSLE.WangWu.tsupport_confPushTest_subset hcb φ).trans ?_
+      rintro _ ⟨z, hz, rfl⟩; exact (hφ hz).2
+    show pullAdd hWin ρ (fun z => -chi K * a z) M φ = _
+    rw [h2, a2 _ hs, h3, ← integral_add (int_on hO hφ c1) (int_on hO hφ c2)]
+    refine integral_congr_ae (ae_of_all _ fun z => ?_)
+    show g (ρ z) * φ z + -chi K * a z * φ z = _
+    ring
+
+/-- The angle of the chart in the frame of the half path. -/
+def Ta (X : HalfPath) (t : ℝ≥0) (a : ℂ → ℝ) (y : ℂ) : ℝ := a (Fi X t y) + -N29_8Fin.al X t y
+
+/-- **The mean of the cell, tested.** -/
+theorem cell_tested (hK : 0 < K) (hρ : Conf ρ) (hl : Lift H ρ a) (ha : X.valid) (hO : IsOpen A) (hAH : A ⊆ H) (hM : HarmonicDist M A) (hsub : ρ '' X.exterior t ⊆ A)
+    (hid : ∀ y ∈ H, word (ρ ∘ Fi X t) (Ta X t a) (chi K) M y = Sp X K v (bR K v) t W y + c / π * Df (X.edge .left t) (X.edge .right t) y)
+    {φ : HTest} (hφ : X.survives φ t) :
+    coordField hWin ρ a (chi K) M φ = N48_3Fin.Fe X K v (bR K v) t W (-(c * Real.sqrt K / π)) φ := by
+  obtain ⟨T, hT⟩ := tgtG K hρ hl
+  have hs : tsupport (φ : ℂ → ℝ) ⊆ X.exterior t := hφ
+  have hs2 : tsupport (T φ : ℂ → ℝ) ⊆ A := (hT.supp φ).trans ((image_mono hs).trans hsub)
+  have hext : X.exterior t = H \ Kf X t := N29_4Fin.ext_eq ha t
+  have hEo := N29_4Fin.isOpen_ext ha t
+  obtain ⟨b1, b2⟩ := harm_hvalue hO hAH hM
+  have hc1 : ContinuousOn (fun z => hvalue M (ρ z)) (X.exterior t) := by
+    have h : ContinuousOn (hvalue M) A := fun w hw => (b1 w hw).1.continuousAt.continuousWithinAt
+    exact h.comp (hρ.hol.continuousOn.mono (N29_4Fin.ext_sub ha t)) fun z hz => hsub (mem_image_of_mem _ hz)
+  have hc2 : ContinuousOn (fun z => -chi K * a z) (X.exterior t) := continuousOn_const.mul (hl.1.mono (N29_4Fin.ext_sub ha t))
+  rw [hT.val, b2 _ hs2, hT.int, ← integral_add (int_on hEo hs hc1) (int_on hEo hs hc2)]
+  refine integral_congr_ae (ae_of_all _ fun q => ?_)
+  show hvalue M (ρ q) * φ q + -chi K * a q * φ q = X.forceMean K v (bR K v) t _ _ q * φ q
+  by_cases hq : q ∈ tsupport (φ : ℂ → ℝ)
+  · have hqe := hs hq
+    have hqe' := hqe
+    rw [hext] at hqe'
+    rw [N29_4Fin.forceMean_eq ha K v (bR K v) _ _ hqe]
+    have hy : Gf X t q ∈ H := by
+      obtain ⟨y, hy, he⟩ := (Fi_conf ha t).2.surjOn hqe'
+      rw [← he, Gf_Fi ha hy]; exact hy
+    have e1 : Fi X t (Gf X t q) = q := Fi_Gf ha hqe'
+    have h1 := hid _ hy
+    unfold word Ta at h1
+    rw [Function.comp_apply, e1] at h1
+    have e2 : N29_8Fin.al X t (Gf X t q) = (N29_4Fin.Lf X t q).im := by unfold N29_8Fin.al N29_8Fin.alc; rw [e1]
+    rw [e2] at h1
+    have e3 : N29_4Fin.Nz X K v (bR K v) t W (-(c * Real.sqrt K / π)) q =
+        Sp X K v (bR K v) t W (Gf X t q) + c / π * Df (X.edge .left t) (X.edge .right t) (Gf X t q) - chi K * (N29_4Fin.Lf X t q).im := by
+      unfold N29_4Fin.Nz N29_4Fin.NN Sp Df
+      have h7 : N29_4Fin.cc K * Real.sqrt K = 1 := inv_mul_cancel₀ (Real.sqrt_pos.2 hK).ne'
+      linear_combination (c / π * ((Gf X t q - X.edge .right t).arg - (Gf X t q - X.edge .left t).arg)) * h7
+    rw [e3, ← h1]; ring
+  · rw [image_eq_zero_of_notMem_tsupport hq]; ring
+
+end IGBlueprint.Lib.N66_3Fin

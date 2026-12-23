@@ -1,4 +1,6 @@
 import IGBlueprint.S62WitnessData
+import IGBlueprint.Lib.N62_6Fin
+import IGBlueprint.S62Terminal
 
 set_option autoImplicit false
 noncomputable section
@@ -17,6 +19,6 @@ theorem n62_6 (K : ℝ) (hK : narrow K) :
     ∀ w : Word, w.returnRange K → ∀ u ∈ H, ∀ θ ∈ Icc (π/2) (3*π/2),
       ∀ᵐ g ∂w.field K, let a := outwardArrival K w u θ g
                      a.regularHit → a.throughCopies := by
-  sorry
+  exact (Lib.N62_6Fin.n62_6_of n62_4) K hK
 
 end IGBlueprint

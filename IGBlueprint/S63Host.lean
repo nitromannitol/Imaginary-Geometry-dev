@@ -1,5 +1,9 @@
 import IGBlueprint.S63HostData
 import IGBlueprint.Exceptional
+import IGBlueprint.Lib.N63_1Fin
+import IGBlueprint.S34Inward
+import IGBlueprint.S34Cells
+import IGBlueprint.S35Targets
 
 set_option autoImplicit false
 noncomputable section
@@ -16,6 +20,6 @@ theorem n63_1 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
     (∃ i j, 0 < P {x | (Host.mk K (B x) i j).clean}) ∧
     ∀ᵐ x ∂P, ∀ i j, let d := Host.mk K (B x) i j;
                       d.clean → d.resolved ∧ ∀ s, d.twoShores s := by
-  sorry
+  exact (Lib.N63_1Fin.n63_1_of n34_2 n34_3 n34_4 n35_3) P K B hK hB
 
 end IGBlueprint
