@@ -1,5 +1,5 @@
 import IGBlueprint.Updates
-import IGBlueprint.S03
+import IGBlueprint.S03Data
 import IGBlueprint.Lib.N7_1
 import IGBlueprint.Lib.N7_1Core
 import IGBlueprint.Lib.N7_2Root

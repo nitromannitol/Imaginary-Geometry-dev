@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.ExtYuShiftLaw
-import IGBlueprint.S03
+import IGBlueprint.S03Data
 import IGBlueprint.Lib.ExtYuPair
 
 /-!
