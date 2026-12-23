@@ -1,6 +1,7 @@
 import IGBlueprint.S30AccessData
 import IGBlueprint.S29LiftsData
 import IGBlueprint.S25Germ
+import IGBlueprint.Lib.N30_1Proof
 
 set_option autoImplicit false
 noncomputable section
@@ -20,6 +21,6 @@ theorem n30_1 (d : Survey n) (P : Measure Ω) (h : Ω → Fld d.b.U)
       let K := Schedule.union d.b.U d.z (γ x) s
       ∀ V, insideCompactly V d.b.U → smoothBoundary V → K ⊆ points V →
       ∀ A, IsComp (points V \ K) A → finiteExceptions (d.arc (γ x) ∘ s) V A := by
-  sorry
+  exact (Lib.N30_1Proof.n30_1_of_n28_2 n28_2) d P h γ hf
 
 end IGBlueprint

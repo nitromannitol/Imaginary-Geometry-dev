@@ -1,5 +1,6 @@
 import IGBlueprint.S30LatticeData
 import IGBlueprint.Capacities
+import IGBlueprint.Lib.N30_3FinClosed
 
 set_option autoImplicit false
 noncomputable section
@@ -24,6 +25,6 @@ theorem n30_3 (P : Measure Ω) (r : SurveyRun d m Ω) (hf : d.samples P r.h r.γ
     (hp : ∀ᵐ x ∂P, x ∈ r.positive) (hr : r.relativeKnown P) :
     (∃ M, r.marked P M ∧ r.compactLaw P M) ∧
     ∀ g : Advances r, g.beforeJoin P → g.limitLaw P := by
-  sorry
+  exact Lib.N30_3Fin.n30_3 P r hf ho ha hc hp hr
 
 end IGBlueprint

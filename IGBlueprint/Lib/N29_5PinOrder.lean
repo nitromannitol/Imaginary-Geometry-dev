@@ -28,16 +28,16 @@ theorem line_facts {f : ℝ → ℂ} (hf : ProperLine f) :
   ⟨(OnePoint.continuous_coe.comp (continuous_phi hf)).continuousOn,
     OnePoint.coe_injective.comp_injOn (injOn_phi hf)⟩
 
-/-- A crosscut through a common point of the walls: it meets every line in the strip only there,
-and it has the two ends of each such line on two sides. -/
-theorem exists_pin_cut (hs : StripData a b c) {z : ℂ} (hza : z ∈ range a.pos)
-    (hzc : z ∈ range c.pos) :
+/-- A crosscut through a common point of two ordered walls: it meets every line between them
+only there, and it has the two ends of each such line on two sides. -/
+theorem exists_pin_cut_of (hal : a.line) (hcl : c.line) (hac : Above a.pos c.pos) {z : ℂ}
+    (hza : z ∈ range a.pos) (hzc : z ∈ range c.pos) :
     ∃ V W : Set ℂ, IsOpen V ∧ IsOpen W ∧ Disjoint V W ∧ upSet a.pos ∩ downSet c.pos ⊆ V ∪ W ∧
       ∀ f : ℝ → ℂ, ProperLine f →
       Disjoint (range f) (downSet a.pos) → Disjoint (range f) (upSet c.pos) →
       ∀ s, f s = z → (∀ u < s, f u ∈ V) ∧ (∀ u, s < u → f u ∈ W) := by
-  have ha := properLine_of_line hs.1
-  have hc := properLine_of_line hs.2.2.1
+  have ha := properLine_of_line hal
+  have hc := properLine_of_line hcl
   obtain ⟨sa, hsa⟩ := hza
   obtain ⟨sc, hsc⟩ := hzc
   obtain ⟨σ, ⟨σc, σi, σ0, σ1⟩, σsub⟩ := exists_lower_access ha sa
@@ -112,7 +112,7 @@ theorem exists_pin_cut (hs : StripData a b c) {z : ℂ} (hza : z ∈ range a.pos
   have sep : Disjoint (dia '' downSet a.pos) (dia '' upSet c.pos) := by
     rw [disjoint_image_iff dia_injective]
     exact ((disjoint_up_down ha).mono_left
-      (Above.up_subset ha hc (above_ac hs))).symm
+      (Above.up_subset ha hc hac)).symm
   have zlow : dia z ∉ dia '' downSet a.pos := by
     rintro ⟨v, hv, h⟩
     rw [dia_injective h] at hv
@@ -350,6 +350,15 @@ theorem exists_pin_cut (hs : StripData a b c) {z : ℂ} (hza : z ∈ range a.pos
     have h4 : R < (f v).re := hv1
     linarith
 
+/-- The crosscut through a common point of the walls of a strip. -/
+theorem exists_pin_cut (hs : StripData a b c) {z : ℂ} (hza : z ∈ range a.pos)
+    (hzc : z ∈ range c.pos) :
+    ∃ V W : Set ℂ, IsOpen V ∧ IsOpen W ∧ Disjoint V W ∧ upSet a.pos ∩ downSet c.pos ⊆ V ∪ W ∧
+      ∀ f : ℝ → ℂ, ProperLine f →
+      Disjoint (range f) (downSet a.pos) → Disjoint (range f) (upSet c.pos) →
+      ∀ s, f s = z → (∀ u < s, f u ∈ V) ∧ (∀ u, s < u → f u ∈ W) :=
+  exists_pin_cut_of hs.1 hs.2.2.1 (above_ac hs) hza hzc
+
 /-- The three lines lie in the closed strip. -/
 theorem strip_lines (hs : StripData a b c) :
     ∀ f ∈ ({a.pos, b.pos, c.pos} : Set (ℝ → ℂ)), ProperLine f ∧
@@ -374,12 +383,11 @@ theorem pin_mem_middle (hs : StripData a b c) {z : ℂ} (hza : z ∈ range a.pos
   rw [← hb.closure_up_inter]
   exact ⟨above_bc hs hzc, Above.dual ha hb (above_ab hs) hza⟩
 
-/-- The pins are the two vertices and the packed common points of all three lines. -/
-theorem pin_cases (hs : StripData a b c) {x : Sph} (hx : x ∈ Pins a c) :
-    x = pt (-1) ∨ x = pt 1 ∨
-      ∃ z, z ∈ range a.pos ∧ z ∈ range b.pos ∧ z ∈ range c.pos ∧ x = pt (dia z) := by
-  have ha := properLine_of_line hs.1
-  have hc := properLine_of_line hs.2.2.1
+/-- The pins of two lines are the two vertices and the packed common points. -/
+theorem pin_cases_two (hal : a.line) (hcl : c.line) {x : Sph} (hx : x ∈ Pins a c) :
+    x = pt (-1) ∨ x = pt 1 ∨ ∃ z, z ∈ range a.pos ∧ z ∈ range c.pos ∧ x = pt (dia z) := by
+  have ha := properLine_of_line hal
+  have hc := properLine_of_line hcl
   obtain ⟨hxa, hxc⟩ := hx
   rw [packedLine_eq, (curve_facts (line_facts ha).1 (line_facts ha).2).2.1] at hxa
   rw [packedLine_eq, (curve_facts (line_facts hc).1 (line_facts hc).2).2.1] at hxc
@@ -394,51 +402,44 @@ theorem pin_cases (hs : StripData a b c) {x : Sph} (hx : x ∈ Pins a c) :
   · exact absurd (h' ▸ dia_mem _) neg_one_notMem_diamond
   · exact absurd (h' ▸ dia_mem _) one_notMem_diamond
   have hz : a.pos (logit u) ∈ range c.pos := ⟨logit v, dia_injective h'⟩
-  exact Or.inr (Or.inr ⟨_, mem_range_self _, pin_mem_middle hs (mem_range_self _) hz, hz,
-    congrArg pt p⟩)
+  exact Or.inr (Or.inr ⟨_, mem_range_self _, hz, congrArg pt p⟩)
 
-theorem pinOrder (hs : StripData a b c) : OrderedPins a b c := by
-  have ha := properLine_of_line hs.1
-  have hb := properLine_of_line hs.2.1
-  have hc := properLine_of_line hs.2.2.1
+/-- Two proper lines, one weakly above the other, pass their common points in one order. -/
+theorem order_of_above (hal : a.line) (hcl : c.line) (hac : Above a.pos c.pos) :
+    ∀ x ∈ Pins a c, ∀ y ∈ Pins a c, a.packedLine.precedes x y → c.packedLine.precedes x y := by
+  intro x hx y hy hxy
+  have ha := properLine_of_line hal
+  have hc := properLine_of_line hcl
   have fa := curve_facts (line_facts ha).1 (line_facts ha).2
-  have fb := curve_facts (line_facts hb).1 (line_facts hb).2
   have fc := curve_facts (line_facts hc).1 (line_facts hc).2
-  refine ⟨by rw [packedLine_eq]; exact fa.1, by rw [packedLine_eq]; exact fb.1,
-    by rw [packedLine_eq]; exact fc.1, fun x hx y hy hxy => ?_⟩
-  -- it is enough to have, for each line through both points, parameters in the right order
-  suffices H : ∀ f : ℝ → ℂ, f ∈ ({b.pos, c.pos} : Set (ℝ → ℂ)) →
-      ∃ u ∈ Icc (0 : ℝ) 1, ∃ v ∈ Icc (0 : ℝ) 1, packedPath f u = x ∧ packedPath f v = y ∧ u ≤ v by
-    constructor
-    · obtain ⟨u, hu, v, hv, h1, h2, huv⟩ := H c.pos (Or.inr rfl)
-      rw [packedLine_eq, ← h1, ← h2]
-      exact (fc.2.2.1 u hu v hv).2 huv
-    · obtain ⟨u, hu, v, hv, h1, h2, huv⟩ := H b.pos (Or.inl rfl)
-      rw [packedLine_eq, ← h1, ← h2]
-      exact (fb.2.2.1 u hu v hv).2 huv
-  intro f hf
-  have hf' : f ∈ ({a.pos, b.pos, c.pos} : Set (ℝ → ℂ)) := mem_insert_of_mem _ hf
-  obtain ⟨hfp, hfa, hfc⟩ := strip_lines hs f hf'
-  have e0 : packedPath f 0 = pt (-1) := congrArg pt (phi_zero f)
-  have e1 : packedPath f 1 = pt 1 := congrArg pt (phi_one f)
-  have ep : ∀ s, packedPath f (logistic s) = pt (dia (f s)) := fun s =>
-    congrArg pt (phi_logistic f s)
-  have on : ∀ z, z ∈ range a.pos → z ∈ range b.pos → z ∈ range c.pos → z ∈ range f := by
-    intro z h1 h2 h3
-    rcases hf with rfl | rfl
-    exacts [h2, h3]
-  have par : ∀ w ∈ Pins a c, ∃ u ∈ Icc (0 : ℝ) 1, packedPath f u = w := by
+  have cut_a : Disjoint (range a.pos) (downSet a.pos) ∧ Disjoint (range a.pos) (upSet c.pos) :=
+    ⟨disjoint_left.2 fun w hw h => notMem_of_mem_down ha h hw,
+      (hc.disjoint_closure_down.mono_right (Above.dual ha hc hac)).symm⟩
+  have cut_c : Disjoint (range c.pos) (downSet a.pos) ∧ Disjoint (range c.pos) (upSet c.pos) :=
+    ⟨(ha.disjoint_closure_up.mono_right hac).symm,
+      disjoint_left.2 fun w hw h => notMem_of_mem_up hc h hw⟩
+  -- it is enough to have parameters of the upper line in the right order
+  suffices H : ∃ u ∈ Icc (0 : ℝ) 1, ∃ v ∈ Icc (0 : ℝ) 1,
+      packedPath c.pos u = x ∧ packedPath c.pos v = y ∧ u ≤ v by
+    obtain ⟨u, hu, v, hv, h1, h2, huv⟩ := H
+    rw [packedLine_eq, ← h1, ← h2]
+    exact (fc.2.2.1 u hu v hv).2 huv
+  have e0 : packedPath c.pos 0 = pt (-1) := congrArg pt (phi_zero _)
+  have e1 : packedPath c.pos 1 = pt 1 := congrArg pt (phi_one _)
+  have ep : ∀ s, packedPath c.pos (logistic s) = pt (dia (c.pos s)) := fun s =>
+    congrArg pt (phi_logistic _ s)
+  have par : ∀ w ∈ Pins a c, ∃ u ∈ Icc (0 : ℝ) 1, packedPath c.pos u = w := by
     intro w hw
-    rcases pin_cases hs hw with rfl | rfl | ⟨z, h1, h2, h3, rfl⟩
+    rcases pin_cases_two hal hcl hw with rfl | rfl | ⟨z, -, h3, rfl⟩
     · exact ⟨0, by simp, e0⟩
     · exact ⟨1, by simp, e1⟩
-    · obtain ⟨s, rfl⟩ := on z h1 h2 h3
+    · obtain ⟨s, rfl⟩ := h3
       exact ⟨_, Ioo_subset_Icc_self (logistic_mem s), ep s⟩
   obtain ⟨u, hu, hux⟩ := par x hx
   obtain ⟨v, hv, hvy⟩ := par y hy
   -- the order on the lower wall
   rw [packedLine_eq] at hxy
-  have inj := (line_facts hfp).2
+  have inj := (line_facts hc).2
   have inja := (line_facts ha).2
   have ea0 : packedPath a.pos 0 = pt (-1) := congrArg pt (phi_zero _)
   have ea1 : packedPath a.pos 1 = pt 1 := congrArg pt (phi_one _)
@@ -467,16 +468,16 @@ theorem pinOrder (hs : StripData a b c) : OrderedPins a b c := by
     have hq0 : q = 0 := inja hq (by simp) (hqy.trans (h.trans ea0.symm))
     have hp0 : p = 0 := le_antisymm (hq0 ▸ hpq) hp.1
     exact hx0 (hpx.symm.trans (hp0 ▸ ea0))
-  obtain h | h | ⟨z, za, zb, zc, ez⟩ := pin_cases hs hx
+  obtain h | h | ⟨z, za, zc, ez⟩ := pin_cases_two hal hcl hx
   · exact absurd h hx0
   · exact absurd h hx1
-  obtain h | h | ⟨r, ra, rb, rc, er⟩ := pin_cases hs hy
+  obtain h | h | ⟨r, ra, rc, er⟩ := pin_cases_two hal hcl hy
   · exact absurd h hy0
   · exact absurd h hy1
   by_cases hzr : z = r
   · have h : u = v := inj hu hv (by rw [hux, hvy, ez, er, hzr])
     exact ⟨u, hu, v, hv, hux, hvy, h.le⟩
-  obtain ⟨V, W, -, -, hVW, -, cut⟩ := exists_pin_cut hs za zc
+  obtain ⟨V, W, -, -, hVW, -, cut⟩ := exists_pin_cut_of hal hcl hac za zc
   obtain ⟨sa, hsa⟩ := za
   obtain ⟨ta, hta⟩ := ra
   have hst : sa < ta := by
@@ -486,10 +487,9 @@ theorem pinOrder (hs : StripData a b c) : OrderedPins a b c := by
       (by rw [hqy, er, ← hta]; exact (congrArg pt (phi_logistic _ _)).symm)
     rw [h1, h2, strictMono_logistic.le_iff_le] at hpq
     exact lt_of_le_of_ne hpq fun h => hzr (by rw [← hsa, ← hta, h])
-  have ha' := strip_lines hs a.pos (mem_insert _ _)
-  have hr : r ∈ W := hta ▸ (cut a.pos ha'.1 ha'.2.1 ha'.2.2 sa hsa).2 ta hst
-  obtain ⟨s, hs'⟩ := on z ⟨sa, hsa⟩ zb zc
-  obtain ⟨t, ht'⟩ := on r ⟨ta, hta⟩ rb rc
+  have hr : r ∈ W := hta ▸ (cut a.pos ha cut_a.1 cut_a.2 sa hsa).2 ta hst
+  obtain ⟨s, hs'⟩ := zc
+  obtain ⟨t, ht'⟩ := rc
   have h1 : u = logistic s := inj hu (Ioo_subset_Icc_self (logistic_mem _))
     (by rw [hux, ez, ← hs']; exact (ep s).symm)
   have h2 : v = logistic t := inj hv (Ioo_subset_Icc_self (logistic_mem _))
@@ -497,7 +497,38 @@ theorem pinOrder (hs : StripData a b c) : OrderedPins a b c := by
   refine ⟨u, hu, v, hv, hux, hvy, ?_⟩
   rw [h1, h2, strictMono_logistic.le_iff_le]
   by_contra hlt
-  have hV : r ∈ V := ht' ▸ (cut f hfp hfa hfc s hs').1 t (not_le.1 hlt)
+  have hV : r ∈ V := ht' ▸ (cut c.pos hc cut_c.1 cut_c.2 s hs').1 t (not_le.1 hlt)
   exact hVW.le_bot ⟨hV, hr⟩
+
+/-- The pins are the two vertices and the packed common points of all three lines. -/
+theorem pin_cases (hs : StripData a b c) {x : Sph} (hx : x ∈ Pins a c) :
+    x = pt (-1) ∨ x = pt 1 ∨
+      ∃ z, z ∈ range a.pos ∧ z ∈ range b.pos ∧ z ∈ range c.pos ∧ x = pt (dia z) := by
+  obtain h | h | ⟨z, za, zc, e⟩ := pin_cases_two hs.1 hs.2.2.1 hx
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr ⟨z, za, pin_mem_middle hs za zc, zc, e⟩)
+
+theorem pinOrder (hs : StripData a b c) : OrderedPins a b c := by
+  have ha := properLine_of_line hs.1
+  have hb := properLine_of_line hs.2.1
+  have hc := properLine_of_line hs.2.2.1
+  have fa := curve_facts (line_facts ha).1 (line_facts ha).2
+  have fb := curve_facts (line_facts hb).1 (line_facts hb).2
+  have fc := curve_facts (line_facts hc).1 (line_facts hc).2
+  -- a pin of the two walls is a pin of the lower wall and the middle line
+  have mid : ∀ x ∈ Pins a c, x ∈ Pins a b := by
+    intro x hx
+    refine ⟨hx.1, ?_⟩
+    rw [packedLine_eq, fb.2.1]
+    obtain h | h | ⟨z, -, ⟨s, rfl⟩, -, h⟩ := pin_cases hs hx
+    · exact ⟨0, by simp, (congrArg pt (phi_zero b.pos)).trans h.symm⟩
+    · exact ⟨1, by simp, (congrArg pt (phi_one b.pos)).trans h.symm⟩
+    · exact ⟨_, Ioo_subset_Icc_self (logistic_mem s),
+        (congrArg pt (phi_logistic b.pos s)).trans h.symm⟩
+  exact ⟨by rw [packedLine_eq]; exact fa.1, by rw [packedLine_eq]; exact fb.1,
+    by rw [packedLine_eq]; exact fc.1, fun x hx y hy hxy =>
+      ⟨order_of_above hs.1 hs.2.2.1 (above_ac hs) x hx y hy hxy,
+        order_of_above hs.1 hs.2.1 (above_ab hs) x (mid x hx) y (mid y hy) hxy⟩⟩
 
 end IGBlueprint.Lib.N29_5

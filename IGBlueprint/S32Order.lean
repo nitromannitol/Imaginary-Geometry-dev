@@ -1,4 +1,5 @@
 import IGBlueprint.S32OrderData
+import IGBlueprint.Lib.N32_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -14,6 +15,6 @@ theorem n32_1 {Ω : Type} [MeasurableSpace Ω] (k : ℝ) (P : Measure Ω) (z : S
     (∀ᵐ x ∂P, orderedCells k z (L x) (R x)) ∧
     Recovers P (fun x => geometries ⊤ z (L x)) (fun x => orderCode (leftOrder k z (L x))) ∧
     Recovers P (fun x => geometries ⊤ z (R x)) (fun x => orderCode (leftOrder k z (L x))) := by
-  sorry
+  exact Lib.N32_1Fin.n32_1 k P z h L R ht
 
 end IGBlueprint
