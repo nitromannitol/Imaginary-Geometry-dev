@@ -40,13 +40,17 @@ def ChamberWord (I : AnnularCut) (A : Curve) (second : Bool) (D : Chamber) (v : 
   (Disjoint (closure D.U) I.oneEdge ∧ v = I.word p second A D) ∨
     ((closure D.U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A D v)
 
-/-- `y` is the value of the held mean at `x`, read in a chamber. -/
+/-- `y` is the value of the held mean at `x`, read in a chamber, or, under the second path, in a pocket. -/
 def HeldValueAt (I : AnnularCut) (A : Curve) (second : Bool) (x : ℂ) (y : ℝ) : Prop :=
-  ∃ D ∈ I.disks A second, ∃ v : Word, ChamberWord p I A second D v ∧
+  (∃ D ∈ I.disks A second, ∃ v : Word, ChamberWord p I A second D v ∧
     ∃ τ : ℂ → ℝ, ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ ∧
       ∃ ζ ∈ QuantumZipper.H, ∃ w : ℂ, pt w = D.chart (pt ζ) ∧ value (I.logPoint w) = x ∧
-        y = v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) +
-          AnnularCut.γ p * (I.diskLift w).im + chi p.q * I.diskTurn w
+        y = v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) + AnnularCut.γ p * I.edgeExt w) ∨
+  (second = false ∧ ∃ right : Bool, ∃ D : Chamber, Pocket I A right D ∧
+    ∃ τ : ℂ → ℝ, PocketTurn I D τ ∧
+      ∃ ζ ∈ QuantumZipper.H, ∃ w : ℂ, pt w = D.chart (pt ζ) ∧ value (I.logPoint w) = x ∧
+        y = (pocketWord p right).mean p.q ζ + chi p.q * τ ζ - pocketShift p right +
+          AnnularCut.γ p * I.edgeExt w)
 
 def heldValue (I : AnnularCut) (A : Curve) (second : Bool) (x : ℂ) : ℝ :=
   Classical.epsilon (HeldValueAt p I A second x)
@@ -1080,7 +1084,15 @@ theorem held_takesRight (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool
     · simpa [AnnularCut.openStrip, deck] using hw
   have h := (lim.comp hshift).sub_const ((n : ℝ) * p.r)
   rw [show I.rightHeight p y' - n * p.r = I.rightHeight p y by rw [hrh]; ring] at h
-  refine h.congr' ?_
+  have hext : Tendsto (fun w => AnnularCut.γ p * (I.edgeExt w - (I.diskLift w).im) - chi p.q * I.diskTurn w)
+      (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I)) (𝓝 0) := by
+    have he := edgeExt_outer I hI y
+    have := ((he.1.sub he.2).const_mul (AnnularCut.γ p)).sub
+      ((diskTurn_outer I hI y).const_mul (chi p.q))
+    simpa using this
+  have h' := h.add hext
+  rw [add_zero] at h'
+  refine h'.congr' ?_
   filter_upwards [hshift.eventually hg, self_mem_nhdsWithin] with w hw hwS
   set w' := deck (-n) w with hw'
   have hw'S : w' ∈ I.openStrip := by simpa [hw', AnnularCut.openStrip, deck] using hwS
@@ -1094,18 +1106,17 @@ theorem held_takesRight (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool
     rw [this]
   have hval : HeldValueAt p I A (!j) (value (I.logPoint w))
       (v.mean p.q (g w') + chi p.q * τ (g w') - (if (!j) = true then p.d else 0) +
-        AnnularCut.γ p * (I.diskLift w').im + chi p.q * I.diskTurn w') :=
-    ⟨D, hD, v, Or.inr ⟨hE, hv⟩, τ, hτ, g w', hw.1, w', hw.2.symm, by rw [hlp], rfl⟩
+        AnnularCut.γ p * I.edgeExt w') :=
+    Or.inl ⟨D, hD, v, Or.inr ⟨hE, hv⟩, τ, hτ, g w', hw.1, w', hw.2.symm, by rw [hlp], rfl⟩
   have hhv : heldValue p I A (!j) (value (I.logPoint w)) = _ :=
     heldValue_unique p hp I hI A (!j) hA.1 _ _ _ (Classical.epsilon_spec ⟨_, hval⟩) hval
-  obtain ⟨h1, h2⟩ := strip_periodic I hI n w' hw'S
-  rw [← hww] at h1 h2
-  have him : (I.diskLift w).im = (I.diskLift w').im + fullTurn * n := by
-    rw [h1]; simp
+  have hdk : I.edgeExt w = I.edgeExt w' + fullTurn * n := by
+    conv_lhs => rw [hww]
+    exact edgeExt_deck I hI n w' hw'S.2
   have hγ : AnnularCut.γ p * (fullTurn * n) = n * p.r := by
     unfold AnnularCut.γ; field_simp
   simp only [Function.comp]
-  rw [hhv, him, h2, mul_add, hγ]
+  rw [hhv, hdk, mul_sub, mul_add, hγ]
   ring
 
 theorem held_harmonic (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool) (F A : Curve)
@@ -1410,12 +1421,11 @@ theorem means_sets (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Si
 
 theorem held_isHeldMean (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
     (hA : HeldPath I A second) : IsHeldMean p I A second (heldValue p I A second) := by
-  intro D hD v hv τ hτ ζ hζ w hw
-  have h : HeldValueAt p I A second (value (I.logPoint w))
-      (v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) +
-        AnnularCut.γ p * (I.diskLift w).im + chi p.q * I.diskTurn w) :=
-    ⟨D, hD, v, hv, τ, hτ, ζ, hζ, w, hw, rfl, rfl⟩
-  exact heldValue_unique p hp I hI A second hA _ _ _ (Classical.epsilon_spec ⟨_, h⟩) h
+  have key : ∀ x y, HeldValueAt p I A second x y → heldValue p I A second x = y := fun x y h =>
+    heldValue_unique p hp I hI A second hA _ _ _ (Classical.epsilon_spec ⟨_, h⟩) h
+  refine ⟨fun D hD v hv τ hτ ζ hζ w hw => key _ _ ?_, fun hs right D hD τ hτ ζ hζ w hw => key _ _ ?_⟩
+  · exact Or.inl ⟨D, hD, v, hv, τ, hτ, ζ, hζ, w, hw, rfl, rfl⟩
+  · exact Or.inr ⟨hs, right, D, hD, τ, hτ, ζ, hζ, w, hw, rfl, rfl⟩
 
 theorem means_flow_of_parts (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u)
     (δ : Decor) (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) :

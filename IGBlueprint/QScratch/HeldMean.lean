@@ -1,4 +1,5 @@
 import IGBlueprint.QScratch.PiecesGlue
+import IGBlueprint.QScratch.EdgeExt
 
 /-!
 # The held mean: the mean of the field given one of the two paths (words for means_exist, w3, for s1)
@@ -45,15 +46,47 @@ def ChartTurn (I : AnnularCut) (B C : Curve) (D : Chamber) (τ : ℂ → ℝ) : 
         Tendsto (fun ζ => τ ζ - α (invFunOn Φ QuantumZipper.H (localCoord D.chart ζ)))
           (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 0)
 
+/-! ### The pockets under the second crossing
+
+When the first path moves, the second path `A` touches the bank between the driver and the force point for
+`d < lam * q / 2` (the other bank for `r - d`), and the parts of the strip which it cuts off there are no chambers of
+`disks`: they are listed here. -/
+
+/-- A pocket between a lift of the held path and the left bank: a component of the strip off that lift which lies in
+the gap and does not reach the outer edge, entered and left at two points of the bank. `right` says that the pocket is
+on the right of the held path `A`; otherwise it is on the left of `A` moved down by one turn. -/
+def Pocket (I : AnnularCut) (A : Curve) (right : Bool) (D : Chamber) : Prop :=
+  let E := if right then A else AnnularCut.liftShift A (-1)
+  IsComp (I.strip \ E.trace) D.U ∧ D.marked ∧ D.U ⊆ pt '' I.gap A false ∧
+    Disjoint (closure D.U) I.oneEdge ∧ D.enter ∈ E.trace ∩ I.base ∧ D.leave ∈ E.trace ∩ I.base ∧
+    E.firstTime {D.enter} < E.firstTime {D.leave}
+
+/-- One side of a pocket is the held path, the other the bank. -/
+def pocketWord (p : PairParameters) (right : Bool) : Word :=
+  if right then Word.adjacent (-2) p.right else Word.adjacent p.left (-2)
+
+/-- The constant taken off the mean of the word: `d`, and one turn less for the pocket moved down. -/
+def pocketShift (p : PairParameters) (right : Bool) : ℝ := if right then p.d else p.d - p.r
+
+/-- The argument of the derivative of the chart of a pocket: it is `-π/2` on the straight segment of the bank. -/
+def PocketTurn (I : AnnularCut) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
+  Lift QuantumZipper.H (localCoord D.chart) τ ∧
+    ∃ x : ℝ, x ≠ 0 ∧ (∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ I.base) ∧
+      Tendsto τ (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 (-(π / 2)))
+
 /-- `m` is the held mean of the path `A` in the cut `I`; `second` says that the moving path is the second one. -/
 def IsHeldMean (p : PairParameters) (I : AnnularCut) (A : Curve) (second : Bool) (m : ℂ → ℝ) : Prop :=
-  ∀ D ∈ I.disks A second, ∀ v : Word,
+  (∀ D ∈ I.disks A second, ∀ v : Word,
     ((Disjoint (closure D.U) I.oneEdge ∧ v = I.word p second A D) ∨
       ((closure D.U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A D v)) →
     ∀ τ : ℂ → ℝ, ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ →
       ∀ ζ ∈ QuantumZipper.H, ∀ w : ℂ, pt w = D.chart (pt ζ) →
         m (value (I.logPoint w)) = v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) +
-          AnnularCut.γ p * (I.diskLift w).im + chi p.q * I.diskTurn w
+          AnnularCut.γ p * I.edgeExt w) ∧
+  (second = false → ∀ right : Bool, ∀ D : Chamber, Pocket I A right D → ∀ τ : ℂ → ℝ, PocketTurn I D τ →
+    ∀ ζ ∈ QuantumZipper.H, ∀ w : ℂ, pt w = D.chart (pt ζ) →
+      m (value (I.logPoint w)) = (pocketWord p right).mean p.q ζ + chi p.q * τ ζ - pocketShift p right +
+        AnnularCut.γ p * I.edgeExt w)
 
 /-- `A` is the held member of an ordered crossing pair. Ordering of the lifts of `A` alone, or `A` being a simple
 crossing, is not enough: a bubble of a lift against the base can then be a chamber with no outer edge (s1). -/
@@ -70,6 +103,14 @@ theorem chartTurn_unique (I : AnnularCut) (hI : I.marked) (A : Curve) (second : 
     (hA : HeldPath I A second) (D : Chamber) (hD : D ∈ I.disks A second) (τ τ' : ℂ → ℝ)
     (h : ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ)
     (h' : ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ') : EqOn τ τ' QuantumZipper.H := by
+  sorry
+
+theorem pocketTurn_exists (I : AnnularCut) (hI : I.marked) (A : Curve) (hA : HeldPath I A false)
+    (right : Bool) (D : Chamber) (hD : Pocket I A right D) : ∃ τ, PocketTurn I D τ := by
+  sorry
+
+theorem pocketTurn_unique (I : AnnularCut) (D : Chamber) (hD : D.marked) (τ τ' : ℂ → ℝ)
+    (h : PocketTurn I D τ) (h' : PocketTurn I D τ') : EqOn τ τ' QuantumZipper.H := by
   sorry
 
 end IGBlueprint.E3
