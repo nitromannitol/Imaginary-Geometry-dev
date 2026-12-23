@@ -32,7 +32,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `followsEdgeAt_of`: the same for either line, from nine named parts | `N79_1FedSndAsm`, texts in `N79_1FedSndPts` |
 | `fore_followed_of`: `fore_followed` from two named parts (in work) | `N79_1FofTop`, `N79_1FofTxt` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
-| `fore_edge_of_gap`: `fore_edge` in your words from the one open statement `ForeGapStep` | `N79_1FedEnd` |
+| `fore_edge_of_gap`: `fore_edge` in your words from the one open statement `ForeGapStep` | `N79_1SndGap` |
 | `fore_edge_of_parts`: `fore_edge` in your words from three statements (two parts of `fore_followed`, the stay at a repeated contact) | `N79_1FedSnfEnd` |
 | the start and all fresh contacts of `fore_edge`; `fore_edge` when `avoid p.q ≤ p.ρ` | `N79_1FedSnfTop` |
 
