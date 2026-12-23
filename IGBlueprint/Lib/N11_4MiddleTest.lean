@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N11_4MiddleRead
+import IGBlueprint.Lib.N42_2_Avoid
 import IGBlueprint.Lib.N11_4ArrStage
 import IGBlueprint.Lib.N14_1Avoid
 import IGBlueprint.Lib.N5_1Full
@@ -262,7 +263,9 @@ def midGood (J₀ J₁ : Junction) (κ : Shape) (z : (ℝ × ℝ) × Key) (a : C
       (zoomEnd J₁.e (z.1.2 + (J₁.box κ).off) a).rev ∧
     (zoomEnd J₁.e (z.1.2 + (J₁.box κ).off) a).rev.through (J₁.box κ).F.box.w ∈ (J₁.box κ).F.K ∧
     Disjoint ((J₁.box κ).F.box.fromW (zoomEnd J₁.e (z.1.2 + (J₁.box κ).off) a).rev).trace
-      ((J₁.box κ).F.box.F '' {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2})
+      ((J₁.box κ).F.box.F '' {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2}) ∧
+    Disjoint (zoomEnd J₀.e (z.1.1 + (J₀.box κ).off) a).trace
+      (interior ((J₀.box κ).F.box.F '' {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2}))
 
 /-- The set `Kp` of `MiddleStmt`. -/
 def midTest (J₀ J₁ : Junction) (κ : Shape) : Set (((ℝ × ℝ) × Key) × Curve) :=
@@ -342,10 +345,16 @@ theorem measurableSet_midGood {α : Type} [MeasurableSpace α] {J₀ J₁ : Junc
   have m8 := (N4_1.measurableSet_disjoint_trace
     (isCompact_core (box_valid hJ₁ hκ₁).1)).preimage
       ((N11_3Fin.meas_fromW (box_valid hJ₁ hκ₁).1).comp z2)
+  have m9 : MeasurableSet {p | Disjoint (zoomEnd J₀.e ((z p).1.1 + (J₀.box κ).off) (a p)).trace
+      (interior ((J₀.box κ).F.box.F '' {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2}))} := by
+    have h := (N42_2.measurableSet_trace_closed (isOpen_interior (s :=
+      (J₀.box κ).F.box.F '' {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2})).isClosed_compl).preimage z0
+    simpa only [preimage_ofPred_eq, subset_compl_iff_disjoint_right] using h
   exact ((measurableSet_setOf.1 m1).and ((measurableSet_setOf.1 m2).and
     ((measurableSet_setOf.1 m3).and ((measurableSet_setOf.1 m4).and
     ((measurableSet_setOf.1 m5).and ((measurableSet_setOf.1 m6).and
-      ((measurableSet_setOf.1 m7).and (measurableSet_setOf.1 m8)))))))).setOf
+      ((measurableSet_setOf.1 m7).and ((measurableSet_setOf.1 m8).and
+        (measurableSet_setOf.1 m9))))))))).setOf
 
 theorem measurableSet_midTest {J₀ J₁ : Junction} (hJ₀ : J₀.OK) (hJ₁ : J₁.OK) {κ : Shape}
     (hκ₀ : J₀.allows κ) (hκ₁ : J₁.allows κ) : MeasurableSet (midTest J₀ J₁ κ) :=
@@ -370,7 +379,7 @@ theorem midTest_of_arc {J₀ J₁ : Junction} {κ : Shape} (hF : (J₁.box κ).F
   show midGood J₀ J₁ κ (x.record J₀ κ) (midRead J₁ κ (x.record J₀ κ, m))
   rw [midRead_arc hF h]
   exact ⟨h.simple, h.inside.trans hr.1, fun t => (hr.2 t).mono_left h.inside, h.finish,
-    h.central₀, h.central₁, h.crossing₁, h.center₁⟩
+    h.central₀, h.central₁, h.crossing₁, h.center₁, h.center₀⟩
 
 /-! ## What is read of a tested chord is an arc -/
 
@@ -521,9 +530,9 @@ theorem midRead_ae_arc {J₀ J₁ : Junction} (hJ₀ : J₀.OK) (hJ₁ : J₁.OK
   have hG : midGood J₀ J₁ κ z (midRead J₁ κ (z, m)) := hmem
   have hin := hm.2 hG
   set a := midRead J₁ κ (z, m) with ha
-  obtain ⟨g1, -, -, g4, g5, g6, g7, g8⟩ := hG
+  obtain ⟨g1, -, -, g4, g5, g6, g7, g8, g9⟩ := hG
   have hstart : a.start = x.d.launch := (stopArc_start J₁.e _ hF m).trans hm.1
-  refine ⟨g1, hstart, hin, g4, ?_, g5, g6, g7, g8⟩
+  refine ⟨g1, hstart, hin, g4, ?_, g5, g6, g7, g9, g8⟩
   set h := x.height₁ J₁ κ with hh
   have hc : Continuous (dilation (Real.exp (-(J₁.e.sign * h)))) :=
     (Lib.N14_2.dilationHomeo (Real.exp_pos _)).continuous

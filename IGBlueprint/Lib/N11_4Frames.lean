@@ -440,6 +440,9 @@ structure Arc (m : Curve) : Prop where
   central₁ : startIn (J₁.box κ).K J₁.e (20 * J₁.L) (15 * J₁.L)
     (zoomEnd J₁.e (x.height₁ J₁ κ) m).rev
   crossing₁ : (zoomEnd J₁.e (x.height₁ J₁ κ) m).rev.through (J₁.box κ).F.box.w ∈ (J₁.box κ).F.K
+  -- the arc starts on `w` of the first box and does not come back to its middle
+  center₀ : Disjoint (zoomEnd J₀.e (x.height₀ J₀ κ) m).trace
+    (interior ((J₀.box κ).F.box.F '' {z ∈ EndBox.frame | z.re ≤ 3/2 ∧ |z.im| ≤ 2}))
   center₁ : Disjoint ((J₁.box κ).F.box.fromW (zoomEnd J₁.e (x.height₁ J₁ κ) m).rev).trace
     ((J₁.box κ).F.box.F '' {z ∈ EndBox.frame | z.re ≤ 3/2 ∧ |z.im| ≤ 2})
 
