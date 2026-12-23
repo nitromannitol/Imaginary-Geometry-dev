@@ -100,6 +100,34 @@ def OffTube (e : End) (s : ℝ) (T : Tube) (k₀ : ℕ) (c : Curve) : Prop :=
 def Uses (A : ArcLabel) (e : End) (c : Curve) : Prop :=
   halfChord c ∧ c.Simple ∧ A.uses e false c
 
+/-- A central arc stays in its window, in levels measured towards the end `e`: it does not reach
+`5L`, and after it has been beyond `8L` on the far side it does not come back within `6L`.  This is
+the return condition of the band tests at the levels `±4L` and `±7L`, with room. -/
+def Staged (e : End) (L : ℝ) (c : Curve) : Prop :=
+  Disjoint c.trace (closure (e.near (5 * L))) ∧
+    ∀ u ∈ unitInterval, ∀ v ∈ unitInterval, u ≤ v →
+      c.run u ∉ e.near (-(8 * L)) → c.run v ∉ e.near (-(6 * L))
+
+/-- A central arc leaves its own box straight on: it runs to the line `re = 4` inside
+`|im| < 1`, and once it has reached the line `re = 9/4` past `w` it does not come back to the part
+`re ≤ 2`, `|im| ≤ 2` of the box, where the crossings and the exterior arcs are. -/
+def Straight (B : EndBox) (c : Curve) : Prop :=
+  (∃ u ∈ unitInterval, c.run u ∈ B.line 4 ∧
+    ∀ v ∈ Icc 0 u, c.run v ∈ B.F '' {z ∈ EndBox.frame | |z.im| < 1}) ∧
+  ∀ u ∈ unitInterval, ∀ v ∈ unitInterval, u ≤ v → c.run u ∈ B.line (9 / 4) →
+    c.run v ∉ B.F '' {z ∈ EndBox.frame | z.re ≤ 2 ∧ |z.im| ≤ 2}
+
+/-- The data of a box which are free to choose, chosen inside the box: the fixed domain is the
+image of a rectangle with the launch point `r` on its far side and the goal just beyond `v`; the
+corridor tube stays in the box, on the far side of `re = 1`; the outer tube begins in the box. -/
+structure Inner (F : BoxData) : Prop where
+  fixed : ∃ r ∈ Ioo (5 / 2 : ℝ) 4,
+    F.fixed.launch = F.box.F ⟨r, 0⟩ ∧ F.fixed.goal = F.box.F ⟨-1, 0⟩ ∧
+    F.fixed.region = F.box.F '' {z : ℂ | z.re ∈ Ioo (-1) r ∧ |z.im| < 2}
+  corridor : ∀ k < F.small.n,
+    closure (F.small.patch k) ⊆ F.box.F '' {z ∈ EndBox.frame | 1 ≤ z.re ∧ |z.im| < 1}
+  start : closure (F.outer.patch 0) ⊆ F.box.F '' {z ∈ EndBox.frame | |z.im| ≤ 2}
+
 /-- The central arcs: compactness and separation. Everything is asked of ALL members of the compact
 families, so that the margins are uniform. -/
 structure Central (A : Labels) (p : Profile) (e : End) (L σ : ℝ)
@@ -109,20 +137,24 @@ structure Central (A : Labels) (p : Profile) (e : End) (L σ : ℝ)
   edgeArc : ∀ j s, e.wallValue (p.wall s) ≠ 0 → ∀ c, Uses (A.edge j s) e c →
     startIn (edgeK j s) e (20 * L) (centralPart (A.edge j s) e c)
   midCompact : ∀ i, compactCurves (midK i) ∧ ∀ c ∈ midK i, c.Simple ∧ c.trace ⊆ half ∧
-    OffTube e 0 (A.mid i).broad 1 c ∧ OffTube e 0 (A.mid i).longer 1 c
+    OffTube e 0 (A.mid i).broad 1 c ∧ OffTube e 0 (A.mid i).longer 1 c ∧ Staged e L c ∧ Straight (A.mid i).B c
   edgeCompact : ∀ j s, e.wallValue (p.wall s) ≠ 0 → compactCurves (edgeK j s) ∧
-    ∀ c ∈ edgeK j s, c.Simple ∧ WallShape p e s c ∧ OffTube e 0 (A.edge j s).broad 1 c
+    ∀ c ∈ edgeK j s, c.Simple ∧ WallShape p e s c ∧ OffTube e 0 (A.edge j s).broad 1 c ∧
+      Staged e L c ∧ Straight (A.edge j s).B c
   -- in the frame of the shields: the middle is moved by `a * L - max a b * L`
   mixed : ∀ i h j a b, A.fits i h j a b → ∀ s, e.wallValue (p.wall s) ≠ 0 →
     ∀ x ∈ midK i, ∀ y ∈ edgeK h s,
     let m := (a : ℝ) * L - ((max a b : ℕ) : ℝ) * L
     separation (inBand (20 * L) (movedTo e m x)) (inBand (20 * L) y) σ ∧
     OffTube e 0 (A.edge h s).broad 0 (movedTo e m x) ∧
-    OffTube e m (A.mid i).broad 0 y ∧ OffTube e m (A.mid i).longer 0 y
+    OffTube e m (A.mid i).broad 0 y ∧ OffTube e m (A.mid i).longer 0 y ∧
+    Disjoint (movedTo e m x).trace (boxAt e 0 (A.edge h s).B) ∧
+    Disjoint y.trace (boxAt e m (A.mid i).B)
   shields : ∀ i h j a b, A.fits i h j a b → ∀ s s', s ≠ s' →
     e.wallValue (p.wall s) ≠ 0 → e.wallValue (p.wall s') ≠ 0 →
     ∀ y ∈ edgeK h s, ∀ y' ∈ edgeK h s',
-    separation (inBand (20 * L) y) (inBand (20 * L) y') σ ∧ OffTube e 0 (A.edge h s').broad 0 y
+    separation (inBand (20 * L) y) (inBand (20 * L) y') σ ∧ OffTube e 0 (A.edge h s').broad 0 y ∧
+    Disjoint y.trace (boxAt e 0 (A.edge h s').B)
 
 /-- What the labels of one end give the factor statements, besides `Central`. -/
 structure Models (A : Labels) (p : Profile) (e : End) (L : ℝ) (N : ℕ) (H δ : ℝ)
@@ -130,6 +162,8 @@ structure Models (A : Labels) (p : Profile) (e : End) (L : ℝ) (N : ℕ) (H δ 
   pos : 0 < δ
   midBox : ∀ i, LabelBox (A.mid i) e N H (mid i)
   edgeBox : ∀ j s, e.wallValue (p.wall s) ≠ 0 → LabelBox (A.edge j s) e N H (edge j s)
+  midInner : ∀ i, Inner (mid i)
+  edgeInner : ∀ j s, e.wallValue (p.wall s) ≠ 0 → Inner (edge j s)
   apart : Separated A p e L
   midThrough : ∀ i, Through (A.mid i).broad e L 8 ∧ Through (A.mid i).longer e L 16
   narrower : ∀ i c, (A.mid i).longer.follows c → (A.mid i).broad.follows c
