@@ -95,8 +95,9 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **`redrawForK_one`: `RedrawFor AdmUsedK` from `MiddleTrimAtS .redraw` alone** | `N11_4RtmOne` |
 | **`FirstGatesF`: `TrimFirstGates` with the missing clauses on the alternative chord**; `trimFrames_of`, `middleTrimAtS_ofF`: the frames and `MiddleTrimAtS` from it, from five parts in work here and from `TrimChoice` | `N11_4TfgDefs`, `N11_4TfgRoot` |
 | **`trimChoice`: `TrimChoice κ` for every shape, without hypotheses**; `middleTrimAtS_of_gates` | `N11_4TchFin` |
-| two of the five parts of the frames: `liftStep`, `coreStep`; `middleTrimAtS_rest` | `N11_4Tfb` |
+| three of the five parts of the frames: `liftStep`, `coreStep`, `railStep` (every shape); `middleTrimAtS_rest` | `N11_4Tfb`, `N11_4TfrRoot` |
 | **the start and the end of a side, both walks, without hypotheses (`depPart`, `arrPart`); `walkFor_of_mid`: `WalkFor AdmUsedK` from the middle of a side alone** | `N11_4ScaFin`, `N11_4SdvAll` |
+| **`n11_4_ofR`: the frozen text of 11.4 from exactly `WalkFor AdmUsedK` and `MiddleTrimAtS .redraw`.** `MiddleStmt` is not needed any more, and nothing at `.free` | `N11_4Jns` |
 | for the sides, their end: `envStep`, `offStep`, `seeStepR`, `detStep`, `codeStepB`; `okStepV`, `arrPart_of_good`; `goodStepW_last` leaves one step (the law after the gate) | `N11_4SdoOkv`, `N11_4SgeRoot`, `N11_4SgsTop`, `N11_4SgdTop`, `N11_4SgcAll` |
 | for the sides, their start: `frontStep`, `lineStep`, `compareStep`; `depPart_of_carry` leaves one step | `N11_4SpfFin`, `N11_4SdpOne` |
 | for the sides, their middle: `pairStep` | `N11_4SprTop` |
