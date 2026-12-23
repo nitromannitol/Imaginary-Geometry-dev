@@ -1,4 +1,3 @@
-import IGBlueprint.S60ShoreData
 import IGBlueprint.Lib.N22_1CurveParts
 import IGBlueprint.Lib.N5_2W
 import IGBlueprint.Lib.N1_1Join
@@ -91,9 +90,11 @@ theorem simple_part {A : Curve} (hA : A.Simple) {u v : ℝ} (hu : u ∈ unitInte
   have := hA (hm α hα) (hm β hβ) h
   rw [mul_left_cancel₀ (sub_ne_zero.2 huv.ne') (add_left_cancel this)]
 
-/-- A part of a subarc is a subarc. -/
+/-- A part of a subarc is a subarc. The hypothesis and the conclusion are `Curve.subarc` written out. -/
 theorem subarc_part {A R : Curve} (hA : A.Simple) {a b x y : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1)
-    (hax : a ≤ x) (hxy : x < y) (hyb : y ≤ b) (hR : (A.part a b).subarc R) : (A.part x y).subarc R := by
+    (hax : a ≤ x) (hxy : x < y) (hyb : y ≤ b)
+    (hR : ∃ p ∈ unitInterval, ∃ q ∈ Icc p 1, R.part p q = A.part a b) :
+    ∃ p ∈ unitInterval, ∃ q ∈ Icc p 1, R.part p q = A.part x y := by
   obtain ⟨p, hp, q, hq, he⟩ := hR
   have hab : a < b := (hax.trans_lt hxy).trans_le hyb
   have haI : a ∈ unitInterval := ⟨ha, hab.le.trans hb⟩

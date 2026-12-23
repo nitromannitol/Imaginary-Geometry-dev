@@ -3,7 +3,6 @@ import IGBlueprint.Lib.N26_1GeometricRead
 import IGBlueprint.Lib.N22_1CapacityUpper
 import IGBlueprint.Lib.N22_1CurveParts
 import IGBlueprint.Lib.N42_2FinSeg
-import IGBlueprint.Lib.N50_2FinEjn
 import IGBlueprint.Lib.N5_2FinU
 import IGBlueprint.Lib.N5_2W
 import IGBlueprint.Lib.N7_3FinJoin
@@ -90,6 +89,19 @@ theorem part_prefix_part (F : Curve) (c d : ℝ) {u : ℝ} (hu : u ∈ unitInter
       simp only [hG]
       congr 1
       ring
+
+theorem part_part_initial (c : Curve) {σ : ℝ} (hσ : σ ∈ Icc (0 : ℝ) 1) {a b : ℝ}
+    (ha : a ∈ Icc (0 : ℝ) 1) (hb : b ∈ Icc (0 : ℝ) 1) :
+    (c.part 0 σ).part a b = c.part (σ * a) (σ * b) := by
+  refine N1_2.ofFun_congr fun s hs => ?_
+  have h1 : a + (b - a) * s ∈ unitInterval := by
+    constructor
+    · nlinarith [mul_nonneg hs.1 hb.1, mul_nonneg (sub_nonneg.2 hs.2) ha.1]
+    · nlinarith [mul_le_mul_of_nonneg_left hb.2 hs.1, mul_le_mul_of_nonneg_left ha.2 (sub_nonneg.2 hs.2)]
+  have h2 := congrArg Curve.finish (N1_1.part_part c hσ h1)
+  rw [N1_1J.part_finish, N1_1J.part_finish] at h2
+  rw [h2]
+  congr 1; ring
 
 /-- A path whose ray has strictly increasing capacity times that tend to the end goes to infinity. -/
 theorem cobounded_of_clock {e : PlaneRay} {F : Curve} (hg : e.generated)
@@ -259,7 +271,7 @@ theorem stub_prefix {F A : Curve} {e e' : PlaneRay} {g : Sph → Sph} {t0 t1 d T
   have p1 : C.part 0 τ = e.path.part 0 c := by
     rw [hC, N1_1.part_part e.path hd'I ⟨hτI.1.le, hτI.2.le⟩, hmul]
   have p2 : C.part τ 1 = e.path.part c d' := by
-    rw [hC, N50_2Fin.TailE.part_part e.path hd'I ⟨hτI.1.le, hτI.2.le⟩ (by simp), hmul, mul_one]
+    rw [hC, part_part_initial e.path hd'I ⟨hτI.1.le, hτI.2.le⟩ (by simp), hmul, mul_one]
   have hL : 0 < N1_1.Lc C := by
     rw [hC, N1_1.Lc_part _ hd'I]
     exact mul_pos hd0 h.Lc_pos
