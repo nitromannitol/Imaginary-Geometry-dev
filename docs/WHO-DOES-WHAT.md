@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 20:09 US Eastern, by group L.
+Last change: 2026-12-22, 20:10 US Eastern, by group L.
 
 ## Rules
 
@@ -93,11 +93,12 @@ this is a claim, not a merged proof. The transfer has started.
 | 50.1 | finished in Lean except for its input 66.3 (only for one word); true as written |
 | 68.1 | since 19:20; truth test and steps; the open inputs as hypotheses |
 | 68.3 | since 19:21; truth test and steps; the open inputs as hypotheses |
-| 48.5 | since 19:28; truth test and steps; the open inputs as hypotheses |
+| 48.5 | finished in Lean except for its inputs: 34.4, 68.3, and 51.3 with the new `rooted` |
 | 63.8 | finished in Lean except for its input 63.7; true as written |
 | 53.1 | since 19:37; truth test and steps; the open inputs as hypotheses |
 | 77.1 | since 20:09; first the easy direction (canonical pairs satisfy the corrected resampling property), with the agreed definitions of 77.2 |
 | 53.2 | since 20:11; from 53.1 |
+| 53.3 | since 20:10; from 46.2, 46.3, 50.2, 53.1, 53.2 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
