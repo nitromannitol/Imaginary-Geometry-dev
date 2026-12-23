@@ -40,8 +40,8 @@ import IGBlueprint.Lib.N27_1PrefixState
 
 
 /-! `experiments` of node 78.1 (lem:annobserver, IG.tex 35486-35720), parts E3-E6: the auxiliaries, the trial map, the open
-statements and, without further gaps, `ExperimentsEndWell` (tasks/81.2/Root81_2.lean, ebb5942ff60c). By w1 over BlockQ2
-(board2/x2/BlockQ2.lean, 9d92dccf5652).
+statements and, without further gaps, `ExperimentsEndWell` (`Root81_2.lean`, ebb5942ff60c). By w1 over BlockQ2
+(`BlockQ2.lean`, 9d92dccf5652).
 
 Auxiliaries. Given both paths, the complement is a chain of lenses between neighbouring lines of the two colours. In the chart
 `H` of a lens the residual field is the field with two constant boundary values, and the auxiliary of a colour is the flow ray
@@ -63,8 +63,8 @@ they do for small `d` (the second line bounces off the first) and for 8/3 < kapp
 statement here asks a crossing to avoid the stub or the other crossing.
 
 Open pieces and suppliers.
-* `geometry_ae`, `retained_measurable`: 77.2 (on main) and `OrderedResampling`. s1 (tasks/77.5/PairRoot).
-* `ends_ae`: from `SingleTips`, `geometry_ae` and Lib/N78_Ends (proof of s1, tasks/78.1/EndsAe-s1.lean; not imported
+* `geometry_ae`, `retained_measurable`: 77.2 (on main) and `OrderedResampling`. Proved by us (`77.0/N77_5PairRoot.lean`).
+* `ends_ae`: from `SingleTips`, `geometry_ae` and Lib/N78_Ends (proof of s1, `EndsAe-s1.lean`; not imported
   here: N78_Ends brings S77OrderedData, which repeats names of BlockQ2).
 * H(u) = `SingleTips P u`: every piece takes it; the retained levels are `u + s`, `u + t`, the cuts are at `u - k`. Nothing
   here needs single tips at `u = 0`; that is supplied after 77.1, when `n78_1_at` at `u = 0` is `n78_1` by `zero_add`.
@@ -812,7 +812,7 @@ def Source.ofPairs {Ω : Type} [MeasurableSpace Ω] [StandardBorelSpace Ω] [Non
 def Source.R (S : Source p J e) (δ : Decor) (u D : ℝ) : Measure OuterTrial :=
   S.μ.map (S.trial δ u D)
 
-/-! ### The words of 81.2 (copied from tasks/81.2/Root81_2.lean) -/
+/-! ### The words of 81.2 (copied from `Root81_2.lean`) -/
 
 def onSuccess (R : Measure OuterTrial) : Measure OuterTrial := R.restrict {x | x.test = true}
 
@@ -851,7 +851,7 @@ theorem geometry_ae (p : PairParameters) (P : Measure DirectedPair) (hp : p.good
 `singleTip` from `SingleTips` and `capTime (u + s) < outerTime (u + t)` by the Koebe bounds (the prefix is in
 `|z| ≤ 4e^(u+s)`, the end in `|z| ≥ e^(-(u+t))/4`). So the restriction of `P` to `singleEnds` is `P`, and every piece
 below takes `J = P`. For larger levels the event is a condition on the crossing and the pieces would be false. Writer:
-igx-s1. -/
+us. -/
 theorem ends_ae (p : PairParameters) (P : Measure DirectedPair) (hp : p.good) (hP : OrderedResampling p P)
     (u : ℝ) (hu : SingleTips P u) (s t : ℚ) (hs : u + s ≤ -2) (ht : u + t ≤ -2) :
     ∀ᵐ x ∂P, singleEnds x.1 (u + s) (u + t) := by
@@ -906,7 +906,7 @@ structure Observed (p : PairParameters) (P : Measure DirectedPair) (u : ℝ) (δ
     ∀ᵐ x ∂onSuccess (S.R δ u D), x.observation.matched p
 
 /-- The two events read on the law of the trial are null measurable. Proved from `trial_measurable` in
-`board2/manw8/EndsBeforePole.lean` 71fe5d48d2c2 (`success_nullMeasurable`, `ends_nullMeasurable`), to be joined over the
+`EndsBeforePole.lean` 71fe5d48d2c2 (`success_nullMeasurable`, `ends_nullMeasurable`), to be joined over the
 real modules. -/
 theorem trial_events (p : PairParameters) (P J : Measure DirectedPair) (hp : p.good)
     (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (hJ : J = P) (e : Exp) (S : Source p J e)

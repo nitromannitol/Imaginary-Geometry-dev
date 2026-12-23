@@ -45,9 +45,9 @@ import SupercriticalConformalCovariance.Reversal.Inverse
 
 
 
-/-! # Root of node 80.5 (writer x3)
+/-! # Root of node 80.5 (ours)
 
-Everything above this line is a copy of `board2/x2/BlockQ2.lean` behind some extra imports. -/
+Everything above this line is a copy of `BlockQ2.lean` behind some extra imports. -/
 
 namespace IGBlueprint.Root80_5
 
@@ -3686,7 +3686,7 @@ theorem diskLimit_main (p : PairParameters) : DiskLimit p := by
 
 end Final
 
-/-! The piece (ig-general, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
+/-! The piece (us, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
 
 theorem diskLimit (p : PairParameters) (hp : p.good) : DiskLimit p := by
   exact diskLimit_main p

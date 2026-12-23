@@ -1733,7 +1733,7 @@ lemma meas_within {X : Type*} [MeasurableSpace X] {c : X → Curve} (hc : Measur
   exact MeasurableSet.iUnion fun r => MeasurableSet.iUnion fun _ =>
     meas_run hc r hS.isOpen_compl.measurableSet
 
-/-! #### 6. The disk lift of a marked cut (proof of igx-s1, team/s1 `Lib/N78_DiskLift`) -/
+/-! #### 6. The disk lift of a marked cut (proof of us, `Lib/N78_DiskLift`) -/
 
 section Lift
 

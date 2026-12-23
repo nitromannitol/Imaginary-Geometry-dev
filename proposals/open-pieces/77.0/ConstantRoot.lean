@@ -1,7 +1,7 @@
 import IGBlueprint.S77Ordered
 import IGBlueprint.S81Ends
 /-
-Root of `Constant` (node 77.0) over the whole of block Q (BlockQ.lean 7f6dd1ec8e95), igc-c1.
+Root of `Constant` (node 77.0) over the whole of block Q (BlockQ.lean 7f6dd1ec8e95), us.
 Check file: `bash mk-const.sh OUT` (BlockQ, the text of n77_5 over it, then this file).
 
 Node texts used: 81.2 (domination), 81.3 (only its last clause, `Q ≪ R`), 77.5 (cor:commontail).

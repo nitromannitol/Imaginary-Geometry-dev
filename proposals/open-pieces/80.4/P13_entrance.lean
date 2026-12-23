@@ -30,9 +30,9 @@ import IGBlueprint.S60ShoreData
 
 
 
-/-! # Root of node 80.4 (writer x3)
+/-! # Root of node 80.4 (ours)
 
-Everything above this line is a copy of `board2/x2/BlockQ2.lean` behind some extra imports. -/
+Everything above this line is a copy of `BlockQ2.lean` behind some extra imports. -/
 
 /-! ### Entrance laws of Brownian motion: the facts behind piece `Entrance`
 
@@ -1250,7 +1250,7 @@ def Entrance : Prop :=
         ∀ n (f : ℝ × (Fin (n+1) → ℝ) → ℝ≥0∞), Measurable f →
           ∫⁻ x, f (c x, fun i => C i x) ∂R = ∫⁻ x, ∫⁻ X, f (c x, fun i => c x + X (u i).toNNReal) ∂P ∂R
 
-/-! The piece (ig-general, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
+/-! The piece (us, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
 
 theorem entrance : Entrance := by
   intro Ω _ R C u hu0 hua hul hC hfin hlaw

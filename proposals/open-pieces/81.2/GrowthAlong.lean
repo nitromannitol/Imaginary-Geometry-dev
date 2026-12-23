@@ -79,7 +79,7 @@ end IGBlueprint.Root812I
 end
 end
 
-/-! ## 79.1 over `GrowthAlong`: one Borel growth for a sequence of experiments (igc-c3) -/
+/-! ## 79.1 over `GrowthAlong`: one Borel growth for a sequence of experiments (ours) -/
 
 section
 set_option autoImplicit false
@@ -112,7 +112,7 @@ def DrivenLines (p : PairParameters) : Prop :=
     ∀ A, I.lineBefore p h false A → Driven I A
 
 
-/-- PIECE G (`growth_det`, tasks/79.1/GrowthDetRoot; its three open pieces are s2's). -/
+/-- PIECE G (`growth_det`, ours). -/
 def Determined (p : PairParameters) : Prop :=
   ∀ (I J J' : AnnularCut) (h : Fld I.window) (u : ℝ) (A A' : Curve), I.marked → I.separated →
     I.lineBefore p h false A → I.lineBefore p h false A' → Driven I A → Driven I A' →
@@ -289,7 +289,7 @@ def CrossPrefix (p : PairParameters) : Prop :=
     I.crossing (I.experiment p h) → ∀ T < (1 : ℝ), ∃ r ∈ Ioo T 1,
       I.lineBefore p h false ((I.experiment p h).1.part 0 r)
 
-/-- `modulus_falls` (s2, tasks/79.1/GrowthEdgeRoot), with `LineData` and `stubAfter` written out. -/
+/-- `modulus_falls` (ours), with `LineData` and `stubAfter` written out. -/
 def ModulusFalls : Prop :=
   ∀ (I J J' : AnnularCut) (A : Curve) (T T' : ℝ), I.marked →
     (A.Simple ∧ A.start = I.start false ∧ A.finish ∈ I.strip ∧ A.trace ⊆ I.strip ∪ I.base) →
@@ -1258,7 +1258,7 @@ theorem sameLift_of (hGM : GrownMark) (hLT : LiftTurn) (hDT : DriverTurn) (hFU :
   exact ⟨hdr.symm, (hFU J J' hm hm' hmk hmk' hout hstub.symm htime hmod.symm hdr).symm⟩
 
 
-/-! ## The strip of a marked cut (`stub_facts` to `strip_facts` of s2's `tasks/79.1/GrowthEdgeRoot.lean`) -/
+/-! ## The strip of a marked cut (`stub_facts` to `strip_facts` of s2's `GrowthEdgeRoot.lean`) -/
 
 section Strip
 

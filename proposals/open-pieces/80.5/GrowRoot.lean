@@ -27,7 +27,7 @@ import IGBlueprint.Lib.N30_2Trace
 
 
 
-/-! ## 79.1, `growthMeasurable`: the root over named pieces (igc-c3)
+/-! ## 79.1, `growthMeasurable`: the root over named pieces (ours)
 
 Every piece is a `Prop` below; `growth_measurable` proves the frozen statement from them. They are meant at `p.good`. -/
 
@@ -56,7 +56,7 @@ def DrivenLines (p : PairParameters) : Prop :=
   ∀ I : AnnularCut, I.marked → I.separated → ∀ᵐ h ∂I.gaussian p,
     ∀ A, I.lineBefore p h false A → Driven I A
 
-/-- PIECE G (`growth_det`, tasks/79.1/GrowthDetRoot; its three open pieces are s2's). -/
+/-- PIECE G (`growth_det`, ours). -/
 def Determined (p : PairParameters) : Prop :=
   ∀ (I J J' : AnnularCut) (h : Fld I.window) (u : ℝ) (A A' : Curve), I.marked → I.separated →
     I.lineBefore p h false A → I.lineBefore p h false A' → Driven I A → Driven I A' →

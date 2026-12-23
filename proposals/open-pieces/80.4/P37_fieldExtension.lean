@@ -41,9 +41,9 @@ import IGBlueprint.Lib.N2_3Patch
 
 
 
-/-! # Root of node 80.4 (writer x3)
+/-! # Root of node 80.4 (ours)
 
-Everything above this line is a copy of `board2/x2/BlockQ2.lean` behind some extra imports. -/
+Everything above this line is a copy of `BlockQ2.lean` behind some extra imports. -/
 
 namespace IGBlueprint.Root80_4
 
@@ -1824,7 +1824,7 @@ theorem conditional_of_lintegral (p : PairParameters) (hLaw : LawCode p) (M : Ou
 
 end Piece
 
-/-! The piece (ig-general, 23 December 2026). Not a word of the statement changes. Further hypotheses of the theorem are
+/-! The piece (us, 23 December 2026). Not a word of the statement changes. Further hypotheses of the theorem are
 allowed only as named pieces with a supplier (see ASSIGN.md). -/
 
 /-- `GrowthCode` (it follows from `joint_law_measurable` of 79.1, c3): the joint law of the field

@@ -1335,7 +1335,7 @@ namespace IGBlueprint.Root811
 
 attribute [-instance] curveTopology
 
-/-! The piece (ig-general, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
+/-! The piece (us, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
 
 theorem firstEndCommon : FirstEndCommon := by
   exact IGBlueprint.Piece.firstEndCommon_aux

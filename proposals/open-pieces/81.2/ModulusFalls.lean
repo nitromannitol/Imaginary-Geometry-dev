@@ -30,10 +30,10 @@ import IGBlueprint.Lib.N47_3FinCrv
 
 
 
-/-! ## Block Q: a growth cut is determined by (cut, line, level) (igc-c3)
+/-! ## Block Q: a growth cut is determined by (cut, line, level) (ours)
 
-Above this line: `board2/x2/Joint3.lean` (f8b9fec27be3), data sections (same definitions; the part already in `S77OrderedData` left out, `∂ R` spaced). `Driven` is the clause of
-`board2/s4/QLinesRoot.lean`. Open pieces: `modulus_falls`, `tip_one`, `force_one`. -/
+Above this line: `Joint3.lean` (f8b9fec27be3), data sections (same definitions; the part already in `S77OrderedData` left out, `∂ R` spaced). `Driven` is the clause of
+`QLinesRoot.lean`. Open pieces: `modulus_falls`, `tip_one`, `force_one`. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -1252,7 +1252,7 @@ theorem growth_det (p : PairParameters) (I J J' : AnnularCut) (h : Fld I.window)
 
 end IGBlueprint.QGrow
 
-/-! 79.1, `Transport` in the form of ig-max (`ig-Q-groupL.md` section 2), from named pieces (igx-s2, 23 Dec).
+/-! 79.1, `Transport` in the form of us (`ig-Q-groupL.md` section 2), from named pieces (us, 23 Dec).
 `GrowSome`   some measurable growth exists at level `s`. Supplier: piece `Grow` (s3, x1) and Measurability (c3).
 `Fiber`      under `K J` the field grows `I` to `J` itself. PROVED below.
 `Order`      two levels `u < s` are two times `T < T'` on one stopped line. PROVED below from `Nested` and
@@ -1288,7 +1288,7 @@ def Fit (p : PairParameters) (I : AnnularCut) (s : ℝ) (K : AnnularCut → Meas
 def Good (p : PairParameters) (I : AnnularCut) : Prop :=
   I.marked ∧ I.separated ∧ I.outer.matched p
 
-/-- The statement, as ig-max words it. -/
+/-- The statement, as us words it. -/
 def Transport (p : PairParameters) : Prop :=
   ∀ I : AnnularCut, I.marked → I.separated → I.outer.matched p → ∀ s ∈ Ioo 0 I.modulus,
     ∀ K : AnnularCut → Measure (Fld I.window), Given (I.gaussian p) (I.unselectedGrowth p s) id K →

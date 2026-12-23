@@ -52,9 +52,9 @@ import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 
 
 
-/-! # Root of node 80.5 (writer x3)
+/-! # Root of node 80.5 (ours)
 
-Everything above this line is a copy of `board2/x2/BlockQ2.lean` behind some extra imports. -/
+Everything above this line is a copy of `BlockQ2.lean` behind some extra imports. -/
 
 namespace IGBlueprint.Root80_5
 
@@ -315,7 +315,7 @@ def DriftRead (p : PairParameters) : Prop :=
     ∀ ζ : Measure ℝ, gaussianSteps p s ζ (R.map Prod.fst) →
     ∀ n, ∃ g : AnnularCut → ℝ, Measurable g ∧ ∀ᵐ x ∂R, annularLimit p x.1 = g (x.1 n)
 
-/-! The piece (ig-general, 23 December 2026). The statement `DriftRead` is unchanged. -/
+/-! The piece (us, 23 December 2026). The statement `DriftRead` is unchanged. -/
 
 end IGBlueprint.Root80_5
 

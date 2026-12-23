@@ -34,9 +34,9 @@ import IGBlueprint.S60ShoreData
 
 
 
-/-! # Root of node 80.4 (writer x3)
+/-! # Root of node 80.4 (ours)
 
-Everything above this line is a copy of `board2/x2/BlockQ2.lean` behind some extra imports. -/
+Everything above this line is a copy of `BlockQ2.lean` behind some extra imports. -/
 
 namespace IGBlueprint.Root80_4
 
@@ -344,7 +344,7 @@ def LawCode (p : PairParameters) : Prop :=
     (∀ᵐ I ∂μ, IsProbabilityMeasure (I.gaussian p)) ∧
     AEMeasurable (fun I : AnnularCut => (I.gaussian p).map (IGBlueprint.Lib.N79_1Field.code I.window)) μ
 
-/-! The piece (ig-general, 23 December 2026). Not a word of the statement changes. Further hypotheses of the theorem are
+/-! The piece (us, 23 December 2026). Not a word of the statement changes. Further hypotheses of the theorem are
 allowed only as named pieces with a supplier (see ASSIGN.md). -/
 
 /-- `GrowthCode` (it follows from `joint_law_measurable` of 79.1, c3): the joint law of the field
@@ -373,7 +373,7 @@ def DrivenLines (p : PairParameters) : Prop :=
   ∀ I : AnnularCut, I.marked → I.separated → ∀ᵐ h ∂I.gaussian p,
     ∀ A, I.lineBefore p h false A → Driven I A
 
-/-- PIECE G (`growth_det`, tasks/79.1/GrowthDetRoot; its three open pieces are s2's). -/
+/-- PIECE G (`growth_det`, ours). -/
 def Determined (p : PairParameters) : Prop :=
   ∀ (I J J' : AnnularCut) (h : Fld I.window) (u : ℝ) (A A' : Curve), I.marked → I.separated →
     I.lineBefore p h false A → I.lineBefore p h false A' → Driven I A → Driven I A' →

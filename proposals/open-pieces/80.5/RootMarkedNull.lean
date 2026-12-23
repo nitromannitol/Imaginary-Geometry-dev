@@ -3265,7 +3265,7 @@ end Piece
 
 /-! # `MarkedNull`: the marked cuts are universally measurable
 
-Above: a copy of man-w6's `P31_rayAnalytic` (its `def RayAnalytic` is the one of `N80_4GoodNull`, same words; its
+Above: a copy of us's `P31_rayAnalytic` (its `def RayAnalytic` is the one of `N80_4GoodNull`, same words; its
 inlined block-Q texts are replaced by imports of the data modules).
 Below: the assembly of `goodNull` (s3) without the clause `matched`. -/
 

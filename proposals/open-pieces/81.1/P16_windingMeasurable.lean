@@ -567,7 +567,7 @@ def WindingMeasurable : Prop := ∀ (p : PairParameters), p.good →
   ∃ f : Curve → ℝ × ℝ, Measurable f ∧
     ∀ A ∈ properCurves, ∀ j : ℝ × ℝ, A.windingEnds p j.1 j.2 → f A = j
 
-/-! The piece (ig-general, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
+/-! The piece (us, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
 
 theorem windingMeasurable : WindingMeasurable := by
   intro p _

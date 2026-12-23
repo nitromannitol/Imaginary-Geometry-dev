@@ -15,8 +15,24 @@ This branch is `group-a/next-main` (3eb050e2, block Q with the repaired 77.4), t
 | `77.0` | 77.0 | `ConstantRoot.lean` | 77.5, 81.2 (nodes); `PiecesCheck.lean` proves `Pieces` (it wants `N77_5PairRoot.lean` as the module `IGBlueprint.Lib.N77_5PairRoot`; compiled over an earlier base, not yet over this branch); assembly |
 | `80.2` | 80.2 | `Root80_2.lean`, `n80_2_root` | nothing of its own; `P25`, `P26`, `P27` prove its three parts; join |
 | `80.4` | 80.4 | `Root80_4.lean`, `n80_4_of` | nothing of its own; `LawCode` is yours; join |
-| `80.5` | 80.5 | `Root80_5.lean`, `n80_5_of` | see the answer in issue 1 |
-| `81.1` | 81.1 | `Root81_1.lean`, `n81_1_root` | `Resample` (yours), `WpFirst` in `FirstEndExists.lean` |
+| `80.5` | 80.5 | `Root80_5.lean`, `n80_5_of` | see the answers in issue 1; new: `Root80_5Stubs.lean` (first steps for `LevelStubs`, `LevelApproach`), `BanksAtStop.lean` |
+| `81.1` | 81.1 | `Root81_1.lean`, `n81_1_root` | `Resample` (yours), `WpFirst` in `FirstEndExists.lean` (corrected version of the second round; notes and an unfinished attempt beside it) |
 | `81.2` | 81.2 | `Root81_2.lean`, `n81_2_root` | `SingleLevel`, `EndsAe`, the join of `GrowthAlong.lean` |
 | `78.1` | 78.1 | `XoneRoot.lean`, `xoneFibre` | `step`; plan in `STEP.md` |
+| `78.1` | 78.1 | `CutUnique.lean`, `cutUnique_of_liftShift` | `LiftShift` |
+| `78.1` | 78.1 | `CutCoding-STATEMENT.lean` | `CutCoding`, not begun |
+| `78.1` | 78.1 | `StubLenses.lean`, `stub_lenses_of_open` | `OuterSuffix`, `SecondFromStub`: not tested on paper |
+| `78.1` | 78.1 | `MarkAccess-STATEMENT.lean` | `mark_access`, not begun in Lean |
+| `78.1` | 78.1 | `Cuts.lean`, `cuts_E4` | `first_lift_ae`, `second_exists_ae`, `order_of_lifts` |
+| `78.1` | 78.1 | `PairAtRealLevels-STATEMENT.lean` | 77.5 at real levels: `retained_measurable`, `stubs_ae`, `pair_support_ae` |
 | `11.4` | 11.4 | `FreeModel-STATEMENT.lean` (older form, see the answer) | `FreeModel`; its modules are on `team/w3` |
+| `11.4` | 11.4 | `WallChange-STATEMENT.lean`, `compare_of_parts` | `past_ok`, `wall_change`, `crossing_lift`; compiled over `team/s2`, commit fd98e304b54c1d06419d288615cff46052102bfd, not over this branch |
+| `11.4` | 11.4 | `RedrawRoot.lean` | `RedrawDensity`; compiled over the same commit of `team/s2` |
+| `11.4` | 11.4 | `NOTES-ReadingsDown.md` | `ReadingsDown`, stated on `team/s2` |
+
+## Second round (23 December 2026, 17:30 UTC)
+
+In the files of the second round `sorry` also marks the parts of 78.1 that stand at their beginning as words
+(`geometry_ae`, `retained_measurable`, `ends_ae` and others) and are not used as proved. The words of `Succeeds` and `trialMap` there are being
+corrected by us; none of the statements above names them. Files ending in `.lean.txt` are for reading only: they do not
+compile here.

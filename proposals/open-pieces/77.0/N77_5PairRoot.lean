@@ -24,7 +24,7 @@ import IGBlueprint.Lib.N77_5FinRay
 and the first part of the new `n77_4`.
 
 Compile with the NEW texts of `S77OrderedData` (`outerTime`, `retainedPair`, `singleEnds`),
-`S78AnnulusData` and `S77Support` (board2/leadq/ov774), never with the ones on main.
+`S78AnnulusData` and `S77Support`, never with the ones on main.
 
 The route: for fixed rational levels, disintegrate the pair law restricted to `singleEnds` over
 the retained data `(A, D', k)`; almost every conditional law satisfies the hypotheses of 77.4 with

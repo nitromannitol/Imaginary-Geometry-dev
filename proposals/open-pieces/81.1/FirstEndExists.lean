@@ -1,23 +1,67 @@
-import IGBlueprint.S78Annulus
 import IGBlueprint.S79Gaussian
 import IGBlueprint.S80Clock
-import IGBlueprint.S76LimitData
-import IGBlueprint.S29ConesData
-import IGBlueprint.S29BanksData
-import IGBlueprint.S30AccessData
-import IGBlueprint.S60ShoreData
 import IGBlueprint.Lib.CurveBorel
 import IGBlueprint.Lib.N11_1FinGeo
-import IGBlueprint.Lib.N23_1PrefixCharts
-import IGBlueprint.Lib.N4_7Dim
 import IGBlueprint.Lib.N15_6R
+import IGBlueprint.Lib.N17_2
 import IGBlueprint.Lib.N1_1RestartJoin
+import IGBlueprint.Lib.N20_0EntranceLaw
+import IGBlueprint.Lib.N23_1PrefixCharts
+import IGBlueprint.Lib.N24_3CapacityRead
+import IGBlueprint.Lib.N26_1GeometricRead
+import IGBlueprint.Lib.N27_1HullRead
 import IGBlueprint.Lib.N27_4LocalRecMeas
-import IGBlueprint.Lib.N74_0FinMar
+import IGBlueprint.Lib.N4_7Dim
+import IGBlueprint.S29BanksData
+import IGBlueprint.S29ConesData
+import IGBlueprint.S30AccessData
+import IGBlueprint.S60ShoreData
+import IGBlueprint.S76LimitData
+import IGBlueprint.Lib.N1_1Lift
+import IGBlueprint.Lib.N5_2W
+import IGBlueprint.Lib.N17_2Chart
+import IGBlueprint.Lib.CurveMeasCore
+import IGBlueprint.Lib.N17_2Window
+import IGBlueprint.Lib.N31_6
+import IGBlueprint.Lib.N36_3NullAnalytic
+import IGBlueprint.Lib.N27_1PrefixState
+import IGBlueprint.Lib.N1_1LiftMeas
+import IGBlueprint.Lib.N27_5BankOpen
+import IGBlueprint.Lib.N14_1RecordRead
+import IGBlueprint.Lib.N17_2Rev
+import IGBlueprint.Lib.SphereTopology
+import IGBlueprint.Lib.N79_2CutMaps
+import IGBlueprint.Lib.N79_2Edge
+import IGBlueprint.Lib.N79_2DiskCM
+import IGBlueprint.Lib.N79_2DiskTurn
+import IGBlueprint.Lib.N21_3ExtLog
+import IGBlueprint.Lib.N25_2
+import IGBlueprint.Lib.N22_1MarkovCore
+import IGBlueprint.Lib.N1_1Prefix
+import IGBlueprint.Lib.N4_1Transfer
+import IGBlueprint.Lib.N21_1Final
+import IGBlueprint.Lib.N27_1CapChart
+import IGBlueprint.Lib.AeFactor
+import IGBlueprint.Lib.RadTransfer
+import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
+import IGBlueprint.Lib.N4_1Pull
+import IGBlueprint.Lib.N79_2Cover
+import IGBlueprint.Lib.N79_2EdgeArg
+import IGBlueprint.Lib.N79_2Glue
+import IGBlueprint.Lib.N79_2EdgeLimit
+import IGBlueprint.Lib.N79_2Collar
 import IGBlueprint.Lib.N38_6FinAsm
 import IGBlueprint.Lib.N73_1FinSym
 import IGBlueprint.Lib.N76_9FinSign
 import IGBlueprint.Lib.N30_1RawClock
+import IGBlueprint.Lib.CurveRepMeasurable
+import IGBlueprint.Lib.N1_1Mirror
+import IGBlueprint.Lib.N14_1RecordLimit
+import IGBlueprint.Lib.N26_1FinRead
+import IGBlueprint.Lib.N22_1FinPathMeas
+import IGBlueprint.Lib.N74_1Access
+import IGBlueprint.Lib.N15_3Return
+import IGBlueprint.Lib.N74_0FinMar
 import IGBlueprint.Lib.N81_1FinRev
 import IGBlueprint.Lib.N27_1StoppedRead
 import IGBlueprint.S73ChangesData
@@ -25,18 +69,657 @@ import IGBlueprint.S79GaussianData
 import IGBlueprint.Lib.N10_9MsFin
 import IGBlueprint.Lib.DefectA06Cut
 import IGBlueprint.Lib.N77_2FinMea
-import IGBlueprint.Lib.CurveMeasCore
 import IGBlueprint.Lib.N22_1CurveParts
 import IGBlueprint.Lib.N30_1PastGeometry
 import IGBlueprint.Lib.N2_9Base
-import IGBlueprint.Lib.CurveRepMeasurable
 import IGBlueprint.S77OrderedData
 import IGBlueprint.S77SupportData
 import IGBlueprint.S78AnnulusData
 import IGBlueprint.S80ClockData
 import IGBlueprint.S80EntranceData
 import IGBlueprint.S81EndsData
-import IGBlueprint.Lib.N26_1FinRead
+
+section TruncModule
+
+/-!
+# Node 81.2: a shorter initial piece of a generated ray is a Borel function of a longer one
+
+For `s ≤ t` one Borel function on curves sends `e.prefixTo t` to `e.prefixTo s` for every generated plane ray `e`. The ray up to
+the level `t` is pinned down by the curve `e.prefixTo t`: its initial piece of level `q` has capacity `q`.
+-/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Set Filter Topology Metric
+open TopologicalSpace (NonemptyCompacts)
+open scoped Classical
+
+namespace IGBlueprint.Lib.N81_2Fin
+
+open IGBlueprint IGBlueprint.Lib
+attribute [-instance] IGBlueprint.curveTopology
+
+local instance : BorelSpace Sph := ⟨rfl⟩
+
+attribute [local instance] N21_3.ncSigma N21_3.ncBorel CurveBorel.sphMetric
+  CurveBorel.sph_secondCountable
+
+/-- The initial piece of a ray, with its starting point. -/
+def initial (η : ℝ → ℂ) (q : ℝ) : Set ℂ := insert 0 (η '' Iic q)
+
+/-- The paths which start at `0`. -/
+def From0 : Set C(ℝ, ℂ) := {η | Tendsto η atBot (𝓝 0)}
+
+theorem measurableSet_from0 : MeasurableSet From0 := by
+  have h1 : From0 = ⋂ m : ℕ, ⋃ N : ℕ, ⋂ t : ℝ, ⋂ _ : t ≤ -(N : ℝ), {η : C(ℝ, ℂ) | ‖η t‖ ≤ 1 / ((m : ℝ) + 1)} := by
+    ext η
+    simp only [From0, mem_setOf_eq, mem_iInter, mem_iUnion]
+    constructor
+    · intro h m
+      have h0 := (tendsto_zero_iff_norm_tendsto_zero.1 h).eventually_le_const
+        (show (0 : ℝ) < 1 / ((m : ℝ) + 1) by positivity)
+      obtain ⟨a, ha⟩ := eventually_atBot.1 h0
+      obtain ⟨N, hN⟩ := exists_nat_ge (-a)
+      exact ⟨N, fun t ht => ha t (by linarith)⟩
+    · intro h
+      rw [Metric.tendsto_nhds]
+      intro ε hε
+      obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
+      obtain ⟨N, hN⟩ := h m
+      filter_upwards [eventually_le_atBot (-(N : ℝ))] with t ht
+      rw [dist_zero_right]
+      exact lt_of_le_of_lt (hN t ht) hm
+  rw [h1]
+  refine MeasurableSet.iInter fun m => MeasurableSet.iUnion fun N => ?_
+  refine (isClosed_iInter fun t => isClosed_iInter fun _ => ?_).measurableSet
+  exact isClosed_le (continuous_eval_const t).norm continuous_const
+
+/-! ## The initial pieces -/
+
+/-- The initial piece run through on the unit interval. -/
+def run (η : ℝ → ℂ) (q : ℝ) (u : unitInterval) : ℂ :=
+  if (u : ℝ) = 0 then 0 else η (q + Real.log u)
+
+theorem continuous_run {η : ℝ → ℂ} (hη : Continuous η) (h0 : Tendsto η atBot (𝓝 0)) (q : ℝ) :
+    Continuous (run η q) := by
+  have h : Continuous fun x : ℝ => if x ≤ 0 then (0 : ℂ) else η (q + Real.log x) := by
+    refine continuous_iff_continuousAt.2 fun x => ?_
+    rcases lt_trichotomy x 0 with hx | hx | hx
+    · refine (continuousAt_const (y := (0 : ℂ))).congr ?_
+      filter_upwards [Iio_mem_nhds hx] with y hy
+      rw [if_pos (le_of_lt hy)]
+    · subst hx
+      rw [continuousAt_iff_continuous_left_right]
+      constructor
+      · refine (continuousWithinAt_const (b := (0 : ℂ))).congr (fun y hy => ?_) (by simp)
+        rw [if_pos (mem_Iic.1 hy)]
+      · rw [← continuousWithinAt_Ioi_iff_Ici]
+        have hl : Tendsto (fun y : ℝ => q + Real.log y) (𝓝[>] 0) atBot :=
+          tendsto_atBot_add_const_left _ q Real.tendsto_log_nhdsGT_zero
+        show Tendsto _ (𝓝[>] (0 : ℝ)) (𝓝 (if (0 : ℝ) ≤ 0 then (0 : ℂ) else η (q + Real.log 0)))
+        rw [if_pos le_rfl]
+        refine (h0.comp hl).congr' ?_
+        filter_upwards [self_mem_nhdsWithin] with y hy
+        rw [if_neg (not_le.2 hy)]
+        rfl
+    · have : ContinuousAt (fun y => η (q + Real.log y)) x :=
+        hη.continuousAt.comp (continuousAt_const.add (Real.continuousAt_log hx.ne'))
+      refine this.congr ?_
+      filter_upwards [Ioi_mem_nhds hx] with y hy
+      rw [if_neg (not_le.2 hy)]
+  refine (h.comp continuous_subtype_val).congr fun u => ?_
+  unfold run
+  by_cases hu : (u : ℝ) = 0
+  · simp [hu]
+  · have : ¬ (u : ℝ) ≤ 0 := fun hle => hu (le_antisymm hle u.2.1)
+    simp [hu, this]
+
+theorem range_run (η : ℝ → ℂ) (q : ℝ) : range (run η q) = initial η q := by
+  apply Subset.antisymm
+  · rintro _ ⟨u, rfl⟩
+    unfold run
+    split_ifs with hu
+    · exact mem_insert _ _
+    · have hpos : 0 < (u : ℝ) := lt_of_le_of_ne u.2.1 (Ne.symm hu)
+      refine mem_insert_of_mem _ ⟨_, ?_, rfl⟩
+      have := Real.log_nonpos hpos.le u.2.2
+      exact mem_Iic.2 (by linarith)
+  · rintro z (rfl | ⟨t, ht, rfl⟩)
+    · exact ⟨0, by simp [run]⟩
+    · have hle : Real.exp (t - q) ≤ 1 := by
+        rw [Real.exp_le_one_iff]
+        have := mem_Iic.1 ht
+        linarith
+      refine ⟨⟨Real.exp (t - q), (Real.exp_pos _).le, hle⟩, ?_⟩
+      unfold run
+      rw [if_neg (Real.exp_pos _).ne', Real.log_exp]
+      congr 1
+      ring
+
+theorem isCompact_initial {η : ℝ → ℂ} (hη : Continuous η) (h0 : Tendsto η atBot (𝓝 0)) (q : ℝ) :
+    IsCompact (initial η q) := by
+  rw [← range_run]
+  exact isCompact_range (continuous_run hη h0 q)
+
+/-- The initial piece as a compact set. -/
+def piece (q : ℝ) (η : From0) : NonemptyCompacts ℂ :=
+  ⟨⟨initial η.1 q, isCompact_initial η.1.continuous η.2 q⟩, ⟨0, mem_insert _ _⟩⟩
+
+/-- A finite stretch of the initial piece. -/
+def stretch (q : ℝ) (n : ℕ) (η : C(ℝ, ℂ)) : NonemptyCompacts ℂ :=
+  ⟨⟨insert 0 (η '' Icc (q - n) q), (isCompact_Icc.image η.continuous).insert 0⟩,
+    ⟨0, mem_insert _ _⟩⟩
+
+theorem continuous_stretch (q : ℝ) (n : ℕ) : Continuous (stretch q n) := by
+  refine continuous_iff_continuousAt.2 fun η => ?_
+  refine Metric.tendsto_nhds.2 fun ε hε => ?_
+  have hu := (ContinuousMap.tendsto_iff_forall_isCompact_tendstoUniformlyOn.1
+    (tendsto_id : Tendsto id (𝓝 η) (𝓝 η))) (Icc (q - n) q) isCompact_Icc
+  have h := (Metric.tendstoUniformlyOn_iff.1 hu) (ε / 2) (by positivity)
+  filter_upwards [h] with ζ hζ
+  have hd : dist (stretch q n ζ) (stretch q n η) ≤ ε / 2 := by
+    rw [Metric.NonemptyCompacts.dist_eq]
+    refine hausdorffDist_le_of_mem_dist (by positivity) ?_ ?_
+    · rintro x (rfl | ⟨t, ht, rfl⟩)
+      · exact ⟨0, mem_insert _ _, by rw [dist_self]; positivity⟩
+      · refine ⟨η t, mem_insert_of_mem _ ⟨t, ht, rfl⟩, ?_⟩
+        rw [dist_comm]
+        exact (hζ t ht).le
+    · rintro x (rfl | ⟨t, ht, rfl⟩)
+      · exact ⟨0, mem_insert _ _, by rw [dist_self]; positivity⟩
+      · exact ⟨ζ t, mem_insert_of_mem _ ⟨t, ht, rfl⟩, (hζ t ht).le⟩
+  exact lt_of_le_of_lt hd (by linarith)
+
+theorem tendsto_stretch (q : ℝ) (η : From0) :
+    Tendsto (fun n => stretch q n η.1) atTop (𝓝 (piece q η)) := by
+  refine Metric.tendsto_nhds.2 fun ε hε => ?_
+  have h0 := Metric.tendsto_nhds.1 η.2 (ε / 2) (by positivity)
+  obtain ⟨a, ha⟩ := eventually_atBot.1 h0
+  obtain ⟨N, hN⟩ := exists_nat_ge (q - a)
+  filter_upwards [eventually_ge_atTop N] with n hn
+  have hn' : (N : ℝ) ≤ n := by exact_mod_cast hn
+  have hd : dist (stretch q n η.1) (piece q η) ≤ ε / 2 := by
+    rw [Metric.NonemptyCompacts.dist_eq]
+    refine hausdorffDist_le_of_mem_dist (by positivity) ?_ ?_
+    · intro x hx
+      refine ⟨x, ?_, by rw [dist_self]; positivity⟩
+      exact insert_subset_insert (image_mono (fun t ht => mem_Iic.2 ht.2)) hx
+    · rintro x (rfl | ⟨t, ht, rfl⟩)
+      · exact ⟨0, mem_insert _ _, by rw [dist_self]; positivity⟩
+      · by_cases hq : q - n ≤ t
+        · exact ⟨η.1 t, mem_insert_of_mem _ ⟨t, ⟨hq, ht⟩, rfl⟩, by rw [dist_self]; positivity⟩
+        · refine ⟨0, mem_insert _ _, (ha t ?_).le⟩
+          linarith [not_le.1 hq]
+  exact lt_of_le_of_lt hd (by linarith)
+
+theorem measurable_piece (q : ℝ) : Measurable (piece q) := by
+  refine measurable_of_tendsto_metrizable (f := fun n (η : From0) => stretch q n η.1)
+    (fun n => ((continuous_stretch q n).comp continuous_subtype_val).measurable) ?_
+  exact tendsto_pi_nhds.2 fun η => tendsto_stretch q η
+
+/-! ## The initial piece as a curve -/
+
+/-- The initial piece of a ray as a parametrised curve. -/
+def raw (q : ℝ) (η : From0) : RawCurve :=
+  ⟨fun u => pt (run η.1 q u), OnePoint.continuous_coe.comp (continuous_run η.1.continuous η.2 q)⟩
+
+theorem measurable_raw (q : ℝ) : Measurable (raw q) := by
+  refine ContinuousMap.measurable_iff_eval.2 fun u => ?_
+  change Measurable fun η : From0 => (pt (run η.1 q u) : Sph)
+  unfold run
+  split_ifs
+  · exact measurable_const
+  · exact (OnePoint.continuous_coe.comp
+      ((continuous_eval_const _).comp continuous_subtype_val)).measurable
+
+/-- The curve of the initial piece, for all continuous maps. -/
+def cut (q : ℝ) (η : C(ℝ, ℂ)) : Curve :=
+  if h : η ∈ From0 then Curve.ofRaw (raw q ⟨η, h⟩) else default
+
+theorem measurable_cut (q : ℝ) : Measurable (cut q) := by
+  refine Measurable.dite (s := From0) (f := fun η : From0 => Curve.ofRaw (raw q η)) (g := fun _ => default) ?_
+    measurable_const measurableSet_from0
+  exact CurveBorel.continuous_ofRaw.measurable.comp (measurable_raw q)
+
+/-- The curve `prefixTo` is the curve of the initial piece of any continuous map which agrees with the ray up to that level. -/
+theorem cut_eq (q : ℝ) (e : PlaneRay) (η : C(ℝ, ℂ)) (hη : η ∈ From0) (he : ∀ u ≤ q, η u = e.η u) :
+    cut q η = e.prefixTo q := by
+  unfold cut
+  rw [dif_pos hη]
+  unfold PlaneRay.prefixTo Curve.ofFun
+  congr 1
+  have hraw : ∀ u : unitInterval, raw q ⟨η, hη⟩ u = (fun t : ℝ => if t ≤ 0 then pt 0 else
+      pt (e.η (q + Real.log t))) u := by
+    intro u
+    change pt (run η q u) = _
+    unfold run
+    by_cases hu : (u : ℝ) = 0
+    · simp [hu]
+    · have h0 : ¬ (u : ℝ) ≤ 0 := fun hle => hu (le_antisymm hle u.2.1)
+      have hpos : 0 < (u : ℝ) := lt_of_le_of_ne u.2.1 (Ne.symm hu)
+      have hle : q + Real.log u ≤ q := by
+        have := Real.log_nonpos hpos.le u.2.2
+        linarith
+      simp only [hu, h0, if_false]
+      rw [he _ hle]
+  have hs := Classical.epsilon_spec (p := fun p : RawCurve => ∀ u : unitInterval, p u =
+    (fun t : ℝ => if t ≤ 0 then pt 0 else pt (e.η (q + Real.log t))) u) ⟨_, hraw⟩
+  exact ContinuousMap.ext fun u => (hraw u).trans (hs u).symm
+
+/-! ## Curves at matching cost zero -/
+
+theorem initial_images {f g : RawCurve} (h : matchCost f g = 0) (s : unitInterval) :
+    ∃ σ : unitInterval, f '' Iic s = g '' Iic σ := by
+  have hex : ∀ n : ℕ, ∃ e : unitInterval ≃o unitInterval,
+      ∀ u, sdist (f u) (g (e u)) < 1 / ((n : ℝ) + 1) := by
+    intro n
+    have hlt : matchCost f g < 1 / ((n : ℝ) + 1) := by rw [h]; positivity
+    unfold matchCost at hlt
+    obtain ⟨r, ⟨e, rfl⟩, hr⟩ := exists_lt_of_csInf_lt
+      (show {r | ∃ e : unitInterval ≃o unitInterval,
+        r = sSup (range fun u => sdist (f u) (g (e u)))}.Nonempty from
+        ⟨_, OrderIso.refl _, rfl⟩) hlt
+    refine ⟨e, fun u => lt_of_le_of_lt (le_csSup ?_ (mem_range_self u)) hr⟩
+    exact ⟨Real.pi, by rintro _ ⟨v, rfl⟩; exact CurveBorel.sdist_le_pi _ _⟩
+  choose e he using hex
+  obtain ⟨σ, -, φ, hφ, hσ⟩ := isCompact_univ.tendsto_subseq (x := fun n => e n s)
+    fun _ => mem_univ _
+  have hlim : ∀ (u : ℕ → unitInterval) (a b : unitInterval) (ψ : ℕ → ℕ), StrictMono ψ →
+      Tendsto u atTop (𝓝 a) → Tendsto (fun n => e (ψ n) (u n)) atTop (𝓝 b) → f a = g b := by
+    intro u a b ψ hψ hu hv
+    have h1 : Tendsto (fun n => dist (f (u n)) (g (e (ψ n) (u n)))) atTop
+        (𝓝 (dist (f a) (g b))) :=
+      ((f.continuous.tendsto a).comp hu).dist ((g.continuous.tendsto b).comp hv)
+    have h2 : Tendsto (fun n => dist (f (u n)) (g (e (ψ n) (u n)))) atTop (𝓝 0) := by
+      refine squeeze_zero (fun _ => dist_nonneg) (fun n => ?_)
+        tendsto_one_div_add_atTop_nhds_zero_nat
+      refine le_trans (CurveBorel.dist_le_sdist _ _) (le_trans (he (ψ n) (u n)).le ?_)
+      have : (n : ℝ) ≤ ψ n := by exact_mod_cast hψ.id_le n
+      exact one_div_le_one_div_of_le (by positivity) (by linarith)
+    exact dist_eq_zero.1 (tendsto_nhds_unique h1 h2)
+  refine ⟨σ, Subset.antisymm ?_ ?_⟩
+  · rintro _ ⟨u, hu, rfl⟩
+    obtain ⟨b, -, ψ, hψ, hb⟩ := isCompact_univ.tendsto_subseq (x := fun n => e (φ n) u)
+      fun _ => mem_univ _
+    have hbσ : b ≤ σ := le_of_tendsto_of_tendsto' hb (hσ.comp hψ.tendsto_atTop)
+      fun n => (e (φ (ψ n))).monotone hu
+    refine ⟨b, hbσ, ?_⟩
+    exact (hlim (fun _ => u) u b (φ ∘ ψ) (hφ.comp hψ) tendsto_const_nhds hb).symm
+  · rintro _ ⟨v, hv, rfl⟩
+    rcases lt_or_eq_of_le (mem_Iic.1 hv) with hlt | heq
+    · have hev : ∀ᶠ n in atTop, v ≤ e (φ n) s :=
+        (hσ.eventually (Ioi_mem_nhds hlt)).mono fun _ hn => le_of_lt hn
+      obtain ⟨N, hN⟩ := eventually_atTop.1 hev
+      set u : ℕ → unitInterval := fun n => (e (φ (n + N))).symm v with hu
+      have hus : ∀ n, u n ≤ s := by
+        intro n
+        have := (e (φ (n + N))).symm.monotone (hN (n + N) (by omega))
+        simpa [hu] using this
+      obtain ⟨a, -, ψ, hψ, ha⟩ := isCompact_univ.tendsto_subseq (x := u) fun _ => mem_univ _
+      have has : a ≤ s := le_of_tendsto' ha fun n => hus _
+      refine ⟨a, has, ?_⟩
+      refine hlim (u ∘ ψ) a v (fun n => φ (ψ n + N)) (fun i j hij => hφ ?_) ha ?_
+      · have := hψ hij; omega
+      · refine tendsto_const_nhds.congr fun n => ?_
+        simp [hu]
+    · subst heq
+      exact ⟨s, mem_Iic.2 le_rfl, hlim (fun _ => s) s v φ hφ tendsto_const_nhds hσ⟩
+
+/-! ## The ray up to the level `t` is pinned down by the capacities -/
+
+/-- A Borel version of the capacity. -/
+def cap : NonemptyCompacts ℂ → ℝ := Classical.choose N24_3.exists_measurable_hullCapacity
+
+theorem measurable_cap : Measurable cap :=
+  (Classical.choose_spec N24_3.exists_measurable_hullCapacity).1
+
+theorem cap_eq {K : NonemptyCompacts ℂ} (hK : K ∈ N23_1.ExteriorHull) :
+    cap K = N23_1.hullCapacity K :=
+  (Classical.choose_spec N24_3.exists_measurable_hullCapacity).2 hK
+
+/-- Paths from `0`, constant after `t`, which leave `0` at once, with each rational initial piece below `t` of the right
+capacity. -/
+def Clocked (t d : ℝ) : Set From0 :=
+  {η | (∀ u : ℝ, η.1 u = η.1 (min u t)) ∧
+    ∀ q : ℚ, (q : ℝ) < t → (∃ r : ℚ, (r : ℝ) ≤ q ∧ η.1 r ≠ 0) ∧ cap (piece q η) = q + d}
+
+theorem measurableSet_clocked (t : ℝ) : MeasurableSet {x : From0 × ℝ | x.1 ∈ Clocked t x.2} := by
+  have h : {x : From0 × ℝ | x.1 ∈ Clocked t x.2} =
+      (⋂ u : ℝ, {x : From0 × ℝ | x.1.1 u = x.1.1 (min u t)}) ∩ ⋂ q : ℚ, ⋂ _ : (q : ℝ) < t,
+        (⋃ r : ℚ, ⋃ _ : (r : ℝ) ≤ q, {x : From0 × ℝ | x.1.1 r ≠ 0}) ∩
+          {x : From0 × ℝ | cap (piece q x.1) = q + x.2} := by
+    ext x
+    simp [Clocked]
+  rw [h]
+  have hev : ∀ u : ℝ, Continuous fun x : From0 × ℝ => x.1.1 u := fun u =>
+    (continuous_eval_const u).comp (continuous_subtype_val.comp continuous_fst)
+  refine MeasurableSet.inter (isClosed_iInter fun u => isClosed_eq (hev _) (hev _)).measurableSet
+    (MeasurableSet.iInter fun q => MeasurableSet.iInter fun _ => MeasurableSet.inter ?_ ?_)
+  · refine MeasurableSet.iUnion fun r => MeasurableSet.iUnion fun _ => ?_
+    exact (isOpen_ne_fun (hev _) continuous_const).measurableSet
+  · exact measurableSet_eq_fun (measurable_cap.comp ((measurable_piece q).comp measurable_fst))
+      (measurable_const.add measurable_snd)
+
+theorem piece_mem {η : From0} {q : ℝ} (hn : ∃ t : ℝ, t ≤ q ∧ η.1 t ≠ 0) :
+    piece q η ∈ N23_1.ExteriorHull := by
+  have hc := continuous_run η.1.continuous η.2 q
+  have hcp : Continuous fun u => (pt (run η.1 q u) : Sph) := OnePoint.continuous_coe.comp hc
+  have himg : pt '' (piece q η : Set ℂ) = range fun u => pt (run η.1 q u) := by
+    change pt '' initial η.1 q = _
+    rw [← range_run, ← range_comp]
+    rfl
+  refine N23_1.mem_exteriorHull_of_continuum (mem_insert _ _) ?_ ?_ ?_
+  · rw [himg]
+    exact isConnected_range hcp
+  · obtain ⟨t, ht, h0⟩ := hn
+    refine ⟨pt 0, ⟨0, mem_insert _ _, rfl⟩, pt (η.1 t), ⟨_, mem_insert_of_mem _ ⟨t, ht, rfl⟩, rfl⟩,
+      fun h => h0 (OnePoint.coe_injective h).symm⟩
+  · rw [himg]
+    have hq : IsQuotientMap (rangeFactorization fun u => pt (run η.1 q u)) :=
+      IsQuotientMap.of_surjective_continuous rangeFactorization_surjective
+        (hcp.subtype_mk _)
+    haveI : LocallyPathConnectedSpace unitInterval :=
+      (convex_Icc (0 : ℝ) 1).locallyPathConnectedSpace
+    exact hq.locallyConnectedSpace
+
+theorem capacity_mono {K L : NonemptyCompacts ℂ} (hK : K ∈ N23_1.ExteriorHull)
+    (hL : L ∈ N23_1.ExteriorHull) (h : (K : Set ℂ) ⊆ L) :
+    N23_1.hullCapacity K ≤ N23_1.hullCapacity L := by
+  have hsub : unboundedComp (L : Set ℂ) ⊆ unboundedComp (K : Set ℂ) :=
+    connectedComponentIn_mono _ (compl_subset_compl.2 (image_mono h))
+  rcases hsub.eq_or_ssubset with he | hs
+  · have h1 := N23_1.reciprocal_hullChart hK
+    have h2 := N23_1.reciprocal_hullChart hL
+    have h1' : reciprocalDisk (L : Set ℂ) (N23_1.hullCapacity K) (N23_1.hullChart K) := by
+      unfold reciprocalDisk at h1 ⊢
+      rwa [he]
+    exact (N26_1.reciprocalDisk_time_unique hL.1 h1' h2).le
+  · exact (N24_3.hullCapacity_lt hK hL hs).le
+
+/-- **The curve of the initial piece determines the ray.** -/
+theorem eq_of_curve_eq {t d : ℝ} {η ζ : From0} (hη : η ∈ Clocked t d) (hζ : ζ ∈ Clocked t d)
+    (h : Curve.ofRaw (raw t η) = Curve.ofRaw (raw t ζ)) : η = ζ := by
+  have hm : ∀ (ξ : From0), ξ ∈ Clocked t d → ∀ q : ℚ, (q : ℝ) < t → piece q ξ ∈ N23_1.ExteriorHull ∧
+      N23_1.hullCapacity (piece q ξ) = q + d := by
+    intro ξ hξ q hq
+    obtain ⟨⟨r, hr, h0⟩, hc⟩ := hξ.2 q hq
+    have hmem := piece_mem (η := ξ) (q := q) ⟨r, hr, h0⟩
+    exact ⟨hmem, (cap_eq hmem).symm.trans hc⟩
+  have himg : ∀ (ξ : From0) (q : ℝ) (u : unitInterval),
+      (u : ℝ) = Real.exp (q - t) → raw t ξ '' Iic u = pt '' initial ξ.1 q := by
+    intro ξ q u hu
+    apply Subset.antisymm
+    · rintro _ ⟨v, hv, rfl⟩
+      change pt (run ξ.1 t v) ∈ _
+      refine ⟨_, ?_, rfl⟩
+      unfold run
+      split_ifs with h0
+      · exact mem_insert _ _
+      · have hpos : 0 < (v : ℝ) := lt_of_le_of_ne v.2.1 (Ne.symm h0)
+        have hvu : (v : ℝ) ≤ u := hv
+        have := Real.log_le_log hpos hvu
+        rw [hu, Real.log_exp] at this
+        exact mem_insert_of_mem _ ⟨_, mem_Iic.2 (by linarith), rfl⟩
+    · rintro _ ⟨z, (rfl | ⟨r, hr, rfl⟩), rfl⟩
+      · refine ⟨0, u.2.1, ?_⟩
+        change pt (run ξ.1 t 0) = pt 0
+        simp [run]
+      · have hle : Real.exp (r - t) ≤ u := by
+          rw [hu]
+          exact Real.exp_le_exp.2 (by linarith [mem_Iic.1 hr])
+        have hv : Real.exp (r - t) ∈ unitInterval := ⟨(Real.exp_pos _).le, hle.trans u.2.2⟩
+        refine ⟨⟨_, hv⟩, hle, ?_⟩
+        change pt (run ξ.1 t ⟨_, hv⟩) = pt (ξ.1 r)
+        unfold run
+        rw [if_neg (Real.exp_pos _).ne']
+        change pt (ξ.1 (t + Real.log (Real.exp (r - t)))) = _
+        rw [Real.log_exp]
+        congr 2
+        ring
+  have hmc := matchCost_eq_zero_of_ofRaw_eq h
+  have hsame : ∀ q : ℚ, (q : ℝ) < t → initial η.1 q = initial ζ.1 q := by
+    intro q hq
+    have hu1 : Real.exp ((q : ℝ) - t) ≤ 1 := by
+      rw [Real.exp_le_one_iff]; linarith
+    set u : unitInterval := ⟨Real.exp ((q : ℝ) - t), (Real.exp_pos _).le, hu1⟩ with hu
+    obtain ⟨v, hv⟩ := initial_images hmc u
+    rw [himg η q u rfl] at hv
+    have hv0 : 0 < (v : ℝ) := by
+      refine lt_of_le_of_ne v.2.1 fun h0 => ?_
+      obtain ⟨⟨r, hr, hne⟩, -⟩ := hη.2 q hq
+      have : pt (η.1 r) ∈ raw t ζ '' Iic v := by
+        rw [← hv]
+        exact ⟨_, mem_insert_of_mem _ ⟨r, hr, rfl⟩, rfl⟩
+      obtain ⟨w, hw, hwz⟩ := this
+      have hw0 : (w : ℝ) = 0 := by
+        have h1 : (w : ℝ) ≤ v := hw
+        exact le_antisymm (by linarith) w.2.1
+      change pt (run ζ.1 t w) = _ at hwz
+      unfold run at hwz
+      rw [if_pos hw0] at hwz
+      exact hne (OnePoint.coe_injective hwz).symm
+    set σ := t + Real.log v with hσ
+    have hσt : σ ≤ t := by
+      have := Real.log_nonpos hv0.le v.2.2
+      linarith
+    have hvσ : (v : ℝ) = Real.exp (σ - t) := by
+      rw [hσ, add_sub_cancel_left, Real.exp_log hv0]
+    rw [himg ζ σ v hvσ] at hv
+    have hK : initial η.1 q = initial ζ.1 σ := OnePoint.coe_injective.image_injective hv
+    have hσq : σ = q := by
+      obtain ⟨hmem, hc⟩ := hm η hη q hq
+      refine le_antisymm ?_ ?_
+      · by_contra hlt
+        obtain ⟨r, hr1, hr2⟩ := exists_rat_btwn (not_le.1 hlt)
+        obtain ⟨hmr, hcr⟩ := hm ζ hζ r (lt_of_lt_of_le hr2 hσt)
+        have hsub : (piece r ζ : Set ℂ) ⊆ piece q η := by
+          change initial ζ.1 r ⊆ initial η.1 q
+          rw [hK]
+          exact insert_subset_insert (image_mono (Iic_subset_Iic.2 hr2.le))
+        have := capacity_mono hmr hmem hsub
+        rw [hc, hcr] at this
+        exact absurd hr1 (not_lt.2 (by linarith))
+      · by_contra hlt
+        obtain ⟨r, hr1, hr2⟩ := exists_rat_btwn (not_le.1 hlt)
+        obtain ⟨hmr, hcr⟩ := hm ζ hζ r (hr2.trans hq)
+        have hsub : (piece q η : Set ℂ) ⊆ piece r ζ := by
+          change initial η.1 q ⊆ initial ζ.1 r
+          rw [hK]
+          exact insert_subset_insert (image_mono (Iic_subset_Iic.2 hr1.le))
+        have := capacity_mono hmem hmr hsub
+        rw [hc, hcr] at this
+        exact absurd hr2 (not_lt.2 (by linarith))
+    rw [hK, hσq]
+  have below : EqOn η.1 ζ.1 (Iio t) := by
+    intro s hs
+    have hs' : s < t := hs
+    refine eq_of_forall_dist_le fun ε hε => ?_
+    obtain ⟨d1, hd1, h1⟩ := Metric.continuousAt_iff.1 (η.1.continuous.continuousAt (x := s)) (ε / 2) (by positivity)
+    obtain ⟨d2, hd2, h2⟩ := Metric.continuousAt_iff.1 (ζ.1.continuous.continuousAt (x := s)) (ε / 2) (by positivity)
+    have hd : 0 < min d1 d2 := lt_min hd1 hd2
+    obtain ⟨a, ha1, ha2⟩ := exists_rat_btwn (show s - min d1 d2 < s by linarith)
+    obtain ⟨b, hb1, hb2⟩ := exists_rat_btwn (show s < min t (s + min d1 d2) from lt_min hs' (by linarith))
+    have hbt : (b : ℝ) < t := lt_of_lt_of_le hb2 (min_le_left _ _)
+    have hbs : (b : ℝ) < s + min d1 d2 := lt_of_lt_of_le hb2 (min_le_right _ _)
+    have hat : (a : ℝ) < t := ha2.trans hs'
+    have hne : ¬ initial η.1 b ⊆ initial η.1 a := by
+      intro hsub
+      have h3 := capacity_mono (hm η hη b hbt).1 (hm η hη a hat).1 hsub
+      rw [(hm η hη b hbt).2, (hm η hη a hat).2] at h3
+      have : (b : ℝ) ≤ a := by linarith
+      linarith
+    obtain ⟨z, hzb, hza⟩ := not_subset.1 hne
+    have hfind : ∀ ξ : From0, z ∈ initial ξ.1 b → z ∉ initial ξ.1 a →
+        ∃ r : ℝ, (a : ℝ) < r ∧ r ≤ b ∧ ξ.1 r = z := by
+      intro ξ hb ha
+      rcases hb with rfl | ⟨r, hr, rfl⟩
+      · exact absurd (mem_insert _ _) ha
+      · exact ⟨r, not_le.1 fun hle => ha (mem_insert_of_mem _ ⟨r, hle, rfl⟩), hr, rfl⟩
+    obtain ⟨r, hra, hrb, hrz⟩ := hfind η hzb hza
+    obtain ⟨r', hra', hrb', hrz'⟩ := hfind ζ (hsame b hbt ▸ hzb) (hsame a hat ▸ hza)
+    have hclose : ∀ x : ℝ, (a : ℝ) < x → x ≤ b → dist x s < min d1 d2 := by
+      intro x hx1 hx2
+      rw [Real.dist_eq, abs_sub_lt_iff]
+      constructor <;> linarith
+    have e1 := h1 (lt_of_lt_of_le (hclose r hra hrb) (min_le_left _ _))
+    have e2 := h2 (lt_of_lt_of_le (hclose r' hra' hrb') (min_le_right _ _))
+    rw [hrz, dist_comm] at e1
+    rw [hrz'] at e2
+    calc dist (η.1 s) (ζ.1 s) ≤ dist (η.1 s) z + dist z (ζ.1 s) := dist_triangle _ _ _
+      _ ≤ ε := by linarith
+  have upto : EqOn η.1 ζ.1 (Iic t) := by
+    have := below.closure η.1.continuous ζ.1.continuous
+    rwa [closure_Iio] at this
+  refine Subtype.ext (ContinuousMap.ext fun s => ?_)
+  rw [hη.1 s, hζ.1 s]
+  exact upto (mem_Iic.2 (min_le_right _ _))
+
+/-! ## Geometric rays -/
+
+/-- The ray moved down by `d` levels and stopped at the level `t`. -/
+def shifted (e : PlaneRay) (T : ℝ) (he : e.geometricTo T) (t d : ℝ) (htd : t + d ≤ T) : From0 :=
+  ⟨⟨fun u => e.η (min u t + d), he.2.2.1.comp_continuous
+    ((continuous_id.min continuous_const).add continuous_const) fun u => by
+      have := min_le_right u t
+      exact mem_Iic.2 (show min u t + d ≤ T by linarith)⟩, by
+    refine (he.1.comp (tendsto_atBot_add_const_right _ d tendsto_id)).congr' ?_
+    filter_upwards [eventually_le_atBot t] with u hu
+    change e.η (u + d) = e.η (min u t + d)
+    rw [min_eq_left hu]⟩
+
+theorem shifted_apply (e : PlaneRay) {T : ℝ} (he : e.geometricTo T) {t d u : ℝ} (htd : t + d ≤ T) (hu : u ≤ t) :
+    (shifted e T he t d htd).1 u = e.η (u + d) := by
+  change e.η (min u t + d) = e.η (u + d)
+  rw [min_eq_left hu]
+
+theorem clocked_shifted (e : PlaneRay) {T : ℝ} (he : e.geometricTo T) (t d : ℝ) (htd : t + d ≤ T) :
+    shifted e T he t d htd ∈ Clocked t d := by
+  have hrec : ∀ s : ℝ, s ≤ T → reciprocalDisk (initial e.η s) s (exteriorInverse (initial e.η s) s) :=
+    fun s hs => (he.2.2.2 s hs).2.1.1
+  have hpiece : ∀ q : ℝ, q ≤ t → initial (shifted e T he t d htd).1 q = initial e.η (q + d) := by
+    intro q hq
+    unfold initial
+    rw [show ((shifted e T he t d htd).1 : ℝ → ℂ) '' Iic q = (fun u => e.η (u + d)) '' Iic q from
+      image_congr fun u hu => shifted_apply e he htd ((mem_Iic.1 hu).trans hq),
+      ← image_image e.η (fun u => u + d), image_add_const_Iic]
+  refine ⟨fun u => ?_, fun q hq => ?_⟩
+  · change e.η (min u t + d) = e.η (min (min u t) t + d)
+    rw [min_assoc, min_self]
+  have hr : reciprocalDisk (piece q (shifted e T he t d htd) : Set ℂ) (q + d)
+      (exteriorInverse (piece q (shifted e T he t d htd) : Set ℂ) (q + d)) := by
+    change reciprocalDisk (initial (shifted e T he t d htd).1 q) (q + d)
+      (exteriorInverse (initial (shifted e T he t d htd).1 q) (q + d))
+    rw [hpiece q hq.le]
+    exact hrec (q + d) (by linarith)
+  have hmem : piece q (shifted e T he t d htd) ∈ N23_1.ExteriorHull := ⟨mem_insert _ _, q + d, hr⟩
+  refine ⟨?_, (cap_eq hmem).trans (N27_1.hullCapacity_eq hr (mem_insert _ _))⟩
+  by_contra hno
+  push Not at hno
+  have hζ : ∀ x : ℝ, x ≤ q → (shifted e T he t d htd).1 x = 0 := by
+    have hcl : IsClosed {x : ℝ | (shifted e T he t d htd).1 x = 0} :=
+      isClosed_eq (shifted e T he t d htd).1.continuous continuous_const
+    intro x hx
+    have hsub : Iio (q : ℝ) ⊆ closure (Iio (q : ℝ) ∩ range ((↑) : ℚ → ℝ)) :=
+      Rat.denseRange_cast.open_subset_closure_inter isOpen_Iio
+    have h2 : closure (Iio (q : ℝ) ∩ range ((↑) : ℚ → ℝ)) ⊆ {x : ℝ | (shifted e T he t d htd).1 x = 0} := by
+      refine hcl.closure_subset_iff.2 ?_
+      rintro _ ⟨hy, r, rfl⟩
+      exact hno r (le_of_lt hy)
+    have h3 := closure_mono (hsub.trans h2)
+    rw [closure_Iio, hcl.closure_eq] at h3
+    exact h3 hx
+  have hzero : ∀ s : ℝ, s ≤ q + d → initial e.η s = {0} := by
+    intro s hs
+    have hz : ∀ x : ℝ, x ≤ q + d → e.η x = 0 := by
+      intro x hx
+      have h := hζ (x - d) (by linarith)
+      rwa [shifted_apply e he htd (show x - d ≤ t by linarith), sub_add_cancel] at h
+    apply Subset.antisymm
+    · rintro z (rfl | ⟨x, hx, rfl⟩)
+      · rfl
+      · exact hz x (le_trans hx hs)
+    · rintro z rfl
+      exact mem_insert _ _
+  have h1 : reciprocalDisk ({0} : Set ℂ) (q + d) (exteriorInverse (initial e.η (q + d)) (q + d)) := by
+    have := hrec (q + d) (by linarith)
+    rwa [hzero _ le_rfl] at this ⊢
+  have h2 : reciprocalDisk ({0} : Set ℂ) (q + d - 1) (exteriorInverse (initial e.η (q + d - 1)) (q + d - 1)) := by
+    have := hrec (q + d - 1) (by linarith)
+    rwa [hzero _ (by linarith)] at this ⊢
+  have := N26_1.reciprocalDisk_time_unique (mem_singleton 0) h1 h2
+  linarith
+
+/-- **A shorter initial piece is a Borel function of a longer one and its level**, the same function for every
+ray which is geometric up to the higher level. -/
+theorem prefix_of_level (s : ℝ) :
+    ∃ f : Curve × ℝ → Curve, Measurable f ∧ ∀ (e : PlaneRay) (T : ℝ), s ≤ T → e.geometricTo T →
+      e.prefixTo s = f (e.prefixTo T, T) := by
+  haveI : StandardBorelSpace From0 := measurableSet_from0.standardBorel
+  haveI : StandardBorelSpace {x : From0 × ℝ | x.1 ∈ Clocked s x.2} := (measurableSet_clocked s).standardBorel
+  let F := fun x : {x : From0 × ℝ | x.1 ∈ Clocked s x.2} => (Curve.ofRaw (raw s x.1.1), x.1.2)
+  have hf : Measurable F :=
+    (CurveBorel.continuous_ofRaw.measurable.comp ((measurable_raw s).comp
+      (measurable_fst.comp measurable_subtype_coe))).prodMk (measurable_snd.comp measurable_subtype_coe)
+  have hinj : Function.Injective F := by
+    rintro ⟨⟨η, d⟩, hη⟩ ⟨⟨ζ, d'⟩, hζ⟩ h
+    have h1 : Curve.ofRaw (raw s η) = Curve.ofRaw (raw s ζ) := congrArg Prod.fst h
+    have h2 : d = d' := congrArg Prod.snd h
+    subst h2
+    obtain rfl := eq_of_curve_eq hη hζ h1
+    rfl
+  have hemb := hf.measurableEmbedding hinj
+  obtain ⟨G, hG, hcomp⟩ := hemb.exists_measurable_extend
+    (g := fun x : {x : From0 × ℝ | x.1 ∈ Clocked s x.2} => (x.1.1.1 : C(ℝ, ℂ)))
+    (measurable_subtype_coe.comp (measurable_fst.comp measurable_subtype_coe)) (fun _ => ⟨0⟩)
+  let S : C(ℝ, ℂ) × ℝ → C(ℝ, ℂ) := fun x => x.1.comp ⟨fun u => u - x.2, by fun_prop⟩
+  have hS : Continuous S := by
+    refine ContinuousMap.continuous_of_continuous_uncurry _ ?_
+    change Continuous fun y : (C(ℝ, ℂ) × ℝ) × ℝ => y.1.1 (y.2 - y.1.2)
+    exact continuous_eval.comp ((continuous_fst.comp continuous_fst).prodMk
+      (continuous_snd.sub (continuous_snd.comp continuous_fst)))
+  refine ⟨fun z => cut s (S (G (z.1, z.2 - s), z.2 - s)), (measurable_cut s).comp (hS.measurable.comp
+    ((hG.comp (measurable_fst.prodMk (measurable_snd.sub measurable_const))).prodMk
+      (measurable_snd.sub measurable_const))), fun e T hsT he => ?_⟩
+  set d := T - s with hd
+  have htd : s + d ≤ T := by rw [hd]; linarith
+  set η := shifted e T he s d htd with hη
+  let e' : PlaneRay := ⟨e.U, e.X, fun u => e.η (u + d)⟩
+  have hcur : Curve.ofRaw (raw s η) = e.prefixTo T := by
+    have h := cut_eq s e' η.1 η.2 (fun u hu => shifted_apply e he htd hu)
+    unfold cut at h
+    rw [dif_pos η.2] at h
+    refine h.trans (congrArg Curve.ofFun (funext fun τ => ?_))
+    change (if τ ≤ 0 then pt 0 else pt (e.η (s + Real.log τ + d))) =
+      if τ ≤ 0 then pt 0 else pt (e.η (T + Real.log τ))
+    rw [show s + Real.log τ + d = T + Real.log τ by rw [hd]; ring]
+  have hGe : G (e.prefixTo T, d) = η.1 := by
+    have h := congrFun hcomp ⟨(η, d), clocked_shifted e he s d htd⟩
+    rw [← hcur]
+    exact h
+  have hSη : ∀ u ≤ s, S (η.1, d) u = e.η u := by
+    intro u hu
+    change η.1 (u - d) = e.η u
+    rw [shifted_apply e he htd (show u - d ≤ s by linarith), sub_add_cancel]
+  have h0 : Tendsto (S (η.1, d)) atBot (𝓝 0) := by
+    refine he.1.congr' ?_
+    filter_upwards [eventually_le_atBot s] with u hu
+    exact (hSη u hu).symm
+  change e.prefixTo s = cut s (S (G (e.prefixTo T, d), d))
+  rw [hGe]
+  exact (cut_eq s e _ h0 hSη).symm
+
+/-- **A shorter initial piece is a Borel function of a longer one**, the same function for every generated ray. -/
+theorem prefix_of_prefix {s t : ℝ} (hst : s ≤ t) :
+    ∃ f : Curve → Curve, Measurable f ∧ ∀ e : PlaneRay, e.generated → e.prefixTo s = f (e.prefixTo t) := by
+  obtain ⟨f, hf, h⟩ := prefix_of_level s
+  exact ⟨fun B => f (B, t), hf.comp (measurable_id.prodMk measurable_const), fun e he => h e t hst (he t)⟩
+
+end IGBlueprint.Lib.N81_2Fin
+
+end
+end TruncModule
+
 
 
 
@@ -1059,7 +1742,7 @@ lemma meas_within {X : Type*} [MeasurableSpace X] {c : X → Curve} (hc : Measur
   exact MeasurableSet.iUnion fun r => MeasurableSet.iUnion fun _ =>
     meas_run hc r hS.isOpen_compl.measurableSet
 
-/-! #### 6. The disk lift of a marked cut (proof of igx-s1, team/s1 `Lib/N78_DiskLift`) -/
+/-! #### 6. The disk lift of a marked cut (proof of us, `Lib/N78_DiskLift`) -/
 
 section Lift
 
@@ -1650,7 +2333,6 @@ end IGBlueprint.CrossBorel
 
 end CrossingEvent
 
-#print axioms IGBlueprint.CrossBorel.crossingBorel
 
 section SelSupplier3
 set_option autoImplicit false
@@ -1665,18 +2347,6 @@ open IGBlueprint IGBlueprint.AnnularCut
 text). Four facts are lemmas not proved here
 (`GoodBorel`, `CrossingBorel`, `GaussianProb`, `GrowthBorel`). -/
 
-def T781 : Prop := ∀ (p : PairParameters) (P : Measure DirectedPair), p.good → OrderedResampling p P →
-    ∃ N : ℕ,
-      (∃ s t : ℚ, s ≤ -(N : ℚ) ∧ t ≤ -(N : ℚ) ∧ 0 < P {x | singleEnds x.1 s t}) ∧
-      ∀ s t : ℚ, s ≤ -(N : ℚ) → t ≤ -(N : ℚ) →
-      let F := fun x : DirectedPair => retainedPair x.1 s t
-      let J := P.restrict {x | singleEnds x.1 s t}
-      ∃ (R : ℕ → Measure OuterTrial) (L : ℕ → (Curve × Curve × ℤ) → Measure OuterTrial),
-        (∀ n, (R n).map OuterTrial.full = J ∧ OuterTrial.observationKernel p (R n) ∧
-          Given (R n) (fun x => F x.full) id (L n) ∧ ∀ D : ℝ, ∃ R', OuterTrial.deeper p (R n) R' D) ∧
-        ∀ᵐ z ∂J.map F, ∃ n, 0 < L n z {x | x.test = true}
-
-example : T781 := fun p P hp hP => n78_1 p P hp hP
 
 def T791 : Prop := ∀ (p : PairParameters) (I : AnnularCut), p.good → I.marked → I.separated → I.outer.matched p →
     I.twoGraphs p (I.experiment p) ∧
@@ -1719,6 +2389,12 @@ example : T801 := fun p hp M hM hm => n80_1 p hp M hM hm
 /-- The marked cuts with matched outer data form a Borel set. -/
 def GoodBorel (p : PairParameters) : Prop := MeasurableSet {J : AnnularCut | J.marked ∧ J.outer.matched p}
 
+/-- The weak form: for countably many finite measures, one Borel set of marked matched cuts that holds almost all
+of them. -/
+def GoodBorelAE (p : PairParameters) : Prop :=
+  ∀ μ : ℕ → Measure AnnularCut, (∀ n, IsFiniteMeasure (μ n)) → ∃ G : Set AnnularCut, MeasurableSet G ∧
+    G ⊆ {J | J.marked ∧ J.outer.matched p} ∧ ∀ n, ∀ᵐ J ∂(μ n), J.marked → J.outer.matched p → J ∈ G
+
 /-- The crossing pairs of one cut form a Borel set. -/
 def CrossingBorel : Prop := ∀ I : AnnularCut, I.marked → MeasurableSet {x : DirectedPair | I.crossing x}
 
@@ -1739,7 +2415,7 @@ def GrowthBorel (p : PairParameters) : Prop :=
 /-! ## Measurability of the retained data and the trials -/
 
 def RetainedMeas : Prop := ∀ (p : PairParameters), p.good → ∀ (P : Measure DirectedPair), OrderedResampling p P →
-    ∀ s t : ℚ, AEMeasurable (fun x : DirectedPair => retainedPair x.1 s t) P
+    ∀ s t : ℝ, AEMeasurable (fun x : DirectedPair => retainedPair x.1 s t) P
 
 def DeepTrials (p : PairParameters) (ν : Measure (OuterObservation × DirectedPair)) : Prop :=
   IsProbabilityMeasure ν ∧ ∀ L : ℝ, ∃ R : Measure OuterTrial, IsFiniteMeasure R ∧
@@ -1752,80 +2428,6 @@ theorem trial_tuple : Measurable (fun T : OuterTrial =>
 
 theorem test_set : MeasurableSet {x : OuterTrial | x.test = true} :=
   trial_tuple.snd.snd.snd.snd.snd.snd (measurableSet_singleton true)
-
-def DataMeasurable (p : PairParameters) (P : Measure DirectedPair) : Prop :=
-  ∀ s t : ℚ, AEMeasurable (fun x : DirectedPair => retainedPair x.1 s t) (P.restrict {x | singleEnds x.1 s t})
-
-theorem dataMeasurable (h : RetainedMeas) (p : PairParameters) (P : Measure DirectedPair) (hp : p.good)
-    (hP : OrderedResampling p P) : DataMeasurable p P := fun s t => (h p hp P hP s t).restrict
-
-theorem deep_trials (p : PairParameters) (P : Measure DirectedPair) (hp : p.good)
-    (hP : OrderedResampling p P) (h781 : T781) (hRM : RetainedMeas) : ∃ ν, DeepTrials p ν := by
-  have hF := dataMeasurable hRM p P hp hP
-  obtain ⟨N, ⟨s, t, hs, ht, hpos⟩, hN⟩ := h781 p P hp hP
-  obtain ⟨R, L, hR, hae⟩ := hN s t hs ht
-  set F := fun x : DirectedPair => retainedPair x.1 s t with hFd
-  set J := P.restrict {x : DirectedPair | singleEnds x.1 s t} with hJd
-  have hPp : IsProbabilityMeasure P := hP.1
-  have hFJ : AEMeasurable F J := hF s t
-  have hfm : Measurable (fun x : OuterTrial => x.full) := trial_tuple.snd.snd.snd.snd.fst
-  have hJ0 : J ≠ 0 := by
-    intro h
-    have : J univ = 0 := by rw [h]; rfl
-    rw [hJd, Measure.restrict_apply_univ] at this
-    exact hpos.ne' this
-  have hJF : J.map F ≠ 0 := (Measure.map_ne_zero_iff hFJ).2 hJ0
-  set T := {x : OuterTrial | x.test = true} with hT
-  have hex : ∃ n, R n T ≠ 0 := by
-    by_contra h
-    push Not at h
-    have hz : ∀ n, ∀ᵐ z ∂J.map F, L n z T = 0 := by
-      intro n
-      obtain ⟨hfull, -, ⟨hG, -, hK, -, hdis⟩, -⟩ := hR n
-      have e : (R n).map (fun x => F x.full) = J.map F := by
-        rw [← hfull]
-        exact (AEMeasurable.map_map_of_aemeasurable (hfull.symm ▸ hFJ) hfm.aemeasurable).symm
-      have h1 := hdis univ T MeasurableSet.univ test_set
-      simp only [mem_univ, true_and, preimage_univ, Measure.restrict_univ, id_eq, setOf_mem_eq] at h1
-      rw [h n] at h1
-      have h2 : AEMeasurable (fun z => L n z T) ((R n).map (fun x => F x.full)) :=
-        (Measure.measurable_coe test_set).comp_aemeasurable hK
-      rw [← lintegral_map' h2 hG] at h1
-      rw [← e]
-      exact (lintegral_eq_zero_iff' h2).1 h1.symm
-    have : (ae (J.map F)).NeBot := ae_neBot.2 hJF
-    obtain ⟨z, h0, n, hn⟩ := ((ae_all_iff.2 hz).and hae).exists
-    exact hn.ne' (h0 n)
-  obtain ⟨n, hn⟩ := hex
-  obtain ⟨hfull, -, -, hdeep⟩ := hR n
-  have hfin : IsFiniteMeasure (R n) := by
-    refine ⟨?_⟩
-    have : (R n) univ = J univ := by
-      rw [← hfull, Measure.map_apply hfm MeasurableSet.univ, preimage_univ]
-    rw [this]
-    exact measure_lt_top J univ
-  set f := fun x : OuterTrial => (x.observation, x.full) with hf
-  have hfmeas : Measurable f := trial_tuple.fst.prodMk hfm
-  set S := (R n).restrict T with hS
-  have hS0 : S univ ≠ 0 := by rwa [hS, Measure.restrict_apply_univ]
-  have hStop : S univ ≠ ⊤ := measure_ne_top S univ
-  have hprob : IsProbabilityMeasure (normalize S) := by
-    refine ⟨?_⟩
-    change (S univ)⁻¹ * S univ = 1
-    exact ENNReal.inv_mul_cancel hS0 hStop
-  refine ⟨(normalize S).map f, (Measure.isProbabilityMeasure_map_iff hfmeas.aemeasurable).2 hprob,
-    fun D => ?_⟩
-  obtain ⟨R', h1, h2, h3, h4⟩ := hdeep D
-  refine ⟨R', h1, h2, h3, ?_⟩
-  have hu : (R'.restrict T) univ = S univ := by
-    have e : ∀ μ : Measure OuterTrial, μ univ = (μ.map f) univ := fun μ => by
-      rw [Measure.map_apply hfmeas MeasurableSet.univ, preimage_univ]
-    rw [e, e S]
-    exact congrArg (fun m : Measure (OuterObservation × DirectedPair) => m univ) h4
-  unfold normalize
-  rw [hu, Measure.map_smul, Measure.map_smul]
-  · exact congrArg _ h4
-  all_goals exact hfmeas.aemeasurable
 
 def Disint (ν : Measure (OuterObservation × DirectedPair))
     (κ : OuterObservation → Measure DirectedPair) : Prop :=
@@ -2071,14 +2673,36 @@ def Good (p : PairParameters) (J : AnnularCut) : Prop := J.marked ∧ J.separate
 def selectedGrowth (p : PairParameters) (I : AnnularCut) (s : ℝ) : Measure AnnularCut :=
   (I.growthLaw p s).withDensity (fun J => J.successProbability p / I.successProbability p)
 
-theorem meas_good {p : PairParameters} (hG : GoodBorel p) : MeasurableSet {J : AnnularCut | Good p J} := by
+theorem marked_null {p : PairParameters} (hG : GoodBorelAE p) (μ : Measure AnnularCut) [IsFiniteMeasure μ] :
+    NullMeasurableSet {J : AnnularCut | J.marked ∧ J.outer.matched p} μ := by
+  obtain ⟨G, hGm, hGS, hae⟩ := hG (fun _ => μ) (fun _ => inferInstance)
+  have h : G =ᵐ[μ] {J : AnnularCut | J.marked ∧ J.outer.matched p} := by
+    filter_upwards [hae 0] with J hJ
+    exact propext ⟨fun h => hGS h, fun h => hJ h.1 h.2⟩
+  exact hGm.nullMeasurableSet.congr h
+
+theorem good_null {p : PairParameters} (hG : GoodBorelAE p) (μ : Measure AnnularCut) [IsFiniteMeasure μ] :
+    NullMeasurableSet {J : AnnularCut | Good p J} μ := by
   have e : {J : AnnularCut | Good p J} = {J | J.marked ∧ J.outer.matched p} ∩ {J | J.separated} := by
     ext J; simp only [Good, mem_setOf_eq, mem_inter_iff]; tauto
   rw [e]
-  exact hG.inter meas_separated
+  exact (marked_null hG μ).inter meas_separated.nullMeasurableSet
+
+theorem good_null_fst {p : PairParameters} (hG : GoodBorelAE p) {β : Type*} [MeasurableSpace β]
+    (ρ : Measure (AnnularCut × β)) [IsFiniteMeasure ρ] :
+    NullMeasurableSet {z : AnnularCut × β | Good p z.1} ρ :=
+  (good_null hG (ρ.map Prod.fst)).preimage ⟨measurable_fst, Measure.AbsolutelyContinuous.rfl⟩
+
+theorem ae_map_null {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] {μ : Measure α} {f : α → β}
+    {q : β → Prop} (hf : AEMeasurable f μ) (hq : NullMeasurableSet {y | q y} (μ.map f)) (h : ∀ᵐ x ∂μ, q (f x)) :
+    ∀ᵐ y ∂μ.map f, q y := by
+  rw [ae_iff]
+  change (μ.map f) {y | q y}ᶜ = 0
+  rw [Measure.map_apply₀ hf hq.compl]
+  exact ae_iff.1 h
 
 section Cut
-variable {p : PairParameters} (hp : p.good) (h791 : T791) (hGB : GoodBorel p) (hCB : CrossingBorel)
+variable {p : PairParameters} (hp : p.good) (h791 : T791) (hGB : GoodBorelAE p) (hCB : CrossingBorel)
   (hGP : GaussianProb p)
 include hp h791
 
@@ -2102,13 +2726,16 @@ theorem event_null {I : AnnularCut} (hI : Good p I) :
 
 include hGB
 
+include hGP in
 /-- Grown cuts are good, with the same outer data and the modulus of the level. -/
 theorem grown_good {I : AnnularCut} (hI : Good p I) {s : ℝ} (hs : s ∈ Ioo 0 I.modulus) (hsep : Sep p I s) :
     ∀ᵐ J ∂I.growthLaw p s, Good p J ∧ J.outer = I.outer ∧ J.modulus = s := by
   have hgr := ((h791 p I hp hI.1 hI.2.1 hI.2.2).2.2.2.2.2.2.2 s hs).1
   have h1 : ∀ᵐ J ∂I.growthLaw p s, (J.marked ∧ J.outer.matched p) ∧ J.outer = I.outer ∧ J.modulus = s := by
-    refine (ae_map_iff hgr.1 ?_).2 ?_
-    · exact hGB.inter ((meas_outer (meas_outer_eq I.outer)).inter (meas_modulus (measurableSet_singleton s)))
+    refine ae_map_null (μ := I.gaussian p) (f := I.unselectedGrowth p s) hgr.1 ?_ ?_
+    · have := hGP I hI.1
+      exact (marked_null hGB _).inter
+        ((meas_outer (meas_outer_eq I.outer)).inter (meas_modulus (measurableSet_singleton s))).nullMeasurableSet
     · filter_upwards [hgr.2.1] with h hh
       obtain ⟨A, -, hout, hm, hmod, -⟩ := hh
       exact ⟨⟨hm, hout.symm ▸ hI.2.2⟩, hout, hmod⟩
@@ -2138,7 +2765,7 @@ theorem restart_data {I : AnnularCut} (hI : Good p I) {s : ℝ} (hs : s ∈ Ioo 
   have huniq : ∀ᵐ J ∂(I.gaussian p).map (I.unselectedGrowth p s), κ1 J = κ2 J :=
     Kernel.ae_eq_of_compProd_eq (c1.trans c2.symm)
   refine ⟨K2, hK2, ?_⟩
-  have hg := grown_good hp h791 hGB hI hs hsep
+  have hg := grown_good hp h791 hGB hGP hI hs hsep
   have hbase : ∀ᵐ J ∂(I.gaussian p).map (I.unselectedGrowth p s), Good p J ∧ J.modulus = s ∧
       HasLawOn (K2 J) (restrictField J.window) (J.gaussian p) ∧
       (∀ᵐ h ∂K2 J, (I.crossing (I.experiment p h) ↔
@@ -2339,7 +2966,9 @@ end Cut
 /-! ## One family of trials -/
 
 /-- What one deep family gives: trial level facts and the joint law of (data cut, crossing). -/
-structure Family (p : PairParameters) (ν : Measure (OuterObservation × DirectedPair)) (L : ℝ) where
+structure Family (p : PairParameters) (ν : Measure (OuterObservation × DirectedPair))
+    (Ψ : ℝ → AnnularCut × DirectedPair → AnnularCut) (cutAt : ℝ → OuterObservation × DirectedPair → AnnularCut)
+    (L : ℝ) where
   P : Measure OuterTrial
   prob : IsProbabilityMeasure P
   law : P.map (fun x => (x.observation, x.full)) = ν
@@ -2351,11 +2980,22 @@ structure Family (p : PairParameters) (ν : Measure (OuterObservation × Directe
   data_aemeas : AEMeasurable OuterTrial.data P
   cross_aemeas : AEMeasurable OuterTrial.crossing P
   sel : ∀ᵐ x ∂P, κ x.data = x.data.selected p
+  psiae : ∀ s : ℝ, ∀ᵐ x ∂P, s ∈ Ioo 0 x.data.modulus → ∀ᵐ h ∂x.data.gaussian p,
+    x.data.crossing (x.data.experiment p h) → x.data.unselectedGrowth p s h = Ψ s (x.data, x.data.experiment p h)
+  psisucc : ∀ s : ℝ, ∀ᵐ x ∂P, s ∈ Ioo 0 x.data.modulus →
+    Ψ s (x.data, x.crossing) = cutAt s (x.observation, x.full)
 
 theorem family (p : PairParameters) (hp : p.good) (h791 : T791) (ν : Measure (OuterObservation × DirectedPair))
-    (hD : DeepTrials p ν) (L : ℝ) : Nonempty (Family p ν L) := by
-  have hν : IsProbabilityMeasure ν := hD.1
-  obtain ⟨R, hRf, hok, hdeep, hlaw⟩ := hD.2 L
+    (hν : IsProbabilityMeasure ν) (Ψ : ℝ → AnnularCut × DirectedPair → AnnularCut)
+    (cutAt : ℝ → OuterObservation × DirectedPair → AnnularCut) (L : ℝ) (R : Measure OuterTrial)
+    (hRf : IsFiniteMeasure R) (hok : OuterTrial.observationKernel p R)
+    (hdeep : ∀ᵐ x ∂ R, x.test = true → L < x.data.modulus)
+    (hlaw : (normalize (R.restrict {x | x.test = true})).map (fun x => (x.observation, x.full)) = ν)
+    (h1Ψ : ∀ s : ℝ, ∀ᵐ x ∂ R, x.success → s ∈ Ioo 0 x.data.modulus → ∀ᵐ h ∂x.data.gaussian p,
+      x.data.crossing (x.data.experiment p h) → x.data.unselectedGrowth p s h = Ψ s (x.data, x.data.experiment p h))
+    (h2Ψ : ∀ s : ℝ, ∀ᵐ x ∂ R, x.success → s ∈ Ioo 0 x.data.modulus →
+      Ψ s (x.data, x.crossing) = cutAt s (x.observation, x.full)) :
+    Nonempty (Family p ν Ψ cutAt L) := by
   obtain ⟨-, htR, hm, hcond, -⟩ := hok
   set S := R.restrict {x : OuterTrial | x.test = true} with hS
   have hne : normalize S ≠ 0 := by
@@ -2383,27 +3023,26 @@ theorem family (p : PairParameters) (hp : p.good) (h791 : T791) (ν : Measure (O
   obtain ⟨K, hK, htwo⟩ := hcond
   have : Nonempty DirectedPair := ⟨(Curve.const (pt 0), Curve.const (pt 0))⟩
   obtain ⟨κ, hM, hae, hjoint⟩ := given_kernel hK
-  refine ⟨⟨normalize S, hprob, hlaw, hfacts, κ, hM, hjoint, hK.1, hK.2.1, ?_⟩⟩
+  refine ⟨⟨normalize S, hprob, hlaw, hfacts, κ, hM, hjoint, hK.1, hK.2.1, ?_, fun s => ?_, fun s => ?_⟩⟩
   have h3 : ∀ᵐ d ∂(normalize S).map OuterTrial.data, d.twoRules p (κ d) := by
     filter_upwards [htwo, hae] with d a b
     rw [b]; exact a
   filter_upwards [ae_of_ae_map hK.1 h3, hfacts] with x a b
   exact (h791 p _ hp b.2.1.1 b.2.1.2.1 b.2.1.2.2).2.2.2.2.1 _ a
+  · filter_upwards [hac.ae_le (ae_restrict_of_ae (h1Ψ s)), hfacts] with x a b
+    exact a b.1
+  · filter_upwards [hac.ae_le (ae_restrict_of_ae (h2Ψ s)), hfacts] with x a b
+    exact a b.1
 
 /-! ## cut_map (law form), levels, identity -/
 
 section Main
-variable {p : PairParameters} (hp : p.good) (h791 : T791) (h801 : T801) (hGB : GoodBorel p) (hCB : CrossingBorel)
+variable {p : PairParameters} (hp : p.good) (h791 : T791) (h801 : T801) (hGB : GoodBorelAE p) (hCB : CrossingBorel)
   (hGP : GaussianProb p)
   {ν : Measure (OuterObservation × DirectedPair)} (hD : DeepTrials p ν)
   {κ : OuterObservation → Measure DirectedPair} (hκ : Disint ν κ)
   {Ψ : ℝ → AnnularCut × DirectedPair → AnnularCut} {cutAt : ℝ → OuterObservation × DirectedPair → AnnularCut}
   (hΨ : ∀ s, Measurable (Ψ s)) (hcut : ∀ s, Measurable (cutAt s))
-  (hΨae : ∀ I : AnnularCut, I.marked → I.stubMark → I.separated → I.outer.matched p → ∀ s ∈ Ioo 0 I.modulus,
-    ∀ᵐ h ∂I.gaussian p, I.crossing (I.experiment p h) →
-      I.unselectedGrowth p s h = Ψ s (I, I.experiment p h))
-  (hΨsucc : ∀ x : OuterTrial, x.success → ∀ s ∈ Ioo 0 x.data.modulus,
-    Ψ s (x.data, x.crossing) = cutAt s (x.observation, x.full))
 
 /-- The law of the cut of modulus `s` given the observation. -/
 def cutKernel (hκ : Disint ν κ) (hcut : ∀ s, Measurable (cutAt s)) (s : ℝ) :
@@ -2443,10 +3082,10 @@ theorem cut_disint (s : ℝ) {f : OuterObservation × AnnularCut → ℝ≥0∞}
   rw [lintegral_map (show Measurable fun J => f (M, J) from hf.comp measurable_prodMk_left) hc,
     lintegral_map hF measurable_prodMk_left]
 
-include hp h791 hGB hCB hGP hκ hcut hΨ hΨae hΨsucc
+include hp h791 hGB hCB hGP hκ hcut hΨ
 
 /-- cut_map in the form that is used: the law of the cut given the data cut is the weighted growth law. -/
-theorem cut_law {L : ℝ} (F : Family p ν L) {s : ℝ} (hs : 0 < s) (hsL : s ≤ L)
+theorem cut_law {L : ℝ} (F : Family p ν Ψ cutAt L) {s : ℝ} (hs : 0 < s) (hsL : s ≤ L)
     (hsep : ∀ᵐ x ∂F.P, Sep p x.data s) {f : OuterObservation × AnnularCut → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ M, ∫⁻ J, f (M, J) ∂cutKernel hκ hcut s M ∂ν.map Prod.fst =
       ∫⁻ x, ∫⁻ J, f (x.data.outer, J) ∂selectedGrowth p x.data s ∂F.P := by
@@ -2462,10 +3101,10 @@ theorem cut_law {L : ℝ} (F : Family p ν L) {s : ℝ} (hs : 0 < s) (hsL : s �
     refine ((congrArg (fun μ : Measure (OuterObservation × DirectedPair) => ∫⁻ z, f (z.1, cutAt s z) ∂μ)
       F.law.symm).trans (lintegral_map hF hmeas)).trans ?_
     refine lintegral_congr_ae ?_
-    filter_upwards [F.facts] with x hx
+    filter_upwards [F.facts, F.psisucc s] with x hx hsc
     have hsx : s ∈ Ioo 0 x.data.modulus := ⟨hs, lt_of_le_of_lt hsL hx.2.2.2.2⟩
     change f (x.observation, cutAt s (x.observation, x.full)) = f (x.data.outer, Ψ s (x.data, x.crossing))
-    rw [hΨsucc x hx.1 s hsx, hx.2.2.2.1]
+    rw [hsc hsx, hx.2.2.2.1]
   have h2 : ∫⁻ x, Q (x.data, x.crossing) ∂F.P = ∫⁻ d, ∫⁻ y, Q (d, y) ∂F.κ d ∂F.P.map OuterTrial.data := by
     rw [← lintegral_map' hQm.aemeasurable (F.data_aemeas.prodMk F.cross_aemeas), ← F.joint,
       Measure.lintegral_compProd hQm]
@@ -2474,27 +3113,27 @@ theorem cut_law {L : ℝ} (F : Family p ν L) {s : ℝ} (hs : 0 < s) (hsL : s �
     lintegral_map' (Measurable.lintegral_kernel_prod_right (κ := F.κ) (f := fun d y => Q (d, y)) hQm).aemeasurable F.data_aemeas
   rw [cut_disint hκ hcut s hf, h1, h2, h3]
   refine lintegral_congr_ae ?_
-  filter_upwards [F.facts, F.sel, hsep] with x hx hk hsx
+  filter_upwards [F.facts, F.sel, hsep, F.psiae s] with x hx hk hsx hae
   have hmod : s ∈ Ioo 0 x.data.modulus := ⟨hs, lt_of_le_of_lt hsL hx.2.2.2.2⟩
   have hsm := selected_map hp h791 hGB hCB hGP (hΨ s) hx.2.1 hmod hsx
-    (hΨae x.data hx.2.1.1 hx.2.2.1 hx.2.1.2.1 hx.2.1.2.2 s hmod)
+    (hae hmod)
   have hg : Measurable fun y : DirectedPair => Ψ s (x.data, y) := (hΨ s).comp measurable_prodMk_left
   rw [hk, ← hsm, lintegral_map (show Measurable fun J => f (x.data.outer, J) from
     hf.comp measurable_prodMk_left) hg]
 
 /-- A null set for the law of the cut is null for the weighted growth law of almost every data cut, and conversely
 for measurable sets. -/
-theorem transfer {L : ℝ} (F : Family p ν L) {s : ℝ} (hs : 0 < s) (hsL : s ≤ L)
+theorem transfer {L : ℝ} (F : Family p ν Ψ cutAt L) {s : ℝ} (hs : 0 < s) (hsL : s ≤ L)
     (hsep : ∀ᵐ x ∂F.P, Sep p x.data s) (hmsel : AEMeasurable (fun x : OuterTrial => selectedGrowth p x.data s) F.P)
     {H : Set AnnularCut} (hH : MeasurableSet H) :
     ((cutKernel hκ hcut s) ∘ₘ (ν.map Prod.fst)) H = 0 ↔ ∀ᵐ x ∂F.P, selectedGrowth p x.data s H = 0 := by
-  have h := cut_law hp h791 hGB hCB hGP hκ hΨ hcut hΨae hΨsucc F hs hsL hsep
+  have h := cut_law hp h791 hGB hCB hGP hκ hΨ hcut F hs hsL hsep
     (f := fun w => H.indicator 1 w.2) ((measurable_one.indicator hH).comp measurable_snd)
   simp only [lintegral_indicator_one hH] at h
   rw [Measure.bind_apply hH (cutKernel hκ hcut s).aemeasurable, h]
   exact lintegral_eq_zero_iff' ((Measure.measurable_coe hH).comp_aemeasurable hmsel)
 
-omit hp h791 hGB hCB hGP hΨ hΨae hΨsucc in
+omit hp h791 hGB hCB hGP hΨ in
 theorem to_fibres (s : ℝ) {Q : AnnularCut → Prop}
     (h : ∀ᵐ J ∂(cutKernel hκ hcut s) ∘ₘ (ν.map Prod.fst), Q J) :
     ∀ᵐ M ∂ν.map Prod.fst, ∀ᵐ J ∂cutKernel hκ hcut s M, Q J := by
@@ -2504,8 +3143,8 @@ theorem to_fibres (s : ℝ) {Q : AnnularCut → Prop}
   filter_upwards [h0] with M hM
   exact ae_iff.2 (measure_mono_null hsub hM)
 
-omit hp h791 hGB hCB hGP hΨ hΨae hΨsucc hcut hκ in
-theorem sel_aemeas (hΨ : ∀ s, Measurable (Ψ s)) {L : ℝ} (F : Family p ν L) {s : ℝ}
+omit hp h791 hGB hCB hGP hΨ hcut hκ in
+theorem sel_aemeas (hΨ : ∀ s, Measurable (Ψ s)) {L : ℝ} (F : Family p ν Ψ cutAt L) {s : ℝ}
     (h : ∀ᵐ x ∂F.P, (F.κ x.data).map (fun y => Ψ s (x.data, y)) = selectedGrowth p x.data s) :
     AEMeasurable (fun x : OuterTrial => selectedGrowth p x.data s) F.P := by
   have := F.markov
@@ -2517,20 +3156,20 @@ theorem sel_aemeas (hΨ : ∀ s, Measurable (Ψ s)) {L : ℝ} (F : Family p ν L
     exact Kernel.measurable_kernel_prodMk_left (κ := F.κ) ((hΨ s) hA)
   exact (hm.comp_aemeasurable F.data_aemeas).congr h
 
-omit hκ hcut hΨsucc in
-theorem sel_eq (hΨ : ∀ s, Measurable (Ψ s)) {L : ℝ} (F : Family p ν L) {s : ℝ} (hs : 0 < s) (hsL : s ≤ L)
+omit hκ hcut in
+theorem sel_eq (hΨ : ∀ s, Measurable (Ψ s)) {L : ℝ} (F : Family p ν Ψ cutAt L) {s : ℝ} (hs : 0 < s) (hsL : s ≤ L)
     (hsep : ∀ᵐ x ∂F.P, Sep p x.data s) :
     ∀ᵐ x ∂F.P, (F.κ x.data).map (fun y => Ψ s (x.data, y)) = selectedGrowth p x.data s := by
-  filter_upwards [F.facts, F.sel, hsep] with x hx hk hsx
+  filter_upwards [F.facts, F.sel, hsep, F.psiae s] with x hx hk hsx hae
   have hmod : s ∈ Ioo 0 x.data.modulus := ⟨hs, lt_of_le_of_lt hsL hx.2.2.2.2⟩
   rw [hk]
   exact selected_map hp h791 hGB hCB hGP (hΨ s) hx.2.1 hmod hsx
-    (hΨae x.data hx.2.1.1 hx.2.2.1 hx.2.1.2.1 hx.2.1.2.2 s hmod)
+    (hae hmod)
 
-omit hκ hcut hΨ hΨae hΨsucc hCB hGP in
+omit hκ hcut hΨ hCB hGP in
 include h801 in
 /-- For almost every level, growth of almost every data cut to that level is separated. -/
-theorem levels_ae {L : ℝ} (F : Family p ν L) :
+theorem levels_ae {L : ℝ} (F : Family p ν Ψ cutAt L) :
     ∀ᵐ s ∂(volume : Measure ℝ), ∀ᵐ x ∂F.P, s ∈ Ioo 0 x.data.modulus → Sep p x.data s := by
   have := F.prob
   have hdm : AEMeasurable OuterTrial.data F.P := F.data_aemeas
@@ -2558,13 +3197,15 @@ theorem levels_ae {L : ℝ} (F : Family p ν L) :
         rw [← he]; exact hx.2.1
       exact (Measure.quasiMeasurePreserving_fst (μ := F.P) (ν := lam)).ae h0
     have hR : ∀ᵐ z ∂m.map φ, z.1.marked ∧ z.1.separated ∧ z.1.outer.matched p ∧ z.2 ∈ Ioo 0 z.1.modulus := by
-      have hset : MeasurableSet {z : AnnularCut × ℝ | Good p z.1 ∧ z.2 ∈ Ioo 0 z.1.modulus} := by
+      have : IsFiniteMeasure lam := by rw [hlam]; infer_instance
+      have : IsFiniteMeasure m := by rw [hm]; infer_instance
+      have hset : NullMeasurableSet {z : AnnularCut × ℝ | Good p z.1 ∧ z.2 ∈ Ioo 0 z.1.modulus} (m.map φ) := by
         have h1 : MeasurableSet {z : AnnularCut × ℝ | 0 < z.2} := measurableSet_lt measurable_const measurable_snd
         have h2 : MeasurableSet {z : AnnularCut × ℝ | z.2 < z.1.modulus} :=
           measurableSet_lt measurable_snd (meas_modulus.comp measurable_fst)
-        exact (measurable_fst (meas_good hGB)).inter (h1.inter h2)
+        exact (good_null_fst hGB _).inter (h1.inter h2).nullMeasurableSet
       have h1 : ∀ᵐ z ∂m.map φ, Good p z.1 ∧ z.2 ∈ Ioo 0 z.1.modulus := by
-        refine (ae_map_iff hφm.aemeasurable hset).2 ?_
+        refine ae_map_null hφm.aemeasurable hset ?_
         filter_upwards [ae_restrict_of_ae hgood, ae_restrict_mem hIom] with w a b
         exact ⟨a, b⟩
       filter_upwards [h1] with z hz
@@ -2644,10 +3285,10 @@ theorem levels_ae {L : ℝ} (F : Family p ν L) :
     exact hs K ⟨h0, hK⟩
   · exact Filter.Eventually.of_forall fun x hx => absurd hx.1 h0
 
-omit hκ hcut hΨ hΨae hΨsucc hCB hGP in
+omit hκ hcut hΨ hCB hGP in
 include h801 hD in
 /-- levels: levels tending to infinity at which growth of the data cuts of every family is separated. -/
-theorem levels (s0 : ℝ) (F : ∀ N : ℕ, Family p ν N) :
+theorem levels (s0 : ℝ) (F : ∀ N : ℕ, Family p ν Ψ cutAt N) :
     ∃ s : ℕ → ℝ, StrictMono s ∧ Tendsto s atTop atTop ∧ s0 ≤ s 0 ∧ (∀ n, 0 < s n) ∧
       ∀ n N, ∀ᵐ x ∂(F N).P, s n ∈ Ioo 0 x.data.modulus → Sep p x.data (s n) := by
   have hae : ∀ᵐ s ∂(volume : Measure ℝ), ∀ N : ℕ, ∀ᵐ x ∂(F N).P,
@@ -2686,7 +3327,7 @@ theorem levels (s0 : ℝ) (F : ∀ N : ℕ, Family p ν N) :
 
 include hD in
 /-- The cuts of level `s` are good, lie over their observation and have modulus `s`. -/
-theorem fibres {L : ℝ} (F : Family p ν L) {s : ℝ} (hs : 0 < s) (hsL : s ≤ L)
+theorem fibres {L : ℝ} (F : Family p ν Ψ cutAt L) {s : ℝ} (hs : 0 < s) (hsL : s ≤ L)
     (hsep : ∀ᵐ x ∂F.P, Sep p x.data s) :
     ∀ᵐ M ∂ν.map Prod.fst, ∀ᵐ J ∂cutKernel hκ hcut s M, Good p J ∧ J.outer = M ∧ J.modulus = s := by
   have := F.prob
@@ -2699,32 +3340,42 @@ theorem fibres {L : ℝ} (F : Family p ν L) {s : ℝ} (hs : 0 < s) (hsL : s ≤
     exact ⟨hx.2.1, ⟨hs, lt_of_le_of_lt hsL hx.2.2.2.2⟩, a⟩
   have hac : ∀ x : OuterTrial, selectedGrowth p x.data s ≪ x.data.growthLaw p s :=
     fun x => withDensity_absolutelyContinuous _ _
-  set W := {w : OuterObservation × AnnularCut | ¬ (Good p w.2 ∧ w.2.outer = w.1 ∧ w.2.modulus = s)} with hW
+  have hm1 := sel_aemeas hΨ F (sel_eq hp h791 hGB hCB hGP hΨ hΨ F hs hsL hsep)
+  set q := (cutKernel hκ hcut s) ∘ₘ m with hq
+  have hqf : IsFiniteMeasure q := by rw [hq]; infer_instance
+  obtain ⟨G, hGm, hGS, hGae⟩ := hGB (fun _ => q) (fun _ => hqf)
+  obtain ⟨N, hsub, hNm, hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 (hGae 0))
+  have hN := (transfer hp h791 hGB hCB hGP hκ hΨ hcut F hs hsL hsep hm1 hNm).1 hN0
+  set W := {w : OuterObservation × AnnularCut |
+    ¬ (w.2 ∈ G ∧ w.2.separated ∧ w.2.outer = w.1 ∧ w.2.modulus = s)} with hW
   have hWm : MeasurableSet W := by
     have h1 : MeasurableSet {w : OuterObservation × AnnularCut | w.2.outer = w.1} :=
       ((meas_outer.comp measurable_snd).prodMk measurable_fst) outer_diag
-    exact ((measurable_snd (meas_good hGB)).inter
-      (h1.inter ((meas_modulus.comp measurable_snd) (measurableSet_singleton s)))).compl
-  have h := cut_law hp h791 hGB hCB hGP hκ hΨ hcut hΨae hΨsucc F hs hsL hsep
+    exact ((measurable_snd hGm).inter ((measurable_snd meas_separated).inter
+      (h1.inter ((meas_modulus.comp measurable_snd) (measurableSet_singleton s))))).compl
+  have h := cut_law hp h791 hGB hCB hGP hκ hΨ hcut F hs hsL hsep
     (f := W.indicator 1) (measurable_one.indicator hWm)
   have h0 : ∫⁻ x, ∫⁻ J, W.indicator 1 (x.data.outer, J) ∂selectedGrowth p x.data s ∂F.P = 0 := by
     refine lintegral_eq_zero_of_ae_eq_zero ?_
-    filter_upwards [hdata] with x hx
+    filter_upwards [hdata, hN] with x hx hNx
     refine lintegral_eq_zero_of_ae_eq_zero ?_
-    filter_upwards [(hac x).ae_le (grown_good hp h791 hGB hx.1 hx.2.1 hx.2.2)] with J hJ
+    have hnN : ∀ᵐ J ∂selectedGrowth p x.data s, J ∉ N := measure_eq_zero_iff_ae_notMem.1 hNx
+    filter_upwards [(hac x).ae_le (grown_good hp h791 hGB hGP hx.1 hx.2.1 hx.2.2), hnN] with J hJ hJN
     refine indicator_of_notMem (s := W) (a := (x.data.outer, J)) (fun hw => ?_) _
-    exact hw hJ
+    have hJG : J ∈ G := by_contra fun hn => hJN (hsub fun h => hn (h hJ.1.1 hJ.1.2.2))
+    exact hw ⟨hJG, hJ.1.2.1, hJ.2.1, hJ.2.2⟩
   have h1 : (m ⊗ₘ cutKernel hκ hcut s) W = 0 := by
     rw [← lintegral_indicator_one hWm, Measure.lintegral_compProd (measurable_one.indicator hWm), h, h0]
   have h2 : ∀ᵐ w ∂m ⊗ₘ cutKernel hκ hcut s, w ∉ W := measure_eq_zero_iff_ae_notMem.1 h1
   filter_upwards [Measure.ae_ae_of_ae_compProd h2] with M hM
   filter_upwards [hM] with J hJ
-  exact not_not.1 hJ
+  have a := not_not.1 hJ
+  exact ⟨⟨(hGS a.1).1, a.2.1, (hGS a.1).2⟩, a.2.2⟩
 
 omit h801 in
 include hD in
 /-- identity: the law of a lower cut is the weighted growth of the law of a higher cut. -/
-theorem identity {L : ℝ} (F : Family p ν L) {s u : ℝ} (hu : 0 < u) (hus : u < s) (hsL : s ≤ L)
+theorem identity {L : ℝ} (F : Family p ν Ψ cutAt L) {s u : ℝ} (hu : 0 < u) (hus : u < s) (hsL : s ≤ L)
     (hsep : ∀ᵐ x ∂F.P, Sep p x.data s) (hsepu : ∀ᵐ x ∂F.P, Sep p x.data u) :
     (∀ᵐ M ∂ν.map Prod.fst, ∀ᵐ J ∂cutKernel hκ hcut s M, Good p J ∧ J.outer = M ∧ J.modulus = s ∧ Sep p J u) ∧
     ∀ᵐ M ∂ν.map Prod.fst,
@@ -2734,7 +3385,7 @@ theorem identity {L : ℝ} (F : Family p ν L) {s u : ℝ} (hu : 0 < u) (hus : u
   have hν : IsProbabilityMeasure ν := hD.1
   have hs : 0 < s := hu.trans hus
   have huL : u ≤ L := hus.le.trans hsL
-  have hm1 := sel_aemeas hΨ F (sel_eq hp h791 hGB hCB hGP hΨ hΨae hΨ F hs hsL hsep)
+  have hm1 := sel_aemeas hΨ F (sel_eq hp h791 hGB hCB hGP hΨ hΨ F hs hsL hsep)
   set m := ν.map Prod.fst with hmd
   have : IsProbabilityMeasure m := (Measure.isProbabilityMeasure_map_iff measurable_fst.aemeasurable).2 hν
   have hMs := cutKernel_markov hκ hcut s
@@ -2748,21 +3399,29 @@ theorem identity {L : ℝ} (F : Family p ν L) {s u : ℝ} (hu : 0 < u) (hus : u
   have hfrom : ∀ {Q : AnnularCut → Prop}, (∀ᵐ J ∂q, Q J) → ∀ᵐ x ∂F.P, ∀ᵐ J ∂selectedGrowth p x.data s, Q J := by
     intro Q h
     obtain ⟨H, hsub, hH, h0⟩ := exists_measurable_superset_of_null (ae_iff.1 h)
-    have h1 := (transfer hp h791 hGB hCB hGP hκ hΨ hcut hΨae hΨsucc F hs hsL hsep hm1 hH).1 h0
+    have h1 := (transfer hp h791 hGB hCB hGP hκ hΨ hcut F hs hsL hsep hm1 hH).1 h0
     filter_upwards [h1] with x hx
     exact ae_iff.2 (measure_mono_null hsub hx)
   have hto : ∀ H : Set AnnularCut, MeasurableSet H → (∀ᵐ x ∂F.P, selectedGrowth p x.data s H = 0) → q H = 0 :=
-    fun H hH h => (transfer hp h791 hGB hCB hGP hκ hΨ hcut hΨae hΨsucc F hs hsL hsep hm1 hH).2 h
+    fun H hH h => (transfer hp h791 hGB hCB hGP hκ hΨ hcut F hs hsL hsep hm1 hH).2 h
   have hac : ∀ x : OuterTrial, selectedGrowth p x.data s ≪ x.data.growthLaw p s :=
     fun x => withDensity_absolutelyContinuous _ _
-  have hfib := fibres hp h791 hGB hCB hGP hD hκ hΨ hcut hΨae hΨsucc F hs hsL hsep
+  have hfib := fibres hp h791 hGB hCB hGP hD hκ hΨ hcut F hs hsL hsep
   have hqgood : ∀ᵐ J ∂q, Good p J ∧ J.modulus = s := by
-    refine (ae_iff.2 (hto _ ?_ ?_))
-    · exact ((meas_good hGB).inter (meas_modulus (measurableSet_singleton s))).compl
-    · filter_upwards [hdata] with x hx
-      refine ae_iff.1 ?_
-      filter_upwards [(hac x).ae_le (grown_good hp h791 hGB hx.1 hx.2.1 hx.2.2.1)] with J hJ
-      exact ⟨hJ.1, hJ.2.2⟩
+    obtain ⟨G, hGm, hGS, hGae⟩ := hGB (fun _ => q) (fun _ => inferInstance)
+    obtain ⟨N, hsub, hNm, hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 (hGae 0))
+    set T := G ∩ {J : AnnularCut | J.separated} ∩ {J | J.modulus = s} with hT
+    have hTm : MeasurableSet T := (hGm.inter meas_separated).inter (meas_modulus (measurableSet_singleton s))
+    have h1 : ∀ᵐ J ∂q, J ∈ T := by
+      refine ae_iff.2 (hto _ hTm.compl ?_)
+      filter_upwards [hdata, (transfer hp h791 hGB hCB hGP hκ hΨ hcut F hs hsL hsep hm1 hNm).1 hN0] with x hx hNx
+      have hnN : ∀ᵐ J ∂selectedGrowth p x.data s, J ∉ N := measure_eq_zero_iff_ae_notMem.1 hNx
+      refine ae_iff.1 (?_ : ∀ᵐ J ∂selectedGrowth p x.data s, J ∈ T)
+      filter_upwards [(hac x).ae_le (grown_good hp h791 hGB hGP hx.1 hx.2.1 hx.2.2.1), hnN] with J hJ hJN
+      have hJG : J ∈ G := by_contra fun hn => hJN (hsub fun h => hn (h hJ.1.1 hJ.1.2.2))
+      exact ⟨⟨hJG, hJ.1.2.1⟩, hJ.2.2⟩
+    filter_upwards [h1] with J hJ
+    exact ⟨⟨(hGS hJ.1.1).1, hJ.1.2, (hGS hJ.1.1).2⟩, hJ.2⟩
   -- growth from the cuts of level s, as a measurable kernel
   have hex : ∃ I0 : AnnularCut, Good p I0 := by
     have : (ae F.P).NeBot := ae_neBot.2 (IsProbabilityMeasure.ne_zero F.P)
@@ -2771,17 +3430,18 @@ theorem identity {L : ℝ} (F : Family p ν L) {s u : ℝ} (hu : 0 < u) (hus : u
   obtain ⟨I0, hI0⟩ := hex
   have hgm : AnnularCut.growthMeasurable p := (h791 p I0 hp hI0.1 hI0.2.1 hI0.2.2).2.2.2.2.2.2.1
   have hpair : ∀ v : ℝ, Measurable fun J : AnnularCut => (J, v) := fun v => measurable_prodMk_right
-  have hlevel : ∀ (r : Measure AnnularCut) (v : ℝ), (∀ᵐ J ∂r, Good p J ∧ v ∈ Ioo 0 J.modulus) →
+  have hlevel : ∀ (r : Measure AnnularCut) [IsFiniteMeasure r] (v : ℝ), (∀ᵐ J ∂r, Good p J ∧ v ∈ Ioo 0 J.modulus) →
       ∀ᵐ z ∂r.map (fun J => (J, v)), z.1.marked ∧ z.1.separated ∧ z.1.outer.matched p ∧
         z.2 ∈ Ioo 0 z.1.modulus := by
-    intro r v h
-    have hset : MeasurableSet {z : AnnularCut × ℝ | Good p z.1 ∧ z.2 ∈ Ioo 0 z.1.modulus} := by
+    intro r _ v h
+    have hset : NullMeasurableSet {z : AnnularCut × ℝ | Good p z.1 ∧ z.2 ∈ Ioo 0 z.1.modulus}
+        (r.map fun J => (J, v)) := by
       have h1 : MeasurableSet {z : AnnularCut × ℝ | 0 < z.2} := measurableSet_lt measurable_const measurable_snd
       have h2 : MeasurableSet {z : AnnularCut × ℝ | z.2 < z.1.modulus} :=
         measurableSet_lt measurable_snd (meas_modulus.comp measurable_fst)
-      exact (measurable_fst (meas_good hGB)).inter (h1.inter h2)
+      exact (good_null_fst hGB _).inter (h1.inter h2).nullMeasurableSet
     have h1 : ∀ᵐ z ∂r.map (fun J => (J, v)), Good p z.1 ∧ z.2 ∈ Ioo 0 z.1.modulus :=
-      (ae_map_iff (hpair v).aemeasurable hset).2 h
+      ae_map_null (hpair v).aemeasurable hset h
     filter_upwards [h1] with z hz
     exact ⟨hz.1.1, hz.1.2.1, hz.1.2.2, hz.2⟩
   have hqu : ∀ᵐ J ∂q, Good p J ∧ u ∈ Ioo 0 J.modulus := by
@@ -2835,20 +3495,25 @@ theorem identity {L : ℝ} (F : Family p ν L) {s u : ℝ} (hu : 0 < u) (hus : u
     change J.growthLaw p u {J' | J'.separated}ᶜ = 0
     rw [← b]; exact a
   have hgrowngood : ∀ᵐ J' ∂q', Good p J' ∧ u/2 ∈ Ioo 0 J'.modulus := by
-    have hbad : MeasurableSet {J' : AnnularCut | ¬ (Good p J' ∧ J'.modulus = u)} :=
-      ((meas_good hGB).inter (meas_modulus (measurableSet_singleton u))).compl
-    have h1 : q' {J' | ¬ (Good p J' ∧ J'.modulus = u)} = 0 := by
-      rw [hq', Measure.bind_apply hbad g1.aemeasurable]
+    obtain ⟨G, hGm, hGS, hGae⟩ := hGB (fun _ => q') (fun _ => hq'fin)
+    obtain ⟨N, hsub, hNm, hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 (hGae 0))
+    rw [hq', Measure.bind_apply hNm g1.aemeasurable, lintegral_eq_zero_iff (g1.measurable_coe hNm)] at hN0
+    set T := G ∩ {J : AnnularCut | J.separated} ∩ {J | J.modulus = u} with hT
+    have hTm : MeasurableSet T := (hGm.inter meas_separated).inter (meas_modulus (measurableSet_singleton u))
+    have h1 : q' Tᶜ = 0 := by
+      rw [hq', Measure.bind_apply hTm.compl g1.aemeasurable]
       refine lintegral_eq_zero_of_ae_eq_zero ?_
-      filter_upwards [hg1, hgrown, hqu] with J a b c
-      change g1 J {J' | ¬ (Good p J' ∧ J'.modulus = u)} = 0
-      rw [a]
-      refine ae_iff.1 ?_
-      filter_upwards [grown_good hp h791 hGB c.1 c.2 b] with J' hJ'
-      exact ⟨hJ'.1, hJ'.2.2⟩
-    have h2 : ∀ᵐ J' ∂q', Good p J' ∧ J'.modulus = u := ae_iff.2 h1
+      filter_upwards [hg1, hgrown, hqu, hN0] with J a b c d
+      have hnN : ∀ᵐ J' ∂g1 J, J' ∉ N := measure_eq_zero_iff_ae_notMem.1 d
+      change g1 J Tᶜ = 0
+      rw [a] at hnN ⊢
+      refine ae_iff.1 (?_ : ∀ᵐ J' ∂J.growthLaw p u, J' ∈ T)
+      filter_upwards [grown_good hp h791 hGB hGP c.1 c.2 b, hnN] with J' hJ' hJN
+      have hJG : J' ∈ G := by_contra fun hn => hJN (hsub fun h => hn (h hJ'.1.1 hJ'.1.2.2))
+      exact ⟨⟨hJG, hJ'.1.2.1⟩, hJ'.2.2⟩
+    have h2 : ∀ᵐ J' ∂q', J' ∈ T := ae_iff.2 h1
     filter_upwards [h2] with J' hJ'
-    refine ⟨hJ'.1, by positivity, ?_⟩
+    refine ⟨⟨(hGS hJ'.1.1).1, hJ'.1.2, (hGS hJ'.1.1).2⟩, by positivity, ?_⟩
     rw [hJ'.2]; linarith
   have hsp' : AEMeasurable (fun J : AnnularCut => J.successProbability p) q' :=
     (hgm _ inferInstance (hlevel q' (u/2) hgrowngood)).2.comp_measurable (hpair (u/2))
@@ -2916,8 +3581,8 @@ theorem identity {L : ℝ} (F : Family p ν L) {s u : ℝ} (hu : 0 < u) (hus : u
       by
         refine Measurable.mul ?_ ?_
         exacts [(measurable_one.indicator hA).comp measurable_fst, (k3.measurable_coe hB).comp measurable_snd]
-    have l1 := cut_law hp h791 hGB hCB hGP hκ hΨ hcut hΨae hΨsucc F hu huL hsepu f1
-    have l2 := cut_law hp h791 hGB hCB hGP hκ hΨ hcut hΨae hΨsucc F hs hsL hsep f2
+    have l1 := cut_law hp h791 hGB hCB hGP hκ hΨ hcut F hu huL hsepu f1
+    have l2 := cut_law hp h791 hGB hCB hGP hκ hΨ hcut F hs hsL hsep f2
     have e1 : ∫⁻ M in A, cutKernel hκ hcut u M B ∂m =
         ∫⁻ M, ∫⁻ J, A.indicator 1 M * B.indicator 1 J ∂cutKernel hκ hcut u M ∂m := by
       rw [← lintegral_indicator hA]
@@ -2948,115 +3613,34 @@ theorem identity {L : ℝ} (F : Family p ν L) {s u : ℝ} (hu : 0 < u) (hus : u
 
 end Main
 
-/-! ## The assembly -/
-
-theorem selSupplier (p : PairParameters) (P : Measure DirectedPair) (hp : p.good)
-    (hP : OrderedResampling p P) (h781 : T781) (h791 : T791) (h801 : T801) (hRM : RetainedMeas)
-    (hGB : GoodBorel p) (hCB : CrossingBorel) (hGP : GaussianProb p)
-    (hgb : GrowthBorel p) :
-    ∃ M : OuterObservation, M.good ∧ M.matched p ∧
-      ∀ s0 : ℝ, ∃ (s : ℕ → ℝ) (μ : ℕ → Measure AnnularCut), s0 ≤ s 0 ∧ selectedTransitions p M s μ := by
-  obtain ⟨ν, hD⟩ := deep_trials p P hp hP h781 hRM
-  have hν : IsProbabilityMeasure ν := hD.1
-  obtain ⟨κ, hκ⟩ := disint ν
-  obtain ⟨Ψ, cutAt, hΨ, hcut, hdet, hΨsucc⟩ := hgb
-  have hΨae : ∀ I : AnnularCut, I.marked → I.stubMark → I.separated → I.outer.matched p →
-      ∀ s ∈ Ioo 0 I.modulus, ∀ᵐ h ∂I.gaussian p, I.crossing (I.experiment p h) →
-        I.unselectedGrowth p s h = Ψ s (I, I.experiment p h) := by
-    intro I h1 h2 h3 h4 s hs
-    filter_upwards [((h791 p I hp h1 h3 h4).2.2.2.2.2.2.2 s hs).2.2] with h hh hc
-    exact hdet I h1 h2 h3 h4 s hs _ _ hc (hh hc)
-  have F : ∀ N : ℕ, Family p ν N := fun N => (family p hp h791 ν hD N).some
-  set m := ν.map Prod.fst with hmd
-  have hZ := fun Z : ℕ => levels hp h791 h801 hGB hD (Z : ℝ) F
-  choose s hmono htop hs0 hpos hsep using hZ
-  let N : ℕ → ℕ → ℕ := fun Z n => ⌈s Z n⌉₊ + 1
-  have hNgt : ∀ Z n, s Z n ≤ (N Z n : ℝ) := fun Z n => by
-    have := Nat.le_ceil (s Z n)
-    push_cast [N]; linarith
-  have hsepN : ∀ Z n i, i ≤ n → ∀ᵐ x ∂(F (N Z n)).P, Sep p x.data (s Z i) := by
-    intro Z n i hin
-    filter_upwards [hsep Z i (N Z n), (F (N Z n)).facts] with x a b
-    refine a ⟨hpos Z i, ?_⟩
-    exact lt_of_le_of_lt (((hmono Z).monotone hin).trans (hNgt Z n)) b.2.2.2.2
-  have hid : ∀ Z n i, i < n →
-      (∀ᵐ M ∂m, ∀ᵐ J ∂cutKernel hκ hcut (s Z n) M,
-        Good p J ∧ J.outer = M ∧ J.modulus = s Z n ∧ Sep p J (s Z i)) ∧
-      ∀ᵐ M ∂m, cutKernel hκ hcut (s Z i) M =
-        Measure.bind (cutKernel hκ hcut (s Z n) M) (fun I => selectedGrowth p I (s Z i)) :=
-    fun Z n i hin => identity hp h791 hGB hCB hGP hD hκ hΨ hcut hΨae hΨsucc (F (N Z n)) (hpos Z i)
-      (hmono Z hin) (hNgt Z n) (hsepN Z n n le_rfl) (hsepN Z n i hin.le)
-  have hgood : ∀ Z n, ∀ᵐ M ∂m, ∀ᵐ J ∂cutKernel hκ hcut (s Z n) M,
-      Good p J ∧ J.outer = M ∧ J.modulus = s Z n :=
-    fun Z n => fibres hp h791 hGB hCB hGP hD hκ hΨ hcut hΨae hΨsucc (F (N Z n)) (hpos Z n) (hNgt Z n)
-      (hsepN Z n n le_rfl)
-  have hall : ∀ᵐ M ∂m, ∀ Z n, (∀ᵐ J ∂cutKernel hκ hcut (s Z n) M,
-      Good p J ∧ J.outer = M ∧ J.modulus = s Z n) ∧
-      ∀ i < n, (∀ᵐ J ∂cutKernel hκ hcut (s Z n) M, Sep p J (s Z i)) ∧
-        cutKernel hκ hcut (s Z i) M =
-          Measure.bind (cutKernel hκ hcut (s Z n) M) (fun I => selectedGrowth p I (s Z i)) := by
-    refine ae_all_iff.2 fun Z => ae_all_iff.2 fun n => (hgood Z n).and ?_
-    refine ae_all_iff.2 fun i => ?_
-    by_cases hin : i < n
-    · filter_upwards [(hid Z n i hin).1, (hid Z n i hin).2] with M a b _
-      exact ⟨by filter_upwards [a] with J hJ using hJ.2.2.2, b⟩
-    · exact Filter.Eventually.of_forall fun M h => absurd h hin
-  have F0 := F 0
-  have := F0.prob
-  have h1 : m = F0.P.map (fun x => x.observation) := by
-    have hmeas : Measurable (fun x : OuterTrial => (x.observation, x.full)) :=
-      trial_tuple.fst.prodMk trial_tuple.snd.snd.snd.snd.fst
-    have e : m = (F0.P.map (fun x => (x.observation, x.full))).map Prod.fst :=
-      congrArg (Measure.map Prod.fst) F0.law.symm
-    rw [e, Measure.map_map measurable_fst hmeas]
-    rfl
-  have h2 : ∀ᵐ x ∂F0.P, _ := ae_of_ae_map (trial_tuple.fst.aemeasurable) (h1 ▸ hall)
-  have : (ae F0.P).NeBot := ae_neBot.2 (IsProbabilityMeasure.ne_zero F0.P)
-  obtain ⟨x, hx, hfx⟩ := (h2.and F0.facts).exists
-  have hIg : Good p x.data := hfx.2.1
-  have hMg : x.observation.good := hfx.2.2.2.1 ▸ hIg.1.1
-  have hMm : x.observation.matched p := hfx.2.2.2.1 ▸ hIg.2.2
-  refine ⟨x.observation, hMg, hMm, fun s0 => ?_⟩
-  obtain ⟨Z, hZ⟩ := exists_nat_ge s0
-  set M := x.observation with hM
-  refine ⟨s Z, fun n => cutKernel hκ hcut (s Z n) M, le_trans hZ (hs0 Z), hmono Z, htop Z, fun n => ?_,
-    fun i n hin => ((hx Z n).2 i hin).2⟩
-  have := cutKernel_markov hκ hcut (s Z n)
-  refine ⟨inferInstance, ?_⟩
-  have hsepall : ∀ᵐ J ∂cutKernel hκ hcut (s Z n) M, ∀ i < n, Sep p J (s Z i) := by
-    refine ae_all_iff.2 fun i => ?_
-    by_cases hin : i < n
-    · filter_upwards [((hx Z n).2 i hin).1] with J hJ _ using hJ
-    · exact Filter.Eventually.of_forall fun J h => absurd h hin
-  filter_upwards [(hx Z n).1, hsepall] with J a b
-  refine ⟨a.1.1, a.1.2.1, a.2.1, a.2.2, sp_pos hp h791 a.1, fun i hin => ?_⟩
-  have hmod : s Z i ∈ Ioo 0 J.modulus := ⟨hpos Z i, a.2.2 ▸ hmono Z hin⟩
-  filter_upwards [grown_good hp h791 hGB a.1 hmod (b i hin)] with J' hJ'
-  exact ⟨hJ'.1.1, hJ'.1.2.1⟩
-
-#print axioms cut_law
-#print axioms levels
-#print axioms identity
-#print axioms selSupplier
 
 end IGBlueprint.SelSupplier3
 end
 end SelSupplier3
 
-/-- `selSupplier` with `CrossingBorel` filled in. -/
-theorem IGBlueprint.SelSupplier3.selSupplier_crossing (p : IGBlueprint.PairParameters)
-    (P : MeasureTheory.Measure IGBlueprint.DirectedPair) (hp : p.good)
-    (hP : IGBlueprint.OrderedResampling p P) (h781 : IGBlueprint.SelSupplier3.T781)
-    (h791 : IGBlueprint.SelSupplier3.T791) (h801 : IGBlueprint.SelSupplier3.T801)
-    (hRM : IGBlueprint.SelSupplier3.RetainedMeas) (hGB : IGBlueprint.SelSupplier3.GoodBorel p)
-    (hGP : IGBlueprint.SelSupplier3.GaussianProb p) (hgb : IGBlueprint.SelSupplier3.GrowthBorel p) :
-    ∃ M : IGBlueprint.OuterObservation, M.good ∧ M.matched p ∧
-      ∀ s0 : ℝ, ∃ (s : ℕ → ℝ) (μ : ℕ → MeasureTheory.Measure IGBlueprint.AnnularCut),
-        s0 ≤ s 0 ∧ IGBlueprint.selectedTransitions p M s μ :=
-  IGBlueprint.SelSupplier3.selSupplier p P hp hP h781 h791 h801 hRM hGB
-    IGBlueprint.CrossBorel.crossingBorel hGP hgb
+namespace IGBlueprint.Root812I
+open MeasureTheory Set
+open IGBlueprint IGBlueprint.AnnularCut IGBlueprint.SelSupplier3
 
-#print axioms IGBlueprint.SelSupplier3.selSupplier_crossing
+/-- The cut of modulus `s`, for the trials of countably many experiments: one Borel function of (data cut, crossing)
+and one of (observation, paths) which, for almost every successful trial of each experiment, give the growth of the
+data cut, agree on the trial, and have the initial part of the first path as stub. -/
+def GrowthAlong (p : PairParameters) : Prop :=
+  ∀ R : ℕ → Measure OuterTrial, (∀ n, IsFiniteMeasure (R n)) → (∀ n, OuterTrial.observationKernel p (R n)) →
+  (∀ n, ∀ᵐ x ∂ R n, x.success → stubGeometry x.full.1) →
+  (∀ n, ∀ᵐ x ∂ R n, x.success → Lib.N15_3R.NoReturn x.full.1) →
+  ∃ (Ψ : ℝ → AnnularCut × DirectedPair → AnnularCut)
+    (cutAt : ℝ → OuterObservation × DirectedPair → AnnularCut),
+    (∀ s, Measurable (Ψ s)) ∧ (∀ s, Measurable (cutAt s)) ∧
+    ∀ (s : ℝ) (n : ℕ), ∀ᵐ x ∂ R n, x.success → s ∈ Ioo 0 x.data.modulus →
+      (∀ᵐ h ∂x.data.gaussian p, x.data.crossing (x.data.experiment p h) →
+        x.data.unselectedGrowth p s h = Ψ s (x.data, x.data.experiment p h)) ∧
+      Ψ s (x.data, x.crossing) = cutAt s (x.observation, x.full) ∧
+      (stubGeometry x.full.1 →
+        (cutAt s (x.observation, x.full)).stub =
+          orderedPrefix x.full.1 (cutAt s (x.observation, x.full)).time)
+
+end IGBlueprint.Root812I
 
 
 /-! # The first end of the canonical pair (piece of node 81.1), with the marginal law of node 74.0 put in
@@ -4525,7 +5109,7 @@ end IGBlueprint.Root811.Germ
 end
 end GermFile
 
-/-! # FirstEndExists of node 81.1 (igx-w2)
+/-! # FirstEndExists of node 81.1 (us)
 
 From one pair of levels `(s,t)` at which the two paths have single tips almost surely, with the trials of 78.1
 at these levels (`T781H`: 78.1 under the hypothesis `H(u)` at one generic `u`), and nodes 79.1, 80.1, 80.4, 80.5. -/
@@ -4533,6 +5117,7 @@ at these levels (`T781H`: 78.1 under the hypothesis `H(u)` at one generic `u`), 
 namespace IGBlueprint.Root811
 
 open IGBlueprint.SelSupplier3
+open IGBlueprint.Root812I (GrowthAlong)
 open IGBlueprint.Root811.Germ
 
 attribute [-instance] curveTopology
@@ -4638,7 +5223,7 @@ def StubRead : Prop := ∀ t : ℝ, ∃ g : Curve → Curve, Measurable g ∧
 
 theorem stubRead : StubRead := Germ.stub_read
 
-/-! ## Adapter to the words of 78.1(u) (w1, `frontier-audit/tasks/78.1/PiecesE3.lean`) -/
+/-! ## Adapter to the words of 78.1(u) (us, `PiecesE3.lean`) -/
 
 def SingleTips (P : Measure DirectedPair) (u : ℝ) : Prop :=
   ∀ᵐ x ∂P, ∀ r : ℚ, singleTip x.1 (u + r) ∧ singleTip (invertedReverse x.1) (u + r)
@@ -4801,7 +5386,7 @@ theorem stub_ae (p : PairParameters) (hp : p.good) (h801 : T801) (h804 : T804) (
 
 /-! ## From a grown cut back to the data cut -/
 
-theorem grown_stub (p : PairParameters) (hp : p.good) (h791 : T791) (hGB : GoodBorel p)
+theorem grown_stub (p : PairParameters) (hp : p.good) (h791 : T791) (hGB : GoodBorelAE p)
     (hCB : CrossingBorel) (hGP : GaussianProb p) {I : AnnularCut} (hI : Good p I) {s : ℝ}
     (hs : s ∈ Ioo 0 I.modulus) (hsep : Sep p I s)
     (h : ∀ᵐ J ∂selectedGrowth p I s, J.stub ∈ {A : Curve | ∃ c, germEnd p A c}) :
@@ -4814,7 +5399,7 @@ theorem grown_stub (p : PairParameters) (hp : p.good) (h791 : T791) (hGB : GoodB
     exact h.mul_const _
   have hItop : I.successProbability p ≠ ⊤ := measure_ne_top _ _
   have hg : ∀ᵐ J ∂I.growthLaw p s, J.stub ∈ {A : Curve | ∃ c, germEnd p A c} := by
-    filter_upwards [(ae_withDensity_iff' hf).1 h, grown_good hp h791 hGB hI hs hsep] with J a b
+    filter_upwards [(ae_withDensity_iff' hf).1 h, grown_good hp h791 hGB hGP hI hs hsep] with J a b
     exact a (ENNReal.div_ne_zero.2 ⟨(sp_pos hp h791 b.1).ne', hItop⟩)
   have h2 : ∀ᵐ x ∂I.gaussian p, (I.unselectedGrowth p s x).stub ∈ {A : Curve | ∃ c, germEnd p A c} :=
     ae_of_ae_map hgr.1 hg
@@ -4834,22 +5419,37 @@ theorem grown_stub (p : PairParameters) (hp : p.good) (h791 : T791) (hGB : GoodB
 /-! ## Deep trials: the first path has a first end -/
 
 theorem deep_first (p : PairParameters) (hp : p.good) (h791 : T791) (h801 : T801) (h804 : T804) (h805 : T805)
-    (hGB : GoodBorel p) (hCB : CrossingBorel) (hGP : GaussianProb p) (hgb : GrowthBorel p)
+    (hGB : GoodBorelAE p) (hCB : CrossingBorel) (hGP : GaussianProb p) (hgb : GrowthAlong p)
     (hwp : WpFirst) (hem : EndMeas) (hsr : StubRead)
     (ν : Measure (OuterObservation × DirectedPair)) (hD : DeepTrials p ν)
-    (hQ : ∀ᵐ z ∂ν, Geo z.2.1) :
+    (hQ : ∀ᵐ z ∂ν, Geo z.2.1) (hQn : ∀ᵐ z ∂ν, IGBlueprint.Lib.N15_3R.NoReturn z.2.1) :
     ∀ᵐ z ∂ν, z.2.1 ∈ {A : Curve | ∃ c, germEnd p A c} := by
   set Φ := {A : Curve | ∃ c, germEnd p A c} with hΦ
   have hν : IsProbabilityMeasure ν := hD.1
   obtain ⟨κ, hκ⟩ := disint ν
-  obtain ⟨Ψ, cutAt, hΨ, hcut, hdet, hΨsucc⟩ := hgb
-  have hΨae : ∀ I : AnnularCut, I.marked → I.stubMark → I.separated → I.outer.matched p →
-      ∀ s ∈ Ioo 0 I.modulus, ∀ᵐ h ∂I.gaussian p, I.crossing (I.experiment p h) →
-        I.unselectedGrowth p s h = Ψ s (I, I.experiment p h) := by
-    intro I h1 h2 h3 h4 s hs
-    filter_upwards [((h791 p I hp h1 h3 h4).2.2.2.2.2.2.2 s hs).2.2] with h hh hc
-    exact hdet I h1 h2 h3 h4 s hs _ _ hc (hh hc)
-  have F : ∀ N : ℕ, Family p ν N := fun N => (family p hp h791 ν hD N).some
+  choose T hTf hTok hTmod hTlaw using fun n : ℕ => hD.2 (n : ℝ)
+  have hofm : Measurable (fun x : OuterTrial => (x.observation, x.full)) :=
+    trial_tuple.fst.prodMk trial_tuple.snd.snd.snd.snd.fst
+  have htransfer : ∀ (Q : DirectedPair → Prop), (∀ᵐ z ∂ν, Q z.2) → ∀ n, ∀ᵐ x ∂T n, x.success → Q x.full := by
+    intro Q h n
+    have := hTf n
+    have hlaw : (normalize ((T n).restrict {x | x.test = true})).map (fun x => (x.observation, x.full)) = ν :=
+      hTlaw n
+    rw [← hlaw] at h
+    have h' : ∀ᵐ x ∂normalize ((T n).restrict {x | x.test = true}), Q x.full :=
+      ae_of_ae_map hofm.aemeasurable h
+    have hac : (T n).restrict {x | x.test = true} ≪ normalize ((T n).restrict {x | x.test = true}) := by
+      unfold normalize
+      exact Measure.absolutelyContinuous_smul (ENNReal.inv_ne_zero.2 (measure_ne_top _ _))
+    filter_upwards [(ae_restrict_iff' test_set).1 (hac.ae_le h'), (hTok n).2.1] with x hx ht hs
+    exact hx (ht.2 hs)
+  obtain ⟨Ψ, cutAt, hΨ, hcut, halong⟩ := hgb T hTf hTok
+    (htransfer (fun y => stubGeometry y.1) (hQ.mono fun z h => h.1))
+    (htransfer (fun y => IGBlueprint.Lib.N15_3R.NoReturn y.1) hQn)
+  have F : ∀ N : ℕ, Family p ν Ψ cutAt N := fun N =>
+    (family p hp h791 ν hν Ψ cutAt (N : ℝ) (T N) (hTf N) (hTok N) (hTmod N) (hTlaw N)
+      (fun s => (halong s N).mono fun x h a b => (h a b).1)
+      (fun s => (halong s N).mono fun x h a b => (h a b).2.1)).some
   set m := ν.map Prod.fst with hmd
   have hZ := fun Z : ℕ => levels hp h791 h801 hGB hD (Z : ℝ) F
   choose s hmono htop hs0 hpos hsep using hZ
@@ -4867,11 +5467,11 @@ theorem deep_first (p : PairParameters) (hp : p.good) (h791 : T791) (h801 : T801
         Good p J ∧ J.outer = M ∧ J.modulus = s Z n ∧ Sep p J (s Z i)) ∧
       ∀ᵐ M ∂m, cutKernel hκ hcut (s Z i) M =
         Measure.bind (cutKernel hκ hcut (s Z n) M) (fun I => selectedGrowth p I (s Z i)) :=
-    fun Z n i hin => identity hp h791 hGB hCB hGP hD hκ hΨ hcut hΨae hΨsucc (F (N Z n)) (hpos Z i)
+    fun Z n i hin => identity hp h791 hGB hCB hGP hD hκ hΨ hcut (F (N Z n)) (hpos Z i)
       (hmono Z hin) (hNgt Z n) (hsepN Z n n le_rfl) (hsepN Z n i hin.le)
   have hgood : ∀ Z n, ∀ᵐ M ∂m, ∀ᵐ J ∂cutKernel hκ hcut (s Z n) M,
       Good p J ∧ J.outer = M ∧ J.modulus = s Z n :=
-    fun Z n => fibres hp h791 hGB hCB hGP hD hκ hΨ hcut hΨae hΨsucc (F (N Z n)) (hpos Z n) (hNgt Z n)
+    fun Z n => fibres hp h791 hGB hCB hGP hD hκ hΨ hcut (F (N Z n)) (hpos Z n) (hNgt Z n)
       (hsepN Z n n le_rfl)
   have hall : ∀ᵐ M ∂m, ∀ Z n, (∀ᵐ J ∂cutKernel hκ hcut (s Z n) M,
       Good p J ∧ J.outer = M ∧ J.modulus = s Z n) ∧
@@ -4903,7 +5503,7 @@ theorem deep_first (p : PairParameters) (hp : p.good) (h791 : T791) (h801 : T801
     filter_upwards [(hx Z n).1, hsepall] with J a b
     refine ⟨a.1.1, a.1.2.1, a.2.1, a.2.2, sp_pos hp h791 a.1, fun i hin => ?_⟩
     have hmod : s Z i ∈ Ioo 0 J.modulus := ⟨hpos Z i, a.2.2 ▸ hmono Z hin⟩
-    filter_upwards [grown_good hp h791 hGB a.1 hmod (b i hin)] with J' hJ'
+    filter_upwards [grown_good hp h791 hGB hGP a.1 hmod (b i hin)] with J' hJ'
     exact ⟨hJ'.1.1, hJ'.1.2.1⟩
   have hstubm : Measurable (fun I : AnnularCut => I.stub) := cut_tuple.snd.fst
   have hS : MeasurableSet {J : AnnularCut | ¬ J.stub ∈ Φ} := (hstubm (hem p hp)).compl
@@ -4934,7 +5534,7 @@ theorem deep_first (p : PairParameters) (hp : p.good) (h791 : T791) (h801 : T801
         exact indicator_of_notMem (fun h => h.2 hJ) _
       · refine lintegral_eq_zero_of_ae_eq_zero (Filter.Eventually.of_forall fun J => ?_)
         exact indicator_of_notMem (fun h => hM h.1) _
-    have h1 := cut_law hp h791 hGB hCB hGP hκ hΨ hcut hΨae hΨsucc G (hpos Z 0) (hNgt Z 0) hsepG hf
+    have h1 := cut_law hp h791 hGB hCB hGP hκ hΨ hcut G (hpos Z 0) (hNgt Z 0) hsepG hf
     rw [h0] at h1
     have hmsel : ∀ᵐ x ∂G.P, x.data.outer ∈ GZ Z → x.full.1 ∈ Φ ∨ ¬ Geo x.full.1 := by
       have hfin : ∀ᵐ x ∂G.P, ∫⁻ J, f (x.data.outer, J) ∂selectedGrowth p x.data (s Z 0) = 0 := by
@@ -4947,11 +5547,11 @@ theorem deep_first (p : PairParameters) (hp : p.good) (h791 : T791) (h801 : T801
             exact Measurable.lintegral_kernel_prod_right (κ := G.κ)
               (f := fun d y => f (d.outer, Ψ (s Z 0) (d, y))) hQm
           refine (hk.comp_aemeasurable G.data_aemeas).congr ?_
-          filter_upwards [G.facts, G.sel, hsepG] with x hx hk' hsx
+          filter_upwards [G.facts, G.sel, hsepG, G.psiae (s Z 0)] with x hx hk' hsx hpsi
           have hsm : s Z 0 ∈ Ioo 0 x.data.modulus := ⟨hpos Z 0, lt_of_le_of_lt (hNgt Z 0) hx.2.2.2.2⟩
           change ∫⁻ y, f (x.data.outer, Ψ (s Z 0) (x.data, y)) ∂G.κ x.data = _
           rw [hk', ← selected_map hp h791 hGB hCB hGP (hΨ (s Z 0)) hx.2.1 hsm hsx
-            (hΨae x.data hx.2.1.1 hx.2.2.1 hx.2.1.2.1 hx.2.1.2.2 (s Z 0) hsm)]
+            (hpsi hsm)]
           exact (lintegral_map (hf.comp (measurable_const.prodMk measurable_id))
             ((hΨ (s Z 0)).comp measurable_prodMk_left)).symm
         exact (lintegral_eq_zero_iff' hmeas).1 h1.symm
@@ -5005,9 +5605,9 @@ theorem deep_first (p : PairParameters) (hp : p.good) (h791 : T791) (h801 : T801
 /-! ## FirstEndExists -/
 
 theorem firstEndExists (h781 : T781H) (h791 : T791) (h801 : T801) (h804 : T804) (h805 : T805)
-    (hsg : StubGeom) (hGB : ∀ p : PairParameters, p.good → GoodBorel p) (hCB : CrossingBorel)
+    (hsg : StubGeom) (hGB : ∀ p : PairParameters, p.good → GoodBorelAE p) (hCB : CrossingBorel)
     (hGP : ∀ p : PairParameters, p.good → GaussianProb p)
-    (hgb : ∀ p : PairParameters, p.good → GrowthBorel p)
+    (hgb : ∀ p : PairParameters, p.good → GrowthAlong p)
     (hwp : WpFirst) :
     FirstEndExists := by
   intro p hp P hP
@@ -5017,6 +5617,12 @@ theorem firstEndExists (h781 : T781H) (h791 : T791) (h801 : T801) (h804 : T804) 
   have hpr := properPair p P hp hP
   have hsgP : ∀ᵐ x ∂P, Geo x.1 := by
     filter_upwards [hsg p P hp hP, hpr] with x a b using ⟨a, b.2.1⟩
+  have hnrP : ∀ᵐ y ∂P, IGBlueprint.Lib.N15_3R.NoReturn y.1 := by
+    refine hpr.mono fun y hy t ht ht0 hrun => ?_
+    rcases ht.2.lt_or_eq with h1 | h1
+    · exact (hy.2.2 t ⟨ht0, h1⟩).2 hrun
+    · rw [h1] at hrun
+      exact hy.2.1 (hy.1.trans hrun.symm)
   set F := fun x : DirectedPair => retainedPair x.1 s t with hFd
   have hfm : Measurable (fun x : OuterTrial => x.full) := trial_tuple.snd.snd.snd.snd.fst
   set T := {x : OuterTrial | x.test = true} with hT
@@ -5071,8 +5677,16 @@ theorem firstEndExists (h781 : T781H) (h791 : T791) (h801 : T801) (h804 : T804) 
         refine (hac.map hfm).ae_le ?_
         rw [hfull]; exact hsgP
       exact ae_of_ae_map measurable_snd.aemeasurable h4
+    have hQn : ∀ᵐ z ∂(normalize S).map f, IGBlueprint.Lib.N15_3R.NoReturn z.2.1 := by
+      have h3 : ((normalize S).map f).map Prod.snd = (normalize S).map OuterTrial.full := by
+        rw [Measure.map_map measurable_snd hfmeas]; rfl
+      have h4 : ∀ᵐ y ∂((normalize S).map f).map Prod.snd, IGBlueprint.Lib.N15_3R.NoReturn y.1 := by
+        rw [h3]
+        refine (hac.map hfm).ae_le ?_
+        rw [hfull]; exact hnrP
+      exact ae_of_ae_map measurable_snd.aemeasurable h4
     have h := deep_first p hp h791 h801 h804 h805 (hGB p hp) hCB (hGP p hp) (hgb p hp) hwp endMeas
-      stubRead _ hD hQ
+      stubRead _ hD hQ hQn
     have h' : ∀ᵐ x ∂normalize S, x.full.1 ∈ Φ := ae_of_ae_map hfmeas.aemeasurable h
     have hS' : ∀ᵐ x ∂S, x.full.1 ∈ Φ := by
       have e : normalize S = (S univ)⁻¹ • S := rfl
@@ -5128,9 +5742,9 @@ theorem firstEndExists (h781 : T781H) (h791 : T791) (h801 : T801) (h804 : T804) 
 /-- The same from the words of 78.1(u). -/
 theorem firstEndExists_of_78u (h781 : T781u) (hST : HasSingleTips) (hEA : EndsAeW) (hRM : RetainedMeasW)
     (h791 : T791) (h801 : T801) (h804 : T804) (h805 : T805)
-    (hsg : StubGeom) (hGB : ∀ p : PairParameters, p.good → GoodBorel p) (hCB : CrossingBorel)
+    (hsg : StubGeom) (hGB : ∀ p : PairParameters, p.good → GoodBorelAE p) (hCB : CrossingBorel)
     (hGP : ∀ p : PairParameters, p.good → GaussianProb p)
-    (hgb : ∀ p : PairParameters, p.good → GrowthBorel p)
+    (hgb : ∀ p : PairParameters, p.good → GrowthAlong p)
     (hwp : WpFirst) :
     FirstEndExists :=
   firstEndExists (t781h h781 hST hEA hRM) h791 h801 h804 h805 hsg hGB hCB hGP hgb hwp

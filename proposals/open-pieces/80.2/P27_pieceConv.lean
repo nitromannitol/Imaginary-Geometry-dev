@@ -352,7 +352,7 @@ theorem read_eq (U : Window) {r : ℝ} (h : Fld U) {B k n N : ℕ}
 
 end Piece
 
-/-! The piece (ig-general, 23 December 2026). Replace the last sorry; not a word of the statement changes. -/
+/-! The piece (us, 23 December 2026). Replace the last sorry; not a word of the statement changes. -/
 
 theorem pieceConv : PieceConv := by
   intro U hU r hr hsub

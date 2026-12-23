@@ -40,9 +40,9 @@ import IGBlueprint.Lib.N5_2W
 
 
 
-/-! # Root of node 80.5 (writer x3)
+/-! # Root of node 80.5 (ours)
 
-Everything above this line is a copy of `board2/x2/BlockQ2.lean` behind some extra imports. -/
+Everything above this line is a copy of `BlockQ2.lean` behind some extra imports. -/
 
 namespace IGBlueprint.Piece
 
@@ -1207,7 +1207,7 @@ def RayReading (p : PairParameters) : Prop :=
     ∃ t₀ : ℝ, ∀ᵐ x ∂R, ∀ t ≤ t₀, ((x.1 0).geometricRay).geometricTo t ∧
       ∀ n, (x.1 n).time ≤ t → (x.1 n).stub = ((x.1 0).geometricRay).prefixTo (x.1 n).time
 
-/-! The piece (ig-general, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
+/-! The piece (us, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
 
 theorem rayReading (p : PairParameters) (hp : p.good) : RayReading p := by
   intro M hM _ s μ hsel R hR

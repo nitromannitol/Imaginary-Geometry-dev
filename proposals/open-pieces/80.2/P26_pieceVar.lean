@@ -2036,7 +2036,7 @@ theorem pv_main (J : AnnularCut) (hJ : J.marked) {a : ℝ} (ha : a ∈ Ioo (0:�
       hpair g hg]
     exact hn g hg
 
-/-! The piece (ig-general, 23 December 2026). Replace the last sorry; not a word of the statement changes. -/
+/-! The piece (us, 23 December 2026). Replace the last sorry; not a word of the statement changes. -/
 
 theorem pieceVar : PieceVar := by
   intro J hJ a ha ht

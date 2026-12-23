@@ -1760,7 +1760,7 @@ end Lines
 
 end Piece
 
-/-! The piece (ig-general, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
+/-! The piece (us, 23 December 2026). Replace the sorry; not a word of the statement changes. -/
 
 theorem resamplingReversal : ResamplingReversal := by
   intro p hp P hP

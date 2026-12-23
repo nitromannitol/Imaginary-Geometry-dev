@@ -34,10 +34,10 @@ import IGBlueprint.S60ShoreData
 
 
 
-/-! # Root of the piece `Domination` of node 80.5 (writer x3)
+/-! # Root of the piece `Domination` of node 80.5 (ours)
 
-Everything above this line is a copy of `board2/x2/BlockQ2.lean` behind some extra imports.
-`DiskLimit` and `Domination` are word for word the statements of `board2/lead/pieces/P23_domination.lean`.
+Everything above this line is a copy of `BlockQ2.lean` behind some extra imports.
+`DiskLimit` and `Domination` are word for word the statements of `P23_domination.lean`.
 
 Paper, IG.tex l.36924 and after. The stubs of the cuts are pieces of one path from 0. It is read with
 its passive marks up to the exit of a small window `V`; with the windowed field it is the exit pair of

@@ -82,9 +82,9 @@ end IGBlueprint.Lib.N79_1Field
 end FieldCodeWords
 
 
-/-! # Root of node 80.5 (writer x3)
+/-! # Root of node 80.5 (ours)
 
-Everything above this line is a copy of `board2/x2/BlockQ2.lean` behind some extra imports. -/
+Everything above this line is a copy of `BlockQ2.lean` behind some extra imports. -/
 
 namespace IGBlueprint.Root80_5
 

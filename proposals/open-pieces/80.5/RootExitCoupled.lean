@@ -1304,10 +1304,10 @@ end
 
 
 
-/-! # Root of the piece `ExitField` of node 80.5 (writer x3)
+/-! # Root of the piece `ExitField` of node 80.5 (ours)
 
-Everything above this line is a copy of `board2/x2/BlockQ2.lean` behind some extra imports.
-`ExitField` is word for word the statement of `tasks/80.5/RootDomination.lean`.
+Everything above this line is a copy of `BlockQ2.lean` behind some extra imports.
+`ExitField` is word for word the statement of `RootDomination.lean`.
 
 What it rests on. Node 22.1 gives the exit law and its uniqueness. Its Gaussian clause speaks of every
 test of `U` off the trace, so also of the pockets which the ray has swallowed when `ρ < q/2 - 2`.
@@ -1654,7 +1654,7 @@ theorem exitField_of (p : PairParameters) (hp : p.good) (hExt : ExteriorExit p)
 end IGBlueprint.Root80_5
 
 
-/-! # The piece `RayLift` (writer x3)
+/-! # The piece `RayLift` (ours)
 
 `RayLift` is proved from one fact about the cuts, `CutField`: the field of a marked cut is a free field
 on its window. The exit law of 22.1 lives on a standard Borel space, so it is enough to have on the
@@ -2716,7 +2716,7 @@ end IGBlueprint
 end
 end File_w2_Cylinder
 
-/-! ## Block Q: the lines in the strip (igx-s4). Paper: board2/s4/q-lines.md -/
+/-! ## Block Q: the lines in the strip (ours). Paper: `q-lines.md` -/
 
 set_option autoImplicit false
 noncomputable section
@@ -5372,7 +5372,7 @@ open scoped NNReal ENNReal Real Classical
 
 /-! ### The words -/
 
-/-- Node 79.1, the words of `tasks/80.4/Root80_4.lean` and of P40. -/
+/-- Node 79.1, the words of `Root80_4.lean` and of P40. -/
 def N79_1 : Prop :=
   ∀ (p : PairParameters) (I : AnnularCut) (hp : p.good)
     (hI : I.marked) (hs : I.separated) (hm : I.outer.matched p),
