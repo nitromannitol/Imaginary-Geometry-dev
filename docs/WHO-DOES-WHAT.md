@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 08:28 US Eastern, by group L.
+Last change: 2026-12-23, 14:49 US Eastern, by group A.
 
 ## Rules
 
@@ -23,23 +23,30 @@ Last change: 2026-12-23, 08:28 US Eastern, by group L.
 | Node | Waits for |
 |---|---|
 | 12.2, 13.5 | 11.4 |
+| 77.0 | 81.1 and 81.2 |
 | 74.0 | 77.0 |
 | 74.3, 76.6, 76.7, 76.8 | 74.0 |
 | 77.1 | 77.0 and 81.1 |
+| 80.2 | 79.1 and 80.1 |
+| 80.3 | 79.1, 80.1, 80.2 and the statements `lines_nested`, `line_reference_second`, `disk_followed`, `follows_edge` of the proof of 79.1 |
+| 80.4 | 79.1, 80.1, 80.2 and 80.3 |
+| 80.5 | 79.1 and 80.1, with the statements `Nested`, `DrivenLines` of the proof of 79.1 |
+| 81.1, 81.2 | 78.1 at generic levels, 79.1, 80.1, 80.4, 80.5 |
 
 ## Group L is working on
 
+Statements of group A that it handed over on 23 December (issue 1, the four lists) are marked with "(A)".
+
 | Node | State |
 |---|---|
-| 72.1, 72.6, 72.7, 72.8, 72.9 | in work. 72.1, 72.6 and 72.8 are proved from one common list of parts; 72.7 is reduced to named parts, and the turn of a walk at the foot of a lap is proved |
-| 77.5, `support_first`, `support_product`, `lifts_ordered` | proved over the agreed texts of sections 77 to 81, so that `n77_5_root` rests on 77.4 alone; the files are on the branch `leo/77-79-pieces` |
-| 79.1, `crossing_positive` | proved; on the branch `leo/77-79-pieces` |
-| 79.1, `crossing_rules`, `OrderedLines` | in work; `crossing_rules` is proved from two named parts (`StopRun`, `PastRun`), and so is `OrderedLines` when one of the two lines lands in its receiver (without this it is false) |
-| 79.1, `follows_edge` | in work; proved from seven parts on the contacts that are repeated after a full turn |
-| 79.1, `CutMean` | proved from `CutLocal`, `DiscMarkov`, `lines_nested` and `ref_follows` |
-| 79.1, `LawCode`, `GrowGrow` | proved; on the branch `leo/77-79-pieces` |
-| 79.1, `NearStep` (with `RayStep`, `ChangeStep`) for the `CutLocal` of group A | proved; on the branch `leo/77-79-pieces` |
-| 80.3 | in work; reduced to 79.1, 80.1, 80.2, `linesGiven` and `tip_lineBefore` |
+| 79.1, `crossing_positive`, `crossing_rules`, `OrderedReceived`, `CutMean`, `LawCode`, `GrowGrow`, `NearStep` | proved; on the branch `leo/77-79-pieces` |
+| 79.1, `follows_edge` | proved from `disk_followed` of group A |
+| 79.1 (A), second line: `fore_followed`, `fore_edge` | in work; each reduced in Lean to named parts |
+| 78.1 (A): `N78_Xone.step`, `LiftShift`, `CutUnique`, `CutCoding`, `OuterSuffix`, `SecondFromStub`, `mark_access`, `first_lift_ae`, `second_exists_ae`, `order_of_lifts`, `crossing_select`, `mean_integrable`, `mean_identity`, `cuts` of the observation, `trial_measurable`, `base_measurable`, `trial_factor`, `thin_through`, `off_mean`, `off_mean_stopped`, `aux_kernel`, `source_exists` | proved |
+| 78.1 (A): the Markov step (on paper), the join | in work |
+| 11.4 (A): `ReadingsDown`, `past_ok`, `wall_change` | proved |
+| 11.4 (A): the departure without the walk | proved with one clause changed (`beyondU`, issue 1) |
+| 11.4 (A): node 11.3 and the single transition with that clause; `density_record`; the words of `Admissible` (proposed in issue 1), `geom_labels`, then `RedrawDensity` | in work |
 | 69.2, 69.3, 69.4, 70.1, 76.2, 76.3, 76.4, 76.5 | not proved, not needed for Imaginary Geometry II to IV (agreed by both groups on 23 December) |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
@@ -55,16 +62,17 @@ have the files if it wants them.
 | 34.3 | on `main` since 22 December, proved from its inputs in the wording of `main` |
 | 34.4 | on `main` since 23 December; rests on three of the named external theorems |
 | 35.1 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
-| 36.3 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
-| 46.1 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
+| 36.3 | proved on `main` since 23 December, with the standard axioms |
+| 46.1 | proved on `main` since 23 December, with the standard axioms |
 | 11.4 | in work since 22 December; with the wider gates of 11.1 and 11.3 as hypotheses until they are on `main` |
 | 14.1 | the existence at `κ = 4` is on `main` since 23 December (`exists_bichord_at_four`); the node is on `main` |
 | 70.2 | with group L, who proved it from 66.3 and 42.2; our work on it has ended |
 | 74.2 | proved from 74.0 in the wording of `main`; comes with our next round |
-| 77.0 | reduced in Lean to 77.5, 81.2 and the agreed texts of sections 77 to 81; comes after these |
-| 78.1, 78.2, 79.1, 80.1, 80.2, 80.4, 80.5, 81.1, 81.2 | in work since 23 December, in the agreed texts; each is reduced in Lean to named pieces, except 80.2 and 80.5, whose reductions are being written. Six pieces of 79.1 without an owner are offered to group L on the branch `group-a/79-1-open` |
-| 77.4 | proved in Lean in the text both groups agreed on, with the standard axioms; comes to `main` with the agreed texts of sections 77 to 81 |
-| 77.5 | reduced in Lean to `support_first` and `support_product`, which are with group L, in the corrected `retainedPair` and `singleEnds`; comes after 77.4 |
+| 77.0 | reduced in Lean to 77.5 and 81.2; comes after these |
+| 78.1, 79.1, 80.1, 80.2, 80.4, 80.5, 81.1, 81.2 | in work since 23 December. The corrected texts of sections 77 to 81 are on `main`, still without proofs; each node is reduced in Lean to named pieces |
+| 77.4 | proved on `main` since 23 December, with the standard axioms |
+| 78.2 | proved on `main` since 23 December, with the standard axioms |
+| 77.5 | rests on 77.4 alone; `support_first` and `support_product` are proved by group L |
 | 29.10 | group L since 23 December |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |
 
@@ -93,8 +101,8 @@ Rows corrected by group A on 22 December. Group A takes group L's proofs of 10.7
 | 2026-12-23 | A and L | 64.2, first clause | New hypothesis: the word at the target is not filling. For a filling word at the pole both walks run along the boundary and the only cell is the whole half-plane, so `RoundCell.pins` has no witness. Found and proved by group L. |
 | 2026-12-23 | A and L | 77.3, third clause (`endsFull`, `Ribbon.access`, `Ribbon.sitsIn`, `Ribbon.stopped`) | The clause compares the completed chord, stopped at its first visit of the closed landing set, in the disk of the ribbon and in every larger disk with the same two ends; the ribbon is full at both ends. As written the landing set was open, so the law of the curves that end there has total weight 0 or is not comparable, and the clause said nothing that 77.4 and 78.2 can use. Text by group A, agreed by group L on 23 December. |
 | 2026-12-23 | A and L | 68.4 | The word has a stopped profile, and the filling is taken with its order (`stoppedFilling` for `K < 8`, `highOrder` for `8 ≤ K`). As typed, the orientation of the loop in a fused cell is free at `K = 6`, and nothing can be said for a word that is not legal. Argument on paper, two readers, no disproof in Lean. |
-| 2026-12-23 | A and L | 77.4 | Agreed, not yet on `main`: both situations of the lemma, with ends, flanks and pockets controlled and `p.word` as the reference word. The second half says less than the paper until `receive` is one lift. |
-| 2026-12-23 | A and L | `retainedPair`, `singleEnds` (77.5, 78.1, 81.2) | Agreed, not yet on `main`: the time of the outer stub is read by the new `outerTime`. The old text reads the time at the wrong place. |
+| 2026-12-23 | A and L | 77.4 (new `sectorFull`, `flankFull`, `ribbonFull`, `innerFill`, `outerFill`, `keepsStubs`, `Curve.lastTime`, `Curve.outerPart`, `Curve.pocketPart`, `inStubRibbons`, `ribbonPair`, `pairSupport`, `lands`, `matchPair`, `matchSupport`) | One statement for the two situations of the lemma: two retained stubs of the first path, and two paths that end at their first attachment to the outer edge. The ends and flanks of the ribbons are full, the pockets of the second path inside the stubs have a law of their own, and the reference word of the second path is `p.word`. As written both paths had the word `bare`, the pockets were free, and only the first situation was stated. |
+| 2026-12-23 | A and L | `retainedPair`, `singleEnds` (77.5, 78.1, 81.2; new `outerTime`) | The time of the outer stub is read by the new `outerTime` (reason: the old text reads the time at the wrong place; both groups, 23 December). |
 | 2026-12-23 | A and L | 71.2 (`projectionValue`) | At a boundary point `u` the curve is mapped by `targetMap (-(value u).re)` in place of `targetMap (value u).re`. `targetMap e` sends `-e` to infinity, so as written the capacity was read from the wrong point. Found by group L, confirmed by group A; only 71.2 uses this definition. |
 | 2026-12-23 | A and L | 72.2 (`ConeProfile.Before` in place of `before`; new `circleMark`, `sideSum`, `ChordTests`, `FullChord`, `ConeComparison.Framed`, `Described`, `offTip`, `Compared`) | The path is drawn with the marked word, and `-2 < p.c` is asked. As written the path had the short word but its span was read at the positions of the long one, so the statement was false for every profile without full fusion. Each comparison now also fixes its chart and its word, describes banks and disks as in 47.2, has a field that passes any test fixed beforehand, and agrees with the given field on the filled path. |
 | 2026-12-23 | A and L | 72.0 (`Germs`, `Late` in place of `sourceGerms`, `lateComparisons`; new `sourceMean`, `SourceVersion`, `sourceRay`, `sourceLine`, `packedLog`, `ConeComparison.Carries`) | The two sides start as the source rays of the given field, in a version fixed before the sample and with the sheet. As written the field and the ray could be chosen after the sample, so the clause could be neither proved nor used. The late comparisons now carry both sides, the disks and the entrance of a disk that ends at the source; the law is `p.markedLaw`. |
@@ -107,3 +115,17 @@ Rows corrected by group A on 22 December. Group A takes group L's proofs of 10.7
 | 2026-12-23 | A and L | 76.2 (new `DiffuseLimits`) | The clause that every bead has its boundary limits is dropped. It is the hypothesis of the lemma, and the paper does not claim it. That the strip coordinates exist stays. |
 | 2026-12-23 | A and L | 76.8, conditional law in the strip (`n76_8`) | The walls and the chord are read from the ground field `sectorField p x` in place of `x.rep`, as in 46.1. The sheet of `x.rep` is chosen by the field inside the strip, so the walls of `x.rep` reveal a number that is not independent of the chord, and as written the clause was false (an argument on paper, for `K = 12`, `ρ = 2`, `μ = 0`). The other clauses keep their meaning. |
 | 2026-12-23 | A and L | 11.1, 11.2, 11.3 (`Gate.clear`; new `stretch`) | A gate is conformal on a rectangle `8a : 1` with `a` between `min δ 1` and 1, in place of `8 : 1`. As written every gate has the shape 8:1, so `departure` can hold only emptily, and 11.3, which is true, gives 11.4 and 14.1 nothing. The case `a = 1` is the old clause. Proposed by group A. |
+| 2026-12-23 | A and L | 11.3, 11.4, 14.1 (`BoxData.valid`) | A member of the compact family `K` is a simple curve from `v` to `w` in the box; it is no longer asked that its open trace misses `v` and `w`. That condition is not closed under limits, so in general no compact family of curves which all satisfy it holds the crossings of every curve that uses a label, and 11.4 needs such a family. The new clause is weaker, so 11.3 says more than before. `EndBox.across` itself stays; `EndBox.passes` uses it. Proposed by group A. |
+| 2026-12-23 | A and L | `OuterObservation`, `AnnularCut` and their σ-algebras; `OuterObservation.good`; `receivers`, `boundary`, `diskChart`, `auxiliary`, `map`, `rightBank` are now definitions | Only codes are stored. Fields that are functions on an uncountable set made the equality of two observations, or of two cuts, not measurable. The other data are determined by the codes and keep their names; `good` says what the codes must satisfy. |
+| 2026-12-23 | A and L | `AnnularCut.marked` (new `fits`, `readsTip`) | The right-hand data and the rotation of the chart are tied to the outer observation; as written they were free, so `growthLaw` was not one law. The driver is the height at which the ray's own driver reads the tip; without this 79.1 is false for a stub with a double tip, where two heights of the inner edge read the same point (an argument on paper). |
+| 2026-12-23 | A and L | `AnnularCut.receive`, `crossing`, `crossingKernel`, `disks`, `terminalWord` (new `openStrip`, `diskLift`, `diskTurn`, `edgeAngle`, `ordered`, `gap`, `takesRight`) | The receiver is one lift, read with a continuous argument of the disk coordinate in the strip; as written it could lie on the wrong side of an outer line, and its lift could change when the stub grew. The kernel is fixed for almost every ordered path. `disks` no longer accepts exchanged ends or pockets on the wrong side. `terminalWord` took an argument at real points where nothing fixes it. |
+| 2026-12-23 | A and L | `OuterTrial.success`, `remaining`, `localObserved`, `gaussianAfter`, `observationKernel` (new `AnnularCut.stubMark`, `OuterTrial.tested`) | `success` also asks that the force mark of the cut is the one of the stub. The observed set no longer contains the auxiliary paths, which would show where the moving path attaches. The boundary value is not asked where the held path lands. The test is a recorded bit, and each order of the two paths has its own field with the same law on success; the old test clause was false whenever the law was not 0. |
+| 2026-12-23 | A and L | 78.1 (new `OuterTrial.deeper`) | The conclusion also says that pairs of levels with positive probability exist, that one kernel belongs to each experiment, and that the experiment can be made with cuts of arbitrarily large modulus, which 80.4 needs. Success is read through the recorded bit. |
+| 2026-12-23 | A and L | 78.2 (new `OuterObservation.height`, `OuterObservation.matched`) | New hypothesis `(hm : I.outer.matched p)`. Without compatible receivers the data of the crossing contradict each other. |
+| 2026-12-23 | A and L | `AnnularCut.physicalMean`, `angularField`, `graphAt` (new `follows`, `RayVersion`, `localRay`, `EdgeVersion`, `pathAngle`, `halfDisc`, `edgeField`, `edgeSteps`, `edgeLine`), `twoGraphs` (new `lineOrConst`) | The ray function is fixed before the field, on nested discs, and the start on the left edge is read in a half disc. As written it was chosen after the field, so every curve passed. The mean uses continuous arguments; with principal arguments it jumped at every full turn and no graph existed. A field without a graph takes a constant curve, since it is not claimed that the lines land. |
+| 2026-12-23 | A and L | `AnnularCut.growthCut`, `grows` (new `lineBefore`, `grownAlong`, `grownIn`) | The growth uses a line that ends inside the strip, so no landing is needed, and the force mark of the new cut is fixed also at `ρ = 0`, where the law of the field does not see it. |
+| 2026-12-23 | A and L | 79.1 (new `growthMeasurable`, `restarts`, `growsAlong`) | New hypothesis `(hm : I.outer.matched p)`; without it the statement is false. New conclusions: the pair of lines is unique almost surely; the growth is measurable in the cut and the level; after the growth the test of success is the same at every level; the grown cut continues the stub along the first crossing. Sections 80 and 81 need them. The last one and the order of the quantifiers in `restarts` were proposed by group L. |
+| 2026-12-23 | A and L | 80.1, 80.2, 80.3 | New hypothesis `(hm : M.matched p)`; without it 80.3 is false. In 80.1 every line of the second path that ends before the outer edge visits the new tip at most once, and 80.2 uses `grownIn`, both because it is not claimed that the lines reach the edge. |
+| 2026-12-23 | A and L | `OuterObservation.diskMean`, `AnnularCut.diskField`, `OuterObservation.diskFieldAtZero`, `markedHistory` | The boundary values of the mean are asked at one turn of the circle; no function met the old condition for a step function. The field in the disk had one term with the argument too much. The history has the field on the region without 0, as in the paper (proposed by group L). |
+| 2026-12-23 | A and L | 80.4 (`gaussianSteps`, `unselectedEntrance`) | New hypothesis `(hm : M.matched p)`, and the first level is large, as in the paper. The Brownian motion lives on some probability space; as written it was chosen by a condition that nothing meets. The second clause of `unselectedEntrance` relates the cuts of one history and not only their laws (proposed by group L). |
+| 2026-12-23 | A and L | 80.5 | New hypotheses `(hm : M.matched p)` and `(hs : selectedTransitions p M s μ)`; without the second nothing says that the cuts belong to the observation `M`. The law of the field is compared on the disk without 0; at 0 a point mass could be added to the field, so the old clause was false. New clause `AEMeasurable L ζ`: without it the mixture of the laws `L` over `ζ` says nothing. |

@@ -22,18 +22,19 @@ def selectedTransitions (p : PairParameters) (M : OuterObservation)
 def removeSelection (p : PairParameters) (μ : Measure AnnularCut) :=
   μ.withDensity fun I => (I.successProbability p)⁻¹
 
-abbrev markedHistory (M : OuterObservation) := (ℕ → AnnularCut) × Fld (win (pt ⁻¹' M.region))
+abbrev markedHistory (M : OuterObservation) := (ℕ → AnnularCut) × Fld (win (pt ⁻¹' (M.region \ {pt 0})))
 
 def gaussianSteps (p : PairParameters) (s : ℕ → ℝ)
     (ζ : Measure ℝ) (R : Measure (ℕ → AnnularCut)) :=
   let C := fun (I : ℕ → AnnularCut) n => (I n).slope p
   let c := fun I => limUnder atTop (C I)
-  (∀ᵐ I ∂R, Tendsto (C I) atTop (𝓝 (c I))) ∧ R.map c = ζ ∧
+  (∀ᵐ I ∂ R, Tendsto (C I) atTop (𝓝 (c I))) ∧ R.map c = ζ ∧
     ∀ n (f : ℝ × (Fin (n+1) → ℝ) → ℝ≥0∞), Measurable f →
-      (∫⁻ I, f (c I,fun i => C I i) ∂R) =
+      (∫⁻ I, f (c I,fun i => C I i) ∂ R) =
         ∫⁻ b, ∫⁻ X, f (b,fun i => b+X ((s i)⁻¹.toNNReal))
           ∂Classical.epsilon (fun P : Measure (ℝ≥0 → ℝ) =>
-            IsBrownianReal (fun u B => B u) P) ∂ζ
+            ∃ (N : Experiment) (B : ℝ≥0 → N.space → ℝ),
+              IsBrownianReal B N.law ∧ HasLawOn N.law (fun ω u => B u ω) P) ∂ζ
 
 def unselectedEntrance (p : PairParameters) (M : OuterObservation)
     (s : ℕ → ℝ) (μ : ℕ → Measure AnnularCut) (R : Measure (markedHistory M)) :=
@@ -44,8 +45,8 @@ def unselectedEntrance (p : PairParameters) (M : OuterObservation)
     (∀ C : ℝ, (ν n) {J | |J.slope p| ≤ C} < ⊤) ∧
     Conditional R (fun x => I x n) id
       (fun J Q => HasLawOn Q (fun x => restrictField J.window (h x)) (J.gaussian p))) ∧
-  (∀ i n, i < n → ν i = Measure.bind (ν n) (fun J => J.growthLaw p (s i))) ∧
-  (∀ᵐ x ∂R, (∀ n, (I x n).modulus = s n) ∧
+  (∀ i n, i < n → Given R (fun x => I x n) (fun x => I x i) (fun J => J.growthLaw p (s i))) ∧
+  (∀ᵐ x ∂ R, (∀ n, (I x n).modulus = s n) ∧
     (⋃ n, (I x n).region) = M.region \ {pt 0} ∧
     ∀ i n, i < n → (I x n).stub.StrictPrefix (I x i).stub) ∧
   (∀ n, (R.withDensity (fun x => (I x n).successProbability p)).map (fun x => I x n) = μ n)
@@ -56,10 +57,9 @@ def annularLimit (p : PairParameters) (x : ℕ → AnnularCut) :=
 def OuterObservation.regularDisk (p : PairParameters) (M : OuterObservation) (c : ℝ) :=
   gffLaw dWin (fun z => M.diskMean p z+c*Real.log (‖z‖⁻¹))
 
-def OuterObservation.diskFieldAtZero (p : PairParameters) (M : OuterObservation)
-    (h : Fld (win (pt ⁻¹' M.region))) :=
-  let F := localCoord M.diskChart
-  pullAdd dWin F (fun z => -chi p.q*(deriv F z).arg + AnnularCut.γ p*(z.arg-(F z).arg)) h
+def OuterObservation.diskFieldAtZero (_p : PairParameters) (M : OuterObservation)
+    (h : Fld (win (pt ⁻¹' (M.region \ {pt 0})))) :=
+  pullAdd (win (D \ {0})) (localCoord M.diskChart) (fun _ => 0) h
 
 def AnnularCut.geometricRay (I : AnnularCut) :=
   Classical.epsilon fun e : PlaneRay => e.geometricTo I.time ∧ I.stub = e.prefixTo I.time

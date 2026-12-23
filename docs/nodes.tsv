@@ -320,15 +320,15 @@ node	declaration	title	file	state	external_theorems
 71.6	IGBlueprint.n71_6	Exchange of shores at twelve	IGBlueprint/S71Summary.lean	strict	
 71.7	IGBlueprint.n71_7	Failure of the enlarged window at eight	IGBlueprint/S71Summary.lean	strict	
 72.0	IGBlueprint.n72_0	Conical bank germs without fusion	IGBlueprint/S72Cone.lean	strict	
-72.1	IGBlueprint.n72_1	Proper conical duality	IGBlueprint/S72Cone.lean	open	
+72.1	IGBlueprint.n72_1	Proper conical duality	IGBlueprint/S72Cone.lean	strict	
 72.2	IGBlueprint.n72_2	Local comparison of the conical radial path	IGBlueprint/S72Cone.lean	strict	
 72.3	IGBlueprint.n72_3	Current disk at first increasing collision	IGBlueprint/S72Collision.lean	strict	
 72.4	IGBlueprint.n72_4	Records in the collision disk	IGBlueprint/S72Collision.lean	strict	
 72.5	IGBlueprint.n72_5	Geometry and restart on the old conical lap	IGBlueprint/S72Collision.lean	strict	
-72.6	IGBlueprint.n72_6	Conical gluing across the fresh interval	IGBlueprint/S72Collision.lean	open	
-72.7	IGBlueprint.n72_7	The closing point in the two force regimes	IGBlueprint/S72Collision.lean	open	
-72.8	IGBlueprint.n72_8	Locality of the full proper conical banks	IGBlueprint/S72Collision.lean	open	
-72.9	IGBlueprint.n72_9	Proper-domain counterexamples at eight	IGBlueprint/S72Threshold.lean	open	
+72.6	IGBlueprint.n72_6	Conical gluing across the fresh interval	IGBlueprint/S72Collision.lean	strict	
+72.7	IGBlueprint.n72_7	The closing point in the two force regimes	IGBlueprint/S72Collision.lean	strict	
+72.8	IGBlueprint.n72_8	Locality of the full proper conical banks	IGBlueprint/S72Collision.lean	strict	
+72.9	IGBlueprint.n72_9	Proper-domain counterexamples at eight	IGBlueprint/S72Threshold.lean	strict	
 72.10	IGBlueprint.n72_10	Total half-plane prescription in IV 4.8	IGBlueprint/S72Threshold.lean	strict	
 72.11	IGBlueprint.n72_11	Threshold on an old outer bank	IGBlueprint/S72Threshold.lean	strict	
 73.1	IGBlueprint.n73_1	Changing parameters on a finite interval	IGBlueprint/S73Changes.lean	strict	
@@ -353,10 +353,10 @@ node	declaration	title	file	state	external_theorems
 77.1	IGBlueprint.n77_1	Ordered classification for IV 5.1	IGBlueprint/S77Ordered.lean	open	
 77.2	IGBlueprint.n77_2	Exterior of a singly visited cut	IGBlueprint/S77Ordered.lean	strict	
 77.3	IGBlueprint.n77_3	Support and equivalence of chordal traversals	IGBlueprint/S77Support.lean	strict	
-77.4	IGBlueprint.n77_4	Constancy with fixed stubs and sector	IGBlueprint/S77Support.lean	open	
-77.5	IGBlueprint.n77_5	Two retained ends suffice for common functions	IGBlueprint/S77Ordered.lean	open	
+77.4	IGBlueprint.n77_4	Constancy with fixed stubs and sector	IGBlueprint/S77Support.lean	strict	
+77.5	IGBlueprint.n77_5	Two retained ends suffice for common functions	IGBlueprint/S77Ordered.lean	strict	
 78.1	IGBlueprint.n78_1	Two observed outer continuations	IGBlueprint/S78Annulus.lean	open	
-78.2	IGBlueprint.n78_2	Uniqueness of the annular crossing law	IGBlueprint/S78Annulus.lean	open	
+78.2	IGBlueprint.n78_2	Uniqueness of the annular crossing law	IGBlueprint/S78Annulus.lean	strict	
 79.1	IGBlueprint.n79_1	The Gaussian annulus experiment	IGBlueprint/S79Gaussian.lean	open	
 80.1	IGBlueprint.n80_1	Annular clock and regular cuts	IGBlueprint/S80Clock.lean	open	
 80.2	IGBlueprint.n80_2	A Gaussian slope	IGBlueprint/S80Clock.lean	open	

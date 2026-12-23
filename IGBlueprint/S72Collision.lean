@@ -9,6 +9,8 @@ import IGBlueprint.S42First
 import IGBlueprint.S46Strip
 import IGBlueprint.Lib.N72_4FinFstTop
 import IGBlueprint.Lib.N72_5Fin
+import IGBlueprint.Lib.N72_7FinTop
+import IGBlueprint.Lib.N72_8FinClosed
 
 set_option autoImplicit false
 noncomputable section
@@ -65,7 +67,7 @@ theorem _root_.IGBlueprint.n72_6 (p : ConeProfile) (hp : p.good) (hr : p.a₀ �
       (fun Z J => p.componentLaw Z J ∧
         ∀ᵐ x ∂J, ∀ B, joinsAt p x B → ∀ C ∈ Z.disks,
           B.prior C (p.lift x) → ∃ f : RoundCell, CriticalComponentLaw p Z C f J) := by
-  sorry
+  exact (Lib.N72_8Fin.n72_6_top Lib.N33_2.MarkedSplit n34_2 n34_3 n34_4 n25_6 n35_3 n42_2 n46_1) p hp hr hc
 
 theorem _root_.IGBlueprint.n72_7 (p : ConeProfile) (hp : p.good) (hr : p.a₀ ≤ p.r)
     (hc : p.c < avoid p.K) (T : WalkTests) (hT : T.Full (dual p.K)) :
@@ -82,7 +84,7 @@ theorem _root_.IGBlueprint.n72_7 (p : ConeProfile) (hp : p.good) (hr : p.a₀ �
           p.Visit T x .left (Z .left) t ∧
           ∃ v ∈ Ioo (0 : ℝ) t, (Z .left).run v = d.embed (realPt (1+d.foot)) ∧
             ((Z .left).part v t).map F = (d.lap.between q d.lap.finish).map F) := by
-  sorry
+  exact (Lib.N72_7Fin.n72_7_of Lib.N33_2.MarkedSplit n34_2 n34_3 n34_4 n25_6 n35_3 n42_2 n46_1) p hp hr hc T hT
 
 /-- The banks start as the source rays and follow the walks of their angles. Their exits from
 windows are local: on one almost sure set for all windows, and with a measurable map for each. -/
@@ -96,7 +98,7 @@ theorem _root_.IGBlueprint.n72_8 (p : ConeProfile) (hp : p.good) (hr : p.a₀ �
           p.exitCode U s x = p.exitCode U s y) ∧
     ∀ (U : Window) (s : Side),
       Recovers p.markedLaw (fun x => restrictField (U ⊓ dWin) (p.signed x)) (p.exitCode U s) := by
-  sorry
+  exact (Lib.N72_8Fin.n72_8_top Lib.N33_2.MarkedSplit n34_2 n34_3 n34_4 n25_6 n35_3 n42_2 n46_1) p hp hr
 
 end ConeCollision
 end IGBlueprint
