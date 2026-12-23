@@ -13,10 +13,20 @@ import IGBlueprint.QScratch.E4Arrive
 Values. A conformal chart `φ` of a component of the complement of the lines, `a` a continuous argument of `φ'`. The
 pulled back harmonic part `g ∘ φ - chi * a` has, on an interval of the real line which `φ` sends along a line of angle
 `θ`, the value `-lam - θ chi` if the line is run forward there (the component is on its left) and `lam - θ chi` if
-backward, up to `2 π chi k`. `τ`, the time on the line, is asked continuous: the whole piece of the line between two
-of its times bounds the component. For `φ = id` and the two walls (`q` run forward, `q + 1` run backward) this is the
-convention of `side_values`. The integer `k` is one per interval. It is not tied across two intervals of one line
-which a self-touch separates (possible for `8/3 < κ`).
+backward, up to `2 π chi k`. For `φ = id` and the two walls (`q` run forward, `q + 1` run backward) this is the
+convention of `side_values`. `τ`, the time on the line, is asked continuous: the whole piece of the line between two
+of its times bounds the component.
+
+The integers (`Ties`). `X` starts on a wall and takes the integer of the wall there (`StartTie`). `L` and `Lh` take
+theirs where they land on the wall with gap zero, both sides (`LandTie`); `Cn` leaves the wall there (`StartTie`); so
+these are asked only on a gap zero landing, as on success. At the merge point `X` and `L` are tied across the cusp
+(`CuspTie`) and along the other bank of `X` (`JoinTie`), and `L` with `Cn` likewise. No two walls are tied, nothing
+across the pole of the chart, and no `k` of an inner line is asked to be that of the walls.
+
+Self-touches (`8/3 < κ`): no clause. A component which reaches the tied end of a line sees the line as two arms from
+that end to one access point (lem:exteriorword), `τ` continuous on each; the only jump of `2 π chi` is at the access,
+and both arms are tied at the end. Pockets cut off by a line are in no chamber of `FlowPart`. `cross_law` has to prove
+both of the chambers it takes.
 -/
 
 set_option autoImplicit false
@@ -45,7 +55,80 @@ def SideValues (q : ℝ) (T : Set ℂ) (g : ℂ → ℝ) (c : Curve) (θ : ℝ) 
       Tendsto (fun u => g (φ u) - chi q * a u) (𝓝[H] (x : ℂ))
         (𝓝 (lam q - θ * chi q + 2 * π * chi q * (k : ℝ))))
 
-/-- `CutLocal` with the values on the sides of the four lines. -/
+/-! ### 1b. The integers: ties at the corners (CHECK-CrossValues-s1.md (b)) -/
+
+/-- `φ`, `a`: a conformal chart of a component of the complement of `T` with an argument of `φ'`. -/
+def IsChart (T : Set ℂ) (φ : ℂ → ℂ) (a : ℂ → ℝ) : Prop :=
+  ∃ z₀ ∈ H \ T, DifferentiableOn ℂ φ H ∧ InjOn φ H ∧ φ '' H = connectedComponentIn (H \ T) z₀ ∧ Lift H φ a
+
+/-- The value of `g ∘ φ - chi * a` on the interval `(s, t)`. -/
+def HasVal (q : ℝ) (g : ℂ → ℝ) (φ : ℂ → ℂ) (a : ℂ → ℝ) (s t v : ℝ) : Prop :=
+  ∀ x ∈ Ioo s t, Tendsto (fun u => g (φ u) - chi q * a u) (𝓝[H] (x : ℂ)) (𝓝 v)
+
+/-- `φ` sends `(s, t)` along the line `c` at the times `τ`. -/
+def OnLine (φ : ℂ → ℂ) (c : Curve) (τ : ℝ → ℝ) (s t : ℝ) : Prop :=
+  ContinuousOn τ (Ioo s t) ∧ ∀ x ∈ Ioo s t, φ x ∈ H ∧ τ x ∈ Icc (0 : ℝ) 1 ∧ pt (φ x) = c.run (τ x)
+
+def RunsFwd (φ : ℂ → ℂ) (c : Curve) (s t : ℝ) : Prop := ∃ τ, OnLine φ c τ s t ∧ StrictMonoOn τ (Ioo s t)
+def RunsBwd (φ : ℂ → ℂ) (c : Curve) (s t : ℝ) : Prop := ∃ τ, OnLine φ c τ s t ∧ StrictAntiOn τ (Ioo s t)
+
+/-- `φ` sends `(s, t)` into the walls, and the argument there is `2 π m`. -/
+def OnWall (φ : ℂ → ℂ) (a : ℂ → ℝ) (s t : ℝ) (m : ℤ) : Prop :=
+  ∀ x ∈ Ioo s t, (φ x).im = 0 ∧ Tendsto a (𝓝[H] (x : ℂ)) (𝓝 (2 * π * (m : ℝ)))
+
+/-- A line which starts on a wall (`X` at 0, `Cn` at the hit of the seed line): its integer is that of the wall next to
+it. -/
+def StartTie (q : ℝ) (T : Set ℂ) (g : ℂ → ℝ) (c : Curve) (θ : ℝ) : Prop :=
+  ∀ φ a, IsChart T φ a → ∀ s x0 t : ℝ, s < x0 → x0 < t → ContinuousOn φ (H ∪ (fun x : ℝ => (x : ℂ)) '' Ioo s t) →
+    pt (φ x0) = c.run 0 → ∀ m : ℤ,
+      (OnWall φ a s x0 m → RunsFwd φ c x0 t →
+        HasVal q g φ a x0 t (-lam q - θ * chi q - 2 * π * chi q * (m : ℝ))) ∧
+      (RunsBwd φ c s x0 → OnWall φ a x0 t m →
+        HasVal q g φ a s x0 (lam q - θ * chi q - 2 * π * chi q * (m : ℝ)))
+
+/-- The ray `γ` from `z` lands on the wall at `y` with gap zero (the index of `GapZero`). -/
+def GapLands (z : ℂ) (γ : Ray) (y : ℝ) : Prop :=
+  y ≠ 0 ∧ Ray.lands hWin z γ (realPt y) ∧ (Passage.ray hWin z γ 1 0).terminalIndex y (if 0 < y then 0 else 1)
+
+/-- A line which lands on the wall at `y` with gap zero: the integers of both its sides there. The shift by one turn on
+one side is the turn of the argument along the slit; on the side where the line goes on into the wall there is none. -/
+def LandTie (q : ℝ) (T : Set ℂ) (g : ℂ → ℝ) (c : Curve) (θ y : ℝ) : Prop :=
+  ∀ φ a, IsChart T φ a → ∀ s x0 t : ℝ, s < x0 → x0 < t → ContinuousOn φ (H ∪ (fun x : ℝ => (x : ℂ)) '' Ioo s t) →
+    φ x0 = (y : ℂ) → ∀ m : ℤ,
+      (OnWall φ a s x0 m → RunsBwd φ c x0 t →
+        HasVal q g φ a x0 t (lam q - θ * chi q - 2 * π * chi q * ((m : ℝ) + if 0 < y then 1 else 0))) ∧
+      (RunsFwd φ c s x0 → OnWall φ a x0 t m →
+        HasVal q g φ a s x0 (-lam q - θ * chi q - 2 * π * chi q * ((m : ℝ) - if 0 < y then 0 else 1)))
+
+/-- The cusp between two lines of angle 0 which merge at `z`: the first run forward, the second backward. -/
+def CuspTie (q : ℝ) (T : Set ℂ) (g : ℂ → ℝ) (c₁ c₂ : Curve) (z : Sph) : Prop :=
+  ∀ φ a, IsChart T φ a → ∀ s x0 t : ℝ, s < x0 → x0 < t → ContinuousOn φ (H ∪ (fun x : ℝ => (x : ℂ)) '' Ioo s t) →
+    pt (φ x0) = z → RunsFwd φ c₁ s x0 → RunsBwd φ c₂ x0 t → ∃ k : ℤ,
+      HasVal q g φ a s x0 (-lam q - 2 * π * chi q * (k : ℝ)) ∧
+      HasVal q g φ a x0 t (lam q - 2 * π * chi q * ((k : ℝ) + 1))
+
+/-- `c₂` goes on from `z` as the same line of angle 0 as `c₁`: no jump on a side which passes `z`. -/
+def JoinTie (q : ℝ) (T : Set ℂ) (g : ℂ → ℝ) (c₁ c₂ : Curve) (z : Sph) : Prop :=
+  ∀ φ a, IsChart T φ a → ∀ s x0 t : ℝ, s < x0 → x0 < t → ContinuousOn φ (H ∪ (fun x : ℝ => (x : ℂ)) '' Ioo s t) →
+    pt (φ x0) = z →
+      (RunsFwd φ c₁ s x0 → RunsFwd φ c₂ x0 t → ∃ k : ℤ,
+        HasVal q g φ a s x0 (-lam q - 2 * π * chi q * (k : ℝ)) ∧
+        HasVal q g φ a x0 t (-lam q - 2 * π * chi q * (k : ℝ))) ∧
+      (RunsBwd φ c₂ s x0 → RunsBwd φ c₁ x0 t → ∃ k : ℤ,
+        HasVal q g φ a s x0 (lam q - 2 * π * chi q * (k : ℝ)) ∧
+        HasVal q g φ a x0 t (lam q - 2 * π * chi q * (k : ℝ)))
+
+/-- The ties for the lines of one field: `X` the boundary line, `X'` the same stopped, `L` the seed line with its ray
+`γm` from `zm`, `Cn` its continuation, `Lh` with its ray `γh` from `zh` the line of the held copy. -/
+def Ties (q θ : ℝ) (T : Set ℂ) (g : ℂ → ℝ) (X X' L Cn Lh : Curve) (zm : ℂ) (γm : Ray) (zh : ℂ) (γh : Ray) : Prop :=
+  StartTie q T g X' 0 ∧
+  (∀ y, GapLands zm γm y → LandTie q T g L 0 y ∧ StartTie q T g Cn 0) ∧
+  (∀ y, GapLands zh γh y → LandTie q T g Lh θ y) ∧
+  JoinTie q T g L Cn L.finish ∧
+  (∀ t ∈ Ico (0 : ℝ) 1, L.run t = X'.finish → L.run t ≠ L.finish → L.run '' Icc t 1 ⊆ X.trace →
+    CuspTie q T g X' L X'.finish ∧ CuspTie q T g L X' X'.finish ∧ JoinTie q T g X' L X'.finish)
+
+/-- `CutLocal` with the values on the sides of the four lines and the ties. -/
 def CutValued (j σ : Bool) (zm zh : ℂ) (Cn : HField → Curve) (C : Set Sph) : Prop :=
   let w := movingWord p j
   let K := fun h : HField =>
@@ -60,7 +143,9 @@ def CutValued (j σ : Bool) (zm zh : ℂ) (Cn : HField → Curve) (C : Set Sph) 
       SideValues p.q (T (K h)) (g (K h)) (Ray.limitPath hWin zm (K h).1.1) 0 ∧
       SideValues p.q (T (K h)) (g (K h)) (K h).1.2.1 0 ∧
       SideValues p.q (T (K h)) (g (K h)) (Ray.limitPath hWin zh (K h).1.2.2) (turn p j σ) ∧
-      SideValues p.q (T (K h)) (g (K h)) (K h).2 0
+      SideValues p.q (T (K h)) (g (K h)) (K h).2 0 ∧
+      Ties p.q (turn p j σ) (T (K h)) (g (K h)) (graphPath p.q w h) (K h).2 (Ray.limitPath hWin zm (K h).1.1)
+        (K h).1.2.1 (Ray.limitPath hWin zh (K h).1.2.2) zm (K h).1.1 zh (K h).1.2.2
 
 /-- Piece: `LinesLocal` with the values. -/
 def LinesValued : Prop :=
@@ -113,7 +198,9 @@ def fieldMerged (j n : Bool) (sm sh : ℂ) (B : Set (Curve × Curve × Curve × 
          (Xm, ((seedCurve p.q w um 0 h.1).through Xm.trace).map (atInfinity lm.project),
            ((seedCurve p.q w uh (turn p j (flag j (!n))) h.2).through Xh.trace).map (atInfinity lh.project), Xh) ∈ B}
 
-/-- Piece (with `one_field`): the gap zero experiments are among the merged fields. -/
+/-- Piece: the gap zero experiments are among the merged fields. It does not follow from the statement of `one_field`,
+which identifies curves only: `LandsGapZero` reads the index of the ray. It is proved with the coupling of the ray and
+the field which proves `one_field`. -/
 theorem success_merged (hp : p.good) (hP : OrderedResampling p P) (j n : Bool) (sm sh : ℂ) (A : Set Curve)
     (hA : MeasurableSet A) (B : Set (Curve × Curve × Curve × Curve)) (hB : MeasurableSet B) :
     let S := {x : DirectedPair | pr x j ∈ A ∧ (∃ l, gapLensProp (heldLift (pr x j)) sm l) ∧
