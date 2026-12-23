@@ -477,7 +477,7 @@ theorem margin_core {B : EndBox} (hB : B.valid) {T : Tube} {e : End} {L : ℝ} (
     exact ⟨z, ⟨hz, hzr, hzi.le⟩, hzp⟩
 
 /-- What the margin uses of the box of a shape. -/
-theorem box_facts {J : Junction} (hJ : J.OK) {κ : Shape} (hκ : J.allows κ) :
+theorem margin_box_facts {J : Junction} (hJ : J.OK) {κ : Shape} (hκ : J.allows κ) :
     N11_4.LabelBox (J.box κ).X J.e J.N J.H (J.box κ).F ∧ N11_4.Inner (J.box κ).F ∧
       (∃ n : ℝ, 8 ≤ n ∧ N11_4.Through (J.box κ).X.broad J.e J.L n) ∧
       compactCurves (J.box κ).K ∧ ∀ c ∈ (J.box κ).K,
@@ -508,7 +508,7 @@ theorem margin_sets {J₀ J₁ : Junction} (hE : MidChord.Ends J₀ J₁) {κ : 
       ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
         ((J₀.box κ).F.box.toV (x.past J₀ κ)).trace ∩ closure half ⊆ P ∧
         ∀ m, x.Arc J₀ J₁ κ m → (zoomEnd J₀.e (x.height₀ J₀ κ) m).trace ⊆ M := by
-  obtain ⟨hlb, hin, ⟨n, hn, hth⟩, hK, hmem⟩ := box_facts hE.ok₀ hκ
+  obtain ⟨hlb, hin, ⟨n, hn, hth⟩, hK, hmem⟩ := margin_box_facts hE.ok₀ hκ
   obtain ⟨hB, -, -, -, -, -, -, hcr, hgood, -⟩ := hlb.valid
   have hL := hE.ok₀.pos
   have hout : (J₀.box κ).F.outer = (J₀.box κ).X.broad := hlb.outer
