@@ -372,8 +372,9 @@ theorem cutMap_unique (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData
   have hfc1 : f c = 1 := by
     have hm : Tendsto (fun z => c * z) (𝓝[A] 1) (𝓝[cAnn r] c) := by
       refine tendsto_nhdsWithin_iff.2 ⟨?_, eventually_nhdsWithin_of_forall fun z hz => ?_⟩
-      · have := ((continuous_const.mul continuous_id : Continuous fun z => c * z).tendsto 1)
-        simp only [id_eq, mul_one] at this
+      · have : Tendsto (fun z : ℂ => c * z) (𝓝 1) (𝓝 c) := by
+          have h := (continuous_const_mul c).tendsto (1 : ℂ)
+          rwa [mul_one] at h
         exact this.mono_left nhdsWithin_le_nhds
       · have : ‖c * z‖ = ‖z‖ := by rw [norm_mul, hc, one_mul]
         exact ⟨this.symm ▸ hz.1.le, this.symm ▸ hz.2.le⟩

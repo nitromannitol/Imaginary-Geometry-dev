@@ -9,7 +9,7 @@ from `SphereRiemann.exists_extended`. -/
 noncomputable section
 
 namespace IGBlueprint.Lib.N78_RingMap
-open IGBlueprint Set Metric Complex
+open IGBlueprint Set Metric Complex Filter Topology
 open scoped ComplexConjugate
 open IGBlueprint.Lib.RingGrowth IGBlueprint.Lib.GrownRing
 open IGBlueprint.Lib.N30_1FinKoebe (Ann)
@@ -59,8 +59,7 @@ theorem mob_neg_mob (ha : ‖a‖ < 1) (hz : ‖z‖ ≤ 1) : mob (-a) (mob a z)
     field_simp
     ring
   have h2 : mob a z - -a = z * (1 - conj a * a) / (1 - conj a * z) := by
-    rw [mob, eq_div_iff hd]
-    field_simp
+    rw [mob, eq_div_iff hd, sub_neg_eq_add, add_mul, div_mul_cancel₀ _ hd]
     ring
   show (mob a z - -a) / (1 - conj (-a) * mob a z) = z
   rw [h1, h2, div_div_div_cancel_right₀ hd, mul_div_cancel_right₀ _ h0]
@@ -162,7 +161,7 @@ theorem isOpen_image {g : ℂ → ℂ} {O s : Set ℂ} (hO : IsOpen O) (hg : Dif
 /-- The inverse of a holomorphic injective function is continuous. -/
 theorem continuousOn_invFunOn {g : ℂ → ℂ} {O : Set ℂ} (hO : IsOpen O) (hg : DifferentiableOn ℂ g O)
     (hi : InjOn g O) : ContinuousOn (Function.invFunOn g O) (g '' O) := by
-  rw [continuousOn_iff']
+  rw [_root_.continuousOn_iff']
   intro t ht
   refine ⟨g '' (t ∩ O), isOpen_image hO hg hi (ht.inter hO) inter_subset_right, ?_⟩
   ext w

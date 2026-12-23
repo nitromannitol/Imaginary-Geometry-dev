@@ -68,7 +68,7 @@ theorem liftCurve_props {I : AnnularCut} (hm : 0 < I.modulus) {s : Bool} {X : Cu
   set F : ℝ → Sph := fun u => pt (β u) with hFdef
   have hF : ContinuousOn F unitInterval := OnePoint.continuous_coe.comp_continuousOn h.cont
   have hFi : InjOn F unitInterval := fun u hu v hv e => h.inj hu hv (OnePoint.coe_injective e)
-  obtain ⟨ψ, hψ, hrun⟩ := IGBlueprint.Lib.N29_7FinRun.run_ofFun hF hFi
+  obtain ⟨ψ, hψ, hrun⟩ := IGBlueprint.Lib.N29_7Fin.run_ofFun hF hFi
   have hrun' : ∀ u ∈ unitInterval, (liftCurve β).run u = pt (β (ψ u)) := hrun
   have I0 : (0:ℝ) ∈ unitInterval := ⟨le_rfl, zero_le_one⟩
   have I1 : (1:ℝ) ∈ unitInterval := ⟨zero_le_one, le_rfl⟩
@@ -85,7 +85,7 @@ theorem liftCurve_props {I : AnnularCut} (hm : 0 < I.modulus) {s : Bool} {X : Cu
       rw [Complex.closure_preimage_re, closure_Ioo hm.ne]
     rw [← e]
     exact image_closure_subset_closure_image OnePoint.continuous_coe
-  refine ⟨IGBlueprint.Lib.N11_3FinStp.simple_ofFun hF hFi, hstart, hfin, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨IGBlueprint.Lib.N11_3Fin.simple_ofFun hF hFi, hstart, hfin, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨u, hu, rfl⟩
     rw [hrun' u hu]
     exact hstrip ⟨_, h.closed _ (hψ.maps hu), rfl⟩
@@ -130,7 +130,7 @@ theorem liftCurve_props {I : AnnularCut} (hm : 0 < I.modulus) {s : Bool} {X : Cu
       unfold Curve.map Curve.ofFun
       simp only [e2]
     rw [e1]
-    exact IGBlueprint.Lib.CurvePartClock.ofFun_comp hXc (fun u hu => hψ.maps hu) hψ.cont
+    exact IGBlueprint.Lib.N5_2.ofFun_comp hXc (fun u hu => hψ.maps hu) hψ.cont
       hψ.mono.monotoneOn hψ.zero hψ.one
   · rintro _ ⟨⟨u, hu, rfl⟩, hne⟩
     have hu0 : u ≠ 0 := fun e => hne (by rw [e]; rfl)
@@ -147,10 +147,10 @@ theorem append_lifted {I : AnnularCut} {s : Bool} {X : Curve} {t₁ t₂ : ℝ} 
       (X.part t₁ t₂).finish pole) = X.after (X.through {(X.part t₁ t₂).start}) := by
   have hL : 0 < IGBlueprint.Lib.N1_1.Lc X := IGBlueprint.Lib.N1_1.Lc_pos_of_ne h.ne
   have e1 : X.through {(X.part t₁ t₂).start} = X.part 0 t₁ := by
-    rw [IGBlueprint.Lib.N47_3FinCrv.run_part_zero, hstart]
+    rw [IGBlueprint.Lib.N47_3Fin.run_part_zero, hstart]
     show X.part 0 (X.firstTime {startPt I s}) = _
     rw [← h.first]
-  rw [e1, IGBlueprint.Lib.N47_3FinCrv.run_part_one]
+  rw [e1, IGBlueprint.Lib.N47_3Fin.run_part_one]
   exact IGBlueprint.Lib.N78_Append.append_eq hL ⟨h.times.1, h.times.2.1.trans h.times.2.2⟩
     h.times.2.1 h.times.2.2 h.tail
 
@@ -214,11 +214,15 @@ theorem crossing_of_lifts {I : AnnularCut} (hm : 0 < I.modulus)
       ((liftCurve β₁).map (I.logPoint ∘ value)).finish pole) = X₁.after (X₁.through
         {((liftCurve β₁).map (I.logPoint ∘ value)).start})
     rw [map1]
-    exact append_lifted h₁ run1
+    have e := append_lifted h₁ run1
+    simp only [Bool.false_eq_true, ↓reduceIte] at e
+    exact e
   · show ((liftCurve β₂).map (I.logPoint ∘ value)).join (I.outer.paths.2.between
       ((liftCurve β₂).map (I.logPoint ∘ value)).finish pole) = X₂.after (X₂.through
         {((liftCurve β₂).map (I.logPoint ∘ value)).start})
     rw [map2]
-    exact append_lifted h₂ run2
+    have e := append_lifted h₂ run2
+    simp only [↓reduceIte] at e
+    exact e
 
 end IGBlueprint.Lib.N78_CrossPath
