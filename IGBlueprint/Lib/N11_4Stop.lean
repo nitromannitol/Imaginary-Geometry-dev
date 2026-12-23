@@ -78,23 +78,39 @@ theorem stop_clauses {A : ArcLabel} {e : End} {N : ℕ} {H : ℝ} {F : BoxData}
   · rw [hF.box]; exact h.2.1
   · rw [hF.box]; exact h.2.2
 
-/-- A region whose closure holds the path drawn so far meets the area of the box. -/
-theorem stop_meets {F : BoxData} (hI : Inner F) {N : ℕ} {H : ℝ}
-    (hF : N11_4R.boxValid F N H) {c : Curve} (hK : c.through F.box.w ∈ F.K)
-    {Ω : Set Sph} (hc : c.trace ⊆ closure Ω) : (Ω ∩ F.box.area).Nonempty := by
+/-- A region whose closure holds the end of a member of the box family meets the area of the
+box. -/
+theorem meets_of_mem {F : BoxData} (hI : Inner F) {N : ℕ} {H : ℝ} (hF : N11_4R.boxValid F N H)
+    {b : Curve} (hK : b ∈ F.K) {Ω : Set Sph} (hc : b.finish ∈ closure Ω) :
+    (Ω ∩ F.box.area).Nonempty := by
   obtain ⟨η, hη, hn, hp, hfin⟩ := hI.corridor
   have ho : IsOpen (F.small.patch 0) := hF.2.2.2.2.1.2 0 (by rw [hn]; norm_num)
-  have hsub : (c.through F.box.w).trace ⊆ c.trace := by
-    refine (Lib.N4_1.trace_through_subset c _).trans ?_
-    rintro _ ⟨t, ht, rfl⟩
-    exact ⟨t, ⟨ht.1, ht.2.trans (Lib.N4_1.firstTime_mem c _).2⟩, rfl⟩
-  have hx : (c.through F.box.w).finish ∈ c.trace := hsub ⟨1, unitInterval.one_mem, rfl⟩
-  obtain ⟨y, hy, hyΩ⟩ := mem_closure_iff.1 (hc hx) _ ho (hfin _ hK)
+  obtain ⟨y, hy, hyΩ⟩ := mem_closure_iff.1 hc _ ho (hfin _ hK)
   refine ⟨y, hyΩ, ?_⟩
   rw [hp] at hy
   refine image_mono (fun z (hz : z ∈ tipPatch η) => ?_) hy
   obtain ⟨⟨h1, h2⟩, h3⟩ := hz
   exact ⟨⟨by linarith, by linarith⟩, by linarith [hη.1]⟩
+
+/-- A walk that uses its label, stopped at its first hit of `w`, is a front of the box family. -/
+theorem stop_front {A : ArcLabel} {e : End} {N : ℕ} {H : ℝ} {F : BoxData}
+    (hF : LabelBox A e N H F) {c : Curve} (hh : halfChord c) (hs : c.Simple)
+    (hu : A.uses e false c) : F.front (F.box.toW (e.outward c)) := by
+  have hB : A.B.valid := hF.box ▸ hF.valid.1
+  have hK := hF.crossing c hh hs hu
+  have h := hu.1
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> rw [hF.box]
+  · exact (N11_3Fin.toW_idem hB _).symm
+  · have hz := N11_3Fin.run_cont (e.outward c)
+    obtain ⟨T, τ, k, -, -⟩ := N11_3Fin.exists_cut hB (e.outward c)
+    have hτ : τ ∈ unitInterval := ⟨k.σ_mem.1, k.σ_mem.2.trans k.T_mem.2⟩
+    have h1 := h.2.1.2.2.1
+    rw [k.cross, (N11_3Fin.seg_ends hz hτ k.T_mem).2] at h1
+    rw [k.toW, (N11_3Fin.seg_ends hz N11_3Fin.I0 k.T_mem).2]
+    exact h1
+  · rw [N11_3Fin.crossing_toW hB]; exact hF.box ▸ hK
+  · rw [hF.outer, N11_3Fin.toV_toW hB]; exact hu.2.2
+  · rw [N11_3Fin.toV_toW hB]; exact h.1
 
 /-- Stopping a walk `c` at the preimage of the box and then passing to the coordinates of the box
 gives what stopping it at the box in those coordinates gives. -/
