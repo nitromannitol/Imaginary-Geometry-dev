@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N11_1FinCapSpl
-import IGBlueprint.Lib.N11_1FinSta
+import IGBlueprint.Lib.N11_1FinStaCap
+import IGBlueprint.Lib.N42_1FinCum
 import IGBlueprint.Lib.N11_1FinObs
 
 /-! # Node 11.1, `CapDensity`: the common side of a comparison in the plane
@@ -16,9 +17,7 @@ open IGBlueprint.Lib.N11_1FinCov
 open IGBlueprint.Lib.N11_1FinRail
 open IGBlueprint.Lib.N11_1FinGeo
 open IGBlueprint.Lib.N11_1FinDefs
-open IGBlueprint.Lib.N11_1FinSta (common_sub common_rel gate_half right_not core_half wall_ne core_maps core_inj
-  core_cont core_zero closure_common left_mem gate_ne gate_cont gate_inj half_iff wall_iff wall_same rect_sub
-  real_mem real_not pole_mem pole_not closed_cases)
+open IGBlueprint.Lib.N11_1FinSta (common_sub common_rel gate_half right_not core_half wall_ne core_maps core_inj core_cont core_zero closure_common left_mem gate_ne gate_cont gate_inj half_iff rect_sub real_mem real_not pole_mem pole_not closed_cases)
 
 namespace IGBlueprint.Lib.N11_1FinCap
 
@@ -101,65 +100,10 @@ theorem mem_us (t : Bool) {z : ℂ} (hz : z ∈ dm (C.A t).d) :
   · rintro ⟨ζ, hζ, e⟩
     exact ⟨ζ, hζ, by rw [← ph_eq hC h hS t hζ, e, fc_nc hz]⟩
 
-omit h hS in
-theorem gf_same (t : Bool) (i : Fin n) {w : ℂ} (hw : w ∈ box J 0 1) :
-    gf (C.A t) i w = gf (C.A false) i w := by
-  cases t with
-  | false => rfl
-  | true => exact (gf_congr hC.2.2.2.2.1 i hw).symm
-
 theorem gf_us (i : Fin n) {w : ℂ} (hw : w ∈ box J 0 1) : gf (C.A false) i w ∈ Us C s ↔ w.re < 0 := by
   have hv := hC.2.2.2.1 false
   rw [mem_us hC h hS false (gf_mem hv i hw), nc_gf hv i hw, ← gate_pt hv i (box_tall hw)]
   exact hv.2.2.2.2.2.2 i w (rect_eq ▸ hw)
-
-/-- **The shape of the common side.** -/
-theorem shape (t : Bool) : Shape n (Us C s) (rw' (C.A false)) (dm (C.A t).d) where
-  gated := by
-    refine Gated.congr (row_gated (hC.2.2.2.1 t) Subset.rfl fun i z hz => gf_mem (hC.2.2.2.1 t) i hz) ?_
-    intro z hz
-    obtain ⟨i, hi⟩ := mem_cells_box.1 hz
-    rw [rw'_eq _ (sh_box.1 hi).1, rw'_eq _ (sh_box.1 hi).1, gf_same hC t i hi]
-  openD := dm_open (hC.2.2.2.1 t).1
-  openU := us_open hC h hS
-  sub := by
-    rintro _ ⟨ζ, hζ, rfl⟩
-    exact ph_mem hC h hS t hζ
-  bd := fun z hz hcl hn => by
-    have hv := hC.2.2.2.1 t
-    set v := nc (C.A t).d z with hvd
-    have hvH : v ∈ IGBlueprint.H := nc_mem hz
-    have h1 : pt v ∈ closure (C.A t).common := by
-      have h2 : ContinuousWithinAt (nc (C.A t).d) (Us C s) z :=
-        ((nc_cht hv.1).diff.continuousOn.continuousAt ((dm_open hv.1).mem_nhds hz)).continuousWithinAt
-      have h3 : v ∈ closure (nc (C.A t).d '' Us C s) := h2.mem_closure_image hcl
-      refine map_mem_closure OnePoint.continuous_coe h3 ?_
-      rintro _ ⟨_, ⟨ζ, hζ, rfl⟩, rfl⟩
-      rw [nc_ph hC h hS t hζ]
-      exact (common_iff hC h hS t _).2 ⟨ζ, hζ, rfl⟩
-    have h2 : pt v ∈ (C.A t).wall := by
-      by_contra h3
-      exact hn ((mem_us hC h hS t hz).2 (common_rel hv h1 (half_iff.2 hvH) h3))
-    obtain ⟨i, w, hw, e⟩ := mem_iUnion.1 h2
-    have hwt : w ∈ tall := withRails_eq ▸ hw.1
-    have hwb : w ∈ box J 0 1 := by
-      by_contra h3
-      have h4 : w.im = 0 ∨ w.im = 1 := by
-        by_contra h5
-        push Not at h5
-        exact h3 ⟨hwt.1, lt_of_le_of_ne hwt.2.1 (Ne.symm h5.1), lt_of_le_of_ne hwt.2.2 h5.2⟩
-      obtain ⟨sd, x, -, hx, -⟩ := gate_rail hv i hwt.1 h4
-      exact real_not x (hx ▸ e ▸ half_iff.2 hvH)
-    have h3 : gp (C.A t) i w = v := pt_inj (by rw [← gate_pt hv i hwt, e])
-    have h4 : (w + ((10 * (i : ℝ) : ℝ) : ℂ)) - ((10 * (i : ℝ) : ℝ) : ℂ) ∈ box J 0 1 := by
-      rwa [add_sub_cancel_right]
-    refine ⟨w + ((10 * (i : ℝ) : ℝ) : ℂ), mem_cells_box.2 ⟨i, h4⟩, ?_, i, ?_⟩
-    · rw [rw'_eq _ (sh_box.1 h4).1, add_sub_cancel_right, ← gf_same hC t i hwb, gf_eq hv i hwt, h3, hvd,
-        fc_nc hz]
-    · rw [Complex.add_re, Complex.ofReal_re, hw.2, zero_add]
-  side := fun ξ hξ i hi => by
-    have h1 : ξ - ((10 * (i : ℝ) : ℝ) : ℂ) ∈ box J 0 1 := sh_box.2 ⟨hi, hξ.2⟩
-    rw [rw'_eq _ hi, gf_us hC h hS i h1, Complex.sub_re, Complex.ofReal_re, sub_neg]
 
 end Side
 

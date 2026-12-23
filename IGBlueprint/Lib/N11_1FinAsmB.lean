@@ -1,4 +1,5 @@
-import IGBlueprint.Lib.N11_1FinAsm
+import IGBlueprint.Lib.N11_1FinGlue
+import IGBlueprint.Lib.N11_1FinRat
 
 /-! # Node 11.1: the frozen statement from the nine remaining ones -/
 

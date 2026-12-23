@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N11_3Fin
+import IGBlueprint.Lib.N11_3Wid
 import IGBlueprint.Lib.N11_4Glue
 import IGBlueprint.S11Compare
 
@@ -309,10 +309,9 @@ theorem single_transition (k δ B H : ℝ) (hk : ordinary k) (hd : 0 < δ) (hB :
       T.law F k ≤ ENNReal.ofReal M • T.reference F k ∧
       ∀ Z : Set (Curve × Curve), MeasurableSet Z → Z ⊆ T.room F G r δ →
         (T.reference F k).restrict Z ≤ ENNReal.ofReal M • T.law F k := by
-  obtain ⟨p₁, M₁, hp₁, hM₁, _, hdep'⟩ :=
-    N11_3Fin.n11_3_both k δ B H hk hd hB hH N r hr F hF
-  have hdep := hdep' (launch_notMem_w hF.1 hq)
-  obtain ⟨p₃, M₃, hp₃, hM₃, harr, _⟩ := N11_3Fin.n11_3_both k δ B H hk hd hB hH N r hr G hG
+  obtain ⟨p₁, M₁, hp₁, hM₁, _, hdep⟩ :=
+    N11_3Wid.n11_3_wide k δ B H hk hd hB hH N r hr F hF (launch_notMem_w hF.1 hq)
+  obtain ⟨p₃, M₃, hp₃, hM₃, harr⟩ := N11_3Wid.arrivals k δ B H hk hd hB N r hr G hG
   obtain ⟨g₃, ok₃, harr₁, _⟩ := harr
   obtain ⟨M₂, g₂, ok₂, _, hM₂, hcmp, _⟩ := IGBlueprint.n11_1 k δ B hk hd hB n N
   set c : ℝ := Real.exp M₁ * Real.exp M₂ * Real.exp M₃ with hc

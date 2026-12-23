@@ -1,5 +1,7 @@
 import IGBlueprint.S75WindingData
 import IGBlueprint.Lib.N75_1Fin
+import IGBlueprint.Lib.N75_0Fin
+import IGBlueprint.Lib.N75_0FinDir
 
 set_option autoImplicit false
 noncomputable section
@@ -19,7 +21,7 @@ theorem n75_0 (q ρ μ : ℝ) (hq : 0 < q) (hρ : -2 < ρ) :
         ∀ R > 0, let T := e.firstRadius R
           Real.log (R/4) ≤ T ∧ T ≤ Real.log R ∧
             |θ T-e.reciprocalU T-b₀| ≤ C := by
-  sorry
+  exact ⟨Lib.N75_0Fin.first_direct q ρ μ hq hρ, (Lib.N75_0Fin.corrected q ρ μ hq hρ).2⟩
 
 theorem n75_1 (q ρ : ℝ) (hq : 0 < q ∧ q < 4) (hρ : -2 < ρ ∧ ρ < avoid q)
     (h : (wpTrace q ρ 0).map invertedReverse = wpTrace q ρ 0) :

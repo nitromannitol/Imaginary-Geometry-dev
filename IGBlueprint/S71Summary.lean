@@ -6,6 +6,28 @@ import IGBlueprint.Lib.N71_5Fin
 import IGBlueprint.Lib.N71_6Fin
 import IGBlueprint.Lib.N71_7Fin
 import IGBlueprint.S43Matching
+import IGBlueprint.Lib.N71_3Fin
+import IGBlueprint.Lib.N66_3FinUsdShp
+import IGBlueprint.Lib.N50_2FinOne
+import IGBlueprint.Lib.N65_1FinTop
+import IGBlueprint.Lib.N65_4FinIFin
+import IGBlueprint.Lib.N65_4FinSts
+import IGBlueprint.Lib.N65_4FinMe4
+import IGBlueprint.S34Inward
+import IGBlueprint.S34Cells
+import IGBlueprint.S35Targets
+import IGBlueprint.S47Radial
+import IGBlueprint.S57Rooted
+import IGBlueprint.S63Graphs
+import IGBlueprint.S65Original
+import IGBlueprint.Lib.N71_1Fin
+import IGBlueprint.S42First
+import IGBlueprint.S44Order
+import IGBlueprint.S47High
+import IGBlueprint.S53Dual
+import IGBlueprint.S66Proper
+import IGBlueprint.S68Order
+import IGBlueprint.Lib.N71_2FinAsm
 
 set_option autoImplicit false
 noncomputable section
@@ -32,7 +54,7 @@ theorem n71_1 (K : ℝ) (hK : 4 < K) :
         ∀ G, stoppedFilling K w G → G =ᵐ[w.field K] treeFill K w) ∧
       (8 ≤ K → highProjections K w U f ∧ highConclusion K w U f ∧
         (w.filling K → highFill K w =ᵐ[w.field K] graphPath K w)) := by
-  sorry
+  exact (Lib.N71_1Fin.n71_1_of n42_2 n44_2 n47_4 n53_5 n66_3 n68_3 n68_4) K hK
 
 /-- The singular measure is tested on every compact preterminal
 time interval so an infinite terminal capacity is allowed. -/
@@ -46,7 +68,7 @@ theorem n71_2 (K : ℝ) (w : Word) (U : Window) (f : SphereMap) (a b : Sph)
       (∀ t ∈ Ioo 0 T, ∃ F : StieltjesFunction ℝ, EqOn F C (Icc 0 t) ∧
         (F.measure.restrict (Ioo 0 t)).MutuallySingular volume) ∧
       (K = 8 → w = .bare → u = pole → StrictMonoOn C (Ioo 0 T)) := by
-  sorry
+  exact (Lib.N71_2Fin.n71_2_of _ (fun K hK w U f a b h1 h2 h3 => ((n71_1 K hK).2.2 w U f a b h1 h2 h3).2.2.2.imp (fun h e => (h e).1) id) n35_3) K w U f a b hK hw hb hf
 
 /-- The opposite band at six has genuinely open unoccupied
 disks and the uncentered zero ray enters them near the target. -/
@@ -65,7 +87,7 @@ theorem n71_3 (u : ℂ) (hu : u ∈ H) :
         InjOn (coverIn u) C.U ∧ Disjoint C.U Z.occupied ∧
         IsComp (half \ (coverIn u '' Z.rim)) V ∧
         Disjoint V ((X.map (diskToHalf u)).trace) ∧ (V ∩ A.trace).Nonempty := by
-  sorry
+  exact (Lib.N71_3Fin.n71_3_of (Lib.N66_3Fin.used66_3_of n35_3 n47_2 (Lib.N50_2Fin.used50_2_of n34_2 n34_3 n34_4 n35_3) n63_7 (Lib.N65_4Fin.stemStep_of ⟨n35_3,n47_2,(Lib.N50_2Fin.used50_2_of n34_2 n34_3 n34_4 n35_3),n63_7⟩ (Lib.N65_4Fin.rideStep ⟨n35_3,n47_2,(Lib.N50_2Fin.used50_2_of n34_2 n34_3 n34_4 n35_3),n63_7⟩ (Lib.N65_1Fin.strong_fin n35_3 n47_2 n57_2 n63_7) n65_3)) (Lib.N65_4Fin.measStep_of ⟨n35_3,n47_2,(Lib.N50_2Fin.used50_2_of n34_2 n34_3 n34_4 n35_3),n63_7⟩))) u hu
 
 /-- These are the two literal angles of the counterexample,
 represented by their real lifts in the complementary sector. -/

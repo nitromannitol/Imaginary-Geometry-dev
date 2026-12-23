@@ -58,35 +58,11 @@ theorem exists_lft {P : ℂ → ℂ} (h : Rail P) : ∃ a, Lft P a := by
 
 variable {n : ℕ} {P : Partition n} {N : ℕ} {B δ k : ℝ}
 
-theorem lf_spec (h : P.valid N B δ) (i : Fin n) : Lft (gp P i) (lf P i) :=
-  Classical.epsilon_spec (exists_lft (gp_rail h i))
-
 theorem slab_box : points slab ⊆ box J 0 1 := fun z hz =>
   ⟨⟨by linarith [hz.1.1], by linarith [hz.1.2]⟩, hz.2⟩
 
-theorem gp_diff (h : P.valid N B δ) (i : Fin n) : DifferentiableOn ℂ (gp P i) (points slab) :=
-  (gp_rail h i).diff.mono slab_box
-
-theorem gp_inj (h : P.valid N B δ) (i : Fin n) : InjOn (gp P i) (points slab) :=
-  (gp_rail h i).inj.mono (slab_box.trans box_tall)
-
 theorem gp_maps (h : P.valid N B δ) (i : Fin n) : MapsTo (gp P i) (points slab) IGBlueprint.H :=
   fun _ hz => gp_up h i (slab_box hz)
-
-theorem gp_deriv (h : P.valid N B δ) (i : Fin n) : ∀ z ∈ points slab, deriv (gp P i) z ≠ 0 :=
-  fun _ hz => QuantumZipper.CA.deriv_ne_zero_of_injOn slab.isOpen (gp_diff h i) (gp_inj h i) hz
-
-theorem lf_cont (h : P.valid N B δ) (i : Fin n) : ContinuousOn (lf P i) (points slab) :=
-  (lf_spec h i).cont.mono slab_box
-
-/-- The observation of one gate at one test. -/
-theorem obs_eq (h : P.valid N B δ) (i : Fin n) : ∃ T : Test slab → HTest,
-    (∀ φ, tsupport (T φ : ℂ → ℝ) ⊆ gp P i '' points slab) ∧
-    (∀ (u : HField) (φ : Test slab), obs k P u i φ = u (T φ) + ∫ z, -chi k * lf P i z * φ z) ∧
-    (∀ (u : ℂ → ℝ) (φ : Test slab), ∫ y, u y * T φ y = ∫ z, u (gp P i z) * φ z) ∧
-    ∀ (φ : Test slab), ∀ z ∈ points slab, T φ (gp P i z) * ‖deriv (gp P i) z‖ ^ 2 = φ z :=
-  N4_1.pullAdd_eq (gp_diff h i) (gp_inj h i) (gp_maps h i) (gp_deriv h i)
-    (continuousOn_const.mul (lf_cont h i))
 
 theorem test_ext {U : Window} {f : ℂ → ℂ} {D : Set ℂ} (hd : ∀ z ∈ D, deriv f z ≠ 0) {ψ ψ' : Test U}
     {φ : ℂ → ℝ} (h : tsupport ψ ⊆ f '' D) (h' : tsupport ψ' ⊆ f '' D)
@@ -99,34 +75,6 @@ theorem test_ext {U : Window} {f : ℂ → ℂ} {D : Set ℂ} (hd : ∀ z ∈ D,
     exact mul_right_cancel₀ h0 ((e z hz).trans (e' z hz).symm)
   · rw [image_eq_zero_of_notMem_tsupport fun hh => hw (h hh),
       image_eq_zero_of_notMem_tsupport fun hh => hw (h' hh)]
-
-theorem pushT_spec (h : P.valid N B δ) (i : Fin n) (φ : Test slab) :
-    tsupport (pushT P i φ : ℂ → ℝ) ⊆ gp P i '' points slab ∧
-      ∀ z ∈ points slab, pushT P i φ (gp P i z) * ‖deriv (gp P i) z‖ ^ 2 = φ z := by
-  obtain ⟨T, h1, -, -, h2⟩ := obs_eq (k := 1) h i
-  exact Classical.epsilon_spec (p := fun ψ : HTest => tsupport ψ ⊆ gp P i '' points slab ∧
-    ∀ z ∈ points slab, ψ (gp P i z) * ‖deriv (gp P i) z‖ ^ 2 = φ z) ⟨T φ, h1 φ, h2 φ⟩
-
-theorem obs_apply (h : P.valid N B δ) (i : Fin n) (u : HField) (φ : Test slab) :
-    obs k P u i φ = u (pushT P i φ) - chi k * ∫ z, lf P i z * φ z := by
-  obtain ⟨T, h1, h2, -, h3⟩ := obs_eq (k := k) h i
-  have e : T φ = pushT P i φ := test_ext (gp_deriv h i) (h1 φ) (pushT_spec h i φ).1 (h3 φ)
-    (pushT_spec h i φ).2
-  rw [h2, e, ← integral_const_mul, sub_eq_add_neg, ← integral_neg]
-  congr 2
-  funext z
-  ring
-
-theorem int_pushT (h : P.valid N B δ) (i : Fin n) (u : ℂ → ℝ) (φ : Test slab) :
-    ∫ y, u y * pushT P i φ y = ∫ z, u (gp P i z) * φ z := by
-  obtain ⟨T, h1, -, h4, h3⟩ := obs_eq (k := 1) h i
-  have e : T φ = pushT P i φ := test_ext (gp_deriv h i) (h1 φ) (pushT_spec h i φ).1 (h3 φ)
-    (pushT_spec h i φ).2
-  rw [← e, h4]
-
-theorem measurable_obs (h : P.valid N B δ) : Measurable (obs k P) :=
-  measurable_pi_iff.2 fun i => N4_1.measurable_pullAdd (gp_diff h i) (gp_inj h i) (gp_maps h i)
-    (gp_deriv h i) (continuousOn_const.mul (lf_cont h i))
 
 theorem measurable_read {s : Twin} (h : s.Ok k) (t : Bool) : Measurable (s.read k t) :=
   N4_1.measurable_pullAdd (V := hWin) (h.diff t) (h.inj t) (h.maps t)

@@ -93,7 +93,7 @@ theorem measurable_part {f : Curve → Curve} {F B : Set Curve} (hF : IsClosed F
 /-- **Node 11.2: changing the marks inside one gate costs a bounded factor.** -/
 theorem box : Box := by
   intro k B σ N hk hB hσ
-  obtain ⟨M, g, ok, m, -, h, -⟩ := N11_1Rep.n11_1_rep k σ B hk hσ hB 1 N
+  obtain ⟨M, g, ok, m, -, h, -⟩ := N11_1Wid.n11_1_wide k σ B hk hσ hB 1 N
   refine ⟨Real.exp M, Real.exp_pos _, fun w w' s t ρ hρ hσt ht hw hw' he hf hf' A hA => ?_⟩
   have hπ := Real.pi_pos
   have h1 : 1 < Real.exp (4 * Real.pi) := Real.one_lt_exp_iff.2 (by positivity)
