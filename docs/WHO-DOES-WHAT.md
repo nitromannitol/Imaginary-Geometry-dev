@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 01:30 US Eastern, by group L.
+Last change: 2026-12-23, 01:36 US Eastern, by group L.
 
 ## Rules
 
@@ -143,13 +143,15 @@ this is a claim, not a merged proof. The transfer has started.
 | 71.2 | finished in Lean except for 46.1 (through 71.1); no dimension theorem is used |
 | 14.4 | we take it; begins when 14.1 is reduced to one step of 11.4 |
 | 74.3 | in work, with 46.1, 53.5, 74.0, 74.2 as hypotheses in the text of `main`; true as typed in our test in extreme cases |
-| 76.6 | in work, from 74.0, 74.2, 74.3 |
-| 76.7 | in work, after 76.6 |
+| 76.6 | finished in Lean except for its inputs 74.0 and 74.3; 74.2 is not needed |
+| 76.7 | finished in Lean except for its input 74.0; 74.2, 74.3 are not needed |
 | 70.2 | proved in Lean from 66.3 and 42.2 alone, in the text of `main`; the mirror step and the clauses for 69.4 are not needed; comes with our next transfer |
 | 77.4 (chart of the annulus and the two tips) | proved in Lean, compiled on top of `main`; comes with our present transfer (`Lib/N77_4FinCht.lean`) |
 | 77.5 (coordinate ray of a curve that may touch itself) | proved in Lean, in the words of group A; comes to `main` with our present transfer |
 | 71.1 | finished in Lean except for 46.1 (through 53.5) |
 | 76.8 | our text for the last clause is proposed on the issue |
+| 29.10 | in work, from 76.6 as hypothesis |
+| 14.1, transition `Trans11_4In` | in work (with the yes of group A, 12-23) |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
