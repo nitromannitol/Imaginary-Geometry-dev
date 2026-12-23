@@ -26,7 +26,7 @@ def Contacts (A : Curve) (t tp : ℝ) : Prop :=
 
 /-- **Stated lemma** (one line, one cut; `n5_2` clause 2). -/
 def OneCut (p : PairParameters) : Prop :=
-  ∀ I : AnnularCut, Good p I → ∀ᵐ h ∂I.gaussian p, ∀ (s : Bool) (A : Curve), I.lineBefore p h s A →
+  ∀ I : AnnularCut, Good p I → ∀ᵐ h ∂I.gaussian p, p.r < 2*lam p.q → ∀ (s : Bool) (A : Curve), I.lineBefore p h s A →
     ∀ t ∈ Ioo (0:ℝ) 1, ∀ tp ∈ Ioo I.force (I.driver+fullTurn), A.run t = pt ((tp:ℂ)*Complex.I) → Contacts A t tp →
       ∃ η0 > (0:ℝ), ∀ c ε : ℚ, 0 < ε → (ε:ℝ) < η0 → |tp - c| < ε →
         ∃ X : Set ℝ, IsOpen X ∧ (∃ δ0 > (0:ℝ), Ioo (tp-δ0) tp ⊆ closure X) ∧ ∀ x : ℚ, (x:ℝ) ∈ X →
@@ -188,8 +188,8 @@ theorem lemmaO_of (p : PairParameters) (hp : p.good) (h1 : OneCut p) (h2 : Conta
   intro A T hA hG Φ hR hL1 hL2 Φc hc hne hre hct B hB C hC
   obtain ⟨hr2, t, T₀, tp, hΦ, htp, ht, hAt, hcA, hT₀, hBt, hcB, huniq, q0, hq0, η, hη, haway⟩ :=
     k2 A T hA hG Φ hR hL1 hL2 Φc hc hne hre hct B hB C hC
-  obtain ⟨η1, hη1, o1⟩ := k1 false A hA t ht tp htp hAt hcA
-  obtain ⟨η2, hη2, o2⟩ := k1 true B hB T₀ hT₀ tp htp hBt hcB
+  obtain ⟨η1, hη1, o1⟩ := k1 hr2 false A hA t ht tp htp hAt hcA
+  obtain ⟨η2, hη2, o2⟩ := k1 hr2 true B hB T₀ hT₀ tp htp hBt hcB
   have hmk : I.marked := hI.1
   have hmod : 0 < I.modulus := hmk.2.2.2.1
   obtain ⟨ε, hε0, hε⟩ := exists_rat_btwn (show (0:ℝ) < min (min η1 η2)
