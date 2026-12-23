@@ -1,4 +1,4 @@
-import IGBlueprint.S46Strip
+import IGBlueprint.OccupiedStrip
 
 /-! Node 46.1: what it means that an arm runs in the end along a sheet of the lower wall. -/
 
