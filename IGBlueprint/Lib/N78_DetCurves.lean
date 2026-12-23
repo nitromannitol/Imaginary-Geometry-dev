@@ -40,6 +40,55 @@ theorem simple_start {F : ℝ → Sph} (hF : ContinuousOn F unitInterval) (hi : 
     rw [φ0] at this
     exact this
 
+/-- The part of a simple curve after one of its points. -/
+theorem between_end {F : ℝ → Sph} (hF : ContinuousOn F unitInterval) (hi : InjOn F unitInterval)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (t1 : t < 1) {p : Sph} (e : F t = p) :
+    let C := Curve.ofFun F
+    (C.between p C.finish).Simple ∧ (C.between p C.finish).start = p ∧
+      (C.between p C.finish).trace = F '' Icc t 1 := by
+  intro C
+  have Cs : C.Simple := (simple_start hF hi).1
+  obtain ⟨φ, mono, surj, run⟩ := N5_2Fin.exists_clock hF
+  have one : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := right_mem_Icc.2 zero_le_one
+  set τ : unitInterval := ⟨t, ht⟩ with hτ
+  set e1 : unitInterval := ⟨1, one⟩ with he1
+  have φ1 : φ e1 = e1 := by
+    obtain ⟨u, hu⟩ := surj e1
+    exact le_antisymm (φ e1).2.2 (hu.symm.trans_le (mono (show u ≤ e1 from u.2.2)))
+  have r1 : C.run 1 = F 1 := by
+    have := run e1
+    rwa [φ1] at this
+  have rt : C.run (φ τ : ℝ) = p := (run τ).trans e
+  have φt1 : (φ τ : ℝ) < 1 := by
+    refine lt_of_le_of_ne (φ τ).2.2 fun d => t1.ne (hi ht one ?_)
+    rw [e, ← rt, d, r1]
+  have f0 : C.firstTime {p} = (φ τ : ℝ) := N78_Determine.first_eq Cs (φ τ).2 rt
+  have f1 : C.firstTime {C.finish} = 1 := N78_Determine.first_eq Cs one rfl
+  have img : C.run '' Icc (φ τ : ℝ) 1 = F '' Icc t 1 := by
+    apply Subset.antisymm
+    · rintro _ ⟨s, hs, rfl⟩
+      have si : s ∈ Icc (0 : ℝ) 1 := ⟨(φ τ).2.1.trans hs.1, hs.2⟩
+      obtain ⟨u, hu⟩ := surj ⟨s, si⟩
+      have ru : C.run s = F u := by
+        have := run u
+        rwa [hu] at this
+      rcases le_or_gt τ u with c | c
+      · exact ⟨u, ⟨c, u.2.2⟩, ru.symm⟩
+      · have le : s ≤ (φ τ : ℝ) := by
+          have := mono c.le
+          rw [hu] at this
+          exact this
+        have : s = (φ τ : ℝ) := le_antisymm le hs.1
+        exact ⟨t, left_mem_Icc.2 ht.2, by rw [e, this, rt]⟩
+    · rintro _ ⟨u, hu, rfl⟩
+      have ui : u ∈ Icc (0 : ℝ) 1 := ⟨ht.1.trans hu.1, hu.2⟩
+      exact ⟨φ ⟨u, ui⟩, ⟨mono (show τ ≤ ⟨u, ui⟩ from hu.1), (φ ⟨u, ui⟩).2.2⟩, run ⟨u, ui⟩⟩
+  unfold Curve.between
+  rw [f0, f1]
+  refine ⟨N4_5B.simple_part Cs (φ τ).2.1 φt1 le_rfl, (N1_1J.part_start _ _ _).trans rt, ?_⟩
+  rw [N15_1.trace_part C (φ τ).2.1 φt1.le le_rfl]
+  exact img
+
 /-- A simple curve on an arc, started at the start of the arc, meets the points in order. -/
 theorem first_mono {c : Curve} (hc : c.Simple) {b : ℝ → ℂ} (bc : ContinuousOn b (Icc 0 1))
     (bi : InjOn b (Icc 0 1)) (tr : c.trace = pt '' (b '' Icc 0 1)) (start : c.start = pt (b 0))
