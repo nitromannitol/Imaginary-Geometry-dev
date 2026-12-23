@@ -38,13 +38,16 @@ def SideChart (I : AnnularCut) (E : Curve) (w₀ : ℂ) (Φ : ℂ → ℂ) (α :
         Tendsto α (𝓝[QuantumZipper.H] (ξ : ℂ)) (𝓝 (π / 2))
 
 /-- `τ` is the argument of the derivative of the chart of the chamber `D`, on the branch given by the winding of the
-lift (`B` or `C`) which carries a piece of the positive boundary. -/
+lift (`B` or `C`) which carries the positive boundary: read on EVERY arc of the positive half line which lies on it.
+That all these readings agree is a planar fact about the order of the two charts along the lift (Penn on P61); it is
+part of the existence of `τ`, so that uniqueness needs no order. -/
 def ChartTurn (I : AnnularCut) (B C : Curve) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
   Lift QuantumZipper.H (localCoord D.chart) τ ∧
-    ∃ x : ℝ, 0 < x ∧ ∃ E : Curve, (E = B ∨ E = C) ∧ (∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) ∧
+    ∃ E : Curve, (E = B ∨ E = C) ∧ (∃ x : ℝ, 0 < x ∧ ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) ∧
       ∃ (Φ : ℂ → ℂ) (α : ℂ → ℝ), SideChart I E (localCoord D.chart Complex.I) Φ α ∧
-        Tendsto (fun ζ => τ ζ - α (invFunOn Φ QuantumZipper.H (localCoord D.chart ζ)))
-          (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 0)
+        ∀ x : ℝ, 0 < x → (∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) →
+          Tendsto (fun ζ => τ ζ - α (invFunOn Φ QuantumZipper.H (localCoord D.chart ζ)))
+            (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 0)
 
 /-! ### The pockets under the second crossing
 
@@ -75,15 +78,23 @@ def pocketShift (p : PairParameters) (right : Bool) : ℝ := if right then p.d e
 /-- The argument of the derivative of the chart of a pocket: it is `-π/2` on the straight segment of the bank. -/
 def PocketTurn (I : AnnularCut) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
   Lift QuantumZipper.H (localCoord D.chart) τ ∧
-    ∃ x : ℝ, x ≠ 0 ∧ (∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ I.base) ∧
-      Tendsto τ (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 (-(π / 2)))
+    (∃ x : ℝ, x ≠ 0 ∧ ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ I.base) ∧
+      ∀ x : ℝ, x ≠ 0 → (∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ I.base) →
+        Tendsto τ (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 (-(π / 2)))
+
+/-- The turn of a chamber of `disks`. The first path, held, may touch the bank above the force point (a self-touching
+path, `r < lam * κ / 2`), and the second path then passes through that point (Penn on P62). The part of the strip cut
+off there is a chamber which does not reach the outer edge and has no side chart: there the turn is read on the bank,
+as in a pocket. -/
+def HeldTurn (I : AnnularCut) (B C : Curve) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
+  ChartTurn I B C D τ ∨ ((¬ ∃ τ', ChartTurn I B C D τ') ∧ PocketTurn I D τ)
 
 /-- `m` is the held mean of the path `A` in the cut `I`; `second` says that the moving path is the second one. -/
 def IsHeldMean (p : PairParameters) (I : AnnularCut) (A : Curve) (second : Bool) (m : ℂ → ℝ) : Prop :=
   (∀ D ∈ I.disks A second, ∀ v : Word,
     ((Disjoint (closure D.U) I.oneEdge ∧ v = I.word p second A D) ∨
       ((closure D.U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A D v)) →
-    ∀ τ : ℂ → ℝ, ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ →
+    ∀ τ : ℂ → ℝ, HeldTurn I (I.pieces A second).1 (I.pieces A second).2 D τ →
       ∀ ζ ∈ QuantumZipper.H, ∀ w : ℂ, pt w = D.chart (pt ζ) →
         m (value (I.logPoint w)) = v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) +
           AnnularCut.γ p * I.edgeExt w) ∧
@@ -97,25 +108,20 @@ crossing, is not enough: a bubble of a lift against the base can then be a chamb
 def HeldPath (I : AnnularCut) (A : Curve) (second : Bool) : Prop :=
   ∃ A' : Curve, I.ordered (if second then (A, A') else (A', A))
 
-/-- Each chamber chart has one argument on the branch. -/
-theorem chartTurn_exists (p : PairParameters) (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve)
+/-- Each chamber of `disks` has a turn. -/
+theorem heldTurn_exists (p : PairParameters) (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve)
     (second : Bool) (hA : HeldPath I A second) (D : Chamber) (hD : D ∈ I.disks A second) :
-    ∃ τ, ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ := by
+    ∃ τ, HeldTurn I (I.pieces A second).1 (I.pieces A second).2 D τ := by
   sorry
 
-theorem chartTurn_unique (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
-    (hA : HeldPath I A second) (D : Chamber) (hD : D ∈ I.disks A second) (τ τ' : ℂ → ℝ)
-    (h : ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ)
-    (h' : ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ') : EqOn τ τ' QuantumZipper.H := by
+/-- A chamber at the outer edge has its turn from the side chart. -/
+theorem chartTurn_terminal (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool) (hA : HeldPath I A second)
+    (D : Chamber) (hD : D ∈ I.disks A second) (hE : (closure D.U ∩ I.oneEdge).Nonempty) :
+    ∃ τ, ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ := by
   sorry
 
 theorem pocketTurn_exists (I : AnnularCut) (hI : I.marked) (A : Curve) (hA : HeldPath I A false)
     (right : Bool) (D : Chamber) (hD : Pocket I A right D) : ∃ τ, PocketTurn I D τ := by
-  sorry
-
-theorem pocketTurn_unique (I : AnnularCut) (hI : I.marked) (A : Curve) (hA : HeldPath I A false)
-    (right : Bool) (D : Chamber) (hD : Pocket I A right D) (τ τ' : ℂ → ℝ)
-    (h : PocketTurn I D τ) (h' : PocketTurn I D τ') : EqOn τ τ' QuantumZipper.H := by
   sorry
 
 end IGBlueprint.E3

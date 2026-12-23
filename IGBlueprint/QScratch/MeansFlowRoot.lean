@@ -46,7 +46,7 @@ def ChamberWord (I : AnnularCut) (A : Curve) (second : Bool) (D : Chamber) (v : 
 /-- `y` is the value of the held mean at `x`, read in a chamber, or, under the second path, in a pocket. -/
 def HeldValueAt (I : AnnularCut) (A : Curve) (second : Bool) (x : ℂ) (y : ℝ) : Prop :=
   (∃ D ∈ I.disks A second, ∃ v : Word, ChamberWord p I A second D v ∧
-    ∃ τ : ℂ → ℝ, ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ ∧
+    ∃ τ : ℂ → ℝ, HeldTurn I (I.pieces A second).1 (I.pieces A second).2 D τ ∧
       ∃ ζ ∈ QuantumZipper.H, ∃ w : ℂ, pt w = D.chart (pt ζ) ∧ value (I.logPoint w) = x ∧
         y = v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) + AnnularCut.γ p * I.edgeExt w) ∨
   (second = false ∧ ∃ right : Bool, ∃ D : Chamber, Pocket I A right D ∧
@@ -1661,7 +1661,7 @@ theorem held_takesRight (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool
     simp only [hmod]
     rw [hfl]; push_cast; ring
   obtain ⟨v, hv⟩ := terminalWord_exists p hp I hI A (!j) hA.1 D hD hE
-  obtain ⟨τ, hτ⟩ := chartTurn_exists p hp I hI A (!j) hA.1 D hD
+  obtain ⟨τ, hτ⟩ := chartTurn_terminal I hI A (!j) hA.1 D hD hE
   have lim := terminal_limit p hp I hI A (!j) hA.1 D hD hE v hv τ hτ y' (hmod ▸ hy) g hg
   have hshift : Tendsto (deck (-n)) (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I))
       (𝓝[I.openStrip] ((I.modulus : ℂ) + y' * Complex.I)) := by
@@ -1696,7 +1696,7 @@ theorem held_takesRight (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool
   have hval : HeldValueAt p I A (!j) (value (I.logPoint w))
       (v.mean p.q (g w') + chi p.q * τ (g w') - (if (!j) = true then p.d else 0) +
         AnnularCut.γ p * I.edgeExt w') :=
-    Or.inl ⟨D, hD, v, Or.inr ⟨hE, hv⟩, τ, hτ, g w', hw.1, w', hw.2.symm, by rw [hlp], rfl⟩
+    Or.inl ⟨D, hD, v, Or.inr ⟨hE, hv⟩, τ, Or.inl hτ, g w', hw.1, w', hw.2.symm, by rw [hlp], rfl⟩
   have hhv : heldValue p I A (!j) (value (I.logPoint w)) = _ :=
     heldValue_unique p hp I hI A (!j) hA.1 _ _ _ (Classical.epsilon_spec ⟨_, hval⟩) hval
   have hdk : I.edgeExt w = I.edgeExt w' + fullTurn * n := by

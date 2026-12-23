@@ -1,11 +1,11 @@
 import IGBlueprint.QScratch.HeldMean
 
-/-! Root of `chartTurn_unique` (w3). The words are in HeldMean. Proved here: two arguments of one derivative differ by
-a constant multiple of `2π`, and the assembly. Open, all geometry of the chamber and of the side domain:
+/-! Root of the uniqueness of the turn of a chamber (w3). The words are in HeldMean. Proved here: two arguments of one
+derivative differ by a constant multiple of `2π`, the assembly, and the uniqueness of the turn read on the bank. Open,
+geometry of the chamber and of the side domain:
 * `side_lower`: only the lower lift can carry an arc of the positive side (orientation of the chamber chart).
 * `side_same`: the direction `α ∘ Φ⁻¹` is one function on the chamber (the side domain has one end at infinity, so
-  two charts differ by `z ↦ a z + b`).
-* `side_transfer`: the limit `0` passes along the positive arc of the lift (reflection across the lift). -/
+  two charts differ by `z ↦ a z + b`). -/
 
 set_option autoImplicit false
 noncomputable section
@@ -80,42 +80,63 @@ theorem side_same (Φ Φ' : ℂ → ℂ) (α α' : ℂ → ℝ)
       α' (invFunOn Φ' QuantumZipper.H (localCoord D.chart ζ)) := by
   sorry
 
-theorem side_transfer (Φ : ℂ → ℂ) (α τ : ℂ → ℝ)
-    (h : SideChart I (I.pieces A second).1 (localCoord D.chart Complex.I) Φ α)
-    (hτ : Lift QuantumZipper.H (localCoord D.chart) τ) (x x' : ℝ) (hx : 0 < x) (hx' : 0 < x')
-    (harc : ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ (I.pieces A second).1.trace)
-    (harc' : ∀ᶠ ξ in 𝓝 x', D.chart (realPt ξ) ∈ (I.pieces A second).1.trace)
-    (hlim : Tendsto (fun ζ => τ ζ - α (invFunOn Φ QuantumZipper.H (localCoord D.chart ζ)))
-      (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 0)) :
-    Tendsto (fun ζ => τ ζ - α (invFunOn Φ QuantumZipper.H (localCoord D.chart ζ)))
-      (𝓝[QuantumZipper.H] (x' : ℂ)) (𝓝 0) := by
-  sorry
-
 theorem turn_unique (τ τ' : ℂ → ℝ)
     (h : ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ)
     (h' : ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ') : EqOn τ τ' QuantumZipper.H := by
-  obtain ⟨hτ, x, hx, E, hE, harc, Φ, α, hS, hlim⟩ := h
-  obtain ⟨hτ', x', hx', E', hE', harc', Φ', α', hS', hlim'⟩ := h'
+  obtain ⟨hτ, E, hE, ⟨x, hx, harc⟩, Φ, α, hS, hall⟩ := h
+  obtain ⟨hτ', E', hE', ⟨x', hx', harc'⟩, Φ', α', hS', hall'⟩ := h'
   obtain rfl := side_lower I hI A second hA D hD E hE x hx harc
   obtain rfl := side_lower I hI A second hA D hD E' hE' x' hx' harc'
   obtain ⟨k, hk⟩ := lift_sub_const hτ hτ'
-  have h1 := side_transfer I hI A second hA D hD Φ α τ hS hτ x x' hx hx' harc harc' hlim
-  have h2 : ∀ᶠ ζ in 𝓝[QuantumZipper.H] (x' : ℂ),
+  have h1 := hall x hx harc
+  have h1' := hall' x hx harc
+  have h2 : ∀ᶠ ζ in 𝓝[QuantumZipper.H] (x : ℂ),
       τ' ζ - α' (invFunOn Φ' QuantumZipper.H (localCoord D.chart ζ)) -
         (τ ζ - α (invFunOn Φ QuantumZipper.H (localCoord D.chart ζ))) = k * (2 * π) := by
     refine eventually_nhdsWithin_of_forall fun ζ hζ => ?_
     rw [hk ζ hζ, side_same I hI A second hA D hD Φ Φ' α α' hS hS' ζ hζ]
     ring
-  have : (𝓝[QuantumZipper.H] (x' : ℂ)).NeBot := by
+  have : (𝓝[QuantumZipper.H] (x : ℂ)).NeBot := by
     refine mem_closure_iff_nhdsWithin_neBot.1 ?_
     have : closure QuantumZipper.H = {z : ℂ | 0 ≤ z.im} := Complex.closure_setOf_lt_im 0
     rw [this]
     simp
-  have h3 := (hlim'.sub h1).congr' h2
+  have h3 := (h1'.sub h1).congr' h2
   have h4 : (k : ℝ) * (2 * π) = 0 - 0 := tendsto_nhds_unique tendsto_const_nhds h3
   intro ζ hζ
   rw [hk ζ hζ, h4]
   ring
 
 end
+
+theorem pocketTurn_unique (I : AnnularCut) (D : Chamber) (τ τ' : ℂ → ℝ) (h : PocketTurn I D τ)
+    (h' : PocketTurn I D τ') : EqOn τ τ' QuantumZipper.H := by
+  obtain ⟨hτ, ⟨x, hx, harc⟩, hall⟩ := h
+  obtain ⟨hτ', -, hall'⟩ := h'
+  obtain ⟨k, hk⟩ := lift_sub_const hτ hτ'
+  have h2 : ∀ᶠ ζ in 𝓝[QuantumZipper.H] (x : ℂ), τ' ζ - τ ζ = k * (2 * π) := by
+    refine eventually_nhdsWithin_of_forall fun ζ hζ => ?_
+    rw [hk ζ hζ]
+    ring
+  have : (𝓝[QuantumZipper.H] (x : ℂ)).NeBot := by
+    refine mem_closure_iff_nhdsWithin_neBot.1 ?_
+    have : closure QuantumZipper.H = {z : ℂ | 0 ≤ z.im} := Complex.closure_setOf_lt_im 0
+    rw [this]
+    simp
+  have h3 := ((hall' x hx harc).sub (hall x hx harc)).congr' h2
+  have h4 : (k : ℝ) * (2 * π) = -(π / 2) - -(π / 2) := tendsto_nhds_unique tendsto_const_nhds h3
+  intro ζ hζ
+  rw [hk ζ hζ, h4]
+  ring
+
+theorem heldTurn_unique (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool) (hA : HeldPath I A second)
+    (D : Chamber) (hD : D ∈ I.disks A second) (τ τ' : ℂ → ℝ)
+    (h : HeldTurn I (I.pieces A second).1 (I.pieces A second).2 D τ)
+    (h' : HeldTurn I (I.pieces A second).1 (I.pieces A second).2 D τ') : EqOn τ τ' QuantumZipper.H := by
+  rcases h with h | ⟨hn, h⟩ <;> rcases h' with h' | ⟨hn', h'⟩
+  · exact turn_unique I hI A second hA D hD τ τ' h h'
+  · exact (hn' ⟨τ, h⟩).elim
+  · exact (hn ⟨τ', h'⟩).elim
+  · exact pocketTurn_unique I D τ τ' h h'
+
 end IGBlueprint.E3
