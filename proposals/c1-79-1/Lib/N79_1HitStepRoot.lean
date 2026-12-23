@@ -25,11 +25,14 @@ open IGBlueprint.Root79Tail
 open scoped NNReal ENNReal Real Classical
 
 /-- **Stated** (line 1 only). The cut of level `x`, read in the cut of level `x₁`, is a cut of `J₁`; line 1 of `I` lands, so
-line 1 of `J₁` does. -/
+line 1 of `J₁` does. Said for the field given the cut of level `x₁`: an almost sure statement under `I.gaussian` would
+speak of the edge lines of `J₁`, which are chosen for each `J₁` up to `J₁.gaussian`-null sets. -/
 def RestartCut (p : PairParameters) : Prop :=
   ∀ I : AnnularCut, Good p I → ∀ x x₁ : ℝ, 0 < x → x < x₁ → x₁ < I.modulus →
-    ∀ᵐ h ∂I.gaussian p, Lands p I h false → ∀ J₁ Φ₁ J Φc Ψ, CutOf p univ I h x₁ J₁ Φ₁ → CutOf p univ I h x J Φc →
-      Between J₁ Φ₁ J Φc Ψ → J₁.separated → J = J₁.unselectedGrowth p x (restrictField J₁.window h) →
+    ∀ K, Given (I.gaussian p) (I.unselectedGrowth p x₁) id K →
+    ∀ᵐ a ∂(I.gaussian p).map (I.unselectedGrowth p x₁), ∀ᵐ h ∂K a, Lands p I h false →
+      ∀ J₁ Φ₁ J Φc Ψ, CutOf p univ I h x₁ J₁ Φ₁ → CutOf p univ I h x J Φc → Between J₁ Φ₁ J Φc Ψ →
+      J₁.separated → J = J₁.unselectedGrowth p x (restrictField J₁.window h) →
         Lands p J₁ (restrictField J₁.window h) false ∧
         restrictField J.window (restrictField J₁.window h) = restrictField J.window h ∧
         ∃ A T Φ, J₁.lineBefore p (restrictField J₁.window h) false A ∧ GrownAt J₁ A T J ∧
@@ -64,9 +67,11 @@ def StepGood (p : PairParameters) (X : Set AnnularCut) (Rd : Rdr) (I : AnnularCu
     ∀ B C₁ B' C, I.lineBefore p h true B → IsStoppedTail I J₁ Φ₁ B C₁ → StartsR p Rd J₁ (restrictField J₁.window h) C₁ →
       I.lineBefore p h true B' → IsStoppedTail I J Φc B' C → StartsR p Rd J (restrictField J.window h) C
 
-/-- **Stated** (measurability only). -/
+/-- **Stated** (measurability only). The premises on `p` are needed: without them `unselectedGrowth` is an arbitrary
+function. -/
 def StepMeas (p : PairParameters) : Prop :=
-  ∀ X Rd, BorelReader X Rd → Agrees p X Rd → ∀ I : AnnularCut, Good p I → ∀ x x₁ : ℝ, 0 < x → x < x₁ → x₁ < I.modulus →
+  p.good → (∀ J : AnnularCut, J.marked → J.separated → J.linesGiven p) → ∀ X Rd, BorelReader X Rd → Agrees p X Rd →
+  ∀ I : AnnularCut, Good p I → ∀ x x₁ : ℝ, 0 < x → x < x₁ → x₁ < I.modulus →
     NullMeasurableSet {h | StepGood p X Rd I x x₁ h} (I.gaussian p)
 
 /-- A cut of `X` is a cut of the set of all cuts. -/
@@ -76,6 +81,7 @@ theorem CutOf.toUniv {p X I h x J Φc} (c : CutOf p X I h x J Φc) : CutOf p uni
 /-- **(L3).** -/
 theorem stepTransfer_of (p : PairParameters) (L4 : TailAE BorelReader p) (hR : RestartGrow p) (hC : RestartCut p)
     (hN : TailNest p) (hS : TailSame p) (hM : StepMeas p)
+    (hp : p.good) (hL : ∀ J : AnnularCut, J.marked → J.separated → J.linesGiven p)
     (hP : ∀ I : AnnularCut, Good p I → IsProbabilityMeasure (I.gaussian p)) : StepTransfer p := by
   intro T F X Rd hBR hAg I good x x₁ hx0 hxx hx1
   have hx₁ : x₁ ∈ Ioo 0 I.modulus := ⟨hx0.trans hxx, hx1⟩
@@ -84,12 +90,12 @@ theorem stepTransfer_of (p : PairParameters) (L4 : TailAE BorelReader p) (hR : R
   obtain ⟨K, hK, hr⟩ := hR I good.1 good.2.1 good.2.2 x₁ hx₁ x ⟨hx0, hxx⟩
   have nm : NullMeasurableSet (Prod.snd ⁻¹' {h | StepGood p X Rd I x x₁ h} : Set (AnnularCut × Fld I.window))
       ((I.gaussian p).map fun h => (I.unselectedGrowth p x₁ h, id h)) := by
-    refine (hM X Rd hBR hAg I good x x₁ hx0 hxx hx1).preimage ⟨measurable_snd, ?_⟩
+    refine (hM hp hL X Rd hBR hAg I good x x₁ hx0 hxx hx1).preimage ⟨measurable_snd, ?_⟩
     rw [AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable (hK.1.prodMk aemeasurable_id)]
     exact (Measure.map_id (μ := I.gaussian p)).le.absolutelyContinuous
   suffices main : ∀ᵐ J₁ ∂(I.gaussian p).map (I.unselectedGrowth p x₁), ∀ᵐ h ∂K J₁, StepGood p X Rd I x x₁ h from
     IGBlueprint.Lib.N79_1GivenNull.ae_of_given_null hK nm main
-  filter_upwards [hr, fiber_given hK, ae_given hK (hC I good x x₁ hx0 hxx hx1), ae_given hK (hN I good x x₁ hx0 hxx hx1),
+  filter_upwards [hr, fiber_given hK, hC I good x x₁ hx0 hxx hx1 K hK, ae_given hK (hN I good x x₁ hx0 hxx hx1),
     ae_given hK (hS I good x x₁ hx0 hxx hx1), T I good x₁ hx₁ K hK] with J₁ hJ feq rc tn ts tos
   by_cases mem : J₁ ∈ X
   swap

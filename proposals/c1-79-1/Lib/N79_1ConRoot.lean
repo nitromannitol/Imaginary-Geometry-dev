@@ -42,7 +42,6 @@ theorem n79_1_of_leaves
     (tailNest : AtGood Root79Line2.TailNest)
     (tailSame : AtGood Root79Line2.TailSame)
     (stepMeas : AtGood Root79Line2.StepMeas)
-    (sepLevels : AtGood IGBlueprint.Root79Reach.SepLevels)
     (restLineAE : AtGood IGBlueprint.Root79Reach.RestLineAE)
     (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked) (hs : I.separated) (hm : I.outer.matched p) :
     I.twoGraphs p (I.experiment p) ∧
@@ -72,7 +71,7 @@ theorem n79_1_of_leaves
       (Root79Line2.raysNoBranch_of p hp h28 @IGBlueprint.n27_5) (meetOn2New p hp hL) (edgeHeights p hp hL)
       (edgeSides p hp hL)) (Root79Line2.readerExists_of p hg (Root79Line2.edgeLineBorel_proved p hp)) (firstTransfer p hp hL) (Root79Line2.stepTransfer_of_open p hp hL (restartCut p hp hL) (tailNest p hp hL)
       (tailSame p hp hL) (stepMeas p hp hL))
-    (Root79Line2.tailAE_of p (Root79Line2.tailRest_proved p hp hL)) (Root79Line2.reachAll_of_reach p (sepLevels p hp hL) hg (nested p hp) (drivenLines p hp)
+    (Root79Line2.tailAE_of p (Root79Line2.tailRest_proved p hp hL)) (Root79Line2.reachAll_of_reach p (Root79Line2.sepLevels_of_n80_1 p hp) hg (nested p hp) (drivenLines p hp)
       (restLineAE p hp hL))
   have hF := Root79Line2.contacts_of_open p hp hL
     (Root79Line2.tailRayedStopped_of p (Root79Line2.fineRaysStopped_of p hp hQ) hC)
