@@ -269,9 +269,10 @@ theorem exists_code_map {X : Type*} (a b c : X → Curve) (s : X → ℝ) (x : X
         (𝓝[strip (s x)] ((s x : ℂ) + y * Complex.I)) (𝓝 (cis a'))) :
     ∃ (f : Maps) (κ : Code), (x, f, κ) ∈ Graph a b c s ∧ (∀ y, edgeApprox (sfun κ (s x)) (s x) y =
       edge (fun w : ℂ => localCoord (InverseOn D disc) (value (m (pt (Complex.exp (w - s x)))))) (s x) y) ∧
-      ∀ w ∈ strip (s x),
+      (∀ w ∈ strip (s x),
         sfun κ (s x) w = localCoord (InverseOn D disc) (value (m (pt (Complex.exp (w - s x))))) ∧
-        m (pt (Complex.exp (w - s x))) = f (ret (sfun κ (s x) w)) := by
+        m (pt (Complex.exp (w - s x))) = f (ret (sfun κ (s x) w))) ∧
+      DifferentiableOn ℂ (sfun κ (s x)) (strip (s x)) ∧ ∀ w ∈ strip (s x), sfun κ (s x) w ≠ 0 := by
   set r := Real.exp (-s x) with hr
   have hr0 : 0 < r := Real.exp_pos _
   have hr1 : r < 1 := Real.exp_lt_one_iff.2 (by linarith)
@@ -778,7 +779,15 @@ theorem exists_code_map {X : Type*} (a b c : X → Curve) (s : X → ℝ) (x : X
   have heq : EqOn (sfun κ (s x)) F (strip (s x)) := fun w hw => by
     rw [sfun_eq hs]
     exact hkf (hmemF w hw)
-  refine ⟨f, κ, ⟨hp, hdisk, hann⟩, fun y => ?_, fun w hw => ⟨heq hw, ?_⟩⟩
+  have hFd : DifferentiableOn ℂ F (strip (s x)) :=
+    hkd.comp ((differentiableOn_id.sub_const _).cexp) hmemF
+  have hF0 : ∀ w ∈ strip (s x), F w ≠ 0 := by
+    intro w hw h
+    have h1 : k (Complex.exp (w - s x)) ∈ ball (0 : ℂ) 1 \ K := hkim ▸ mem_image_of_mem k (hmemF w hw)
+    have h2 : (0 : ℂ) ∈ K := ⟨mem_ball_self one_pos, by rw [hD0]; exact h0⟩
+    exact h1.2 (by rw [show k (Complex.exp (w - s x)) = 0 from h]; exact h2)
+  refine ⟨f, κ, ⟨hp, hdisk, hann⟩, fun y => ?_, fun w hw => ⟨heq hw, ?_⟩, hFd.congr heq,
+    fun w hw => heq hw ▸ hF0 w hw⟩
   swap
   · have hz := hmemF w hw
     rw [heq hw, show f (ret (F w)) = D (pt (F w)) from ?_]
@@ -788,13 +797,6 @@ theorem exists_code_map {X : Type*} (a b c : X → Curve) (s : X → ℝ) (x : X
       show F w / (max 1 ‖F w‖ : ℝ) = F w
       rw [max_eq_left h1, Complex.ofReal_one, div_one]
     rw [hfv, h2]
-  have hFd : DifferentiableOn ℂ F (strip (s x)) :=
-    hkd.comp ((differentiableOn_id.sub_const _).cexp) hmemF
-  have hF0 : ∀ w ∈ strip (s x), F w ≠ 0 := by
-    intro w hw h
-    have h1 : k (Complex.exp (w - s x)) ∈ ball (0 : ℂ) 1 \ K := hkim ▸ mem_image_of_mem k (hmemF w hw)
-    have h2 : (0 : ℂ) ∈ K := ⟨mem_ball_self one_pos, by rw [hD0]; exact h0⟩
-    exact h1.2 (by rw [show k (Complex.exp (w - s x)) = 0 from h]; exact h2)
   have hF1 : Tendsto F (𝓝[strip (s x)] (s x : ℂ)) (𝓝 1) := hbase
   have hFl : ∀ y : ℝ, ∃ v : ℂ, v ≠ 0 ∧
       Tendsto F (𝓝[strip (s x)] ((s x : ℂ) + y * Complex.I)) (𝓝 v) := by
