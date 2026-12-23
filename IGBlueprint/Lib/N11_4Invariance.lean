@@ -123,7 +123,7 @@ theorem mem_nhds_image_of_injOn {f : ℂ → ℂ} {c : ℂ} {ρ : ℝ} (hρ : 0 
   have hsc : Continuous s :=
     (continuous_const.add hclc).inv₀ fun t => by
       have := (hcl01 t).1
-      positivity
+      exact ne_of_gt (by linarith)
   have hs01 : ∀ t, |s t| ≤ 1 := by
     intro t
     have h0 := (hcl01 t).1

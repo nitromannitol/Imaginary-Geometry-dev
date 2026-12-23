@@ -40,15 +40,8 @@ theorem stretch_one : stretch 1 = id := by
 /-- Every gate in the frozen sense is one in the new sense. -/
 theorem clearW_of_clear {g : Gate} {d : ChordData} {δ : ℝ} (h : Gate.clear g d δ) :
     clearW g d δ := by
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  refine ⟨h1, h2, h3, h5, 1, ⟨min_le_right _ _, le_rfl⟩, ?_, ?_⟩
-  · have e : {z : ℂ | |z.re| < 4 * 1 ∧ z.im ∈ Ioo 0 1} = rect := by
-      rw [mul_one]
-      rfl
-    rw [e, stretch_one]
-    exact h4
-  · rw [stretch_one]
-    exact h6
+  obtain ⟨h1, h2, h3, h4, a, ha, -, h5, h6⟩ := h
+  exact ⟨h1, h2, h3, h4, a, ha, h5, h6⟩
 
 def Partition.validW {n : ℕ} (P : Partition n) (N : ℕ) (B δ : ℝ) : Prop :=
   P.d.good ∧ P.d.bounded N B ∧
