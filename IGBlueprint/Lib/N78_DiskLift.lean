@@ -20,23 +20,13 @@ lemma isOpen_openStrip : IsOpen I.openStrip := isOpen_Ioo.preimage Complex.conti
 lemma convex_openStrip : Convex ℝ I.openStrip :=
   (convex_Ioo 0 I.modulus).linear_preimage Complex.reLm
 
-lemma exp_sub_mem_ring {w : ℂ} (hw : w ∈ I.openStrip) :
-    Complex.exp (w - (I.modulus : ℂ)) ∈ AnnularCut.ring I.modulus := by
-  show Real.exp (-I.modulus) < ‖_‖ ∧ ‖_‖ < 1
-  rw [Complex.norm_exp, Complex.sub_re, Complex.ofReal_re]
-  constructor
-  · rw [Real.exp_lt_exp]
-    linarith [hw.1]
-  · rw [← Real.exp_zero, Real.exp_lt_exp]
-    linarith [hw.2]
-
 lemma pole_notMem_region (h : I.marked) : pole ∉ I.outer.region := by
   intro hp
   have h1 : pole ∈ I.outer.paths.1.trace := ⟨1, right_mem_Icc.2 zero_le_one, h.1.1⟩
   exact connectedComponentIn_subset _ _ hp (Or.inl h1)
 
 lemma zero_mem_fill (h : I.marked) : pt 0 ∈ I.fill := by
-  obtain ⟨e, he, hs⟩ := h.2.2.2.2.2.2.2.1
+  obtain ⟨e, he, hs, -⟩ := h.2.2.2.2.2.2.2.1
   have h0 : pt 0 ∈ I.stub.trace := by
     obtain ⟨f, h1, h2⟩ := N23_1.prefix_trace_raw he I.time
     rw [hs, h1, N4_7Dim.trace_ofRaw, h2]

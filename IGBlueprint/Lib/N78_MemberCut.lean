@@ -1,6 +1,7 @@
 import IGBlueprint.S78AnnulusData
 import IGBlueprint.Lib.N4_3Rep
 import IGBlueprint.Lib.N78_MemberSlit
+import IGBlueprint.Lib.N78_MemberTip
 
 /-! Members of the records of block Q: one `OuterObservation` with `good` and one `AnnularCut`
 with `marked` and `separated`. -/
@@ -1167,6 +1168,18 @@ lemma cut_tip : cut.logPoint (cut.driver * Complex.I) = cut.stub.finish := by
   rw [map_eq, he, Fm_pt hmem, hq, stub_finish]
   exact ray_atTip.2
 
+lemma ray_η_ne : ray.η cut.time ≠ 0 := by
+  change ((N78Ray.pos 0 : ℝ) : ℂ) ≠ 0
+  exact_mod_cast (N78Ray.pos_pos 0).ne'
+
+lemma ray_η_once : ray.η cut.time ∉ ray.η '' Iio cut.time := by
+  rintro ⟨u, hu, e⟩
+  change ((N78Ray.pos u : ℝ) : ℂ) = ((N78Ray.pos 0 : ℝ) : ℂ) at e
+  have e1 := Complex.ofReal_injective e
+  have hlt : N78Ray.pos u < N78Ray.pos 0 :=
+    mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 hu) (by norm_num)
+  exact hlt.ne e1
+
 theorem cut_marked : cut.marked := by
   have hm : cut.map = Fm c0 := map_eq drv
   have hfill : cut.fill = S0.fill := fill_eq drv
@@ -1184,7 +1197,9 @@ theorem cut_marked : cut.marked := by
     have h := Fm_tendsto drv hκ y
     rw [← hm] at h
     exact h
-  refine ⟨outer_good, ?_, ?_, log2, hext, cut_tip, ?_, ⟨ray, ray_generated, rfl⟩, ?_, ?_, ?_⟩
+  refine ⟨outer_good, ?_, ?_, log2, hext, cut_tip, ?_,
+    ⟨ray, ray_generated, rfl, readsTip_of_once cut ray_generated rfl log2 hext cut_tip
+      ray_η_ne ray_η_once⟩, ?_, ?_, ?_⟩
   · rw [hfill]
     show S0.fill ⊆ outer.region
     rw [outer_region]

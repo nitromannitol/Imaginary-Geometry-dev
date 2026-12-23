@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N78_DiskLift
+import IGBlueprint.S78AnnulusData
 import IGBlueprint.Lib.N38_6FinFresh
 
 /-! The clause `readsTip` of a marked cut (the driver is the height at which the ray's own driver
@@ -13,6 +13,17 @@ open scoped Real
 namespace IGBlueprint.Lib.N78_Member
 open IGBlueprint IGBlueprint.Lib
 open IGBlueprint.OuterObservation IGBlueprint.AnnularCut
+
+lemma exp_sub_mem_ring (I : AnnularCut) {w : ℂ} (hw : w ∈ I.openStrip) :
+    Complex.exp (w - (I.modulus : ℂ)) ∈ AnnularCut.ring I.modulus := by
+  show Real.exp (-I.modulus) < ‖_‖ ∧ ‖_‖ < 1
+  rw [Complex.norm_exp, Complex.sub_re, Complex.ofReal_re]
+  constructor
+  · rw [Real.exp_lt_exp]
+    linarith [hw.1]
+  · rw [← Real.exp_zero, Real.exp_lt_exp]
+    linarith [hw.2]
+
 
 lemma prefix_finish {e : PlaneRay} (he : e.generated) (T : ℝ) :
     (e.prefixTo T).finish = pt (e.η T) := by
@@ -140,21 +151,5 @@ theorem readsTip_of_once (I : AnnularCut) {e : PlaneRay} (he : e.generated)
     ⟨mem_image_of_mem _ (mem_sphere_zero_iff_norm.2 hz), hzt⟩
   rw [N38_6Fin.accessStep e he I.time h0 h1] at hmem
   exact OnePoint.coe_injective hmem
-
-/-- The member `cut` satisfies `readsTip` for the straight ray. -/
-theorem cut_readsTip :
-    Tendsto (fun w => value (N78Ray.ray.j cut.time (cut.logPoint w)))
-      (𝓝[cut.openStrip] (cut.driver * Complex.I)) (𝓝 (cis (N78Ray.ray.w cut.time))) := by
-  have h := cut_marked
-  refine readsTip_of_once cut ray_generated rfl h.2.2.2.1 h.2.2.2.2.1
-    h.2.2.2.2.2.1 ?_ ?_
-  · change ((N78Ray.pos 0 : ℝ) : ℂ) ≠ 0
-    exact_mod_cast (N78Ray.pos_pos 0).ne'
-  · rintro ⟨u, hu, e⟩
-    change ((N78Ray.pos u : ℝ) : ℂ) = ((N78Ray.pos 0 : ℝ) : ℂ) at e
-    have e1 := Complex.ofReal_injective e
-    have hlt : N78Ray.pos u < N78Ray.pos 0 :=
-      mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 hu) (by norm_num)
-    exact hlt.ne e1
 
 end IGBlueprint.Lib.N78_Member
