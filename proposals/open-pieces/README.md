@@ -67,4 +67,4 @@ These files compile over the modules of this branch. `sorry` marks the statement
 | `78.1` | 78.1 | `Receivers.lean`, `goodOn_of_pieces` (proves `goodOn_of_trueData`) | `boundary_steps`; `receiver_arc` and `heights_of_stepped` are ours, in work; imports `IGBlueprint/Lib/N78_ObsChart.lean`, new on this branch |
 | `78.1` | 78.1 | `MarkovStep.lean`, statements only | `seedLine_spec`, `one_field`, `line_local`, `cut_local` |
 | `79.1` | 79.1 | `PLAN-ForeFollowed.md`, notes on `fore_followed` | a paper plan, nothing in Lean |
-| `79.1` | 79.1 | `Lines79.lean`, `Measurable79.lean`, `Transport79.lean`, `Steps79.lean` | the former files without the copied definitions, so without import cycles; the open statements are named in `NOTES-ImportCycles.md` |
+| `79.1` | 79.1 | `Lines79.lean`, `Measurable79.lean`, `Transport79.lean`, `Steps79.lean` | the former files without the copied definitions, so without import cycles; `disk_followed` is proved in `IGBlueprint/Lib/N79_1DiskFollowed.lean` on this branch; the open statements are named in `NOTES-ImportCycles.md` |

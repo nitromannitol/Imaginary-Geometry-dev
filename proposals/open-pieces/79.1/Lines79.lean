@@ -32,6 +32,8 @@ import IGBlueprint.Lib.N27_5PlainRead
 import IGBlueprint.Lib.CurvePartClock
 import IGBlueprint.Lib.N46_1LoopCurves
 import IGBlueprint.Lib.N21_2FinTurn
+import IGBlueprint.Lib.N79_1DiskFollowed
+import IGBlueprint.S28Graph
 
 
 section File_w2_Cylinder
@@ -1402,8 +1404,6 @@ def RefLine (I : AnnularCut) (x : ℝ) (r : Radial) (A : Curve) : Prop :=
     (∃ e : PlaneRay, e.U = glued I r ∧ e.generated ∧ I.stub = e.prefixTo I.time ∧
       ∃ t > I.time, I.stub.join (A.map (I.logPoint ∘ value)) = e.prefixTo t) ∧ RefPath I x r A
 
-def refC (p : PairParameters) : ℝ := π * chi p.q / 2 - p.ρ * lam p.q / 2
-
 
 theorem ref_ordered (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
     (hs : I.separated) (ht : TipRead I) : (refWord p I).ordered := by
@@ -1894,45 +1894,16 @@ theorem sub_lift {G : ℂ → ℂ} {K : Set ℂ} (hK : IsCompact K) (hG : Contin
 
 /-! ### The interior clause (MERGE): a statement about the disk coupling alone, and its move to the strip -/
 
-/-- the disk field with the argument of the insertion, in the branch at the angle `β` -/
-def diskAngular (s β : ℝ) (O : Window) (φ : DiskField) : Fld O :=
-  pullAdd O id (fun ζ => s * (β + Complex.arg (ζ * Complex.exp (-(β : ℂ) * Complex.I)))) φ
-
-/-- the ray of the disk field from `z` up to its first exit from `V`: the function of `RayVersion`, angle `0` -/
-def diskRay (p : PairParameters) (s β : ℝ) (V O U : Window) (z : ℂ) (φ : DiskField) : Curve :=
-  (Classical.epsilon (AnnularCut.RayVersion p V O U z)
-    (moveField (around O z) z 0 (diskAngular s β O φ))).map (translate z)
-
-/-- near each of its points in `Ω` the radial path runs, for an arbitrarily short time, along a ray of the disk
-field from a point of the family `Z` -/
-def DiskFollowed (p : PairParameters) (s : ℝ) (Ω : Set ℂ) (Z : ℕ → ℂ) (r : Radial) (φ : DiskField) : Prop :=
-  ∀ t : ℝ≥0, 0 < t → radialTip r.W t ∈ Ω → ∀ N ∈ 𝓝 (radialTip r.W t), ∀ e : ℝ, 0 < e →
-    ∃ (n : ℕ) (c : ℂ) (δ η ε β : ℚ) (a b : ℝ), ratPoint c ∧ δ < η ∧ η < ε ∧ Metric.ball c ε ⊆ N ∩ Ω ∧
-      Z n ∈ Metric.ball c δ ∧ 0 < a ∧ a < t ∧ (t : ℝ) < b ∧ t - e < a ∧ b < t + e ∧
-      |(β : ℝ) - (IGBlueprint.Lib.N23_1.radialCoverTip r.W a.toNNReal).re| < e ∧
-      (∀ ζ ∈ Metric.ball c ε, 0 < (ζ * Complex.exp (-((β : ℝ) : ℂ) * Complex.I)).re) ∧
-      (Curve.ofFun fun u => pt (radialTip r.W (a + (b - a) * u).toNNReal)).subarc
-        (diskRay p s β (win (Metric.ball c δ)) (win (Metric.ball c η)) (win (Metric.ball c ε)) (Z n) φ)
-
-theorem disk_followed (p : PairParameters) (hp : p.good) (L : CircleWord → Measure DiskPair)
-    (hL : IGBlueprint.Lib.N21_1Parts.DiskKernelsBody p.q 0 (refC p) L) (w v : ℝ)
-    (ho : (CircleWord.reciprocal w v p.ρ).ordered) (Ω : Set ℂ) (hΩ : IsOpen Ω) (hΩD : Ω ⊆ D \ {0})
-    (Z : ℕ → ℂ) (hZ : Ω ⊆ closure (range Z ∩ Ω)) :
-    ∀ᵐ y ∂L (CircleWord.reciprocal w v p.ρ),
-      DiskFollowed p ((CircleWord.reciprocal w v p.ρ).strength p.q) Ω Z y.1 y.2 := by
-  sorry
-
 section RayMembers
 
 open Metric LQGMetric InteractingSLE.GFF
 
 /-! ### The members of the rays (22.1), and the move of the chart
 
-The one borrowed fact is the plane graph property of a flow seed (28.3, proved in the tree modulo its external
-results; its module cannot be imported next to Joint3). -/
+The plane graph property of a flow seed is 28.3. -/
 
 theorem plane_graph (q : ℝ) (hq : flowing q) : PlaneGraph (.flow q 0 0) := by
-  sorry
+  exact (IGBlueprint.n28_3 q 0 0 hq (neg_neg_of_pos (IGBlueprint.Lib.N28_4Fin.chi_pos' hq))).2.2.1
 
 /-- A disc, read in the coordinate centred at `z`. -/
 theorem around_disc (c z : ℂ) (r : ℝ) : around (win (ball c r)) z = win (ball (c-z) r) := by
@@ -3676,6 +3647,7 @@ end IGBlueprint.QLines
 
 #print axioms IGBlueprint.QLines.ray_transport
 #print axioms IGBlueprint.QLines.disk_followed
+#print axioms IGBlueprint.QLines.plane_graph
 #print axioms IGBlueprint.QLines.ref_follows
 #print axioms IGBlueprint.QLines.follows_edge
 #print axioms IGBlueprint.QLines.follows_inside

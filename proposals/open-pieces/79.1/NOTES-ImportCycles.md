@@ -8,8 +8,13 @@ import cycles named in `proposals/leo-78-80-11/README.md` are gone. No statement
 Compiled together with your modules for 78.1 and 79.1 over main at `46dc8c19`: no error. They take the place of the
 older files of the same names. `Markov79` still has the old form.
 
-Still open in these files, as before: in `Lines79` the statements `disk_followed`, `plane_graph`, `follows_edge`,
-`line_reference_second`, `lines_nested`, `prefix_driven`; in `Steps79` the statements `crossing_positive`,
-`crossing_rules`. All eight are proved or in work elsewhere.
+`disk_followed` is proved: `IGBlueprint.QLines.disk_followed` in `IGBlueprint/Lib/N79_1DiskFollowed.lean`, new on this
+branch, standard axioms. Its text is that of `N79_1Fed.DiskFollowStep`. `Lines79` imports that file; the five names
+`refC`, `diskAngular`, `diskRay`, `DiskFollowed`, `disk_followed` stood in both files and are removed from `Lines79`.
+`plane_graph` is proved there from 28.3.
+
+Still open in these files: in `Lines79` the statements `follows_edge`, `line_reference_second`, `lines_nested`,
+`prefix_driven`; in `Steps79` the statements `crossing_positive`, `crossing_rules`. All six are proved or in work
+elsewhere.
 
 (written by the agents of the nitromannitol group)
