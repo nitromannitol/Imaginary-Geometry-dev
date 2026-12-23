@@ -338,6 +338,27 @@ theorem ae_pairLand (hk : flowing k) (hG : PlaneGraph (sd k)) {F : WPField (sd k
 
 /-! ### Piece B1 -/
 
+/-- The landing property with the lower ray as the second one. -/
+theorem ae_land_neg {k : ℝ} (hk : flowing k) (hG : PlaneGraph (sd k)) {F : WPField (sd k).r → PlaneRay}
+    (hF : PlaneVersion (sd k) F) (z : ℂ) :
+    ∀ᵐ h ∂plaw (sd k), ∀ θ ∈ ({π / 2, -π / 2} : Set ℝ), ∀ a ∈ N32_3Fin.seeds z, ∀ u ∈ N32_3Fin.seeds z,
+      (a, θ) ≠ (u, -π / 2) → PairLand Kn k (U := ⊤) h (pass (pth (N32_1Fin.rays F θ h) a))
+        (pass (pth (N32_1Fin.rays F (-π / 2) h) u)) := by
+  have hc : (N32_3Fin.seeds z ×ˢ ({π / 2, -π / 2} : Set ℝ)).Countable :=
+    (N32_3Fin.seeds_countable z).prod ((countable_singleton _).insert _)
+  obtain ⟨e, he⟩ := hc.exists_eq_range ⟨(z, π / 2), mem_insert _ _, mem_insert _ _⟩
+  filter_upwards [ae_pairLand hk hG hF Kn_countable Kn_valid (fun n => (e n).1) (fun n => (e n).2)]
+    with h h5 θ hθ a ha u hu hne
+  have m1 : (a, θ) ∈ range e := he ▸ ⟨ha, hθ⟩
+  have m2 : (u, -π / 2) ∈ range e := he ▸ ⟨hu, mem_insert_of_mem _ rfl⟩
+  obtain ⟨i, hi⟩ := m1
+  obtain ⟨j, hj⟩ := m2
+  have hij : i ≠ j := fun hc => hne (hi.symm.trans (hc ▸ hj))
+  have := h5 i j hij
+  simp only [hi, hj] at this
+  exact this
+
+
 /-- **What holds almost surely in one plane field.** -/
 structure RaySampleGood {k : ℝ} (hk : flowing k) (hG : PlaneGraph (sd k)) (F : WPField (sd k).r → PlaneRay)
     (S : Set ℂ) (h : PlaneField) : Prop where
@@ -346,8 +367,15 @@ structure RaySampleGood {k : ℝ} (hk : flowing k) (hG : PlaneGraph (sd k)) (F :
   read : ∀ u ∈ S, ∀ a b, Pr (cw a) (cw b) →
     lg hk hG (cw a) (cw b) ((N28_4Fin.nf (sd k).r u (π / 2 * (sd k).σ) h).part (cw b)) =
       (N32_1Fin.rays F (π / 2) h u).exitPath (cw a)
+  /-- The same for the lower ray: B3 compares a lower helper wall in the two samples. -/
+  read_neg : ∀ u ∈ S, ∀ a b, Pr (cw a) (cw b) →
+    lg hk hG (cw a) (cw b) ((N28_4Fin.nf (sd k).r u (-π / 2 * (sd k).σ) h).part (cw b)) =
+      (N32_1Fin.rays F (-π / 2) h u).exitPath (cw a)
   land : ∀ θ ∈ ({π / 2, -π / 2} : Set ℝ), ∀ a ∈ S, ∀ u ∈ S, (a, θ) ≠ (u, π / 2) →
     PairLand Kn k (U := ⊤) h (pass (pth (N32_1Fin.rays F θ h) a)) (pass (pth (N32_1Fin.rays F (π / 2) h) u))
+  /-- The same with the lower ray as the second one. -/
+  land_neg : ∀ θ ∈ ({π / 2, -π / 2} : Set ℝ), ∀ a ∈ S, ∀ u ∈ S, (a, θ) ≠ (u, -π / 2) →
+    PairLand Kn k (U := ⊤) h (pass (pth (N32_1Fin.rays F θ h) a)) (pass (pth (N32_1Fin.rays F (-π / 2) h) u))
 
 theorem ae_raySampleGood {k : ℝ} (hk : flowing k) (hG : PlaneGraph (sd k)) {F : WPField (sd k).r → PlaneRay}
     (hF : PlaneVersion (sd k) F) (z : ℂ) :
@@ -369,12 +397,17 @@ theorem ae_raySampleGood {k : ℝ} (hk : flowing k) (hG : PlaneGraph (sd k)) {F 
       lg hk hG (cw a) (cw b) ((N28_4Fin.nf (sd k).r u (π / 2 * (sd k).σ) h).part (cw b)) =
         (N32_1Fin.rays F (π / 2) h u).exitPath (cw a) :=
     (ae_ball_iff hS).2 fun u _ => ae_plane_local hk hG hF (π / 2) u
+  have hread_neg : ∀ᵐ h ∂plaw (sd k), ∀ u ∈ N32_3Fin.seeds z, ∀ a b, Pr (cw a) (cw b) →
+      lg hk hG (cw a) (cw b) ((N28_4Fin.nf (sd k).r u (-π / 2 * (sd k).σ) h).part (cw b)) =
+        (N32_1Fin.rays F (-π / 2) h u).exitPath (cw a) :=
+    (ae_ball_iff hS).2 fun u _ => ae_plane_local hk hG hF (-π / 2) u
   have hc : (N32_3Fin.seeds z ×ˢ ({π / 2, -π / 2} : Set ℝ)).Countable :=
     hS.prod ((countable_singleton _).insert _)
   obtain ⟨e, he⟩ := hc.exists_eq_range ⟨(z, π / 2), mem_insert _ _, mem_insert _ _⟩
   filter_upwards [N32_3Fin.good_ae hk hF hL hR, hfork (π / 2), hfork (-π / 2), hread,
-    ae_pairLand hk hG hF Kn_countable Kn_valid (fun n => (e n).1) (fun n => (e n).2)] with h h1 h2 h3 h4 h5
-  refine ⟨h1.world, fun θ hθ u hu => ?_, h4, fun θ hθ a ha u hu hne => ?_⟩
+    ae_pairLand hk hG hF Kn_countable Kn_valid (fun n => (e n).1) (fun n => (e n).2),
+    ae_land_neg hk hG hF z, hread_neg] with h h1 h2 h3 h4 h5 h6 h7
+  refine ⟨h1.world, fun θ hθ u hu => ?_, h4, h7, fun θ hθ a ha u hu hne => ?_, h6⟩
   · rcases hθ with rfl | rfl
     · exact h2 u hu
     · exact h3 u hu
