@@ -1,4 +1,4 @@
-import IGBlueprint.Steps79
+import IGBlueprint.S79GaussianData
 import IGBlueprint.Lib.N80_3FinPts
 
 /-!

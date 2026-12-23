@@ -18,6 +18,9 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `geometry_ae`, `ends_ae`, `retained_measurable` (words of `MovingLaw.lean`) | `N78_1FinGeo` |
 | `stubs_ae`, `pair_support_ae`; `retained_measurable` in the words of `PairAtRealLevels-STATEMENT.lean` under another name space | `N78_1FinPsa`, `N78_1FinRlv` |
 | `cuts` in the words of `MovingLaw.lean` | `N78_1FinOnc` |
+| `mark_access`, `OuterMeasurable`, `stub_lenses` (no open hypothesis; `p.good` is asked) | `N78_InsMac` |
+| `first_lift_ae`, `second_exists_ae` in the words of `Cuts.lean`, from a single tip at every level (77.1); at a level with a single tip without hypothesis | `N78_InsLif`, `N78_1FinCutF` |
+| `cutUnique`, `liftShift`, `cutCoding` | `N78_TrlFinCut` |
 | `HeldRules` from the coupling clause of `Observed.local_obs`; `HeldDetermines` | `N78_1FinHru`, `N78_1FinHdt` |
 
 ## 79.1
