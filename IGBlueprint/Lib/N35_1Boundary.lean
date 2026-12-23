@@ -138,10 +138,10 @@ private theorem pullAdd_restrictField {U V W : Window} {f : ℂ → ℂ} {b : �
 /-! ### The local field on the two sides -/
 
 /-- The local field near the seed, read from a field on a window of the disk. -/
-private def localOf (r : ℝ) (A O : Window) (f : ℂ → ℂ) (c : ℝ) (g : Fld A) : ModField O r :=
+def localOf (r : ℝ) (A O : Window) (f : ℂ → ℂ) (c : ℝ) (g : Fld A) : ModField O r :=
   reduceField r (pullAdd O f (fun _ => c) (-g))
 
-private theorem measurable_localOf (r : ℝ) {A O : Window} {f : ℂ → ℂ} (c : ℝ)
+theorem measurable_localOf (r : ℝ) {A O : Window} {f : ℂ → ℂ} (c : ℝ)
     (hd : DifferentiableOn ℂ f (points O)) (hi : InjOn f (points O))
     (hm : MapsTo f (points O) (points A)) : Measurable (localOf r A O f c) := by
   have hneg : Measurable (fun g : Fld A => -g) := by
@@ -151,7 +151,7 @@ private theorem measurable_localOf (r : ℝ) {A O : Window} {f : ℂ → ℂ} (c
   exact hred.comp ((N25_6.measurable_pullAdd_window (b := fun _ => c) hd hi hm
     continuousOn_const).comp hneg)
 
-private theorem localOf_congr (r : ℝ) {A O : Window} {f : ℂ → ℂ} (c : ℝ)
+theorem localOf_congr (r : ℝ) {A O : Window} {f : ℂ → ℂ} (c : ℝ)
     (hd : DifferentiableOn ℂ f (points O)) (hi : InjOn f (points O))
     (hm : MapsTo f (points O) (points A)) {g g' : Fld A}
     (h : reduceField r g = reduceField r g') : localOf r A O f c g = localOf r A O f c g' :=
@@ -160,9 +160,9 @@ private theorem localOf_congr (r : ℝ) {A O : Window} {f : ℂ → ℂ} (c : �
 variable {a : ℂ} {R : ℝ}
 
 /-- The map from the window at the seed `w` into the disk. -/
-private def toDisk (a : ℂ) (R : ℝ) (w : ℂ) (u : ℂ) : ℂ := (R:ℂ)/(u+w-a)
+def toDisk (a : ℂ) (R : ℝ) (w : ℂ) (u : ℂ) : ℂ := (R:ℂ)/(u+w-a)
 
-private theorem toDisk_facts (hR : 0 < R) {w : ℂ} {O : Set ℂ} (hO : ∀ u ∈ O, R < ‖u+w-a‖) :
+theorem toDisk_facts (hR : 0 < R) {w : ℂ} {O : Set ℂ} (hO : ∀ u ∈ O, R < ‖u+w-a‖) :
     DifferentiableOn ℂ (toDisk a R w) O ∧ InjOn (toDisk a R w) O ∧
       ∀ u ∈ O, toDisk a R w u ∈ ball (0:ℂ) 1 ∧ toDisk a R w u ≠ 0 := by
   have h0 : ∀ u ∈ O, u+w-a ≠ 0 := fun u hu => norm_pos_iff.1 (hR.trans (hO u hu))
@@ -185,7 +185,7 @@ private theorem points_punctured : points punctured = ball (0:ℂ) 1 \ {0} := by
   exact (isOpen_ball.sdiff isClosed_singleton).interior_eq
 
 /-- **The disk side.** The local field of the disk field is the local field of the sample. -/
-private theorem disk_local (hR : 0 < R) {U A O : Window} {w : ℂ} {r s c : ℝ}
+theorem disk_local (hR : 0 < R) {U A O : Window} {w : ℂ} {r s c : ℝ}
     (hext : ∀ v : ℂ, R < ‖v-a‖ → v ∈ points (ext351 a R))
     (hAd : A ≤ dWin) (hOU : O ≤ U)
     (hUext : ∀ u ∈ points U, u + w ∈ points (ext351 a R))
@@ -270,7 +270,7 @@ private theorem disk_local (hR : 0 < R) {U A O : Window} {w : ℂ} {r s c : ℝ}
 
 /-- **The plane side.** The local field of the inverted field is the local field of the plane,
 seen from the point `(w-a)/R` and dilated. -/
-private theorem plane_local (hR : 0 < R) {A O : Window} {w : ℂ} {r σ c c' : ℝ}
+theorem plane_local (hR : 0 < R) {A O : Window} {w : ℂ} {r σ c c' : ℝ}
     (hc : -(σ*π) + c = c')
     (hO : ∀ u ∈ points O, R < ‖u+w-a‖)
     (hOA : MapsTo (toDisk a R w) (points O) (points A))
@@ -533,17 +533,17 @@ private theorem measurableSet_Good {A O : Window} {r : ℝ} (hR : 0 < R) (w : �
 
 /-! ### The branch and the inversion ray on the plane -/
 
-private theorem reduce_rep {r : ℝ} (hr : 0 < r) (q : ModField (⊤ : IGBlueprint.Window) r) :
+theorem reduce_rep {r : ℝ} (hr : 0 < r) (q : ModField (⊤ : IGBlueprint.Window) r) :
     reduceField r q.rep = q := by
   obtain ⟨φ, hφ⟩ := Lib.N30_2BoundaryHilbertSchmidt.exists_unit_anchor
     (U := (⊤ : IGBlueprint.Window)) ⟨0, trivial⟩
   exact (Lib.N21_2.rep_spec_window hr hφ q).1
 
-private theorem measurable_restrictTop (A : Window) :
+theorem measurable_restrictTop (A : Window) :
     Measurable (fun g : PlaneField => restrictDist A g) :=
   N25_2.measurable_fld_iff.2 fun φ => N25_2.measurable_eval (testIncl A ⊤ φ)
 
-private theorem inversion_r : (ordinaryInversion 2).r = (Seed.flow 2 0 0).r := by
+theorem inversion_r : (ordinaryInversion 2).r = (Seed.flow 2 0 0).r := by
   have hper : (Seed.flow 2 0 0).r = period 2 := (N34_3.Parameters 2 (by norm_num) le_rfl).2.2.1
   rw [hper]
   change (dual 2 - 6 + 2) * (π / Real.sqrt (dual 2)) = 2 * π * (2 / Real.sqrt 2 - Real.sqrt 2 / 2)
@@ -561,7 +561,7 @@ private theorem inversion_r : (ordinaryInversion 2).r = (Seed.flow 2 0 0).r := b
   field_simp
   ring
 
-private theorem inversion_sigma : (ordinaryInversion 2).σ = -(Seed.flow 2 0 0).σ :=
+theorem inversion_sigma : (ordinaryInversion 2).σ = -(Seed.flow 2 0 0).σ :=
   N72_10.chi_dual_eq_neg (K := 2) two_pos
 
 /-- A space of samples of the plane on which every branch from `zz i` is in the past of the
