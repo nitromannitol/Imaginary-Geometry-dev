@@ -64,7 +64,7 @@ Resting on it: 72.0, 72.1, 72.5, 72.6, 72.7, 72.8, 72.9, 72.11.
 
 No law on the full space of evaluation functions makes the coordinate process a Brownian motion with almost surely continuous paths.
 
-Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 76.9, 76.10, 77.0, 77.1, 81.1, 81.2, 81.3.
+Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 76.9, 77.0, 77.1, 81.1, 81.2, 81.3.
 
 ### 76.8 Failure of whole-plane reversal above eight
 

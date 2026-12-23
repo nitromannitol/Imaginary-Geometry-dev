@@ -1,5 +1,6 @@
 import IGBlueprint.S76LimitData
 import IGBlueprint.Lib.N76_11
+import IGBlueprint.Lib.N76_10Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -94,7 +95,7 @@ theorem n76_10 :
         (∀ t, ContinuousOn (X.inv t) (closure D)) ∧
         ∀ r ∈ Ioo (0 : ℝ) 1, let T := X.firstRadius r
           |(⌊(θ T-θ 0)/fullTurn⌋ : ℝ) - (X.W T-X.W 0)/fullTurn| ≤ C := by
-  sorry
+  exact Lib.N76_10Fin.n76_10
 
 theorem n76_11 (d : ℝ) (hd : d ∈ Ioo 0 (1/3)) :
     let b := slitConstant d

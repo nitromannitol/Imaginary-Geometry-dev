@@ -270,7 +270,7 @@ node	declaration	title	file	state	external_theorems
 61.4	IGBlueprint.n61_4	Harmonic nullity of internal pinches on both sides	IGBlueprint/S61Jump.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.1	IGBlueprint.n62_1	Western and eastern arriving flanks	IGBlueprint/S62Jumps.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.2	IGBlueprint.n62_2	Positive probability for each allowed landing integer	IGBlueprint/S62Jumps.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
-62.3	IGBlueprint.n62_3	Eastern corner obstruction in revision §57.13	IGBlueprint/S62Corner.lean	open	
+62.3	IGBlueprint.n62_3	Eastern corner obstruction in revision §57.13	IGBlueprint/S62Corner.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.4	IGBlueprint.n62_4	Coincidence of ordinary terminal arcs	IGBlueprint/S62Terminal.lean	strict	
 62.5	IGBlueprint.n62_5	Chords between the two access copies	IGBlueprint/S62Chords.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.6	IGBlueprint.n62_6	A boundary graph through a return	IGBlueprint/S62Witness.lean	open	
@@ -281,7 +281,7 @@ node	declaration	title	file	state	external_theorems
 63.3	IGBlueprint.n63_3	Unweighted radial banks from physical returns	IGBlueprint/S63Graphs.lean	open	
 63.4	IGBlueprint.n63_4	Neither direct corner suffices at five	IGBlueprint/S63Graphs.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 63.5	IGBlueprint.n63_5	Correctly marked unweighted stop and exchange	IGBlueprint/LowStops.lean	open	
-63.6	IGBlueprint.n63_6	Stability under an avoided end change	IGBlueprint/S63End.lean	open	
+63.6	IGBlueprint.n63_6	Stability under an avoided end change	IGBlueprint/S63End.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 63.7	IGBlueprint.n63_7	Rooted radial banks from physical returns	IGBlueprint/S63Graphs.lean	open	
 63.8	IGBlueprint.n63_8	Exact probability of the corner error	IGBlueprint/S62Corner.lean	open	
 63.9	IGBlueprint.n63_9	Two common-root tests at five	IGBlueprint/S62Corner.lean	open	
@@ -347,7 +347,7 @@ node	declaration	title	file	state	external_theorems
 76.7	IGBlueprint.n76_7	Corrected winding number	IGBlueprint/S76Limit.lean	open	
 76.8	IGBlueprint.n76_8	Failure of whole-plane reversal above eight	IGBlueprint/S76Limit.lean	open	
 76.9	IGBlueprint.n76_9	Sign of the logarithmic singularity	IGBlueprint/S76Limit.lean	open	
-76.10	IGBlueprint.n76_10	Radial winding with bounded error	IGBlueprint/S76Limit.lean	open	
+76.10	IGBlueprint.n76_10	Radial winding with bounded error	IGBlueprint/S76Limit.lean	strict	
 76.11	IGBlueprint.n76_11	A slit with unequal driver angles	IGBlueprint/S76Limit.lean	strict	
 77.0	IGBlueprint.n77_0	Uniqueness at fixed winding statistics	IGBlueprint/S81Ends.lean	open	
 77.1	IGBlueprint.n77_1	Ordered classification for IV 5.1	IGBlueprint/S77Ordered.lean	open	
