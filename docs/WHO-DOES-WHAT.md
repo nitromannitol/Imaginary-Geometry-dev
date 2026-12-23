@@ -85,7 +85,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 67.2 | finished in Lean except for its inputs 49.4, 64.5, 64.7, 66.3 (part), 67.1; needs the new clause of `rooted` |
 | 75.0 | proved in Lean with the first clause in the direct form (no auxiliary space), the form you want; waits for the corrected text on `main` |
 | 81.3 | proved in Lean with the agreed `CircleBrownian`, no open inputs; waits for the corrected text on `main` |
-| 76.9 | since 19:07; the agreed text compiles, the proof is in work |
+| 76.9 | proved in Lean in the agreed text, no open inputs; waits for the corrected text on `main` |
 | 64.6 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 63.7; true as written |
 | 46.3 | since 19:12; truth test and steps; 46.1 and the others as hypotheses |
 | 68.2 | finished in Lean except for its inputs: one step of 65.4, a part of 66.3, and 67.1 |
@@ -96,7 +96,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.5 | since 19:28; truth test and steps; the open inputs as hypotheses |
 | 63.8 | finished in Lean except for its input 63.7; true as written |
 | 53.1 | since 19:37; truth test and steps; the open inputs as hypotheses |
-| 77.1 | we start it next; first the easy direction (canonical pairs satisfy the corrected resampling property), with the agreed definitions of 77.2 |
+| 77.1 | since 20:09; first the easy direction (canonical pairs satisfy the corrected resampling property), with the agreed definitions of 77.2 |
 | 53.2 | since 20:11; from 53.1 |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
