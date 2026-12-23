@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 22:10 US Eastern, by group L.
+Last change: 2026-12-22, 22:11 US Eastern, by group L.
 
 ## Rules
 
@@ -114,6 +114,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 56.2 | in work; from 53.1 and 55.1 as hypotheses |
 | 74.0 | in work; from 77.0 and 77.1 as hypotheses |
 | 77.4 | their new text is being tested here by an independent reader; verdict comes on the issue |
+| 56.4 | in work; from 53.4, 55.1, 56.1, 56.2 |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
