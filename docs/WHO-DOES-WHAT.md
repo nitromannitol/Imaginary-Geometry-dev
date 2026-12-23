@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 19:50 US Eastern, by group L.
+Last change: 2026-12-22, 19:53 US Eastern, by group L.
 
 ## Rules
 
@@ -36,21 +36,21 @@ this is a claim, not a merged proof. The transfer has started.
 
 | Node | State |
 |---|---|
-| 34.5 | finished in Lean up to the two inputs 34.3 and 34.4 of group A (34.2 is proved on `main`) |
+| 34.5 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 77.3 | false as written: the negation is proved in Lean, see the issue; since 18:25 a corrected second and third clause and their proof; we write the exact text on the issue |
 | 10.10 | not true as written, a measurability hypothesis is missing: see the issue; the corrected form is proved in Lean and comes with the next batch |
 | 37.2 | not true as written when the second ray is stopped at the seed; form (a), the guard in `ConeSample.past`, is agreed on the issue and proved in Lean without 34.5; the proof comes when the definition is on `main` |
 | 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
-| 48.1 | finished in Lean except for its inputs: it follows from 34.4 and 36.2; true as written |
-| 48.2 | finished in Lean except for its inputs: it follows from 34.4 and 36.2, so in effect from your 34.3 and 34.4; true as written |
-| 36.2 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
-| 49.1 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
+| 48.1 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
+| 48.2 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
+| 36.2 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
+| 49.1 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 56.9 | finished in Lean except for its inputs: it follows from 51.3, 67.1 and a part of 66.3 (the last two are missing in the list of inputs); true as written |
 | 47.3 | proved in Lean in the corrected form (one word in `retains`), from 35.3 and 42.2, which are proved on `main`; the old text is refuted in Lean; waits for the corrected definition |
 | 49.2 | finished in Lean except for your 34.3 and 34.4, also with the new clause `nestedPlain` of `rooted` |
 | 37.4 | since 15:07; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
 | 51.3 | finished in Lean except for its inputs: it follows from 35.3, 49.2 and the new clause `nestedPlain` of `rooted`; 43.4 is not needed |
-| 48.3 | finished in Lean except for its inputs: it follows from 34.4 and 36.2, so in effect from your 34.3 and 34.4; true as written |
+| 48.3 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 57.2 | finished in Lean except for its inputs: it follows from 35.3 and the first clause of 50.2; 34.4, 47.2, 51.1 and 51.4 are not needed; true as written |
 | 51.1 | finished in Lean except for its inputs 35.3 and 49.2, so in effect your 34.3 and 34.4 and of 35.3; true as written |
 | 62.6 | since 16:18; truth test and steps; 27.6, 62.1 and 62.5 as hypotheses |
@@ -62,7 +62,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 63.3 | since 17:10; truth test and steps; 49.5, 50.2, 62.6, 62.8, 63.1 as hypotheses |
 | 63.7 | finished in Lean except for its inputs 35.3 (on `main`), 63.3 and 63.6; 57.2, 63.1 and 50.2 are not needed; true as written |
 | 64.3 | finished in Lean except for its inputs: it follows from 35.3, 60.1 (so 47.2) and the root clause of 57.2; 49.2, 51.1 and 63.7 are not needed; true as written |
-| 48.4 | finished in Lean except for its inputs: it follows from 34.3, 34.4 and 48.3, so in effect from your 34.3 and 34.4; true as written |
+| 48.4 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 64.4 | finished in Lean except for its inputs: it follows from 35.3, 63.7 and the lifted geometry of the root words of 57.2; true as written |
 | 64.2 | proved in Lean in the corrected form (one hypothesis in the first clause), from 35.3, which is proved on `main`; the old text is refuted in Lean; waits for the corrected text |
 | 42.4 | finished in Lean except for its inputs: it follows from 40.4 and 42.2; true as written |
@@ -82,7 +82,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 66.1 | since 18:38; truth test and steps; the open inputs as hypotheses |
 | 66.2 | finished in Lean except for its input 64.8; true as written |
 | 66.3 | since 18:43; truth test and steps; the open inputs as hypotheses |
-| 67.2 | since 18:55; truth test and steps; the open inputs as hypotheses |
+| 67.2 | finished in Lean except for its inputs 49.4, 64.5, 64.7, 66.3 (part), 67.1; needs the new clause of `rooted` |
 | 75.0 | proved in Lean with the first clause in the direct form (no auxiliary space), the form you want; waits for the corrected text on `main` |
 | 81.3 | since 19:07; corrected text in the style of 75.0, then the proof |
 | 76.9 | since 19:07; corrected text for the tilt, then the proof |
@@ -90,7 +90,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 46.3 | since 19:12; truth test and steps; 46.1 and the others as hypotheses |
 | 68.2 | since 19:12; truth test and steps; the open inputs as hypotheses |
 | 63.9 | finished in Lean except for its input 63.7; true as written |
-| 62.3 | proved in Lean, true as written; we bring it with the next push |
 | 50.1 | finished in Lean except for its input 66.3 (only for one word); true as written |
 | 68.1 | since 19:20; truth test and steps; the open inputs as hypotheses |
 | 68.3 | since 19:21; truth test and steps; the open inputs as hypotheses |
