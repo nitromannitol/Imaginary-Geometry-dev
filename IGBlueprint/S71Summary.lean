@@ -1,6 +1,11 @@
 import IGBlueprint.S71SummaryData
 import Mathlib.MeasureTheory.Measure.Stieltjes
 import IGBlueprint.HydroCuts
+import IGBlueprint.Lib.N71_4Fin
+import IGBlueprint.Lib.N71_5Fin
+import IGBlueprint.Lib.N71_6Fin
+import IGBlueprint.Lib.N71_7Fin
+import IGBlueprint.S43Matching
 
 set_option autoImplicit false
 noncomputable section
@@ -73,7 +78,7 @@ theorem n71_4 :
       let V := b.2.gapRegion L
       ∀ θ ∈ ({7*π/2,4*π} : Set ℝ), ∀ s : ℝ, ∃ z ∈ V,
         z.re < s ∧ z ∈ range (sheets p θ (originRay p θ x.rep).sequence 0).pos := by
-  sorry
+  exact Lib.N71_4Fin.n71_4
 
 /-- Neither of the stopped colors can pairwise merge on a
 prescribed dense list, even with the sign of the order fixed. -/
@@ -86,12 +91,12 @@ theorem n71_5 (z : SeedList) (hz : inHalf z) :
                           (s.select p.1 p.2).path
       (∀ᵐ g ∂P, ∃ i j, i ≠ j ∧ Disjoint (A g i).trace (A g j).trace) ∧
       ∃ i j, i ≠ j ∧ 0 < P {g | Disjoint (A g i).trace (A g j).trace} := by
-  sorry
+  exact (Lib.N71_5Fin.n71_5_of_inputs n43_3 n43_4) z hz
 
 theorem n71_6 :
     backwards (chordal 12 (.adjacent 0 2)) = inChart exchange (chordal 12 (.adjacent 0 2)) ∧
     chordal 12 (.adjacent 0 2) ≠ chordal 12 (.adjacent 2 0) := by
-  sorry
+  exact Lib.N71_6Fin.n71_6
 
 theorem n71_7 :
     let w := Word.adjacent 3 3
@@ -99,6 +104,6 @@ theorem n71_7 :
     ∀ᵐ g ∂w.field 8, ¬∃ A : Curve, A.start = pt 0 ∧ A.finish = pole ∧
       A.times pole = {1} ∧ A.trace = closure half ∧
       A.projectsTo half pole (graphPath 8 w g) := by
-  sorry
+  exact Lib.N71_7Fin.n71_7
 
 end IGBlueprint

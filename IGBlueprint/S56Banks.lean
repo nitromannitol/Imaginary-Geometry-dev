@@ -1,5 +1,6 @@
 import IGBlueprint.S56BanksData
 import IGBlueprint.Lib.N56_3Fin
+import IGBlueprint.Lib.N56_14Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -33,6 +34,6 @@ theorem n56_14 (K ρ β : ℝ) (j : ℕ) (hK : 4 < K) (hr : crit K < ρ) (hj : 1
     (K < 8 → otherHeight K ρ 1 ∈ Ioo 0 (2*lam K) ∧
       oneSidedDimension k (otherHeight K ρ 1) = 2-8/K) ∧
     otherHeight 8 2 2 = 4*lam 8 := by
-  sorry
+  exact Lib.N56_14Fin.n56_14 K ρ β j hK hr hj
 
 end IGBlueprint
