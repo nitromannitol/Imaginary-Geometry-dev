@@ -134,7 +134,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 12.2 | in work, from 11.4 (group A) |
 | 13.5 | proved in Lean from 12.2 (only its second clause is used) |
 | 71.4 | proved in Lean, no open inputs (53.5 and 71.1 are not needed); comes to `main` with our next transfer |
-| 71.3 | in work, from 34.4 and 51.4; 70.2 and 71.1 seem not to be needed |
+| 71.3 | proved in Lean from one part of 66.3, so from 34.4, with the corrected `oppositeBank`; 70.2 and 71.1 are not needed |
 | 56.13 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 46.1 (piece `arc_noise`) | in work: the bank tests of the noise of the lower wall vanish at every capacity time; the text of group A; the rest of 46.1 is with group A |
 
