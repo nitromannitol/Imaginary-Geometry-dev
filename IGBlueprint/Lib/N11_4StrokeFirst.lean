@@ -20,20 +20,19 @@ namespace IGBlueprint.Lib.N11_4
 open IGBlueprint IGBlueprint.Lib.N11_4Gate
 
 theorem first_markov {k : ℝ} (hk : ordinary k) {d : ChordData} (hd : d.good) (hl : d.w.legal)
-    {F : BoxData} {N : ℕ} {H : ℝ} (hF : F.valid N H) (h0 : d.launch ∉ F.box.w) (hg : d.goal ∉ F.box.w)
+    {F : BoxData} (hE : F.box.valid) (hArcs : N11_3Fin.Arcs F.box.w {c | F.front c}) (h0 : d.launch ∉ F.box.w) (hg : d.goal ∉ F.box.w)
     [IsFiniteMeasure (d.law k)] (L : Kernel Curve Curve) [IsFiniteKernel L]
     (h : splitW F d k = (((d.law k).restrict F.startEvent).map F.box.toW) ⊗ₘ L) :
     ∀ᵐ u ∂((d.law k).restrict F.startEvent).map F.box.toW,
       L u = (gateData k d F.box.w u).law k ∧ (gateData k d F.box.w u).good ∧
         (gateData k d F.box.w u).w.legal ∧ (gateData k d F.box.w u).launch = u.finish ∧
         (gateData k d F.box.w u).goal = d.goal := by
-  have hE : F.box.valid := hF.1
   have hZ : IsClosed F.box.w := N11_3Fin.w_closed hE
   have hZH : F.box.w ⊆ half := fun p hp => hE.2.2 (image_mono (sep_subset _ _) hp)
   obtain ⟨L', hL', hmap, hae⟩ := gate_markov k hk d hd hd.1 F.box.w hZ hZH h0 hg
   haveI := hL'
   set A : Set Curve := {c | F.front c} with hA
-  have mA : MeasurableSet A := (N11_3Fin.front_arcs hF).meas
+  have mA : MeasurableSet A := hArcs.meas
   have mW : Measurable F.box.toW := N11_3Fin.meas_toW hE
   have mF : Measurable F.box.fromW := N11_3Fin.meas_fromW hE
   have hAfin : ∀ u ∈ A, u.finish ∈ F.box.w := fun u hu => hu.2.1

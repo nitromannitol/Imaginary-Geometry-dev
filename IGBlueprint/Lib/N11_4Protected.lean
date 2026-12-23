@@ -188,7 +188,7 @@ def Carried (Pc : Measure Curve) (R : Curve → Curve) (E E' : Set Curve) (F G :
     (r r' : Side → ℝ) (N n : ℕ) (B δ H : ℝ) : Prop :=
   ∃ T : Stroke n, T.ValidW F G k r r' N B δ H ∧
     ∀ S : Set Curve, MeasurableSet S → ∃ Z : Set (Curve × Curve), MeasurableSet Z ∧
-      Z ⊆ (narrowStroke T Y).roomW (narrowBox F X) (narrowBox G Y) r r' δ ∧
+      (narrowStroke T Y).Supported (narrowBox F X) (narrowBox G Y) k r r' δ Z ∧
       Pc (E ∩ R ⁻¹' S) ≤ T.law F k Z ∧ (narrowStroke T Y).law (narrowBox F X) k Z ≤ Pc (E' ∩ R ⁻¹' S)
 
 /-- NAMED STATEMENT (open).  Finitely many boxes (one for each choice of labels and end), chosen before the copy and
@@ -212,7 +212,7 @@ def SingleW : Prop :=
       ∃ M : ℝ, 0 < M ∧ ∀ T : Stroke n, T.ValidW F G k r r' N B δ H →
         IsFiniteMeasure (T.reference F k) ∧
         T.law F k ≤ ENNReal.ofReal M • T.reference F k ∧
-        ∀ Z : Set (Curve × Curve), MeasurableSet Z → Z ⊆ T.roomW F G r r' δ →
+        ∀ Z : Set (Curve × Curve), MeasurableSet Z → T.Supported F G k r r' δ Z →
           (T.reference F k).restrict Z ≤ ENNReal.ofReal M • T.law F k
 
 /-- One member of the family: the constant depends on the boxes, the tubes and the bounds only. -/

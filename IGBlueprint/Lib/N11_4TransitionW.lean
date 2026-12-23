@@ -42,9 +42,13 @@ structure ValidW (r r' : Side → ℝ) (N : ℕ) (B δ H : ℝ) : Prop where
     ((T.L₁ u).restrict {c | (u, c) ∈ T.keep}).map (fun c => (T.mrec u c, T.rest u c)) =
       (T.cmp u).law k false ⊗ₘ T.L₂.comap (Prod.mk u) measurable_prodMk_left
 
-/-- `Stroke.room` with the two end readings: `r` at the departure, `r'` at the arrival. -/
-def roomW (r r' : Side → ℝ) (δ : ℝ) : Set (Curve × Curve) :=
-  {p | F.openRoute T.dep r δ p.1 ∧ G.outer.room (T.Dref p.1 p.2) r' δ}
+/-- The records of `Z` leave room at both ends: the departure at every crossing of `Z`, the arrival
+(reading `r'`) at almost every record of the middle which falls in `Z`. `Stroke.room` asks for the
+arrival at every record; the room of a tube is an existential condition, not evidently measurable. -/
+def Supported (r r' : Side → ℝ) (δ : ℝ) (Z : Set (Curve × Curve)) : Prop :=
+  (∀ z ∈ Z, F.openRoute T.dep r δ z.1) ∧
+  ∀ᵐ u ∂T.front F k, ∀ᵐ m ∂(T.cmp u).law k false,
+    (F.box.crossing u, m) ∈ Z → G.outer.room (T.Dref (F.box.crossing u) m) r' δ
 
 end Stroke
 
@@ -215,7 +219,7 @@ theorem single_transitionW (h11_1 : N11_1W) (h11_3 : N11_3W) (k δ B H : ℝ) (h
     ∃ M : ℝ, 0 < M ∧ ∀ T : Stroke n, T.ValidW F G k r r' N B δ H →
       IsFiniteMeasure (T.reference F k) ∧
       T.law F k ≤ ENNReal.ofReal M • T.reference F k ∧
-      ∀ Z : Set (Curve × Curve), MeasurableSet Z → Z ⊆ T.roomW F G r r' δ →
+      ∀ Z : Set (Curve × Curve), MeasurableSet Z → T.Supported F G k r r' δ Z →
         (T.reference F k).restrict Z ≤ ENNReal.ofReal M • T.law F k := by
   obtain ⟨p₁, M₁, hp₁, hM₁, _, hdep⟩ :=
     h11_3 k δ B H hk hd hB hH N r hr F hF (launch_notMem_w hF.1 hq)
@@ -271,7 +275,9 @@ theorem single_transitionW (h11_1 : N11_1W) (h11_3 : N11_3W) (k δ B H : ℝ) (h
       _ = _ := ENNReal.ofReal_toReal hne
   have key : ∀ h : Curve × Curve → ℝ≥0∞, Measurable h →
       ∫⁻ z, h z ∂T.law F k ≤ ENNReal.ofReal c * ∫⁻ z, h z ∂T.reference F k ∧
-      ((∀ z, h z ≠ 0 → z ∈ T.roomW F G r r' δ) →
+      ((∀ z, h z ≠ 0 → F.openRoute T.dep r δ z.1) →
+        (∀ᵐ u ∂T.front F k, ∀ᵐ m ∂(T.cmp u).law k false,
+          h (F.box.crossing u, m) ≠ 0 → G.outer.room (T.Dref (F.box.crossing u) m) r' δ) →
         ∫⁻ z, h z ∂T.reference F k ≤ ENNReal.ofReal (c / (p₁ * p₃)) * ∫⁻ z, h z ∂T.law F k) := by
     intro h hh
     set Φ : Curve → ℝ≥0∞ := fun s => ∫⁻ m, h (s, m) ∂T.R s with hΦ
@@ -304,7 +310,7 @@ theorem single_transitionW (h11_1 : N11_1W) (h11_3 : N11_3W) (k δ B H : ℝ) (h
       congr 2
       rw [hc]
       ring
-    · intro hsupp
+    · intro hsupp hroom
       have hΦsupp : ∀ s, Φ s ≠ 0 → F.openRoute T.dep r δ s := by
         intro s hs0
         by_contra hcon
@@ -312,7 +318,7 @@ theorem single_transitionW (h11_1 : N11_1W) (h11_3 : N11_3W) (k δ B H : ℝ) (h
         have : (fun m => h (s, m)) = 0 := by
           funext m
           by_contra hm
-          exact hcon (hsupp (s, m) hm).1
+          exact hcon (hsupp (s, m) hm)
         show lintegral (T.R s) (fun m => h (s, m)) = 0
         rw [this]
         exact lintegral_zero
@@ -322,16 +328,16 @@ theorem single_transitionW (h11_1 : N11_1W) (h11_3 : N11_3W) (k δ B H : ℝ) (h
             T.L₂ (u, m) (T.E (u, m)) ∂(T.cmp u).law k false ∂T.front F k := by
         rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         refine lintegral_mono_ae ?_
-        filter_upwards [mid, tail] with u hu ht
+        filter_upwards [mid, tail, hroom] with u hu ht hroomu
         refine (mul_le_mul_right (hu _ (hs u)).1 a).trans ?_
         rw [mul_left_comm]
         refine mul_le_mul_right ?_ _
         rw [← lintegral_const_mul _ (hs u)]
-        refine lintegral_mono_ae (ht.mono fun m hm => ?_)
+        refine lintegral_mono_ae ((ht.and hroomu).mono fun m hm => ?_)
         by_cases h0 : h (F.box.crossing u, m) = 0
         · simp [h0]
         rw [mul_comm]
-        exact mul_le_mul_right (hm.2 (hsupp _ h0).2) _
+        exact mul_le_mul_right (hm.1.2 (hm.2 h0)) _
       rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top] at step
       have low := (mul_le_mul_right (hlo Φ Φm hΦsupp) a).trans step
       set b : ℝ≥0∞ := ENNReal.ofReal (Real.exp M₁ * Real.exp M₃ / (p₁ * p₃)) with hb
@@ -358,9 +364,9 @@ theorem single_transitionW (h11_1 : N11_1W) (h11_3 : N11_3W) (k δ B H : ℝ) (h
     rw [Measure.smul_apply, smul_eq_mul]
     exact this.trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal (le_max_left _ _)) _)
   · refine Measure.le_iff.2 fun S hS => ?_
-    have := (key ((S ∩ Z).indicator 1) (measurable_one.indicator (hS.inter hZ))).2 (by
-      intro z hz
-      exact hZr (mem_of_indicator_ne_zero hz).2)
+    have := (key ((S ∩ Z).indicator 1) (measurable_one.indicator (hS.inter hZ))).2
+      (fun z hz => hZr.1 z (mem_of_indicator_ne_zero hz).2)
+      (hZr.2.mono fun u hu => hu.mono fun m hm h0 => hm (mem_of_indicator_ne_zero h0).2)
     rw [lintegral_indicator_one (hS.inter hZ), lintegral_indicator_one (hS.inter hZ)] at this
     rw [Measure.restrict_apply hS, Measure.smul_apply, smul_eq_mul]
     exact this.trans (mul_le_mul' (ENNReal.ofReal_le_ofReal (le_max_right _ _))
