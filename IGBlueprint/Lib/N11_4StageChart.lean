@@ -7,6 +7,7 @@ import IGBlueprint.Lib.N9_3FinMarks
 import IGBlueprint.Lib.N19_2Geo
 import IGBlueprint.Lib.N7_4FinI
 import IGBlueprint.Lib.N14_1Cum
+import IGBlueprint.Lib.N10_9MsFin
 
 /-!
 # 11.4: the chart of a stroke chord
@@ -829,5 +830,34 @@ theorem tidy_readings {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField} 
         rw [h4]
         exact bank_real hφ hFc hF _
       exact ⟨fun hn => absurd (mem_image_of_mem φ hm) hn, fun hn => absurd hmem hn⟩
+
+/-- The readings of the stroke chord near an end, in the coordinates of a box at the height `H`. -/
+theorem tidy_zoom_readings {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField} {c : Cursor}
+    (hc : St k s u h c) {φ : SphereMap} (hφ : ContinuousOn φ (closure half)) (J : Junction)
+    (H : ℝ) {r : Side → ℝ}
+    (hwall : ∀ y ∈ s.ray, dilation (Real.exp (-(J.e.sign * H))) (φ (realPt y)) ∈
+      J.e.near (-(20 * J.L)) → u.val |y| = r s + 2)
+    (hopp : r s.opp = avoid k) {F : Set Sph} (hFc : IsClosed F) (hF : ∀ t, bank φ t ⊆ F) :
+    ∀ t, ∀ v ∈ t.ray, (zoomData J.e H (tidyData φ c)).f (realPt v) ∈ J.e.near (-(20 * J.L)) →
+      ((tidyData φ c).f (realPt v) ∉ (strokePath φ c).trace → (tidyData φ c).w.cum t |v| = r t) ∧
+      ((tidyData φ c).f (realPt v) ∉ F → (tidyData φ c).w.cum t |v| = 0) := by
+  intro t v hv hn
+  have hN : IsOpen (dilation (Real.exp (-(J.e.sign * H))) ⁻¹' J.e.near (-(20 * J.L))) :=
+    (N10_9Fin.isOpen_near _ _).preimage (N17_2Rev.continuous_dilation (Real.exp_pos _))
+  exact tidy_readings hk hc hφ hN hwall hopp hFc hF t v hv hn
+
+/-- No mark of the stroke chord sits near an end which the path drawn so far has not come to. -/
+theorem tidy_clean {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField} {c : Cursor}
+    (hc : St k s u h c) {φ : SphereMap} (hφ : ContinuousOn φ (closure half)) (J : Junction)
+    (H : ℝ) {a : ℝ}
+    (hwall : ∀ y ∈ s.ray, dilation (Real.exp (-(J.e.sign * H))) (φ (realPt y)) ∈
+      J.e.near (-(20 * J.L)) → u.val |y| = a)
+    (hpath : ∀ q ∈ c.past.trace,
+      dilation (Real.exp (-(J.e.sign * H))) (φ q) ∉ J.e.near (-(20 * J.L))) :
+    J.Clean (zoomData J.e H (tidyData φ c)) := by
+  have hd : Continuous (dilation (Real.exp (-(J.e.sign * H)))) :=
+    N17_2Rev.continuous_dilation (Real.exp_pos _)
+  exact st_clean hk hc (φ := dilation (Real.exp (-(J.e.sign * H))) ∘ φ)
+    (hd.comp_continuousOn hφ) ((N10_9Fin.isOpen_near J.e (-(20 * J.L)))) hwall hpath
 
 end IGBlueprint.Lib.N11_4
