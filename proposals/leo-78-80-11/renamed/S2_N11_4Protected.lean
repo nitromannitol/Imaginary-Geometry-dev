@@ -1,4 +1,4 @@
-import IGBlueprint.S11Factor
+import IGBlueprint.S11FactorData
 import IGBlueprint.Lib.S2_N11_4Models
 import IGBlueprint.Lib.S2_N11_4TransitionW
 import IGBlueprint.Lib.S2_N11_4Frames

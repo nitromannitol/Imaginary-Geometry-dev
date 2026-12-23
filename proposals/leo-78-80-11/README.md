@@ -51,6 +51,8 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `pastOk`, `wallChange`, `readingsDown` | `N11_4PokFin`, `N11_4Wch`, `N11_4RdnFinal` |
 | `n11_4_of`: the text of 11.4 from nine open statements, for any clause on the labels | `N11_4JnTop` |
 | the structure `Guarded` | `N11_4AdmFix` |
+| **the labels of 11.4 exist** (`geom_labels`): `schemeUsed : SchemeFor AdmUsed`, `schemeFix : SchemeFor AdmFix` | `N11_4GeoFin` (26 files `N11_4Geo*`) |
+| `RedrawDesign` from nine parts (`redrawDesign_of_steps`); three of them proved | `N11_4RdgRoot`, `N11_4RdgMeas`, `N11_4RdgRev`, `N11_4RdgRoom` |
 | `densityRecord` (also proved by you) | `N11_4DnsTop` |
 
 ## What changes in your files of 11.4 with `beyondU`
