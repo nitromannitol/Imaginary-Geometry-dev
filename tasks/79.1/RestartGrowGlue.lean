@@ -30,7 +30,8 @@ theorem restartGrow_proved (p : PairParameters) (hp : p.good) : RestartGrow p :=
   have huI : u ∈ Ioo 0 I.modulus := ⟨hu.1, hu.2.trans hsm.2⟩
   refine ⟨K, hK, ?_⟩
   filter_upwards [hc, hmk, fiber p I good s hsm K hK grows, ae_given hK (order p (nested p hp) (drivenLines p hp) I good),
-    remainderStep p hp hL I good s hsm K hK, ae_given hK ((hL I hI hs).2.2.2.2.2 u huI).2.1] with J hJ hm fib ord rem hg2 hsep
+    remainderStep p hp hL I good s hsm K hK, ae_given hK ((hL I hI hs).2.2.2.2.2 u huI).2.1] with J hJ hm fib ord rem hg2
+  refine ⟨hJ.1, fun hsep => ?_⟩
   have huJ : u ∈ Ioo 0 J.modulus := by rw [hm.2]; exact hu
   have h3 : ∀ᵐ h' ∂(K J).map (restrictField J.window), J.grownIn p h' u (J.unselectedGrowth p u h') ∧
       ∀ s G G', J.grownIn p h' s G → J.grownIn p h' s G' → G = G' := by
