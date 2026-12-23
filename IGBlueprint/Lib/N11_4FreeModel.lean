@@ -847,5 +847,58 @@ theorem departureDesign_free (J : Junction) (hJ : J.OK) (r : Side → ℝ) (N₀
     show (x.zoomed J .free).f '' c.trace ⊆ a.f '' c'.trace
     rw [← htr, ← htr', hc'e]
 
+/-- The same, where the model may use a chord of the walk-free departure: without one there is
+nothing to compare. -/
+theorem departureDesign_free_of_chord (J : Junction) (hJ : J.OK) (r : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ)
+    (h : (∃ x : DepChord, x.OK J .free r N₀ B₀) → FreeModel J r) :
+    ∃ (N : ℕ) (B δ H : ℝ), 0 < B ∧ 0 < δ ∧ 0 < H ∧
+      ∃ (alt : Key → ChordData) (core : Key → SphereMap) (gate : Key → Fin 1 → Gate),
+        Measurable alt ∧
+        ∀ x : DepChord, x.OK J .free r N₀ B₀ →
+          let k := x.key J
+          let Q := altPart alt core gate k
+          (Partition.validW Q N B δ ∧
+            (alt k).launch = (J.box .free).F.point ∧
+            (J.box .free).F.changes (alt k) r δ ∧
+            (∀ c, (J.box .free).F.front c → (alt k).launch = c.start →
+              (J.box .free).F.small.beyond (alt k) (fun _ => 0) δ c) ∧
+            (∃ E : Comparison 1, Comparison.validW E N B δ ∧ E.bands H ∧
+              E.before.d = (alt k).reverse ∧ E.alt.d = (J.box .free).F.fixed ∧
+              E.shieldsAll (J.box .free).F.rear) ∧
+            (Shape.free = .free →
+              (∀ s, J.e.wallValue (J.p.wall s) ≠ 0 → ∃ c, Uses (J.A.edge J.h s) J.e c) →
+              ∀ c ∈ (J.box .free).F.K, ∀ u, (J.box .free).F.rear u →
+                (J.box .free).F.segment u = c →
+                (J.box .free).X.longer.beyond (alt k).reverse (r ∘ Side.opp) δ u) ∧
+            (∀ i, |level ((alt k).f (gate k i rCenter))| ≤ H)) ∧
+          (∃ K : Set Sph, IsClosed K ∧ halfᶜ ⊆ K ∧ IsComp Kᶜ (alt k).region ∧ (alt k).f pole ∈ K ∧
+            (∃ q ∈ fitDom Q, (alt k).f q ∈ (x.zoomed J .free).region) ∧
+            (∀ q ∈ fitDom Q, (alt k).f q ∉ closure (depCut J .free x \ K)) ∧
+            (∀ q ∈ fitDom Q, (alt k).f q ∈ K →
+              (alt k).f q ∈ depCut J .free x ∧ IsPreconnected (K \ {(alt k).f q}))) ∧
+          (∀ s : Side, ∀ y ∈ s.ray, realPt y ∈ fitDom Q →
+            (alt k).f (realPt y) ∈ J.e.near (-(20 * J.L)) ∧
+            (alt k).f (realPt y) ∉ depFlank J .free x s.opp ∧
+            (alt k).f (realPt y) ≠ (x.zoomed J .free).launch ∧
+            (alt k).f (realPt y) ≠ (x.zoomed J .free).goal ∧
+            (alt k).w.cum s |y| = r s) ∧
+          (pole ∉ closure Q.common ∧ ∃ i, Q.inCap i pole ∧
+            ∃ S : Set Sph, IsPreconnected S ∧ S ⊆ closure half ∧ pole ∈ S ∧
+              (∃ u ∈ S, (x.zoomed J .free).f u = (alt k).f (gate k i (1 + rCenter))) ∧
+              Disjoint ((x.zoomed J .free).f '' S) ((alt k).f '' (gate k i '' transverse))) ∧
+          (∀ c : Curve, c.Simple → c.start = pt 0 → c.trace ⊆ closure half →
+            ((J.box .free).F.front (c.map (alt k).f) →
+              c.trace ⊆ closure Q.common ∧ Disjoint c.trace Q.excluded) ∧
+            ((J.box .free).F.front (c.map (x.zoomed J .free).f) →
+              (∃ c' : Curve, c'.Simple ∧ c'.start = pt 0 ∧ c'.trace ⊆ closure half ∧
+                c'.map (alt k).f = c.map (x.zoomed J .free).f ∧
+                (x.zoomed J .free).f '' c.trace ⊆ (alt k).f '' c'.trace) ∧
+              ∀ u ∈ c.trace, ∀ v ∈ closure half,
+                (x.zoomed J .free).f v = (x.zoomed J .free).f u → v = u)) := by
+  by_cases hx : ∃ x : DepChord, x.OK J .free r N₀ B₀
+  · exact departureDesign_free J hJ r N₀ B₀ (h hx)
+  · exact ⟨0, 1, 1, 1, one_pos, one_pos, one_pos, fun _ => default, fun _ => id,
+      fun _ _ _ => default, measurable_const, fun x ok => absurd ⟨x, ok⟩ hx⟩
+
 end Lib.N11_4F
 end IGBlueprint
