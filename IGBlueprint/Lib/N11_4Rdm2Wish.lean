@@ -8,6 +8,8 @@ see only their record: the part between the cuts of the two shield labels. `Midd
 * `x.trim` for `x.record` everywhere: the flanks are cut at the gates of their labels (`cutOf`), as in `Walks.record`;
 * the common chart `φ` and the pictures `pic` of the gates as Borel functions of the trimmed record and the point;
 * `phys` is the common chart applied to the curve, and the gates lie within `H` of the two heights;
+* every flank of a chord which is compared is simple: a flank may not go back along itself and hide
+  a finger between two visits of its cut;
 * one more clause of locality: where the flanks match near an end, the alternative chords have their accesses in the same order.
 
 The redrawing needs it for `κ = .redraw`. -/
@@ -55,7 +57,7 @@ def MiddleTrimAt (κ : Shape) : Prop :=
           (∀ k, ordinary k → ∃ (R : Kernel ((ℝ × ℝ) × Key) Curve)
               (rd phys : ((ℝ × ℝ) × Key) × Curve → Curve) (Kp : Set (((ℝ × ℝ) × Key) × Curve)),
             IsFiniteKernel R ∧ Measurable rd ∧ Measurable phys ∧ MeasurableSet Kp ∧
-            ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
+            ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) →
               let z := trim J₀ J₁ κ x
               (C x).law k true = R z ∧
               (C x).law k false =
@@ -65,7 +67,7 @@ def MiddleTrimAt (κ : Shape) : Prop :=
               (∀ m, (z, m) ∈ Kp → (phys (z, rd (z, m))).Prefix m) ∧
               (∀ᵐ m ∂(x.d.law k), (z, m) ∈ Kp → x.Arc J₀ J₁ κ (phys (z, rd (z, m)))) ∧
               ∀ m c, x.Arc J₀ J₁ κ m → m.Prefix c → (z, c) ∈ Kp ∧ rd (z, c) = rd (z, m)) ∧
-          (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
+          (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → (∀ t, (x.c t).Simple) →
             Comparison.validW (C x) N B δ ∧ (C x).before.d = x.d ∧
             (C x).alt.d = alt (trim J₀ J₁ κ x) ∧
             (∀ i, EqOn ((C x).before.place i) (place (x.key J₀ J₁ κ) i) withRails) ∧
@@ -79,7 +81,7 @@ def MiddleTrimAt (κ : Shape) : Prop :=
               P.confined (C x).S c ∧ P.read (C x).S c ∈ (C x).keep ∧
                 P.physical (P.read (C x).S c) = m) ∧
           ∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
-            x.key J₀ J₁ κ = y.key J₀ J₁ κ →
+            (∀ t, (x.c t).Simple) → (∀ t, (y.c t).Simple) → x.key J₀ J₁ κ = y.key J₀ J₁ κ →
               (∀ Z : Region, x.d.agrees y.d Z → (C x).alt.d.agrees (C y).alt.d Z) ∧
               ∀ J ∈ ({J₀, J₁} : Set Junction), ∀ a : ℝ, (∀ s, OrderedMatch (J.e.near a) (x.c s) (y.c s)) →
                 InOrder (C x).alt.d (C y).alt.d (J.e.near a)
