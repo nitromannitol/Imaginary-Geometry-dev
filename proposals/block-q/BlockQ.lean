@@ -854,11 +854,16 @@ def growthLaw (p : PairParameters) (I : AnnularCut) (s : ℝ) :=
 
 /-- Restart at level `s`: the success test of `I` is the test of the grown cut `J`, and later growth of `I` is growth of `J`. -/
 def restarts (p : PairParameters) (I : AnnularCut) (s : ℝ) :=
-  Conditional (I.gaussian p) (I.unselectedGrowth p s) id fun J R => J.separated →
-    (∀ᵐ h ∂ R, (I.crossing (I.experiment p h) ↔
+  Conditional (I.gaussian p) (I.unselectedGrowth p s) id (fun J R => J.separated →
+    ∀ᵐ h ∂ R, (I.crossing (I.experiment p h) ↔
       J.crossing (J.experiment p (restrictField J.window h)))) ∧
-    ∀ u ∈ Ioo 0 s, ∀ᵐ h ∂ R,
-      I.unselectedGrowth p u h = J.unselectedGrowth p u (restrictField J.window h)
+  ∀ u ∈ Ioo 0 s, Conditional (I.gaussian p) (I.unselectedGrowth p s) id fun J R => J.separated →
+    ∀ᵐ h ∂ R, I.unselectedGrowth p u h = J.unselectedGrowth p u (restrictField J.window h)
+
+/-- On success the grown cut continues the stub along the first crossing itself. -/
+def growsAlong (p : PairParameters) (I : AnnularCut) (s : ℝ) :=
+  ∀ᵐ h ∂I.gaussian p, I.crossing (I.experiment p h) →
+    I.growthCut (I.experiment p h).1 s (I.unselectedGrowth p s h)
 
 /-- Growth depends measurably on the cut and the level, under every finite law of good pairs. -/
 def growthMeasurable (p : PairParameters) : Prop :=
@@ -895,7 +900,7 @@ theorem n79_1 (p : PairParameters) (I : AnnularCut) (hp : p.good)
         Given (normalize (R.restrict {x | x.test = true})) OuterTrial.data OuterTrial.crossing
           (fun J => J.selected p)) ∧
       AnnularCut.growthMeasurable p ∧
-      ∀ s ∈ Ioo 0 I.modulus, I.grows p s (I.unselectedGrowth p s) ∧ I.restarts p s := by
+      ∀ s ∈ Ioo 0 I.modulus, I.grows p s (I.unselectedGrowth p s) ∧ I.restarts p s ∧ I.growsAlong p s := by
   sorry
 
 end IGBlueprint
@@ -1046,7 +1051,7 @@ def selectedTransitions (p : PairParameters) (M : OuterObservation)
 def removeSelection (p : PairParameters) (μ : Measure AnnularCut) :=
   μ.withDensity fun I => (I.successProbability p)⁻¹
 
-abbrev markedHistory (M : OuterObservation) := (ℕ → AnnularCut) × Fld (win (pt ⁻¹' M.region))
+abbrev markedHistory (M : OuterObservation) := (ℕ → AnnularCut) × Fld (win (pt ⁻¹' (M.region \ {pt 0})))
 
 def gaussianSteps (p : PairParameters) (s : ℕ → ℝ)
     (ζ : Measure ℝ) (R : Measure (ℕ → AnnularCut)) :=
@@ -1069,7 +1074,7 @@ def unselectedEntrance (p : PairParameters) (M : OuterObservation)
     (∀ C : ℝ, (ν n) {J | |J.slope p| ≤ C} < ⊤) ∧
     Conditional R (fun x => I x n) id
       (fun J Q => HasLawOn Q (fun x => restrictField J.window (h x)) (J.gaussian p))) ∧
-  (∀ i n, i < n → ν i = Measure.bind (ν n) (fun J => J.growthLaw p (s i))) ∧
+  (∀ i n, i < n → Given R (fun x => I x n) (fun x => I x i) (fun J => J.growthLaw p (s i))) ∧
   (∀ᵐ x ∂ R, (∀ n, (I x n).modulus = s n) ∧
     (⋃ n, (I x n).region) = M.region \ {pt 0} ∧
     ∀ i n, i < n → (I x n).stub.StrictPrefix (I x i).stub) ∧
@@ -1082,8 +1087,8 @@ def OuterObservation.regularDisk (p : PairParameters) (M : OuterObservation) (c 
   gffLaw dWin (fun z => M.diskMean p z+c*Real.log (‖z‖⁻¹))
 
 def OuterObservation.diskFieldAtZero (_p : PairParameters) (M : OuterObservation)
-    (h : Fld (win (pt ⁻¹' M.region))) :=
-  pullAdd dWin (localCoord M.diskChart) (fun _ => 0) h
+    (h : Fld (win (pt ⁻¹' (M.region \ {pt 0})))) :=
+  pullAdd (win (D \ {0})) (localCoord M.diskChart) (fun _ => 0) h
 
 def AnnularCut.geometricRay (I : AnnularCut) :=
   Classical.epsilon fun e : PlaneRay => e.geometricTo I.time ∧ I.stub = e.prefixTo I.time
@@ -1129,7 +1134,7 @@ theorem n80_5 (p : PairParameters) (M : OuterObservation) (hp : p.good) (hM : M.
     ∃ L : ℝ → Measure (markedHistory M), R = Measure.bind ζ L ∧
       ∀ᵐ c ∂ζ,
         IsProbabilityMeasure (L c) ∧
-        HasLawOn (L c) (fun x => restrictField V (M.diskFieldAtZero p x.2))
+        HasLawOn (L c) (fun x => M.diskFieldAtZero p x.2)
           ((M.regularDisk p c).map (restrictField V)) ∧
         (∀ n, Conditional (L c) (fun x => x.1 n) id
           (fun I J => HasLawOn J (fun x => restrictField I.window x.2) (I.gaussian p))) ∧

@@ -35,4 +35,30 @@ Sources of the reasons: ig-max, answers ig-80.4-80.5-81.3, ig-80.1-78.1, ig-78-r
   N77_0Canon, N77_0Scale, N81_3Fin, S77Ordered, S77OrderedData, S78Annulus, S78AnnulusData, S79Gaussian, S79GaussianData,
   S80Clock, S80ClockData, S80Entrance, S80EntranceData, S81EndsData.
 - 81.3 is proved on main; that proof stays, the `sorry` in BlockQ.lean is only the place of its text.
-- The Lean member of `matched` (board2/x1/Matched.lean) is written, not compiled.
+- (Done since the first version: the Lean member of `matched` compiles, `Matched.lean`, three standard axioms.)
+
+# Second version, 23 December 2026, 10:15 UTC
+
+`BlockQ.lean` is now the second version (sha256 9d92dccf5652). `CHANGES-2.diff` is its whole difference to the first version;
+`BlockQ.diff` stays the difference of the first version to main 653a479c, so apply `CHANGES-2.diff` after it. `TABLE.md` has the new rows at its end. Compiled twice, 0 errors, 12 `sorry`, one for each node text.
+
+| where | change | from |
+|---|---|---|
+| 79.1, `restarts` | the level `u` comes before the null set of `J` | group L, 7988087643 |
+| 79.1, last clause | new: `growsAlong`, the grown cut continues the stub along the first crossing | group L, 7988087643 |
+| 80.4, 80.5, `unselectedEntrance` | second clause for the cuts of one history, with `Given` | group L, 7988037710, option 1 |
+| 80.4, 80.5, `markedHistory`, `diskFieldAtZero`, law of the field in 80.5 | the field lives on the region without 0 | group L, 7988037710, option 2 |
+
+78.1, 78.2, 80.1, 80.2, 80.3 and 77.0, 81.1 to 81.3 keep every word of the first version.
+
+Members and reasons for the new clauses, by people who did not write them:
+- `growsAlong`: true for every function that `Classical.epsilon` may pick under `grows` (by hand, and a Lean proof from the nesting of the two lines,
+  which 79.1 needs anyway and which is still open).
+- `restarts`: true, and free of the choice of versions on both sides. By hand.
+- `unselectedEntrance`: the construction of the paper gives the new clause. By hand.
+- The other two are no existence clauses.
+
+77.0 was compiled over the whole first version from 81.2, the last clause of 81.3 and 77.5, with one piece of its own still open. None of the four changes
+touches a text it uses, so no text of block Q changes because of 77.0.
+
+Not checked: the modules of main that import a changed file are still not built.
