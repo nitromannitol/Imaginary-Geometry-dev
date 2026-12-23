@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N7_4SideKernel
 import IGBlueprint.Lib.N7_4FinY2
 import IGBlueprint.Lib.N11_4Frames
 import IGBlueprint.Lib.PocketExist
@@ -568,5 +569,32 @@ theorem first_chord_ok_of_walk {J : Junction} (hJ : J.OK) (he : J.e = .bottom) {
   rw [h3, image_comp]
   exact (image_mono hwc).trans
     (image_closure_subset_closure_image (Lib.N17_2Rev.continuous_dilation (Real.exp_pos _)))
+
+/-! ### The first walk on its law -/
+
+/-- At the bottom, the first walk drawn beside a middle which fits its label lies, almost surely,
+in the pocket of an admissible departure chord whenever it fits the label of its box. -/
+theorem first_walk_departure {J : Junction} (hJ : J.OK) (he : J.e = .bottom) {s : Side}
+    (hu : (J.p.wall s).valid) (hb : 0 < (J.p.wall s).bottom) {k : ℝ} (hk : ordinary k) :
+    ∃ (N₀ : ℕ) (B₀ : ℝ), ∀ D : ℝ, J.p.clearEnds (D - 40 * J.L) → ∀ M : Curve, Middle M →
+      (J.A.mid J.i).fits J.e (D + J.a * J.L) false M → ∀ h : HField,
+      let x : DepChord := ⟨D, strokeData (incident M s.sign).chart
+        (Cursor.beginPass k s ((J.p.wall s).inSide (incident M s.sign)) h),
+        fun t => if t = s then alongRay s else M⟩
+      ∀ᵐ W ∂bufferedWalks k s (J.p.wall s) M,
+        (J.A.edge J.h s).fits J.e (D + (J.edgePiece s).off) false W.1 →
+        x.OK J (.walk s) (fun t => if t = s then -2 + (J.p.wall s).bottom else avoid k) N₀ B₀ := by
+  obtain ⟨N₀, B₀, hbd⟩ := first_chord_ok_of_walk hJ he hu hb hk
+  refine ⟨N₀, B₀, fun D hc M hM hfit h => ?_⟩
+  intro x
+  have h73 : Lib.N7_4.N7_3At k := fun s u hu => Lib.N7_3.n7_3_strict k s u hk hu
+  have hfree := freeChord_of_middle hM s
+  filter_upwards [(Lib.N7_4.bufferedWalks_characterization hk hu h73 hfree.1 hfree.2.1
+    hfree.2.2).2.1] with W hW hwfit
+  refine hbd D hc M hM hfit h W.1 hW.1 hW.2.2.1 hwfit ?_
+  have hr : x.d.region = onSphere (incident M s.sign).dom :=
+    (first_chord hM s k (J.p.wall s) h).2.2.2.2.2.2.2.1
+  rw [hr]
+  exact hW.2.2.2.2.2.1
 
 end IGBlueprint.Lib.N11_4
