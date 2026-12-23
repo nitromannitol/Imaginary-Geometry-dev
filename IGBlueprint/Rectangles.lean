@@ -55,13 +55,18 @@ def rCenter : ℂ := Complex.I/2
 longitudinal coordinate increases towards the omitted cap. -/
 abbrev Gate := ℂ → Sph
 
+/-- The change of the longitudinal unit. -/
+def stretch (a : ℝ) (z : ℂ) : ℂ := ⟨z.re / a, z.im⟩
+
+/-- The gate is conformal on `8a : 1` after a change of the longitudinal unit by `a ∈ [min δ 1, 1]`. -/
 def Gate.clear (g : Gate) (d : ChordData) (δ : ℝ) :=
   ContinuousOn g withRails ∧ InjOn g withRails ∧ MapsTo g rect half ∧
-  DifferentiableOn ℂ (value ∘ g) rect ∧
   (∀ z ∈ withRails \ rect, ∃ s : Side, ∃ x ∈ s.ray,
     g z = realPt x ∧ x ∉ d.w.marks) ∧
-  let F := value ∘ d.f ∘ g
-  δ ≤ ‖deriv F rCenter‖ / ‖F rCenter‖
+  ∃ a ∈ Icc (min δ 1) 1, 0 < a ∧
+    DifferentiableOn ℂ (value ∘ g ∘ stretch a) {z : ℂ | |z.re| < 4 * a ∧ z.im ∈ Ioo 0 1} ∧
+    let F := value ∘ d.f ∘ g ∘ stretch a
+    δ ≤ ‖deriv F rCenter‖ / ‖F rCenter‖
 
 structure Partition (n : ℕ) where
   d : ChordData

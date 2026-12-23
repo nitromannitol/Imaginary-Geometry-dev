@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N3_2Extract
-import IGBlueprint.Lib.N3_2Joint
+import IGBlueprint.Lib.N3_2Product
+import IGBlueprint.Lib.N3_2Disintegrate
 
 /-! The passive mark at minus one singles out a branch even in the
 presence of many left components. -/

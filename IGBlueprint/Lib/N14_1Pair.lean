@@ -1,6 +1,11 @@
 import IGBlueprint.Lib.N14_1Field
 import IGBlueprint.Lib.N15_6
-import IGBlueprint.S05
+import IGBlueprint.Boundary
+import IGBlueprint.Lib.N5_1Full
+import IGBlueprint.Lib.N5_3PairPatchKernel
+import IGBlueprint.Lib.N5_2Complete
+import IGBlueprint.Lib.N5_4CorridorLaw
+import IGBlueprint.Lib.N4_1ExperimentEquivActual
 
 /-!
 # Node 14.1: the two flow lines of one field (IG.tex 6735-6745)
@@ -100,27 +105,6 @@ theorem isProb_field {k : ℝ} (w : Word) : IsProbabilityMeasure ((w.more 0 2).f
 
 theorem lam_pos' {k : ℝ} (hk : 0 < k) : 0 < lam k := by
   exact div_pos Real.pi_pos (Real.sqrt_pos.2 hk)
-
-/-- **Node 5.3 for the two flow lines** (separating height `2λ`, weight `0`). -/
-theorem pair_reads {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
-    (h4 : k = 4 → Raywise (w.more 0 2) ∧ Raywise (w.more 2 0)) :
-    let P := (w.more 0 2).field k
-    Conditional P (pathL k w) (fun g => (pathR k w g, shift g (-(2 * lam k))))
-        (ReadsSecond k .right (w.more 2 0) 0) ∧
-      Conditional P (pathR k w) (fun g => (pathL k w g, g))
-        (ReadsSecond k .left (w.more 0 2) 0) := by
-  intro P
-  have hd : 0 < 2 * lam k := by have := lam_pos' hk.1; linarith
-  have hw0 : 2 * lam k / lam k - 2 = 0 := by
-    have := lam_pos' hk.1
-    field_simp
-    ring
-  have h := n5_3 P (isProb_field w) k (2 * lam k) hk hd (w.more 0 2) (w.more 2 0)
-    (legal_more' hw (le_refl 0) zero_le_two) (legal_more' hw zero_le_two (le_refl 0))
-    (diffBy_more k w) h4 id (pathL k w) (pathR k w) (pathOf_left hk.1 hw.1) (pathOf_right hk.1 hw.1)
-  rw [hw0] at h
-  exact h
-
 
 theorem isProb_pairLaw {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) :
     IsProbabilityMeasure (pairLaw k w) := by

@@ -4,6 +4,7 @@ import IGBlueprint.Lib.N5_2FinI
 import IGBlueprint.Lib.N5_2P
 import IGBlueprint.Lib.N4_1Loc
 import IGBlueprint.Lib.N3_2
+import IGBlueprint.S03
 
 /-!
 # Node 6.3, final assembly: the chord read from another root

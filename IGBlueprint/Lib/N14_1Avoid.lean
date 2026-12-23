@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N5_1Full
 import IGBlueprint.Lib.N14_1Pair
 import IGBlueprint.Lib.N5_2S
 
@@ -95,7 +96,7 @@ theorem ae_avoid {k : ℝ} (hk : ordinary k) {v : Word} (hv : v.ready) (s : Side
         obtain ⟨y, hy⟩ := hr.2.1.nonempty
         rw [← hr.2.2.2 y hy]
         exact hpos _ (abs_nonneg _)
-      filter_upwards [n5_1 k v s _ r hk hv hr hr'] with c hc _ using hc
+      filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k v s _ r hk hv hr hr'] with c hc _ using hc
     · exact Filter.Eventually.of_forall fun c hc => absurd hc h
   filter_upwards [ae_all_iff.2 hq] with c hc
   rw [Set.disjoint_left]

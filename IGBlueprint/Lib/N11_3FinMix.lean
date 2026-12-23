@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N11_3FinOrd
-import IGBlueprint.Lib.N11_1FinSta
+import IGBlueprint.Lib.N11_1FinStaCap
+import IGBlueprint.Lib.N42_1FinCum
 
 /-! # Node 11.3: two comparisons with one local experiment
 
@@ -12,8 +13,7 @@ noncomputable section
 
 open Filter Topology Set Function
 open IGBlueprint.Lib.N11_1FinGeo (pt_inj half_ne inv_diff withRails_eq rect_eq)
-open IGBlueprint.Lib.N11_1FinSta (chart_fib gate_cont gate_half gate_ne core_inj core_cont core_maps wall_ne common_rel
-  closure_common wall_same offWall capOf cap)
+open IGBlueprint.Lib.N11_1FinSta (chart_fib gate_cont gate_half gate_ne core_inj core_cont core_maps wall_ne common_rel closure_common offWall capOf)
 
 namespace IGBlueprint.Lib.N11_3Fin
 

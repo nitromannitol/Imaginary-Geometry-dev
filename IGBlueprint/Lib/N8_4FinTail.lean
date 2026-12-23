@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N8_3Fin
 import IGBlueprint.Lib.N7_3FinJoin
 import IGBlueprint.Lib.N8_1FinTop
+import IGBlueprint.S73ChangesData
 
 /-!
 # Node 8.4: curves with the same part up to a cut and tails near infinity

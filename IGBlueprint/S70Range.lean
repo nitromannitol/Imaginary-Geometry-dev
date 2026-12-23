@@ -1,4 +1,7 @@
 import IGBlueprint.S70RangeData
+import IGBlueprint.Lib.N69_4FinUseEnd
+import IGBlueprint.S42First
+import IGBlueprint.S66Proper
 
 set_option autoImplicit false
 noncomputable section
@@ -22,6 +25,6 @@ are those of the supplied dictionary. -/
 theorem n70_2 (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
     (hK : narrow K) (hw : w.branching K) (hu : u ∈ H) (hD : D.forProfile w u) :
     lowProgramRange D K w u := by
-  sorry
+  exact (Lib.N69_4Use.low_range n66_3 n42_2) D K w u hK hw hu hD
 
 end IGBlueprint
