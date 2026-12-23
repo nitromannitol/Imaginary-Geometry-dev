@@ -497,55 +497,54 @@ theorem eq_of_curve_eq {t d : ℝ} {η ζ : From0} (hη : η ∈ Clocked t d) (h
   rw [hη.1 s, hζ.1 s]
   exact upto (mem_Iic.2 (min_le_right _ _))
 
-/-! ## Generated rays -/
-
-theorem continuous_of_generated {e : PlaneRay} (he : e.generated) : Continuous e.η :=
-  continuous_iff_continuousAt.2 fun s =>
-    ((he (s + 1)).2.2.1).continuousAt (Iic_mem_nhds (by linarith))
+/-! ## Geometric rays -/
 
 /-- The ray moved down by `d` levels and stopped at the level `t`. -/
-def shifted (e : PlaneRay) (he : e.generated) (t d : ℝ) : From0 :=
-  ⟨⟨fun u => e.η (min u t + d), (continuous_of_generated he).comp
-    ((continuous_id.min continuous_const).add continuous_const)⟩, by
-    refine ((he t).1.comp (tendsto_atBot_add_const_right _ d tendsto_id)).congr' ?_
+def shifted (e : PlaneRay) (T : ℝ) (he : e.geometricTo T) (t d : ℝ) (htd : t + d ≤ T) : From0 :=
+  ⟨⟨fun u => e.η (min u t + d), he.2.2.1.comp_continuous
+    ((continuous_id.min continuous_const).add continuous_const) fun u => by
+      have := min_le_right u t
+      exact mem_Iic.2 (show min u t + d ≤ T by linarith)⟩, by
+    refine (he.1.comp (tendsto_atBot_add_const_right _ d tendsto_id)).congr' ?_
     filter_upwards [eventually_le_atBot t] with u hu
     change e.η (u + d) = e.η (min u t + d)
     rw [min_eq_left hu]⟩
 
-theorem shifted_apply (e : PlaneRay) (he : e.generated) {t d u : ℝ} (hu : u ≤ t) :
-    (shifted e he t d).1 u = e.η (u + d) := by
+theorem shifted_apply (e : PlaneRay) {T : ℝ} (he : e.geometricTo T) {t d u : ℝ} (htd : t + d ≤ T) (hu : u ≤ t) :
+    (shifted e T he t d htd).1 u = e.η (u + d) := by
   change e.η (min u t + d) = e.η (u + d)
   rw [min_eq_left hu]
 
-theorem clocked_shifted (e : PlaneRay) (he : e.generated) (t d : ℝ) : shifted e he t d ∈ Clocked t d := by
-  have hrec : ∀ s : ℝ, reciprocalDisk (initial e.η s) s (exteriorInverse (initial e.η s) s) :=
-    fun s => ((he s).2.2.2 s le_rfl).2.1.1
-  have hpiece : ∀ q : ℝ, q ≤ t → initial (shifted e he t d).1 q = initial e.η (q + d) := by
+theorem clocked_shifted (e : PlaneRay) {T : ℝ} (he : e.geometricTo T) (t d : ℝ) (htd : t + d ≤ T) :
+    shifted e T he t d htd ∈ Clocked t d := by
+  have hrec : ∀ s : ℝ, s ≤ T → reciprocalDisk (initial e.η s) s (exteriorInverse (initial e.η s) s) :=
+    fun s hs => (he.2.2.2 s hs).2.1.1
+  have hpiece : ∀ q : ℝ, q ≤ t → initial (shifted e T he t d htd).1 q = initial e.η (q + d) := by
     intro q hq
     unfold initial
-    rw [show ((shifted e he t d).1 : ℝ → ℂ) '' Iic q = (fun u => e.η (u + d)) '' Iic q from
-      image_congr fun u hu => shifted_apply e he ((mem_Iic.1 hu).trans hq),
+    rw [show ((shifted e T he t d htd).1 : ℝ → ℂ) '' Iic q = (fun u => e.η (u + d)) '' Iic q from
+      image_congr fun u hu => shifted_apply e he htd ((mem_Iic.1 hu).trans hq),
       ← image_image e.η (fun u => u + d), image_add_const_Iic]
   refine ⟨fun u => ?_, fun q hq => ?_⟩
   · change e.η (min u t + d) = e.η (min (min u t) t + d)
     rw [min_assoc, min_self]
-  have hr : reciprocalDisk (piece q (shifted e he t d) : Set ℂ) (q + d)
-      (exteriorInverse (piece q (shifted e he t d) : Set ℂ) (q + d)) := by
-    change reciprocalDisk (initial (shifted e he t d).1 q) (q + d)
-      (exteriorInverse (initial (shifted e he t d).1 q) (q + d))
+  have hr : reciprocalDisk (piece q (shifted e T he t d htd) : Set ℂ) (q + d)
+      (exteriorInverse (piece q (shifted e T he t d htd) : Set ℂ) (q + d)) := by
+    change reciprocalDisk (initial (shifted e T he t d htd).1 q) (q + d)
+      (exteriorInverse (initial (shifted e T he t d htd).1 q) (q + d))
     rw [hpiece q hq.le]
-    exact hrec (q + d)
-  have hmem : piece q (shifted e he t d) ∈ N23_1.ExteriorHull := ⟨mem_insert _ _, q + d, hr⟩
+    exact hrec (q + d) (by linarith)
+  have hmem : piece q (shifted e T he t d htd) ∈ N23_1.ExteriorHull := ⟨mem_insert _ _, q + d, hr⟩
   refine ⟨?_, (cap_eq hmem).trans (N27_1.hullCapacity_eq hr (mem_insert _ _))⟩
   by_contra hno
   push Not at hno
-  have hζ : ∀ x : ℝ, x ≤ q → (shifted e he t d).1 x = 0 := by
-    have hcl : IsClosed {x : ℝ | (shifted e he t d).1 x = 0} :=
-      isClosed_eq (shifted e he t d).1.continuous continuous_const
+  have hζ : ∀ x : ℝ, x ≤ q → (shifted e T he t d htd).1 x = 0 := by
+    have hcl : IsClosed {x : ℝ | (shifted e T he t d htd).1 x = 0} :=
+      isClosed_eq (shifted e T he t d htd).1.continuous continuous_const
     intro x hx
     have hsub : Iio (q : ℝ) ⊆ closure (Iio (q : ℝ) ∩ range ((↑) : ℚ → ℝ)) :=
       Rat.denseRange_cast.open_subset_closure_inter isOpen_Iio
-    have h2 : closure (Iio (q : ℝ) ∩ range ((↑) : ℚ → ℝ)) ⊆ {x : ℝ | (shifted e he t d).1 x = 0} := by
+    have h2 : closure (Iio (q : ℝ) ∩ range ((↑) : ℚ → ℝ)) ⊆ {x : ℝ | (shifted e T he t d htd).1 x = 0} := by
       refine hcl.closure_subset_iff.2 ?_
       rintro _ ⟨hy, r, rfl⟩
       exact hno r (le_of_lt hy)
@@ -557,7 +556,7 @@ theorem clocked_shifted (e : PlaneRay) (he : e.generated) (t d : ℝ) : shifted 
     have hz : ∀ x : ℝ, x ≤ q + d → e.η x = 0 := by
       intro x hx
       have h := hζ (x - d) (by linarith)
-      rwa [shifted_apply e he (show x - d ≤ t by linarith), sub_add_cancel] at h
+      rwa [shifted_apply e he htd (show x - d ≤ t by linarith), sub_add_cancel] at h
     apply Subset.antisymm
     · rintro z (rfl | ⟨x, hx, rfl⟩)
       · rfl
@@ -565,18 +564,18 @@ theorem clocked_shifted (e : PlaneRay) (he : e.generated) (t d : ℝ) : shifted 
     · rintro z rfl
       exact mem_insert _ _
   have h1 : reciprocalDisk ({0} : Set ℂ) (q + d) (exteriorInverse (initial e.η (q + d)) (q + d)) := by
-    have := hrec (q + d)
+    have := hrec (q + d) (by linarith)
     rwa [hzero _ le_rfl] at this ⊢
   have h2 : reciprocalDisk ({0} : Set ℂ) (q + d - 1) (exteriorInverse (initial e.η (q + d - 1)) (q + d - 1)) := by
-    have := hrec (q + d - 1)
+    have := hrec (q + d - 1) (by linarith)
     rwa [hzero _ (by linarith)] at this ⊢
   have := N26_1.reciprocalDisk_time_unique (mem_singleton 0) h1 h2
   linarith
 
 /-- **A shorter initial piece is a Borel function of a longer one and its level**, the same function for every
-generated ray. -/
+ray which is geometric up to the higher level. -/
 theorem prefix_of_level (s : ℝ) :
-    ∃ f : Curve × ℝ → Curve, Measurable f ∧ ∀ e : PlaneRay, e.generated → ∀ T : ℝ, s ≤ T →
+    ∃ f : Curve × ℝ → Curve, Measurable f ∧ ∀ (e : PlaneRay) (T : ℝ), s ≤ T → e.geometricTo T →
       e.prefixTo s = f (e.prefixTo T, T) := by
   haveI : StandardBorelSpace From0 := measurableSet_from0.standardBorel
   haveI : StandardBorelSpace {x : From0 × ℝ | x.1 ∈ Clocked s x.2} := (measurableSet_clocked s).standardBorel
@@ -603,12 +602,13 @@ theorem prefix_of_level (s : ℝ) :
       (continuous_snd.sub (continuous_snd.comp continuous_fst)))
   refine ⟨fun z => cut s (S (G (z.1, z.2 - s), z.2 - s)), (measurable_cut s).comp (hS.measurable.comp
     ((hG.comp (measurable_fst.prodMk (measurable_snd.sub measurable_const))).prodMk
-      (measurable_snd.sub measurable_const))), fun e he T hsT => ?_⟩
+      (measurable_snd.sub measurable_const))), fun e T hsT he => ?_⟩
   set d := T - s with hd
-  set η := shifted e he s d with hη
+  have htd : s + d ≤ T := by rw [hd]; linarith
+  set η := shifted e T he s d htd with hη
   let e' : PlaneRay := ⟨e.U, e.X, fun u => e.η (u + d)⟩
   have hcur : Curve.ofRaw (raw s η) = e.prefixTo T := by
-    have h := cut_eq s e' η.1 η.2 (fun u hu => shifted_apply e he hu)
+    have h := cut_eq s e' η.1 η.2 (fun u hu => shifted_apply e he htd hu)
     unfold cut at h
     rw [dif_pos η.2] at h
     refine h.trans (congrArg Curve.ofFun (funext fun τ => ?_))
@@ -616,15 +616,15 @@ theorem prefix_of_level (s : ℝ) :
       if τ ≤ 0 then pt 0 else pt (e.η (T + Real.log τ))
     rw [show s + Real.log τ + d = T + Real.log τ by rw [hd]; ring]
   have hGe : G (e.prefixTo T, d) = η.1 := by
-    have h := congrFun hcomp ⟨(η, d), clocked_shifted e he s d⟩
+    have h := congrFun hcomp ⟨(η, d), clocked_shifted e he s d htd⟩
     rw [← hcur]
     exact h
   have hSη : ∀ u ≤ s, S (η.1, d) u = e.η u := by
     intro u hu
     change η.1 (u - d) = e.η u
-    rw [shifted_apply e he (show u - d ≤ s by linarith), sub_add_cancel]
+    rw [shifted_apply e he htd (show u - d ≤ s by linarith), sub_add_cancel]
   have h0 : Tendsto (S (η.1, d)) atBot (𝓝 0) := by
-    refine ((he s).1).congr' ?_
+    refine he.1.congr' ?_
     filter_upwards [eventually_le_atBot s] with u hu
     exact (hSη u hu).symm
   change e.prefixTo s = cut s (S (G (e.prefixTo T, d), d))
@@ -635,7 +635,7 @@ theorem prefix_of_level (s : ℝ) :
 theorem prefix_of_prefix {s t : ℝ} (hst : s ≤ t) :
     ∃ f : Curve → Curve, Measurable f ∧ ∀ e : PlaneRay, e.generated → e.prefixTo s = f (e.prefixTo t) := by
   obtain ⟨f, hf, h⟩ := prefix_of_level s
-  exact ⟨fun B => f (B, t), hf.comp (measurable_id.prodMk measurable_const), fun e he => h e he t hst⟩
+  exact ⟨fun B => f (B, t), hf.comp (measurable_id.prodMk measurable_const), fun e he => h e t hst (he t)⟩
 
 end IGBlueprint.Lib.N81_2Fin
 
