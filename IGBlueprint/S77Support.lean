@@ -1,6 +1,7 @@
 import IGBlueprint.S77SupportData
 import IGBlueprint.S78AnnulusData
 import IGBlueprint.Lib.N77_3FinSuh
+import IGBlueprint.Lib.N77_4Node
 
 set_option autoImplicit false
 noncomputable section
@@ -42,6 +43,6 @@ theorem n77_4 :
       I.marked → I.separated → (∀ s, IsPreconnected (I.receive s)) → (∀ᵐ x ∂P, I.crossing x) → matchSupport P I M →
       (∀ F, commonVariable P F → ∃ c, ∀ᵐ x ∂P, F x = c) ∧
         ∀ B C, matchPair I B C → Positive P {x | lands I B false x.1 ∧ lands I C true x.2}) := by
-  sorry
+  exact Lib.N77_4Node.n77_4
 
 end IGBlueprint
