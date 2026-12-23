@@ -1,4 +1,5 @@
 import IGBlueprint.SectorGaps
+import IGBlueprint.Lib.N40_4Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -21,6 +22,6 @@ theorem n40_4 (K : ℝ) (p : Seed) (C : Set StrictPlan) (hp : p.sector K)
     (∀ᵐ h ∂wpField p.r, sectorShape K p (W h) ∧
       ∀ u ∈ C, visitsGaps p (W h) (u.line p (X h)).packedLine) ∧
     Conditional (wpField p.r) W X (gapGraphs p C) := by
-  sorry
+  exact Lib.N40_4Fin.n40_4_rep K p C hp hc hv
 
 end IGBlueprint

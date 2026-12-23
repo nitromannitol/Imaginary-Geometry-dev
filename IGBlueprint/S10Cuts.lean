@@ -1,4 +1,5 @@
 import IGBlueprint.S10CutsData
+import IGBlueprint.Lib.N10_10Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -22,6 +23,6 @@ theorem n10_10 (T : BandTests) (p : Profile) (k : ℝ) (e : End) (L q : ℝ)
     ∀ P, StripChain p k P → ∀ J : Finset ℤ,
       Tendsto (fun D => P.real {X | ∃ j ∈ J,
         (T.mask p k e L D true X).cut j ≠ (T.mask p k e L D false X).cut j}) atTop (𝓝 0) := by
-  sorry
+  exact Lib.N10_10Fin.n10_10_fix T p k e L q hp hw hk hm hs ht hL hq hsmall
 
 end IGBlueprint

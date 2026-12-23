@@ -293,16 +293,12 @@ theorem bankLaw_of_recurrence {U : Window} {r c : ℝ} {m g : ℂ → ℝ} {K : 
 /-! ### Clause 1 of `IGBlueprint.n26_1`: `BankPosterior J τ (period k) m g` -/
 
 /-- **Main Stage 4 theorem (Clause 1 of `IGBlueprint.n26_1` under `ExitUniquePremise`).** -/
-theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} {m g : ℂ → ℝ}
+theorem bankPosterior_of_seed {p : Seed} (hp : p.good) (hr_pos : 0 < p.r) {U V O : Window} {m g : ℂ → ℝ}
     (hu : properData U m) (hV : exitWindow V U) (hO : exitWindow O U)
     (hVO : insideCompactly V O) (hg : plateau (closure (points O)) U g 1)
-    (hUniq : ExitUniquePremise (Seed.flow k 0 0) U m)
-    {τ : PlaneRay → ℝ} (hτ : GeometricExit V (exitJoint (Seed.flow k 0 0) m V U) τ) :
-    BankPosterior (exitJoint (Seed.flow k 0 0) m V U) τ (period k) m g := by
-  let p := Seed.flow k 0 0
-  have hp : p.good := flow_seed_good hk
-  have hr_eq : p.r = period k := flow_seed_r hk
-  have hr_pos : 0 < p.r := flow_seed_r_pos hk
+    (hUniq : ExitUniquePremise p U m)
+    {τ : PlaneRay → ℝ} (hτ : GeometricExit V (exitJoint p m V U) τ) :
+    BankPosterior (exitJoint p m V U) τ p.r m g := by
   let J := exitJoint p m V U
   have hJ : ExitPrescription p m V J := exitJoint_spec_of_premise hUniq hV
   haveI := hJ.1.1
@@ -955,7 +951,6 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
       rintro j rfl; exact hnot
     have hzero : ν_N z {k} = 0 := measure_mono_null hsub (ae_iff.1 hEz)
     exact hk_pos.ne' hzero
-  rw [← hr_eq]
   refine bankLaw_of_recurrence hr_pos hprops.2.2.1 hprops.2.2.2.1 rfl hprops.2.2.2.2 ?_ ?_
   · intro j
     rw [hrec_z j]
@@ -966,5 +961,14 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
   · intro j hpos
     have hE := (hEz_pos j hpos).2
     rwa [hF_plateU_eq z hprops.1] at hE
+
+theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} {m g : ℂ → ℝ}
+    (hu : properData U m) (hV : exitWindow V U) (hO : exitWindow O U)
+    (hVO : insideCompactly V O) (hg : plateau (closure (points O)) U g 1)
+    (hUniq : ExitUniquePremise (Seed.flow k 0 0) U m)
+    {τ : PlaneRay → ℝ} (hτ : GeometricExit V (exitJoint (Seed.flow k 0 0) m V U) τ) :
+    BankPosterior (exitJoint (Seed.flow k 0 0) m V U) τ (period k) m g := by
+  rw [← flow_seed_r hk]
+  exact bankPosterior_of_seed (flow_seed_good hk) (flow_seed_r_pos hk) hu hV hO hVO hg hUniq hτ
 
 end IGBlueprint.Lib.N26_1
