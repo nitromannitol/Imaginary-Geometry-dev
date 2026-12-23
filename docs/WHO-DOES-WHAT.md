@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 21:09 US Eastern, by group L.
+Last change: 2026-12-22, 21:11 US Eastern, by group L.
 
 ## Rules
 
@@ -72,7 +72,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 64.5 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 64.4; 34.4 is not needed; true as written |
 | 65.3 | proved except for the passage at the birth lift, which is in work |
 | 65.4 | finished in Lean except for its inputs: 47.2, 63.7, 65.3, the first clause of 50.2 and the strong form of 65.1 |
-| 47.4 | assembly proved from ten steps; the steps are in work by four workers |
+| 47.4 | assembly proved from ten steps; three are proved, seven in work |
 | 65.2 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 59.1, 64.4 and 65.1; 42.2 is not needed; true as written |
 | 67.1 | finished in Lean except for its inputs: the first clause of 50.2, 63.7, and two steps of 65.4 |
 | 77.2 | proved in Lean in the agreed corrected form, no open inputs; waits for your merge of the definitions |
