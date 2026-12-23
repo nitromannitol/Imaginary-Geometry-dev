@@ -370,8 +370,26 @@ theorem good_congr {d e : ChordData} (hw : e.w = d.w) (h : EqOn e.f d.f (closure
   rw [hh hz] at hp
   exact (a5 z hz hp).congr_of_eventuallyEq hev
 
-/-- **The domain Markov property at the first hit of a gate.** -/
-theorem gate_markov : GateMarkov := by
+/-- A cut path is the path of a word stage at a positive time. -/
+def StageOf (w : Word) (y : Curve) : Prop :=
+  ∃ (c : Stage) (t : ℝ≥0), c ∈ GoodSt ∧ c ∈ IGBlueprint.Lib.StrongMarkov.wordM w ∧ 0 < t ∧
+    segWord w y = c.reword w t ∧ y = c.segment t
+
+/-- `GateMarkov`, together with the stage of which the cut path is the segment. -/
+theorem gate_markov_stage : ∀ (k : ℝ), ordinary k → ∀ (d : ChordData), d.good → d.w.ready →
+    ∀ (Z : Set Sph), IsClosed Z → Z ⊆ half → d.launch ∉ Z → d.goal ∉ Z →
+    ∃ L : Kernel Curve Curve, IsFiniteKernel L ∧
+      (∀ A : Set Curve, MeasurableSet A → (∀ u ∈ A, u.finish ∈ Z) →
+        ((d.law k).restrict ((fun c => c.through Z) ⁻¹' A ∩ {c | c.through Z ≠ c})).map
+            (fun c => (c.through Z, c.after (c.through Z))) =
+          (((d.law k).restrict ((fun c => c.through Z) ⁻¹' A ∩ {c | c.through Z ≠ c})).map fun c => c.through Z) ⊗ₘ L) ∧
+      ∀ᵐ u ∂(((d.law k).restrict {c | (c.through Z).finish ∈ Z ∧ c.through Z ≠ c}).map fun c => c.through Z),
+        (L u = (gateData k d Z u).law k ∧ (gateData k d Z u).good ∧ (d.w.legal → (gateData k d Z u).w.legal) ∧
+        (gateData k d Z u).w.ready ∧ (gateData k d Z u).launch = u.finish ∧
+        (gateData k d Z u).goal = d.goal ∧
+        ∀ (N : ℕ) (B : ℝ), d.bounded N B → (gateData k d Z u).bounded N B) ∧
+        StageOf d.w (gateBack k d Z u) ∧ mapOnTrace (closure half) d.f (gateBack k d Z u) = u ∧
+          (gateBack k d Z u).trace ⊆ closure half := by
   intro k hk d hd hr Z hZ _ h0 h1
   have hK : IsCompact (closure half) := isClosed_closure.isCompact
   have hf : ContinuousOn d.f (closure half) := hd.2.1.2
@@ -394,7 +412,8 @@ theorem gate_markov : GateMarkov := by
       MapsTo (segChart y) (closure half) (closure half) ∧ ContinuousOn (segChart y) (closure half) ∧
       (⟨segWord d.w y, d.f ∘ segChart y⟩ : ChordData).good ∧
       d.f (segChart y (pt 0)) = (y.map d.f).finish ∧ d.f (segChart y pole) = d.goal ∧
-      ∀ (N : ℕ) (B : ℝ), d.bounded N B → (⟨segWord d.w y, d.f ∘ segChart y⟩ : ChordData).bounded N B with hQdef
+      (∀ (N : ℕ) (B : ℝ), d.bounded N B → (⟨segWord d.w y, d.f ∘ segChart y⟩ : ChordData).bounded N B) ∧
+      StageOf d.w y with hQdef
   have hQ : ∀ᵐ a ∂stageLaw k d.w, Facts d.w a → Rat d.w a → a ∈ ES S →
       Q (S.cut a.path) := by
     have hus : ∀ᵐ a ∂stageLaw k d.w, d.w.legal → ∀ t, (a.reword d.w t).legal := by
@@ -421,8 +440,10 @@ theorem gate_markov : GateMarkov := by
     rw [hsegc] at hchart
     have hfin : ((S.cut a.path).map d.f).finish = d.f (S.cut a.path).finish :=
       IGBlueprint.Lib.N7_3Base.curve_finish_map hK hf (inner_closed hin)
+    have hstage : StageOf d.w (S.cut a.path) :=
+      ⟨c, τ, hc, hm, hpos, hw.trans hrew, hsegc.symm⟩
     refine ⟨hin, hw ▸ hready, fun hl => hw ▸ hle hl τ, m1.congr heq.symm, m2.congr heq, ?_, ?_, ?_,
-      fun N B hb => ?_⟩
+      fun N B hb => ?_, hstage⟩
     · refine good_congr (d := d.after c τ) ?_ ?_ hag
       · exact hw.trans haw.symm
       · intro q hq; exact congrArg d.f (heq hq)
@@ -733,21 +754,23 @@ theorem gate_markov : GateMarkov := by
           (⟨segWord d.w (gateBack k d Z u), d.f ∘ segChart (gateBack k d Z u)⟩ : ChordData).good ∧
           d.f (segChart (gateBack k d Z u) (pt 0)) = ((gateBack k d Z u).map d.f).finish ∧
           d.f (segChart (gateBack k d Z u) pole) = d.goal ∧
-          ∀ (N : ℕ) (B : ℝ), d.bounded N B →
-            (⟨segWord d.w (gateBack k d Z u), d.f ∘ segChart (gateBack k d Z u)⟩ : ChordData).bounded N B) := by
+          (∀ (N : ℕ) (B : ℝ), d.bounded N B →
+            (⟨segWord d.w (gateBack k d Z u), d.f ∘ segChart (gateBack k d Z u)⟩ : ChordData).bounded N B) ∧
+          StageOf d.w (gateBack k d Z u)) := by
       refine ae_of_ae_map (f := gateBack k d Z) hB.aemeasurable (p := fun y =>
         L0 y = chordIn (segChart y) k (segWord d.w y) ∧ (y ∈ Inner ∧ (segWord d.w y).ready ∧
           (d.w.legal → (segWord d.w y).legal) ∧
           MapsTo (segChart y) (closure half) (closure half) ∧ ContinuousOn (segChart y) (closure half) ∧
           (⟨segWord d.w y, d.f ∘ segChart y⟩ : ChordData).good ∧
           d.f (segChart y (pt 0)) = (y.map d.f).finish ∧ d.f (segChart y pole) = d.goal ∧
-          ∀ (N : ℕ) (B : ℝ), d.bounded N B → (⟨segWord d.w y, d.f ∘ segChart y⟩ : ChordData).bounded N B)) ?_
+          (∀ (N : ℕ) (B : ℝ), d.bounded N B → (⟨segWord d.w y, d.f ∘ segChart y⟩ : ChordData).bounded N B) ∧
+          StageOf d.w y)) ?_
       rw [hback A0]
       exact ae_restrict_of_ae hae
     filter_upwards [h2, hBF' A0] with u hu hFu
-    obtain ⟨hlaw0, hin, hready, hleg, m1, m2, hgood, hlaunch, hgoal, hbd⟩ := hu
+    obtain ⟨hlaw0, hin, hready, hleg, m1, m2, hgood, hlaunch, hgoal, hbd, hstage⟩ := hu
     set y := gateBack k d Z u with hy
-    refine ⟨?_, hgood, hleg, hready, ?_, hgoal, hbd⟩
+    refine ⟨⟨?_, hgood, hleg, hready, ?_, hgoal, hbd⟩, hstage, hFu.2, inner_closed hin⟩
     · rw [hLd, Kernel.map_apply _ hF, Kernel.comap_apply, ← hy, hlaw0]
       show ((chordal k (segWord d.w y)).map (fun c => c.map (segChart y))).map F =
         (chordal k (segWord d.w y)).map (fun c => c.map (d.f ∘ segChart y))
@@ -761,5 +784,11 @@ theorem gate_markov : GateMarkov := by
       exact IGBlueprint.Lib.N17_2Chart.map_map hK hK he m2 m1 hf
     · change d.f (segChart y (pt 0)) = u.finish
       rw [hlaunch, ← hmapF y (inner_closed hin), hFu.2]
+
+/-- **The domain Markov property at the first hit of a gate.** -/
+theorem gate_markov : GateMarkov := by
+  intro k hk d hd hr Z hZ hZH h0 h1
+  obtain ⟨L, h2, h3, h4⟩ := gate_markov_stage k hk d hd hr Z hZ hZH h0 h1
+  exact ⟨L, h2, h3, h4.mono fun u h => h.1⟩
 
 end IGBlueprint.Lib.N11_4Gate
