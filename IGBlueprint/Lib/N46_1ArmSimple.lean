@@ -3,7 +3,7 @@ import IGBlueprint.Lib.N28_4FinContact
 import IGBlueprint.Lib.N28_4FinPolar
 import IGBlueprint.Lib.N46_1ArmStart
 
-/-! 46.1, the two arms are simple: each regular ray which goes to infinity never comes back to a point. Two visits of
+/-! 46.1, the two arms are simple: each regular ray which leaves each of its pieces again (so each one which goes to infinity) never comes back to a point. Two visits of
 a point are two flow lines of one angle in one plane field, so for `q <= 8/3` they run together from there on; hence the
 ray stays in the compact set which it has drawn. -/
 
@@ -18,8 +18,19 @@ namespace IGBlueprint.Lib.N46_1
 open IGBlueprint IGBlueprint.Lib.N28_2Fin IGBlueprint.Lib.N28_4Fin IGBlueprint.Lib.N29_11Fin
   IGBlueprint.Lib.N29_12Fin
 
-/-- A path which goes to the right end, and which at each double point runs forward along its past, is simple. -/
-theorem simple_of_merge {z : ℝ → ℂ} (hz : Continuous z) (htop : Tendsto (Complex.re ∘ z) atTop atTop)
+/-- The path leaves each of its pieces again. -/
+def ArmEscapes (z : ℝ → ℂ) : Prop := ∀ s t : ℝ, 0 ≤ s → s < t → ∃ r ≥ t, z r ∉ z '' Icc s t
+
+theorem armEscapes_of_tendsto {z : ℝ → ℂ} (hz : Continuous z) (htop : Tendsto (Complex.re ∘ z) atTop atTop) :
+    ArmEscapes z := by
+  intro s t _ _
+  obtain ⟨M, hM⟩ := ((isCompact_Icc.image hz : IsCompact (z '' Icc s t)).image Complex.continuous_re).bddAbove
+  obtain ⟨r, h1, h2⟩ := ((htop.eventually_gt_atTop M).and (eventually_ge_atTop t)).exists
+  exact ⟨r, h2, fun h => absurd (hM (mem_image_of_mem _ h)) (not_le.2 h1)⟩
+
+/-- A path which leaves each of its pieces again, and which at each double point runs forward along its past, is
+simple. -/
+theorem simple_of_merge {z : ℝ → ℂ} (hz : Continuous z) (hesc : ArmEscapes z)
     (hm : ∀ s t, 0 < s → 0 < t → z s = z t → ∃ u > s, ∃ σ : ℝ → ℝ, σ s = t ∧ ContinuousOn σ (Icc s u) ∧
       StrictMonoOn σ (Icc s u) ∧ ∀ r ∈ Icc s u, z (σ r) = z r)
     (h0 : ∀ t > 0, z t ≠ z 0) : InjOn z (Ici 0) := by
@@ -30,11 +41,10 @@ theorem simple_of_merge {z : ℝ → ℂ} (hz : Continuous z) (htop : Tendsto (C
     · exact h0 t hst he.symm
     set K := z '' Icc s t with hKd
     have hK : IsCompact K := isCompact_Icc.image hz
-    obtain ⟨M, hM⟩ := (hK.image Complex.continuous_re).bddAbove
     set S := {r | t ≤ r ∧ z r ∉ K} with hSd
     have hne : S.Nonempty := by
-      obtain ⟨r, h1, h2⟩ := ((htop.eventually_gt_atTop M).and (eventually_ge_atTop t)).exists
-      exact ⟨r, h2, fun h => absurd (hM (mem_image_of_mem _ h)) (not_le.2 h1)⟩
+      obtain ⟨r, h1, h2⟩ := hesc s t hs.le hst
+      exact ⟨r, h1, h2⟩
     have hbdd : BddBelow S := ⟨t, fun r hr => hr.1⟩
     have htτ : t ≤ sInf S := le_csInf hne fun r hr => hr.1
     have hin : Ico s (sInf S) ⊆ z ⁻¹' K := by
@@ -90,11 +100,11 @@ theorem ae_ray_ne (hk : flowing k) (hF : PlaneVersion (sd k) F) (θ : ℝ) (z w 
     (ae_of_ae_map measurable_fst.aemeasurable h1)
   exact h2.mono fun h hh s he => hh ⟨_, eq_sub_of_add_eq (show _ + z = w from he)⟩
 
-/-- A ray of 29.12 which goes to infinity is simple. -/
+/-- A ray of 29.12 which leaves each of its pieces again is simple. -/
 theorem ae_offGraph_simple (p : Seed) (hp : p.good) (hk : flowing p.q) (hk' : p.q ≤ 8/3) (u : ℂ) (v : ℝ) :
     ∀ᵐ h ∂(Background.plane p.r).law,
       let a := offGraph (.plane p.r) p u v h
-      Continuous a.u ∧ a.u 0 = u ∧ (a.toInfinity → InjOn a.u (Ici 0)) := by
+      Continuous a.u ∧ a.u 0 = u ∧ (ArmEscapes a.u → InjOn a.u (Ici 0)) := by
   have h28 : Frozen28_2 := N28_2Proof.n28_2
   obtain ⟨hG, ⟨F, hF⟩, -⟩ := graph28_3 frozen27_5 h28 hk
   have hσ : (sd p.q).σ ≠ 0 := σ_ne (good hk) hk.2
@@ -120,7 +130,7 @@ theorem ae_offGraph_simple (p : Seed) (hp : p.good) (hk : flowing p.q) (hk' : p.
   have hc : Continuous a.u := h2.1.1.1
   have h0 : ∀ t ≤ 0, a.u t = u := h2.1.1.2.1
   have hfl : ∀ t > 0, Fl hk hG F φ (Complex.exp u) p h a.u t := fun t ht => fl_of_cont hφ h3 h2.1 ht
-  refine ⟨hc, h0 0 le_rfl, fun hinf => simple_of_merge hc hinf (fun s t hs ht he => ?_) (fun t ht he => ?_)⟩
+  refine ⟨hc, h0 0 le_rfl, fun hesc => simple_of_merge hc hesc (fun s t hs ht he => ?_) (fun t ht he => ?_)⟩
   · obtain ⟨L, -, -, -, -, hL, -, -, hx, hlog, -, -, -⟩ := id (hfl s hs)
     obtain ⟨g, hg, hf⟩ := h4 L hL
     obtain ⟨i, v1, v1', -, -, g1, -⟩ := (hfl s hs).chart hL hg.1 hf hx hlog one_pos
@@ -162,13 +172,13 @@ theorem ae_offGraph_simple (p : Seed) (hp : p.good) (hk : flowing p.q) (hk' : p.
     obtain ⟨i, v1, v1', -, -, g1, -⟩ := (hfl t ht).chart hL hg.1 hf hx hlog one_pos
     exact hg.2.2 i v1 (by rw [g1.pos, he])
 
-/-- Both arms are continuous, start at the label, and are simple if they go to infinity. -/
-theorem ae_arms_simple (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ) :
+/-- The two arms are continuous, start at the label, and are simple if they leave each of their pieces again. -/
+theorem ae_arms_simple_escape (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ) :
     ∀ᵐ x ∂wpField p.r,
       (Continuous (regularArms p x.rep u).1.u ∧ (regularArms p x.rep u).1.u 0 = u ∧
-        ((regularArms p x.rep u).1.toInfinity → InjOn (regularArms p x.rep u).1.u (Ici 0))) ∧
+        (ArmEscapes (regularArms p x.rep u).1.u → InjOn (regularArms p x.rep u).1.u (Ici 0))) ∧
       (Continuous (regularArms p x.rep u).2.u ∧ (regularArms p x.rep u).2.u 0 = u ∧
-        ((regularArms p x.rep u).2.toInfinity → InjOn (regularArms p x.rep u).2.u (Ici 0))) := by
+        (ArmEscapes (regularArms p x.rep u).2.u → InjOn (regularArms p x.rep u).2.u (Ici 0))) := by
   have hq : p.q = 16 / K := by rw [hp.2.1]; rfl
   have hK0 : 0 < K := by linarith
   have hq2 : p.q ≤ 2 := by
@@ -177,7 +187,7 @@ theorem ae_arms_simple (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u 
   have hr := N21_2.seed_r_pos hp.2.2.1
   have key : ∀ v, ∀ᵐ x ∂wpField p.r, Continuous (regularStart p x.rep u v).u ∧
       (regularStart p x.rep u v).u 0 = u ∧
-      ((regularStart p x.rep u v).toInfinity → InjOn (regularStart p x.rep u v).u (Ici 0)) := by
+      (ArmEscapes (regularStart p x.rep u v).u → InjOn (regularStart p x.rep u v).u (Ici 0)) := by
     intro v
     have h := ae_offGraph_simple p hp.2.2.1 hk (by linarith) u v
     rw [N28_3.plane_background_law hp.2.2.1] at h
@@ -185,5 +195,16 @@ theorem ae_arms_simple (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u 
     rw [regularStart_rep hr x u v]
     exact hx
   exact (key (period p.q / 4)).and (key (3 * period p.q / 4))
+
+/-- The two arms are continuous, start at the label, and are simple if they go to infinity. -/
+theorem ae_arms_simple (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ) :
+    ∀ᵐ x ∂wpField p.r,
+      (Continuous (regularArms p x.rep u).1.u ∧ (regularArms p x.rep u).1.u 0 = u ∧
+        ((regularArms p x.rep u).1.toInfinity → InjOn (regularArms p x.rep u).1.u (Ici 0))) ∧
+      (Continuous (regularArms p x.rep u).2.u ∧ (regularArms p x.rep u).2.u 0 = u ∧
+        ((regularArms p x.rep u).2.toInfinity → InjOn (regularArms p x.rep u).2.u (Ici 0))) := by
+  filter_upwards [ae_arms_simple_escape K p hK hp u] with x h
+  exact ⟨⟨h.1.1, h.1.2.1, fun hi => h.1.2.2 (armEscapes_of_tendsto h.1.1 hi)⟩,
+    ⟨h.2.1, h.2.2.1, fun hi => h.2.2.2 (armEscapes_of_tendsto h.2.1 hi)⟩⟩
 
 end IGBlueprint.Lib.N46_1
