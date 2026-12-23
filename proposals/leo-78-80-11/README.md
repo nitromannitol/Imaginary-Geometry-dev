@@ -22,7 +22,9 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `seedLineSpec`: `seedLine_spec` of `MarkovStep.lean` | `N78_MriSpc` |
 | **`oneField`: `one_field` in its words of `MarkovStep.lean`, without hypotheses** | `N78_MofMea` |
 | the two traversals of one held path (`LensPairStep`) | `N78_Mlp` |
-| for `LinesLocal`: `areaStep` (the logarithm of the distance to the boundary line is integrable; `chordal_point` is the one-point estimate behind it), `contThinStep` from `SeedThinStep`, `contKernStep`, `shapeStep`, `innerStep`, `stopStep`, `wallFix` | `N78_Mae`, `N78_MotFin`, `N78_MocKer`, `N78_MshTop`, `N78_MirTop`, `N78_MstStp`, `N78_MstWll` |
+| **`flowLine_one_point`** in the words of `78.1/OnePoint.lean`; `chordal_point'`, the power bound with the same constants for all words with bounded cumulative weights | `N78_MopFin`, `N78_MopOne` |
+| for `LinesLocal`: `seedThin` (a seed line is thin, with `radOne`, the one-point estimate of the radial ray for every `q`), `contThinStep`, `contKernStep`, `shapeStep`, `innerStep`, `landStep`, `areaStep`, `limitStep'`, `stopStep`, `wallFix` | `N78_MthRad`, `N78_MotFin`, `N78_MocKer`, `N78_MshTop`, `N78_MirTop`, `N78_MldLnd`, `N78_Mae`, `N78_MliAsm`, `N78_MstStp`, `N78_MstWll` |
+| `linesLocal_of`: `LinesLocal` from `SeedThinStep`, `OneContinueStep`, `JoinReadStep`; `oneContinueStep_of_merge`: the second from `ContMergeStep`; `contMergeStep_of`, `joinRead_of`: the parts of the other two | `N78_MseEnd`, `N78_MocEnd`, `N78_MomTop`, `N78_MsePth` |
 | **`boundary_steps`** without hypotheses, with your `receiver_arc` (`895fcddd`, copied as `N78_Rcv*`) | `N78_RcvEnd` |
 | **`trueDec_measurable`, `decor_exists`** without hypotheses | `N78_RcvDec` |
 | `sideChartStep`, `pocketMeanStep` (steps of `one_field`) | `N78_MscTop`, `N78_MscMean` |
@@ -79,7 +81,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `redrawPiecesC`, `open_trace` | `N11_4RdmTop` |
 | steps of the redrawn chord: `nearStep` (close laws from the piece of the band seen from the gate), `okStepS`, `facFull`, `okPart_used`, `agreeStep` | `N11_4RnrTop`, `N11_4RokStep`, `N11_4RfcFin`, `N11_4Rdm2Okp`, `N11_4RdpAgr` |
 | `roomStmt`: the room of the arrival, for labels with `Kept` | `N11_4RrdRoot` |
-| `joinPart_K`: one of the five statements for `RedrawFor` | `N11_4RdjRoot` |
+| `redrawForK_last`: `RedrawFor AdmUsedK` from exactly five open statements: `RearStep`, `NearOrd`, `TwinPartB`, `GoodStepS`, `MiddleTrimAt .redraw`, the first four in work here | `N11_4RdzLast` |
 | **a wish, statement only:** `MiddleTrimAt`, the middle comparison with an alternative chord which sees only the record of the flanks | `N11_4Rdm2Wish` |
 | `densityRecord` (also proved by you) | `N11_4DnsTop` |
 
