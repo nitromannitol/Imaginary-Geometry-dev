@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 01:25 US Eastern, by group L.
+Last change: 2026-12-23, 01:27 US Eastern, by group L.
 
 ## Rules
 
@@ -139,7 +139,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 46.1 (piece `arc_noise`) | proved in Lean, word for word, no open inputs; comes as a branch |
 | 72.11 | proved in Lean, no open input, in the corrected agreed text |
 | 72.0 | in work, in the corrected agreed text |
-| 14.1 (uniqueness, `htests`) | in work (from the single transition of 11.4) |
+| 14.1 (uniqueness, `htests`) | in work (from the single transition of 11.4 in the corrected form `Trans11_4In`) |
 | 71.2 | proved in Lean from 71.1 and 35.3, with one sign corrected in `projectionValue` (see the issue) |
 | 14.4 | we take it; begins when 14.1 is reduced to one step of 11.4 |
 | 74.3 | we take it, with 76.6 and 76.7; begins on top of the second commit; true as typed in our test in extreme cases |
