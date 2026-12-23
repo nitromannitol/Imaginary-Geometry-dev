@@ -167,13 +167,13 @@ node	declaration	title	file	state	external_theorems
 34.3	IGBlueprint.n34_3	The plane future at and above eight	IGBlueprint/S34Cells.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 34.4	IGBlueprint.n34_4	Ordered disks below eight	IGBlueprint/S34Cells.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1 Zhan.reversal_one_force
 34.5	IGBlueprint.n34_5	Projection of the ordinary plane contour	IGBlueprint/S34Projection.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1 Zhan.reversal_one_force
-35.1	IGBlueprint.n35_1	Round exterior inverse at two	IGBlueprint/S35Fusion.lean	open	
+35.1	IGBlueprint.n35_1	Round exterior inverse at two	IGBlueprint/S35Fusion.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1 Zhan.reversal_one_force
 35.2	IGBlueprint.n35_2	Global radial word and final fusion	IGBlueprint/S35Fusion.lean	strict	
 35.3	IGBlueprint.n35_3	Interior targets of a finite chordal word	IGBlueprint/S35Targets.lean	strict	
 35.4	IGBlueprint.n35_4	Interior polarity below eight	IGBlueprint/S35Targets.lean	strict	
 36.1	IGBlueprint.n36_1	Incident graph at an open wall	IGBlueprint/S36Incident.lean	strict	
 36.2	IGBlueprint.n36_2	Unweighted Jordan filling in IV 1.16	IGBlueprint/S36Jordan.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1 Zhan.reversal_one_force
-36.3	IGBlueprint.n36_3	IV 1.17, local finiteness of branching CLE	IGBlueprint/S36CLE.lean	open	
+36.3	IGBlueprint.n36_3	IV 1.17, local finiteness of branching CLE	IGBlueprint/S36CLE.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1 Zhan.reversal_one_force
 37.1	IGBlueprint.n37_1	Proper escape of an ordinary conical source	IGBlueprint/S37Two.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 37.2	IGBlueprint.n37_2	Two marked conical observations	IGBlueprint/S37Two.lean	open	
 37.3	IGBlueprint.n37_3	Boundary graph with inherited harmonic data	IGBlueprint/S37Inherited.lean	strict	
@@ -207,7 +207,7 @@ node	declaration	title	file	state	external_theorems
 44.2	IGBlueprint.n44_2	All prescribed target projections above eight	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 44.3	IGBlueprint.n44_3	Closed past in the complementary band	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 45.1	IGBlueprint.n45_1	Radial driver and lifted separator	IGBlueprint/S45Driver.lean	strict	
-46.1	IGBlueprint.n46_1	Occupied strip and survivor at a marked visit	IGBlueprint/S46Strip.lean	open	
+46.1	IGBlueprint.n46_1	Occupied strip and survivor at a marked visit	IGBlueprint/S46Strip.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 46.2	IGBlueprint.n46_2	Conditional field at visits selected by two marked rays	IGBlueprint/S46Visits.lean	open	
 46.3	IGBlueprint.n46_3	Whole-plane counterflow in the occupied strip	IGBlueprint/S46Dual.lean	open	
 47.1	IGBlueprint.n47_1	Dense first-hit stopping rules in successive slits	IGBlueprint/S47Hits.lean	strict	
