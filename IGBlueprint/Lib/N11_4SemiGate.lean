@@ -198,8 +198,9 @@ theorem injOn_semiGate (hε : ε = 1 ∨ ε = -1) (hρ : 0 < ρ) (ha : 0 < a) :
 /-- **A half annulus in the chart with a physical clearance is a gate.** -/
 theorem semiGate_clearW {d : ChordData} (hd : d.good) {δ : ℝ} (hδ : 0 < δ)
     (hε : ε = 1 ∨ ε = -1) (hρ : 0 < ρ) (ha : a ∈ Icc (min δ 1) 1)
-    (h0 : ρ * Real.exp (4 * Real.pi * a) < |p|)
-    (hm : ∀ x ∈ d.w.marks, ρ * Real.exp (4 * Real.pi * a) < |x - p|)
+    (h0 : |p| ∉ Icc (ρ * Real.exp (-(4 * Real.pi * a))) (ρ * Real.exp (4 * Real.pi * a)))
+    (hm : ∀ x ∈ d.w.marks,
+      |x - p| ∉ Icc (ρ * Real.exp (-(4 * Real.pi * a))) (ρ * Real.exp (4 * Real.pi * a)))
     {r : ℝ} (hr : 0 < r)
     (hb : ∀ v ∈ ball (value (d.f (pt ((p : ℂ) + (ρ : ℂ) * I)))) r, pt v ∈ d.region)
     (hcl : δ * ‖value (d.f (pt ((p : ℂ) + (ρ : ℂ) * I)))‖ ≤ Real.pi * r / 2) :
@@ -237,21 +238,26 @@ theorem semiGate_clearW {d : ChordData} (hd : d.good) {δ : ℝ} (hδ : 0 < δ)
       refine congrArg pt (Complex.ext (by simp) ?_)
       rw [ofReal_im, semiPt_im hε, hsin, mul_zero]
     set x := (semiPt p ρ ε a z).re with hx
-    have hdist : |x - p| ≤ ρ * Real.exp (4 * Real.pi * a) := by
-      have h1 : |x - p| ≤ ‖semiPt p ρ ε a z - p‖ := by
-        have := abs_re_le_norm (semiPt p ρ ε a z - p)
-        rwa [sub_re, ofReal_re] at this
-      refine h1.trans ?_
-      rw [norm_semiPt_sub hε hρ.le]
-      refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hρ.le
-      have h2 : ε * z.re ≤ 4 := by
+    have hdist : |x - p| ∈
+        Icc (ρ * Real.exp (-(4 * Real.pi * a))) (ρ * Real.exp (4 * Real.pi * a)) := by
+      have him0 : (semiPt p ρ ε a z).im = 0 := by rw [semiPt_im hε, hsin, mul_zero]
+      have h1 : |x - p| = ‖semiPt p ρ ε a z - p‖ := by
+        have e : semiPt p ρ ε a z - p = ((x - p : ℝ) : ℂ) := by
+          apply Complex.ext
+          · rw [sub_re, ofReal_re, ofReal_re, hx]
+          · rw [sub_im, ofReal_im, ofReal_im, him0, sub_zero]
+        rw [e, Complex.norm_real, Real.norm_eq_abs]
+      rw [h1, norm_semiPt_sub hε hρ.le]
+      have h2 : -4 ≤ ε * z.re ∧ ε * z.re ≤ 4 := by
         have := abs_lt.1 hz.1
-        rcases hε with rfl | rfl <;> linarith [this.1, this.2]
-      nlinarith [mul_pos hpi ha0]
+        rcases hε with rfl | rfl <;> constructor <;> linarith [this.1, this.2]
+      have h3 := mul_pos hpi ha0
+      constructor <;> refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hρ.le <;>
+        nlinarith [h2.1, h2.2]
     have hx0 : x ≠ 0 := by
       intro h
       rw [h, zero_sub, abs_neg] at hdist
-      exact absurd (hdist.trans_lt h0) (lt_irrefl _)
+      exact h0 hdist
     obtain ⟨s, hs⟩ : ∃ s : Side, x ∈ s.ray := by
       rcases lt_or_gt_of_ne hx0 with h | h
       · refine ⟨Side.left, ?_⟩
@@ -262,7 +268,7 @@ theorem semiGate_clearW {d : ChordData} (hd : d.good) {δ : ℝ} (hδ : 0 < δ)
         show 0 < Side.right.sign * x
         simp [Side.sign, Side.select]
         linarith
-    exact ⟨s, x, hs, hreal, fun h => absurd (hm x h) (not_lt.2 hdist)⟩
+    exact ⟨s, x, hs, hreal, fun h => hm x h hdist⟩
   · have e : (value ∘ semiGate p ρ ε a ∘ stretch a) =
         fun z => (p : ℂ) + ((ε * ρ : ℝ) : ℂ) * Complex.exp (((ε * Real.pi : ℝ) : ℂ) * z) :=
       funext fun z => hstr z
