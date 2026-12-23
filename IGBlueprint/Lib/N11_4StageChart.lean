@@ -5,6 +5,8 @@ import IGBlueprint.Lib.N7_4TwoWallOrderB
 import IGBlueprint.Lib.N7_3FinNext
 import IGBlueprint.Lib.N9_3FinMarks
 import IGBlueprint.Lib.N19_2Geo
+import IGBlueprint.Lib.N7_4FinI
+import IGBlueprint.Lib.N14_1Cum
 
 /-!
 # 11.4: the chart of a stroke chord
@@ -491,5 +493,240 @@ theorem st_reading_path {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField
     exact ite_eq_right hfar
   rw [hseen, sign_opp]
   ring
+
+/-! ### Dropping the marks of no weight -/
+
+/-- The total weight listed at a position. -/
+noncomputable def netAt (l : Marks) (p : ℝ) : ℝ := ((l.filter fun m => m.1 = p).map Prod.snd).sum
+
+/-- The marks at positions of non-zero total weight. -/
+noncomputable def tidyMarks (l : Marks) : Marks := l.filter fun m => netAt l m.1 ≠ 0
+
+/-- The word without the marks of no weight. -/
+noncomputable def tidy (w : Word) : Word := ⟨tidyMarks w.left, tidyMarks w.right⟩
+
+theorem netAt_cons (a : ℝ × ℝ) (l : Marks) (p : ℝ) :
+    netAt (a :: l) p = (if a.1 = p then a.2 else 0) + netAt l p := by
+  unfold netAt
+  by_cases h : a.1 = p
+  · rw [List.filter_cons_of_pos (by simpa using h), List.map_cons, List.sum_cons, ite_eq_left h]
+  · rw [List.filter_cons_of_neg (by simpa using h), ite_eq_right h, zero_add]
+
+theorem netAt_eq_zero {l : Marks} {p : ℝ} (h : p ∉ (l.map Prod.fst).toFinset) : netAt l p = 0 := by
+  unfold netAt
+  rw [List.filter_eq_nil_iff.2 fun m hm e => h (List.mem_toFinset.2
+    (List.mem_map.2 ⟨m, hm, of_decide_eq_true e⟩))]
+  rfl
+
+/-- A sum over marks, gathered by positions. -/
+theorem sum_netAt (F : ℝ → ℝ) (l : Marks) :
+    (l.map fun m => F m.1 * m.2).sum = ∑ p ∈ (l.map Prod.fst).toFinset, F p * netAt l p := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    have hsub : (l.map Prod.fst).toFinset ⊆ ((a :: l).map Prod.fst).toFinset := by
+      rw [List.map_cons, List.toFinset_cons]
+      exact Finset.subset_insert _ _
+    have ha : a.1 ∈ ((a :: l).map Prod.fst).toFinset := by simp
+    have h1 : ∑ p ∈ ((a :: l).map Prod.fst).toFinset, F p * netAt l p =
+        ∑ p ∈ (l.map Prod.fst).toFinset, F p * netAt l p :=
+      (Finset.sum_subset hsub fun p _ hp => by rw [netAt_eq_zero hp, mul_zero]).symm
+    simp only [netAt_cons, mul_add, Finset.sum_add_distrib, mul_ite, mul_zero]
+    rw [Finset.sum_ite_eq, ite_eq_left ha, h1, ← ih, List.map_cons, List.sum_cons]
+
+theorem sum_tidyMarks (g : ℝ → ℝ) (l : Marks) :
+    ((tidyMarks l).map fun m => g m.1 * m.2).sum = (l.map fun m => g m.1 * m.2).sum := by
+  have h1 : ∀ (P : ℝ × ℝ → Bool) (t : Marks), ((t.filter P).map fun m => g m.1 * m.2).sum =
+      (t.map fun m => (if P m then g m.1 else 0) * m.2).sum := by
+    intro P t
+    induction t with
+    | nil => rfl
+    | cons a t ih =>
+      by_cases h : P a
+      · rw [List.filter_cons_of_pos h, List.map_cons, List.map_cons, List.sum_cons, List.sum_cons,
+          ih, ite_eq_left h]
+      · rw [List.filter_cons_of_neg h, List.map_cons, List.sum_cons, ih, ite_eq_right h, zero_mul,
+          zero_add]
+  unfold tidyMarks
+  rw [h1, sum_netAt (fun p => if decide (netAt l p ≠ 0) then g p else 0) l, sum_netAt g l]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  by_cases h : netAt l p = 0
+  · simp [h]
+  · simp [h]
+
+theorem tidy_atSide (w : Word) (s : Side) : (tidy w).atSide s = tidyMarks (w.atSide s) := by
+  cases s <;> rfl
+
+theorem tidy_ordered {w : Word} (hw : w.ordered) : (tidy w).ordered := by
+  obtain ⟨h1, h2, h3, h4⟩ := hw
+  have key : ∀ (R : ℝ × ℝ → ℝ × ℝ → Prop) (l : Marks), (∀ a, R a a) →
+      (∀ i j : Fin l.length, i ≤ j → R (l.get i) (l.get j)) →
+      ∀ i j : Fin (tidyMarks l).length, i ≤ j → R ((tidyMarks l).get i) ((tidyMarks l).get j) := by
+    intro R l hR h i j hij
+    have hp : l.Pairwise R := List.pairwise_iff_get.2 fun i j hij => h i j hij.le
+    have hp' : (tidyMarks l).Pairwise R := hp.filter _
+    rcases hij.lt_or_eq with hlt | rfl
+    · exact List.pairwise_iff_get.1 hp' i j hlt
+    · exact hR _
+  have mem : ∀ (l : Marks) (i : Fin (tidyMarks l).length), ∃ j, l.get j = (tidyMarks l).get i :=
+    fun l i => List.get_of_mem (List.mem_of_mem_filter (List.get_mem _ _))
+  refine ⟨fun i j hij => ?_, fun i => ?_, fun i j hij => ?_, fun i => ?_⟩
+  · exact key (fun a b => b.1 ≤ a.1) w.left (fun _ => le_rfl) (fun i j h => h1 h) i j hij
+  · obtain ⟨j, e⟩ := mem w.left i
+    change ((tidyMarks w.left).get i).1 ≤ 0
+    rw [← e]
+    exact h2 j
+  · exact key (fun a b => a.1 ≤ b.1) w.right (fun _ => le_rfl) (fun i j h => h3 h) i j hij
+  · obtain ⟨j, e⟩ := mem w.right i
+    change 0 ≤ ((tidyMarks w.right).get i).1
+    rw [← e]
+    exact h4 j
+
+theorem tidy_cum {w : Word} (hw : w.ordered) (s : Side) (r : ℝ) : (tidy w).cum s r = w.cum s r := by
+  rw [N7_3Fin.cum_eq (tidy_ordered hw), N7_3Fin.cum_eq hw, tidy_atSide]
+  have e : ∀ l : Marks, (l.map fun m => if s.sign * m.1 ≤ r then m.2 else 0) =
+      l.map fun m => (fun p => if s.sign * p ≤ r then (1 : ℝ) else 0) m.1 * m.2 := fun l => by
+    refine List.map_congr_left fun m _ => ?_
+    simp only [ite_mul, one_mul, zero_mul]
+  rw [e, e]
+  exact sum_tidyMarks (fun p => if s.sign * p ≤ r then (1 : ℝ) else 0) _
+
+/-- The word without the marks of no weight has the same law, readiness and heights. -/
+theorem tidy_same {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) :
+    chordal k (tidy w) = chordal k w ∧ ((tidy w).ready ↔ w.ready) ∧
+      (tidy w).heights k = w.heights k := by
+  have ho := tidy_ordered hw
+  have h := N14_1.heights_eq_of_cum (k := k) ho hw fun s r _ => tidy_cum hw s r
+  have h1 := N7_4Fin.same_of_heights hk ho hw ⟨∅, finite_empty, fun y _ => congrFun h y⟩
+  exact ⟨h1.1, h1.2.1, h⟩
+
+theorem tidy_length (w : Word) (s : Side) : ((tidy w).atSide s).length ≤ (w.atSide s).length := by
+  rw [tidy_atSide]
+  exact List.length_filter_le _ _
+
+/-- At a mark other than the launch point the cumulative weight jumps. -/
+theorem tidy_jump {w : Word} (hw : w.ordered) {v : ℝ} (hv : v ∈ (tidy w).marks) (h0 : v ≠ 0) :
+    ∃ t : Side, v ∈ t.ray ∧ ¬ ∀ᶠ z in 𝓝[<] |v|, w.cum t z = w.cum t |v| := by
+  have ho := tidy_ordered hw
+  have hmem : ∃ (t : Side) (b : ℝ), (v, b) ∈ (tidy w).atSide t ∧ v ∈ t.ray := by
+    unfold Word.marks InteractingSLE.forceJumpSet at hv
+    rcases hv with h | ⟨i, hi⟩ | ⟨i, hi⟩
+    · exact absurd h h0
+    · have h1 : v ≤ 0 := hi ▸ ho.2.1 i
+      refine ⟨.left, ((tidy w).left.get i).2, ?_, ?_⟩
+      · have e : (v, ((tidy w).left.get i).2) = (tidy w).left.get i := by rw [← hi]; rfl
+        rw [e]
+        exact List.get_mem _ _
+      · change 0 < (-1 : ℝ) * v
+        have := lt_of_le_of_ne h1 h0
+        linarith
+    · have h1 : 0 ≤ v := hi ▸ ho.2.2.2 i
+      refine ⟨.right, ((tidy w).right.get i).2, ?_, ?_⟩
+      · have e : (v, ((tidy w).right.get i).2) = (tidy w).right.get i := by rw [← hi]; rfl
+        rw [e]
+        exact List.get_mem _ _
+      · change 0 < (1 : ℝ) * v
+        have := lt_of_le_of_ne h1 (Ne.symm h0)
+        linarith
+  obtain ⟨t, b, hb, hvt⟩ := hmem
+  refine ⟨t, hvt, fun H => ?_⟩
+  rw [tidy_atSide] at hb
+  have hnet : netAt (w.atSide t) v ≠ 0 := by
+    have := (List.mem_filter.1 hb).2
+    simpa using this
+  have hvt' : 0 < t.sign * v := hvt
+  have habs : |v| = t.sign * v := by
+    rw [← abs_of_pos hvt', abs_mul]
+    cases t <;> simp [Side.sign]
+  have hpos : 0 < |v| := abs_pos.2 h0
+  have hfar : ∀ᶠ z in 𝓝[<] |v|, ∀ p ∈ ((w.atSide t).map Prod.fst).toFinset,
+      t.sign * p < |v| → t.sign * p < z := by
+    refine (Finset.eventually_all _).2 fun p _ => ?_
+    by_cases h : t.sign * p < |v|
+    · filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds h)] with z hz _ using hz
+    · exact Eventually.of_forall fun z h' => absurd h' h
+  obtain ⟨z, ⟨hz1, hz2⟩, hz3 : z < |v|⟩ := ((H.and hfar).and self_mem_nhdsWithin).exists
+  refine hnet ?_
+  have hsum : ∀ l : Marks, (∀ m ∈ l, t.sign * m.1 < |v| → t.sign * m.1 < z) →
+      (l.map fun m => if t.sign * m.1 ≤ |v| then m.2 else 0).sum =
+        (l.map fun m => if t.sign * m.1 ≤ z then m.2 else 0).sum + netAt l v := by
+    intro l
+    induction l with
+    | nil => intro _; simp [netAt]
+    | cons a l ih =>
+      intro hl
+      rw [List.map_cons, List.map_cons, List.sum_cons, List.sum_cons,
+        ih (fun m hm => hl m (List.mem_cons_of_mem _ hm)), netAt_cons]
+      have key : (if t.sign * a.1 ≤ |v| then a.2 else 0) =
+          (if t.sign * a.1 ≤ z then a.2 else 0) + (if a.1 = v then a.2 else 0) := by
+        by_cases h : a.1 = v
+        · rw [h, ite_eq_left habs.ge, ite_eq_right (by rw [← habs]; exact not_le.2 hz3), ite_eq_left rfl, zero_add]
+        · have hne : t.sign * a.1 ≠ |v| := fun e => h (mul_left_cancel₀
+            (by cases t <;> simp [Side.sign]) (e.trans habs))
+          rw [ite_eq_right h, add_zero]
+          refine if_congr ⟨fun h1 => (hl a List.mem_cons_self (lt_of_le_of_ne h1 hne)).le,
+            fun h1 => h1.trans hz3.le⟩ rfl rfl
+      rw [key]
+      ring
+  have h1 := hsum (w.atSide t) fun m hm => hz2 m.1 (List.mem_toFinset.2 (List.mem_map_of_mem hm))
+  rw [← N7_3Fin.cum_eq hw, ← N7_3Fin.cum_eq hw, hz1] at h1
+  linarith
+
+/-- No mark of the tidied word of a running stage sits where the path drawn so far does not go and
+the wall of the walk is constant. -/
+theorem st_clean {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField} {c : Cursor}
+    (hc : St k s u h c) {φ : SphereMap} (hφ : ContinuousOn φ (closure half)) {N : Set Sph}
+    (hN : IsOpen N) {a : ℝ} (hwall : ∀ y ∈ s.ray, φ (realPt y) ∈ N → u.val |y| = a)
+    (hpath : ∀ q ∈ c.past.trace, φ q ∉ N) :
+    ∀ v ∈ (tidy c.w).marks, v ≠ 0 → φ (c.chart (realPt v)) ∉ N := by
+  intro v hv h0 hvN
+  have hT := hc.trav
+  obtain ⟨t, hvt, hjump⟩ := tidy_jump hc.ord hv h0
+  refine hjump ?_
+  obtain ⟨hzs, -⟩ := chart_near_ray hT.emb hvt
+  have hcont : ContinuousAt (fun z : ℝ => φ (c.chart (realPt (t.sign * z)))) |v| := by
+    have h1 : Continuous fun z : ℝ => c.chart (realPt (t.sign * z)) :=
+      hT.emb.cont.comp_continuous (OnePoint.continuous_coe.comp
+        (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)))
+        fun z => realPt_mem _
+    exact (hφ.comp_continuous h1 fun z => hT.emb.maps (realPt_mem _)).continuousAt
+  have hev : ∀ᶠ z in 𝓝[<] |v|, φ (c.chart (realPt (t.sign * z))) ∈ N := by
+    refine (hcont.eventually (hN.mem_nhds ?_)).filter_mono nhdsWithin_le_nhds
+    show φ (c.chart (realPt (t.sign * |v|))) ∈ N
+    rw [hzs]
+    exact hvN
+  have hpos : ∀ᶠ z in 𝓝[<] |v|, 0 < z :=
+    nhdsWithin_le_nhds (Ioi_mem_nhds (abs_pos.2 h0))
+  have htt : t.sign * t.sign = 1 := sign_sq t
+  have hray : ∀ z : ℝ, 0 < z → t.sign * z ∈ t.ray := fun z hz => by
+    change 0 < t.sign * (t.sign * z)
+    rw [← mul_assoc, htt, one_mul]
+    exact hz
+  have habs : ∀ z : ℝ, 0 < z → |t.sign * z| = z := fun z hz => by
+    rw [abs_mul, abs_of_pos hz]
+    cases t <;> simp [Side.sign]
+  have key : ∃ b : ℝ, ∀ y ∈ t.ray, φ (c.chart (realPt y)) ∈ N → c.w.cum t |y| = b := by
+    by_cases hts : t = s
+    · subst hts
+      exact ⟨a - 2, fun y hy hyN => st_reading_wall hk hc hφ hN hwall hy hyN⟩
+    · have hto : t = s.opp := by
+        cases s <;> cases t <;> first | rfl | exact absurd rfl hts
+      refine ⟨avoid k, fun y hy hyN => ?_⟩
+      subst hto
+      have hsh : realPt y ∈ shut s := by
+        refine ⟨y, ?_, rfl⟩
+        have h1 : 0 < s.opp.sign * y := hy
+        rw [sign_opp] at h1
+        change s.sign * y ≤ 0
+        linarith
+      have h1 : c.chart (realPt y) ∈ s.opp.physicalRay ∪ c.past.trace :=
+        hT.left ▸ mem_image_of_mem c.chart hsh
+      exact st_reading_opp hk hc hy (h1.resolve_right fun h2 => hpath _ h2 hyN)
+  obtain ⟨b, hb⟩ := key
+  have hat : c.w.cum t |v| = b := hb v hvt hvN
+  filter_upwards [hev, hpos] with z hz hz0
+  have h1 := hb _ (hray z hz0) hz
+  rw [habs z hz0] at h1
+  rw [h1, hat]
 
 end IGBlueprint.Lib.N11_4
