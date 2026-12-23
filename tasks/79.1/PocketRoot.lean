@@ -64,13 +64,15 @@ def PocketUsual : Prop :=
     ∀ᵐ g ∂wL.field k, PocketAt U k d wL wR g
 
 /-- What `LemmaO` says about the datum `(c,ε,x)` at the point `i tp`: the edge line of angle 0 passes once through it and
-leaves it along an excursion off the edge; the edge line of angle `d/χ` passes once through it and goes on as line 2. -/
-def AtPoint (p : PairParameters) (I J : AnnularCut) (h : Fld I.window) (Φc : ℂ → ℂ) (B C : Curve) (c ε x : ℚ)
+leaves it along an excursion off the edge, and runs along line 1 (`A`) into it; the edge line of angle `d/χ` passes once through it and goes on as line 2. -/
+def AtPoint (p : PairParameters) (I J : AnnularCut) (h : Fld I.window) (Φc : ℂ → ℂ) (A B C : Curve) (c ε x : ℚ)
     (tp : ℝ) : Prop :=
   XDatum p I c ε x ∧ Φc ((J.force:ℂ)*Complex.I) = (tp:ℂ)*Complex.I ∧ (x:ℝ) < tp ∧ |tp - c| < ε ∧
   (∃ s1 ∈ Icc (0:ℝ) 1, (lineOf p I h false (.inr (c,ε,(x:ℝ)))).run s1 = pt ((tp:ℂ)*Complex.I) ∧
     ∀ t ∈ Icc (0:ℝ) 1, (lineOf p I h false (.inr (c,ε,(x:ℝ)))).run t = pt ((tp:ℂ)*Complex.I) → t = s1) ∧
   (∃ q0 > tp, ∀ y ∈ Ioc tp q0, pt ((y:ℂ)*Complex.I) ∉ (lineOf p I h false (.inr (c,ε,(x:ℝ)))).trace) ∧
+  (∃ t ∈ Ioo (0:ℝ) 1, A.run t = pt ((tp:ℂ)*Complex.I) ∧ (lineOf p I h false (.inr (c,ε,(x:ℝ)))).Simple ∧
+    ∃ a b : ℝ, 0 ≤ a ∧ a < t ∧ t < b ∧ b ≤ 1 ∧ (A.part a b).subarc (lineOf p I h false (.inr (c,ε,(x:ℝ))))) ∧
   ∃ s2 ∈ Ico (0:ℝ) 1, (lineOf p I h true (.inr (c,ε,(x:ℝ)))).run s2 = pt ((tp:ℂ)*Complex.I) ∧
     (∀ t ∈ Icc (0:ℝ) 1, (lineOf p I h true (.inr (c,ε,(x:ℝ)))).run t = pt ((tp:ℂ)*Complex.I) → t = s2) ∧
     ∀ T₀ ∈ Ico (0:ℝ) 1, B.part T₀ 1 = C.map (fun q => pt (Φc (value q))) → ∀ δ > (0:ℝ),
@@ -84,7 +86,7 @@ def LemmaO (p : PairParameters) : Prop :=
     (∃ t ∈ Ioc (0 : ℝ) T, ∃ k : ℤ, A.run t = pt (Φc ((J.force:ℂ)*Complex.I) + k*(fullTurn*Complex.I)) ∧
       ∀ t' < t, ∃ t'' ∈ Ioo t' t, A.run t'' ∈ I.base) →
     ∀ B, I.lineBefore p h true B → ∀ C, IsStoppedTail I J Φc B C →
-      ∃ (c ε x : ℚ) (tp : ℝ), AtPoint p I J h Φc B C c ε x tp
+      ∃ (c ε x : ℚ) (tp : ℝ), AtPoint p I J h Φc A B C c ε x tp
 
 /-- The edge lines from `x` are the lines of the half-plane field `g`, up to the first exit from the half disc. -/
 def XLines (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (c ε x : ℚ) (g : HField) : Prop :=
@@ -105,7 +107,7 @@ def PocketTransfer (p : PairParameters) : Prop :=
     (∃ t ∈ Ioc (0 : ℝ) T, ∃ k : ℤ, A.run t = pt (Φc ((J.force:ℂ)*Complex.I) + k*(fullTurn*Complex.I)) ∧
       ∀ t' < t, ∃ t'' ∈ Ioo t' t, A.run t'' ∈ I.base) →
     ∀ B, I.lineBefore p h true B → ∀ C, IsStoppedTail I J Φc B C → ∀ c ε : ℚ, EdgeOk p J true (c,ε,J.force) →
-      ∀ c' ε' x : ℚ, ∀ tp : ℝ, AtPoint p I J h Φc B C c' ε' x tp →
+      ∀ c' ε' x : ℚ, ∀ tp : ℝ, AtPoint p I J h Φc A B C c' ε' x tp →
         ∀ g : HField, restrictField (halfDisc c' ε') g = I.edgeField p h c' ε' → XLines p I h c' ε' x g →
           PocketAt U p.q p.d (xword p I c' ε' x true) (xword p I c' ε' x false) (xfield p x g) →
             LineSample p U J (restrictField J.window h) C c ε

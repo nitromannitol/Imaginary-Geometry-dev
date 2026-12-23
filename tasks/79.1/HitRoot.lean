@@ -38,10 +38,11 @@ def Agrees (p : PairParameters) (X : Set AnnularCut) (Rd : Rdr) : Prop :=
 def StartsR (p : PairParameters) (Rd : Rdr) (J : AnnularCut) (h' : Fld J.window) (C : Curve) : Prop :=
   ∃ (c ε : ℚ) (b : ℝ), EdgeOk p J true (c,ε,J.force) ∧ 0 < b ∧ b ≤ 1 ∧ (C.part 0 b).subarc (Rd (c,ε) J h')
 
-/-- `J` is the cut of level `x` on line 1 of `I`, and `Φc` reads its closed strip in `I`. -/
+/-- `J` is the grown cut of level `x` of the field `h`, it lies on line 1 of `I`, and `Φc` reads its closed strip in `I`.
+The first condition pins the data of `J` which `GrownAt` and `Reads` leave free. -/
 def CutOf (p : PairParameters) (X : Set AnnularCut) (I : AnnularCut) (h : Fld I.window) (x : ℝ) (J : AnnularCut)
     (Φc : ℂ → ℂ) : Prop :=
-  J ∈ X ∧ J.outer = I.outer ∧ J.modulus = x ∧
+  J = I.unselectedGrowth p x h ∧ J ∈ X ∧ J.outer = I.outer ∧ J.modulus = x ∧
     ∃ A T Φ, I.lineBefore p h false A ∧ GrownAt I A T J ∧ Reads I (A.part 0 T) J Φ ∧ Closes I J Φ Φc
 
 /-- The force mark of `J`, read in `J₁`, is on the edge on the first turn. The unmoved mark is included. -/
@@ -151,8 +152,9 @@ theorem hitMoved_of_reader (p : PairParameters) (hf : Fiber p) (hg : GrowSome p)
   have grows : I.grows p s (I.unselectedGrowth p s) := by
     letI : Nonempty AnnularCut := ⟨I⟩
     exact Classical.epsilon_spec (hg I good.1 good.2.1 s hs)
-  filter_upwards [ae_given hKg all, hf I good s hs K hKg grows, hKg.2.2.2.1, hXT s (mem_insert _ _)]
-    with J hJ hJf hprob hJX
+  haveI : Nonempty AnnularCut := ⟨I⟩
+  filter_upwards [ae_given hKg all, hf I good s hs K hKg grows, hKg.2.2.2.1, hXT s (mem_insert _ _), fiber_given hKg]
+    with J hJ hJf hprob hJX feqJ
   intro hm hs' hlaw hsep
   have ho : J.outer = I.outer := by
     have := hprob
@@ -165,9 +167,9 @@ theorem hitMoved_of_reader (p : PairParameters) (hf : Fiber p) (hg : GrowSome p)
       hlaw.1 ?_
     rw [hlaw.2]
     exact (hAg J mem).2
-  filter_upwards [hJ, read] with h hh hr
+  filter_upwards [hJ, read, feqJ] with h hh hr feq
   intro A T hA hG Φ hΦ hl _ Φc hΦc _ B hB C hC
-  obtain ⟨c, ε, b, ok, b0, b1, sub⟩ := hh hl J Φc ⟨mem, ho, hs', A, T, Φ, hA, hG, hΦ, hΦc⟩ B C hB hC
+  obtain ⟨c, ε, b, ok, b0, b1, sub⟩ := hh hl J Φc ⟨feq.symm, mem, ho, hs', A, T, Φ, hA, hG, hΦ, hΦc⟩ B C hB hC
   rw [hr c ε ok] at sub
   exact ⟨c, ε, b, ok, b0, b1, sub⟩
 

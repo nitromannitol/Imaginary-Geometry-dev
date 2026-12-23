@@ -98,12 +98,14 @@ def PocketUsualLow : Prop :=
 
 /-- What `LemmaO` says about the datum `(c,ε,x)` at the point `i tp` of the lower arc: the moved line 1 passes once
 through it and leaves it downwards along an excursion off the edge; line 2 passes once through it. -/
-def AtPointLow (p : PairParameters) (I J : AnnularCut) (h : Fld I.window) (Φc : ℂ → ℂ) (B C : Curve) (c ε x : ℚ)
+def AtPointLow (p : PairParameters) (I J : AnnularCut) (h : Fld I.window) (Φc : ℂ → ℂ) (A B C : Curve) (c ε x : ℚ)
     (tp : ℝ) : Prop :=
   XDatumLow p I c ε x ∧ Φc ((J.force:ℂ)*Complex.I) = (tp:ℂ)*Complex.I ∧ tp < (x:ℝ) ∧ |tp - c| < ε ∧
   (∃ s1 ∈ Icc (0:ℝ) 1, (edgeLineAt p I (lowAngle p) c ε x h).run s1 = pt ((tp:ℂ)*Complex.I) ∧
     ∀ t ∈ Icc (0:ℝ) 1, (edgeLineAt p I (lowAngle p) c ε x h).run t = pt ((tp:ℂ)*Complex.I) → t = s1) ∧
   (∃ q0 < tp, ∀ y ∈ Ico q0 tp, pt ((y:ℂ)*Complex.I) ∉ (edgeLineAt p I (lowAngle p) c ε x h).trace) ∧
+  (∃ t ∈ Ioo (0:ℝ) 1, A.run t = pt (((tp - fullTurn : ℝ):ℂ)*Complex.I) ∧
+    Along (edgeLineAt p I (lowAngle p) c ε x h) (fun u => atInfinity (deck 1) (A.run u)) t) ∧
   ∃ s2 ∈ Ico (0:ℝ) 1, (lineOf p I h true (.inr (c,ε,(x:ℝ)))).run s2 = pt ((tp:ℂ)*Complex.I) ∧
     (∀ t ∈ Icc (0:ℝ) 1, (lineOf p I h true (.inr (c,ε,(x:ℝ)))).run t = pt ((tp:ℂ)*Complex.I) → t = s2) ∧
     ∀ T₀ ∈ Ico (0:ℝ) 1, B.part T₀ 1 = C.map (fun q => pt (Φc (value q))) → ∀ δ > (0:ℝ),
@@ -118,7 +120,7 @@ def LemmaOB (p : PairParameters) : Prop :=
     (∃ t ∈ Ioc (0 : ℝ) T, ∃ k : ℤ, A.run t = pt (Φc ((J.force:ℂ)*Complex.I) + k*(fullTurn*Complex.I)) ∧
       ∀ t' < t, ∃ t'' ∈ Ioo t' t, A.run t'' ∈ I.base) →
     ∀ B, I.lineBefore p h true B → ∀ C, IsStoppedTail I J Φc B C →
-      ∃ (c ε x : ℚ) (tp : ℝ), AtPoint p I J h Φc B C c ε x tp ∨ AtPointLow p I J h Φc B C c ε x tp
+      ∃ (c ε x : ℚ) (tp : ℝ), AtPoint p I J h Φc A B C c ε x tp ∨ AtPointLow p I J h Φc A B C c ε x tp
 
 /-- The germ of line 2 at `T₀` is a germ of the edge line. -/
 theorem germ_of_clock {B E : Curve} {a b T₀ : ℝ} (haT : a < T₀) (hTb : T₀ < b) {τ : ℝ → ℝ}
@@ -213,7 +215,7 @@ theorem atPointLow_of (p : PairParameters) (hp : p.good) (hr2 : p.r < 2*lam p.q)
     (o2 : ∃ η0 > (0:ℝ), ∀ c ε : ℚ, 0 < ε → (ε:ℝ) < η0 → |tp - c| < ε →
         ∃ X : Set ℝ, IsOpen X ∧ (∃ δ0 > (0:ℝ), Ioo tp (tp+δ0) ⊆ closure X) ∧ ∀ x : ℚ, (x:ℝ) ∈ X →
           Along (lineOf p I h true (.inr (c,ε,(x:ℝ)))) B.run T₀) :
-    ∃ c ε x : ℚ, AtPointLow p I J h Φc B C c ε x tp := by
+    ∃ c ε x : ℚ, AtPointLow p I J h Φc A B C c ε x tp := by
   obtain ⟨htp, ht, hAt, -, hT₀, hBt, -, huniq, q0, hq0, η, hη, haway⟩ := G
   obtain ⟨η1, hη1, o1⟩ := o1
   obtain ⟨η2, hη2, o2⟩ := o2
@@ -269,7 +271,8 @@ theorem atPointLow_of (p : PairParameters) (hp : p.good) (hr2 : p.r < 2*lam p.q)
   have hs1 : E1.run (σ t) = pt ((tp:ℂ)*Complex.I) := (hσ t htab).trans (by show atInfinity (deck 1) (A.run t) = _; rw [hAt, up])
   have hs2 : E2.run (τ T₀) = pt ((tp:ℂ)*Complex.I) := by rw [hτ T₀ hTab, hBt]
   refine ⟨c, ε, x, ⟨hE, w1, w2⟩, hΦ, hxtp, hcε,
-    ⟨σ t, hσI htab, hs1, fun t' ht' e => hS1 ht' (hσI htab) (e.trans hs1.symm)⟩, ?_, τ T₀, ?_, hs2,
+    ⟨σ t, hσI htab, hs1, fun t' ht' e => hS1 ht' (hσI htab) (e.trans hs1.symm)⟩, ?_,
+    ⟨t, ht, hAt, hS1, a, b, ha, hat, htb, hb, σ, hσc, hσm, hσI, hσ⟩, τ T₀, ?_, hs2,
     fun t' ht' e => hS2 ht' (hτI hTab) (e.trans hs2.symm), ?_⟩
   · set α := max a (t - η/2) with hα
     set β := min b (t + η/2) with hβ
@@ -328,7 +331,7 @@ theorem atPoint_of (p : PairParameters) (hp : p.good) (hr2 : p.r < 2*lam p.q) (I
         ∃ X : Set ℝ, IsOpen X ∧ (∃ δ0 > (0:ℝ), Ioo (tp-δ0) tp ⊆ closure X) ∧ ∀ x : ℚ, (x:ℝ) ∈ X →
           (lineOf p I h true (.inr (c,ε,(x:ℝ)))).Simple ∧ ∃ a b : ℝ, 0 ≤ a ∧ a < T₀ ∧ T₀ < b ∧ b ≤ 1 ∧
             (B.part a b).subarc (lineOf p I h true (.inr (c,ε,(x:ℝ)))))
-    : ∃ c ε x : ℚ, AtPoint p I J h Φc B C c ε x tp := by
+    : ∃ c ε x : ℚ, AtPoint p I J h Φc A B C c ε x tp := by
   obtain ⟨htp, ht, hAt, -, hT₀, hBt, -, huniq, q0, hq0, η, hη, haway⟩ := G
   obtain ⟨η1, hη1, o1⟩ := o1
   obtain ⟨η2, hη2, o2⟩ := o2
@@ -375,7 +378,8 @@ theorem atPoint_of (p : PairParameters) (hp : p.good) (hr2 : p.r < 2*lam p.q) (I
   have hs1 : E1.run (σ t) = pt ((tp:ℂ)*Complex.I) := by rw [hσ t htab, hAt]
   have hs2 : E2.run (τ T₀) = pt ((tp:ℂ)*Complex.I) := by rw [hτ T₀ hTab, hBt]
   refine ⟨c, ε, x, ⟨hE false, hE true, hw false, hw true⟩, hΦ, hxtp, hcε,
-    ⟨σ t, hσI htab, hs1, fun t' ht' e => hS1 ht' (hσI htab) (e.trans hs1.symm)⟩, ?_, τ T₀, ?_, hs2,
+    ⟨σ t, hσI htab, hs1, fun t' ht' e => hS1 ht' (hσI htab) (e.trans hs1.symm)⟩, ?_,
+    ⟨t, ht, hAt, hS1, a, b, ha, hat, htb, hb, hsub⟩, τ T₀, ?_, hs2,
     fun t' ht' e => hS2 ht' (hτI hTab) (e.trans hs2.symm), ?_⟩
   · set α := max a (t - η/2) with hα
     set β := min b (t + η/2) with hβ
@@ -481,7 +485,7 @@ def PocketTransferLow (p : PairParameters) : Prop :=
     (∃ t ∈ Ioc (0 : ℝ) T, ∃ k : ℤ, A.run t = pt (Φc ((J.force:ℂ)*Complex.I) + k*(fullTurn*Complex.I)) ∧
       ∀ t' < t, ∃ t'' ∈ Ioo t' t, A.run t'' ∈ I.base) →
     ∀ B, I.lineBefore p h true B → ∀ C, IsStoppedTail I J Φc B C → ∀ c ε : ℚ, EdgeOk p J true (c,ε,J.force) →
-      ∀ c' ε' x : ℚ, ∀ tp : ℝ, AtPointLow p I J h Φc B C c' ε' x tp →
+      ∀ c' ε' x : ℚ, ∀ tp : ℝ, AtPointLow p I J h Φc A B C c' ε' x tp →
         ∀ g : HField, restrictField (halfDisc c' ε') g = I.edgeField p h c' ε' → XLinesLow p I h c' ε' x g →
           PocketAtLow U p.q (p.r - p.d) (yword p I c' ε' x) (xword p I c' ε' x true) (yfield p x g) →
             LineSample p U J (restrictField J.window h) C c ε

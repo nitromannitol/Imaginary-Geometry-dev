@@ -236,7 +236,8 @@ theorem lemmaO_of (p : PairParameters) (hp : p.good) (h1 : OneCut p) (h2 : Conta
   have hs1 : E1.run (σ t) = pt ((tp:ℂ)*Complex.I) := by rw [hσ t htab, hAt]
   have hs2 : E2.run (τ T₀) = pt ((tp:ℂ)*Complex.I) := by rw [hτ T₀ hTab, hBt]
   refine ⟨c, ε, x, tp, ⟨hE false, hE true, hw false, hw true⟩, hΦ, hxtp, hcε,
-    ⟨σ t, hσI htab, hs1, fun t' ht' e => hS1 ht' (hσI htab) (e.trans hs1.symm)⟩, ?_, τ T₀, ?_, hs2,
+    ⟨σ t, hσI htab, hs1, fun t' ht' e => hS1 ht' (hσI htab) (e.trans hs1.symm)⟩, ?_,
+    ⟨t, ht, hAt, hS1, a, b, ha, hat, htb, hb, hsub⟩, τ T₀, ?_, hs2,
     fun t' ht' e => hS2 ht' (hτI hTab) (e.trans hs2.symm), ?_⟩
   · set α := max a (t - η/2) with hα
     set β := min b (t + η/2) with hβ
