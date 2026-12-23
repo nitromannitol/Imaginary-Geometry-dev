@@ -19,6 +19,78 @@ local notation "I01" => Icc (0 : ℝ) 1
 
 attribute [local instance] sphMetric sph_secondCountable
 
+/-- Two lines with the same exponential lift the same curve. -/
+theorem same_curve {a b : Passage} (ha : a.line) (hb : b.line)
+    (h : ∀ u, Complex.exp (b.pos u) = Complex.exp (a.pos u)) :
+    b.packedLine.map expPacked = a.packedLine.map expPacked := by
+  have key : ∀ (a : Passage), a.line →
+      a.packedLine.map expPacked = Curve.ofFun (fun u => expPacked (N29_5.packedPath a.pos u)) := by
+    intro a hl
+    set G : ℝ → Sph := fun u => expPacked (N29_5.packedPath a.pos u) with hG
+    have hf := N29_5.properLine_of_line hl
+    have hmid : ∀ u ∈ Ioo (0 : ℝ) 1, G u = pt (Complex.exp (a.pos (N29_5.logit u))) := by
+      intro u hu
+      have h1 : N29_5.packedPath a.pos u = packed (a.pos (N29_5.logit u)) := by
+        unfold N29_5.packedPath N29_5.phi
+        rw [if_neg (not_le.2 hu.1), if_neg (not_le.2 hu.2)]
+        exact (N29_5.packed_eq _).symm
+      simp only [hG, h1, N34_3.expPacked_packed_gap]
+    have h0 : G 0 = pt 0 := by
+      have : N29_5.packedPath a.pos 0 = pt (-1) := by simp [N29_5.packedPath, N29_5.phi]
+      simp only [hG, this, N34_3.expPacked_neg_one]
+    have h1 : G 1 = pole := by
+      have : N29_5.packedPath a.pos 1 = pt 1 := by
+        unfold N29_5.packedPath N29_5.phi
+        rw [if_neg (by norm_num), if_pos le_rfl]
+      simp only [hG, this, N34_3.expPacked_one]
+    have hposc : ContinuousOn (fun u => a.pos (N29_5.logit u)) (Ioo 0 1) :=
+      hl.2.1.comp_continuousOn continuousOn_logit
+    have hGc : ContinuousOn G I01 := by
+      intro u hu
+      rcases eq_or_lt_of_le hu.1 with h | h
+      · subst h
+        have : Tendsto G (𝓝[>] 0) (𝓝 (pt 0)) := by
+          have h2 : Tendsto (fun u => Complex.exp (a.pos (N29_5.logit u))) (𝓝[>] 0) (𝓝 0) :=
+            Complex.tendsto_exp_comap_re_atBot.comp
+              (tendsto_comap_iff.2 (hl.2.2.2.1.comp tendsto_logit_zero))
+          refine ((OnePoint.continuous_coe.tendsto 0).comp h2).congr' ?_
+          filter_upwards [Ioo_mem_nhdsGT (zero_lt_one' ℝ)] with v hv using (hmid v hv).symm
+        have h3 : ContinuousWithinAt G (Ici 0) 0 := by
+          rw [← continuousWithinAt_Ioi_iff_Ici]
+          show Tendsto G (𝓝[>] 0) (𝓝 (G 0))
+          rwa [h0]
+        exact h3.mono Icc_subset_Ici_self
+      rcases eq_or_lt_of_le hu.2 with h' | h'
+      · subst h'
+        have : Tendsto G (𝓝[<] 1) (𝓝 pole) := by
+          have h2 : Tendsto (fun u => Complex.exp (a.pos (N29_5.logit u))) (𝓝[<] 1) (coclosedCompact ℂ) := by
+            rw [coclosedCompact_eq_cocompact, ← Metric.cobounded_eq_cocompact]
+            exact Complex.tendsto_exp_comap_re_atTop.comp
+              (tendsto_comap_iff.2 (hl.2.2.2.2.comp tendsto_logit_one))
+          refine (OnePoint.tendsto_coe_infty.comp h2).congr' ?_
+          filter_upwards [Ioo_mem_nhdsLT (zero_lt_one' ℝ)] with v hv using (hmid v hv).symm
+        have h3 : ContinuousWithinAt G (Iic 1) 1 := by
+          rw [← continuousWithinAt_Iio_iff_Iic]
+          show Tendsto G (𝓝[<] 1) (𝓝 (G 1))
+          rwa [h1]
+        exact h3.mono Icc_subset_Iic_self
+      have hm : u ∈ Ioo (0 : ℝ) 1 := ⟨h, h'⟩
+      have h2 : ContinuousOn G (Ioo 0 1) :=
+        (OnePoint.continuous_coe.comp_continuousOn (Complex.continuous_exp.comp_continuousOn hposc)).congr
+          fun v hv => hmid v hv
+      exact (h2.continuousAt (isOpen_Ioo.mem_nhds hm)).continuousWithinAt
+    rw [N29_5.packedLine_eq]
+    have hF := (N29_5.line_facts hf).1
+    exact map_ofFun hF (N62_7Fin.contOn_image hF hGc)
+  rw [key a ha, key b hb]
+  congr 1
+  funext u
+  unfold N29_5.packedPath N29_5.phi
+  split_ifs with h0 h1
+  · rfl
+  · rfl
+  · rw [← N29_5.packed_eq, ← N29_5.packed_eq, N34_3.expPacked_packed_gap, N34_3.expPacked_packed_gap, h]
+
 /-- A line which lifts a curve runs through it with an increasing change of time. -/
 theorem clock (a : Passage) (X : Curve) (hl : a.line) (hX : a.packedLine.map expPacked = X) :
     ∃ e : ℝ ≃o Ioo (0 : ℝ) 1, (∀ u, X.run (e u) = pt (Complex.exp (a.pos u))) ∧
