@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N7_3
 import IGBlueprint.Lib.N7_4PassCode
 import IGBlueprint.Lib.N4_1Transfer
 import IGBlueprint.Lib.N11_4Frames
@@ -194,5 +195,37 @@ theorem stage_stroke {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
     rw [hmap]
     filter_upwards [ae_restrict_mem hE] with z hz
     exact chordalCode_eq hk hsamp (hready z hz)
+
+/-! ### The pass drawn from the field of one side -/
+
+/-- The history events of a stage at which the walk goes on, has not met `G`, and has a ready word. -/
+def liveBefore (G : Set Sph) (n : ℕ) : Set (Unit × History × Word) :=
+  {z | z.2.1 ∈ unreached G n ∧ (z.2.1 n).2.2.1 = false ∧ z.2.2.ready}
+
+theorem measurableSet_liveBefore {G : Set Sph} (hG : IsCompact G) (n : ℕ) :
+    MeasurableSet (liveBefore G n) := by
+  refine ((measurableSet_unreached hG n).preimage measurable_snd.fst).inter (MeasurableSet.inter ?_ ?_)
+  · have hm : Measurable fun z : Unit × History × Word => (z.2.1 n).2.2.1 :=
+      ((measurable_pi_apply n).comp measurable_snd.fst).snd.snd.fst
+    exact hm (measurableSet_singleton false)
+  · exact measurable_snd.snd N62_4.measurableSet_ready_word
+
+/-- The stroke at a stage of the pass read from the field of its side, before the gate is met. -/
+theorem walk_stage {k : ℝ} (s : Side) {u : Wall} (hk : ordinary k) (hu : u.valid)
+    {G : Set Sph} (hG : IsCompact G) (n : ℕ) {E : Set (Unit × History × Word)}
+    (hE : MeasurableSet E) :
+    let F := upPass k s u
+    let Z := fun h => ((), (F h).history n, ((F h).cursor n).w)
+    Given (((passWord k s u).field k).restrict (Z ⁻¹' (liveBefore G n ∩ E))) Z
+      (fun h => stageStroke k ((F h).cursor n).w ((F h).cursor n).h)
+      (fun z => chordal k z.2.2) := by
+  intro F Z
+  obtain ⟨hsamp, hP, -, hfresh, -⟩ := N7_3.n7_3_strict k s u hk hu
+  have := hP
+  have hhist : AEMeasurable (fun h => (F h).endHistory) ((passWord k s u).field k) :=
+    (measurable_snd.fst).comp_aemeasurable hfresh.2.1
+  exact stage_stroke (F := F) (prior := fun _ => ()) hk hsamp (fun _ => rfl) (fun _ => rfl)
+    (Eventually.of_forall fun _ => hu) hfresh.1 hhist n
+    ((measurableSet_liveBefore hG n).inter hE) (fun z hz => hz.1.2.2) (fun z hz => hz.1.2.1)
 
 end IGBlueprint.Lib.N11_4
