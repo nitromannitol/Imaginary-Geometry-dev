@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 02:00 US Eastern, by group L.
+Last change: 2026-12-23, 02:31 US Eastern, by group A.
 
 ## Rules
 
@@ -166,20 +166,20 @@ have the files if it wants them.
 |---|---|
 | 34.3 | on `main` since 22 December, proved from its inputs in the wording of `main` |
 | 34.4 | on `main` since 23 December; rests on three of the named external theorems |
-| 35.1 | in work since 22 December, from its inputs in the wording of `main` (34.5 is still open there) |
+| 35.1 | proved from its inputs in the wording of `main`, compiled; of these only 34.5 is not yet proved on `main`; comes with the next joint round |
 | 36.3 | proved from 36.2 in the wording of `main`; compiled, comes with our next round |
-| 46.1 | in work since 22 December; proved from three statements on the two regular arms, all three in work; `arc_noise` is proved by group L and goes in with our files |
+| 46.1 | proved from its cited nodes in the wording of `main`, compiled; of these only 40.4 is not yet proved on `main`, it comes with the first part of group L; `arc_noise` is proved by group L and goes in with our files |
 | 11.4 | in work since 22 December; with the wider gates of 11.1 and 11.3 as hypotheses until they are on `main` |
 | 14.1 | the existence at `κ = 4` is proved and comes with our next round; the uniqueness is with group L |
-| 70.1 | begun 22 December; proved from one hypothesis, the journey of 69.3 and 69.4 of group L with the clauses named in the issue |
-| 70.2 | begun 22 December; proved from the same hypothesis as 70.1 (for both alphabets), the added clause of 69.1 and the mirror step, all with group L |
+| 70.1 | not in work: postponed by both groups on 23 December, 70.2 is proved without it; still counted as open |
+| 70.2 | with group L, who proved it from 66.3 and 42.2; our work on it has ended |
 | 74.2 | proved from 74.0 in the wording of `main`; comes with our next round |
-| 77.0 | begun 23 December, in the wording of `main` |
-| 77.4 | begun 23 December, in the text both groups agreed on; the chart of the annulus is with group L |
-| 77.5 | after 77.4, with the corrected `retainedPair` and `singleEnds`: the laws of the pairs; the coordinate ray is with group L |
-| 76.4 | begun 23 December, from 76.3 as a hypothesis |
-| 76.3 | we take it, after 77.0 |
-| 76.5 | we take it, after 76.4 |
+| 77.0 | in work since 23 December: the clause on dilations and the last clause are proved, the latter from 81.1 and two facts on the canonical pair (asked of group L); that common variables are constant waits for the corrected section 79 |
+| 77.4 | in work since 23 December, in the text both groups agreed on: the second half is proved over the corrected records of section 78, the first half is reduced to steps in work; not in the next round |
+| 77.5 | in work since 23 December, with the corrected `retainedPair` and `singleEnds`: reduced to the laws of the pairs; the coordinate ray and `lifts_ordered` are with group L; comes after 77.4 |
+| 76.4 | not in work: postponed by both groups on 23 December; still counted as open |
+| 76.3 | not in work: postponed by both groups on 23 December; still counted as open |
+| 76.5 | not in work: postponed by both groups on 23 December; still counted as open |
 | 29.10 | we take it, after 77.4, from 76.6 as a hypothesis |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |
 
