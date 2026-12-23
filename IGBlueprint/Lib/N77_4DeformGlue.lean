@@ -1,4 +1,4 @@
-import Mathlib
+import IGBlueprint.Lib.N34_4TwoWalls
 
 /-! Node 77.4, the deformation: gluing crosscuts of the cells of an arc into one arc. The arc `f` meets
 the closed set `K` at its pins. Each excursion of `f` off `K` is replaced by an arc with the same
