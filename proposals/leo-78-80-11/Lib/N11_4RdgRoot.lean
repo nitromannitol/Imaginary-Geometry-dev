@@ -96,14 +96,52 @@ theorem depFlank_eq (x : DepChord) (s : Side) : depFlank J .redraw x s.opp = flk
   rw [← side_opp]
   rfl
 
+/-- R9 with one more hypothesis: the box lies off the set `P` which holds the flanks (`N11_4RusRoot`). `UseStep` of
+`N11_4RdgDefs` lacks it and is not used any more. -/
+def UseStepA : Prop := ∀ J : Junction, J.OK → ∀ (P : Set Sph) (r₀ : ℝ) (K₁ U₀ S : Set Sph),
+  Disjoint P (J.box .free).F.box.area →
+  FreeDomain J r₀ K₁ U₀ S → S ⊆ J.e.near (-(5 * J.L)) →
+  ∀ (r : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) (x : DepChord), x.OK J .redraw r N₀ B₀ → FlankFacts J P x → KeyFits J K₁ x →
+  ∀ (ε : ℝ) (U : Set Sph) (Q : Partition 1) (b ℓ : Side → ℝ), RedrawDomain J r₀ K₁ U₀ S (x.key J) U →
+    RedrawChart J r r₀ K₁ ε (x.key J) U Q.d b ℓ → (∃ N B δ, 0 < δ ∧ Partition.validW Q N B δ) → Placed J K₁ S ℓ Q →
+      (∃ q ∈ fitDom Q, Q.d.f q ∈ (x.zoomed J .redraw).region) ∧
+      (∀ q ∈ fitDom Q, Q.d.f q ∉ closure (depCut J .redraw x \ rcut J K₁ (x.key J))) ∧
+      (∃ T : Set Sph, IsPreconnected T ∧ T ⊆ closure half ∧ pole ∈ T ∧
+        (∃ u ∈ T, (x.zoomed J .redraw).f u = Q.d.f (Q.gate 0 (1 + rCenter))) ∧
+        Disjoint ((x.zoomed J .redraw).f '' T) (Q.d.f '' (Q.gate 0 '' transverse))) ∧
+      ∀ c : Curve, c.Simple → c.start = pt 0 → c.trace ⊆ closure half →
+        (J.box .redraw).F.front (c.map (x.zoomed J .redraw).f) →
+          (∃ c' : Curve, c'.Simple ∧ c'.start = pt 0 ∧ c'.trace ⊆ closure half ∧
+            c'.map Q.d.f = c.map (x.zoomed J .redraw).f ∧
+            (x.zoomed J .redraw).f '' c.trace ⊆ Q.d.f '' c'.trace) ∧
+          ∀ u ∈ c.trace, ∀ v ∈ closure half,
+            (x.zoomed J .redraw).f v = (x.zoomed J .redraw).f u → v = u
+
+/-- R2 with one more clause: the flanks meet the cut only beyond the window (KM2, `BaseStep'`). -/
+def BaseStepA : Prop := ∀ J : Junction, J.OK → (∃ c, Uses (J.box .redraw).X J.e c) →
+  ∀ P : Set Sph, IsClosed P → halfᶜ ⊆ P → Disjoint P (J.box .free).F.box.area →
+    (∀ c ∈ J.midK J.i, Disjoint P c.trace) →
+    ∃ (r₀ : ℝ) (K₁ U₀ S : Set Sph), FreeDomain J r₀ K₁ U₀ S ∧ S ⊆ J.e.near (-(5 * J.L)) ∧ P ∩ K₁ ⊆ (Win J)ᶜ ∧
+      ∀ (r : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) (x : DepChord), x.OK J .redraw r N₀ B₀ → FlankFacts J P x →
+        KeyFits J K₁ x ∧ ∃ U, RedrawDomain J r₀ K₁ U₀ S (x.key J) U
+
+/-- R3 with two more hypotheses on `P` (KM2, `N11_4Rch.ChartStepR'`, same words). -/
+def ChartStepA : Prop := ∀ J : Junction, J.OK → ∀ (P : Set Sph) (r₀ : ℝ) (K₁ U₀ S : Set Sph),
+  FreeDomain J r₀ K₁ U₀ S → S ⊆ J.e.near (-(5 * J.L)) →
+  Disjoint P (J.box .free).F.box.area → P ∩ K₁ ⊆ (Win J)ᶜ → ∀ r : Side → ℝ, (∀ s, -2 < r s) →
+    ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧
+      ∀ (N₀ : ℕ) (B₀ : ℝ) (x : DepChord), x.OK J .redraw r N₀ B₀ → FlankFacts J P x → KeyFits J K₁ x →
+        ∀ U, RedrawDomain J r₀ K₁ U₀ S (x.key J) U →
+          ∃ (a : ChordData) (b ℓ : Side → ℝ), RedrawChart J r r₀ K₁ ε (x.key J) U a b ℓ
+
 /-- **`RedrawDesign` from its nine parts.** -/
-theorem redrawDesign_of_steps (P1 : FlankStep) (P2 : BaseStep) (P3 : ChartStepR) (P4 : MeasStep) (P5 : GateStepU)
-    (P6 : MarkStepU) (P7 : ReverseStepU) (P8 : FrontRoomStepU) (P9 : UseStep) : RedrawDesign := by
+theorem redrawDesign_of_steps (P1 : FlankStep) (P2 : BaseStepA) (P3 : ChartStepA) (P4 : MeasStep) (P5 : GateStepU)
+    (P6 : MarkStepU) (P7 : ReverseStepU) (P8 : FrontRoomStepU) (P9 : UseStepA) : RedrawDesign := by
   classical
   intro J hJ hU r hr N₀ B₀
   obtain ⟨P, hPc, hPh, hPb, hPm, hF⟩ := P1 J hJ hU
-  obtain ⟨r₀, K₁, U₀, S, D, hS, hK⟩ := P2 J hJ hU P hPc hPh hPb hPm
-  obtain ⟨ε, hε, hC⟩ := P3 J hJ P r₀ K₁ U₀ S D hS r hr
+  obtain ⟨r₀, K₁, U₀, S, D, hS, hPK, hK⟩ := P2 J hJ hU P hPc hPh hPb hPm
+  obtain ⟨ε, hε, hC⟩ := P3 J hJ P r₀ K₁ U₀ S D hS hPb hPK r hr
   obtain ⟨alt, hm, halt⟩ := P4 J hJ r₀ K₁ U₀ S D r ε hε
   obtain ⟨δ₁, H₁, hδ₁, hH₁, hG⟩ := P5 J hJ r₀ K₁ U₀ S D hS r ε
   obtain ⟨δ₂, hδ₂, hM⟩ := P6 J hJ r₀ K₁ U₀ S D r
@@ -148,7 +186,7 @@ theorem redrawDesign_of_steps (P1 : FlankStep) (P2 : BaseStep) (P3 : ChartStepR)
   have hwin : ∀ q ∈ fitDom Q, (alt k).f q ∈ Win J := fun q hq => off_cut_win D (hoff q hq).2
   obtain ⟨hM1, hM2⟩ := hM U _ b R.sub R.inner C.toBoxChart C.unit
   obtain ⟨E, hE1, hE2, hE3, hE4, hE5⟩ := hR U _ b R.sub R.inner C.toBoxChart
-  obtain ⟨u1, u2, u3, u4⟩ := P9 J hJ P r₀ K₁ U₀ S D hS r N₀ B₀ x ok hf hk ε U Q b ℓ R C ⟨_, _, _, hδ, hvQ⟩ hp
+  obtain ⟨u1, u2, u3, u4⟩ := P9 J hJ P r₀ K₁ U₀ S hPb D hS r N₀ B₀ x ok hf hk ε U Q b ℓ R C ⟨_, _, _, hδ, hvQ⟩ hp
   have hreg : (alt k).region ⊆ half := C.good.2.2
   have hcl : ∀ u ∈ closure half, (alt k).f u ∈ closure half := fun u hu =>
     closure_mono (show (alt k).f '' half ⊆ half from hreg) (C.good.2.1.2.image_closure (mem_image_of_mem _ hu))
