@@ -112,6 +112,25 @@ theorem stop_front {A : ArcLabel} {e : End} {N : ℕ} {H : ℝ} {F : BoxData}
   · rw [hF.outer, N11_3Fin.toV_toW hB]; exact hu.2.2
   · rw [N11_3Fin.toV_toW hB]; exact h.1
 
+/-- The reversed path in the coordinates of a box starts where the path ends. -/
+theorem start_map_rev {a : ℝ} (ha : 0 < a) (b : Curve) :
+    ((b.rev).map (dilation a)).start = dilation a b.finish := by
+  have hg := N17_2Rev.continuous_dilation ha
+  have hb := N11_3Fin.run_cont b
+  have h1 : b.rev = N11_3Fin.seg b.run 1 0 := by
+    conv_lhs => rw [N11_3Fin.seg_run b]
+    rw [N11_3Fin.seg_rev hb N11_3Fin.I0 N11_3Fin.I1]
+  have h2 : (b.rev).map (dilation a) = N11_3Fin.seg (dilation a ∘ b.run) 1 0 := by
+    rw [h1]
+    exact N5_2.map_ofFun (hb.comp (by fun_prop) fun x hx => N11_3Fin.mid_mem N11_3Fin.I1 N11_3Fin.I0 hx) hg
+  rw [h2, (N11_3Fin.seg_ends (hg.comp_continuousOn hb) N11_3Fin.I1 N11_3Fin.I0).1]
+  rfl
+
+/-- A good chord is launched in the closure of its region. -/
+theorem image_closure_of_launch {d : ChordData} (h : d.good) : d.launch ∈ closure d.region :=
+  h.2.1.2.image_closure ⟨pt 0, by
+    exact Lib.N4_5.pt_mem_closure_half (by simp), rfl⟩
+
 /-- Stopping a walk `c` at the preimage of the box and then passing to the coordinates of the box
 gives what stopping it at the box in those coordinates gives. -/
 theorem stop_zoom {a : ℝ} (ha : 0 < a) {V : Set Sph} (hV : IsClosed V) (c : Curve) :
