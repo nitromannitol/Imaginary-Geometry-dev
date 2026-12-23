@@ -96,17 +96,26 @@ def MidPiece (k : ℝ) (p : Profile) : Prop :=
         MidGeom J₀ J₁ (xm k J₀ (base k p) rayC D₀ D₁ u) (fun s => (p.protectedWord k).cum s 0)
           (fun s => (p.protectedWord k).total s) (wallReading (p.protectedWord k))
 
-/-- NAMED STATEMENT: the arrival clause of `ChordAt`. -/
+/-- NAMED STATEMENT: the arrival clauses of `ChordAt`, after what the middle gives. -/
 def ArrPiece (k : ℝ) (p : Profile) : Prop :=
   ∀ᶠ L : ℝ in atTop, ∀ J₀ J₁ : Junction, MidChord.Ends J₀ J₁ → J₀.e = .bottom → J₁.e = .top → J₀.p = p → J₀.L = L →
     ∃ Dmin : ℝ, ∀ D₀ D₁ : ℝ, Dmin ≤ D₀ → Dmin ≤ D₁ → p.clearEnds (D₀ - 40*L) → p.clearEnds (D₁ - 40*L) →
-      ∃ Ok : Set (Curve × Curve), MeasurableSet Ok ∧
-        (∀ u m, (u, m) ∈ Ok → (xm k J₀ (base k p) rayC D₀ D₁ u).Arc J₀ J₁ .free m ∧
+      (∀ᵐ u ∂fr k J₀ (base k p) D₀,
+        (xm k J₀ (base k p) rayC D₀ D₁ u).OK J₀ J₁ .free (fun s => (p.protectedWord k).cum s 0)
+            (fun s => (p.protectedWord k).total s) (wallReading (p.protectedWord k))
+            (sizeN (p.protectedWord k)) (sizeB (p.protectedWord k)) ∧
+          (g₁ k J₀ J₁ (base k p) D₀ D₁ u).good ∧
+          (g₁ k J₀ J₁ (base k p) D₀ D₁ u).launch ∉ (box₁ J₁).box.v ∧
+          (g₁ k J₀ J₁ (base k p) D₀ D₁ u).goal ∉ (box₁ J₁).box.v) →
+      (∀ᵐ u ∂fr k J₀ (base k p) D₀, ∃ Ok : Set Curve, MeasurableSet Ok ∧
+        (∀ m ∈ Ok, (xm k J₀ (base k p) rayC D₀ D₁ u).Arc J₀ J₁ .free m ∧
           ArrChord.OK J₁ .free (ya k J₀ J₁ (base k p) rayC D₀ D₁ u m) (fun s => (p.protectedWord k).total s)
             (sizeN (p.protectedWord k)) (sizeB (p.protectedWord k)) ∧
           J₁.nearSlit (h₁ J₁ D₁) ((zoomEnd J₀.e (-(h₀ J₀ D₀)) u).join m) = J₁.nearSlit (h₁ J₁ D₁) m) ∧
-        ∀ᵐ u ∂fr k J₀ (base k p) D₀, ∀ᵐ μ ∂(sd k J₀ (base k p) D₀ u).law k, ∀ m,
-          (xm k J₀ (base k p) rayC D₀ D₁ u).Arc J₀ J₁ .free m → m.Prefix μ → (u, m) ∈ Ok
+        ∀ᵐ μ ∂(sd k J₀ (base k p) D₀ u).law k, ∀ m,
+          (xm k J₀ (base k p) rayC D₀ D₁ u).Arc J₀ J₁ .free m → m.Prefix μ → m ∈ Ok) ∧
+      ∃ Sa : Set (Curve × Curve), MeasurableSet Sa ∧ ∀ᵐ u ∂fr k J₀ (base k p) D₀, ∀ m,
+        ((u, m) ∈ Sa ↔ (xm k J₀ (base k p) rayC D₀ D₁ u).Arc J₀ J₁ .free m)
 
 /-- **`Pieces` from the two smaller statements.** -/
 theorem pieces_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) (hmid : MidPiece k p)
@@ -139,7 +148,7 @@ theorem pieces_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) (hmid
   have L0 : 40*L ≤ D₀ := (le_max_right _ _).trans h0
   have L1 : 40*L ≤ D₁ := (le_max_right _ _).trans h1
   have dep := hdep J₀ hE.ok₀ hbot hJp D₀ (by linarith) (by rw [hJL]; exact c0)
-  refine ⟨dep, ?_, ha D₀ D₁ a0 a1 c0 c1⟩
+  refine (fun hmd => ⟨dep, hmd, (ha D₀ D₁ a0 a1 c0 c1 hmd).1, (ha D₀ D₁ a0 a1 c0 c1 hmd).2⟩) ?_
   -- the gate
   set d₀ := base k p with hd₀
   set dd : ChordData := dz J₀ d₀ D₀ with hdd

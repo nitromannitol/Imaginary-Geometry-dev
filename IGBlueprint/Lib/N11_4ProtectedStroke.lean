@@ -410,12 +410,15 @@ structure ChordAt (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ :
   middle : ∀ᵐ u ∂fr k J₀ d₀ D₀,
     (xm k J₀ d₀ c D₀ D₁ u).OK J₀ J₁ .free r₀ r₁ ρ N₀ B₀ ∧ (g₁ k J₀ J₁ d₀ D₀ D₁ u).good ∧
       (g₁ k J₀ J₁ d₀ D₀ D₁ u).launch ∉ (box₁ J₁).box.v ∧ (g₁ k J₀ J₁ d₀ D₀ D₁ u).goal ∉ (box₁ J₁).box.v
-  arrive : ∃ Ok : Set (Curve × Curve), MeasurableSet Ok ∧
-    (∀ u m, (u, m) ∈ Ok → (xm k J₀ d₀ c D₀ D₁ u).Arc J₀ J₁ .free m ∧
+  arrive : ∀ᵐ u ∂fr k J₀ d₀ D₀, ∃ Ok : Set Curve, MeasurableSet Ok ∧
+    (∀ m ∈ Ok, (xm k J₀ d₀ c D₀ D₁ u).Arc J₀ J₁ .free m ∧
       ArrChord.OK J₁ .free (ya k J₀ J₁ d₀ c D₀ D₁ u m) r₁ N₀ B₀ ∧
       J₁.nearSlit (h₁ J₁ D₁) ((zoomEnd J₀.e (-(h₀ J₀ D₀)) u).join m) = J₁.nearSlit (h₁ J₁ D₁) m) ∧
-    ∀ᵐ u ∂fr k J₀ d₀ D₀, ∀ᵐ μ ∂(sd k J₀ d₀ D₀ u).law k, ∀ m,
-      (xm k J₀ d₀ c D₀ D₁ u).Arc J₀ J₁ .free m → m.Prefix μ → (u, m) ∈ Ok
+    ∀ᵐ μ ∂(sd k J₀ d₀ D₀ u).law k, ∀ m,
+      (xm k J₀ d₀ c D₀ D₁ u).Arc J₀ J₁ .free m → m.Prefix μ → m ∈ Ok
+  /-- That a curve is an arc can be asked measurably in the departure and the curve together. -/
+  arc : ∃ Sa : Set (Curve × Curve), MeasurableSet Sa ∧
+    ∀ᵐ u ∂fr k J₀ d₀ D₀, ∀ m, ((u, m) ∈ Sa ↔ (xm k J₀ d₀ c D₀ D₁ u).Arc J₀ J₁ .free m)
 
 end
 
@@ -629,10 +632,11 @@ theorem strokes_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
   have mKp : MeasurableSet Kp :=
     M.meas_Kp.preimage ((mzc.comp (mcr.comp measurable_fst)).prodMk measurable_snd)
   set Rs : Kernel Curve Curve := Rm.comap zc mzc with hRs
-  obtain ⟨Ok, mOk, hOk, hOkae⟩ := S.arrive
+  obtain ⟨Sa, mSa, hSa⟩ := S.arc
   set ph : Curve → Curve → Curve := fun u r => physm (zc (F.box.crossing u), r) with hph
   set far : Curve → Curve → Comparison 2 := fun u r =>
-    if h : (u, ph u r) ∈ Ok then Classical.choose (harr _ (hOk _ _ h).2.1) else Classical.choice inferInstance
+    if h : ArrChord.OK J₁ .free (ya k J₀ J₁ d₀ c D₀ D₁ u (ph u r)) r₁ N₀ B₀ then Classical.choose (harr _ h)
+    else Classical.choice inferInstance
     with hfar
   set Dref : Curve → Curve → ChordData := fun cr r =>
     alt₂ (fun s => J₁.nearArc (J₁.deep D₁) (c s), J₁.nearSlit h1 (physm (zc cr, r))) with hDref
@@ -675,25 +679,29 @@ theorem strokes_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
     have h : SFinite ((C (x u)).law k false) := by
       rw [M.law _ ok]; infer_instance
     exact ⟨ok, by simp only [hcmp, if_pos h], rfl⟩
-  have hOkr : ∀ᵐ u ∂fr k J₀ d₀ D₀, ∀ᵐ r ∂(C (x u)).law k false, (u, ph u r) ∈ Ok := by
-    filter_upwards [after, hOkae] with u ⟨ok, _, ed⟩ hOku
+  have hOkr : ∀ᵐ u ∂fr k J₀ d₀ D₀, ∀ᵐ r ∂(C (x u)).law k false,
+      ArrChord.OK J₁ .free (ya k J₀ J₁ d₀ c D₀ D₁ u (ph u r)) r₁ N₀ B₀ ∧
+      J₁.nearSlit h1 ((ι u).join (ph u r)) = J₁.nearSlit h1 (ph u r) := by
+    filter_upwards [after, S.arrive] with u ⟨ok, _, ed⟩ ⟨Ok, mOk, hOk, hOku⟩
     have mKu : MeasurableSet {m | (u, m) ∈ Kp} := measurable_prodMk_left mKp
     have mrdu : Measurable fun m => rd (u, m) := mrd.comp measurable_prodMk_left
     have e0 : (C (x u)).law k false =
         (((x u).d.law k).restrict {m | (u, m) ∈ Kp}).map (fun m => rd (u, m)) := by
       rw [M.law _ ok, xrec]; rfl
-    have mS : MeasurableSet {r | (u, ph u r) ∈ Ok} :=
-      mOk.preimage (measurable_const.prodMk (M.meas_phys.comp (measurable_const.prodMk measurable_id)))
-    rw [e0]
-    refine (ae_map_iff (p := fun r => (u, ph u r) ∈ Ok) mrdu.aemeasurable mS).2 ?_
-    have h1 := M.ae _ ok
-    rw [ed] at h1 ⊢
-    filter_upwards [ae_restrict_of_ae h1, ae_restrict_of_ae hOku, ae_restrict_mem mKu] with m h2 h3 hm
-    have hm' : ((x u).record J₀ .free, m) ∈ Kpm := by rw [xrec]; exact hm
-    have q1 := h2 hm'
-    have q2 := M.pre _ ok m hm'
-    rw [xrec] at q1 q2
-    exact h3 _ q1 q2
+    have mS : MeasurableSet {r | ph u r ∈ Ok} :=
+      mOk.preimage (M.meas_phys.comp (measurable_const.prodMk measurable_id))
+    have hin : ∀ᵐ r ∂(C (x u)).law k false, ph u r ∈ Ok := by
+      rw [e0]
+      refine (ae_map_iff (p := fun r => ph u r ∈ Ok) mrdu.aemeasurable mS).2 ?_
+      have h1 := M.ae _ ok
+      rw [ed] at h1 ⊢
+      filter_upwards [ae_restrict_of_ae h1, ae_restrict_of_ae hOku, ae_restrict_mem mKu] with m h2 h3 hm
+      have hm' : ((x u).record J₀ .free, m) ∈ Kpm := by rw [xrec]; exact hm
+      have q1 := h2 hm'
+      have q2 := M.pre _ ok m hm'
+      rw [xrec] at q1 q2
+      exact h3 _ q1 q2
+    exact hin.mono fun r hr => (hOk _ hr).2
   obtain ⟨T, hT, Td, Tdep, TDref, Tmrec, Trest, Tkeep, TE, Tcmp, TR⟩ :=
     stroke_of_data (n := 3) F G k r₀ r₁ N B δ H hE A hA cmp hsf Rs (sd k J₀ d₀ D₀) ι mι rd tail mrd mtail Kp mKp
       far Dref Eg mEg
@@ -750,7 +758,8 @@ theorem strokes_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
             exact this
           · exact hsplit.trans (by rw [e0])
         have hfar_u : ∀ᵐ r ∂(C (x u)).law k false,
-            (u, ph u r) ∈ Ok ∧ (Lf r).restrict Eg = G.outer.complete
+            (ArrChord.OK J₁ .free (ya k J₀ J₁ d₀ c D₀ D₁ u (ph u r)) r₁ N₀ B₀ ∧
+              J₁.nearSlit h1 ((ι u).join (ph u r)) = J₁.nearSlit h1 (ph u r)) ∧ (Lf r).restrict Eg = G.outer.complete
               (zoomData J₁.e h1 (dA k J₀ J₁ d₀ D₀ D₁ u (ph u r))) k := by
           filter_upwards [hOku, hfs] with r h1' h2
           refine ⟨h1', ?_⟩
@@ -759,14 +768,14 @@ theorem strokes_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
           exact h2
         refine hfar_u.mono fun r hr => ?_
         obtain ⟨hin, hlaw⟩ := hr
-        have spec := Classical.choose_spec (harr _ (hOk _ _ hin).2.1)
-        have efar : far u r = Classical.choose (harr _ (hOk _ _ hin).2.1) := by
-          simp only [hfar, dif_pos hin]
+        have spec := Classical.choose_spec (harr _ hin.1)
+        have efar : far u r = Classical.choose (harr _ hin.1) := by
+          simp only [hfar, dif_pos hin.1]
         rw [efar]
         refine ⟨spec.1, ?_, ?_⟩
         · rw [spec.2.2.1]
           show alt₂ (fun s => J₁.nearArc (J₁.deep D₁) (c s), J₁.nearSlit h1 _) = _
-          exact congrArg (fun q => alt₂ (fun s => J₁.nearArc (J₁.deep D₁) (c s), q)) (hOk _ _ hin).2.2
+          exact congrArg (fun q => alt₂ (fun s => J₁.nearArc (J₁.deep D₁) (c s), q)) hin.2
         · rw [spec.2.1]; exact hlaw)
   -- the stroke carries the chord
   obtain ⟨Gr, hGr⟩ : ∃ f : Curve × Curve → Curve, ∀ q, f q = (ι q.1).join (physm (zc q.1, q.2)) :=
@@ -820,28 +829,28 @@ theorem strokes_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
     measurable_fst.prodMk (mι.comp measurable_snd)
   have mphu : Measurable fun q : Curve × Curve => (q.1, ph q.1 (rd q)) :=
     measurable_fst.prodMk (M.meas_phys.comp ((mzc.comp (mcr.comp measurable_fst)).prodMk mrd))
-  set Qk : Curve × Curve → Prop := fun q => q ∈ Kp → (q.1, ph q.1 (rd q)) ∈ Ok with hQk
+  set Qk : Curve × Curve → Prop := fun q => q ∈ Kp → (q.1, ph q.1 (rd q)) ∈ Sa with hQk
   have mQk : MeasurableSet {q | Qk q} := by
-    have : {q | Qk q} = Kpᶜ ∪ (fun q => (q.1, ph q.1 (rd q))) ⁻¹' Ok := by
+    have : {q | Qk q} = Kpᶜ ∪ (fun q => (q.1, ph q.1 (rd q))) ⁻¹' Sa := by
       ext q
       exact imp_iff_not_or
     rw [this]
-    exact mKp.compl.union (mOk.preimage mphu)
+    exact mKp.compl.union (mSa.preimage mphu)
   have hQfr : ∀ᵐ w ∂(d.law k).restrict F.startEvent, Qk (F.box.toW w, ι (F.box.fromW w)) := by
     have h1 : ∀ᵐ q ∂fr k J₀ d₀ D₀ ⊗ₘ L₀, Qk (q.1, ι q.2) := by
       refine (Measure.ae_compProd_iff (mQk.preimage mι2)).2 ?_
-      filter_upwards [hfm L₀ inferInstance hsplit₀, after, hOkae] with u hu ⟨ok, _, ed⟩ hOku
+      filter_upwards [hfm L₀ inferInstance hsplit₀, after, hSa] with u hu ⟨ok, _, ed⟩ hSu
       have el : (L₀ u).map ι = (sd k J₀ d₀ D₀ u).law k := by
         rw [hu.1]; exact (zoom_law' hk hu.2.1 J₀.e (-(h₀ J₀ D₀))).symm
       have h2 : ∀ᵐ μ ∂(sd k J₀ d₀ D₀ u).law k, Qk (u, μ) := by
         have h3 := M.ae _ ok
         rw [ed] at h3
-        filter_upwards [h3, hOku] with μ h4 h5 hμ
+        filter_upwards [h3] with μ h4 hμ
         have hμ' : ((x u).record J₀ .free, μ) ∈ Kpm := by rw [xrec]; exact hμ
         have q1 := h4 hμ'
         have q2 := M.pre _ ok μ hμ'
         rw [xrec] at q1 q2
-        exact h5 _ q1 q2
+        exact (hSu _).2 q1
       rw [← el] at h2
       exact ae_of_ae_map mι.aemeasurable h2
     rw [← hsplit₀] at h1
@@ -851,6 +860,11 @@ theorem strokes_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
       (xm k J₀ d₀ c D₀ D₁ (F.box.toW (zoom₀ x))).OK J₀ J₁ .free r₀ r₁ ρ N₀ B₀ := by
     refine transferW (P := fun w => (x (F.box.toW w)).OK J₀ J₁ .free r₀ r₁ ρ N₀ B₀) ?_
     exact ae_of_ae_map mW.aemeasurable (after.mono fun u hu => hu.1)
+  have hSx : ∀ᵐ x ∂Pc, zoom₀ x ∈ F.startEvent → ∀ m,
+      ((F.box.toW (zoom₀ x), m) ∈ Sa ↔
+        (xm k J₀ d₀ c D₀ D₁ (F.box.toW (zoom₀ x))).Arc J₀ J₁ .free m) := by
+    refine transferW (P := fun w => ∀ m, ((F.box.toW w, m) ∈ Sa ↔ (x (F.box.toW w)).Arc J₀ J₁ .free m)) ?_
+    exact ae_of_ae_map mW.aemeasurable hSa
   -- the laws of the stroke and of the narrowed stroke
   have key : ∀ (T' : Stroke 3) (F' : BoxData) (Z : Set (Curve × Curve)), MeasurableSet Z →
       T'.d = T.d → T'.mrec = T.mrec → F'.box = F.box → MeasurableSet F'.startEvent → MeasurableSet T'.good →
@@ -914,10 +928,10 @@ theorem strokes_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
       rw [Tcmp]; exact ecmp
     rw [e]
     filter_upwards [hOku] with r hr _
-    have spec := Classical.choose_spec (harr _ (hOk _ _ hr).2.1)
-    have eD : (Classical.choose (harr _ (hOk _ _ hr).2.1)).alt.d = Dref (F.box.crossing u) r := by
+    have spec := Classical.choose_spec (harr _ hr.1)
+    have eD : (Classical.choose (harr _ hr.1)).alt.d = Dref (F.box.crossing u) r := by
       rw [spec.2.2.1]
-      exact congrArg (fun q => alt₂ (fun s => J₁.nearArc (J₁.deep D₁) (c s), q)) (hOk _ _ hr).2.2
+      exact congrArg (fun q => alt₂ (fun s => J₁.nearArc (J₁.deep D₁) (c s), q)) hr.2
     have := spec.2.2.2
     rw [eD] at this
     show Y.room (T.Dref (F.box.crossing u) r) r₁ δ
@@ -925,15 +939,14 @@ theorem strokes_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
     exact this
   · rw [key (narrowStroke T Y) (narrowBox F X) _ (mZ Sm mS) rfl rfl rfl mstart' mgoodY]
     refine measure_mono_ae ?_
-    filter_upwards [down, hokx, hQx] with y h1 h2 h3 hy
+    filter_upwards [down, hokx, hQx, hSx] with y h1 h2 h3 h4 hy
     obtain ⟨hw, hg', hZ'⟩ := hy
     have hwF : zoom₀ y ∈ F.startEvent := front_narrow hX hw
     set u := F.box.toW (zoom₀ y) with hu
     have ok : (x u).OK J₀ J₁ .free r₀ r₁ ρ N₀ B₀ := h2 hwF
     obtain ⟨hk1, htl, htlY⟩ := (memgoodY _ _).1 hg'
     set μ := ι (F.box.fromW (zoom₀ y)) with hμ
-    have hOku : (u, ph u (rd (u, μ))) ∈ Ok := h3 hwF hk1
-    have hArc := (hOk _ _ hOku).1
+    have hArc : (x u).Arc J₀ J₁ .free (ph u (rd (u, μ))) := (h4 hwF _).1 (h3 hwF hk1)
     have hpre : (ph u (rd (u, μ))).Prefix μ := by
       have := M.pre _ ok μ (by rw [xrec]; exact hk1)
       rw [xrec] at this
