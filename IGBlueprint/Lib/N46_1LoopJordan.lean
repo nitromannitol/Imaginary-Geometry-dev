@@ -25,7 +25,7 @@ theorem bounded_of_pole {B : Set ℂ} (h : pole ∉ closure (pt '' B)) : IsBound
   have c : IsCompact ((pt ⁻¹' (closure (pt '' B))ᶜ)ᶜ) := ((OnePoint.isOpen_iff_of_mem h).1 o).2
   exact c.isBounded.subset fun z hz hc => hc (subset_closure (mem_image_of_mem pt hz))
 
-theorem pole_notMem_closure {B : Set ℂ} (h : IsBounded B) : pole ∉ closure (pt '' B) := by
+theorem pole_notMem_closure_image {B : Set ℂ} (h : IsBounded B) : pole ∉ closure (pt '' B) := by
   rw [N29_5Fin.closure_pt_image h]
   rintro ⟨z, -, hz⟩
   exact OnePoint.coe_ne_infty z hz
