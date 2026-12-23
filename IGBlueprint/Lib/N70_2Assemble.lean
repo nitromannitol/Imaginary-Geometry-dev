@@ -56,6 +56,48 @@ def Conclusion (D : HitBook) (K : ℝ) (w : Word) (u : ℂ) (g : HField) : Prop 
 def upperFirstGenuine (K : ℝ) (w : Word) (u : ℂ) (g : HField) : Prop :=
   ((geometricBanks K w u g .left).through (frontier half \ {pt 0})).finish ≠ pole
 
+/-- The strict alphabet seen in the mirror: the letter `θ` becomes `2π - θ`. -/
+def mirrorAngles : Set ℝ := (fun θ => 2 * Real.pi - θ) '' rationalAngles
+
+/-- `HitProgram.dictionary` with the alphabet as a parameter. -/
+def dictionaryOn (A : Set ℝ) (D : HitBook) : Set HitProgram :=
+  {p | (p.letters ≠ [] ∧ ∀ θ ∈ p.letters, θ ∈ A) ∧ p.last.isSome ∧ p.avoids D (pt 0)}
+
+/-- `lowRead` with the alphabet as a parameter. -/
+def lowReadOn (A : Set ℝ) (D : HitBook) (K : ℝ) (w : Word) (u : ℂ) (g : HField)
+    (W : HitProgram → Curve) : Prop :=
+  let Z := geometricBanks K w u g
+  let X := fullLift K w u g
+  let k := dual K
+  (∀ s, W (.extreme s) = Z s) ∧
+  (∀ p ∈ dictionaryOn A D ∪ range HitProgram.extreme, let B := W p
+    let E := B.map (coverDisk u)
+    B.Simple ∧ programLift u E B ∧ E.initialAgreement (p.origin K w u g) ∧
+    B.trace ⊆ Z.closed ∧
+    ∀ x ∈ Z.contacts, ∀ y ∈ Z.contacts, (Z .left).precedes x y → B.precedes x y) ∧
+  ∀ C ∈ Z.disks, ∃ d : RoundCell, d.coverValid K w u Z C ∧ d.tracesGap K u C X g ∧
+    ∀ p ∈ dictionaryOn A D,
+      let B := W p
+      let q := p.pending D u (B.through {C.leave})
+      let c := Outward.initial k d.b (centeredOut k (d.coverField K u g))
+      let v := q.result D (coverDisk u ∘ d.f) k c
+      v.state.done = true ∧ B.between C.leave C.enter = v.state.past.map d.f
+
+/-- The conclusion of node 70.2 at one field, with the alphabet as a parameter. -/
+def ConclusionOn (A : Set ℝ) (D : HitBook) (K : ℝ) (w : Word) (u : ℂ) (g : HField) : Prop :=
+  ∃ B, lowReadOn A D K w u g B ∧
+    let W := fun p => (B p).map (coverDisk u)
+    let X := radialPath K w u g
+    X.trace = closure (⋃ p ∈ dictionaryOn A D,
+      ⋃ (_ : D.reached (W p) p.tests), (W p).trace) ∧
+    (fullLift K w u g).trace =
+      closure (⋃ p ∈ dictionaryOn A D,
+        ⋃ (_ : D.reached (W p) p.tests), (B p).trace)
+
+/-- At the alphabet of the frozen text the parameterised conclusion is the conclusion. -/
+theorem conclusionOn_rational (D : HitBook) (K : ℝ) (w : Word) (u : ℂ) (g : HField) :
+    ConclusionOn rationalAngles D K w u g = Conclusion D K w u g := rfl
+
 private theorem contRun (c : Curve) : ContinuousOn c.run unitInterval := by
   rw [continuousOn_iff_continuous_domRestrict]
   refine c.rep.continuous.congr fun t => ?_
@@ -102,7 +144,10 @@ private theorem radial_range {D : HitBook} {K : ℝ} {w : Word} {u : ℂ} {g : H
 words of the frozen text.  In the case where the right bank reaches the genuine circle
 first, `hcont`, `hgap`, `hin` and `hex` are the containment, the reading of the gaps and
 the two halves of the exhaustion for the journey of node 70.1.  `hint` is the case in which
-neither bank reaches the circle and `href` the case obtained by reflection. -/
+neither bank reaches the circle.  The case in which the left bank reaches it first is read in
+the mirror: `hgen` is the lower case for the mirrored alphabet, which the lemmas of nodes
+69.2 to 69.4 give once they carry the alphabet as a parameter, and `hflip` is the transport
+of the word, the field and the tests by the reflection. -/
 theorem n70_2_of (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
     (h663 : lowerProper K w u)
     (h701 : ∀ᵐ g ∂w.field K, lowerFirstGenuine K w u g →
@@ -125,10 +170,23 @@ theorem n70_2_of (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
         (fullLift K w u g).trace ⊆ closure (hitUnion D u W))
     (hint : ∀ᵐ g ∂w.field K, ¬ lowerFirstGenuine K w u g → ¬ upperFirstGenuine K w u g →
       Conclusion D K w u g)
-    (href : ∀ᵐ g ∂w.field K, ¬ lowerFirstGenuine K w u g → upperFirstGenuine K w u g →
-      Conclusion D K w u g) :
+    (hgen : ∀ (D : HitBook) (w : Word) (u : ℂ), w.branching K → u ∈ H → D.forProfile w u →
+      ∀ᵐ g ∂w.field K, lowerFirstGenuine K w u g → ConclusionOn mirrorAngles D K w u g)
+    (hflip : ∃ (D' : HitBook) (w' : Word) (u' : ℂ) (T : HField → HField),
+      w'.branching K ∧ u' ∈ H ∧ D'.forProfile w' u' ∧ AEMeasurable T (w.field K) ∧
+      (w.field K).map T ≪ w'.field K ∧
+      ∀ᵐ g ∂w.field K, upperFirstGenuine K w u g →
+        lowerFirstGenuine K w' u' (T g) ∧
+          (ConclusionOn mirrorAngles D' K w' u' (T g) → Conclusion D K w u g)) :
     lowProgramRange D K w u := by
   change ∀ᵐ g ∂w.field K, Conclusion D K w u g
+  have href : ∀ᵐ g ∂w.field K, ¬ lowerFirstGenuine K w u g → upperFirstGenuine K w u g →
+      Conclusion D K w u g := by
+    obtain ⟨D', w', u', T, hw', hu', hD', hT, hac, hback⟩ := hflip
+    filter_upwards [hback, ae_of_ae_map hT (hac.ae_le (hgen D' w' u' hw' hu' hD'))]
+      with g hb hg
+    intro _ hup
+    exact (hb hup).2 (hg (hb hup).1)
   filter_upwards [h663.1.2.2, h701, hcont, hgap, hin, hex, hint, href]
     with g hshape h1 h2 h3 h4 h5 h6 h7
   by_cases hlow : lowerFirstGenuine K w u g
