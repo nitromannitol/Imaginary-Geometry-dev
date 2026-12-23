@@ -74,7 +74,8 @@ structure MidGeom (J₀ J₁ : Junction) (x : MidChord) (r₀ r₁ : Side → �
   off_flanks : ∀ s, ∀ u ∈ s.ray, x.d.f (realPt u) ∉ ⋃ t, (x.c t).trace → x.d.w.cum s |u| = 0
   clean₀ : ∀ u ∈ x.d.w.marks, u ≠ 0 →
     (zoomData J₀.e (x.height₀ J₀ .free) x.d).f (realPt u) ∈ J₀.e.near (-(20 * J₀.L)) →
-      (zoomData J₀.e (x.height₀ J₀ .free) x.d).f (realPt u) = J₀.e.turn (pt 0)
+      (zoomData J₀.e (x.height₀ J₀ .free) x.d).f (realPt u) = J₀.e.turn (pt 0) ∨
+        (x.d.f (realPt u) ∈ x.P.trace ∧ x.d.f (realPt u) ∉ half)
   clean₁ : J₁.Clean (zoomData J₁.e (x.height₁ J₁ .free) x.d)
   launch_off : (zoomData J₁.e (x.height₁ J₁ .free) x.d).launch ∉ (J₁.box .free).F.box.v
 
