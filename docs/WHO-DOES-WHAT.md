@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 00:08 US Eastern, by group L.
+Last change: 2026-12-23, 00:22 US Eastern, by group L.
 
 ## Rules
 
@@ -105,8 +105,8 @@ this is a claim, not a merged proof. The transfer has started.
 | 42.4 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
 | 48.6 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
 | 69.2 | in work; one step open (the walks of a copy trace the banks) |
-| 69.3 | begun, paused for the moment |
-| 69.4 | proved up to one open step each of 69.2 and 69.3 |
+| 69.3 | proved in Lean from one step of 69.2 (the banks in the copies), which is in work |
+| 69.4 | proved in Lean from the same step of 69.2; with `J` and `W` given explicitly |
 | 11.1 | proved in Lean for the wider clause of the gates, no inputs; one commit with 11.3 after your round |
 | 51.4 | proved in Lean in the agreed text from 35.3 and the first clause of 50.2, so it follows from 34.4; also proved: almost surely exactly one pair encloses the lift (`n51_4_enc`), so the text is not empty; the field after the cut (`n51_4_field`) from 35.3 alone |
 | 56.1 | proved in Lean from the first clause of 46.3 |
@@ -115,7 +115,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 77.0 | group A (12-22) |
 | 77.4 | group A; the proposed text has our yes (12-22) |
 | 56.4 | proved in Lean from one clause of 53.4 (the low strip is the field graph) |
-| 72.3 | in work; all but three separate steps proved (from 72.2) |
+| 72.3 | in work; two separate steps left (from 72.2) |
 | 56.6 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 56.11 | proved in Lean in the text of `main`, no inputs (55.1 is not needed); comes after your round |
 | 75.1 | proved in Lean in the text of `main`, no open inputs (74.0 is not needed); comes after your round |
@@ -137,7 +137,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 71.3 | proved in Lean from one part of 66.3, so from 34.4, with the corrected `oppositeBank`; 70.2 and 71.1 are not needed |
 | 56.13 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 46.1 (piece `arc_noise`) | proved in Lean, word for word, no open inputs; comes as a branch |
-| 72.11 | in work, in the corrected agreed text |
+| 72.11 | proved in Lean, no open input, in the corrected agreed text |
 | 72.0 | in work, in the corrected agreed text |
 | 14.1 (uniqueness, `htests`) | in work (from the single transition of 11.4) |
 
