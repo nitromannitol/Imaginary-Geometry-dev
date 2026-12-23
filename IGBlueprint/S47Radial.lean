@@ -1,5 +1,8 @@
 import IGBlueprint.S47RadialData
 import IGBlueprint.Candidates
+import IGBlueprint.S35Targets
+import IGBlueprint.S42First
+import IGBlueprint.Lib.N47_2Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -15,6 +18,6 @@ theorem n47_2 (K : ℝ) (w : Word) (u : ℂ) (z : ℕ → ℂ) (E : Set Candidat
     (hc : E.Countable) (he : ∀ d ∈ E, d.valid K w) :
     (∀ᵐ g ∂w.field K, preFusion K w u z g) ∧
     ∃ B, comparisons K w u B ∧ beforeSelection K w u z (E ∪ B) := by
-  sorry
+  exact (Lib.N47_2Fin.n47_2_of n35_3 n42_2) K w u z E hK hw hu hz hc he
 
 end IGBlueprint

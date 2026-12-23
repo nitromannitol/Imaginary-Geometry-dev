@@ -1,4 +1,6 @@
 import IGBlueprint.S50ProperData
+import IGBlueprint.Lib.N49_5Fin
+import IGBlueprint.S35Targets
 
 set_option autoImplicit false
 noncomputable section
@@ -28,6 +30,6 @@ theorem n49_5 (K : ℝ) (w : Word) (z : SeedList) (u : ℂ)
     (A : HField → BankPair) (hBanks : ∀ i, earlyBanks K w (z i))
     (hTail : (u ∈ range z ∧ readsArms K w u A) ∨ sameReturnTails K w z u A) :
     earlyBanks K w u ∧ readsArms K w u A := by
-  sorry
+  exact (Lib.N49_5Fin.n49_5_of n35_3) K w z u hK hw hz hu A hBanks hTail
 
 end IGBlueprint

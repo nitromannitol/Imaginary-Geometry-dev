@@ -3,44 +3,12 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
-- **REPAIR** (24): the statement as written has to be changed.
-- **CHECK_SCOPE** (7): the statement asks for more than the source seems to give; its scope has to be checked.
+- **REPAIR** (18): the statement as written has to be changed.
+- **CHECK_SCOPE** (4): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
 
 ## REPAIR
-
-### 10.10 Moving the two cuts
-
-`IGBlueprint.n10_10` in `IGBlueprint/S10Cuts.lean`
-
-In the fourth clause, for `full = false`, the mask of the visible tests is asked to be almost everywhere equal to a measurable map, but nothing says that `T.accept` is a Borel set. The counterexample is an argument on paper.
-
-Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
-
-### 11.3 Cutting an active terminal arc in either direction
-
-`IGBlueprint.n11_3` in `IGBlueprint/S11Box.lean`
-
-In the departures half, `BoxData.valid` asks only that the auxiliary point lies in the area of the box, so it may lie on the crosscut `F.box.w` itself; then no record is admitted and the conclusion fails. The counterexample is an argument on paper; the arrivals half is proved as written.
-
-Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
-
-### 37.2 Two marked conical observations
-
-`IGBlueprint.n37_2` in `IGBlueprint/S37Two.lean`
-
-When the second ray is stopped at the seed, the observed past still contains the exit index of that ray, although nothing of the ray has been observed; the conclusion then fails. The counterexample is an argument on paper.
-
-Resting on it: 29.10, 37.4, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 79.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
-
-### 46.2 Conditional field at visits selected by two marked rays
-
-`IGBlueprint.n46_2` in `IGBlueprint/S46Visits.lean`
-
-The raw remainder can split an inseparable null pair, and changing `chosen` alone has no effect on the real field.
-
-Resting on it: 29.10, 46.3, 53.1, 53.2, 53.3, 53.4, 53.5, 55.1, 56.1, 56.2, 56.4, 56.5, 56.6, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.0, 72.1, 72.3, 72.4, 72.5, 72.6, 72.7, 72.8, 72.9, 74.3, 76.6, 76.7, 76.8.
 
 ### 71.1 Proper and plane duality, filling and reversal
 
@@ -74,22 +42,6 @@ For bare data the lone closing mark makes `spanAt` empty even at time zero, whil
 
 Resting on it: 72.0, 72.1, 72.5, 72.6, 72.7, 72.8, 72.9, 72.11.
 
-### 75.0 First visits and the reciprocal driver
-
-`IGBlueprint.n75_0` in `IGBlueprint/S75Winding.lean`
-
-No law on the full space of evaluation functions makes the coordinate process a Brownian motion with almost surely continuous paths.
-
-Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 76.9, 76.10, 77.0, 77.1, 81.1, 81.2, 81.3.
-
-### 76.9 Sign of the logarithmic singularity
-
-`IGBlueprint.n76_9` in `IGBlueprint/S76Limit.lean`
-
-The winding rate is right, but the tilt is asserted for every word of total 2−q, even one killed at launch.
-
-Resting on it: 76.7.
-
 ### 77.0 Uniqueness at fixed winding statistics
 
 `IGBlueprint.n77_0` in `IGBlueprint/S81Ends.lean`
@@ -105,22 +57,6 @@ Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7
 A canonical point mixture has a unique mixing law by its first-end statistic but cannot satisfy `OrderedResampling`.
 
 Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8.
-
-### 77.2 Exterior of a singly visited cut
-
-`IGBlueprint.n77_2` in `IGBlueprint/S77Ordered.lean`
-
-`OrderedResampling` requires a unique `Lens` structure, but adding 2π to its turn preserves every condition, so uniqueness is impossible.
-
-Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 77.4, 77.5, 78.1, 78.2, 79.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
-
-### 77.3 Support and equivalence of chordal traversals
-
-`IGBlueprint.n77_3` in `IGBlueprint/S77Support.lean`
-
-In the second clause the ribbon is chosen after the conditional law, and `Ribbon.valid` lets it be a cusp at both tips: uncountably many disjoint ribbons would then each have positive mass. In the third clause `IsOpen I` is meant in the sphere, so no curve lands there for the first time and the clause is empty.
-
-Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 77.4, 77.5, 78.1, 78.2, 79.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
 
 ### 77.4 Constancy with fixed stubs and sector
 
@@ -142,7 +78,7 @@ Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7
 
 `IGBlueprint.n78_1` in `IGBlueprint/S78Annulus.lean`
 
-`OrderedResampling` is impossible by 77.2, and even with that repaired the chosen version of the disintegration may depend on the very datum tested.
+`gaussianAfter`, on which `observationKernel` rests, takes the derivative of the chart at a boundary point, where it need not exist, and the chosen version of the disintegration may depend on the very datum tested.
 
 Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 78.2, 79.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
 
@@ -158,15 +94,23 @@ Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7
 
 `IGBlueprint.n79_1` in `IGBlueprint/S79Gaussian.lean`
 
-`Marked` permits receiver offsets incompatible with any ordered crossing, and then the asserted selected probability satisfying `twoRules` cannot exist.
+`AnnularCut.physicalMean` in S79GaussianData has the term γ·(height modulo 2π) where the paper has γ·height without a jump, so `twoGraphs` and `grows` have no witness and `experiment`, `successProbability` and `growthLaw` are arbitrary. Also `Marked` permits receiver offsets that no ordered crossing meets.
 
 Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
+
+### 80.1 Annular clock and regular cuts
+
+`IGBlueprint.n80_1` in `IGBlueprint/S80Clock.lean`
+
+For a boundary value whose mean does not jump at the force mark (radius twice the critical height), `growthCut` and `grows` leave the place of the new force mark free, so the third clause, that the marks are separated, cannot be proved.
+
+Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
 
 ### 80.2 A Gaussian slope
 
 `IGBlueprint.n80_2` in `IGBlueprint/S80Clock.lean`
 
-A free additive change to `rightBank` raises the mean circle test and lowers the predicted mean.
+It uses `experiment` and `growthLaw`, which are arbitrary because of the jump in `physicalMean` (see 79.1); `diskMean` in S80ClockData asks for a limit at `cis y` for all real y, which no function meets; the right bank is not tied to the outer boundary data.
 
 Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.3, 80.4, 80.5, 81.1, 81.2.
 
@@ -177,6 +121,22 @@ Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7
 Incompatible receiver offsets can make the success probability exactly zero for arbitrarily large modulus.
 
 Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.4, 80.5, 81.1, 81.2.
+
+### 80.4 Removing the matching condition
+
+`IGBlueprint.n80_4` in `IGBlueprint/S80Entrance.lean`
+
+`successProbability` and `growthLaw` are arbitrary because of the jump in `physicalMean` (see 79.1); `gaussianSteps` chooses its reference measure by a condition that no measure meets; the statement needs a large first modulus.
+
+Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.5, 81.1, 81.2.
+
+### 80.5 Initial domination at a fixed outer observation
+
+`IGBlueprint.n80_5` in `IGBlueprint/S80Entrance.lean`
+
+It inherits the faults of 80.4, `diskMean` has no witness, `diskFieldAtZero` has a term χ·arg z too much, and the hypotheses do not say that the steps come from `selectedTransitions`.
+
+Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 81.1, 81.2.
 
 ### 81.1 Two common winding statistics
 
@@ -191,14 +151,6 @@ Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7
 `IGBlueprint.n81_2` in `IGBlueprint/S81Ends.lean`
 
 `FixedEnds` contains `OrderedResampling`, so the two-end domination is never tested.
-
-Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1.
-
-### 81.3 The completed tail with a winding integer
-
-`IGBlueprint.n81_3` in `IGBlueprint/S81Ends.lean`
-
-`CircleBrownian` requires almost sure continuity on the full real-indexed evaluation space, which no probability law satisfies.
 
 Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1.
 
@@ -235,27 +187,3 @@ Resting on it: none.
 Besides the conditional seam equality, the statement requires existence of resolutions and positive finite strip readings for every pullback before assuming diffuse length limits.
 
 Resting on it: none.
-
-### 80.1 Annular clock and regular cuts
-
-`IGBlueprint.n80_1` in `IGBlueprint/S80Clock.lean`
-
-The modulus estimates are recognizable, but the regular-cut claim uses `unselectedGrowth` for arbitrary marked right-bank data without an experiment witness.
-
-Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
-
-### 80.4 Removing the matching condition
-
-`IGBlueprint.n80_4` in `IGBlueprint/S80Entrance.lean`
-
-`GaussianSteps` evaluates a Brownian measure chosen by an impossible predicate, so the finite-dimensional representation has no specified reference law.
-
-Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.5, 81.1, 81.2.
-
-### 80.5 Initial domination at a fixed outer observation
-
-`IGBlueprint.n80_5` in `IGBlueprint/S80Entrance.lean`
-
-The entrance assumption does not link the fixed outer boundary mean to the annular data, allows an empty law and inherits the invalid `GaussianSteps` choice.
-
-Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 81.1, 81.2.

@@ -48,7 +48,7 @@ instance : Nonempty Passage := ⟨⟨∅, 0, 0, 0⟩⟩
 
 def heldLift (A : Curve) : Passage :=
   Classical.epsilon fun a : Passage =>
-    a.lifts A ∧ (unpack (a.packedLine.run (A.firstRadius 1))).im ∈ Ico 0 fullTurn
+    a.lifts A ∧ (a.pos (sInf {s | 0 ≤ (a.pos s).re})).im ∈ Ico 0 fullTurn
 
 def relativeLift (a : Passage) (B : Curve) : Passage :=
   Classical.epsilon fun b : Passage =>
@@ -59,9 +59,9 @@ def pairComponents (p : PairParameters) (A : Curve) (M : Measure Curve) :=
   let c := a.translate 1
   let L := {l : Lens | l.incident a c ∧ l.scaled}
   let part := fun (l : Lens) B => l.traversal (relativeLift a B).packedLine
-  (∀ U, IsComp (a.gapRegion c) U → ∃! l ∈ L, points l.dom = U) ∧
+  (∀ U, IsComp (a.gapRegion c) U → ∃ l ∈ L, points l.dom = U) ∧
     (∀ l ∈ L, HasLawOn M (part l) (chordal p.q p.word)) ∧
-    iIndepFun (fun l : L => part l.val) M ∧
+    AcrossLenses M (fun l => l ∈ L) part ∧
     (∀ᵐ B ∂M, let b := relativeLift a B
       orderedLifts a b (A,B) ∧
       (∀ l ∈ L, l.crosses b.packedLine) ∧
@@ -86,10 +86,11 @@ def directedReverse (x : DirectedPair) : DirectedPair :=
   (invertedReverse x.1,invertedReverse x.2)
 
 def PlaneRay.capTime (e : PlaneRay) (A : Curve) (s : ℝ) :=
-  A.firstTime {pt (e.η s)}
+  sInf {t ∈ unitInterval | A.part 0 t = e.prefixTo s}
 
 def coordinateRay (A : Curve) : PlaneRay :=
-  Classical.epsilon fun e : PlaneRay => e.generated ∧ Tendsto e.η atTop (Bornology.cobounded ℂ) ∧ e.path = A
+  Classical.epsilon fun e : PlaneRay => e.generated ∧ Tendsto e.η atTop (Bornology.cobounded ℂ) ∧ e.path = A ∧
+    ∀ s, A.times (pt (e.η s)) = {e.capTime A s} → e.banksAt s
 
 def singleTip (A : Curve) (s : ℝ) :=
   let η := coordinateRay A
@@ -114,7 +115,7 @@ def prefixProduct (p : PairParameters) (A : Curve) (s : ℝ) (M : Measure Curve)
   let b := fun B => relativeLift a B
   let i := fun l : Lens => l.incident a (a.translate 1) ∧ expPacked '' l.room ⊆ K
   (∀ l, i l → HasLawOn M (fun B => l.traversal (b B).packedLine) (chordal p.q p.word)) ∧
-  iIndepFun (fun l : {l // i l} => fun B => l.val.traversal (b B).packedLine) M ∧
+  AcrossLenses M i (fun l B => l.traversal (b B).packedLine) ∧
   ∀ᵐ B ∂M, ∃ t ∈ unitInterval,
     (B.part t 1).trace ⊆ closure (e.domain s) ∧
     (B.part t 1).start = (e.outerArc s .left).start
