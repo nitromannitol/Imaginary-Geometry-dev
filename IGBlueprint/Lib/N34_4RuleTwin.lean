@@ -375,7 +375,7 @@ theorem rule_twin {k : ℝ} (ha : Tame a) (hb : Tame b) (ha' : Tame a') (hb' : T
     exact ⟨d, signed_transfer ha hb hA hB ho hs, hd⟩
 
 /-- A common incoming piece passes to the twins. -/
-private theorem sameIn_transfer (ha : Tame a) (hb : Tame b) (ha' : Tame a') (hb' : Tame b')
+theorem sameIn_transfer (ha : Tame a) (hb : Tame b) (ha' : Tame a') (hb' : Tame b')
     (hA : Twin a a' s cA σ) (hB : Twin b b' t cB τ) (h : a.sameIn b s t) :
     a'.sameIn b' (σ s) (τ t) := by
   obtain ⟨e1, he1, H⟩ := match_transfer hA.symm hB.symm
