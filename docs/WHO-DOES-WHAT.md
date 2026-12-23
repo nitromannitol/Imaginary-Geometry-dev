@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 20:45 US Eastern, by group L.
+Last change: 2026-12-22, 20:46 US Eastern, by group L.
 
 ## Rules
 
@@ -54,7 +54,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 57.2 | finished in Lean except for its inputs: it follows from 35.3 and the first clause of 50.2; 34.4, 47.2, 51.1 and 51.4 are not needed; true as written |
 | 51.1 | finished in Lean except for its inputs 35.3 and 49.2, so in effect your 34.3 and 34.4 and of 35.3; true as written |
 | 62.6 | since 16:18; truth test and steps; 27.6, 62.1 and 62.5 as hypotheses |
-| 50.2 | first clause: all steps proved except one, the joint law of the fields in the band; the chart, the band and the start of the banks are proved |
+| 50.2 | first clause: proved from 34.4 and four parts of one step (the joint law of the fields in the band), each in work |
 | 49.4 | finished in Lean except for its inputs 35.3 and 51.3; 42.2, 48.3 and 51.1 are not needed; true as written |
 | 63.1 | finished in Lean except for its input 34.4 |
 | 46.2 | false as typed; the new form is agreed on the issue and proved in Lean from your `N33_2.MarkedSplit`; the proof comes when the statement is on `main` |
