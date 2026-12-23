@@ -10,7 +10,7 @@ moving path is `X = graphPath p.q w h`, the held copy `q` is the positive half l
 * W1 (`SeedLine`, `seedLine`): the flow lines from interior points of the same field `h`.
 * W2 (`LocalLines`): a set drawn from the field is local, with its harmonic part.
 * (a0) `one_field`: the two crossings and the two auxiliaries are lines of one field.
-* (a), (b), (c) `LinesLocal`: the seed lines, continued, are local, also with the boundary line stopped at a hitting
+* (a), (b), (c) `LinesLocal'`: the seed lines, continued, are local, also with the boundary line stopped at a hitting
   time. The old texts `line_local`, `cut_local` were false (the start of `mergedTail` reveals the merge point).
 
 The values of the harmonic part on the two sides of the lines are in E4Cross.lean (`LinesValued`); the chamber words of
@@ -211,23 +211,22 @@ def Merged (X L : Curve) : Prop :=
 /-- The part of `X` after the end of the seed line (after its wall hit; trivial if the seed line ends at the pole). -/
 def afterEnd (X L : Curve) : Curve := X.part (X.firstTime {L.finish}) 1
 
-/-- The rest of `X`, stopped at its first contact with the seed line in `H` (the whole rest if there is none). Such a
-contact is off the clause of `Base` that the paths meet an auxiliary only where it lands, so on success this is the whole
-rest. -/
-def restCut (X L : Curve) : Curve := (afterEnd X L).through (L.trace ∩ pt '' H)
+/-- The curves `A` and `C` are equal, or they agree up to a contact of both with `L` in the open half plane. -/
+def AgreeToBank (A C L : Curve) : Prop :=
+  C = A ∨ ∃ u ∈ Ioc (0 : ℝ) 1, ∃ v ∈ Ioc (0 : ℝ) 1, A.run '' Icc 0 u = C.run '' Icc 0 v ∧ A.run u = C.run v ∧ A.run u ∈ half ∧ A.run u ∈ L.trace
 
 /-- The set of the three lines. -/
 def lineSet (zm zh : ℂ) (k : Ray × Curve × Ray) : Set ℂ :=
   (Ray.limitPath hWin zm k.1).finiteTrace ∪ k.2.1.finiteTrace ∪ (Ray.limitPath hWin zh k.2.2).finiteTrace
 
-/-- (a), changed. `Cn h` continues the seed line from `zm` after its wall hit. It is drawn from the field; where the seed
-line and the boundary line have merged it is the rest of the boundary line up to its first contact with the seed line in
-`H` (`restCut`; past a contact nothing is asked). With it the two seed lines are a local set. -/
-def Continued (j σ : Bool) (zm zh : ℂ) (Cn : HField → Curve) : Prop :=
+/-- (a), group L's text (their N78_MwkTxt, word for word). `Cn h` continues the seed line from `zm` after its wall hit. It
+is drawn from the field; where the seed line and the boundary line have merged it is the rest of the boundary line at least
+up to a contact with the seed line in the open half plane. `Cn h` is the whole continuation, it does not stop there. -/
+def Continued' (j σ : Bool) (zm zh : ℂ) (Cn : HField → Curve) : Prop :=
   let w := movingWord p j
   Measurable Cn ∧
   (∀ᵐ h ∂w.field p.q, Merged (graphPath p.q w h) (seedCurve p.q w zm 0 h) →
-    Cn h = restCut (graphPath p.q w h) (seedCurve p.q w zm 0 h)) ∧
+    AgreeToBank (afterEnd (graphPath p.q w h) (seedCurve p.q w zm 0 h)) (Cn h) (seedCurve p.q w zm 0 h)) ∧
   let K := fun h : HField => (seedLine p.q w zm 0 h, Cn h, seedLine p.q w zh (turn p j σ) h)
   ∃ g : Ray × Curve × Ray → ℂ → ℝ, LocalLines (w.field p.q) id K (lineSet zm zh) g ∧
     ∀ᵐ h ∂w.field p.q, WallValues p.q w (lineSet zm zh (K h)) (g (K h))
@@ -246,10 +245,10 @@ def CutLocal (j σ : Bool) (zm zh : ℂ) (Cn : HField → Curve) (C : Set Sph) :
   ∃ g : (Ray × Curve × Ray) × Curve → ℂ → ℝ, LocalLines (w.field p.q) id K T g ∧
     ∀ᵐ h ∂w.field p.q, WallValues p.q w (T (K h)) (g (K h))
 
-/-- The text proposed in place of `line_local` and `cut_local`: one continuation serves both. -/
-def LinesLocal : Prop :=
+/-- Group L's `LinesLocal'` (proved by them), in place of `line_local` and `cut_local`: one continuation serves both. -/
+def LinesLocal' : Prop :=
   ∀ p : PairParameters, p.good → ∀ (j σ : Bool) (zm zh : ℂ), zm ∈ H → zh ∈ H →
-    ∃ Cn : HField → Curve, Continued p j σ zm zh Cn ∧ ∀ C : Set Sph, IsClosed C → CutLocal p j σ zm zh Cn C
+    ∃ Cn : HField → Curve, Continued' p j σ zm zh Cn ∧ ∀ C : Set Sph, IsClosed C → CutLocal p j σ zm zh Cn C
 
 #print axioms side_values
 #print axioms lensProp_eq

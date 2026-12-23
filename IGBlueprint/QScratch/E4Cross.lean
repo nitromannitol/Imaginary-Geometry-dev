@@ -2,10 +2,10 @@ import IGBlueprint.QScratch.E4C4
 import IGBlueprint.QScratch.E4Arrive
 
 /-!
-# What `cross_law` takes besides `one_field` and `LinesLocal` (CHECK-MkvTxt-s1.md, section 2)
+# What `cross_law` takes besides `one_field` and `LinesLocal'` (CHECK-MkvTxt-s1.md, section 2)
 
-1. `LinesValued`: `LinesLocal` with the values of the harmonic part on the two sides of the lines. A piece; it is the
-   thing to prove in place of `LinesLocal` (`linesLocal_of_valued`).
+1. `LinesValued`: `LinesLocal'` with the values of the harmonic part on the two sides of the lines. A piece; it is the
+   thing to prove in place of `LinesLocal'` (`linesLocal_of_valued`).
 2. `success_merged`: on a gap zero landing of the moving auxiliary the seed line of the field merges with the moving
    path. A piece.
 3. `aux_off_held`, `line_off_held`, `line_off_aux`: the two conditions which restrict `rho0` hold on `Base`. Proved.
@@ -27,9 +27,11 @@ Self-touches (`8/3 < κ`): no clause. A component which reaches the tied end of 
 that end to one access point (lem:exteriorword), `τ` continuous on each; the only jump of `2 π chi` is at the access,
 and the sides are tied at the end and round the seed (`SeedTie`, at the access). Contacts of the seed arm of `L` with
 `Lh` (another angle, no corner tie) split arms in the same way: `cross_law` must not read those pieces, or needs a tie
-there. `Cn` is that of `Continued` (E4C4): on a merge the rest of `X` stopped at its first contact with the seed line in `H`
-(`restCut`). Where it is stopped it ends in `H` on the seed line; success has no such contact (`Base`: the paths meet an
-auxiliary only where it lands), and `cross_law` drops these outcomes from `rho0`, as an event of the local data.
+there. `Cn` is that of `Continued'` (E4C4, group L's words): on a merge it is the rest of `X` at least up to a contact with the
+seed line in `H`. Success has no such contact (`Base`: the paths meet an auxiliary only where it lands), so there it is the
+whole rest, and `cross_law` drops the other outcomes from `rho0`, as an event of the local data. Group L proves this
+piece as `LinesValued'`, and theirs is the only version once it is in the tree. As there, `Cn` has no landing tie between
+`0` and the point where `L` lands: it starts at that point, and on success it has been there before.
 
 Pockets cut off by a line are in no chamber of `FlowPart`. `cross_law` has to prove
 both of the chambers it takes.
@@ -148,7 +150,7 @@ def Ties (q θ : ℝ) (T : Set ℂ) (g : ℂ → ℝ) (X X' L Cn Lh : Curve) (zm
   -- a line of angle 0 which meets a wall away from the origin splits the sides there
   (∀ y : ℝ, y ≠ 0 → LandTie q T g X' 0 y ∧ JoinTie q T g X' X' (pt (y : ℂ))) ∧
   (∀ y, GapLands zm γm y → LandTie q T g L 0 y ∧ StartTie q T g Cn 0 ∧
-    ∀ y' : ℝ, y' ≠ 0 → LandTie q T g Cn 0 y' ∧ JoinTie q T g Cn Cn (pt (y' : ℂ))) ∧
+    ∀ y' : ℝ, y' ≠ 0 → (y' ∉ uIcc 0 y → LandTie q T g Cn 0 y') ∧ JoinTie q T g Cn Cn (pt (y' : ℂ))) ∧
   (∀ y, GapLands zh γh y → LandTie q T g Lh θ y) ∧
   JoinTie q T g L Cn L.finish ∧
   (∀ t ∈ Ico (0 : ℝ) 1, L.run t = X'.finish → L.run t ≠ L.finish → L.run '' Icc t 1 ⊆ X.trace →
@@ -173,12 +175,12 @@ def CutValued (j σ : Bool) (zm zh : ℂ) (Cn : HField → Curve) (C : Set Sph) 
       Ties p.q (turn p j σ) (T (K h)) (g (K h)) (graphPath p.q w h) (K h).2 (Ray.limitPath hWin zm (K h).1.1)
         (K h).1.2.1 (Ray.limitPath hWin zh (K h).1.2.2) zm (K h).1.1 zh (K h).1.2.2
 
-/-- Piece: `LinesLocal` with the values. -/
+/-- Piece: `LinesLocal'` with the values. -/
 def LinesValued : Prop :=
   ∀ p : PairParameters, p.good → ∀ (j σ : Bool) (zm zh : ℂ), zm ∈ H → zh ∈ H →
-    ∃ Cn : HField → Curve, Continued p j σ zm zh Cn ∧ ∀ C : Set Sph, IsClosed C → CutValued p j σ zm zh Cn C
+    ∃ Cn : HField → Curve, Continued' p j σ zm zh Cn ∧ ∀ C : Set Sph, IsClosed C → CutValued p j σ zm zh Cn C
 
-theorem linesLocal_of_valued (h : LinesValued) : LinesLocal := by
+theorem linesLocal_of_valued (h : LinesValued) : LinesLocal' := by
   intro p hp j σ zm zh hzm hzh
   obtain ⟨Cn, hC, hcut⟩ := h p hp j σ zm zh hzm hzh
   refine ⟨Cn, hC, fun C hCc => ?_⟩
