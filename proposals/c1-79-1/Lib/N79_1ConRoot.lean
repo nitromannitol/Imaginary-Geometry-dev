@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N79_1ConEnd
+import IGBlueprint.Lib.N79_1ConH78
 import IGBlueprint.Lib.N79_1DkxEnd
 import IGBlueprint.Lib.N79_1DmCross
 import IGBlueprint.Lib.N79_1SndEnd
@@ -9,7 +10,7 @@ import IGBlueprint.Lib.N79_1DkwIns
 /-!
 # Node 79.1: the frozen statement from the parts which are not proved
 
-The hypotheses of `n79_1_of_leaves` are those parts, by name, and `N78_2`.
+The hypotheses of `n79_1_of_leaves` are those parts, by name, and nothing else: `N78_2` is supplied by `h78_proved`.
 -/
 
 set_option autoImplicit false
@@ -43,7 +44,6 @@ theorem n79_1_of_leaves
     (stepMeas : AtGood Root79Line2.StepMeas)
     (sepLevels : AtGood IGBlueprint.Root79Reach.SepLevels)
     (restLineAE : AtGood IGBlueprint.Root79Reach.RestLineAE)
-    (h78 : N78_2)
     (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked) (hs : I.separated) (hm : I.outer.matched p) :
     I.twoGraphs p (I.experiment p) ∧
       (∀ A, I.twoGraphs p A → A =ᵐ[I.gaussian p] I.experiment p) ∧
@@ -55,6 +55,7 @@ theorem n79_1_of_leaves
           (fun J => J.selected p)) ∧
       AnnularCut.growthMeasurable p ∧
       ∀ s ∈ Ioo 0 I.modulus, I.grows p s (I.unselectedGrowth p s) ∧ I.restarts p s ∧ I.growsAlong p s := by
+  have h78 : N78_2 := h78_proved
   have hL : ∀ J : AnnularCut, J.marked → J.separated → J.linesGiven p := linesGiven hp
   have hR : ∀ I : AnnularCut, I.marked → I.separated → I.outer.matched p → I.twoRules p (I.selected p) := N79_1.crossing_rules p hp hL
   have h28 : PlaneGraph (.flow p.q 0 0) ∧ ∃ F, PlaneVersion (.flow p.q 0 0) F :=
