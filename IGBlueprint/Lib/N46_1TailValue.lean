@@ -499,19 +499,26 @@ theorem farArg_sample {pos : ℝ → ℂ} (hpc : Continuous pos) (hpi : Function
 
 /-! ## Piece E -/
 
-/-- **The value of the arm on its far tail is a measurable reading of its samples.** -/
-theorem tail_value (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
+/-- The value of the arm on the far tail of a sheet of any ray, read from its samples with one
+reading for all rays. -/
+theorem tail_value_rays (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
     (I : ℕ → (ℚ → Option Curve) → ℚ × ℚ × ℚ × ℚ) (hI : ∀ k, Measurable (I k))
     (h29 : type_of% @IGBlueprint.n29_12) :
     ∃ V : ℕ → (ℚ → Option Curve) → ℝ, (∀ k, Measurable (V k)) ∧
+      ∀ γ : WPField p.r → PlaneRay,
+      (∀ᵐ x ∂wpField p.r, ∀ n : ℤ,
+        let S := sheets p (π / 2) (γ x).sequence n
+        Continuous S.pos ∧ Function.Injective S.pos ∧
+          Tendsto (fun t => (S.pos t).re) atBot atBot ∧
+          Tendsto (fun t => (S.pos t).re) atTop atTop) →
       ∀ᵐ x ∂wpField p.r, ∀ n : ℤ,
         (∃ T : ℝ, ∃ σ : ℝ → ℝ, MonotoneOn σ (Ici T) ∧ Tendsto σ atTop atTop ∧
-          ∀ t ≥ T, σ t ∈ (sheets p (π / 2) (sectorWalls p x.rep).1 n).I ∧
+          ∀ t ≥ T, σ t ∈ (sheets p (π / 2) (γ x).sequence n).I ∧
             (regularArms p x.rep u).1.u t
-              = (sheets p (π / 2) (sectorWalls p x.rep).1 n).pos (σ t)) → ∀ᶠ k in atTop,
+              = (sheets p (π / 2) (γ x).sequence n).pos (σ t)) → ∀ᶠ k in atTop,
           ∀ σ₁ σ₂ : ℝ,
           let m := (regularPair p x.rep u).1.1
-          let S := sheets p (π / 2) (sectorWalls p x.rep).1 n
+          let S := sheets p (π / 2) (γ x).sequence n
           let c := Curve.ofFun fun t => pt (S.pos (σ₁ + t * (σ₂ - σ₁)))
           let y := (I k m).2.2.1
           let r := (I k m).2.2.2
@@ -537,7 +544,7 @@ theorem tail_value (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : �
             V k m = p.σ * (S.arg (min t₁ t₂) (max t₁ t₂)
               - L (-(r : ℝ) / 2 : ℝ) ((r : ℝ) / 2 : ℝ)) := by
   set g0 : Curve := Curve.const pole with hg0
-  refine ⟨fun k m => -tailRead p.σ g0 (I k m) m, fun k => ?_, ?_⟩
+  refine ⟨fun k m => -tailRead p.σ g0 (I k m) m, fun k => ?_, fun γ hγ => ?_⟩
   · have h : Measurable fun z : (ℚ × ℚ × ℚ × ℚ) × (ℚ → Option Curve) =>
         tailRead p.σ g0 z.1 z.2 :=
       measurable_from_prod_countable_right fun i => measurable_tailRead _ _ i
@@ -550,32 +557,11 @@ theorem tail_value (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : �
   have harm : ∀ᵐ x ∂wpField p.r, Continuous (regularArms p x.rep u).1.u := by
     filter_upwards [ae_continuation_start p hp.2.2.1 hk4 u (period p.q / 4) h29] with x hx
     exact hx.1.1
-  obtain ⟨a', c', ha', -, -, -, -, hlines⟩ :=
-    exists_measurable_wallLines K p hK hp (fun _ => True) (by simp)
-  filter_upwards [harm, hlines] with x hcont hline n hrun
+  filter_upwards [harm, hγ] with x hcont hline n hrun
   obtain ⟨T, σ, hσm, hσt, he⟩ := hrun
-  set S := sheets p (π / 2) (sectorWalls p x.rep).1 n with hS
+  set S := sheets p (π / 2) (γ x).sequence n with hS
   set a := (regularArms p x.rep u).1 with haa
-  set S0 := a' x with hS0
-  have hS0e : S0 = sheets p (π / 2) (sectorWalls p x.rep).1 0 :=
-    (congrArg Prod.fst hline).symm
-  have hline0 := ha' x
-  rw [← hS0] at hline0
-  have hposn : ∀ t, S.pos t = S0.pos t + (n : ℂ) * (fullTurn : ℂ) * Complex.I := by
-    intro t
-    rw [hS0e, hS]
-    simp [sheets, Passage.logLine, deck]
-    ring
-  have hre : ∀ t, (S.pos t).re = (S0.pos t).re := fun t => by
-    rw [hposn]; simp
-  have hpc : Continuous S.pos := by
-    rw [funext hposn]; exact hline0.cont.add continuous_const
-  have hpi : Function.Injective S.pos := fun s t h => by
-    rw [hposn, hposn] at h; exact hline0.inj (add_right_cancel h)
-  have hbot : Tendsto (fun t => (S.pos t).re) atBot atBot := by
-    simp only [hre]; exact hline0.bot
-  have htop : Tendsto (fun t => (S.pos t).re) atTop atTop := by
-    simp only [hre]; exact hline0.top
+  obtain ⟨hpc, hpi, hbot, htop⟩ := hline n
   have hSI : S.I = univ := by
     refine eq_univ_of_forall fun t => ?_
     obtain ⟨s, hsT, hts⟩ := ((eventually_ge_atTop T).and (hσt.eventually_ge_atTop t)).exists
@@ -775,5 +761,67 @@ theorem tail_value (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : �
   have hL2 : (((r : ℝ) / 2 : ℝ) : ℂ) = (r : ℂ) / 2 := by
     rw [← hcast]; push_cast; ring
   rw [hL1, hL2, hLv]
+/-- **The value of the arm on its far tail is a measurable reading of its samples.** -/
+theorem tail_value (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
+    (I : ℕ → (ℚ → Option Curve) → ℚ × ℚ × ℚ × ℚ) (hI : ∀ k, Measurable (I k))
+    (h29 : type_of% @IGBlueprint.n29_12) :
+    ∃ V : ℕ → (ℚ → Option Curve) → ℝ, (∀ k, Measurable (V k)) ∧
+      ∀ᵐ x ∂wpField p.r, ∀ n : ℤ,
+        (∃ T : ℝ, ∃ σ : ℝ → ℝ, MonotoneOn σ (Ici T) ∧ Tendsto σ atTop atTop ∧
+          ∀ t ≥ T, σ t ∈ (sheets p (π / 2) (sectorWalls p x.rep).1 n).I ∧
+            (regularArms p x.rep u).1.u t
+              = (sheets p (π / 2) (sectorWalls p x.rep).1 n).pos (σ t)) → ∀ᶠ k in atTop,
+          ∀ σ₁ σ₂ : ℝ,
+          let m := (regularPair p x.rep u).1.1
+          let S := sheets p (π / 2) (sectorWalls p x.rep).1 n
+          let c := Curve.ofFun fun t => pt (S.pos (σ₁ + t * (σ₂ - σ₁)))
+          let y := (I k m).2.2.1
+          let r := (I k m).2.2.2
+          let f := fun z : ℂ => localCoord c.slitChart (z + (y : ℝ))
+          (∀ a d : Curve, (regularArms p x.rep u).1.sample (I k m).1 = some a →
+            (regularArms p x.rep u).1.sample (I k m).2.1 = some d → d.after a = c) →
+          (k : ℝ) ≤ σ₁ → σ₁ < σ₂ → Icc σ₁ σ₂ ⊆ S.I →
+          (c.Simple ∧ pole ∉ c.trace ∧ 0 < r ∧ r < |y| ∧
+            (∀ z ∈ closure (halfDisk r), c.slitChart (pt (z + (y : ℝ))) ≠ pole) ∧
+            InjOn (Complex.exp ∘ f) (closure (halfDisk r))) →
+          (∀ z ∈ closure (halfDisk r), ∀ t ∈ S.I,
+            Complex.exp (f z) = Complex.exp (S.pos t) → z.im = 0 ∧ t ∈ Icc σ₁ σ₂) →
+          (I k m).1 < (I k m).2.1 →
+          (regularArms p x.rep u).1.sample (I k m).1 ≠ none →
+          (regularArms p x.rep u).1.sample (I k m).2.1 ≠ none →
+          (∃ L : ℂ → ℂ → ℝ, PairLift (closure (halfDisk r)) f L ∧
+              Tendsto (L (r / 2 * Complex.I)) (𝓝[closure (halfDisk r) \ {(r / 2 * Complex.I : ℂ)}]
+                (r / 2 * Complex.I)) (𝓝 (deriv f (r / 2 * Complex.I)).arg)) ∧
+          ∀ L : ℂ → ℂ → ℝ, (PairLift (closure (halfDisk r)) f L ∧
+              Tendsto (L (r / 2 * Complex.I)) (𝓝[closure (halfDisk r) \ {(r / 2 * Complex.I : ℂ)}]
+                (r / 2 * Complex.I)) (𝓝 (deriv f (r / 2 * Complex.I)).arg)) →
+          ∃ t₁ ∈ S.I, ∃ t₂ ∈ S.I, f (-(r : ℝ) / 2 : ℝ) = S.pos t₁ ∧ f ((r : ℝ) / 2 : ℝ) = S.pos t₂ ∧
+            V k m = p.σ * (S.arg (min t₁ t₂) (max t₁ t₂)
+              - L (-(r : ℝ) / 2 : ℝ) ((r : ℝ) / 2 : ℝ)) := by
+  obtain ⟨V, hV, h⟩ := tail_value_rays K p hK hp u I hI h29
+  refine ⟨V, hV, h (fun x => originRay p (π / 2) x.rep) ?_⟩
+  have hr0 := N21_2.seed_r_pos hp.2.2.1
+  obtain ⟨a', c', ha', -, -, -, -, hlines⟩ :=
+    exists_measurable_wallLines K p hK hp (fun _ => True) (by simp)
+  filter_upwards [hlines] with x hline n
+  intro S
+  set S0 := a' x with hS0
+  have hS0e : S0 = sheets p (π / 2) (sectorWalls p x.rep).1 0 :=
+    (congrArg Prod.fst hline).symm
+  have hline0 := ha' x
+  rw [← hS0] at hline0
+  have hposn : ∀ t, S.pos t = S0.pos t + (n : ℂ) * (fullTurn : ℂ) * Complex.I := by
+    intro t
+    rw [hS0e]
+    show (sheets p (π / 2) (sectorWalls p x.rep).1 n).pos t = _
+    simp [sheets, Passage.logLine, deck]
+    ring
+  have hre : ∀ t, (S.pos t).re = (S0.pos t).re := fun t => by
+    rw [hposn]; simp
+  refine ⟨?_, fun s t h => ?_, ?_, ?_⟩
+  · rw [funext hposn]; exact hline0.cont.add continuous_const
+  · rw [hposn, hposn] at h; exact hline0.inj (add_right_cancel h)
+  · simp only [hre]; exact hline0.bot
+  · simp only [hre]; exact hline0.top
 
 end IGBlueprint.Lib.N46_1
