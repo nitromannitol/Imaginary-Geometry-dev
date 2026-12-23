@@ -97,7 +97,7 @@ def DepartureDesign : Prop :=
             (∃ E : Comparison 1, Comparison.validW E N B δ ∧ E.bands H ∧
               E.before.d = (alt k).reverse ∧ E.alt.d = (J.box κ).F.fixed ∧
               E.shieldsAll (J.box κ).F.rear) ∧
-            (κ = .redraw ∨ κ = .free →
+            (κ = .free →
               (∀ s, J.e.wallValue (J.p.wall s) ≠ 0 → ∃ c, Uses (J.A.edge J.h s) J.e c) →
               ∀ c ∈ (J.box κ).F.K, ∀ u, (J.box κ).F.rear u → (J.box κ).F.segment u = c →
                 (J.box κ).X.longer.beyond (alt k).reverse (r ∘ Side.opp) δ u) ∧
