@@ -6,7 +6,6 @@ import IGBlueprint.Lib.RadSewB
 import IGBlueprint.Lib.N21_1DiskLog
 import IGBlueprint.Lib.N21_1DiskCovariance
 import IGBlueprint.Lib.N34_3_BranchEnds
-import IGBlueprint.Lib.N63_1FinCvd
 import IGBlueprint.RegularStarts
 import IGBlueprint.DiskMean
 
@@ -96,7 +95,7 @@ theorem ae_charts {k : ℝ} (hk : flowing k) (hpg : PlaneGraph (.flow k 0 0)) (s
   exact h n x y x' y' δ η ε δ' η' ε' β β'
 
 /-- a point near `v0 = ‖v0‖ e^{iθ}` lies in the half plane of every angle near `θ` -/
-private theorem re_pos_near {v v0 : ℂ} {β θ : ℝ} (h0 : v0 = (‖v0‖ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
+theorem re_pos_near {v v0 : ℂ} {β θ : ℝ} (h0 : v0 = (‖v0‖ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
     (hβ : |θ - β| ≤ 1 / 4) (hv : ‖v - v0‖ < ‖v0‖ / 2) : 0 < (v * Complex.exp (-(β : ℂ) * Complex.I)).re := by
   set E : ℂ := Complex.exp (-(β : ℂ) * Complex.I) with hE
   have hEn : ‖E‖ = 1 := by
@@ -123,7 +122,7 @@ private theorem re_pos_near {v v0 : ℂ} {β θ : ℝ} (h0 : v0 = (‖v0‖ : �
   rw [Complex.sub_re, Complex.ofReal_re, abs_lt] at h4
   linarith [h4.1]
 
-private theorem argAt_eq {v : ℂ} {β θ : ℝ} (hv : v ≠ 0) (h0 : v = (‖v‖ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
+theorem argAt_eq {v : ℂ} {β θ : ℝ} (hv : v ≠ 0) (h0 : v = (‖v‖ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
     (hβ : |θ - β| ≤ 1 / 4) : argAt β v = θ := by
   have h1 : v * Complex.exp (-(β : ℂ) * Complex.I) =
       (‖v‖ : ℂ) * (Complex.cos ((θ - β : ℝ) : ℂ) + Complex.sin ((θ - β : ℝ) : ℂ) * Complex.I) := by
@@ -139,7 +138,7 @@ private theorem argAt_eq {v : ℂ} {β θ : ℝ} (hv : v ≠ 0) (h0 : v = (‖v�
     ⟨by linarith [Real.pi_gt_three, hb.1], by linarith [Real.pi_gt_three, hb.2]⟩]
   ring
 
-private theorem exp_argAt (β : ℝ) (v : ℂ) :
+theorem exp_argAt (β : ℝ) (v : ℂ) :
     (‖v‖ : ℂ) * Complex.exp ((argAt β v : ℂ) * Complex.I) = v := by
   have h := Complex.norm_mul_exp_arg_mul_I (v * Complex.exp (-(β : ℂ) * Complex.I))
   have hn : ‖v * Complex.exp (-(β : ℂ) * Complex.I)‖ = ‖v‖ := by
@@ -150,7 +149,7 @@ private theorem exp_argAt (β : ℝ) (v : ℂ) :
   rw [Complex.ofReal_add, add_mul, Complex.exp_add, mul_left_comm, h, mul_left_comm, ← Complex.exp_add]
   rw [show (β : ℂ) * Complex.I + -(β : ℂ) * Complex.I = 0 by ring, Complex.exp_zero, mul_one]
 
-private theorem continuousOn_argAt {β : ℝ} {S : Set ℂ} {g : ℂ → ℂ} (hg : ContinuousOn g S)
+theorem continuousOn_argAt {β : ℝ} {S : Set ℂ} {g : ℂ → ℂ} (hg : ContinuousOn g S)
     (h : ∀ u ∈ S, 0 < (g u * Complex.exp (-(β : ℂ) * Complex.I)).re) :
     ContinuousOn (fun u => argAt β (g u)) S := by
   intro u hu
@@ -160,7 +159,7 @@ private theorem continuousOn_argAt {β : ℝ} {S : Set ℂ} {g : ℂ → ℂ} (h
   exact Complex.continuousAt_arg (Or.inl (h u hu))
 
 /-- a continuous real function with `exp (i h) = 1` on a preconnected set which vanishes somewhere is zero -/
-private theorem eq_zero_of_exp {S : Set ℂ} (hS : IsPreconnected S) {h : ℂ → ℝ} (hc : ContinuousOn h S)
+theorem eq_zero_of_exp {S : Set ℂ} (hS : IsPreconnected S) {h : ℂ → ℝ} (hc : ContinuousOn h S)
     (he : ∀ u ∈ S, Complex.exp ((h u : ℂ) * Complex.I) = 1) {u0 : ℂ} (hu0 : u0 ∈ S) (h0 : h u0 = 0) :
     ∀ u ∈ S, h u = 0 := by
   have hz : ∀ u ∈ S, ∃ n : ℤ, h u = n * (2 * π) := by
@@ -208,6 +207,39 @@ private theorem eq_zero_of_exp {S : Set ℂ} (hS : IsPreconnected S) {h : ℂ �
       (show π ∈ Icc (h u0) (h u) from ⟨by rw [h0]; linarith [Real.pi_pos], hle⟩)
     exact (hno w hw).1 hwv
 
+/-- the logarithm of the cover is the logarithm of the ratio of the inverse chart -/
+theorem coverLog_eq_logRatio {W : Angle} (hA : AllGen W) (a : ℝ≥0) :
+    EqOn (radialCoverLog W a) (logRatio D (radialInv W a) (-(a : ℝ))) D := by
+  have hWc : ContinuousOn (fun r : ℝ => W r.toNNReal) (Icc 0 (a : ℝ)) :=
+    (hA.cont.comp continuous_real_toNNReal).continuousOn
+  set L : ℂ → ℂ := logRatio D (radialInv W a) (-(a : ℝ)) with hLdef
+  obtain ⟨hLd, hL0, hLe⟩ := logRatio_radialInv (W := W) (T := a) hWc
+  have hcov := radialCoverLog_spec hA.cont (hA.gen0 a)
+  have h1 : ∀ z ∈ D, Complex.exp (radialCoverLog W a z) = Complex.exp (L z) := by
+    intro z hz
+    rw [hcov.2.2 z (subset_closure hz), hLe z hz]
+  have h2 : ContinuousOn (fun z => (radialCoverLog W a z - L z).im) D :=
+    Complex.continuous_im.comp_continuousOn ((hcov.1.mono subset_closure).sub hLd.continuousOn)
+  have h3 : ∀ z ∈ D, (radialCoverLog W a z - L z).re = 0 := by
+    intro z hz
+    have h4 := congrArg (‖·‖) (h1 z hz)
+    simp only [Complex.norm_exp] at h4
+    rw [Complex.sub_re, Real.exp_injective h4, sub_self]
+  have h4 : ∀ z ∈ D, (((radialCoverLog W a z - L z).im : ℂ)) * Complex.I = radialCoverLog W a z - L z := by
+    intro z hz
+    apply Complex.ext
+    · rw [h3 z hz]; simp
+    · simp
+  have h5 := eq_zero_of_exp (S := D) (convex_ball (0 : ℂ) 1).isPreconnected h2
+    (fun z hz => by rw [h4 z hz, Complex.exp_sub, h1 z hz, div_self (Complex.exp_ne_zero _)])
+    (show (0 : ℂ) ∈ D from Metric.mem_ball_self one_pos)
+    (by rw [hcov.2.1, show L 0 = ((-(a : ℝ) : ℝ) : ℂ) from hL0]; simp)
+  intro z hz
+  have h6 := h4 z hz
+  rw [h5 z hz] at h6
+  simp at h6
+  exact sub_eq_zero.1 h6.symm
+
 set_option maxHeartbeats 1600000 in
 /-- **The clause passes back through the time `τ`.** -/
 theorem clause_of_rest {k s : ℝ} {W : Angle} (hA : AllGen W) {τ t : ℝ≥0} (hτt : τ < t) {Ω : Set ℂ}
@@ -217,8 +249,9 @@ theorem clause_of_rest {k s : ℝ} {W : Angle} (hA : AllGen W) {τ t : ℝ≥0} 
         chi k * (logDeriv D (radialInv W τ) (-(τ : ℝ)) z).im) φ)
     (hy : radialTip W t ∈ Ω) (hyn : radialTip W t ∉ radialTip W '' Icc 0 τ)
     (hch : Charts k s (radialMap W τ) (fun u => -(logDeriv D (radialInv W τ) (-(τ : ℝ)) (radialMap W τ u)).im) Z φ')
-    (hnew : Clause k s (radialMap W τ '' (Ω ∩ radialDomain W τ))
-      (fun n => if Z n ∈ radialDomain W τ then radialMap W τ (Z n) else 0) (shiftW W τ) φ' (t - τ)) :
+    (hnew : radialTip (shiftW W τ) (t - τ) ∈ radialMap W τ '' (Ω ∩ radialDomain W τ) →
+      Clause k s (radialMap W τ '' (Ω ∩ radialDomain W τ))
+        (fun n => if Z n ∈ radialDomain W τ then radialMap W τ (Z n) else 0) (shiftW W τ) φ' (t - τ)) :
     Clause k s Ω Z W φ t := by
   intro N hN e he
   set G : ℂ → ℂ := radialMap W τ with hGdef
@@ -391,7 +424,7 @@ theorem clause_of_rest {k s : ℝ} {W : Angle} (hA : AllGen W) {τ t : ℝ≥0} 
   have he'4 : e' ≤ 1 / 4 := (min_le_right _ _).trans (min_le_left _ _)
   have he'1 : e' ≤ e1 := (min_le_right _ _).trans (min_le_right _ _)
   obtain ⟨n, c', δ', η', ε', β', a', b', hc'r, hδη', hηε', hball', hZ', ha'0, ha's, hsb', hsa', hbs', hβ'near,
-    _, hsubarc⟩ := hnew N' (hN'o.mem_nhds hxN') e' he'
+    _, hsubarc⟩ := hnew (show x ∈ G '' (Ω ∩ U) from ⟨y, ⟨hy, hyU⟩, hGy⟩) N' (hN'o.mem_nhds hxN') e' he'
   have hδη'' : (δ' : ℝ) < η' := by exact_mod_cast hδη'
   have hηε'' : (η' : ℝ) < ε' := by exact_mod_cast hηε'
   -- the point of the new family
@@ -449,31 +482,7 @@ theorem clause_of_rest {k s : ℝ} {W : Angle} (hA : AllGen W) {τ t : ℝ≥0} 
   set L : ℂ → ℂ := logRatio D F (-(τ : ℝ)) with hLdef
   obtain ⟨hLd, hL0, hLe⟩ := logRatio_radialInv (W := W) (T := τ) hWc
   have hθθ : θ = θ' + (L v0).im := by
-    have hcov := radialCoverLog_spec hA.cont hgτ
-    have hEq : EqOn (radialCoverLog W τ) L D := by
-      have h1 : ∀ z ∈ D, Complex.exp (radialCoverLog W τ z) = Complex.exp (L z) := by
-        intro z hz
-        rw [hcov.2.2 z (subset_closure hz), hLe z hz]
-      have h2 : ContinuousOn (fun z => (radialCoverLog W τ z - L z).im) D :=
-        Complex.continuous_im.comp_continuousOn ((hcov.1.mono subset_closure).sub hLd.continuousOn)
-      have h3 : ∀ z ∈ D, (radialCoverLog W τ z - L z).re = 0 := by
-        intro z hz
-        have h4 := congrArg (‖·‖) (h1 z hz)
-        simp only [Complex.norm_exp] at h4
-        rw [Complex.sub_re, Real.exp_injective h4, sub_self]
-      have h4 : ∀ z ∈ D, (((radialCoverLog W τ z - L z).im : ℂ)) * Complex.I = radialCoverLog W τ z - L z := by
-        intro z hz
-        apply Complex.ext
-        · rw [h3 z hz]; simp
-        · simp
-      have h5 := eq_zero_of_exp (S := D) (convex_ball (0 : ℂ) 1).isPreconnected h2
-        (fun z hz => by rw [h4 z hz, Complex.exp_sub, h1 z hz, div_self (Complex.exp_ne_zero _)])
-        (show (0 : ℂ) ∈ D from Metric.mem_ball_self one_pos) (by rw [hcov.2.1, show L 0 = ((-(τ : ℝ) : ℝ) : ℂ) from hL0]; simp)
-      intro z hz
-      have h6 := h4 z hz
-      rw [h5 z hz] at h6
-      simp at h6
-      exact sub_eq_zero.1 h6.symm
+    have hEq : EqOn (radialCoverLog W τ) L D := coverLog_eq_logRatio hA τ
     have hadd := radialCoverTip_add (W := W) hA.cont (s := τ) (t := r) hgτ (hg' r) (hA.gen0 _)
     have hexp : Complex.exp (Complex.I * radialCoverTip W' r) = v0 := radialCoverTip_exp hW'c (hg' r)
     rw [hθdef, hadd]
@@ -660,7 +669,24 @@ theorem clause_of_rest {k s : ℝ} {W : Angle} (hA : AllGen W) {τ t : ℝ≥0} 
       rw [N30_2Trace.trace_ofFun (f := fun u => pt (B u)) (OnePoint.continuous_coe.comp_continuousOn hBc)]
       rintro _ ⟨u, hu, rfl⟩
       exact ⟨B u, hBm hu, rfl⟩
-    have h2 := N60_1Fin.subarc_map h1 hFpt
+    have h2 : ((Curve.ofFun fun u => pt (A u)).map (atInfinity F)).subarc
+        ((Curve.ofFun fun u => pt (B u)).map (atInfinity F)) := by
+      obtain ⟨p, hp, q, hq, e⟩ := h1
+      set Y : Curve := Curve.ofFun fun u => pt (B u)
+      have hK : IsCompact Y.trace := isCompact_Icc.image (N17_2Window.continuous_run Y)
+      set g : RawCurve := N17_2Chart.comp (atInfinity F) Y.rep hFpt fun u => N17_2Chart.rep_mem_trace Y u with hg
+      have hGc : Continuous fun u : ℝ => g (projIcc 0 1 zero_le_one u) := g.continuous.comp continuous_projIcc
+      have e1 : (Y.part p q).map (atInfinity F) =
+          Curve.ofFun fun u => g (projIcc 0 1 zero_le_one (p + (q - p) * u)) := by
+        rw [N17_2Raw.part_map hK subset_rfl hFpt]
+        exact (N17_2Chart.ofFun_eq fun _ => rfl).symm
+      have e2 : Y.map (atInfinity F) = Curve.ofFun fun u => g (projIcc 0 1 zero_le_one u) := by
+        rw [N17_2Chart.map_eq hK subset_rfl hFpt]
+        refine (N17_2Chart.ofFun_eq fun u => ?_).symm
+        rw [projIcc_of_mem zero_le_one u.2]
+      rw [← e, e1, e2]
+      exact N79_1SubarcKit.ofFun_window_subarc (F := fun u => g (projIcc 0 1 zero_le_one u)) hGc.continuousOn
+        hp.1 hq.1 hq.2
     rw [map_ofFun_pt hAc hAm hFc, map_ofFun_pt hBc hBm hFc] at h2
     have eA : (Curve.ofFun fun u => pt (F (A u))) =
         Curve.ofFun fun u => pt (radialTip W ((τ : ℝ) + a' + ((τ : ℝ) + b' - ((τ : ℝ) + a')) * u).toNNReal) := by
@@ -673,10 +699,8 @@ theorem clause_of_rest {k s : ℝ} {W : Angle} (hA : AllGen W) {τ t : ℝ≥0} 
       simp only [hBdef]
       rw [hFG' _ (hin _ (hRσm u.2)).2.2.1]
     rw [eA, eB] at h2
-    have h3 : (Curve.ofFun fun u => pt (R (σ * u))).subarc (Curve.ofFun fun u => pt (R u)) := by
-      have h4 := N79_1SubarcKit.ofFun_window_subarc (F := fun u => pt (R u))
-        (OnePoint.continuous_coe.comp_continuousOn hRc) (α := 0) (β := σ) le_rfl hσ.1.le hσ.2
-      simpa only [sub_zero, zero_add] using h4
-    exact N63_1Fin.subarc_trans h2 h3
+    refine N79_1SubarcKit.subarc_of_subarc_window (F := fun u => pt (R u))
+      (OnePoint.continuous_coe.comp_continuousOn hRc) (α := 0) (β := σ) le_rfl hσ.1.le hσ.2 ?_
+    simpa only [sub_zero, zero_add] using h2
 
 end IGBlueprint.Lib.N79_1FollowedTransfer

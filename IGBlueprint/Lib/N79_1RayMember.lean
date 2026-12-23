@@ -1,4 +1,5 @@
-import IGBlueprint.S28Graph
+import IGBlueprint.S22
+import IGBlueprint.Lib.N28_4Simple
 import IGBlueprint.Lib.CurveBorel
 import IGBlueprint.Lib.N22_1AdmissibleBall
 
@@ -6,7 +7,8 @@ import IGBlueprint.Lib.N22_1AdmissibleBall
 The local ray of node 79.1 exists and is unique almost everywhere. A member is a measurable function of the field in a
 middle disc which gives the ray from a point up to its first exit from a smaller disc, under the flow seed with the zero
 mean on the larger disc. It comes from 22.1 and the plane graph property of 28.3. 28.3 is proved modulo named external
-results (Yu, Proposition 2.1; Wang and Wu, two level lines), and so is `ray_member`. The statements are written in the coordinate centred at the
+results (Yu, Proposition 2.1; Wang and Wu, two level lines), and so is `ray_member` (in `N79_1RayMemberFlow`, so that
+this module does not import 28.3). The statements are written in the coordinate centred at the
 starting point, with the three discs centred at one point `c`.
 -/
 
@@ -114,16 +116,6 @@ theorem ray_member_of_planeGraph (q : ℝ) (hq : flowing q) (hg : PlaneGraph (.f
     (((n22_1 _ (around U z) (fun _ => 0) (N28_3.flow_good q 0 0 hq (flow_zero hq)) hpr).1 _ hVU).2.2
       _ hOU hVO).2 hg
   exact ⟨fun h => f (reduceField _ h), hf.comp (fun _ hs => hs), hpr, hae⟩
-
-/-- **A member.** The plane graph property is 28.3, so this rests on the external results which 28.3 cites. -/
-theorem ray_member (q : ℝ) (hq : flowing q) (c z : ℂ) {d e ε : ℝ} (hz : z ∈ ball c d) (h1 : d < e) (h2 : e < ε) :
-    let V := win (ball c d)
-    let O := win (ball c e)
-    let U := win (ball c ε)
-    ∃ F : Fld (around O z) → Curve, Measurable F ∧ properData (around U z) (fun _ => 0) ∧
-      ∀ᵐ x ∂exitJoint (.flow q 0 0) (fun _ => 0) (around V z) (around U z),
-        F (restrictField (around O z) x.2) = x.1.exitPath (around V z) :=
-  ray_member_of_planeGraph q hq (n28_3 q 0 0 hq (flow_zero hq)).2.2.1 c z hz h1 h2
 
 /-- **Uniqueness.** Two members agree almost everywhere for the law of the data, and so for every law which is
 absolutely continuous with respect to it. -/

@@ -5,7 +5,8 @@ import IGBlueprint.Lib.N24_5RayCore
 import InteractingSLE.Foundations.Topology.PathComplement.Torhorst
 
 /-! Node 78.1, the stub as a hull (lem:singlestub, lem:annobserver). The disc coordinate of the stub
-with its holes is a continuum with locally connected frontier and connected complement in the disc, so
+with its holes is a continuum with locally connected frontier and connected complement in the disc,
+    so
 the ring map exists; a single tip of the line is new. Together with `N78_StubBanks` this gives the
 marked cut of a stub. -/
 
@@ -75,7 +76,8 @@ theorem stub_hull {M : OuterObservation} (hM : M.good) {S : Curve} (h0 : S.start
       LocallyConnectedSpace (frontier (chartSet M S)) := by
   set T := S.trace with hT
   have hTcpt : IsCompact T := isCompact_Icc.image (IGBlueprint.Lib.N17_2Window.continuous_run S)
-  have hTc : IsPreconnected T := isPreconnected_Icc.image _ (IGBlueprint.Lib.N17_2Window.continuous_run S).continuousOn
+  have hTc : IsPreconnected T := isPreconnected_Icc.image _
+      (IGBlueprint.Lib.N17_2Window.continuous_run S).continuousOn
   have hTne : T.Nonempty := ⟨_, 0, unitInterval.zero_mem, rfl⟩
   set C := connectedComponentIn Tᶜ pole with hC
   have hfill : stubFill S = Cᶜ := rfl
@@ -234,7 +236,8 @@ theorem stub_hull {M : OuterObservation} (hM : M.good) {S : Curve} (h0 : S.start
     pt_value fun h => hpT (h ▸ hrun t)
   have hγ : Continuous γ := by
     rw [OnePoint.isOpenEmbedding_coe.isInducing.continuous_iff]
-    refine ((IGBlueprint.Lib.N17_2Window.continuous_run S).comp continuous_subtype_val).congr fun t => (hpγ t).symm
+    refine ((IGBlueprint.Lib.N17_2Window.continuous_run S).comp continuous_subtype_val).congr fun t
+        => (hpγ t).symm
   have hγT : ∀ t, γ t ∈ Tc := fun t => by
     show pt (γ t) ∈ T
     rw [hpγ]; exact hrun t

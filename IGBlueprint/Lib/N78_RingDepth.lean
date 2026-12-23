@@ -1,7 +1,9 @@
 import Mathlib
 
-/-! A ring which contains a long round annulus, winding once, has a large modulus. No modulus theory: the inverse map
-sends the middle circle of a long annulus into a tiny disk away from zero (Cauchy), and a logarithm of the map on the
+/-! A ring which contains a long round annulus, winding once,
+    has a large modulus. No modulus theory: the inverse map
+sends the middle circle of a long annulus into a tiny disk away from zero (Cauchy),
+    and a logarithm of the map on the
 strip then gives a periodic logarithm of the circle. By s1, for node 78.1. -/
 
 set_option autoImplicit false
@@ -59,7 +61,8 @@ theorem inverse_diff {F : ℂ → ℂ} {U Ω : Set ℂ} (hU : IsOpen U) (hpre : 
     · exact h1
   have htend : Tendsto g (𝓝[≠] y0) (𝓝[≠] (g y0)) := by
     refine tendsto_nhdsWithin_iff.2 ⟨(hcont y0 hy0).tendsto.mono_left nhdsWithin_le_nhds, ?_⟩
-    filter_upwards [mem_nhdsWithin_of_mem_nhds (hΩ.mem_nhds hy0), self_mem_nhdsWithin] with y hy hyne
+    filter_upwards [mem_nhdsWithin_of_mem_nhds (hΩ.mem_nhds hy0), self_mem_nhdsWithin] with y hy
+        hyne
     intro h
     exact hyne (by rw [← hFg y hy, h, hFg y0 hy0]; rfl)
   have hpunct : ∀ᶠ y in 𝓝[≠] y0, DifferentiableAt ℂ g y := by
@@ -225,8 +228,10 @@ theorem osc {g : ℂ → ℂ} {r1 r2 : ℝ} (h1 : 0 < r1) (h4 : 4 * r1 ≤ r2)
 
 def ann (m : ℝ) : Set ℂ := {z | Real.exp (-m) < ‖z‖ ∧ ‖z‖ < 1}
 
-/-- If a ring of modulus `m` is mapped onto a set which misses zero and contains a long round annulus, `m` is large. -/
-theorem depth {F : ℂ → ℂ} {Ω : Set ℂ} {m D r1 r2 : ℝ} (hm : 0 < m) (hd : DifferentiableOn ℂ F (ann m))
+/-- If a ring of modulus `m` is mapped onto a set which misses zero and contains a long round
+    annulus, `m` is large. -/
+theorem depth {F : ℂ → ℂ} {Ω : Set ℂ} {m D r1 r2 : ℝ} (hm : 0 < m)
+    (hd : DifferentiableOn ℂ F (ann m))
     (hb : BijOn F (ann m) Ω) (h0 : (0 : ℂ) ∉ Ω) (h1 : 0 < r1) (h4 : 4 * r1 ≤ r2)
     (hA : ∀ z : ℂ, r1 ≤ ‖z‖ → ‖z‖ ≤ r2 → z ∈ Ω) (hs : 16 * √(r1 / r2) < Real.exp (-D)) :
     D < m := by
