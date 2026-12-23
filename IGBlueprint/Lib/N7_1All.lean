@@ -5,7 +5,7 @@ import IGBlueprint.Lib.N7_1Check
 import IGBlueprint.Lib.N7_1Norm
 import IGBlueprint.Lib.N4_5I
 import IGBlueprint.Lib.N5_2S
-import IGBlueprint.External.WangWuLevel
+import IGBlueprint.Lib.ExtWangWuLevelFinal
 
 /-!
 # Node 7.1: reversal of the chord at `κ = 4`
@@ -16,12 +16,12 @@ IG.tex 2691-2692. Let `w` be legal and `h` a field with the law `w.field 4`.
   the flow-line word of `w`, which is the chordal law of `w` (`N7_1N.norm_word`).
 * The negated exchanged field `pullAdd hWin (z ↦ -z⁻¹) 0 (-h)` has the boundary data of `w.check`
   (`N7_1F.gff_check`); its flow line from `0` has the chordal law of `w.check`.
-* By Wang–Wu's level-line reversal (External `WangWuLevel.level_line_reversal`), the two traces
+* By Wang–Wu's level-line reversal (`ExtWangWuLevel.level_line_reversal`), the two traces
   agree after `exchange`. Both curves are simple from `0` to `∞` (`N4_5I.C3a`), so the second is
   the exchanged reversal of the first (`N7_1C.changeEnds_eq`).
 
 Hence `reverseLaw (chordal 4 w) = chordal 4 w.check` for every legal word (`reversal_four`). This
-uses the External statement `WangWuLevel.level_line_reversal`.
+uses `ExtWangWuLevel.level_line_reversal`.
 -/
 
 set_option autoImplicit false
@@ -69,7 +69,7 @@ theorem reversal_four (w : Word) (hw : w.legal) : reverseLaw (chordal 4 w) = cho
     exact N7_1F.gff_check 4 w hw.1
   obtain ⟨X, hX, hXm, hXl⟩ := N7_1L.boundaryLine_of hk (N7_1H.stepsOf_valid 4 w) hB hh
   obtain ⟨Y, hY, hYm, hYl⟩ := N7_1L.boundaryLine_of hk (N7_1H.stepsOf_valid 4 w.check) hB' hh'
-  have hrev := External.WangWuLevel.level_line_reversal (w.field 4) (N7_1H.stepsOf 4 w)
+  have hrev := ExtWangWuLevel.level_line_reversal (w.field 4) (N7_1H.stepsOf 4 w)
     (N7_1H.stepsOf 4 w.check) (N7_1H.stepsOf_valid 4 w) (N7_1H.stepsOf_valid 4 w.check) id X Y hX hY
   have hgX := ae_good hw hXm (hXl.trans hchB)
   have hgY := ae_good hwc hYm (hYl.trans hchB')

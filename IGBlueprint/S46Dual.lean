@@ -1,6 +1,12 @@
 import IGBlueprint.S46DualData
 import IGBlueprint.OccupiedStrip
 import IGBlueprint.S45Driver
+import IGBlueprint.Lib.N46_3FinRdXEnd
+import IGBlueprint.Lib.N33_2_MarkedSplit
+import IGBlueprint.S34Inward
+import IGBlueprint.S42Occupied
+import IGBlueprint.S44Order
+import IGBlueprint.S46Strip
 
 set_option autoImplicit false
 noncomputable section
@@ -24,6 +30,6 @@ theorem n46_3 (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) :
         frontier a.trace = L.packedLine.trace ∪ R.packedLine.trace ∧
         a.trace = strictRanges D p x.rep ∧
         (a.map expPacked).trace = strictPhysical D p x.rep := by
-  sorry
+  exact (Lib.N46_3Fin.n46_3_of_nodes n34_2 n42_4 n44_3 Lib.N33_2.MarkedSplit n46_1) K p hK hp
 
 end IGBlueprint

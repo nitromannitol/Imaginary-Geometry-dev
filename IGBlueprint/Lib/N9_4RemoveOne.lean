@@ -744,7 +744,7 @@ theorem good_of_cut {k : ℝ} (hk : ordinary k) (hr : RedrawCont k) {p : Profile
       rw [hh']
       simp only
       rw [min_eq_right this.2, max_eq_right this.1]
-    have hsmR : StronglyMeasurable (fun S => ∫ c, Φ (S, c) ∂R S) :=
+    have hsmR : StronglyMeasurable (fun S => ∫ c, Φ (S, c) ∂ R S) :=
       (Φ.continuous.stronglyMeasurable).integral_kernel_prod_right' (κ := R)
     -- integrals of `Φ` against the cut laws
     have hcutid : ∀ n, ∫ x, Φ x ∂(Jn n).map τ = ∫ S, h S ∂νn n ∧ AEStronglyMeasurable h (νn n) := by
@@ -759,9 +759,9 @@ theorem good_of_cut {k : ℝ} (hk : ordinary k) (hr : RedrawCont k) {p : Profile
       haveI := hRnM
       have e1 : (Jn n).map τ = νn n ⊗ₘ Rn :=
         map_eq_of_given (hJngood n) Rn hRn
-      have hae : (fun S => ∫ c, Φ (S, c) ∂Rn S) =ᵐ[νn n] h :=
+      have hae : (fun S => ∫ c, Φ (S, c) ∂ Rn S) =ᵐ[νn n] h :=
         hRn.mono fun S hS => by simp only [hh, hS]
-      have hsmRn : StronglyMeasurable (fun S => ∫ c, Φ (S, c) ∂Rn S) :=
+      have hsmRn : StronglyMeasurable (fun S => ∫ c, Φ (S, c) ∂ Rn S) :=
         (Φ.continuous.stronglyMeasurable).integral_kernel_prod_right' (κ := Rn)
       refine ⟨?_, hsmRn.aestronglyMeasurable.congr hae⟩
       rw [e1, Measure.integral_compProd (Φ.integrable _)]

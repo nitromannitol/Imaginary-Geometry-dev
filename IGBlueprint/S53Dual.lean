@@ -7,6 +7,10 @@ import IGBlueprint.Lib.N53_1Fin
 import IGBlueprint.S34Inward
 import IGBlueprint.S34Cells
 import IGBlueprint.S36Jordan
+import IGBlueprint.Lib.N53_5Fin
+import IGBlueprint.S40Gaps
+import IGBlueprint.S42First
+import IGBlueprint.S46Dual
 
 set_option autoImplicit false
 noncomputable section
@@ -26,6 +30,6 @@ theorem n53_4 (K : ℝ) (p : Seed) (hK : narrow K) (hp : p.sector K) :
 coincident projected rays. The two lifts remain distinguished. -/
 theorem n53_5 (K : ℝ) (p : Seed) (hp : p.sector K) :
     conicalConclusion K p := by
-  sorry
+  exact (Lib.N53_5Fin.n53_5_of n40_4 n42_2 n46_3 n53_4) K p hp
 
 end IGBlueprint

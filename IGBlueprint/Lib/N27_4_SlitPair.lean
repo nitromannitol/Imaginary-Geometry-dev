@@ -47,7 +47,7 @@ theorem slit_pair {k d : ℝ} (hk : flowing k) (hd : 0 < d) (s t : ℝ≥0) :
   have mT : Measurable T := N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk mF)
   obtain ⟨A, M, hA, hM, hAu, hAs, hAl, -⟩ := slit_field hk.1 (refWordL_legal hk hd) s f3
   have hlaw : P.map (fun h => shift h (-d)) = R.field k := (shift_hasLaw_refWordR hk hd).2
-  have g4 : ∀ᵐ h ∂R.field k, let a := N62_4.uniformStageGraph ((k, R), h)
+  have g4 : ∀ᵐ h ∂ R.field k, let a := N62_4.uniformStageGraph ((k, R), h)
       a.generated ∧ Continuous a.W ∧ a.W 0 = 0 ∧ a.life = ⊤ := by
     rw [← hlaw]
     exact AeFactor.ae_map_of_ae mF f4

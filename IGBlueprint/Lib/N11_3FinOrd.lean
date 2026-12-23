@@ -151,9 +151,6 @@ theorem Pr.duo (h : Pr P P' N B δ) : Duo (Dc P P') (nc P.d) (nc P'.d) where
   u z hz := (nc_cht h.v.1).up z hz.1
   u' z hz := (nc_cht h.v'.1).up z hz.2
 
-theorem Pr.gf_dc (h : Pr P P' N B δ) (i : Fin n) {z : ℂ} (hz : z ∈ box J 0 1) : gf P i z ∈ Dc P P' :=
-  ⟨gf_mem h.v i hz, by rw [gf_congr h.pl i hz]; exact gf_mem h.v' i hz⟩
-
 /-- The point of the core in the plane. -/
 def ce (P : Partition n) (z : ℂ) : ℂ := value (P.core (pt z))
 
@@ -174,109 +171,5 @@ theorem ce_cont (h : P.valid N B δ) : ContinuousOn (ce P) H := fun z hz => by
     ((core_cont h).mono subset_closure).comp pt_open.continuous.continuousOn (mapsTo_image _ _) z hz
   refine (N4_5.continuousAt_value ?_).comp_continuousWithinAt h1
   rw [(ce_mem h hz).2]; exact OnePoint.coe_ne_infty _
-
-/-- **Zero is an access from the center of each gate.** -/
-theorem Pr.zero (h : Pr P P' N B δ) (i : Fin n) :
-    ∃ γ, Acc (Dc P P') (nc P.d) (nc P'.d) (gf P i rCenter) γ 0 0 := by
-  have hv : ∀ t ∈ Ico (0 : ℝ) 1, (Complex.I * (1 - t) : ℂ) ∈ H := fun t ht => by
-    show 0 < (Complex.I * (1 - t) : ℂ).im
-    simp; exact ht.2
-  have hmem : ∀ z ∈ H, fc P.d (ce P z) ∈ Dc P P' := fun z hz =>
-    ⟨mem_image_of_mem _ (ce_mem h.v hz).1, by rw [h.ce_eq hz]; exact mem_image_of_mem _ (ce_mem h.v' hz).1⟩
-  have hc : ContinuousOn (fun z => fc P.d (ce P z)) H :=
-    (fc_diff h.v.1).continuousOn.comp (ce_cont h.v) fun z hz => (ce_mem h.v hz).1
-  have hlim : ∀ {Q : Partition n}, Q.valid N B δ → Tendsto (fun t : ℝ => ce Q (Complex.I * (1 - t))) (𝓝[<] 1)
-      (𝓝 ((0 : ℝ) : ℂ)) := fun {Q} hQ => by
-    have h0 : pt 0 ∈ closure half := by
-      have h1 : (0 : ℂ) ∈ closure H := by
-        have : closure H = {z : ℂ | 0 ≤ z.im} := Complex.closure_setOfPred_lt_im 0
-        rw [this]; simp
-      exact image_closure_subset_closure_image pt_open.continuous (mem_image_of_mem _ h1)
-    have h1 : ContinuousAt value (Q.core (pt 0)) := N4_5.continuousAt_value (by
-      rw [core_zero hQ]; exact OnePoint.coe_ne_infty _)
-    have h2 : Tendsto (fun t : ℝ => pt (Complex.I * (1 - t))) (𝓝[<] 1) (𝓝[closure half] (pt 0)) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-      · have : ContinuousAt (fun t : ℝ => pt (Complex.I * (1 - t))) 1 :=
-          pt_open.continuous.continuousAt.comp (by fun_prop)
-        have h := this.tendsto
-        norm_num at h
-        exact h.mono_left nhdsWithin_le_nhds
-      · filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one (α := ℝ)))] with t ht ht'
-        exact subset_closure (mem_image_of_mem _ (hv t ⟨le_of_lt ht', ht⟩))
-    have h3 := h1.tendsto.comp ((core_cont hQ _ h0).tendsto.comp h2)
-    rw [core_zero hQ, value_pt, ← Complex.ofReal_zero] at h3
-    exact h3
-  have hacc : Acc (Dc P P') (nc P.d) (nc P'.d) (fc P.d (ce P (Complex.I * (1 - (0 : ℝ)))))
-      (fun t => fc P.d (ce P (Complex.I * (1 - t)))) 0 0 := by
-    refine ⟨hc.comp (f := fun t : ℝ => (Complex.I * (1 - t) : ℂ)) (by fun_prop) hv, by simp, fun t ht => hmem _ (hv t ht), ?_, ?_⟩
-    · refine (hlim h.v).congr' ?_
-      filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one (α := ℝ)))] with t ht ht'
-      exact (nc_fc h.v.1 (ce_mem h.v (hv t ⟨le_of_lt ht', ht⟩)).1).symm
-    · refine (hlim h.v').congr' ?_
-      filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one (α := ℝ)))] with t ht ht'
-      have ht0 := hv t ⟨le_of_lt ht', ht⟩
-      show ce P' _ = nc P'.d (fc P.d (ce P _))
-      rw [h.ce_eq ht0, nc_fc h.v'.1 (ce_mem h.v' ht0).1]
-  refine acc_pre ?_ hacc
-  have hz0 : (⟨-1, 1 / 2⟩ : ℂ) ∈ box J 0 1 := ⟨mem_J.2 (by norm_num), by norm_num, by norm_num⟩
-  obtain ⟨y, ⟨w, hw, rfl⟩, hy⟩ := (h.v.2.2.2.2.2.2 i ⟨-1, 1 / 2⟩ (rect_eq ▸ hz0)).2 (by norm_num)
-  have h1 : ce P w = gp P i ⟨-1, 1 / 2⟩ := by unfold ce gp; rw [hy]
-  have hp : gf P i ⟨-1, 1 / 2⟩ ∈ (fun z => fc P.d (ce P z)) '' H := ⟨w, hw, by
-    simp only; rw [h1, gf_eq h.v i (box_tall hz0)]⟩
-  refine JoinedIn.trans (y := gf P i ⟨-1, 1 / 2⟩) ?_ ?_
-  · exact joined h.duo.op ((convex_box (convex_Ioo _ _) 0 1).isPreconnected.image _ (gf_diff h.v i).continuousOn)
-      (by rintro _ ⟨z, hz, rfl⟩; exact h.gf_dc i hz) (mem_image_of_mem _ center_box) (mem_image_of_mem _ hz0)
-  · exact joined h.duo.op ((convex_halfSpace_im_gt 0).isPreconnected.image _ hc)
-      (by rintro _ ⟨z, hz, rfl⟩; exact hmem z hz) hp (mem_image_of_mem _ (hv 0 ⟨le_rfl, zero_lt_one⟩))
-
-/-- **The points of the rails are accesses.** -/
-theorem Pr.rail (h : Pr P P' N B δ) (i : Fin n) {p : ℂ} (h1 : p.re ∈ J) (h2 : p.im = 0 ∨ p.im = 1) :
-    ∃ γ, Acc (Dc P P') (nc P.d) (nc P'.d) (gf P i rCenter) γ (gp P i p).re (gp P' i p).re := by
-  have hbx : ∀ t ∈ Ico (0 : ℝ) 1, rCenter + t * (p - rCenter) ∈ box J 0 1 := fun t ht => by
-    have a1 := mem_J.1 h1
-    have ha : rCenter.re = 0 ∧ rCenter.im = 1 / 2 := by constructor <;> simp [rCenter]
-    refine ⟨mem_J.2 ?_, ?_⟩
-    · have : (rCenter + t * (p - rCenter)).re = t * p.re := by simp [ha.1]
-      rw [this, abs_mul, abs_of_nonneg ht.1]
-      exact (mul_le_of_le_one_left (abs_nonneg _) ht.2.le).trans_lt a1
-    · have : (rCenter + t * (p - rCenter)).im = 1 / 2 + t * (p.im - 1 / 2) := by simp [ha.2]
-      rw [this]
-      have := ht.1; have := ht.2
-      rcases h2 with h2 | h2 <;> rw [h2] <;> constructor <;> linarith
-  have hlim : ∀ {Q : Partition n}, Q.valid N B δ → Tendsto (fun t : ℝ => gp Q i (rCenter + t * (p - rCenter))) (𝓝[<] 1)
-      (𝓝 (((gp Q i p).re : ℝ) : ℂ)) := fun {Q} hQ => by
-    have e : (((gp Q i p).re : ℝ) : ℂ) = gp Q i p :=
-      Complex.ext (by simp) (by rw [Complex.ofReal_im, (gp_rail hQ i).real p h1 h2])
-    rw [e]
-    refine (((gp_rail hQ i).cont p (rail_tall h1 h2)).mono box_tall).tendsto.comp
-      (tendsto_nhdsWithin_iff.2 ⟨seg_tend _ _, ?_⟩)
-    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one (α := ℝ)))] with t ht ht'
-    exact hbx t ⟨le_of_lt ht', ht⟩
-  refine ⟨fun t => gf P i (rCenter + t * (p - rCenter)), ⟨?_, by simp, fun t ht => h.gf_dc i (hbx t ht), ?_, ?_⟩⟩
-  · exact (gf_diff h.v i).continuousOn.comp (f := fun t : ℝ => rCenter + t * (p - rCenter)) (by fun_prop) hbx
-  · refine (hlim h.v).congr' ?_
-    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one (α := ℝ)))] with t ht ht'
-    exact (nc_gf h.v i (hbx t ⟨le_of_lt ht', ht⟩)).symm
-  · refine (hlim h.v').congr' ?_
-    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one (α := ℝ)))] with t ht ht'
-    show _ = nc P'.d (gf P i _)
-    rw [gf_congr h.pl i (hbx t ⟨le_of_lt ht', ht⟩), nc_gf h.v' i (hbx t ⟨le_of_lt ht', ht⟩)]
-
-theorem Pr.rail_sg (h : Pr P P' N B δ) (i : Fin n) {p : ℂ} (h1 : p.re ∈ J) (h2 : p.im = 0 ∨ p.im = 1) :
-    Sg (gp P i p).re (gp P' i p).re ∧ P.d.w.heights k (gp P i p).re = P'.d.w.heights k (gp P' i p).re := by
-  have hr : p ∈ withRails \ rect := ⟨withRails_eq ▸ rail_tall h1 h2, by
-    rw [rect_eq]; rintro ⟨-, h3, h4⟩; rcases h2 with h | h <;> linarith⟩
-  have h3 := h.rd i p hr
-  refine ⟨?_, same_heights h.v h.v' i h1 h2 h3⟩
-  obtain ⟨s, a1, a2, a3⟩ := rail_pt h.v i h1 h2
-  obtain ⟨s', a1', a2', a3'⟩ := rail_pt h.v' i h1 h2
-  rw [a2, a2'] at h3
-  rcases h3 with ⟨hs, -⟩ | ⟨hs, -⟩ | ⟨t, x, hx, y, hy, e1, e2, e3⟩
-  · exact absurd hs (OnePoint.coe_ne_infty _)
-  · have h0 : (gp P i p).re = 0 := realPt_inj (hs.trans (by simp [realPt]))
-    rw [h0] at a1
-    have : (0 : ℝ) < s.sign * 0 := a1
-    simp at this
-  · rw [realPt_inj e1, realPt_inj e2]; exact Sg.of_ray hx hy
 
 end IGBlueprint.Lib.N11_3Fin

@@ -3,7 +3,7 @@ import IGBlueprint.Lib.N5_3PairOrder
 import IGBlueprint.Lib.N5_3PocketField
 import IGBlueprint.Lib.N5_3NormalizedHolder
 import IGBlueprint.Lib.N7_1Field
-import IGBlueprint.External.WangWuLevel
+import IGBlueprint.Lib.ExtWangWuLevelTwo
 
 set_option autoImplicit false
 noncomputable section
@@ -14,8 +14,8 @@ namespace IGBlueprint.Lib.N5_3
 open IGBlueprint
 
 /-- Wang--Wu's actual adjacent level-line coupling gives the holder rectangle
-at four for raywise legal finite words. Uses the independently reviewed
-External.WangWuLevel.two_level_lines carrier. -/
+at four for raywise legal finite words. Uses
+ExtWangWuLevel.two_level_lines. -/
 theorem level_rectangle {d : ℝ} (hd : 0 < d) {w v : Word}
     (hw : w.legal) (hv : v.legal) (hrw : Raywise w) (hrv : Raywise v)
     (h : DiffBy 4 d w v) {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :
@@ -75,7 +75,7 @@ theorem level_rectangle {d : ℝ} (hd : 0 < d) {w v : Word}
     have hp := mul_pos hlam (show 0 < w.cum .left 0+2 by linarith [hw.2 .left 0 le_rfl])
     dsimp [a]
     nlinarith
-  obtain ⟨hXY,hYX⟩ := External.WangWuLevel.two_level_lines P a b (-d) 0 (by linarith) hlo hhi id Y X hY hX
+  obtain ⟨hXY,hYX⟩ := ExtWangWuLevel.two_level_lines P a b (-d) 0 (by linarith) hlo hhi id Y X hY hX
   have hxLaw : HasLawOn P X (chordal 4 W) := by
     refine ⟨measurable_fst.comp_aemeasurable hX.1,?_⟩
     rw [←N4_5ZT.paired_fst hk.1 hoW,←hX.2,AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable hX.1]

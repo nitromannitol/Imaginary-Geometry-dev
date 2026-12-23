@@ -1,13 +1,13 @@
-import IGBlueprint.Lib.N11_1FinRow
+import IGBlueprint.Lib.N11_1FinGeo
+import IGBlueprint.Lib.N11_1FinLoc
 import IGBlueprint.Lib.N11_1FinMeanB
 import IGBlueprint.Lib.N11_1FinCur
 import IGBlueprint.Lib.N11_1FinAffB
 import IGBlueprint.Lib.N2_8
 
-/-! # Node 11.1: the remaining statements
-
-`N11_1FinAsm` proves the frozen statement from the seven propositions `Start`, `PhaseOne`, `Step`, `Finish`,
-`CapDensity`, `Readout`, `Uniform`, `Unvisited`, `Matched` of this file. -/
+/-!
+ # Node 11.1: the remaining statements
+-/
 
 set_option autoImplicit false
 noncomputable section

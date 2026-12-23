@@ -11,8 +11,8 @@ Mirror of cards 143 and 144 for the right ray.
 * `region_eq_pocket_side`: the side-generic form of `region_eq_pocket`.
 * `isBetween_pocket_right`, `betweenChart_right`, `betweenChart_strip_right`.
 * `pmR`, `abs_pmR_le`, `pmR_mono`, `ordered_rechart_right`, `cum_rechart_right`.
-* **`holder_eq_shoreLaw_right`** and **`pair_given_right`**: the right clause of `Bichord` for the
-  pair of flow lines.
+* **`holder_eq_shoreLaw_right`**: the right clause of `Bichord` for the pair of flow lines,
+  `pair_given_right` in `Lib/N14_1PairReads`, rests on it.
 -/
 
 set_option autoImplicit false
@@ -630,24 +630,5 @@ theorem holder_eq_shoreLaw_right {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.order
       · exact hpos r hr
       · exact cum_zero_of_pos hpos
   rw [hA, hB, chordal_eq_of_cum hk (N61_1.ordered_wdil ha hW') hv.1 hcum]
-
-/-- **The right clause of `Bichord` for the pair of flow lines.** -/
-theorem pair_given_right {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
-    (h4 : k = 4 → Raywise (w.more 0 2) ∧ Raywise (w.more 2 0)) :
-    Given (pairLaw k w) Prod.fst Prod.snd
-      (fun x => shoreLaw k w x (alongRay .right) false true) := by
-  obtain ⟨K1, hK1, hR1⟩ := (pair_reads hk hw h4).1
-  have hL := measurable_pathL hk.1 hw.1
-  have hR := measurable_pathR hk.1 hw.1
-  have hlawL : ((w.more 0 2).field k).map (pathL k w) = chordal k (w.more 0 2) := by
-    rw [← (pair_marginals hk.1 hw.1).1, pairLaw, Measure.map_map measurable_fst (hL.prodMk hR)]
-    rfl
-  have h1 := given_fst hK1
-  have h2 := given_kernel_congr h1
-    (K' := fun x => shoreLaw k w x (alongRay .right) false true) (by
-      rw [hlawL] at hR1 ⊢
-      filter_upwards [hR1, ae_left_path hk hw] with L hLL hgood
-      exact holder_eq_shoreLaw_right hk.1 hw.1 hgood.1 hgood.2.1 hLL.1)
-  exact given_map (hL.prodMk hR) measurable_fst measurable_snd h2
 
 end IGBlueprint.Lib.N14_1

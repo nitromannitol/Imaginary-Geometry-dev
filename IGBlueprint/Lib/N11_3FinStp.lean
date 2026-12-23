@@ -1,4 +1,13 @@
-import IGBlueprint.Lib.N11_1RepTop
+import IGBlueprint.Lib.N11_1RepAsmC
+import IGBlueprint.Lib.N11_1FinStaCap
+import IGBlueprint.Lib.N42_1FinCum
+import IGBlueprint.Lib.N11_1FinOne
+import IGBlueprint.Lib.N11_1FinStp
+import IGBlueprint.Lib.N11_1FinFin
+import IGBlueprint.Lib.N11_1FinCap
+import IGBlueprint.Lib.N11_1RepConv
+import IGBlueprint.Lib.N11_1RepRead
+import IGBlueprint.Lib.N11_1RepNear
 import IGBlueprint.Lib.N15_4FinStop
 
 /-! # Node 11.3: the physical law up to the first hit of a set is the law of the records

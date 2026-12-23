@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N16_2
 import IGBlueprint.Lib.N3_2Orders
-import IGBlueprint.S03
+import IGBlueprint.S03Data
 
 /-! Zero seed weights do not affect the stage law. Consequently the
 physical reversal and the exchanged one-sided law follow from the

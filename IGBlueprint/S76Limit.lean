@@ -1,6 +1,7 @@
 import IGBlueprint.S76LimitData
 import IGBlueprint.Lib.N76_11
 import IGBlueprint.Lib.N76_10Fin
+import IGBlueprint.Lib.N76_9Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -20,7 +21,7 @@ theorem n76_5 (γ W : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
     (hq : hasBeadDensities γ (((zipperOrientedLaw γ W).prod P).map D) q)
     (hK : ∀ T ℓ, T ∈ Icc 1 2 → ℓ ∈ Icc 1 2 →
       ∃ R A, bridgeBeads γ T ℓ (((zipperOrientedLaw γ W).prod P).map D) q R ∧
-        K (T,ℓ) = R.map A ∧ ∀ᵐ X ∂R, diagonalWeld γ ℓ X T (A X))
+        K (T,ℓ) = R.map A ∧ ∀ᵐ X ∂ R, diagonalWeld γ ℓ X T (A X))
     (φ : ℝ → ℝ) (hφ : ContDiff ℝ (⊤ : WithTop ℕ∞) φ ∧ (∀ x, 0 ≤ φ x) ∧
       HasCompactSupport φ ∧ tsupport φ ⊆ Ioo 0 1 ∧ ∫ x, φ x = 1) :
     let J := ((zipperOrientedLaw γ W).prod P).prod (normalize (volume.restrict (Icc 1 2)))
@@ -62,12 +63,13 @@ theorem n76_8 (K ρ μ : ℝ) (hK : 8 < K) (hρ : K/2-4 ≤ ρ) :
             (windingReadout A n-(2*n)*2*K*b/(r+2))/Real.sqrt (2*n))) N) ∧
     let p : Seed := ⟨dual K,(ρ+2)*lam K/lam (dual K)-2,-Real.sqrt K*μ⟩
     let P := wpField p.r
-    let Z := fun x : WPField p.r => wallLines p (sectorWalls p x.rep)
+    let F := sectorField p
+    let Z := fun x : WPField p.r => wallLines p (sectorWalls p (F x))
     let B := fun x => ((Z x).1.packedLine,(Z x).2.packedLine)
     let T := fun x => (logReverse (B x).2,logReverse (B x).1)
     let pr := fun c : Curve × Curve => (c.1.map expPacked,c.2.map expPacked)
     (P.map (pr ∘ T) = P.map (pr ∘ B)) ∧
-    Conditional P T (fun x => logReverse (highStrip K p x.rep))
+    Conditional P T (fun x => logReverse (highStrip K p (F x)))
       (fun z J => ∃ f, occupiedBetween f z.1 z.2 ∧ J = inChart f (chordal K .bare)) := by
   sorry
 
@@ -85,7 +87,7 @@ theorem n76_9 (p : Seed) (hp : p.good) (hq : p.q < 4) :
       let f := fun X => Real.exp (-p.b*(m X z-m X 0)-p.b^2*z/2)
       HasLawOn (weight R f) (fun X => X.past z)
         ((radial p.q (p.b/Real.sqrt p.q) a).map (fun X => X.past z)) := by
-  sorry
+  exact Lib.N76_9Fin.corrected p hp hq
 
 theorem n76_10 :
     ∃ C > (0 : ℝ), ∀ X : Radial, X.valid → X.life = ⊤ →

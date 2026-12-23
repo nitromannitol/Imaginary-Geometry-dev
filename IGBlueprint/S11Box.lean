@@ -1,6 +1,6 @@
 import IGBlueprint.S11BoxData
 import IGBlueprint.BoxData
-import IGBlueprint.Lib.N11_3Fin
+import IGBlueprint.Lib.N11_3Wid
 
 set_option autoImplicit false
 noncomputable section
@@ -19,6 +19,6 @@ theorem n11_3 (k δ B H : ℝ) (hk : ordinary k) (hd : 0 < δ) (hB : 0 < B) (hH 
     (hq : F.fixed.launch ∉ F.box.w) :
     ∃ p M : ℝ, 0 < p ∧ 0 < M ∧
       F.arrivals k r N B δ H p M ∧ F.departures k r N B δ H p M := by
-  exact Lib.N11_3Fin.n11_3_corrected k δ B H hk hd hB hH N r hr F hf hq
+  exact Lib.N11_3Wid.n11_3_wide k δ B H hk hd hB hH N r hr F hf hq
 
 end IGBlueprint

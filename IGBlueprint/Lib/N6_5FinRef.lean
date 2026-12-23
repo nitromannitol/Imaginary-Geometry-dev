@@ -2,7 +2,17 @@ import IGBlueprint.Lib.N6_5FinTwo
 import IGBlueprint.Lib.N7_1Check
 import IGBlueprint.Lib.N7_1
 import IGBlueprint.Lib.N5_2Ready
-import IGBlueprint.S06
+import IGBlueprint.Ends
+import IGBlueprint.Lib.N6_2Germ
+import IGBlueprint.Lib.N6_1Final
+import IGBlueprint.Lib.Koebe
+import IGBlueprint.Lib.N6_6Compose
+import IGBlueprint.Lib.N4_5Completed
+import IGBlueprint.Lib.N3_2Orders
+import IGBlueprint.Lib.N6_3Hid
+import IGBlueprint.Lib.N6_4Hloc
+import IGBlueprint.Lib.N6_3Root
+import IGBlueprint.Lib.N6_5Complete
 
 /-!
 # Node 6.5: the two-end reference
@@ -265,7 +275,7 @@ theorem far_of_early {σ : Side} {c : Curve} (hc : Good c)
 
 theorem ae_early {k : ℝ} {w : Word} {σ : Side} (hk : flowing k) (hw : w.legal)
     (h : w.cum σ 0 < avoid k) : ∀ᵐ c ∂chordal k w, c ∈ Early σ := by
-  filter_upwards [n6_2 k w σ (flow_ordinary hk) (N5_2.ready_of_legal hw) h] with c hc
+  filter_upwards [IGBlueprint.Lib.N6_2Germ.n6_2_full k w σ (flow_ordinary hk) (N5_2.ready_of_legal hw) h] with c hc
   refine early_iff.2 fun ε hε => ?_
   obtain ⟨t, ht, hr⟩ := hc ε hε
   exact ⟨t, ⟨ht.1.le, ht.2.trans_le (min_le_right _ _)⟩, ht.2.trans_le (min_le_left _ _), hr⟩
