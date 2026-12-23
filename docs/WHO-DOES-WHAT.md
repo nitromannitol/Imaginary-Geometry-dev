@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 23:04 US Eastern, by group L.
+Last change: 2026-12-22, 23:05 US Eastern, by group L.
 
 ## Rules
 
@@ -131,6 +131,9 @@ this is a claim, not a merged proof. The transfer has started.
 | 71.5 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
 | 71.6 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
 | 71.7 | in work; seems not to need 71.1 |
+| 12.2 | in work, from 11.4 (group A) |
+| 13.5 | in work, from 12.2 |
+| 71.4 | in work; seems to follow from 29.1 and 29.2 without 53.5 and 71.1 |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
