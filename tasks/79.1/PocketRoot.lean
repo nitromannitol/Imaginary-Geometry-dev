@@ -92,12 +92,16 @@ def XLines (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (c ε x : �
     (((I.edgeSteps p c ε).line p.q (-(x:ℝ)) (pathAngle p s) g).through (IGBlueprint.Lib.N79_1Edge.halfD c ε)ᶜ).map
       (fun y => pt (-Complex.I*value y))
 
+/-- The image of the force mark is on the first turn of the edge. -/
+def FirstTurn (I J : AnnularCut) (Φc : ℂ → ℂ) : Prop :=
+  (Φc ((J.force:ℂ)*Complex.I)).im ∈ Ioo I.driver (I.driver+fullTurn)
+
 /-- **Stated lemma 3c** (the change of coordinates: pocket chart, edge coordinates of `I`, `Φ`, edge coordinates
 of `J`). -/
 def PocketTransfer (p : PairParameters) : Prop :=
   ∀ U : Set (Word × (Curve × HField)), MeasurableSet U → (∀ w : Word, w.ready → ∀ᵐ z ∂paired p.q w, (w,z) ∈ U) →
   AtGrownL p fun I J h Φ A T => ∀ Φc, IGBlueprint.Root79Tail.Closes I J Φ Φc →
-    Φc ((J.force:ℂ)*Complex.I) ≠ (I.force:ℂ)*Complex.I → (Φc ((J.force:ℂ)*Complex.I)).re = 0 →
+    Φc ((J.force:ℂ)*Complex.I) ≠ (I.force:ℂ)*Complex.I → (Φc ((J.force:ℂ)*Complex.I)).re = 0 → FirstTurn I J Φc →
     (∃ t ∈ Ioc (0 : ℝ) T, ∃ k : ℤ, A.run t = pt (Φc ((J.force:ℂ)*Complex.I) + k*(fullTurn*Complex.I)) ∧
       ∀ t' < t, ∃ t'' ∈ Ioo t' t, A.run t'' ∈ I.base) →
     ∀ B, I.lineBefore p h true B → ∀ C, IsStoppedTail I J Φc B C → ∀ c ε : ℚ, EdgeOk p J true (c,ε,J.force) →
@@ -225,18 +229,5 @@ theorem ae_ae_of_given {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X] {P
     rw [lintegral_map' hm hF, ← h]
   filter_upwards [(lintegral_eq_zero_iff' hm).1 h1] with x hx
   exact ae_iff.2 (measure_mono_null hsub hx)
-
-/-- **`PocketSample`** from the three stated lemmas. -/
-theorem pocketSample_of (p : PairParameters) (hp : p.good) (h1 : LemmaO p) (h2 : PocketUsual)
-    (h3 : PocketTransfer p) : PocketSample p := by
-  intro U hUm hFull I good s hs K hKg
-  have hfield := ae_ae_of_given hKg (ae_pocketAt p hp h2 I good.1 U hUm hFull)
-  filter_upwards [hfield, h1 I good s hs K hKg, h3 U hUm hFull I good s hs K hKg] with J e0 e1 e3
-  intro hm hs' hlaw hsep
-  filter_upwards [e0, e1 hm hs' hlaw hsep, e3 hm hs' hlaw hsep] with h f0 f1 f3
-  intro A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hlim B hB C hC' c ε hok
-  obtain ⟨c', ε', x, tp, hat⟩ := f1 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hlim B hB C hC'
-  obtain ⟨g, hres, hlines, hpocket⟩ := f0 c' ε' x hat.1
-  exact f3 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hlim B hB C hC' c ε hok c' ε' x tp hat g hres hlines hpocket
 
 end IGBlueprint.Root79Line2

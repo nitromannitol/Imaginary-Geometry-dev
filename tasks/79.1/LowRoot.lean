@@ -477,7 +477,7 @@ def XLinesLow (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (c ε x :
 def PocketTransferLow (p : PairParameters) : Prop :=
   ∀ U : Set (Word × (Curve × HField)), MeasurableSet U → (∀ w : Word, w.ready → ∀ᵐ z ∂paired p.q w, (w,z) ∈ U) →
   AtGrownL p fun I J h Φ A T => ∀ Φc, IGBlueprint.Root79Tail.Closes I J Φ Φc →
-    Φc ((J.force:ℂ)*Complex.I) ≠ (I.force:ℂ)*Complex.I → (Φc ((J.force:ℂ)*Complex.I)).re = 0 →
+    Φc ((J.force:ℂ)*Complex.I) ≠ (I.force:ℂ)*Complex.I → (Φc ((J.force:ℂ)*Complex.I)).re = 0 → FirstTurn I J Φc →
     (∃ t ∈ Ioc (0 : ℝ) T, ∃ k : ℤ, A.run t = pt (Φc ((J.force:ℂ)*Complex.I) + k*(fullTurn*Complex.I)) ∧
       ∀ t' < t, ∃ t'' ∈ Ioo t' t, A.run t'' ∈ I.base) →
     ∀ B, I.lineBefore p h true B → ∀ C, IsStoppedTail I J Φc B C → ∀ c ε : ℚ, EdgeOk p J true (c,ε,J.force) →
@@ -588,10 +588,6 @@ theorem ae_pocketAtLow (p : PairParameters) (hp : p.good) (h2 : PocketUsualLow) 
     change (Classical.epsilon (EdgeVersionAt p I (pathAngle p true) c ε x) (I.edgeField p h c ε)).map _ = _
     rw [e1]
 
-/-- The image of the force mark is on the first turn of the edge. -/
-def FirstTurn (I J : AnnularCut) (Φc : ℂ → ℂ) : Prop :=
-  (Φc ((J.force:ℂ)*Complex.I)).im ∈ Ioo I.driver (I.driver+fullTurn)
-
 /-- `PocketSample` for an image of the force mark on the first turn. -/
 def PocketSampleFirst (p : PairParameters) : Prop :=
   ∀ U : Set (Word × (Curve × HField)), MeasurableSet U → (∀ w : Word, w.ready → ∀ᵐ z ∂paired p.q w, (w,z) ∈ U) →
@@ -644,9 +640,9 @@ theorem pocketSample_of2 (p : PairParameters) (hp : p.good) (h1 : LemmaOB p) (h2
   intro A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hfirst hlim B hB C hC' c ε hok
   obtain ⟨c', ε', x, tp, hat | hat⟩ := f1 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hfirst hlim B hB C hC'
   · obtain ⟨g, hres, hlines, hpocket⟩ := f0 c' ε' x hat.1
-    exact f3 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hlim B hB C hC' c ε hok c' ε' x tp hat g hres hlines hpocket
+    exact f3 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hfirst hlim B hB C hC' c ε hok c' ε' x tp hat g hres hlines hpocket
   · obtain ⟨g, hres, hlines, hpocket⟩ := f2 c' ε' x hat.1
-    exact f4 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hlim B hB C hC' c ε hok c' ε' x tp hat g hres hlines hpocket
+    exact f4 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hfirst hlim B hB C hC' c ε hok c' ε' x tp hat g hres hlines hpocket
 
 #print axioms lemmaOB_of
 #print axioms pocketSample_of2
