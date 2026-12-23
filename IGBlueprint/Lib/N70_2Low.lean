@@ -195,6 +195,20 @@ def ConclusionOn (A : Set ℝ) (D : HitBook) (K : ℝ) (w : Word) (u : ℂ) (g :
       closure (⋃ p ∈ dictionaryOn A D,
         ⋃ (_ : D.reached (W p) p.tests), (B p).trace)
 
+/-- The conclusion of node 70.2 at one field. -/
+def Conclusion (D : HitBook) (K : ℝ) (w : Word) (u : ℂ) (g : HField) : Prop :=
+  ∃ B, lowRead D K w u g B ∧
+    let W := fun p => (B p).map (coverDisk u)
+    let X := radialPath K w u g
+    X.trace = D.ranges W ∧
+    (fullLift K w u g).trace =
+      closure (⋃ p ∈ HitProgram.dictionary D,
+        ⋃ (_ : D.reached (W p) p.tests), (B p).trace)
+
+/-- At the alphabet of the frozen text the parameterised conclusion is the conclusion. -/
+theorem conclusionOn_rational (D : HitBook) (K : ℝ) (w : Word) (u : ℂ) (g : HField) :
+    ConclusionOn rationalAngles D K w u g = Conclusion D K w u g := rfl
+
 /-- At the alphabet of the frozen text the parameterised realization is the frozen one. -/
 theorem realizedOn_rational (J : SlitJourney) (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
     (g : HField) (W : HitProgram → Curve) :
