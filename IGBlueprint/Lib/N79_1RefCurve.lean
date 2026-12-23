@@ -264,7 +264,12 @@ theorem ref_curve_of {P : Measure Radial} {a : PlaneRay} (ha : a.generated) {T m
     ∃ Gc : Radial → Curve, Measurable Gc ∧ ∀ᵐ r ∂P, (Gc r).Simple ∧ (Gc r).start = pt (y0 * I) ∧
       (Gc r).finish ∈ pt '' S ∧ (Gc r).trace ⊆ pt '' S ∪ pt '' {z : ℂ | z.re = 0} ∧
       (Gc r).finish ∈ pt '' {z : ℂ | z.re = x} ∧ (Gc r).firstTime (pt '' {z : ℂ | z.re = x}) = 1 ∧
-      ∃ t > T, (a.prefixTo T).join ((Gc r).map (Lp ∘ value)) = (b r).prefixTo t := by
+      (∃ t > T, (a.prefixTo T).join ((Gc r).map (Lp ∘ value)) = (b r).prefixTo t) ∧
+      ∃ τ : ℝ≥0, 0 < τ ∧ ∃ Pt : ℝ≥0 → ℂ, ContinuousOn Pt (Icc 0 τ) ∧ InjOn Pt (Icc 0 τ) ∧
+        (∀ u ≤ τ, (Pt u).re ∈ Icc 0 x ∧
+          (0 < (Pt u).re → Pt u ∈ S ∧ G (Pt u) = radialTip r.W u ∧ arg (Pt u) = (radialCoverTip r.W u).re) ∧
+          ((Pt u).re = 0 → (radialCoverTip r.W u).im = 0 ∧ α (Pt u).im = (radialCoverTip r.W u).re)) ∧
+        Gc r = Curve.ofFun fun s => pt (Pt (s.toNNReal * τ)) := by
   classical
   obtain ⟨N, Φ, C, δ, hNc, hΦc, hΦinj, hδ, hnear, hNp, hNo, hNα, hNi⟩ := N79_1Inverse.strip_inverse hx hS
     hd h1 hper hinj himg hcpt hα hanti hαper harg hargOf hlim hmod
@@ -384,7 +389,172 @@ theorem ref_curve_of {P : Measure Radial} {a : PlaneRay} (ha : a.generated) {T m
   have hend : Φ (L r (τ r)) ∈ S := by
     rw [hS]
     exact ⟨hτx ▸ hx.1, hτx ▸ hxm⟩
-  refine ⟨hsim, hst.trans e0, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hsim, hst.trans e0, ?_, ?_, ?_, ?_, ?_, ?last⟩
+  case last =>
+    have hsur : ∀ v : ℝ, ∃ y, α y = v := by
+      intro v
+      have hk : ∀ k : ℤ, α (2 * π * k) = α 0 - 2 * π * k := by
+        intro k
+        have hstep : ∀ y, α (y + 2 * π) = α y - 2 * π := hαper
+        induction k using Int.induction_on with
+        | zero => simp
+        | succ n ih =>
+          push_cast at ih ⊢
+          rw [mul_add, mul_one, hstep, ih]; ring
+        | pred n ih =>
+          push_cast at ih ⊢
+          have := hstep (2 * π * (-(n : ℝ) - 1))
+          rw [show 2 * π * (-(n : ℝ) - 1) + 2 * π = 2 * π * -(n : ℝ) by ring, ih] at this
+          linarith
+      obtain ⟨n, hn⟩ := exists_nat_ge ((|v - α 0|) / (2 * π))
+      have h2π : (0 : ℝ) < 2 * π := by positivity
+      rw [div_le_iff₀ h2π] at hn
+      have h1 := hk n
+      have h2 := hk (-n)
+      push_cast at h1 h2
+      have hab : 2 * π * -(n : ℝ) ≤ 2 * π * (n : ℝ) := by nlinarith [Nat.cast_nonneg (α := ℝ) n]
+      have hv := abs_le.1 (show |v - α 0| ≤ n * (2 * π) from hn)
+      obtain ⟨y, -, hy⟩ := intermediate_value_Icc' hab hα.continuousOn
+        (show v ∈ Icc (α (2 * π * (n : ℝ))) (α (2 * π * -(n : ℝ))) by
+          rw [h1, h2]; constructor <;> nlinarith [hv.1, hv.2])
+      exact ⟨y, hy⟩
+    have hmaps : MapsTo (L r) (Icc 0 (τ r)) N := fun u hu => hτN u hu.2
+    have hPc : ContinuousOn (fun u => Φ (L r u)) (Icc 0 (τ r)) := hΦc.comp hc.continuousOn hmaps
+    have hre0 : ∀ v ≤ τ r, (Φ (L r v)).re = 0 → α (Φ (L r v)).im = (L r v).re := by
+      intro v hv h0
+      have him : (L r v).im = 0 := (hNp _ (hτN v hv)).2.2.2.1 h0
+      obtain ⟨y, hy⟩ := hsur (L r v).re
+      have e1 : L r v = (α y : ℂ) := Complex.ext (by simp [hy]) (by simpa using him)
+      have e2 : Φ (L r v) = y * I := by rw [e1]; exact (hNα y).2
+      rw [e2]; simpa using hy
+    have hpos : ∀ v ≤ τ r, (Φ (L r v)).re ≠ 0 → Φ (L r v) ∈ S ∧ G (Φ (L r v)) = radialTip r.W v := by
+      intro v hv h0
+      have hp := hNp _ (hτN v hv)
+      have him : 0 < (L r v).im := lt_of_le_of_ne hp.1 fun e => h0 (hp.2.2.2.2 e.symm)
+      obtain ⟨hS1, hG1⟩ := hNi _ (hτN v hv) him
+      exact ⟨hS1, hG1.trans (he v)⟩
+    have hSo : IsOpen S := hS ▸ (isOpen_Ioo.preimage Complex.continuous_re)
+    set g : ℝ≥0 → ℝ := fun u => if (Φ (L r u)).re = 0 then α (Φ (L r u)).im else arg (Φ (L r u)) with hg
+    have hgc : ContinuousOn g (Icc 0 (τ r)) := by
+      intro v hv
+      have hsplit : Icc 0 (τ r) = (Icc 0 (τ r) ∩ {u | (Φ (L r u)).re = 0}) ∪
+          (Icc 0 (τ r) ∩ {u | (Φ (L r u)).re ≠ 0}) := by
+        rw [← inter_union_distrib_left]
+        exact (inter_eq_left.2 fun u _ => em _).symm
+      by_cases h0 : (Φ (L r v)).re = 0
+      · have hv0 : g v = α (Φ (L r v)).im := if_pos h0
+        unfold ContinuousWithinAt
+        have hnh : 𝓝[Icc 0 (τ r)] v = 𝓝[Icc 0 (τ r) ∩ {u | (Φ (L r u)).re = 0}] v ⊔
+            𝓝[Icc 0 (τ r) ∩ {u | (Φ (L r u)).re ≠ 0}] v := by
+          rw [← nhdsWithin_union, ← hsplit]
+        rw [hnh, tendsto_sup, hv0]
+        constructor
+        · have h1 : ContinuousWithinAt (fun u => α (Φ (L r u)).im) (Icc 0 (τ r)) v :=
+            (hα.comp Complex.continuous_im).continuousAt.comp_continuousWithinAt (hPc v hv)
+          refine (h1.mono inter_subset_left).congr' ?_
+          filter_upwards [self_mem_nhdsWithin] with u hu
+          exact (if_pos hu.2).symm
+        · have e1 : (((Φ (L r v)).im : ℝ) : ℂ) * I = Φ (L r v) := Complex.ext (by simp [h0]) (by simp)
+          have h1 : Tendsto (fun u => Φ (L r u)) (𝓝[Icc 0 (τ r) ∩ {u | (Φ (L r u)).re ≠ 0}] v)
+              (𝓝[S] ((((Φ (L r v)).im : ℝ) : ℂ) * I)) := by
+            rw [e1]
+            refine tendsto_nhdsWithin_iff.2 ⟨(hPc v hv).mono inter_subset_left, ?_⟩
+            filter_upwards [self_mem_nhdsWithin] with u hu
+            exact (hpos u hu.1.2 hu.2).1
+          refine ((hlim _).comp h1).congr' ?_
+          filter_upwards [self_mem_nhdsWithin] with u hu
+          exact (if_neg hu.2).symm
+      · have hvS := (hpos v hv.2 h0).1
+        have h1 : ContinuousWithinAt (fun u => arg (Φ (L r u))) (Icc 0 (τ r)) v :=
+          (harg.continuousAt (hSo.mem_nhds hvS)).comp_continuousWithinAt (f := fun u => Φ (L r u)) (hPc v hv)
+        refine h1.congr_of_eventuallyEq ?_ (if_neg h0)
+        have h2 : ∀ᶠ u in 𝓝[Icc 0 (τ r)] v, (Φ (L r u)).re ≠ 0 :=
+          (Complex.continuous_re.continuousAt.comp_continuousWithinAt (hPc v hv)).eventually_ne h0
+        filter_upwards [h2] with u hu
+        exact if_neg hu
+    have hkz : ∀ v ≤ τ r, ∃ k : ℤ, g v - (L r v).re = k * (2 * π) := by
+      intro v hv
+      by_cases h0 : (Φ (L r v)).re = 0
+      · exact ⟨0, by rw [show g v = α (Φ (L r v)).im from if_pos h0, hre0 v hv h0]; simp⟩
+      · rw [show g v = arg (Φ (L r v)) from if_neg h0]
+        obtain ⟨hvS, hvG⟩ := hpos v hv h0
+        obtain ⟨hne, heq⟩ := hargOf _ hvS
+        rw [hvG, ← he v] at heq hne
+        have hn : ‖Complex.exp (I * L r v)‖ = Real.exp (-(L r v).im) := by
+          rw [Complex.norm_exp]; simp
+        have hsp : Complex.exp (I * L r v) =
+            (Real.exp (-(L r v).im) : ℂ) * Complex.exp (((L r v).re : ℂ) * I) := by
+          rw [Complex.ofReal_exp, ← Complex.exp_add]
+          congr 1
+          exact Complex.ext (by simp) (by simp)
+        rw [hn] at heq
+        have h2 : Complex.exp ((arg (Φ (L r v)) : ℂ) * I) = Complex.exp (((L r v).re : ℂ) * I) :=
+          mul_left_cancel₀ (Complex.ofReal_ne_zero.2 (Real.exp_pos (-(L r v).im)).ne') (heq.symm.trans hsp)
+        obtain ⟨k, hk⟩ := Complex.exp_eq_exp_iff_exists_int.1 h2
+        have h3 := congrArg Complex.im hk
+        simp at h3
+        exact ⟨k, by linarith⟩
+    have hang : ∀ v ≤ τ r, g v = (L r v).re := by
+      intro v hv
+      set d : ℝ≥0 → ℝ := fun u => g u - (L r u).re with hd'
+      have hdc : ContinuousOn d (Icc 0 v) :=
+        (hgc.mono (Icc_subset_Icc_right hv)).sub (Complex.continuous_re.comp hc).continuousOn
+      have hd0 : d 0 = 0 := by
+        have h1 : L r 0 = (α y0 : ℂ) := hL0 r hA hw
+        have h2 : Φ (L r 0) = y0 * I := by rw [h1]; exact hΦL y0
+        have h3 : (Φ (L r 0)).re = 0 := by rw [h2]; simp
+        have h4 := hre0 0 zero_le h3
+        rw [show d 0 = g 0 - (L r 0).re from rfl, show g 0 = α (Φ (L r 0)).im from if_pos h3, h4, sub_self]
+      obtain ⟨k, hk⟩ := hkz v hv
+      have h2π : (0 : ℝ) < 2 * π := by positivity
+      have hno : ∀ w ≤ v, d w ≠ π ∧ d w ≠ -π := by
+        intro w hw
+        obtain ⟨j, hj⟩ := hkz w (hw.trans hv)
+        refine ⟨fun e => ?_, fun e => ?_⟩
+        · have h1 : ((2 * j : ℤ) : ℝ) * π = ((1 : ℤ) : ℝ) * π := by
+            push_cast; rw [show d w = g w - (L r w).re from rfl, hj] at e; linear_combination e
+          have h2 := Int.cast_injective (mul_right_cancel₀ Real.pi_ne_zero h1)
+          omega
+        · have h1 : ((2 * j : ℤ) : ℝ) * π = ((-1 : ℤ) : ℝ) * π := by
+            push_cast; rw [show d w = g w - (L r w).re from rfl, hj] at e; linear_combination e
+          have h2 := Int.cast_injective (mul_right_cancel₀ Real.pi_ne_zero h1)
+          omega
+      have hk0 : k = 0 := by
+        have hdv : d v = k * (2 * π) := hk
+        rcases lt_trichotomy k 0 with h | h | h
+        · have h1 : (k : ℝ) ≤ -1 := by exact_mod_cast (show k ≤ -1 by omega)
+          obtain ⟨w, hw, hwe⟩ := intermediate_value_Icc' (zero_le : 0 ≤ v) hdc
+            (show -π ∈ Icc (d v) (d 0) by
+              rw [hd0, hdv]
+              constructor <;> nlinarith [Real.pi_pos])
+          exact ((hno w hw.2).2 hwe).elim
+        · exact h
+        · have h1 : (1 : ℝ) ≤ k := by exact_mod_cast (show (1 : ℤ) ≤ k by omega)
+          obtain ⟨w, hw, hwe⟩ := intermediate_value_Icc (zero_le : 0 ≤ v) hdc
+            (show π ∈ Icc (d 0) (d v) by
+              rw [hd0, hdv]
+              constructor <;> nlinarith [Real.pi_pos])
+          exact ((hno w hw.2).1 hwe).elim
+      rw [hk0] at hk
+      simp at hk
+      linarith
+    refine ⟨τ r, hτ0, fun u => Φ (L r u), hΦc.comp hc.continuousOn hmaps, fun u hu u' hu' h =>
+      hi (hΦinj (hmaps hu) (hmaps hu') h), fun u hu => ?_, rfl⟩
+    have hz := hτN u hu
+    have hp := hNp _ hz
+    refine ⟨hp.2.2.1, fun h0 => ?_, fun h0 => ?_⟩
+    · have him : 0 < (L r u).im := lt_of_le_of_ne hp.1 fun e => h0.ne' (hp.2.2.2.2 e.symm)
+      obtain ⟨hS1, hG1⟩ := hNi _ hz him
+      refine ⟨hS1, hG1.trans (he u), ?_⟩
+      have h1 := hang u hu
+      rwa [show g u = arg (Φ (L r u)) from if_neg h0.ne'] at h1
+    · have him : (L r u).im = 0 := hp.2.2.2.1 h0
+      refine ⟨him, ?_⟩
+      obtain ⟨y, hy⟩ := hsur (L r u).re
+      have e1 : L r u = (α y : ℂ) := Complex.ext (by simp [hy]) (by simpa using him)
+      have e2 : Φ (L r u) = y * I := by rw [e1]; exact (hNα y).2
+      change α (Φ (L r u)).im = (L r u).re
+      rw [e2]; simpa using hy
   · rw [hfin, e1]
     exact ⟨_, hend, rfl⟩
   · refine htr.trans ?_
