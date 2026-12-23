@@ -85,6 +85,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **`linesLocal'` : `LinesLocal'`, without hypotheses** (`LinesLocal` with the weaker clause `AgreeToBank` in `Continued'`; words in `N78_MwkTxt`) | `N78_MwkAll` |
 | **`node80_1`: 80.1 without hypotheses**; `allNodes`: 79.1, 80.1 to 80.5, 81.1, 81.2, 77.0, 77.1, 78.1 from `RemainderFullStep true` and `ExperimentsEndWell` | `N80_1ZEnd`, `N81_2Zjo` |
 | **`successMerged`: `success_merged` in its words of `E4Cross.lean`, without hypotheses** (its three definitions are repeated in `N78_MsmTxt` and give way to yours) | `N78_MsmArc` |
+| **`cell_positive`** in the words of `78.1/CellPositive.lean`, without other open statements | `N78_McpCel` |
 | `linesValued_four`: `LinesValuedBank` from four steps (one seed line alone, the continuation, the line stopped at a cut, the point where the lines merge), each in work here; `followStep`, `cutSidesStep_of` | `N78_MvaAll`, `N78_MvkFin` |
 | **`nearOrd`: matching records near the gates with the same order of accesses give close laws, without hypotheses** | `N11_4RnfTop` |
 | **`redrawForK_one`: `RedrawFor AdmUsedK` from `MiddleTrimAtS .redraw` alone** | `N11_4RtmOne` |
