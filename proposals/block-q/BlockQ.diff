@@ -1,0 +1,795 @@
+--- a/IGBlueprint/S77OrderedData.lean
++++ b/IGBlueprint/S77OrderedData.lean
+@@ -127,13 +127,16 @@
+   let θ := Classical.epsilon A.argLift
+   ⌊(θ u-θ t-(value (A.run u)).arg+(value (A.run t)).arg)/fullTurn⌋
+ 
++/-- Time on `A` of the tip of the outer stub. -/
++def outerTime (A : Curve) (t : ℝ) :=
++  A.firstTime {invert (pt ((coordinateRay (invertedReverse A)).η t))}
++
+ def retainedPair (A : Curve) (s t : ℝ) :=
+   let B := invertedReverse A
+   (orderedPrefix A s,orderedPrefix B t,
+-    middleTurns A ((coordinateRay A).capTime A s) (1-(coordinateRay B).capTime B t))
++    middleTurns A ((coordinateRay A).capTime A s) (outerTime A t))
+ 
+ def singleEnds (A : Curve) (s t : ℝ) :=
+-  singleTip A s ∧ singleTip (invertedReverse A) t ∧
+-    (coordinateRay A).capTime A s + (coordinateRay (invertedReverse A)).capTime (invertedReverse A) t < 1
++  singleTip A s ∧ singleTip (invertedReverse A) t ∧ (coordinateRay A).capTime A s < outerTime A t
+ 
+ end IGBlueprint
+--- a/IGBlueprint/S78AnnulusData.lean
++++ b/IGBlueprint/S78AnnulusData.lean
+@@ -8,39 +8,82 @@
+ open scoped NNReal ENNReal Real Classical
+ 
+ namespace IGBlueprint
++
++/-! ig-max, 23 December 2026: new records (question ig-78-records), `receive` as one lift, `ordered`, `matched`. NOT COMPILED BY ME.
++Every field of a record is a real or complex number, an integer, a bit, a curve, a field, or a finite list of pairs of reals, and every field is
++observed. What the fields determine (`diskChart`, `map`, `rightBank`, ...) is a definition with the old name. -/
++
+ /-- The outer trajectories have been observed with their real
+ marks. The attachment times are not coordinates of this data. -/
+ structure OuterObservation where
++  /-- The two outer lines, each from its seed to infinity. -/
+   paths : DirectedPair
+-  diskChart : SphereMap
+-  receivers : Bool → Set ℝ
+-  boundary : Steps
++  /-- Both ends of each receiver, as disk angles. -/
++  receiverEnds : Bool → ℝ × ℝ
++  /-- Places and sizes of the jumps of the outer datum over one turn of the disk angle. A jump at 0 gives the first value. -/
++  jumps : Marks
+   offsets : Bool → ℤ
+   seeds : Bool → ℂ
+-  auxiliary : Bool → Window
++  /-- Centre and radius of the two small disks. -/
++  spots : Bool → ℂ × ℝ
++
++instance : MeasurableSpace OuterObservation := observed fun M : OuterObservation =>
++  (M.paths,M.receiverEnds,M.jumps,M.offsets,M.seeds,M.spots)
+ 
+ namespace OuterObservation
+ 
+ def region (M : OuterObservation) :=
+   connectedComponentIn ((M.paths.1.trace ∪ M.paths.2.trace)ᶜ) (pt 0)
+ 
++def receivers (M : OuterObservation) (s : Bool) : Set ℝ :=
++  Ioo (M.receiverEnds s).1 (M.receiverEnds s).2
++
++def auxiliary (M : OuterObservation) (s : Bool) : Window :=
++  win (Metric.ball (M.spots s).1 (M.spots s).2)
++
++/-- The outer datum as a step function of the disk angle in one turn. -/
++def boundary (M : OuterObservation) : Steps where
++  value := fun x => (M.jumps.map fun m => if m.1 ≤ x then m.2 else 0).sum
++  changes := (M.jumps.map Prod.fst).toFinset
++
++/-- The Riemann map of `region` with 0 ↦ 0 and positive derivative, `pole` outside the closed disc. -/
++def diskChart (M : OuterObservation) : SphereMap :=
++  Classical.epsilon fun f => f (pt 0) = pt 0 ∧ Extended f disc M.region ∧
++    0 < (deriv (localCoord f) 0).re ∧ (deriv (localCoord f) 0).im = 0 ∧ ∀ z ∉ closure disc, f z = pole
++
+ def good (M : OuterObservation) :=
++  M.paths.1.finish = pole ∧ M.paths.2.finish = pole ∧
+   M.diskChart (pt 0) = pt 0 ∧ Extended M.diskChart disc M.region ∧
+     0 < (deriv (localCoord M.diskChart) 0).re ∧
+     (deriv (localCoord M.diskChart) 0).im = 0 ∧
+-    (∀ j, ∃ a b : ℝ, a < b ∧ M.receivers j = Ioo a b) ∧
++    (∀ z ∉ closure disc, M.diskChart z = pole) ∧
++    (∀ j, (M.receiverEnds j).1 < (M.receiverEnds j).2) ∧
+     Disjoint (cis '' M.receivers false) (cis '' M.receivers true) ∧
+     (∀ j, M.seeds j ∈ points (M.auxiliary j)) ∧
+-    Disjoint (points (M.auxiliary false)) (points (M.auxiliary true))
++    Disjoint (points (M.auxiliary false)) (points (M.auxiliary true)) ∧
++    (M.jumps.map Prod.fst).Pairwise (· < ·) ∧ ∀ m ∈ M.jumps, m.1 ∈ Ico 0 fullTurn
++
++/-- Outer datum at the lifted disk angle `x`. One turn up subtracts `r`. -/
++def height (p : PairParameters) (M : OuterObservation) (x : ℝ) :=
++  M.boundary.value (x-fullTurn*(⌊x/fullTurn⌋ : ℤ)) - (⌊x/fullTurn⌋ : ℤ)*p.r
++
++/-- The receivers are compatible (IG.tex 35461 and 35475). On the lifts given by `offsets` the second one lies above the first
++and below its next copy, and each shows the height of a line of its own colour: the left side of a line that goes up, or the
++right side of a line that goes down. -/
++def matched (p : PairParameters) (M : OuterObservation) :=
++  (∀ a ∈ M.receivers false, ∀ b ∈ M.receivers true,
++    (b+fullTurn*M.offsets true)-(a+fullTurn*M.offsets false) ∈ Ioo 0 fullTurn) ∧
++  ∀ s : Bool, ∃ c : ℝ, (c = π*chi p.q/2-lam p.q ∨ c = lam p.q-3*π*chi p.q/2) ∧
++    ∀ a ∈ M.receivers s,
++      let x := a+fullTurn*M.offsets s
++      let u := x-fullTurn*(⌊x/fullTurn⌋ : ℤ)
++      u ∈ Ioo 0 fullTurn → u ∉ M.boundary.changes → M.height p x + (if s then p.d else 0) = c
+ 
+ def append (M : OuterObservation) (B : DirectedPair) :=
+   (B.1.join (M.paths.1.between B.1.finish pole),
+    B.2.join (M.paths.2.between B.2.finish pole))
+ 
+ end OuterObservation
+-
+-instance : MeasurableSpace OuterObservation := observed fun M : OuterObservation =>
+-  (M.paths,M.diskChart,M.receivers,M.boundary.value,M.offsets,M.seeds)
+ 
+ /-- The stub records the actual logarithmic capacity cut and its
+ two accesses in the normalized annulus. -/
+@@ -49,10 +92,11 @@
+   stub : Curve
+   time : ℝ
+   modulus : ℝ
+-  map : SphereMap
+   driver : ℝ
+   force : ℝ
+-  rightBank : Steps
++
++instance : MeasurableSpace AnnularCut := observed fun I : AnnularCut =>
++  (I.outer,I.stub,I.time,I.modulus,I.driver,I.force)
+ 
+ namespace AnnularCut
+ 
+@@ -62,25 +106,83 @@
+ def region (I : AnnularCut) := I.outer.region \ I.fill
+ def window (I : AnnularCut) := win (pt ⁻¹' I.region)
+ def ring (s : ℝ) := {z : ℂ | Real.exp (-s) < ‖z‖ ∧ ‖z‖ < 1}
++def openStrip (I : AnnularCut) : Set ℂ := {w | w.re ∈ Ioo 0 I.modulus}
++
++/-- The map of the ring onto the region between the stub and the outer lines, `pole` outside the closed ring. It is turned so that
++the outer edge at height 0 is the disk angle 0. -/
++def map (I : AnnularCut) : SphereMap :=
++  Classical.epsilon fun f => Extended f (pt '' ring I.modulus) I.region ∧
++    Tendsto (fun w : ℂ => localCoord (InverseOn I.outer.diskChart disc)
++        (value (f (pt (Complex.exp (w-(I.modulus : ℂ)))))))
++      (𝓝[I.openStrip] (I.modulus : ℂ)) (𝓝 1) ∧
++    ∀ z ∉ closure (pt '' ring I.modulus), f z = pole
++
+ def logPoint (I : AnnularCut) (z : ℂ) :=
+   I.map (pt (Complex.exp (z-(I.modulus : ℂ))))
+ def separated (I : AnnularCut) := I.force-I.driver ∈ Ioo 0 fullTurn
++
++def diskLog (I : AnnularCut) (w : ℂ) :=
++  localCoord (InverseOn I.outer.diskChart disc) (value (I.logPoint w))
++
++/-- The outer edge at height 0 is the disk angle 0, and every height of it reads a disk angle. -/
++def fits (I : AnnularCut) :=
++  Tendsto I.diskLog (𝓝[I.openStrip] (I.modulus : ℂ)) (𝓝 1) ∧
++  (∀ z ∉ closure (pt '' ring I.modulus), I.map z = pole) ∧
++  ∀ y ∈ Ioo 0 fullTurn, ∃ a ∈ Ioo 0 fullTurn,
++    Tendsto I.diskLog (𝓝[I.openStrip] ((I.modulus : ℂ)+y*Complex.I)) (𝓝 (cis a))
++
++/-- The driver is the height at which the ray's own driver reads the tip. -/
++def readsTip (I : AnnularCut) (e : PlaneRay) :=
++  Tendsto (fun w => value (e.j I.time (I.logPoint w))) (𝓝[I.openStrip] (I.driver*Complex.I))
++    (𝓝 (cis (e.w I.time)))
+ 
+ def marked (I : AnnularCut) :=
+   I.outer.good ∧ I.fill ⊆ I.outer.region ∧ IsCompact I.fill ∧
+     0 < I.modulus ∧ Extended I.map (pt '' ring I.modulus) I.region ∧
+     I.logPoint (I.driver*Complex.I) = I.stub.finish ∧
+     I.force-I.driver ∈ Icc 0 fullTurn ∧
+-    ∃ e : PlaneRay, e.generated ∧ I.stub = e.prefixTo I.time
++    (∃ e : PlaneRay, e.generated ∧ I.stub = e.prefixTo I.time ∧ I.readsTip e) ∧ I.fits
++
++def γ (p : PairParameters) := p.r/fullTurn
++
++/-- Logarithm of the disk coordinate along the strip, 0 at the outer edge at height 0. -/
++def diskLift (I : AnnularCut) : ℂ → ℂ :=
++  Classical.epsilon fun ζ => DifferentiableOn ℂ ζ I.openStrip ∧
++    (∀ w ∈ I.openStrip, Complex.exp (ζ w) = I.diskLog w) ∧
++    Tendsto ζ (𝓝[I.openStrip] (I.modulus : ℂ)) (𝓝 0)
++
++/-- Continuous argument of its derivative, 0 at the same place. -/
++def diskTurn (I : AnnularCut) : ℂ → ℝ :=
++  Classical.epsilon fun a => Lift I.openStrip I.diskLift a ∧
++    Tendsto a (𝓝[I.openStrip] (I.modulus : ℂ)) (𝓝 0)
++
++/-- Disk angle read at height `y` of the outer edge, on the lift that is 0 at height 0. -/
++def edgeAngle (I : AnnularCut) (y : ℝ) : ℝ :=
++  (limUnder (𝓝[I.openStrip] ((I.modulus : ℂ)+y*Complex.I)) I.diskLift).im
++
++/-- The outer datum over one turn of the outer edge. -/
++def rightBank (I : AnnularCut) : Steps where
++  value := fun y => if y ∈ Ioo 0 fullTurn then I.outer.boundary.value (I.edgeAngle y) else 0
++  changes := insert 0 (I.outer.boundary.changes.image fun a =>
++    Classical.epsilon fun y : ℝ => y ∈ Ico 0 fullTurn ∧ I.edgeAngle y = a)
++
++def rightHeight (p : PairParameters) (I : AnnularCut) (y : ℝ) :=
++  let n : ℤ := ⌊y/fullTurn⌋
++  I.rightBank.value (y-fullTurn*n) - n*p.r
++
++/-- At every height where `V` fills the strip near the outer edge, `u` has from inside the limit `rightHeight`. -/
++def takesRight (p : PairParameters) (I : AnnularCut) (V : Set ℂ) (u : ℂ → ℝ) :=
++  ∀ y : ℝ, y-fullTurn*(⌊y/fullTurn⌋ : ℤ) ∉ I.rightBank.changes →
++    (∀ᶠ w in 𝓝[I.openStrip] ((I.modulus : ℂ)+y*Complex.I), w ∈ V) →
++      Tendsto u (𝓝[I.openStrip] ((I.modulus : ℂ)+y*Complex.I)) (𝓝 (I.rightHeight p y))
+ 
+ def oneEdge (I : AnnularCut) := pt '' {z : ℂ | z.re = I.modulus}
+ def base (_I : AnnularCut) := pt '' {z : ℂ | z.re = 0}
+ def strip (I : AnnularCut) := pt '' {z : ℂ | z.re ∈ Ioo 0 I.modulus}
+ 
++/-- ONE lift of the receiver: the disk angle, on the lift of `edgeAngle` moved back by `offsets` turns, is in the receiver. -/
+ def receive (I : AnnularCut) (s : Bool) :=
+-  {z ∈ I.oneEdge | ∃ a ∈ I.outer.receivers s,
+-    I.logPoint (value z) = I.outer.diskChart (cpt a) ∧
+-    |(value z).im-a-fullTurn*I.outer.offsets s| < π}
++  {z ∈ I.oneEdge | I.edgeAngle (value z).im-fullTurn*I.outer.offsets s ∈ I.outer.receivers s}
+ 
+ def start (I : AnnularCut) (s : Bool) := pt ((if s then I.force else I.driver)*Complex.I)
+ 
+@@ -88,11 +190,12 @@
+   ⟨univ,fun t => if t < 0 then value A.start+t else if t ≤ 1 then value (A.run t)
+     else value A.finish+(t-1 : ℝ), 0, I.modulus⟩
+ 
+-def crossing (I : AnnularCut) (A : DirectedPair) :=
++/-- All conditions on a crossing pair except the places of landing. -/
++def ordered (I : AnnularCut) (A : DirectedPair) :=
+   let a := I.extendedLine A.1
+   let b := I.extendedLine A.2
+   (∀ s : Bool, let B := if s then A.2 else A.1
+-    B.Simple ∧ B.start = I.start s ∧ B.finish ∈ I.receive s ∧
++    B.Simple ∧ B.start = I.start s ∧ B.finish ∈ I.oneEdge ∧
+       B.trace ⊆ closure I.strip ∧ B.firstTime I.oneEdge = 1 ∧
+       ∀ j : ℤ, ∀ e : Bool, pt (deck j (value (I.start e))) ∉ B.openTrace) ∧
+   Disjoint (A.1.trace \ {A.1.start})
+@@ -101,6 +204,9 @@
+              let D := b.translate j
+              C.lower D ∧ D.lower (a.translate (j+1)) ∧
+                ¬ C.sharedAny D ∧ ¬ D.sharedAny (a.translate (j+1)))
++
++def crossing (I : AnnularCut) (A : DirectedPair) :=
++  I.ordered A ∧ A.1.finish ∈ I.receive false ∧ A.2.finish ∈ I.receive true
+ 
+ def liftShift (A : Curve) (j : ℤ) := A.map (atInfinity (deck j))
+ 
+@@ -126,11 +232,17 @@
+      ((linePiece I.driver v).map (atInfinity (fun z => z*Complex.I))).join
+        (A.between (pt (v*Complex.I)) A.finish))
+ 
++/-- The part of the strip between the two lifts of the held path on both sides of the moving path. -/
++def gap (I : AnnularCut) (A : Curve) (second : Bool) : Set ℂ :=
++  let a := I.extendedLine A
++  if second then a.above ∩ (a.translate 1).below else (a.translate (-1)).above ∩ a.below
++
+ def disks (I : AnnularCut) (A : Curve) (second : Bool) :=
+   let (B,C) := I.pieces A second
+   {D : Chamber | IsComp (I.strip \ (B.trace ∪ C.trace)) D.U ∧ D.marked ∧
+-    D.enter ∈ B.trace ∩ C.trace ∧
+-    D.leave ∈ (B.trace ∩ C.trace) ∪ I.oneEdge}
++    D.U ⊆ pt '' I.gap A second ∧ D.enter ∈ B.trace ∩ C.trace ∧
++    (D.leave ∈ I.oneEdge ∨
++      D.leave ∈ B.trace ∩ C.trace ∧ B.firstTime {D.enter} < B.firstTime {D.leave})}
+ 
+ def word (p : PairParameters) (second : Bool) (I : AnnularCut) (A : Curve) (D : Chamber) :=
+   let x := fun s => (value (InverseOn D.chart (closure half) (pt (I.nearestBase A s*Complex.I)))).re
+@@ -139,17 +251,17 @@
+     ⟨[(x .left,p.right)],[(x .right,p.left)]⟩
+   else p.swap.word
+ 
++/-- The outer edge is straight. Seen from the last chamber its direction is π/2 on the right of the moving path
++and -3π/2 on the left, so the heights are known exactly. The word may pass the threshold there. -/
+ def terminalWord (p : PairParameters) (second : Bool) (I : AnnularCut) (A : Curve)
+     (D : Chamber) (w : Word) :=
+   let v := word p second I A D
+-  w.legal ∧
++  w.ready ∧
+     (∀ s r, 0 ≤ r → D.chart (realPt (s.sign*r)) ∉ I.oneEdge → w.cum s r = v.cum s r) ∧
+-    ∃ const : ℝ, ∃ arg : ℂ → ℝ, Lift H (localCoord D.chart) arg ∧
+     ∀ x ∉ w.breaks, ∀ y : ℝ, D.chart (realPt x) = pt ((I.modulus : ℂ)+y*Complex.I) →
+-      let j : ℤ := ⌊y/fullTurn⌋
+-      let t := y-fullTurn*j
+-      t ∉ I.rightBank.changes →
+-        w.heights p.q x = I.rightBank.value t-j*p.r-chi p.q*arg x+const
++      y-fullTurn*(⌊y/fullTurn⌋ : ℤ) ∉ I.rightBank.changes →
++        w.heights p.q x = I.rightHeight p y + (if second then p.d else 0) -
++          chi p.q*(if 0 < x then π/2 else -(3*π/2))
+ 
+ def firstMatch (I : AnnularCut) (D : Chamber) (s : Bool) (B : Curve) :=
+   let A := D.piece B
+@@ -172,6 +284,7 @@
+           (fun _ => F)) ∧
+     (∀ᵐ B ∂ν, ∀ D ∈ S, ∀ C ∈ S, D ≠ C →
+       D.prior C B ∨ C.prior D B) ∧
++    (∀ᵐ B ∂ν, I.ordered (if second then (A,B) else (B,A))) ∧
+     let E := {B | (∃ D ∈ L, I.firstMatch D second B) ∧
+       I.crossing (if second then (A,B) else (B,A))}
+     0 < ν E ∧ J = normalize (ν.restrict E)
+@@ -181,10 +294,21 @@
+     Conditional J Prod.fst Prod.snd (fun A => I.crossingKernel p A true) ∧
+     Conditional J Prod.snd Prod.fst (fun A => I.crossingKernel p A false)
+ 
++/-- lem:singlestub. The two banks of the stub read its terminal intervals in forward order: the first from the tip at
++height `driver` down to the mark at height `force`, the second from the mark up to the tip at height `driver+2π`. The two
++times at the mark are those of the contact, or both 0 at the initial end if there is no contact. -/
++def stubMark (I : AnnularCut) : Prop :=
++  ∃ m₁ m₂ : ℝ → ℝ,
++    (ContinuousOn m₁ (Icc I.driver I.force) ∧ AntitoneOn m₁ (Icc I.driver I.force) ∧ m₁ I.driver = 1 ∧
++      ∀ y ∈ Icc I.driver I.force,
++        m₁ y ∈ Icc (0 : ℝ) 1 ∧ I.logPoint (y*Complex.I) = I.stub.run (m₁ y)) ∧
++    (ContinuousOn m₂ (Icc I.force (I.driver+fullTurn)) ∧ MonotoneOn m₂ (Icc I.force (I.driver+fullTurn)) ∧
++      m₂ (I.driver+fullTurn) = 1 ∧
++      ∀ y ∈ Icc I.force (I.driver+fullTurn),
++        m₂ y ∈ Icc (0 : ℝ) 1 ∧ I.logPoint (y*Complex.I) = I.stub.run (m₂ y)) ∧
++    (m₁ I.force ≠ m₂ I.force ∨ (m₁ I.force = 0 ∧ m₂ I.force = 0))
++
+ end AnnularCut
+-
+-instance : MeasurableSpace AnnularCut := observed fun I : AnnularCut =>
+-  (I.outer,I.stub,I.time,I.modulus,I.map,I.driver,I.force,I.rightBank.value)
+ 
+ def markedPrefix (I : AnnularCut) (A : Curve) :=
+   I.stub = orderedPrefix A I.time ∧ singleTip A I.time
+@@ -207,7 +331,7 @@
+   (T.observation,T.data,T.auxiliary,T.crossing,T.full,T.field,T.test)
+ 
+ def OuterTrial.success (T : OuterTrial) :=
+-  T.observation = T.data.outer ∧ T.data.marked ∧ T.data.separated ∧
++  T.observation = T.data.outer ∧ T.data.marked ∧ T.data.separated ∧ T.data.stubMark ∧
+     markedPrefix T.data T.full.1 ∧ T.data.stub.finish ∉ T.full.2.trace ∧
+     T.data.crossing T.crossing ∧
+     logCrossing T.data false T.full.1 T.crossing.1 ∧
+@@ -224,39 +348,44 @@
+      C.2 = T.full.2.after (T.full.2.through {B.start}))
+ 
+ def OuterTrial.remaining (T : OuterTrial) (s : Bool) :=
+-  T.data.region \ ((if s then T.full.2 else T.full.1).trace ∪
+-    T.auxiliary.1.trace ∪ T.auxiliary.2.trace)
++  T.data.region \ (if s then T.full.2 else T.full.1).trace
+ 
+ def OuterTrial.localObserved (T : OuterTrial) :=
+-  T.observation.good ∧ T.data.marked ∧
+-    ∀ s : Bool, let A := if s then T.auxiliary.2 else T.auxiliary.1
+-      A.Simple ∧ A.start = pt (T.observation.seeds s) ∧
+-      A.openTrace ⊆ onSphere (T.observation.auxiliary s)
+-
++  T.observation = T.data.outer ∧ T.data.marked
++
++/-- `field` is the regular disk field read at the physical point, as in `AnnularCut.gaussian`, and 0 outside the region.
++`s` is the held path. The attachment of the moving path is not observed. -/
+ def OuterTrial.gaussianAfter (R : Measure OuterTrial) (p : PairParameters) (s : Bool) :=
+-  let J := R.restrict {T | T.localObserved}
+-  let F := fun T : OuterTrial =>
+-    (T.observation,T.data,T.auxiliary,if s then T.full.2 else T.full.1)
+-  ∃ m : OuterTrial → (ℂ → ℝ),
+-    GreenGiven J (readSigma J F) OuterTrial.field (fun T => regular ⊤ (m T))
++  let F := fun T : OuterTrial => (T.observation,T.data,if s then T.full.2 else T.full.1)
++  (∀ᵐ T ∂ R, T.localObserved) ∧ ∃ m : OuterTrial → (ℂ → ℝ),
++    GreenGiven R (readSigma R F) OuterTrial.field (fun T => regular ⊤ (m T))
+       (fun T => pt ⁻¹' T.remaining s) ∧
+-    ∀ᵐ T ∂J, Harmonic (pt ⁻¹' T.remaining s) (m T) ∧
+-      ∀ y ∉ T.data.rightBank.changes,
+-        Tendsto (m T ∘ value ∘ T.data.logPoint)
+-          (𝓝[{z : ℂ | T.data.logPoint z ∈ T.remaining s}]
+-            ((T.data.modulus : ℂ)+y*Complex.I))
+-          (𝓝 (T.data.rightBank.value y + chi p.q *
+-            (deriv (localCoord (T.data.logPoint ∘ value)) ((T.data.modulus : ℂ)+y*Complex.I)).arg))
+-
++    ∀ᵐ T ∂ R, Harmonic (pt ⁻¹' T.remaining s) (m T) ∧
++      T.data.takesRight p {w | T.data.logPoint w ∈ T.remaining s}
++        (fun w => m T (value (T.data.logPoint w)) - AnnularCut.γ p*(T.data.diskLift w).im -
++          chi p.q*T.data.diskTurn w)
++
++/-- The bit is the success event up to a null set. All events below are written with the bit, so they are measurable. -/
++def OuterTrial.tested (R : Measure OuterTrial) := ∀ᵐ x ∂ R, (x.test = true ↔ x.success)
++
++/-- Each order has its own local observation `Q`, with the same law on success. -/
+ def OuterTrial.observationKernel (p : PairParameters) (R : Measure OuterTrial) :=
+   let T := fun x : OuterTrial => x.data
+-  let S := R.restrict {x | x.success}
+-  (∀ s, gaussianAfter R p s) ∧
+-  (∀ᵐ x ∂R, x.observation.good → x.test = decide x.success) ∧
++  let S := R.restrict {x | x.test = true}
++  (∀ s, ∃ Q : Measure OuterTrial, gaussianAfter Q p s ∧ tested Q ∧
++      Q.restrict {x | x.test = true} = S) ∧
++  tested R ∧ (∀ᵐ x ∂S, x.observation.matched p) ∧
+     Conditional (normalize S) T OuterTrial.crossing (fun I => I.twoRules p) ∧
+     Conditional (normalize S) (fun x => (T x,x.full.1)) (fun x => x.crossing.2)
+       (fun z M => ∃ A : Curve, logCrossing z.1 false z.2 A ∧ z.1.crossingKernel p A true M) ∧
+     Conditional (normalize S) (fun x => (T x,x.full.2)) (fun x => x.crossing.1)
+       (fun z M => ∃ A : Curve, logCrossing z.1 true z.2 A ∧ z.1.crossingKernel p A false M)
+ 
++/-- `R'` is the experiment `R` with a cut of modulus above `D`. Observation and paths have the same law on success. -/
++def OuterTrial.deeper (p : PairParameters) (R R' : Measure OuterTrial) (D : ℝ) :=
++  IsFiniteMeasure R' ∧ OuterTrial.observationKernel p R' ∧
++    (∀ᵐ x ∂ R', x.test = true → D < x.data.modulus) ∧
++    (R'.restrict {x | x.test = true}).map (fun x => (x.observation,x.full)) =
++      (R.restrict {x | x.test = true}).map (fun x => (x.observation,x.full))
++
+ end IGBlueprint
+--- a/IGBlueprint/S78Annulus.lean
++++ b/IGBlueprint/S78Annulus.lean
+@@ -9,19 +9,21 @@
+ namespace IGBlueprint
+ 
+ theorem n78_2 (I : AnnularCut) (p : PairParameters) (hp : p.good)
+-    (hI : I.marked) (hs : I.separated) :
++    (hI : I.marked) (hs : I.separated) (hm : I.outer.matched p) :
+     ∀ P Q : Measure DirectedPair, I.twoRules p P → I.twoRules p Q → P = Q := by
+   sorry
+ 
+ theorem n78_1 (p : PairParameters) (P : Measure DirectedPair)
+     (hp : p.good) (hP : OrderedResampling p P) :
+-    ∃ N : ℕ, ∀ s t : ℚ, s ≤ -(N : ℚ) → t ≤ -(N : ℚ) →
++    ∃ N : ℕ,
++      (∃ s t : ℚ, s ≤ -(N : ℚ) ∧ t ≤ -(N : ℚ) ∧ 0 < P {x | singleEnds x.1 s t}) ∧
++      ∀ s t : ℚ, s ≤ -(N : ℚ) → t ≤ -(N : ℚ) →
+       let F := fun x : DirectedPair => retainedPair x.1 s t
+       let J := P.restrict {x | singleEnds x.1 s t}
+-      ∃ R : ℕ → Measure OuterTrial,
+-        (∀ n, (R n).map OuterTrial.full = J ∧ OuterTrial.observationKernel p (R n)) ∧
+-        ∀ᵐ z ∂J.map F, ∃ n, ∃ L : (Curve × Curve × ℤ) → Measure OuterTrial,
+-          Given (R n) (fun x => F x.full) id L ∧ 0 < L z {x | x.success} := by
++      ∃ (R : ℕ → Measure OuterTrial) (L : ℕ → (Curve × Curve × ℤ) → Measure OuterTrial),
++        (∀ n, (R n).map OuterTrial.full = J ∧ OuterTrial.observationKernel p (R n) ∧
++          Given (R n) (fun x => F x.full) id (L n) ∧ ∀ D : ℝ, ∃ R', OuterTrial.deeper p (R n) R' D) ∧
++        ∀ᵐ z ∂J.map F, ∃ n, 0 < L n z {x | x.test = true} := by
+   sorry
+ 
+ end IGBlueprint
+--- a/IGBlueprint/S79GaussianData.lean
++++ b/IGBlueprint/S79GaussianData.lean
+@@ -10,16 +10,10 @@
+ namespace IGBlueprint
+ namespace AnnularCut
+ 
+-def γ (p : PairParameters) := p.r/fullTurn
+-
+ def leftHeight (p : PairParameters) (I : AnnularCut) (y : ℝ) :=
+   let n : ℤ := ⌊(y-I.driver)/fullTurn⌋
+   let t := y-fullTurn*n
+   (-π*chi p.q/2) + (if t < I.force then -lam p.q else lam p.q-p.r) - n*p.r
+-
+-def rightHeight (p : PairParameters) (I : AnnularCut) (y : ℝ) :=
+-  let n : ℤ := ⌊y/fullTurn⌋
+-  I.rightBank.value (y-fullTurn*n) - n*p.r
+ 
+ def bankMean (b : ℝ → ℝ) := (∫ x in (0 : ℝ)..fullTurn, b x)/fullTurn
+ 
+@@ -41,40 +35,99 @@
+ def regularMean (p : PairParameters) (I : AnnularCut) :=
+   Classical.epsilon (harmonicCylinder p I)
+ 
+-def diskLog (I : AnnularCut) (w : ℂ) :=
+-  localCoord (InverseOn I.outer.diskChart disc) (value (I.logPoint w))
+-
++/-- Mean of the regular disk field of IG.tex, Section "The entrance seen on a fixed circle", read at the
++physical point. All three terms have the period of the strip, so the choice of `w` does not matter. -/
+ def physicalMean (p : PairParameters) (I : AnnularCut) (z : ℂ) :=
+   let w := Classical.epsilon fun w : ℂ =>
+     w.re ∈ Ioo 0 I.modulus ∧ w.im ∈ Ico 0 fullTurn ∧ I.logPoint w = pt z
+-  I.regularMean p w - γ p*w.im +
+-    chi p.q*(deriv (localCoord (I.logPoint ∘ value)) w).arg + γ p*z.arg
++  I.regularMean p w + γ p*((I.diskLift w).im-w.im) + chi p.q*I.diskTurn w
+ 
+ def gaussian (p : PairParameters) (I : AnnularCut) :=
+   gffLaw I.window (I.physicalMean p)
+ 
++/-- Its mean is `I.regularMean p w - γ p*w.im`, continuous across every height. -/
+ def angularField (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (U : Window) :=
+-  coordField U (localCoord (I.logPoint ∘ value))
+-    (fun w => (deriv (localCoord (I.logPoint ∘ value)) w).arg) (chi p.q)
+-    (addSing (-γ p) 0 0 h)
++  pullAdd U (localCoord (I.logPoint ∘ value))
++    (fun w => -γ p*(I.diskLift w).im-chi p.q*I.diskTurn w) h
+ 
++/-! ### 1. The two graphs -/
++
++def pathAngle (p : PairParameters) (s : Bool) : ℝ := if s then p.d/(chi p.q) else 0
++
++/-- One measurable function of the field in `O` that gives the ray from `z` up to its first exit from `V`, fixed before
++the field is seen. `V`, `O`, `U` are balls of the strip with `V` inside `O` inside `U`, read here in the coordinate centred
++at `z`. It is specified under the field with zero boundary values on `U`; the laws of that field and of
++the field of the strip agree up to equivalence in `O`, not in all of `U`.
++The field of the strip is regular at `z`, so the seed is that of an ordinary interior point, not `p.seed`. -/
++def RayVersion (p : PairParameters) (V O U : Window) (z : ℂ) (F : Fld (around O z) → Curve) :=
++  Measurable F ∧ ∀ᵐ x ∂exitJoint (.flow p.q 0 0) (fun _ => 0) (around V z) (around U z),
++    F (restrictField (around O z) x.2) = x.1.exitPath (around V z)
++
++/-- The ray of the path `s` from `z`, up to its first exit from `V`, in the coordinate of the strip. -/
++def localRay (p : PairParameters) (I : AnnularCut) (s : Bool) (V O U : Window) (z : ℂ) (h : Fld I.window) : Curve :=
++  (Classical.epsilon (RayVersion p V O U z)
++    (moveField (around O z) z (pathAngle p s*chi p.q) (I.angularField p h O))).map (translate z)
++
++/-- Half disc at the height `c` of the left edge, in the coordinate `ζ` with `w = -iζ`: the height `y` is the real point `-y`. -/
++def halfDisc (c ε : ℝ) : Window := win {ζ : ℂ | 0 < ζ.im ∧ ‖ζ+c‖ < ε}
++
++/-- The field of the strip in that half disc. The last term is the derivative rule for `w = -iζ`. -/
++def edgeField (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (c ε : ℝ) : Fld (halfDisc c ε) :=
++  pullAdd (halfDisc c ε) (fun ζ => localCoord (I.logPoint ∘ value) (-Complex.I*ζ))
++    (fun ζ => -γ p*(I.diskLift (-Complex.I*ζ)).im-chi p.q*I.diskTurn (-Complex.I*ζ)+π*chi p.q/2) h
++
++instance : Nonempty Steps := ⟨⟨fun _ => 0, ∅⟩⟩
++
++/-- Finitely many steps on the real line: the data of the left edge at heights within `2ε` of `c`, constant beyond. -/
++def edgeSteps (p : PairParameters) (I : AnnularCut) (c ε : ℝ) : Steps :=
++  Classical.epsilon fun b => b.valid ∧ ∀ x : ℝ, x ∉ b.changes →
++    b.value x = I.leftHeight p (max (c-2*ε) (min (c+2*ε) (-x)))+π*chi p.q/2
++
++/-- One measurable function of the field in the half disc. For the half-plane field with the data `edgeSteps` it gives the line
++from the height `y`, up to its first exit from the half disc. The laws of the two fields in the half disc are equivalent. -/
++def EdgeVersion (p : PairParameters) (I : AnnularCut) (s : Bool) (c ε y : ℝ)
++    (F : Fld (halfDisc c ε) → Curve) :=
++  let b := I.edgeSteps p c ε
++  Measurable F ∧ ∀ᵐ h ∂b.law, F (restrictField (halfDisc c ε) h) =
++    (b.line p.q (-y) (pathAngle p s) h).through (pt '' {ζ : ℂ | 0 ≤ ζ.im ∧ ‖ζ+c‖ < ε})ᶜ
++
++def edgeLine (p : PairParameters) (I : AnnularCut) (s : Bool) (c ε y : ℝ) (h : Fld I.window) : Curve :=
++  (Classical.epsilon (I.EdgeVersion p s c ε y) (I.edgeField p h c ε)).map
++    (fun x => pt (-Complex.I*value x))
++
++/-- the last two clauses of graphAt, unchanged: interior clause and edge clause -/
++def follows (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (s : Bool) (A : Curve) : Prop :=
++    (∀ t ∈ Ioo (0 : ℝ) 1, A.run t ∈ I.strip →
++      ∃ (c z : ℂ) (δ η ε : ℚ) (a b : ℝ), ratPoint c ∧ ratPoint z ∧ δ < η ∧ η < ε ∧ 2*(ε : ℝ) < π ∧
++        let V := win (Metric.ball c δ)
++        let O := win (Metric.ball c η)
++        let U := win (Metric.ball c ε)
++        z ∈ points V ∧ onSphere U ⊆ I.strip ∧ 0 < a ∧ a < t ∧ t < b ∧ b < 1 ∧
++          (A.part a b).subarc (I.localRay p s V O U z h)) ∧
++    ∀ t ∈ Ico (0 : ℝ) 1, A.run t ∈ I.base →
++      ∃ (c ε : ℚ) (y a b : ℝ), 0 < ε ∧ 2*(ε : ℝ) < min π I.modulus ∧ |y-c| < ε ∧
++        ((t = 0 ∧ a = 0 ∧ y = if s then I.force else I.driver) ∨
++          (0 < a ∧ a < t ∧ ∃ x : ℚ, y = x)) ∧
++        ((I.edgeSteps p c ε).word p.q (-y) (pathAngle p s)).ready ∧ t < b ∧ b < 1 ∧
++          (A.part a b).subarc (I.edgeLine p s c ε y h)
++
++/-- In the strip the path runs along rays from rational points. On the left edge it runs along lines from rational heights, and at
++time 0 along the line from its own start. All these are countably many functions of the field. -/
+ def graphAt (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (s : Bool) (A : Curve) :=
+-  let θ := if s then p.d/(chi p.q) else 0
+   A.Simple ∧ A.start = I.start s ∧ A.finish ∈ I.oneEdge ∧
+-    A.firstTime I.oneEdge = 1 ∧ A.trace ⊆ closure I.strip ∧
+-    ∀ t ∈ Ioo (0 : ℝ) 1, A.run t ∈ I.strip →
+-      ∃ (U : Window) (z : ℂ) (a b : ℝ) (n : ℕ)
+-        (F : Fld I.window → Ray) (m : ℂ → ℝ),
+-        z ∈ points U ∧ onSphere U ⊆ I.strip ∧
+-        0 ≤ a ∧ a < t ∧ t < b ∧ b ≤ 1 ∧
+-        HasLawOn (I.gaussian p)
+-          (fun g => (F g,moveField (around U z) z (θ*chi p.q) (I.angularField p g U)))
+-          (maximal (p.seed 0) (around U z) m) ∧
+-        (A.part a b).subarc (Ray.geometry U z (F h) n)
++    A.firstTime I.oneEdge = 1 ∧ A.trace ⊆ I.strip ∪ I.base ∪ I.oneEdge ∧
++    I.follows p h s A
++
++/-- the line of path s, stopped at a point of the open strip; it need not land -/
++def lineBefore (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (s : Bool) (A : Curve) :=
++  A.Simple ∧ A.start = I.start s ∧ A.finish ∈ I.strip ∧ A.trace ⊆ I.strip ∪ I.base ∧ I.follows p h s A
++
++def lineOrConst (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (s : Bool) (A : Curve) :=
++  I.graphAt p h s A ∨ (A = Curve.const (I.start s) ∧ ∀ C, ¬ I.graphAt p h s C)
+ 
+ def twoGraphs (p : PairParameters) (I : AnnularCut) (A : Fld I.window → DirectedPair) :=
+   AEMeasurable A (I.gaussian p) ∧
+-    ∀ᵐ h ∂I.gaussian p, I.graphAt p h false (A h).1 ∧ I.graphAt p h true (A h).2
++    ∀ᵐ h ∂I.gaussian p, I.lineOrConst p h false (A h).1 ∧ I.lineOrConst p h true (A h).2
+ 
+ def experiment (p : PairParameters) (I : AnnularCut) :=
+   Classical.epsilon (twoGraphs p I)
+@@ -85,15 +138,32 @@
+ def selected (p : PairParameters) (I : AnnularCut) : Measure DirectedPair :=
+   normalize (((I.gaussian p).map (I.experiment p)).restrict {x | I.crossing x})
+ 
++/-- `J` continues `I` along the arc `A` in the strip of `I`. `Φ` reads the strip of `J` in the strip of `I`, with the
++outer edges matched at height 0. The driver of `J` is the end of `A` on the same lift. The force mark of `J` separates the
++two arms of the held pair for the second path: `[O,W]` followed by `A`, and `[O,W+2πi]` followed by `A+2πi`. -/
++def grownAlong (I : AnnularCut) (A : Curve) (J : AnnularCut) :=
++  ∃ Φ : ℂ → ℂ, ContinuousOn Φ J.openStrip ∧
++    (∀ w ∈ J.openStrip, Φ w ∈ I.openStrip ∧ I.logPoint (Φ w) = J.logPoint w) ∧
++    Tendsto Φ (𝓝[J.openStrip] (J.modulus : ℂ)) (𝓝 (I.modulus : ℂ)) ∧
++    Tendsto Φ (𝓝[J.openStrip] (J.driver*Complex.I)) (𝓝 (value A.finish)) ∧
++    (∀ y ∈ Icc J.driver J.force, ∃ z, pt z ∈ (I.pieces A true).1.trace ∧
++      Tendsto Φ (𝓝[J.openStrip] (y*Complex.I)) (𝓝 z)) ∧
++    ∀ y ∈ Icc J.force (J.driver+fullTurn), ∃ z, pt z ∈ (I.pieces A true).2.trace ∧
++      Tendsto Φ (𝓝[J.openStrip] (y*Complex.I)) (𝓝 z)
++
+ def growthCut (I : AnnularCut) (A : Curve) (s : ℝ) (J : AnnularCut) :=
+   J.outer = I.outer ∧ J.marked ∧ J.modulus = s ∧ J.time > I.time ∧
+     I.stub.StrictPrefix J.stub ∧
+-    ∃ T ∈ Ioo (0 : ℝ) 1, J.stub = I.stub.join ((A.part 0 T).map (I.logPoint ∘ value))
++    ∃ T ∈ Ioo (0 : ℝ) 1, J.stub = I.stub.join ((A.part 0 T).map (I.logPoint ∘ value)) ∧
++      I.grownAlong (A.part 0 T) J
++
++def grownIn (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (s : ℝ) (J : AnnularCut) :=
++  ∃ A, I.lineBefore p h false A ∧ I.growthCut A s J
+ 
+ def grows (p : PairParameters) (I : AnnularCut) (s : ℝ)
+     (F : Fld I.window → AnnularCut) :=
+   AEMeasurable F (I.gaussian p) ∧
+-    (∀ᵐ h ∂I.gaussian p, I.growthCut (I.experiment p h).1 s (F h)) ∧
++    (∀ᵐ h ∂I.gaussian p, I.grownIn p h s (F h)) ∧
+     Conditional (I.gaussian p) F id
+       (fun J R => HasLawOn R (restrictField J.window) (J.gaussian p) ∧
+         (J.separated → J.twoGraphs p (J.experiment p)))
+@@ -105,6 +175,23 @@
+ def growthLaw (p : PairParameters) (I : AnnularCut) (s : ℝ) :=
+   (I.gaussian p).map (I.unselectedGrowth p s)
+ 
++/-! ### 2. Added clause of 79.1 -/
++
++/-- Restart at level `s`: the success test of `I` is the test of the grown cut `J`, and later growth of `I` is growth of `J`. -/
++def restarts (p : PairParameters) (I : AnnularCut) (s : ℝ) :=
++  Conditional (I.gaussian p) (I.unselectedGrowth p s) id fun J R => J.separated →
++    (∀ᵐ h ∂ R, (I.crossing (I.experiment p h) ↔
++      J.crossing (J.experiment p (restrictField J.window h)))) ∧
++    ∀ u ∈ Ioo 0 s, ∀ᵐ h ∂ R,
++      I.unselectedGrowth p u h = J.unselectedGrowth p u (restrictField J.window h)
++
++/-- Growth depends measurably on the cut and the level, under every finite law of good pairs. -/
++def growthMeasurable (p : PairParameters) : Prop :=
++  ∀ R : Measure (AnnularCut × ℝ), IsFiniteMeasure R →
++    (∀ᵐ z ∂ R, z.1.marked ∧ z.1.separated ∧ z.1.outer.matched p ∧ z.2 ∈ Ioo 0 z.1.modulus) →
++    AEMeasurable (fun z : AnnularCut × ℝ => z.1.growthLaw p z.2) R ∧
++      AEMeasurable (fun z : AnnularCut × ℝ => z.1.successProbability p) R
++
+ end AnnularCut
+ 
+ end IGBlueprint
+--- a/IGBlueprint/S79Gaussian.lean
++++ b/IGBlueprint/S79Gaussian.lean
+@@ -9,14 +9,17 @@
+ namespace IGBlueprint
+ 
+ theorem n79_1 (p : PairParameters) (I : AnnularCut) (hp : p.good)
+-    (hI : I.marked) (hs : I.separated) :
+-    I.twoGraphs p (I.experiment p) ∧ 0 < I.successProbability p ∧
++    (hI : I.marked) (hs : I.separated) (hm : I.outer.matched p) :
++    I.twoGraphs p (I.experiment p) ∧
++      (∀ A, I.twoGraphs p A → A =ᵐ[I.gaussian p] I.experiment p) ∧
++      0 < I.successProbability p ∧
+       I.twoRules p (I.selected p) ∧
+       (∀ R, I.twoRules p R → R = I.selected p) ∧
+       (∀ R : Measure OuterTrial, OuterTrial.observationKernel p R →
+-        Given (normalize (R.restrict {x | x.success})) OuterTrial.data OuterTrial.crossing
++        Given (normalize (R.restrict {x | x.test = true})) OuterTrial.data OuterTrial.crossing
+           (fun J => J.selected p)) ∧
+-      ∀ s ∈ Ioo 0 I.modulus, I.grows p s (I.unselectedGrowth p s) := by
++      AnnularCut.growthMeasurable p ∧
++      ∀ s ∈ Ioo 0 I.modulus, I.grows p s (I.unselectedGrowth p s) ∧ I.restarts p s := by
+   sorry
+ 
+ end IGBlueprint
+--- a/IGBlueprint/S80ClockData.lean
++++ b/IGBlueprint/S80ClockData.lean
+@@ -36,14 +36,12 @@
+ def OuterObservation.diskMean (p : PairParameters) (M : OuterObservation) :=
+   Classical.epsilon fun h : ℂ → ℝ =>
+     Harmonic D h ∧ (∃ L, ∀ z ∈ D, |h z| ≤ L) ∧
+-      ∀ y ∉ M.boundary.changes, Tendsto h (𝓝[D] (cis y))
+-        (𝓝 (M.boundary.value y+AnnularCut.γ p*y))
++      ∀ y ∈ Ioo 0 fullTurn, y ∉ M.boundary.changes → Tendsto h (𝓝[D] (cis y))
++        (𝓝 (M.boundary.value y + AnnularCut.γ p*y))
+ 
+-def AnnularCut.diskField (p : PairParameters) (I : AnnularCut) (h : Fld I.window) :=
++def AnnularCut.diskField (_p : PairParameters) (I : AnnularCut) (h : Fld I.window) :=
+   let F := localCoord I.outer.diskChart
+-  let V := win (D ∩ (pt ∘ F) ⁻¹' I.region)
+-  pullAdd V F (fun z =>
+-    -chi p.q*(deriv F z).arg + AnnularCut.γ p*(z.arg-(F z).arg)) h
++  pullAdd (win (D ∩ (pt ∘ F) ⁻¹' I.region)) F (fun _ => 0) h
+ 
+ def fixedCircle (p : PairParameters) (I : AnnularCut) (a : ℝ) (h : Fld I.window) :=
+   fieldCircle (I.diskField p h) 0 a - I.outer.diskMean p 0
+--- a/IGBlueprint/S80Clock.lean
++++ b/IGBlueprint/S80Clock.lean
+@@ -7,7 +7,7 @@
+ open scoped NNReal ENNReal Real Classical
+ 
+ namespace IGBlueprint
+-theorem n80_1 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) :
++theorem n80_1 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) (hm : M.matched p) :
+     (∃ c s₀, 0 < c ∧ ∀ I : AnnularCut, I.marked → I.outer = M → s₀ ≤ I.modulus →
+       let K := pt ⁻¹' I.fill
+       let U := win (pt ⁻¹' M.region)
+@@ -24,11 +24,11 @@
+       ∀ᵐ s ∂(volume.restrict (Ioo 0 I.modulus)),
+         ∀ᵐ h ∂I.gaussian p,
+           let J := I.unselectedGrowth p s h
+-          let B := (I.experiment p h).1.map (I.logPoint ∘ value)
+-          J.separated ∧ J.stub.finish ∉ I.fill ∧ (B.times J.stub.finish).encard = 1 := by
++          J.separated ∧ J.stub.finish ∉ I.fill ∧
++            ∀ A, I.lineBefore p h false A → ((A.map (I.logPoint ∘ value)).times J.stub.finish).encard ≤ 1 := by
+   sorry
+ 
+-theorem n80_2 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good)
++theorem n80_2 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) (hm : M.matched p)
+     (a : ℝ) (ha : a ∈ Ioo 0 1) :
+     let L := Real.log a⁻¹
+     ∃ s₀ > L, ∀ I : AnnularCut, I.marked → I.separated → I.outer = M →
+@@ -40,7 +40,7 @@
+         NormalAt ((I.growthLaw p s).map (fun J => J.slope p-I.slope p)) 0
+           (s⁻¹-I.modulus⁻¹)) ∧
+       ∀ F : Fld I.window → AnnularCut, AEMeasurable F (I.gaussian p) →
+-        (∀ᵐ h ∂I.gaussian p, I.growthCut (I.experiment p h).1 (F h).modulus (F h) ∧
++        (∀ᵐ h ∂I.gaussian p, I.grownIn p h (F h).modulus (F h) ∧
+           (F h).modulus ∈ Icc (I.modulus-2) I.modulus ∧ testCircle (F h) a) →
+         Conditional (I.gaussian p) F id
+           (fun J R => HasLawOn R (restrictField J.window) (J.gaussian p)) →
+@@ -49,7 +49,7 @@
+           (I.modulus-2)⁻¹-I.modulus⁻¹ := by
+   sorry
+ 
+-theorem n80_3 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) :
++theorem n80_3 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) (hm : M.matched p) :
+     ∃ s₀, ∀ a b C : ℝ, s₀ ≤ a → a ≤ b → 0 ≤ C →
+       ∃ ε > (0 : ℝ≥0∞), ∀ I : AnnularCut,
+         I.marked → I.separated → I.outer = M → I.modulus ∈ Icc a b →
+--- a/IGBlueprint/S80EntranceData.lean
++++ b/IGBlueprint/S80EntranceData.lean
+@@ -28,12 +28,13 @@
+     (ζ : Measure ℝ) (R : Measure (ℕ → AnnularCut)) :=
+   let C := fun (I : ℕ → AnnularCut) n => (I n).slope p
+   let c := fun I => limUnder atTop (C I)
+-  (∀ᵐ I ∂R, Tendsto (C I) atTop (𝓝 (c I))) ∧ R.map c = ζ ∧
++  (∀ᵐ I ∂ R, Tendsto (C I) atTop (𝓝 (c I))) ∧ R.map c = ζ ∧
+     ∀ n (f : ℝ × (Fin (n+1) → ℝ) → ℝ≥0∞), Measurable f →
+-      (∫⁻ I, f (c I,fun i => C I i) ∂R) =
++      (∫⁻ I, f (c I,fun i => C I i) ∂ R) =
+         ∫⁻ b, ∫⁻ X, f (b,fun i => b+X ((s i)⁻¹.toNNReal))
+           ∂Classical.epsilon (fun P : Measure (ℝ≥0 → ℝ) =>
+-            IsBrownianReal (fun u B => B u) P) ∂ζ
++            ∃ (N : Experiment) (B : ℝ≥0 → N.space → ℝ),
++              IsBrownianReal B N.law ∧ HasLawOn N.law (fun ω u => B u ω) P) ∂ζ
+ 
+ def unselectedEntrance (p : PairParameters) (M : OuterObservation)
+     (s : ℕ → ℝ) (μ : ℕ → Measure AnnularCut) (R : Measure (markedHistory M)) :=
+@@ -45,7 +46,7 @@
+     Conditional R (fun x => I x n) id
+       (fun J Q => HasLawOn Q (fun x => restrictField J.window (h x)) (J.gaussian p))) ∧
+   (∀ i n, i < n → ν i = Measure.bind (ν n) (fun J => J.growthLaw p (s i))) ∧
+-  (∀ᵐ x ∂R, (∀ n, (I x n).modulus = s n) ∧
++  (∀ᵐ x ∂ R, (∀ n, (I x n).modulus = s n) ∧
+     (⋃ n, (I x n).region) = M.region \ {pt 0} ∧
+     ∀ i n, i < n → (I x n).stub.StrictPrefix (I x i).stub) ∧
+   (∀ n, (R.withDensity (fun x => (I x n).successProbability p)).map (fun x => I x n) = μ n)
+@@ -56,10 +57,9 @@
+ def OuterObservation.regularDisk (p : PairParameters) (M : OuterObservation) (c : ℝ) :=
+   gffLaw dWin (fun z => M.diskMean p z+c*Real.log (‖z‖⁻¹))
+ 
+-def OuterObservation.diskFieldAtZero (p : PairParameters) (M : OuterObservation)
++def OuterObservation.diskFieldAtZero (_p : PairParameters) (M : OuterObservation)
+     (h : Fld (win (pt ⁻¹' M.region))) :=
+-  let F := localCoord M.diskChart
+-  pullAdd dWin F (fun z => -chi p.q*(deriv F z).arg + AnnularCut.γ p*(z.arg-(F z).arg)) h
++  pullAdd dWin (localCoord M.diskChart) (fun _ => 0) h
+ 
+ def AnnularCut.geometricRay (I : AnnularCut) :=
+   Classical.epsilon fun e : PlaneRay => e.geometricTo I.time ∧ I.stub = e.prefixTo I.time
+--- a/IGBlueprint/S80Entrance.lean
++++ b/IGBlueprint/S80Entrance.lean
+@@ -7,25 +7,27 @@
+ open scoped NNReal ENNReal Real Classical
+ 
+ namespace IGBlueprint
+-theorem n80_4 (p : PairParameters) (M : OuterObservation) (hp : p.good) (hM : M.good)
+-    (s : ℕ → ℝ) (μ : ℕ → Measure AnnularCut)
+-    (h : selectedTransitions p M s μ) :
+-    ∃ R : Measure (markedHistory M), unselectedEntrance p M s μ R ∧
+-      ∃! ζ : Measure ℝ, (∀ c : ℝ, ζ (Icc (-c) c) < ⊤) ∧
+-        gaussianSteps p s ζ (R.map Prod.fst) := by
++theorem n80_4 (p : PairParameters) (M : OuterObservation) (hp : p.good) (hM : M.good) (hm : M.matched p) :
++    ∃ s₀ : ℝ, ∀ (s : ℕ → ℝ) (μ : ℕ → Measure AnnularCut), s₀ ≤ s 0 →
++      selectedTransitions p M s μ →
++      ∃ R : Measure (markedHistory M), unselectedEntrance p M s μ R ∧
++        ∃! ζ : Measure ℝ, (∀ c : ℝ, ζ (Icc (-c) c) < ⊤) ∧
++          gaussianSteps p s ζ (R.map Prod.fst) := by
+   sorry
+ 
+ /-- The reference on an initial segment includes its whole past
+ from minus infinity in physical log-capacity time. -/
+-theorem n80_5 (p : PairParameters) (M : OuterObservation) (hp : p.good) (hM : M.good)
+-    (s : ℕ → ℝ) (μ : ℕ → Measure AnnularCut) (R : Measure (markedHistory M))
+-    (h : unselectedEntrance p M s μ R)
++theorem n80_5 (p : PairParameters) (M : OuterObservation) (hp : p.good) (hM : M.good) (hm : M.matched p)
++    (s : ℕ → ℝ) (μ : ℕ → Measure AnnularCut) (hs : selectedTransitions p M s μ)
++    (R : Measure (markedHistory M)) (h : unselectedEntrance p M s μ R)
+     (ζ : Measure ℝ) (hζ : gaussianSteps p s ζ (R.map Prod.fst)) :
+     let F := fun x : markedHistory M => annularLimit p x.1
++    let V := win (D \ {0})
+     ∃ L : ℝ → Measure (markedHistory M), R = Measure.bind ζ L ∧
+       ∀ᵐ c ∂ζ,
+         IsProbabilityMeasure (L c) ∧
+-        HasLawOn (L c) (M.diskFieldAtZero p ∘ Prod.snd) (M.regularDisk p c) ∧
++        HasLawOn (L c) (fun x => restrictField V (M.diskFieldAtZero p x.2))
++          ((M.regularDisk p c).map (restrictField V)) ∧
+         (∀ n, Conditional (L c) (fun x => x.1 n) id
+           (fun I J => HasLawOn J (fun x => restrictField I.window x.2) (I.gaussian p))) ∧
+         ∃ t₀ : ℝ, ∀ t ≤ t₀,
