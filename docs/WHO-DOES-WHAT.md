@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 01:46 US Eastern, by group L.
+Last change: 2026-12-23, 02:00 US Eastern, by group L.
 
 ## Rules
 
@@ -142,7 +142,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 14.1 (uniqueness, `htests`) | in work: reduced to the transition `Trans11_4In` and the step `Overlap`; the cover is proved in Lean |
 | 71.2 | finished in Lean except for 46.1 (through 71.1); no dimension theorem is used |
 | 14.4 | we take it; begins when 14.1 is reduced to one step of 11.4 |
-| 74.3 | in work, with 46.1, 53.5, 74.0, 74.2 as hypotheses in the text of `main`; true as typed in our test in extreme cases |
+| 74.3 | finished in Lean except for its inputs 53.5 (which waits only for 46.1) and 74.0; 74.2 is not needed |
 | 76.6 | finished in Lean except for its inputs 74.0 and 74.3; 74.2 is not needed |
 | 76.7 | finished in Lean except for its input 74.0; 74.2, 74.3 are not needed |
 | 70.2 | proved in Lean from 66.3 and 42.2 alone, in the text of `main`; the mirror step and the clauses for 69.4 are not needed; comes with our next transfer |
