@@ -147,8 +147,6 @@ structure ChainOK (Φ : Strand A) (N₀ : ℕ) (B₀ : ℝ) (r : Rule Ref) (b : 
   follow : ∀ z ∈ V, ∀ σ, Stroke Φ (S z) σ → Follow Φ (S z) σ (r.nx ((see z.1, z.2), σ))
   back : ∀ z ∈ V, ∀ σ, Stroke Φ (S z) σ → b.prv (see z.1, r.nx ((see z.1, z.2), σ)) = (z.2, σ) ∧
     b.cnt (see z.1, r.nx ((see z.1, z.2), σ)) = b.cnt (see z.1, z.2) + 1
-  /-- a stroke does not lead back to the first path -/
-  new : ∀ z ∈ V, z.2 ≠ r.ini (see z.1) → 0 < b.cnt (see z.1, z.2)
   /-- a path in `F` is over -/
   ends : ∀ z ∈ V, ∀ σ, Stroke Φ (S z) σ → (see z.1, r.nx ((see z.1, z.2), σ)) ∈ F → Over Φ (S z).y z.1.2 (r.nx ((see z.1, z.2), σ))
   /-- a walk which only follows the flank -/

@@ -84,6 +84,13 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `roomStmt`: the room of the arrival, for labels with `Kept` | `N11_4RrdRoot` |
 | **`linesLocal'` : `LinesLocal'`, without hypotheses** (`LinesLocal` with the weaker clause `AgreeToBank` in `Continued'`; words in `N78_MwkTxt`) | `N78_MwkAll` |
 | **`node80_1`: 80.1 without hypotheses**; `allNodes`: 79.1, 80.1 to 80.5, 81.1, 81.2, 77.0, 77.1, 78.1 from `RemainderFullStep true` and `ExperimentsEndWell` | `N80_1ZEnd`, `N81_2Zjo` |
+| **`successMerged`: `success_merged` in its words of `E4Cross.lean`, without hypotheses** (its three definitions are repeated in `N78_MsmTxt` and give way to yours) | `N78_MsmArc` |
+| `linesValued_four`: `LinesValuedBank` from four steps (one seed line alone, the continuation, the line stopped at a cut, the point where the lines merge), each in work here; `followStep`, `cutSidesStep_of` | `N78_MvaAll`, `N78_MvkFin` |
+| **`nearOrd`: matching records near the gates with the same order of accesses give close laws, without hypotheses** | `N11_4RnfTop` |
+| **`redrawForK_one`: `RedrawFor AdmUsedK` from `MiddleTrimAtS .redraw` alone** | `N11_4RtmOne` |
+| for the sides, their end: `envStep`, `offStep`, `seeStepR`, `detStep`, `codeStepB`; `goodStepW_last` leaves one step (the law after the gate) | `N11_4SgeRoot`, `N11_4SgsTop`, `N11_4SgdTop`, `N11_4SgcAll` |
+| for the sides, their start: `frontStep`, `lineStep`, `depPart_of_three` | `N11_4SpfFin` |
+| for the sides, their middle: `pairStep` | `N11_4SprTop` |
 | `accessOrder` in the words of `Lib/N11_4AccessOrder.lean` (our `N11_4AcoDefs` repeats its two definitions and gives way to it) | `N11_4Aco` |
 | for the end and the middle of a side: `stayStep`, `carryStepW`, `matchStepX`, `facFullR` | `N11_4SdyFin`, `N11_4SdcCar`, `N11_4SdaMtc`, `N11_4Sfr` |
 | **`MiddleTrimAtS`: the repaired words of the middle comparison** (flanks which are simple half chords); `redrawForK_twoS`: `RedrawFor AdmUsedK` from `MiddleTrimAtS .redraw` and `NearOrd` (in work here); `flk_half`: the flanks of the walks satisfy the new hypothesis | `N11_4RtmWrd`, `N11_4RtmFin`, `N11_4RtmWlk` |

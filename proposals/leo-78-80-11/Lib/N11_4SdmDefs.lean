@@ -188,16 +188,29 @@ def SameRim (k : ℝ) (c : Sph) (r : ℝ) (O : Region) (g g' : ChordData) : Prop
     g.f (realPt v₂) ∈ interior (band (level c) r) → Tendsto T (𝓝[W] realPt v₁) (𝓝 (realPt v₁')) →
     Tendsto T (𝓝[W] realPt v₂) (𝓝 (realPt v₂')) → v₁ < v₂ → v₁' < v₂'
 
-/-- **Seen twins.** The chords `d`, `d'` after the strokes `σ`, `σ'` cannot be told apart from the point `c` up to the distance `r` of levels. Either one
-sees the same domain, which the rest of the strokes misses, with the same heights on its boundary (`rest`); the strokes may then be of different kinds: a
-part of the boundary for one can be a part of the stroke for the other. Or one sees the same domain off the whole strokes, and the parts of the
-strokes on its boundary match (`strands`); this form is for a gate which is cut off by the stroke. -/
+/-- The points of the line which are seen from `O` in the chords `g`, `g'` lie on the same side of the first point. -/
+def SameSide (c : Sph) (r : ℝ) (O : Region) (g g' : ChordData) : Prop :=
+  ∀ v v' : ℝ, (𝓝[half ∩ g.f ⁻¹' O] realPt v).NeBot → g.f (realPt v) ∈ interior (band (level c) r) →
+    Tendsto (InverseOn g'.f half ∘ g.f) (𝓝[half ∩ g.f ⁻¹' O] realPt v) (𝓝 (realPt v')) → v ≠ 0 → v' ≠ 0 → (v < 0 ↔ v' < 0)
+
+/-- `g` is the chord `d` after an initial part of the stroke `σ` (possibly none), and `τ` is the rest of the stroke. -/
+def CutAt (d : ChordData) (σ : Curve) (g : ChordData) (τ : Curve) : Prop :=
+  (g = d ∧ τ = σ) ∨ ∃ (a : Stage) (t : ℝ≥0), N11_1FinDefs.Fine d.w a ∧ 0 < t ∧ (t : ℝ≥0∞) ≤ a.life ∧ ((a.segment t).map d.f).finish = τ.start ∧
+    σ = ((a.segment t).map d.f).join τ ∧ g = ⟨a.reword d.w t, d.f ∘ a.zipChart t⟩
+
+/-- **Seen twins.** The chords `d`, `d'` after the strokes `σ`, `σ'` cannot be told apart from the point `c` up to the distance `r` of levels.
+* `rest`: either one sees the same domain, which the strokes miss, with the same heights on its boundary, in the same order. The strokes may be of
+  different kinds: a part of the boundary for one can be a part of the stroke for the other, and a part of the flank on the one side of the first point can
+  be on the other side for the other.
+* `strands`: after a part of either stroke one sees the same domain off the rests `τ`, `τ'`, with the same heights and SIDES on its boundary, and the parts of
+  the rests on its boundary match. (Without the sides it is false: a stroke which turns once more round the gate has heights which differ by a full turn.
+  The parts are needed since the last strokes of two walks can begin at different visits.) -/
 inductive Twn (k : ℝ) (c : Sph) (r : ℝ) (d : ChordData) (σ : Curve) (d' : ChordData) (σ' : Curve) : Prop
   | rest (g g' : ChordData) (h : AfterPart d σ g) (h' : AfterPart d' σ' g') (mem : c ∈ seenOf g.region c r)
       (same : seenOf g.region c r = seenOf g'.region c r) (off : Disjoint (seenOf g.region c r) σ.trace)
       (off' : Disjoint (seenOf g.region c r) σ'.trace) (rim : SameRim k c r (seenOf g.region c r) g g')
-  | strands (mem : c ∈ seenOf (d.region \ σ.trace) c r) (same : seenOf (d.region \ σ.trace) c r = seenOf (d'.region \ σ'.trace) c r)
-      (rim : SameRim k c r (seenOf (d.region \ σ.trace) c r) d d')
-      (arcs : OrderedMatch (closure (seenOf (d.region \ σ.trace) c r)) σ σ')
+  | strands (g g' : ChordData) (τ τ' : Curve) (h : CutAt d σ g τ) (h' : CutAt d' σ' g' τ') (mem : c ∈ seenOf (g.region \ τ.trace) c r)
+      (same : seenOf (g.region \ τ.trace) c r = seenOf (g'.region \ τ'.trace) c r) (rim : SameRim k c r (seenOf (g.region \ τ.trace) c r) g g')
+      (side : SameSide c r (seenOf (g.region \ τ.trace) c r) g g') (arcs : OrderedMatch (closure (seenOf (g.region \ τ.trace) c r)) τ τ')
 
 end IGBlueprint.Lib.N11_4Sdm

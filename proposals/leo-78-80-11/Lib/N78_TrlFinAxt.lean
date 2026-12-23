@@ -538,7 +538,7 @@ theorem auxTrialMeas_of (hA : AuxMeas) (hB : BaseMeas) : AuxTrialMeas := by
       (aux e q.1 q.2 j).run (endTime (aux e q.1 q.2 j)) ≠ pole ∧
       (aux e q.1 q.2 j).run 1 ∈ q.1.1.trace ∪ q.1.2.trace := by
     filter_upwards [ae_restrict_mem₀ (hB p P e κ s)] with q hq
-    obtain ⟨-, -, -, -, -, -, h⟩ := hq
+    obtain ⟨-, -, -, -, -, -, h, -⟩ := hq
     obtain ⟨-, -, -, hs, -, ho, -, hfin, -⟩ := h j
     refine ⟨hs, ?_, ?_⟩
     · have hσ := (endTime_spec hs).1

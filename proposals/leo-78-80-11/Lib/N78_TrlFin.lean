@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N78_TrlFinRot
 import IGBlueprint.Lib.N78_TrlFinCut
 import IGBlueprint.Lib.N77_5RlvStb
 import IGBlueprint.S43Landing
+import IGBlueprint.Lib.N78_BgzMea
 
 /-!
 # Node 78.1: `base_measurable`, `trial_measurable`, `trial_factor`
@@ -39,7 +40,7 @@ theorem auxMeas : AuxMeas := auxMeas_of lensMeas seedMeas chartEvalMeas rayGood
 theorem baseMeas : BaseMeas := fun p P e κ s => by
   have := s.markov
   exact base_measurable_of_four (orderedMeas_of orderedAe) (chartsMeas_of lensMeas) auxMeas
-    (landingMeas_of lensMeas seedMeas chartEvalMeas rayGood rayLands) p P s.good s.resampling e κ s.law
+    (landingMeas_of lensMeas seedMeas chartEvalMeas rayGood rayLands) N78_Gpz.gapMeas p P s.good s.resampling e κ s.law
 
 theorem prefixMeas : PrefixMeas := prefixMeas_of geometryAe
 
