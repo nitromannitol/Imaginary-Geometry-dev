@@ -259,4 +259,84 @@ def OuterTrial.observationKernel (p : PairParameters) (R : Measure OuterTrial) :
     Conditional (normalize S) (fun x => (T x,x.full.2)) (fun x => x.crossing.1)
       (fun z M => ∃ A : Curve, logCrossing z.1 true z.2 A ∧ z.1.crossingKernel p A false M)
 
+/-! ### 1. Conditions on one ribbon beside a closed set `R` -/
+
+/-- Near each end the ribbon contains the sector of the complement of `R` through which its model leaves or arrives. -/
+def sectorFull (B : Ribbon) (R : Region) : Prop :=
+  IsOpen B.inner ∧ B.endFlanks ⊆ R ∧ ∃ ε > 0,
+    (∀ᶠ t in 𝓝[>] (0 : ℝ), connectedComponentIn (sBall B.entry ε \ R) (B.model.run t) ⊆ B.inner) ∧
+    (∀ᶠ t in 𝓝[<] (1 : ℝ), connectedComponentIn (sBall B.exit ε \ R) (B.model.run t) ⊆ B.inner)
+
+/-- Near a flank point nothing of the complement of `R` is missing in the disk of the ribbon (igc-c5). -/
+def flankFull (B : Ribbon) (R : Region) : Prop :=
+  ∀ u ∈ closure half \ half, B.chart u ∈ B.endFlanks → ∃ δ > 0, ∀ᶠ x in 𝓝[half] u,
+    connectedComponentIn (sBall (B.chart u) δ \ R) (B.chart x) ⊆ B.outer
+
+/-- `endsFull` ties the access read by the chart at 0 and at the pole to the ends of the model (igc-c5). -/
+def ribbonFull (B : Ribbon) (R : Region) : Prop := endsFull B ∧ sectorFull B R ∧ flankFull B R
+
+/-! ### 2. First situation: two retained stubs of the first path -/
+
+def innerFill (A : Curve) : Region := (connectedComponentIn A.traceᶜ pole)ᶜ
+def outerFill (D : Curve) : Region := (connectedComponentIn D.traceᶜ (pt 0))ᶜ
+
+def keepsStubs (A D : Curve) (j : ℤ) (x : DirectedPair) : Prop :=
+  A.Prefix x.1 ∧ D.rev.Prefix x.1.rev ∧ x.1.visits A.finish = 1 ∧ x.1.visits D.start = 1 ∧
+    A.finish ∉ x.2.trace ∧ D.start ∉ x.2.trace ∧
+    middleTurns x.1 (x.1.firstTime {A.finish}) (x.1.firstTime {D.start}) = j ∧
+    orderedLifts (heldLift x.1) (relativeLift (heldLift x.1) x.2) x
+
+/-- The second path may visit its opening several times. Its exterior part begins at the LAST visit. -/
+def Curve.lastTime (c : Curve) (x : Sph) : ℝ := sSup (c.times x)
+def Curve.outerPart (c : Curve) (x y : Sph) : Curve := c.part (c.lastTime x) (c.firstTime {y})
+/-- What the second path does inside the two filled stubs. -/
+def Curve.pocketPart (c : Curve) (x y : Sph) : Curve × Curve :=
+  (c.part 0 (c.lastTime x), c.part (c.firstTime {y}) 1)
+
+def inStubRibbons (B C : Ribbon) (x : DirectedPair) : Prop :=
+  B.confined (x.1.between B.entry B.exit) ∧ C.confined (x.2.outerPart C.entry C.exit)
+
+def ribbonPair (B C : Ribbon) (A D : Curve) (j : ℤ) : Prop :=
+  let R := A.trace ∪ D.trace
+  B.valid ∧ C.valid ∧ ribbonFull B R ∧ ribbonFull C R ∧
+    Disjoint B.outer C.outer ∧ Disjoint (B.outer ∪ C.outer) R ∧
+    B.entry = A.finish ∧ B.exit = D.start ∧
+    ∃ E F : Curve, E.trace ⊆ innerFill A ∧ F.trace ⊆ outerFill D ∧ E.finish = C.entry ∧ F.start = C.exit ∧
+      keepsStubs A D j ((A.join B.model).join D, (E.join C.model).join F)
+
+/-- Third part: the middle of the first path, the exterior part of the second one AND its pockets have a law equivalent
+to a product. `Z` is the fixed law of the pockets. -/
+def pairSupport (P : Measure DirectedPair) (A D : Curve) (j : ℤ) (p : PairParameters) : Prop :=
+  Conditional P Prod.snd Prod.fst (fun Y M => ∀ X, keepsStubs A D j (X,Y) → supportAt M X) ∧
+  Conditional P Prod.fst Prod.snd (fun X M => ∀ Y, keepsStubs A D j (X,Y) → supportAt M Y) ∧
+  ∃ Z : Sph → Sph → Measure (Curve × Curve), (∀ a b, IsFiniteMeasure (Z a b)) ∧
+    ∀ B C, ribbonPair B C A D j → Positive P {x | inStubRibbons B C x} →
+      Equivalent ((P.restrict {x | inStubRibbons B C x}).map fun x =>
+          (x.1.between B.entry B.exit, x.2.outerPart C.entry C.exit, x.2.pocketPart C.entry C.exit))
+        ((B.reference p.q .bare).prod ((C.reference p.q p.word).prod (Z C.entry C.exit)))
+
+/-! ### 3. Second situation: both paths end by a first attachment to the outer edge (used in 78.2) -/
+
+def lands (I : AnnularCut) (B : Ribbon) (s : Bool) (A : Curve) : Prop :=
+  A.start = B.entry ∧ A.openTrace ⊆ B.inner ∪ B.endFlanks ∧ trueLanding I.oneEdge (I.receive s) A
+
+/-- Two ribbons in the strip, disjoint in the annulus, whose models form an admissible crossing. -/
+def matchPair (I : AnnularCut) (B C : Ribbon) : Prop :=
+  let R := I.base ∪ I.oneEdge
+  B.valid ∧ C.valid ∧ ribbonFull B R ∧ ribbonFull C R ∧ B.outer ∪ C.outer ⊆ I.strip ∧
+    (∀ j : ℤ, Disjoint B.outer (atInfinity (deck j) '' C.outer)) ∧
+    (∀ j : ℤ, j ≠ 0 → Disjoint B.outer (atInfinity (deck j) '' B.outer) ∧
+      Disjoint C.outer (atInfinity (deck j) '' C.outer)) ∧
+    I.crossing (B.model, C.model)
+
+/-- `M s B` is a fixed reference for path `s` in the ribbon `B`. For two laws with the same rules take the same `M`. -/
+def matchSupport (P : Measure DirectedPair) (I : AnnularCut) (M : Bool → Ribbon → Measure Curve) : Prop :=
+  Conditional P Prod.snd Prod.fst (fun Y K => ∀ X, I.crossing (X,Y) → supportAt K X) ∧
+  Conditional P Prod.fst Prod.snd (fun X K => ∀ Y, I.crossing (X,Y) → supportAt K Y) ∧
+  ∀ B C, matchPair I B C →
+    IsFiniteMeasure (M false B) ∧ IsFiniteMeasure (M true C) ∧
+    supportAt (M false B) B.model ∧ supportAt (M true C) C.model ∧
+    (Positive P {x | lands I B false x.1 ∧ lands I C true x.2} →
+      Equivalent (P.restrict {x | lands I B false x.1 ∧ lands I C true x.2}) ((M false B).prod (M true C)))
+
 end IGBlueprint

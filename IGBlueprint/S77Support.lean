@@ -1,4 +1,5 @@
 import IGBlueprint.S77SupportData
+import IGBlueprint.S78AnnulusData
 
 set_option autoImplicit false
 noncomputable section
@@ -31,14 +32,15 @@ theorem n77_3 (q l r : ℝ) (hq : q ∈ Ioo 0 4) (hl : -2 < l) (hr : -2 < r) :
         Equivalent (B.stopped U I B.chart q w) (B.stopped U I f q v) := by
   sorry
 
-theorem n77_4 (P : Measure DirectedPair) (A D : Curve) (j : ℤ) (p : PairParameters)
-    (hp : p.good) (hP : IsProbabilityMeasure P)
-    (h : twoRibbonSupport P A D j p.q)
-    (hS : ∀ᵐ x ∂P, A.Prefix x.1 ∧ D.rev.Prefix x.1.rev ∧
-      middleTurns x.1 (x.1.firstTime {A.finish}) (x.1.firstTime {D.start}) = j ∧
-      orderedLifts (heldLift x.1) (relativeLift (heldLift x.1) x.2) x) :
-    (∀ F, commonVariable P F → ∃ c, ∀ᵐ x ∂P, F x = c) ∧
-      ∀ B C, ribbonsCompatible B C A D j → Positive P {x | inRibbons B C x} := by
+theorem n77_4 :
+    (∀ (P : Measure DirectedPair) (A D : Curve) (j : ℤ) (p : PairParameters), p.good → IsProbabilityMeasure P →
+      Disjoint (innerFill A) (outerFill D) → (∀ᵐ x ∂P, keepsStubs A D j x) → pairSupport P A D j p →
+      (∀ F, commonVariable P F → ∃ c, ∀ᵐ x ∂P, F x = c) ∧
+        ∀ B C, ribbonPair B C A D j → Positive P {x | inStubRibbons B C x}) ∧
+    (∀ (P : Measure DirectedPair) (I : AnnularCut) (M : Bool → Ribbon → Measure Curve), IsProbabilityMeasure P →
+      I.marked → I.separated → (∀ s, IsPreconnected (I.receive s)) → (∀ᵐ x ∂P, I.crossing x) → matchSupport P I M →
+      (∀ F, commonVariable P F → ∃ c, ∀ᵐ x ∂P, F x = c) ∧
+        ∀ B C, matchPair I B C → Positive P {x | lands I B false x.1 ∧ lands I C true x.2}) := by
   sorry
 
 end IGBlueprint
