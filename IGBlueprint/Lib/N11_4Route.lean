@@ -8,7 +8,8 @@ import IGBlueprint.Lib.N31_6
 
 In a box whose chart is an open embedding of the plane, let `α` run from the end to the box without
 meeting the exterior side.  Every point of `v` with `|im| ≤ 1/2` is joined to the first entry of `α` into
-the square `re ∈ [-1,1]`, `|im| ≤ 1` by a path inside the square which meets a crossing in the middle half
+the square `re ∈ [-1,ρ]`, `|im| ≤ 1`, where `0 ≤ ρ < 1/2` and `α` misses the part
+`re ≥ ρ` of the box by a path inside the square which meets a crossing in the middle half
 only at its start.  The path followed by `α` backwards is a route; it follows every tube which `α` follows,
 with a margin which does not depend on the starting point.
 -/
@@ -27,26 +28,26 @@ attribute [local instance] IGBlueprint.Lib.CurveBorel.sphMetric
 local notation "I" => unitInterval
 
 /-- The part of the box in which the connectors run. -/
-def square : Set ℂ := {z | z.re ∈ Icc (-1) 1 ∧ |z.im| ≤ 1}
+def square (ρ : ℝ) : Set ℂ := {z | z.re ∈ Icc (-1) ρ ∧ |z.im| ≤ 1}
 
-theorem square_compact : IsCompact square := by
+theorem square_compact {ρ : ℝ} (hρ : ρ ≤ 1) : IsCompact (square ρ) := by
   refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
   · exact (isClosed_Icc.preimage Complex.continuous_re).inter
       (isClosed_le (continuous_abs.comp Complex.continuous_im) continuous_const)
   · refine (Metric.isBounded_closedBall (x := (0 : ℂ)) (r := 3)).subset fun z hz => ?_
     rw [Metric.mem_closedBall, dist_zero_right]
-    have h1 : |z.re| ≤ 1 := abs_le.2 ⟨hz.1.1, hz.1.2⟩
+    have h1 : |z.re| ≤ 1 := abs_le.2 ⟨hz.1.1, hz.1.2.trans hρ⟩
     linarith [Complex.norm_le_abs_re_add_abs_im z, hz.2]
 
-theorem square_frame : square ⊆ EndBox.frame := by
+theorem square_frame {ρ : ℝ} (hρ : ρ ≤ 1) : square ρ ⊆ EndBox.frame := by
   rintro z ⟨⟨h1, h2⟩, h3⟩
   exact ⟨⟨by linarith, by linarith⟩, h3.trans (by norm_num)⟩
 
 /-- A path in the square from `(0, y₀)` to a point of its boundary left of `re = 1/2`, which meets
 `re ∈ [0,2]`, `|im| ≤ 1/2` only at its start and does not reach `re ≥ 1/2` there. -/
-theorem exists_connector {y₀ : ℝ} (hy : |y₀| ≤ 1 / 2) {p : ℂ} (hp : p ∈ square)
-    (hb : p.re = -1 ∨ |p.im| = 1) (hr : p.re < 1 / 2) :
-    ∃ g : ℝ → ℂ, ContinuousOn g I ∧ InjOn g I ∧ g 0 = ⟨0, y₀⟩ ∧ g 1 = p ∧ MapsTo g I square ∧
+theorem exists_connector {y₀ : ℝ} (hy : |y₀| ≤ 1 / 2) {ρ : ℝ} (hρ0 : 0 ≤ ρ) {p : ℂ}
+    (hp : p ∈ square ρ) (hb : p.re = -1 ∨ |p.im| = 1) (hr : p.re < 1 / 2) :
+    ∃ g : ℝ → ℂ, ContinuousOn g I ∧ InjOn g I ∧ g 0 = ⟨0, y₀⟩ ∧ g 1 = p ∧ MapsTo g I (square ρ) ∧
       (∀ x ∈ I, (g x).re < 1 / 2) ∧
       ∀ x ∈ I, 0 ≤ (g x).re → |(g x).im| ≤ 1 / 2 → x = 0 := by
   have hy' := abs_le.1 hy
@@ -156,18 +157,19 @@ theorem exists_connector {y₀ : ℝ} (hy : |y₀| ≤ 1 / 2) {p : ℂ} (hp : p 
         linarith
     -- position of the three pieces
     have hpos : ∀ x ∈ I, -1 ≤ X x ∧ X x < 1 / 2 ∧ |Y x| ≤ 1 ∧
-        (0 ≤ X x → |Y x| ≤ 1 / 2 → x = 0) := by
+        (0 ≤ X x → |Y x| ≤ 1 / 2 → x = 0) ∧ X x ≤ ρ := by
       intro x hx
       rcases htri x with h | ⟨h, h'⟩ | h
       · rw [(h1 x h).1, (h1 x h).2]
         have hm := mul_nonneg hc0.le hx.1
         have hm' : c * x ≤ 1 / 4 := by nlinarith
-        refine ⟨by nlinarith, by nlinarith, hy.trans (by norm_num), fun h0 _ => ?_⟩
+        refine ⟨by nlinarith, by nlinarith, hy.trans (by norm_num), fun h0 _ => ?_, by nlinarith⟩
         have : c * x = 0 := by nlinarith
         exact (mul_eq_zero.1 this).resolve_left hc0.ne'
       · rw [(h2 x h h').1, (h2 x h h').2]
         have ht : (3 * x - 1) ∈ Icc (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
-        refine ⟨by linarith, by linarith, abs_le.2 ⟨?_, ?_⟩, fun h0 _ => by linarith⟩
+        refine ⟨by linarith, by linarith, abs_le.2 ⟨?_, ?_⟩, fun h0 _ => by linarith,
+          by linarith⟩
         · nlinarith [mul_le_mul_of_nonneg_left hpim.1 ht.1,
             mul_le_mul_of_nonneg_left hy'.1 (sub_nonneg.2 ht.2)]
         · nlinarith [mul_le_mul_of_nonneg_left hpim.2 ht.1,
@@ -176,7 +178,7 @@ theorem exists_connector {y₀ : ℝ} (hy : |y₀| ≤ 1 / 2) {p : ℂ} (hp : p 
         have ht : (3 * x - 2) ∈ Ioc (0 : ℝ) 1 := ⟨by linarith, by linarith [hx.2]⟩
         have e1 : -c + (3 * x - 2) * (p.re + c) =
             (1 - (3 * x - 2)) * (-c) + (3 * x - 2) * p.re := by ring
-        refine ⟨?_, ?_, abs_le.2 hpim, fun h0 h12 => ?_⟩
+        refine ⟨?_, ?_, abs_le.2 hpim, fun h0 h12 => ?_, ?_⟩
         · rw [e1]
           nlinarith [mul_le_mul_of_nonneg_left hpre ht.1.le,
             mul_le_mul_of_nonneg_left (by linarith : (-1 : ℝ) ≤ -c) (sub_nonneg.2 ht.2)]
@@ -188,8 +190,12 @@ theorem exists_connector {y₀ : ℝ} (hy : |y₀| ≤ 1 / 2) {p : ℂ} (hp : p 
           · rw [e1, h4] at h0
             nlinarith [mul_nonneg hc0.le (sub_nonneg.2 ht.2), ht.1]
           · rw [h4] at h12; norm_num at h12
+        · rw [e1]
+          have hpρ : p.re ≤ ρ := hp.1.2
+          nlinarith [mul_le_mul_of_nonneg_left hpρ ht.1.le,
+            mul_le_mul_of_nonneg_left (by linarith : -c ≤ ρ) (sub_nonneg.2 ht.2)]
     refine ⟨g, hgc.continuousOn, ?_, ?_, ?_, fun x hx => ?_, fun x hx => (hpos x hx).2.1,
-      fun x hx h0 h12 => (hpos x hx).2.2.2 h0 h12⟩
+      fun x hx h0 h12 => (hpos x hx).2.2.2.1 h0 h12⟩
     · intro a _ b _ h
       have hx : X a = X b := congrArg Complex.re h
       have hy2 : Y a = Y b := congrArg Complex.im h
@@ -205,28 +211,31 @@ theorem exists_connector {y₀ : ℝ} (hy : |y₀| ≤ 1 / 2) {p : ℂ} (hp : p 
         rw [(h3 1 (by norm_num)).1]; ring
       · exact (h3 1 (by norm_num)).2
     · have := hpos x hx
-      exact ⟨⟨this.1, by change X x ≤ 1; linarith [this.2.1]⟩, this.2.2.1⟩
+      exact ⟨⟨this.1, this.2.2.2.2⟩, this.2.2.1⟩
 
 /-- The route through the square and back along `α`. -/
 theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.valid)
     (α : Curve) (hα : α.Simple) (hin : ∀ s ∈ Ioc (0 : ℝ) 1, α.run s ∈ half)
-    (hext : Disjoint α.trace (B.F '' {z ∈ EndBox.frame | 1 / 2 ≤ z.re ∧ |z.im| ≤ 2}))
-    (h0 : α.run 0 ∉ B.F '' square) (h1 : α.run 1 ∈ B.F '' interior square)
+    {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ : ρ < 1 / 2)
+    (hext : Disjoint α.trace (B.F '' {z ∈ EndBox.frame | ρ ≤ z.re ∧ |z.im| ≤ 2}))
+    (h0 : α.run 0 ∉ B.F '' square ρ) (h1 : α.run 1 ∈ B.F '' interior (square ρ))
     (harea : B.area ⊆ half) (t : ℕ → ℝ) (t0 : t 0 = 1) (tn : t T.n = 0)
     (hanti : ∀ i < T.n, t (i + 1) ≤ t i)
     (hsub : ∀ i < T.n, α.run '' Icc (t (i + 1)) (t i) ⊆ T.patch i)
-    (henter : ∀ s ∈ I, α.run s ∈ B.F '' square → t 1 ≤ s)
-    (hsq : B.F '' square ⊆ T.patch 0) :
+    (henter : ∀ s ∈ I, α.run s ∈ B.F '' square ρ → t 1 ≤ s)
+    (hsq : B.F '' square ρ ⊆ T.patch 0) :
     ∃ δ > 0, ∀ x : Curve, x.start ∈ B.v →
       x.trace ⊆ B.F '' {z ∈ EndBox.frame | z.re ∈ Icc 0 2 ∧ |z.im| ≤ 1 / 2} →
       ∃ r : Curve, r.start = x.start ∧ r.finish = α.start ∧ r.Simple ∧ r.openTrace ⊆ half ∧
-        r.trace ∩ x.trace ⊆ {x.start} ∧ B.exterior r.rev ∧ r.trace ⊆ B.F '' square ∪ α.trace ∧
+        r.trace ∩ x.trace ⊆ {x.start} ∧ B.exterior r.rev ∧ r.trace ⊆ B.F '' square ρ ∪ α.trace ∧
         ∃ a, T.division a ∧ ∀ i, i < T.n → ∀ z ∈ (r.part (a i) (a (i + 1))).trace,
           sBall z δ ∩ closure half ⊆ T.patch i := by
   have hn : 0 < T.n := hT.1
+  have hρ1 : ρ ≤ 1 := by linarith
+  have hsf := square_frame hρ1
   have hrc := N11_3Fin.run_cont α
   -- the margins
-  set K : ℕ → Set Sph := fun i => if i = 0 then B.F '' square ∪ α.run '' Icc (t 1) 1
+  set K : ℕ → Set Sph := fun i => if i = 0 then B.F '' square ρ ∪ α.run '' Icc (t 1) 1
     else α.run '' Icc (t (i + 1)) (t i) with hK
   have hle : ∀ i, i ≤ T.n → t i ≤ 1 := by
     intro i
@@ -250,9 +259,9 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
       isCompact_Icc.image_of_continuousOn (hrc.mono (Icc_subset_Icc ha hb))
     by_cases h : i = 0
     · subst h
-      have e : K 0 = B.F '' square ∪ α.run '' Icc (t 1) 1 := ite_eq_left rfl
+      have e : K 0 = B.F '' square ρ ∪ α.run '' Icc (t 1) 1 := ite_eq_left rfl
       rw [e]
-      refine ⟨(square_compact.image hF.continuous).union (hIcc _ _ (ht0 1 hn) le_rfl),
+      refine ⟨((square_compact hρ1).image hF.continuous).union (hIcc _ _ (ht0 1 hn) le_rfl),
         union_subset hsq ?_⟩
       have := hsub 0 hn
       rwa [t0] at this
@@ -265,14 +274,14 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
     · obtain ⟨r, hr, h⟩ := N11_4D.collar (hKc i hi).1 (hT.2 i hi) (hKc i hi).2
       exact ⟨r, hr, fun _ => h⟩
     · exact ⟨1, one_pos, fun h => (hi h).elim⟩
-  choose ρ hρ hρc using hcol
+  choose rad hrad hradc using hcol
   have hne : (Finset.range T.n).Nonempty := Finset.nonempty_range_iff.2 hn.ne'
-  set δ := (Finset.range T.n).inf' hne ρ with hδ
-  have hδ0 : 0 < δ := (Finset.lt_inf'_iff hne).2 fun i _ => hρ i
+  set δ := (Finset.range T.n).inf' hne rad with hδ
+  have hδ0 : 0 < δ := (Finset.lt_inf'_iff hne).2 fun i _ => hrad i
   refine ⟨δ, hδ0, fun x hxv hxt => ?_⟩
   -- the first entry of `α` into the square
-  have hQc : IsClosed (B.F '' square) := (square_compact.image hF.continuous).isClosed
-  set E : Set ℝ := I ∩ α.run ⁻¹' (B.F '' square) with hE
+  have hQc : IsClosed (B.F '' square ρ) := ((square_compact hρ1).image hF.continuous).isClosed
+  set E : Set ℝ := I ∩ α.run ⁻¹' (B.F '' square ρ) with hE
   have hEc : IsCompact E := isCompact_Icc.of_isClosed_subset
     (hrc.preimage_isClosed_of_isClosed isClosed_Icc hQc) inter_subset_left
   have hEne : E.Nonempty := ⟨1, right_mem_Icc.2 zero_le_one, image_mono interior_subset h1⟩
@@ -284,12 +293,12 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
     exact hτE.2
   have ht1τ : t 1 ≤ τ := henter τ hτI hτE.2
   obtain ⟨p, hp, hpτ⟩ := hτE.2
-  have hfirst : ∀ s ∈ I, α.run s ∈ B.F '' square → τ ≤ s := fun s hs h => hτmin ⟨hs, h⟩
-  have hpbd : p ∉ interior square := by
+  have hfirst : ∀ s ∈ I, α.run s ∈ B.F '' square ρ → τ ≤ s := fun s hs h => hτmin ⟨hs, h⟩
+  have hpbd : p ∉ interior (square ρ) := by
     intro hpi
-    have ho : IsOpen (B.F '' interior square) := hF.isOpenMap _ isOpen_interior
-    have hmem : α.run τ ∈ B.F '' interior square := hpτ ▸ mem_image_of_mem _ hpi
-    have h2 : ∀ᶠ s in 𝓝[I] τ, α.run s ∈ B.F '' interior square :=
+    have ho : IsOpen (B.F '' interior (square ρ)) := hF.isOpenMap _ isOpen_interior
+    have hmem : α.run τ ∈ B.F '' interior (square ρ) := hpτ ▸ mem_image_of_mem _ hpi
+    have h2 : ∀ᶠ s in 𝓝[I] τ, α.run s ∈ B.F '' interior (square ρ) :=
       (hrc τ hτI).tendsto.eventually (ho.mem_nhds hmem)
     obtain ⟨ε, hε, hb⟩ := Metric.mem_nhdsWithin_iff.1 h2
     set s := max 0 (τ - ε / 2) with hs
@@ -304,20 +313,20 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
     rw [not_or] at h
     apply hpbd
     rcases hp with ⟨⟨a1, a2⟩, a3⟩
-    have hp2 : p.re ≠ 1 := by
+    have hp2 : p.re ≠ ρ := by
       intro h2
-      refine hext.ne_of_mem (show α.run τ ∈ α.trace from ⟨τ, hτI, rfl⟩) ⟨p, ⟨square_frame ⟨⟨a1, a2⟩, a3⟩, ?_,
+      refine hext.ne_of_mem (show α.run τ ∈ α.trace from ⟨τ, hτI, rfl⟩) ⟨p, ⟨hsf ⟨⟨a1, a2⟩, a3⟩, ?_,
         a3.trans (by norm_num)⟩, rfl⟩ hpτ.symm
-      rw [h2]; norm_num
-    have hU : IsOpen {z : ℂ | z.re ∈ Ioo (-1) 1 ∧ |z.im| < 1} :=
+      rw [h2]
+    have hU : IsOpen {z : ℂ | z.re ∈ Ioo (-1) ρ ∧ |z.im| < 1} :=
       (isOpen_Ioo.preimage Complex.continuous_re).inter
         (isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const)
-    refine interior_maximal (s := square) ?_ hU
+    refine interior_maximal (s := square ρ) ?_ hU
       ⟨⟨lt_of_le_of_ne a1 (Ne.symm h.1), lt_of_le_of_ne a2 hp2⟩, lt_of_le_of_ne a3 h.2⟩
     exact fun z hz => ⟨Ioo_subset_Icc_self hz.1, hz.2.le⟩
-  have hpr : p.re < 1 / 2 := by
+  have hpr : p.re < ρ := by
     by_contra h
-    exact hext.ne_of_mem (show α.run τ ∈ α.trace from ⟨τ, hτI, rfl⟩) ⟨p, ⟨square_frame hp, not_lt.1 h,
+    exact hext.ne_of_mem (show α.run τ ∈ α.trace from ⟨τ, hτI, rfl⟩) ⟨p, ⟨hsf hp, not_lt.1 h,
       hp.2.trans (by norm_num)⟩, rfl⟩ hpτ.symm
   obtain ⟨z0, ⟨hz0f, hz0r⟩, hz0⟩ := hxv
   have hz0x : z0.re ∈ Icc (0 : ℝ) 2 ∧ |z0.im| ≤ 1 / 2 := by
@@ -325,7 +334,7 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
     have : z = z0 := hF.injective (h.trans hz0.symm)
     exact this ▸ hz
   obtain ⟨g, hgc, hgi, hg0, hg1, hgQ, hgr, hgx⟩ :=
-    exists_connector hz0x.2 hp hpb hpr
+    exists_connector hz0x.2 hρ0 hp hpb (hpr.trans hρ)
   -- the path
   set f : ℝ → Sph := fun u => if u ≤ 1 / 2 then B.F (g (2 * u)) else α.run (τ * (2 - 2 * u))
     with hf
@@ -356,6 +365,11 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
       refine hrc.comp (by fun_prop) fun u hu => ?_
       exact hmB' u ⟨by linarith [hu.1], hu.2⟩ hu.1
   have hαi : InjOn α.run I := hα
+  have hext2 : Disjoint α.trace (B.F '' {z ∈ EndBox.frame | 1 / 2 ≤ z.re ∧ |z.im| ≤ 2}) :=
+    have hs : {z ∈ EndBox.frame | 1 / 2 ≤ z.re ∧ |z.im| ≤ 2} ⊆
+        {z ∈ EndBox.frame | ρ ≤ z.re ∧ |z.im| ≤ 2} :=
+      fun z hz => ⟨hz.1, hρ.le.trans hz.2.1, hz.2.2⟩
+    hext.mono_right (image_mono hs)
   have hcross : ∀ u ∈ I, ∀ v ∈ I, u ≤ 1 / 2 → 1 / 2 < v → f u ≠ f v := by
     intro u hu v hv hu' hv' h
     rw [hfa u hu', hfb v hv'.le] at h
@@ -401,7 +415,7 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
     obtain ⟨s, hs, rfl⟩ := hz
     obtain ⟨u, hu, -, h⟩ := hrimg s hs
     exact ⟨u, hu, h⟩
-  have hsqα : r.trace ⊆ B.F '' square ∪ α.trace := by
+  have hsqα : r.trace ⊆ B.F '' square ρ ∪ α.trace := by
     intro z hz
     obtain ⟨u, hu, rfl⟩ := htr z hz
     rcases le_or_gt u (1 / 2) with h | h
@@ -425,7 +439,7 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
       exact hs.2.ne hus.symm
     rcases le_or_gt u (1 / 2) with h' | h'
     · rw [hfa u h']
-      exact harea (mem_image_of_mem _ (square_frame (hgQ (hmA u hu h'))))
+      exact harea (mem_image_of_mem _ (hsf (hgQ (hmA u hu h'))))
     · rw [hfb u h'.le]
       exact hin _ ⟨mul_pos hτ0 (by linarith), (hmB' u hu h'.le).2⟩
   · rintro z ⟨hz, hzx⟩
@@ -441,11 +455,11 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
       congr 1
       apply Complex.ext <;> simp [hz0r]
     · rw [hfb u h.le] at hwe
-      have hwr : w.re < 1 / 2 := by
+      have hwr : w.re < ρ := by
         by_contra h'
         exact hext.ne_of_mem (show α.run (τ * (2 - 2 * u)) ∈ α.trace from ⟨_, hmB' u hu h.le, rfl⟩)
           ⟨w, ⟨hwf, not_lt.1 h', hw.2.trans (by norm_num)⟩, rfl⟩ hwe.symm
-      have hwQ : w ∈ square :=
+      have hwQ : w ∈ square ρ :=
         ⟨⟨by linarith [hw.1.1], by linarith⟩, hw.2.trans (by norm_num)⟩
       have h2 := hfirst _ (hmB' u hu h.le) (hwe ▸ mem_image_of_mem _ hwQ)
       have h3 : τ * (2 - 2 * u) < τ := mul_lt_of_lt_one_right hτ0 (by linarith)
@@ -463,7 +477,7 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
       rw [hwg] at hw1
       exact (hgr _ (hmA u hu h)).not_ge hw1
     · rw [hfb u h.le] at hwe
-      exact hext.ne_of_mem (show α.run (τ * (2 - 2 * u)) ∈ α.trace from ⟨_, hmB' u hu h.le, rfl⟩)
+      exact hext2.ne_of_mem (show α.run (τ * (2 - 2 * u)) ∈ α.trace from ⟨_, hmB' u hu h.le, rfl⟩)
         ⟨w, ⟨‹w ∈ EndBox.frame›, hw1, hw2⟩, rfl⟩ hwe.symm
   · set u : ℕ → ℝ := fun i => if i = 0 then 0 else 1 - t i / (2 * τ) with hu
     have hu0 : u 0 = 0 := ite_eq_left rfl
@@ -511,7 +525,7 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
         have h1u := huh (i + 1) (Nat.succ_ne_zero _) hi'
         by_cases h : i = 0
         · subst h
-          have e : K 0 = B.F '' square ∪ α.run '' Icc (t 1) 1 := ite_eq_left rfl
+          have e : K 0 = B.F '' square ρ ∪ α.run '' Icc (t 1) 1 := ite_eq_left rfl
           rw [e]
           rcases le_or_gt v (1 / 2) with h' | h'
           · rw [hfa v h']
@@ -532,7 +546,7 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
           · rw [← hback i h]
             exact mul_le_mul_of_nonneg_left (by linarith [hv.1]) hτ0.le
       rintro q ⟨hq, -⟩
-      refine hρc i hi z hz' q (lt_of_lt_of_le hq ?_)
+      refine hradc i hi z hz' q (lt_of_lt_of_le hq ?_)
       exact Finset.inf'_le _ (Finset.mem_range.2 hi)
 
 end IGBlueprint.Lib.N11_4Ro
