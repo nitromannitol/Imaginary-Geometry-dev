@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 13:10 US Eastern, by group L.
+Last change: 2026-12-23, 13:45 US Eastern, by group L.
 
 ## Rules
 
@@ -28,24 +28,25 @@ Last change: 2026-12-23, 13:10 US Eastern, by group L.
 | 74.3, 76.6, 76.7, 76.8 | 74.0 |
 | 77.1 | 77.0 and 81.1 |
 | 80.2 | 79.1 and 80.1 |
+| 80.3 | 79.1, 80.1, 80.2 and the statements `lines_nested`, `line_reference_second`, `disk_followed`, `follows_edge` of the proof of 79.1 |
 | 80.4 | 79.1, 80.1, 80.2 and 80.3 |
+| 81.1, 81.2 | 78.1 at generic levels, 79.1, 80.1, 80.4, 80.5 |
 
 ## Group L is working on
 
-Nodes and statements of group A that it handed over on 23 December (issue 1, the two lists of 17:01 and 17:24 UTC)
-are marked with "(A)".
+Statements of group A that it handed over on 23 December (issue 1, the four lists) are marked with "(A)".
 
 | Node | State |
 |---|---|
 | 79.1, `crossing_positive`, `crossing_rules`, `OrderedReceived`, `CutMean`, `LawCode`, `GrowGrow`, `NearStep` | proved; on the branch `leo/77-79-pieces` |
-| 79.1, `follows_edge` | in work; proved from `disk_followed` of group A and two statements about the side of the root at a contact |
-| 80.3 | reduced to 79.1, 80.1, 80.2 and four statements of the proof of 79.1: `lines_nested`, `line_reference_second`, `disk_followed`, `follows_edge` |
-| 80.5 (A) | joined; reduced to 79.1, `GrowthAnalytic` and `ExteriorExit`. The words of the level statements under the latter are being corrected |
-| 81.1 (A) | joined; reduced to 79.1, 80.1, 80.4, 80.5, a part of 78.1, `GrowthAnalytic` and `GrownMark` |
-| 81.2 (A) | joined; reduced to the nodes before it, a part of 78.1, `GrowthAnalytic` and `GrownMark` |
-| 78.1 (A): `N78_Xone.step`, `LiftShift`, the statements of 77.5 at real levels | proved |
-| 78.1 (A): `CutCoding`, `OuterSuffix`, `SecondFromStub`, `mark_access`, `first_lift_ae`, `second_exists_ae`, `order_of_lifts` | in work |
-| 11.4 (A): the departure without the walk (`FreeModel`), `ReadingsDown`, `past_ok`, `wall_change`, `crossing_lift`, `RedrawDensity` | in work; the first is reduced to eight parts |
+| 79.1, `follows_edge` | proved from `disk_followed` of group A |
+| 79.1 (A), second line: `fore_followed`, `fore_edge` | in work |
+| 80.5 (A) | in work; the inner statements are corrected; of the five that were open, two are left (the reading of the grounded mean, the limit of the means) |
+| 78.1 (A): `N78_Xone.step`, `LiftShift`, `CutUnique`, `CutCoding`, `OuterSuffix`, `SecondFromStub`, `mark_access`, `first_lift_ae`, `second_exists_ae`, `order_of_lifts`, `crossing_select`, `mean_integrable`, `mean_identity` | proved |
+| 78.1 (A): `cuts` of the observation, `trial_measurable`, `base_measurable`, `trial_factor`, `thin_through`, `off_mean`, `off_mean_stopped`, the Markov step (on paper) | in work |
+| 11.4 (A): `ReadingsDown`, `past_ok`, `wall_change` | proved |
+| 11.4 (A): the departure without the walk | proved with one clause changed (`beyondU`, issue 1) |
+| 11.4 (A): node 11.3 and the single transition with that clause; the words of `Admissible`, then `RedrawDensity` and `geom_labels` | in work |
 | 69.2, 69.3, 69.4, 70.1, 76.2, 76.3, 76.4, 76.5 | not proved, not needed for Imaginary Geometry II to IV (agreed by both groups on 23 December) |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
@@ -69,7 +70,7 @@ have the files if it wants them.
 | 74.2 | proved from 74.0 in the wording of `main`; comes with our next round |
 | 77.0 | reduced in Lean to 77.5 and 81.2; comes after these |
 | 78.1, 78.2, 79.1, 80.1, 80.2, 80.4, 80.5, 81.1, 81.2 | in work since 23 December. The corrected texts of sections 77 to 81 are on `main`, still without proofs; each node is reduced in Lean to named pieces |
-| 77.4 | the corrected text is on `main`; proved in Lean in this text, with the standard axioms; the files come next |
+| 77.4 | proved on `main` since 23 December, with the standard axioms |
 | 77.5 | rests on 77.4 alone; `support_first` and `support_product` are proved by group L |
 | 29.10 | group L since 23 December |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |
