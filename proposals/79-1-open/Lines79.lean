@@ -4249,6 +4249,258 @@ theorem exists_line (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.
   obtain ⟨w, hw, he⟩ := hh.2.1
   exact ⟨hh.1, ⟨w, he.symm, hw⟩, hh.2.2⟩
 
+/-! ### Every time of the reference line -/
+
+/-- An initial piece of a sub-arc of `X` is a sub-arc of `X`. -/
+theorem subarc_initial_of (X : Curve) {p q v : ℝ} (hp : p ∈ unitInterval) (hq : q ∈ Icc p 1)
+    (hv : v ∈ unitInterval) : ((X.part p q).part 0 v).subarc X := by
+  set G : ℝ → Sph := fun u => X.run (p + (q - p) * u) with hG
+  have hq1 : q ∈ unitInterval := ⟨hp.1.trans hq.1, hq.2⟩
+  have hGc : ContinuousOn G unitInterval :=
+    (IGBlueprint.Lib.N1_2.continuousOn_run _).comp
+      (continuous_const.add (continuous_const.mul continuous_id)).continuousOn
+      fun u hu => affine_mem hp hq1 hu
+  have e : X.part p q = Curve.ofFun G := rfl
+  obtain ⟨κ, hm, hc, hI, h0, -, hs, hrun⟩ := IGBlueprint.Lib.N11_1FinFin.clock_exists hGc
+  obtain ⟨u0, hu0, rfl⟩ := hs v hv
+  have h := part_clock hGc hm hc hI hrun (s1 := 0) ⟨le_rfl, zero_le_one⟩ hu0 hu0.1
+  rw [h0] at h
+  have hu1 : (q - p) * u0 ≤ q - p := mul_le_of_le_one_right (sub_nonneg.2 hq.1) hu0.2
+  have hu2 : 0 ≤ (q - p) * u0 := mul_nonneg (sub_nonneg.2 hq.1) hu0.1
+  refine ⟨p, hp, p + (q - p) * u0, ⟨le_add_of_nonneg_right hu2, by linarith [hq.2]⟩, ?_⟩
+  rw [e, h]
+  refine IGBlueprint.Lib.N46_1.ofFun_congr fun u _ => ?_
+  simp only [G]
+  congr 1; ring
+
+/-- What the normalized run of a curve keeps from an injective parametrization. -/
+theorem ofFun_facts {F : ℝ → Sph} (hF : ContinuousOn F unitInterval) (hFi : InjOn F unitInterval) :
+    ∃ φ : ℝ → ℝ, StrictMonoOn φ unitInterval ∧ ContinuousOn φ unitInterval ∧ MapsTo φ unitInterval unitInterval ∧
+      φ 0 = 0 ∧ φ 1 = 1 ∧ (∀ t ∈ unitInterval, ∃ s ∈ unitInterval, φ s = t) ∧
+      (∀ s ∈ unitInterval, (Curve.ofFun F).run (φ s) = F s) ∧ (Curve.ofFun F).Simple ∧
+      (Curve.ofFun F).start = F 0 ∧ (Curve.ofFun F).finish = F 1 ∧ (Curve.ofFun F).trace = F '' unitInterval := by
+  obtain ⟨φ, hm, hc, hI, h0, h1, hs, hrun⟩ := IGBlueprint.Lib.N11_1FinFin.clock_exists hF
+  have hinj : InjOn φ unitInterval := fun a ha b hb e => hFi ha hb (by rw [← hrun a ha, ← hrun b hb, e])
+  have z : (0 : ℝ) ∈ unitInterval := ⟨le_rfl, zero_le_one⟩
+  have o : (1 : ℝ) ∈ unitInterval := ⟨zero_le_one, le_rfl⟩
+  refine ⟨φ, fun a ha b hb hab => (hm ha hb hab.le).lt_of_ne fun e => hab.ne (hinj ha hb e), hc, hI, h0, h1, hs,
+    hrun, ?_, ?_, ?_, ?_⟩
+  · intro a ha b hb e
+    obtain ⟨a', ha', rfl⟩ := hs a ha
+    obtain ⟨b', hb', rfl⟩ := hs b hb
+    rw [hrun _ ha', hrun _ hb'] at e
+    rw [hFi ha' hb' e]
+  · change (Curve.ofFun F).run 0 = F 0
+    have := hrun 0 z; rwa [h0] at this
+  · change (Curve.ofFun F).run 1 = F 1
+    have := hrun 1 o; rwa [h1] at this
+  · refine Subset.antisymm ?_ ?_
+    · rintro _ ⟨t, ht, rfl⟩
+      obtain ⟨s, hs', rfl⟩ := hs t ht
+      exact ⟨s, hs', (hrun s hs').symm⟩
+    · rintro _ ⟨s, hs', rfl⟩
+      exact ⟨φ s, hI hs', hrun s hs'⟩
+
+/-- The arcs of a path about its times give arcs of an initial piece about its times. -/
+theorem initial_arcs {F : ℝ → Sph} (hF : ContinuousOn F unitInterval) (hFi : InjOn F unitInterval) {σ : ℝ}
+    (hσ : σ ∈ Ioc (0 : ℝ) 1) {t : ℝ} (ht : t ∈ Ico (0 : ℝ) 1) :
+    ∃ t' ∈ Ico (0 : ℝ) 1, (Curve.ofFun F).run t' = (Curve.ofFun fun s => F (σ * s)).run t ∧ (0 < t → 0 < t') ∧
+      (t = 0 → t' = 0) ∧ ∀ a b : ℝ, 0 ≤ a → a ≤ t' → t' < b → b < 1 → ∀ X : Curve,
+        ((Curve.ofFun F).part a b).subarc X → ∃ a' b' : ℝ, 0 ≤ a' ∧ t < b' ∧ b' < 1 ∧ (a = 0 → a' = 0) ∧
+          (0 < a → 0 < a') ∧ (a < t' → a' < t) ∧ ((Curve.ofFun fun s => F (σ * s)).part a' b').subarc X := by
+  have hmul : ∀ s ∈ unitInterval, σ * s ∈ unitInterval := fun s hs =>
+    ⟨mul_nonneg hσ.1.le hs.1, mul_le_one₀ hσ.2 hs.1 hs.2⟩
+  have hGc : ContinuousOn (fun s => F (σ * s)) unitInterval := hF.comp (continuous_const_mul σ).continuousOn hmul
+  have hGi : InjOn (fun s => F (σ * s)) unitInterval := fun a ha b hb e =>
+    mul_left_cancel₀ hσ.1.ne' (hFi (hmul a ha) (hmul b hb) e)
+  obtain ⟨φ, hm, hc, hI, h0, h1, hs, hrun, -⟩ := ofFun_facts hF hFi
+  obtain ⟨ψ, hm', hc', hI', h0', h1', hs', hrun', -⟩ := ofFun_facts hGc hGi
+  have z : (0 : ℝ) ∈ unitInterval := ⟨le_rfl, zero_le_one⟩
+  have o : (1 : ℝ) ∈ unitInterval := ⟨zero_le_one, le_rfl⟩
+  obtain ⟨s, hsI, rfl⟩ := hs' t ⟨ht.1, ht.2.le⟩
+  have hs1 : s < 1 := (hm'.lt_iff_lt hsI o).1 (by rw [h1']; exact ht.2)
+  have hσs : σ * s < σ := mul_lt_of_lt_one_right hσ.1 hs1
+  have hσsI := hmul s hsI
+  have ht'1 : φ (σ * s) < 1 := by
+    rw [← h1]; exact hm hσsI o (hσs.trans_le hσ.2)
+  refine ⟨φ (σ * s), ⟨(hI hσsI).1, ht'1⟩, (hrun _ hσsI).trans (hrun' s hsI).symm, ?_, ?_, ?_⟩
+  · intro h
+    have : 0 < s := (hm'.lt_iff_lt z hsI).1 (by rw [h0']; exact h)
+    rw [← h0]; exact hm z hσsI (mul_pos hσ.1 this)
+  · intro h
+    have : s = 0 := hm'.injOn hsI z (by rw [h, h0'])
+    rw [this, mul_zero, h0]
+  intro a b ha hat htb hb X hX
+  obtain ⟨s1, hs1I, rfl⟩ := hs a ⟨ha, hat.trans ht'1.le⟩
+  obtain ⟨s2, hs2I, rfl⟩ := hs b ⟨(hI hσsI).1.trans htb.le, hb.le⟩
+  have h1s : s1 ≤ σ * s := (hm.le_iff_le hs1I hσsI).1 hat
+  have h2s : σ * s < s2 := (hm.lt_iff_lt hσsI hs2I).1 htb
+  have h21 : s2 < 1 := (hm.lt_iff_lt hs2I o).1 (by rw [h1]; exact hb)
+  set β0 : ℝ := min s2 ((σ * s + σ) / 2) with hβ0
+  have hβ1 : σ * s < β0 := lt_min h2s (by linarith)
+  have hβ2 : β0 ≤ s2 := min_le_left _ _
+  have hβ3 : β0 < σ := (min_le_right _ _).trans_lt (by linarith)
+  set α : ℝ := s1 / σ with hα
+  set β : ℝ := β0 / σ with hβ
+  have eα : σ * α = s1 := mul_div_cancel₀ _ hσ.1.ne'
+  have eβ : σ * β = β0 := mul_div_cancel₀ _ hσ.1.ne'
+  have hα0 : 0 ≤ α := div_nonneg hs1I.1 hσ.1.le
+  have hαs : α ≤ s := (div_le_iff₀ hσ.1).2 (by rw [mul_comm]; exact h1s)
+  have hsβ : s < β := (lt_div_iff₀ hσ.1).2 (by rw [mul_comm]; exact hβ1)
+  have hβ4 : β < 1 := (div_lt_one hσ.1).2 hβ3
+  have hαI : α ∈ unitInterval := ⟨hα0, hαs.trans hsI.2⟩
+  have hβI : β ∈ unitInterval := ⟨hsI.1.trans hsβ.le, hβ4.le⟩
+  refine ⟨ψ α, ψ β, (hI' hαI).1, hm' hsI hβI hsβ, by rw [← h1']; exact hm' hβI o hβ4, ?_, ?_, ?_, ?_⟩
+  · intro h
+    have : s1 = 0 := hm.injOn hs1I z (by rw [h, h0])
+    rw [hα, this, zero_div, h0']
+  · intro h
+    have : 0 < s1 := (hm.lt_iff_lt z hs1I).1 (by rw [h0]; exact h)
+    rw [← h0']; exact hm' z hαI (div_pos this hσ.1)
+  · intro h
+    have : s1 < σ * s := (hm.lt_iff_lt hs1I hσsI).1 h
+    exact hm' hαI hsI ((div_lt_iff₀ hσ.1).2 (by rw [mul_comm]; exact this))
+  · have h12 : s1 < s2 := h1s.trans_lt h2s
+    have e1 := part_clock hGc hm'.monotoneOn hc' hI' hrun' hαI hβI (hαs.trans hsβ.le)
+    have e2 := part_clock hF hm.monotoneOn hc hI hrun hs1I hs2I h12.le
+    set H : ℝ → Sph := fun u => F (s1 + (s2 - s1) * u) with hH
+    have hHc : ContinuousOn H unitInterval :=
+      hF.comp (continuous_const.add (continuous_const.mul continuous_id)).continuousOn
+        fun u hu => affine_mem hs1I hs2I hu
+    obtain ⟨κ, km, kc, kI, k0, -, -, krun⟩ := IGBlueprint.Lib.N11_1FinFin.clock_exists hHc
+    set τ : ℝ := (β0 - s1) / (s2 - s1) with hτ
+    have hτI : τ ∈ unitInterval :=
+      ⟨div_nonneg (by linarith) (by linarith), (div_le_one (by linarith)).2 (by linarith)⟩
+    have e3 := part_clock hHc km kc kI krun (s1 := 0) z hτI hτI.1
+    rw [k0] at e3
+    have e4 : (Curve.ofFun fun s => F (σ * s)).part (ψ α) (ψ β) = (Curve.ofFun H).part 0 (κ τ) := by
+      rw [e1, e3]
+      refine IGBlueprint.Lib.N46_1.ofFun_congr fun u _ => ?_
+      have eτ : (s2 - s1) * τ = β0 - s1 := mul_div_cancel₀ _ (by linarith : s2 - s1 ≠ 0)
+      simp only [H]
+      congr 1
+      linear_combination (1 - u) * eα + u * eβ - u * eτ
+    rw [e4, ← e2]
+    obtain ⟨p, hp, q, hq, e⟩ := hX
+    rw [← e]
+    exact subarc_initial_of X hp hq (kI hτI)
+
+/-- An initial piece of a followed path is followed. -/
+theorem follows_initial (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (s : Bool) {F : ℝ → Sph}
+    (hF : ContinuousOn F unitInterval) (hFi : InjOn F unitInterval) {σ : ℝ} (hσ : σ ∈ Ioc (0 : ℝ) 1)
+    (hfol : I.follows p h s (Curve.ofFun F)) : I.follows p h s (Curve.ofFun fun u => F (σ * u)) := by
+  refine ⟨fun t ht hS => ?_, fun t ht hb => ?_⟩
+  · obtain ⟨t', ht', hr, hpos, -, harc⟩ := initial_arcs hF hFi hσ (t := t) ⟨ht.1.le, ht.2⟩
+    obtain ⟨c, z, δ, η, ε, a, b, hc, hz, h1, h2, h3, hrest⟩ := hfol.1 t' ⟨hpos ht.1, ht'.2⟩ (by rw [hr]; exact hS)
+    obtain ⟨hzV, hUS, ha, hat, htb, hb1, hsub⟩ := hrest
+    obtain ⟨a', b', ha'0, htb', hb', -, hapos, halt, hsub'⟩ := harc a b ha.le hat.le htb hb1 _ hsub
+    exact ⟨c, z, δ, η, ε, a', b', hc, hz, h1, h2, h3, hzV, hUS, hapos ha, halt hat, htb', hb', hsub'⟩
+  · obtain ⟨t', ht', hr, hpos, hzero, harc⟩ := initial_arcs hF hFi hσ (t := t) ht
+    obtain ⟨c, ε, y, a, b, h1, h2, h3, hcase, hready, htb, hb1, hsub⟩ := hfol.2 t' ht' (by rw [hr]; exact hb)
+    have hat : 0 ≤ a ∧ a ≤ t' := by
+      rcases hcase with ⟨e1, e2, -⟩ | ⟨e1, e2, -⟩
+      · exact ⟨e2.ge, by rw [e1, e2]⟩
+      · exact ⟨e1.le, e2.le⟩
+    obtain ⟨a', b', ha'0, htb', hb', hazero, hapos, halt, hsub'⟩ := harc a b hat.1 hat.2 htb hb1 _ hsub
+    refine ⟨c, ε, y, a', b', h1, h2, h3, ?_, hready, htb', hb', hsub'⟩
+    rcases hcase with ⟨e1, e2, e3⟩ | ⟨e1, e2, e3⟩
+    · refine Or.inl ⟨?_, hazero e2, e3⟩
+      rcases ht.1.eq_or_lt with h0 | h0
+      · exact h0.symm
+      · exact absurd e1 (hpos h0).ne'
+    · exact Or.inr ⟨hapos e1, halt e2, e3⟩
+
+/-- **The reference line at every time** (group L's form): for each level `x`, the radial tip lifted to the strip and
+stopped at any time up to the level where it is in the open strip satisfies `lineBefore`, for every field of the cut with
+the given collar part. -/
+theorem tip_lineBefore (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I) (x : ℝ) (hx : x ∈ Ioo 0 I.modulus)
+    (L : CircleWord → Measure DiskPair) (hL : IGBlueprint.Lib.N21_1Parts.DiskKernelsBody p.q 0 (refC p) L) :
+    ∀ᵐ y ∂L (refWord p I), ∃ τ : ℝ≥0, 0 < τ ∧ ∃ Pt : ℝ≥0 → ℂ, ContinuousOn Pt (Icc 0 τ) ∧
+      (∀ u ≤ τ, (Pt u).re ∈ Icc 0 x ∧ (0 < (Pt u).re → Pt u ∈ I.openStrip ∧ stubMap I (Pt u) = radialTip y.1.W u)) ∧
+      (∀ u ≤ τ, ‖radialTip y.1.W u‖ < 1 → 0 < (Pt u).re) ∧ (Pt τ).re = x ∧
+      ∀ h : Fld I.window, restrictField (collar I (mid I x)) h = toCollar p I (mid I x) y.2 →
+        ∀ u ≤ τ, 0 < u → 0 < (Pt u).re →
+          I.lineBefore p h false (Curve.ofFun fun s => pt (Pt (s.toNNReal * u))) ∧
+            Driven I (Curve.ofFun fun s => pt (Pt (s.toNNReal * u))) := by
+  have ha := ref_ordered p I hp hI hs ht
+  obtain ⟨hc, -⟩ := hL.2 (refWord p I) ha
+  have h1 : (L (refWord p I)).map Prod.fst = radial p.q 0 (refWord p I) := by
+    simpa only [zero_div] using hc.1
+  obtain ⟨G, hG, hline⟩ := ref_line p I hp hI hs ht x hx
+  have hline' : ∀ᵐ y ∂L (refWord p I), RefLine I x y.1 (G y.1) := by
+    refine ae_of_ae_map (p := fun r => RefLine I x r (G r)) measurable_fst.aemeasurable ?_
+    rw [h1]; exact hline
+  filter_upwards [hline', ref_follows p I hp hI hs ht x hx L hL] with y hy hf
+  have hfl := hf (G y.1) hy
+  obtain ⟨-, h0, -, h4, h5, -, ⟨e, -, hg, hst, t, htt, hj⟩, τ, hτ, Pt, hPc, hPi, hPu, htip, -, hAe⟩ := hy
+  set F : ℝ → Sph := fun s => pt (Pt (s.toNNReal * τ)) with hF
+  have hτ' : (0 : ℝ) < τ := by exact_mod_cast hτ
+  have hmulτ : ∀ v ∈ unitInterval, v.toNNReal * τ ≤ τ := fun v hv =>
+    mul_le_of_le_one_left zero_le (Real.toNNReal_le_one.2 hv.2)
+  have hFc : ContinuousOn F unitInterval :=
+    OnePoint.continuous_coe.comp_continuousOn (hPc.comp
+      (continuous_real_toNNReal.mul continuous_const).continuousOn fun v hv => ⟨zero_le, hmulτ v hv⟩)
+  have hFi : InjOn F unitInterval := by
+    intro a ha' b hb' e'
+    have h2 := hPi ⟨zero_le, hmulτ a ha'⟩ ⟨zero_le, hmulτ b hb'⟩ (OnePoint.coe_injective e')
+    have h3 := congrArg NNReal.toReal (mul_right_cancel₀ hτ.ne' h2)
+    rwa [Real.coe_toNNReal _ ha'.1, Real.coe_toNNReal _ hb'.1] at h3
+  obtain ⟨φ, hm, hc', hI', hφ0, -, -, hrun, -, hstart, hfin, htr⟩ := ofFun_facts hFc hFi
+  have z : (0 : ℝ) ∈ unitInterval := ⟨le_rfl, zero_le_one⟩
+  have o : (1 : ℝ) ∈ unitInterval := ⟨zero_le_one, le_rfl⟩
+  have hre : (Pt τ).re = x := by
+    rw [hAe, hfin] at h5
+    obtain ⟨w, hw, e'⟩ := h5
+    have h2 : w = Pt τ := OnePoint.coe_injective (by
+      rw [show Pt τ = Pt ((1 : ℝ).toNNReal * τ) by rw [Real.toNNReal_one, one_mul]]; exact e')
+    exact h2 ▸ hw
+  refine ⟨τ, hτ, Pt, hPc, fun u hu => ⟨(hPu u hu).1, fun h => ⟨((hPu u hu).2 h).1, ((hPu u hu).2 h).2.1⟩⟩, htip,
+    hre, fun h hh u hu hu0 hpos => ?_⟩
+  set σ : ℝ := (u : ℝ) / τ with hσd
+  have hσ : σ ∈ Ioc (0 : ℝ) 1 :=
+    ⟨div_pos (by exact_mod_cast hu0) hτ', (div_le_one hτ').2 (by exact_mod_cast hu)⟩
+  have eA : (Curve.ofFun fun s => pt (Pt (s.toNNReal * u))) = Curve.ofFun fun s => F (σ * s) := by
+    refine IGBlueprint.Lib.N46_1.ofFun_congr fun s hs' => ?_
+    have h2 : (σ * s).toNNReal * τ = s.toNNReal * u := by
+      apply NNReal.eq
+      rw [NNReal.coe_mul, NNReal.coe_mul, Real.coe_toNNReal _ (mul_nonneg hσ.1.le hs'.1),
+        Real.coe_toNNReal _ hs'.1, hσd]
+      field_simp
+    simp only [F, h2]
+  have hmul : ∀ s ∈ unitInterval, σ * s ∈ unitInterval := fun s hs' =>
+    ⟨mul_nonneg hσ.1.le hs'.1, mul_le_one₀ hσ.2 hs'.1 hs'.2⟩
+  have hGc : ContinuousOn (fun s => F (σ * s)) unitInterval := hFc.comp (continuous_const_mul σ).continuousOn hmul
+  have hGi : InjOn (fun s => F (σ * s)) unitInterval := fun a ha' b hb' e' =>
+    mul_left_cancel₀ hσ.1.ne' (hFi (hmul a ha') (hmul b hb') e')
+  obtain ⟨-, -, -, -, -, -, -, -, hS, hstart', hfin', htr'⟩ := ofFun_facts hGc hGi
+  have hfinS : (Curve.ofFun fun s => F (σ * s)).finish ∈ I.strip := by
+    rw [hfin', mul_one]
+    have e' : F σ = pt (Pt u) := by
+      have h2 : σ.toNNReal * τ = u := by
+        apply NNReal.eq
+        rw [NNReal.coe_mul, Real.coe_toNNReal _ hσ.1.le, hσd, div_mul_cancel₀ _ hτ'.ne']
+      simp only [F, h2]
+    rw [e']
+    exact ⟨Pt u, ((hPu u hu).2 hpos).1, rfl⟩
+  have htrS : (Curve.ofFun fun s => F (σ * s)).trace ⊆ I.strip ∪ I.base := by
+    rw [htr']
+    refine Subset.trans ?_ h4
+    rw [hAe, htr]
+    rintro _ ⟨s, hs', rfl⟩
+    exact ⟨σ * s, hmul s hs', rfl⟩
+  have hpre : (Curve.ofFun fun s => F (σ * s)).Prefix (G y.1) := by
+    refine ⟨φ σ, hI' ⟨hσ.1.le, hσ.2⟩, ?_⟩
+    have h2 := part_clock hFc hm.monotoneOn hc' hI' hrun z (s2 := σ) ⟨hσ.1.le, hσ.2⟩ hσ.1.le
+    rw [hφ0] at h2
+    rw [hAe, h2]
+    exact IGBlueprint.Lib.N46_1.ofFun_congr fun s _ => by rw [zero_add, sub_zero]
+  rw [eA]
+  refine ⟨⟨hS, ?_, hfinS, htrS, follows_initial p I h false hFc hFi hσ ?_⟩,
+    driven_prefix I hI _ _ hpre h0 h4 ⟨e, hg, hst, t, htt, hj⟩ hfinS⟩
+  · rw [hstart', mul_zero, ← hstart, ← hAe]; exact h0
+  · rw [← hAe]; exact hfl h hh
+
 end IGBlueprint.QLines
 
 #print axioms IGBlueprint.QLines.ray_transport
@@ -4266,3 +4518,4 @@ end IGBlueprint.QLines
 #print axioms IGBlueprint.QLines.ref_curve
 #print axioms IGBlueprint.QLines.logPoint_domain
 #print axioms IGBlueprint.QLines.line_reference_first
+#print axioms IGBlueprint.QLines.tip_lineBefore

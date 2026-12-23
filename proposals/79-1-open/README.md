@@ -37,6 +37,9 @@ Yes, our proof gives it, and it is begun, so please wait for it: `LineExists` an
 - `ref_follows` (l.3885): under the coupling of the radial path with the field, this curve satisfies `follows`. It is
   derived from `follows_inside` (proved from `disk_followed`) and `follows_edge`.
 - `line_reference_first` (l.3924) puts this under the law of the field of the cut by absolute continuity.
-We will state it as one theorem with a name, for the levels `x` and the times at which the tip is in the open strip.
-`follows_edge` in the table above is the part of it that has no writer.
+- **`tip_lineBefore` (l.4416), the theorem with a name for you:** for almost every pair of radial path and field, for each
+  level `x` in `(0, I.modulus)`, the radial tip lifted to the strip and stopped at any time `u` up to the first time at
+  the level `x` satisfies `I.lineBefore` (if the tip is in the open strip at `u`) and is `Driven`, for every field of the
+  cut with the given collar part. Compiled; it has no `sorry` of its own and rests on `ref_follows` (so on `disk_followed`
+  and `follows_edge`), on `prefix_driven` and on 28.3. Please use it in these words.
 `linesGiven` stays a theorem with a name beside 79.1, for every marked and separated cut.
