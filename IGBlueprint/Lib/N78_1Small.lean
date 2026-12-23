@@ -35,6 +35,26 @@ theorem small_union {S T : Set ℂ} (hS : ThinSet S) (hT : ThinSet T) : ThinSet 
     ((hb ε hε).trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left h1 hC)))
     ((hd ε hε).trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left h2 hD))))
 
+/-- A power bound at all small widths, on a bounded set, is enough. -/
+theorem thinSet_of_eventually {S : Set ℂ} (hS : Bornology.IsBounded S) {δ α C : ℝ} (hδ : 0 < δ) (hα : 0 < α)
+    (hC : 0 ≤ C) (h : ∀ ε ∈ Ioc (0 : ℝ) 1, ε ≤ δ → volume (cthickening ε S) ≤ ENNReal.ofReal (C * ε ^ α)) :
+    ThinSet S := by
+  set V : ℝ := (volume (cthickening 1 S)).toReal
+  have hV : volume (cthickening 1 S) = ENNReal.ofReal V :=
+    (ENNReal.ofReal_toReal hS.cthickening.measure_lt_top.ne).symm
+  have hδα : 0 < δ ^ α := Real.rpow_pos_of_pos hδ α
+  have hV0 : 0 ≤ V / δ ^ α := div_nonneg ENNReal.toReal_nonneg hδα.le
+  refine ⟨α, C + V / δ ^ α, hα, add_nonneg hC hV0, fun ε hε => ?_⟩
+  have hεα : 0 ≤ ε ^ α := Real.rpow_nonneg hε.1.le α
+  rcases le_or_gt ε δ with hεδ | hεδ
+  · exact (h ε hε hεδ).trans (ENNReal.ofReal_le_ofReal
+      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hV0) hεα))
+  · refine (measure_mono (cthickening_mono hε.2 S)).trans (hV.le.trans (ENNReal.ofReal_le_ofReal ?_))
+    have h1 : V / δ ^ α * δ ^ α ≤ V / δ ^ α * ε ^ α :=
+      mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hδ.le hεδ.le hα.le) hV0
+    rw [div_mul_cancel₀ _ hδα.ne'] at h1
+    exact h1.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hC) hεα)
+
 /-- A neighbourhood bound on a set gives one, up to the area of `K`, for every family `N ε ⊆ K` which is in the
 `ε`-neighbourhood of `S` for small `ε`. -/
 theorem bound_of_small {S K : Set ℂ} (hK : IsCompact K) (h : ThinSet S) (N : ℝ → Set ℂ) (hNK : ∀ ε, N ε ⊆ K)
