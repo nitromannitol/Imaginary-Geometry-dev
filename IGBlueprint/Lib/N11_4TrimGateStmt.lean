@@ -123,7 +123,7 @@ def TrimTipStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ 
   ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x →
     ∀ u ∈ closure half, x.d.f u = x.d.launch → u = pt 0
 
-theorem bounded_mono {d : ChordData} {N N' : ℕ} {B B' : ℝ} (h : d.bounded N B) (hN : N ≤ N')
+theorem trim_bounded_mono {d : ChordData} {N N' : ℕ} {B B' : ℝ} (h : d.bounded N B) (hN : N ≤ N')
     (hB : B ≤ B') : d.bounded N' B' :=
   fun s => ⟨(h s).1.trans hN, fun r hr => ((h s).2 r hr).trans hB⟩
 
@@ -149,8 +149,8 @@ theorem trimAltPicturesF_of_parts {κ : Shape} (hG : TrimGateStmt κ) (hA : Trim
     have a := haa x ok hs
     refine ⟨?_, ?_⟩
     · exact
-        { bounded₀ := bounded_mono ok.bounded (le_max_right _ _) (le_max_right _ _)
-          bounded₁ := bounded_mono a.bounded₁ (le_max_left _ _) (le_max_left _ _)
+        { bounded₀ := trim_bounded_mono ok.bounded (le_max_right _ _) (le_max_right _ _)
+          bounded₁ := trim_bounded_mono a.bounded₁ (le_max_left _ _) (le_max_left _ _)
           same := g.same, clear := g.clear, disj := g.disj, rails := a.rails
           part := ⟨_, _, rfl, rfl, fun i w hw => ⟨g.sides i w hw, a.sidesAlt i w hw⟩, g.arcs⟩
           short₀ := g.short₀ }
