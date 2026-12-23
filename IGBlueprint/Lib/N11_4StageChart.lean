@@ -1,13 +1,16 @@
 import IGBlueprint.Lib.N11_4Frames
 import IGBlueprint.Lib.N7_3FinRuns
 import IGBlueprint.Lib.KoebeChartUnique
+import IGBlueprint.Lib.N7_4TwoWallOrderB
 
 /-!
 # 11.4: the chart of a stroke chord
 
 At a running stage of a walk the chord of the next stroke is read in the chart of the pocket beside
 the middle, composed with the chart of the stage.  It is good, it starts at the tip of what has been
-drawn and it ends where the chart of the pocket ends.
+drawn and it ends where the chart of the pocket ends.  Its region is a component of the half-plane
+off the flanks and the path drawn so far, and its banks lie on the banks of the pocket and on the
+path.
 -/
 
 open Set Filter MeasureTheory
@@ -67,6 +70,247 @@ theorem extended_emb {f g : SphereMap} {V : Region} (hf : Extended f half V) (hV
   obtain ⟨w, hw, e⟩ := hz
   obtain rfl := OnePoint.coe_injective e
   exact hdiff w hw
+
+theorem isOpen_H' : IsOpen H := isOpen_lt continuous_const Complex.continuous_im
+
+theorem isConnected_half : IsConnected half :=
+  ((convex_halfSpace_im_gt 0).isConnected ⟨Complex.I, by simp⟩).image pt
+    OnePoint.continuous_coe.continuousOn
+
+/-- A finite injective holomorphic map of the half-plane is open. -/
+theorem isOpen_image_sub_half {f : SphereMap} (hinj : InjOn f half) (hfin : ∀ x ∈ half, f x ≠ pole)
+    (hdiff : ∀ z ∈ H, DifferentiableAt ℂ (localCoord f) z) {U : Set Sph} (hU : U ⊆ half)
+    (hUo : IsOpen U) : IsOpen (f '' U) := by
+  set W : Set ℂ := pt ⁻¹' U with hWdef
+  have hWo : IsOpen W := hUo.preimage OnePoint.continuous_coe
+  have hWH : W ⊆ H := fun z hz => N17_2Chart.mem_half.1 (hU hz)
+  have hUW : U = pt '' W := by
+    refine Subset.antisymm (fun x hx => ?_) (image_subset_iff.2 Subset.rfl)
+    obtain ⟨z, -, rfl⟩ := hU hx
+    exact ⟨z, hx, rfl⟩
+  have hptf : ∀ z ∈ W, f (pt z) = pt (localCoord f z) := fun z hz =>
+    (N17_2Chart.pt_value (hfin _ (hU hz))).symm
+  have himg : f '' U = pt '' (localCoord f '' W) := by
+    conv_lhs => rw [hUW]
+    rw [image_image, image_image]
+    exact image_congr hptf
+  have hinjW : InjOn (localCoord f) W := fun a ha b hb e => by
+    have h1 : f (pt a) = f (pt b) := by rw [hptf a ha, hptf b hb, e]
+    exact OnePoint.coe_injective (hinj (hU ha) (hU hb) h1)
+  rw [himg]
+  exact OnePoint.isOpenMap_coe _ (QuantumZipper.CA.isOpen_image_of_injOn' hWo
+    (fun z hz => (hdiff z (hWH hz)).differentiableWithinAt) hinjW)
+
+theorem isOpen_image_uniform {f : SphereMap} {V : Region} (hf : Extended f half V) (hV : V ⊆ half)
+    {U : Set Sph} (hU : U ⊆ half) (hUo : IsOpen U) : IsOpen (f '' U) := by
+  have hb : BijOn f half V := hf.1.2.2.1
+  have hfin : ∀ x ∈ half, f x ≠ pole := fun x hx e => by
+    obtain ⟨w, -, hw⟩ := hV (hb.mapsTo hx)
+    rw [e] at hw
+    exact OnePoint.coe_ne_infty w hw
+  exact isOpen_image_sub_half hb.injOn hfin
+    (fun z hz => hf.1.2.2.2.2 z ⟨z, hz, rfl⟩ (hfin _ ⟨z, hz, rfl⟩)) hU hUo
+
+/-- The boundary does not go into the image of the half-plane. -/
+theorem not_mem_image_of_boundary {g : SphereMap} (hgc : ContinuousOn g (closure half))
+    (hgi : InjOn g half) (hgo : ∀ U ⊆ half, IsOpen U → IsOpen (g '' U)) {x : Sph}
+    (hx : x ∈ closure half) (hx' : x ∉ half) : g x ∉ g '' half := by
+  rintro ⟨y, hy, e⟩
+  have hne : x ≠ y := fun h => hx' (h ▸ hy)
+  obtain ⟨U, N, hUo, hNo, hxU, hyN, hd⟩ := t2_separation hne
+  have hHo : IsOpen half := OnePoint.isOpenMap_coe _ isOpen_H'
+  have hN : IsOpen (g '' (N ∩ half)) := hgo _ inter_subset_right (hNo.inter hHo)
+  have h1 : g ⁻¹' (g '' (N ∩ half)) ∈ 𝓝[closure half] x :=
+    hgc x hx (hN.mem_nhds (e ▸ mem_image_of_mem g ⟨hyN, hy⟩))
+  have h2 : U ∩ g ⁻¹' (g '' (N ∩ half)) ∈ 𝓝[half] x :=
+    Filter.inter_mem (mem_nhdsWithin_of_mem_nhds (hUo.mem_nhds hxU))
+      (nhdsWithin_mono x subset_closure h1)
+  have : (𝓝[half] x).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hx
+  obtain ⟨z, ⟨hzU, w, ⟨hwN, hw⟩, ew⟩, hz⟩ :=
+    Filter.nonempty_of_mem (Filter.inter_mem h2 self_mem_nhdsWithin)
+  obtain rfl := hgi hw hz ew
+  exact disjoint_left.1 hd hzU hwN
+
+/-- The image of the half-plane under the chart of a stage is a component of the half-plane off the
+path. -/
+theorem isComp_of_trav {s : Side} {f : SphereMap} {P : Curve} (hT : Trav s f P) :
+    IsComp (half \ P.trace) (f '' half) := by
+  have E := hT.emb
+  have hsub : f '' half ⊆ half \ P.trace := by
+    rintro _ ⟨x, hx, rfl⟩
+    refine ⟨E.up hx, fun h => ?_⟩
+    obtain ⟨w, hw, e⟩ : f x ∈ f '' shut s := by
+      rw [hT.left]
+      exact Or.inr h
+    obtain rfl := E.inj (shut_sub s hw) (subset_closure hx) e
+    obtain ⟨y, -, rfl⟩ := hw
+    exact realPt_not_half y hx
+  have hfin : ∀ x ∈ half, f x ≠ pole := fun x hx e => by
+    obtain ⟨w, -, hw⟩ := E.up hx
+    rw [e] at hw
+    exact OnePoint.coe_ne_infty w hw
+  have hopen : IsOpen (f '' half) :=
+    isOpen_image_sub_half (E.inj.mono subset_closure) hfin
+      (fun z hz => (E.diff z hz).differentiableAt (isOpen_H'.mem_nhds hz)) Subset.rfl
+      (OnePoint.isOpenMap_coe _ isOpen_H')
+  have hcl : closure (f '' half) ⊆ f '' closure half :=
+    closure_minimal (image_mono subset_closure)
+      ((isClosed_closure.isCompact.image_of_continuousOn E.cont).isClosed)
+  have hp : pt Complex.I ∈ half := ⟨Complex.I, by change (0 : ℝ) < Complex.I.im; simp, rfl⟩
+  have hfp : f (pt Complex.I) ∈ f '' half := mem_image_of_mem f hp
+  refine ⟨f (pt Complex.I), hsub hfp, Subset.antisymm
+    ((isConnected_half.image _ (E.cont.mono subset_closure)).isPreconnected.subset_connectedComponentIn
+      hfp hsub) ?_⟩
+  refine isPreconnected_connectedComponentIn.subset_left_of_subset_union hopen
+    isClosed_closure.isOpen_compl (disjoint_compl_right.mono_left subset_closure) (fun x hx => ?_)
+    ⟨_, mem_connectedComponentIn (hsub hfp), hfp⟩
+  by_cases h : x ∈ closure (f '' half)
+  swap
+  · exact Or.inr h
+  refine Or.inl ?_
+  obtain ⟨hxh, hxP⟩ := connectedComponentIn_subset _ _ hx
+  obtain ⟨q, hq, rfl⟩ := hcl h
+  have hshut : q ∈ shut s → q ∈ half := fun hs => by
+    have h1 : f q ∈ s.opp.physicalRay ∪ P.trace := hT.left ▸ mem_image_of_mem f hs
+    rcases h1 with ⟨y, -, hy⟩ | h1
+    · exact absurd (hy ▸ hxh) (realPt_not_half y)
+    · exact absurd h1 hxP
+  rcases N7_4.mem_closure_half_cases s hq with h1 | rfl | rfl | ⟨y, hy, rfl⟩ | ⟨y, hy, rfl⟩
+  · exact mem_image_of_mem f h1
+  · exact mem_image_of_mem f (hshut ⟨0, by simp, rfl⟩)
+  · rw [E.inf] at hxh
+    obtain ⟨w, -, hw⟩ := hxh
+    exact absurd hw (OnePoint.coe_ne_infty w)
+  · obtain ⟨g, hg, -⟩ := hT.real
+    rw [hg y (le_of_lt hy)] at hxh
+    exact absurd hxh (realPt_not_half _)
+  · refine mem_image_of_mem f (hshut ⟨y, ?_, rfl⟩)
+    have h1 : 0 < s.opp.sign * y := hy
+    rw [sign_opp] at h1
+    change s.sign * y ≤ 0
+    linarith
+
+/-- Taking a component off a set of the domain of a chart takes it off the image. -/
+theorem isComp_comp {g f : SphereMap} {A B : Set Sph} (hgc : ContinuousOn g (closure half))
+    (hgi : InjOn g half) (hgo : ∀ U ⊆ half, IsOpen U → IsOpen (g '' U))
+    (hA : IsComp (half \ A) (g '' half)) (hfm : MapsTo f half half)
+    (hB : IsComp (half \ B) (f '' half)) (hBc : B ⊆ closure half) :
+    IsComp (half \ (A ∪ g '' B)) ((g ∘ f) '' half) := by
+  have hp : pt Complex.I ∈ half := ⟨Complex.I, by change (0 : ℝ) < Complex.I.im; simp, rfl⟩
+  obtain ⟨a, -, ea⟩ := hA
+  obtain ⟨b, -, eb⟩ := hB
+  have hVsub : g '' half ⊆ half \ A := ea ▸ connectedComponentIn_subset _ _
+  have hWsub : f '' half ⊆ half \ B := eb ▸ connectedComponentIn_subset _ _
+  have hsub : (g ∘ f) '' half ⊆ half \ (A ∪ g '' B) := by
+    rintro _ ⟨x, hx, rfl⟩
+    have hv := hVsub (mem_image_of_mem g (hfm hx))
+    refine ⟨hv.1, fun h => h.elim hv.2 ?_⟩
+    rintro ⟨y, hy, e⟩
+    by_cases hyh : y ∈ half
+    · obtain rfl := hgi hyh (hfm hx) e
+      exact (hWsub (mem_image_of_mem f hx)).2 hy
+    · refine not_mem_image_of_boundary hgc hgi hgo (hBc hy) hyh ?_
+      rw [e]
+      exact mem_image_of_mem g (hfm hx)
+  have hq : g (f (pt Complex.I)) ∈ (g ∘ f) '' half := mem_image_of_mem (g ∘ f) hp
+  have hW : IsPreconnected (f '' half) := eb ▸ isPreconnected_connectedComponentIn
+  have himg : IsPreconnected ((g ∘ f) '' half) := by
+    rw [image_comp]
+    exact hW.image _ (hgc.mono ((hWsub.trans diff_subset).trans subset_closure))
+  refine ⟨g (f (pt Complex.I)), hsub hq,
+    Subset.antisymm (himg.subset_connectedComponentIn hq hsub) fun c hc => ?_⟩
+  set C := connectedComponentIn (half \ (A ∪ g '' B)) (g (f (pt Complex.I))) with hC
+  have hCsub : C ⊆ half \ (A ∪ g '' B) := connectedComponentIn_subset _ _
+  have hqC : g (f (pt Complex.I)) ∈ C := mem_connectedComponentIn (hsub hq)
+  have hCV : C ⊆ g '' half := by
+    have h1 : C ⊆ connectedComponentIn (half \ A) (g (f (pt Complex.I))) :=
+      isPreconnected_connectedComponentIn.subset_connectedComponentIn hqC
+        (hCsub.trans (diff_subset_diff_right subset_union_left))
+    have h2 : g (f (pt Complex.I)) ∈ connectedComponentIn (half \ A) a :=
+      ea ▸ mem_image_of_mem g (hfm hp)
+    rwa [← connectedComponentIn_eq h2, ← ea] at h1
+  set r := Function.invFunOn g half with hr
+  have hrm : ∀ y ∈ g '' half, r y ∈ half ∧ g (r y) = y := fun y hy =>
+    ⟨Function.invFunOn_mem hy, Function.invFunOn_eq hy⟩
+  have hrg : ∀ x ∈ half, r (g x) = x := fun x hx => hgi.leftInvOn_invFunOn hx
+  have hrc : ContinuousOn r (g '' half) := by
+    rw [continuousOn_iff']
+    refine fun t ht => ⟨g '' (t ∩ half), hgo _ inter_subset_right
+      (ht.inter (OnePoint.isOpenMap_coe _ isOpen_H')), Subset.antisymm ?_ ?_⟩
+    · rintro y ⟨hyt, hy⟩
+      exact ⟨⟨r y, ⟨hyt, (hrm y hy).1⟩, (hrm y hy).2⟩, hy⟩
+    · rintro _ ⟨⟨x, ⟨hxt, hx⟩, rfl⟩, hy⟩
+      refine ⟨?_, hy⟩
+      change r (g x) ∈ t
+      rwa [hrg x hx]
+  have hrC : r '' C ⊆ f '' half := by
+    have h1 : r '' C ⊆ connectedComponentIn (half \ B) (f (pt Complex.I)) := by
+      refine (isPreconnected_connectedComponentIn.image _ (hrc.mono hCV)).subset_connectedComponentIn
+        ⟨_, hqC, hrg _ (hfm hp)⟩ ?_
+      rintro _ ⟨y, hy, rfl⟩
+      obtain ⟨h2, h3⟩ := hrm y (hCV hy)
+      exact ⟨h2, fun h4 => (hCsub hy).2 (Or.inr ⟨_, h4, h3⟩)⟩
+    have h2 : f (pt Complex.I) ∈ connectedComponentIn (half \ B) b := eb ▸ mem_image_of_mem f hp
+    rwa [← connectedComponentIn_eq h2, ← eb] at h1
+  rw [image_comp]
+  exact ⟨r c, hrC (mem_image_of_mem r hc), (hrm c (hCV hc)).2⟩
+
+/-- The banks of the chart of a stage after a map lie on the banks of the map and on the image of
+the path. -/
+theorem bank_comp_sub {s : Side} {f g : SphereMap} {P : Curve} (hT : Trav s f P) (t : Side) :
+    bank (g ∘ f) t ⊆ bank g t ∪ g '' P.trace := by
+  rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
+  have hx' : 0 < t.sign * x := hx
+  by_cases h : t = s
+  · subst h
+    obtain ⟨r, hr, hmono⟩ := hT.real
+    have h0 : (0 : ℝ) ≤ t.sign * 0 := by rw [mul_zero]
+    have htip : P.finish = realPt (r 0) := by
+      rw [hT.tip, ← hr 0 h0]
+      rfl
+    have hr0 : 0 ≤ t.sign * r 0 := by
+      by_contra hc
+      refine disjoint_left.1 hT.walk.off (finish_mem P) ⟨r 0, ?_, htip.symm⟩
+      change 0 < t.opp.sign * r 0
+      rw [sign_opp]
+      linarith [not_le.1 hc]
+    have hrx : 0 < t.sign * r x := by
+      cases t
+      all_goals simp only [Side.sign] at hx' hr0 h0 hmono ⊢
+      all_goals have h1 : (0 : ℝ) ≤ _ := hx'.le
+      · have h2 := hmono (show x ∈ {y : ℝ | 0 ≤ -1 * y} from h1)
+          (show (0 : ℝ) ∈ {y : ℝ | 0 ≤ -1 * y} from h0) (by linarith)
+        linarith
+      · have h2 := hmono (show (0 : ℝ) ∈ {y : ℝ | 0 ≤ 1 * y} from h0)
+          (show x ∈ {y : ℝ | 0 ≤ 1 * y} from h1) (by linarith)
+        linarith
+    refine Or.inl ⟨realPt (r x), ⟨r x, hrx, rfl⟩, ?_⟩
+    rw [Function.comp_apply, hr x hx'.le]
+  · have hts : t = s.opp := by
+      cases s <;> cases t <;> first | rfl | exact absurd rfl h
+    have hs : realPt x ∈ shut s := by
+      refine ⟨x, ?_, rfl⟩
+      rw [hts, sign_opp] at hx'
+      change s.sign * x ≤ 0
+      linarith
+    have h1 : f (realPt x) ∈ s.opp.physicalRay ∪ P.trace := hT.left ▸ mem_image_of_mem f hs
+    rcases h1 with h1 | h1
+    · exact Or.inl ⟨_, hts ▸ h1, rfl⟩
+    · exact Or.inr (mem_image_of_mem g h1)
+
+/-- The region and the banks of the chord of a stroke at a running stage. -/
+theorem stroke_region {k : ℝ} {s : Side} {u : Wall} {h : HField} {c : Cursor}
+    (hc : St k s u h c) {φ : SphereMap} {V : Region} {A : Set Sph} (hφ : Extended φ half V)
+    (hV : V ⊆ half) (hA : IsComp (half \ A) V) :
+    IsComp (half \ (A ∪ (strokePath φ c).trace)) (strokeData φ c).region ∧
+      ∀ t, bank (strokeData φ c).f t ⊆ bank φ t ∪ (strokePath φ c).trace := by
+  have hT := hc.trav
+  have e : (strokePath φ c).trace = φ '' c.past.trace := (map_facts hT.walk.sub hφ.2).2.2
+  have hVe : φ '' half = V := hφ.1.2.2.1.image_eq
+  rw [e]
+  refine ⟨?_, bank_comp_sub hT⟩
+  exact isComp_comp hφ.2 hφ.1.2.2.1.injOn (fun U => isOpen_image_uniform hφ hV) (hVe ▸ hA)
+    hT.emb.up (isComp_of_trav hT) hT.walk.sub
 
 /-- The chord of the stroke at a running stage. -/
 theorem stroke_good {k : ℝ} {s : Side} {u : Wall} {h : HField} {c : Cursor}
