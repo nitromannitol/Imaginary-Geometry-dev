@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 22:52 US Eastern, by group L.
+Last change: 2026-12-22, 22:54 US Eastern, by group L.
 
 ## Rules
 
@@ -112,6 +112,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 56.1 | proved in Lean from the first clause of 46.3 |
 | 56.2 | proved in Lean, no inputs (neither 53.1 nor 55.1 is needed); comes after your round |
 | 74.0 | proved in Lean from 77.0 (its clauses 1 and 3, with the definitions of the new 77.2); 77.1 and 81.1 are not needed; the marginals and the conjugation have no open input |
+| 77.0 | group A (12-22) |
 | 77.4 | group A; the proposed text has our yes (12-22) |
 | 56.4 | in work; from 53.4, 55.1, 56.1, 56.2 |
 | 72.3 | in work; from 46.1, 53.1 and finished nodes |
