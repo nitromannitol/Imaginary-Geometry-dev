@@ -1,5 +1,6 @@
 import IGBlueprint.S37ResponsesData
 import IGBlueprint.SlitViews
+import IGBlueprint.Lib.N37_4FinBnkAll
 
 set_option autoImplicit false
 noncomputable section
@@ -23,6 +24,6 @@ theorem n37_4 {p : Seed} {U : Window} {Ω : Type} [MeasurableSpace Ω]
       Given P d.seen d.first L ∧ Given P d.first Y K ∧
       (∀ᵐ a ∂P.map d.first, SlitFace.system p (d.θ 0) (d.θ 1) a (K a)) ∧
       Given P d.seen Y (fun z => (L z).bind K) := by
-  sorry
+  exact Lib.N37_4Fin.n37_4 d m P hd
 
 end IGBlueprint

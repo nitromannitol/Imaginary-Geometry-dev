@@ -569,9 +569,10 @@ private theorem sector_avoid {K : ℝ} {p : Seed} (hK : 8 ≤ K) (hp : p.sector 
   unfold avoid
   linarith
 
-private theorem ae_wall_nice {p : Seed} (hp : p.good) (hq : p.q < 4) (hav : avoid p.q ≤ p.ρ) :
+private theorem ae_wall_nice {p : Seed} (hp : p.good) (hq : p.q < 4) (hav : avoid p.q ≤ p.ρ)
+    (φ : ℝ) :
     ∀ᵐ h ∂wpField p.r,
-      let e := planeVersion p (reduceField p.r (shift h.rep (π/2*p.σ)))
+      let e := planeVersion p (reduceField p.r (shift h.rep (φ*p.σ)))
       N28_4.Nice e ∧ ∀ i : ℤ, N34_3.NiceRay ((e.addIndex i).sequence) := by
   have h0 : ∀ᵐ y ∂wpField p.r, N28_4.Nice (planeVersion p y) ∧
       ∀ i : ℤ, N34_3.NiceRay (((planeVersion p y).addIndex i).sequence) := by
@@ -586,41 +587,44 @@ private theorem ae_wall_nice {p : Seed} (hp : p.good) (hq : p.q < 4) (hav : avoi
     filter_upwards [h2] with y hy
     exact ⟨hy.1, fun i => (hGn _ (hy.2 i)).1⟩
   have hr := N21_2.seed_r_pos hp
-  rw [← N29_1.wpField_map_raise hp (π/2*p.σ)] at h0
-  filter_upwards [ae_of_ae_map (N29_1.measurable_modField_raise hr (π/2*p.σ)).aemeasurable h0]
+  rw [← N29_1.wpField_map_raise hp (φ*p.σ)] at h0
+  filter_upwards [ae_of_ae_map (N29_1.measurable_modField_raise hr (φ*p.σ)).aemeasurable h0]
     with h hh
   exact hh
 
 /-! ### Late sub-arcs -/
 
-theorem late_subarcs (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
+theorem late_subarcs_ray (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
     (h29 : type_of% @IGBlueprint.n29_12) :
     ∃ I : ℕ → (ℚ → Option Curve) → ℚ × ℚ × ℚ × ℚ, (∀ k, Measurable (I k)) ∧
-      ∀ᵐ x ∂wpField p.r, ∀ n : ℤ,
-        RunsOn p (sectorWalls p x.rep) (regularArms p x.rep u).1 n → ∀ᶠ k in atTop,
+      ∀ φ : ℝ, ∀ᵐ x ∂wpField p.r, ∀ n : ℤ,
+        (∃ T : ℝ, ∃ σ : ℝ → ℝ, MonotoneOn σ (Ici T) ∧ Tendsto σ atTop atTop ∧
+          ∀ t ≥ T, σ t ∈ (sheets p (π/2) (originRay p φ x.rep).sequence n).I ∧
+            (regularArms p x.rep u).1.u t
+              = (sheets p (π/2) (originRay p φ x.rep).sequence n).pos (σ t)) → ∀ᶠ k in atTop,
           let a := (regularArms p x.rep u).1
           let m := (regularPair p x.rep u).1.1
-          let S := wallSheet p x.rep n
+          let S := sheets p (π/2) (originRay p φ x.rep).sequence n
           (I k m).1 < (I k m).2.1 ∧
           ∃ c d : Curve, a.sample (I k m).1 = some c ∧ a.sample (I k m).2.1 = some d ∧
           ∃ σ₁ σ₂ : ℝ, (k : ℝ) ≤ σ₁ ∧ σ₁ < σ₂ ∧ Icc σ₁ σ₂ ⊆ S.I ∧
             d.after c = subArc S σ₁ σ₂ ∧
             Admissible (d.after c) (I k m).2.2.1 (I k m).2.2.2 ∧
             Clear S (d.after c) (I k m).2.2.1 (I k m).2.2.2 σ₁ σ₂ := by
-  refine ⟨dat, measurable_dat, ?_⟩
+  refine ⟨dat, measurable_dat, fun φ => ?_⟩
   have hq : p.q < 4 := N40_2Rep.sector_q_lt hp
-  filter_upwards [ae_wall_nice hp.2.2.1 hq (sector_avoid hK hp), ae_arms_simple K p hK hp u]
+  filter_upwards [ae_wall_nice hp.2.2.1 hq (sector_avoid hK hp) φ, ae_arms_simple K p hK hp u]
     with x hW hA
   intro n hrun
   set a := (regularArms p x.rep u).1 with haDef
   obtain ⟨ha, -, hinj⟩ := hA.1
-  set e0 := planeVersion p (reduceField p.r (shift x.rep (π/2*p.σ))) with he0
+  set e0 := planeVersion p (reduceField p.r (shift x.rep (φ*p.σ))) with he0
   obtain ⟨hLP, hNR⟩ := hW
-  set j0 : ℤ := Classical.epsilon fun j => (e0.addIndex j).aligned p (shift x.rep (π/2*p.σ)) with hj0
+  set j0 : ℤ := Classical.epsilon fun j => (e0.addIndex j).aligned p (shift x.rep (φ*p.σ)) with hj0
   set P : ℝ → ℂ := Ray.logPath ⊤ (e0.addIndex (j0 + n)).sequence with hP
   obtain ⟨hPc, hbot, htop, hexp, -⟩ := hNR (j0 + n)
   have hPinj : Function.Injective P := fun s t h => hexp (by simp only [← hP, h])
-  set S := wallSheet p x.rep n with hS
+  set S := sheets p (π/2) (originRay p φ x.rep).sequence n with hS
   have hTip := hLP.2.2.2.1
   have hPt : ∀ t, P t = deck (j0 + n) (e0.tipLog t) := fun t =>
     N29_1.logPath_sequence hTip.toTipProps (j0 + n) t
@@ -1182,5 +1186,44 @@ theorem late_subarcs (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : 
     refine ⟨σ τ, hmem, ?_⟩
     show pt (P (σ τ)) = h z
     rw [← pt_value (hfz z hz).1, ← (hfz z hz).2.1, hfa, hσ' τ hτ]
+
+/-- The sheets of a ray from `0` are simple lines which join the two ends of the cylinder. -/
+theorem ray_lines (p : Seed) (hp : p.good) (hq : p.q < 4) (hav : avoid p.q ≤ p.ρ) (φ : ℝ) :
+    ∀ᵐ x ∂wpField p.r, ∀ n : ℤ,
+      let S := sheets p (π/2) (originRay p φ x.rep).sequence n
+      Continuous S.pos ∧ Function.Injective S.pos ∧
+        Tendsto (fun t => (S.pos t).re) atBot atBot ∧
+        Tendsto (fun t => (S.pos t).re) atTop atTop := by
+  filter_upwards [ae_wall_nice hp hq hav φ] with x hW n
+  intro S
+  obtain ⟨hLP, hNR⟩ := hW
+  set e0 := planeVersion p (reduceField p.r (shift x.rep (φ*p.σ))) with he0
+  set j0 : ℤ := Classical.epsilon fun j => (e0.addIndex j).aligned p (shift x.rep (φ*p.σ)) with hj0
+  have hTip := hLP.2.2.2.1
+  have h1 : S.pos = deck (j0 + n) ∘ e0.tipLog :=
+    N29_1.logLine_pos hTip.toTipProps j0 n ⊤ rfl p (π/2)
+  have h2 : S.pos = Ray.logPath ⊤ (e0.addIndex (j0 + n)).sequence := by
+    rw [h1]
+    exact funext fun t => (N29_1.logPath_sequence hTip.toTipProps (j0 + n) t).symm
+  rw [h2]
+  obtain ⟨hc, hbot, htop, hexp, -⟩ := hNR (j0 + n)
+  exact ⟨hc, fun s t h => hexp (by simp only [h]), hbot, htop⟩
+
+theorem late_subarcs (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
+    (h29 : type_of% @IGBlueprint.n29_12) :
+    ∃ I : ℕ → (ℚ → Option Curve) → ℚ × ℚ × ℚ × ℚ, (∀ k, Measurable (I k)) ∧
+      ∀ᵐ x ∂wpField p.r, ∀ n : ℤ,
+        RunsOn p (sectorWalls p x.rep) (regularArms p x.rep u).1 n → ∀ᶠ k in atTop,
+          let a := (regularArms p x.rep u).1
+          let m := (regularPair p x.rep u).1.1
+          let S := wallSheet p x.rep n
+          (I k m).1 < (I k m).2.1 ∧
+          ∃ c d : Curve, a.sample (I k m).1 = some c ∧ a.sample (I k m).2.1 = some d ∧
+          ∃ σ₁ σ₂ : ℝ, (k : ℝ) ≤ σ₁ ∧ σ₁ < σ₂ ∧ Icc σ₁ σ₂ ⊆ S.I ∧
+            d.after c = subArc S σ₁ σ₂ ∧
+            Admissible (d.after c) (I k m).2.2.1 (I k m).2.2.2 ∧
+            Clear S (d.after c) (I k m).2.2.1 (I k m).2.2.2 σ₁ σ₂ := by
+  obtain ⟨I, hI, h⟩ := late_subarcs_ray K p hK hp u h29
+  exact ⟨I, hI, h (π/2)⟩
 
 end IGBlueprint.Lib.N46_1

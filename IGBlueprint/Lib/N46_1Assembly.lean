@@ -119,7 +119,7 @@ private theorem expPacked_packed (w : ℂ) : expPacked (packed w) = pt (Complex.
   have h2 : packed w ≠ pt 1 := by simpa using packed_ne w 1 (by simp)
   rw [expPacked, if_neg h1, if_neg h2, unpack_packed46]
 
-private theorem clause2 (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K)
+theorem clause2 (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K)
     (h19 : type_of% @IGBlueprint.n19_2)
     (hshape' : ∀ᵐ x ∂wpField p.r, sectorShape K p (sectorWalls p (sectorField p x)))
     (hcond : Conditional (wpField p.r) (sectorWalls p ∘ sectorField p) (sectorField p) (gapGraphs p ∅)) :
