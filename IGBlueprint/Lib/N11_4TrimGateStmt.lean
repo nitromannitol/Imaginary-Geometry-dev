@@ -49,6 +49,14 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
   pathOnly : closure (firstPart J₀ J₁ κ phys x) ∩ x.P.trace ⊆
     dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (x.cross J₀ κ).trace
   away : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails) (window J₁ x.D₁)
+  /-- the gates are between the two hulls, and beyond `v` -/
+  offHull : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails)
+    (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (J₀.box κ).F.box.v ∪
+      hull J₁ κ x.D₁)
+  /-- the gates do not reach the path before the crossing of the first box -/
+  offPast : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails)
+    (dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) ''
+      ((J₀.box κ).F.box.toV (x.past J₀ κ)).trace)
   near₀ : ∀ᶠ w in 𝓝[half] (pt 0), x.d.f w ∈ firstPart J₀ J₁ κ phys x
   far₀ : ∀ᶠ w in 𝓝[half] pole, x.d.f w ∈
     connectedComponentIn (x.d.region \ ⋃ i, phys (x.key J₀ J₁ κ) i '' transverse)
