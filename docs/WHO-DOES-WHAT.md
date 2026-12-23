@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 22:00 US Eastern, by group L.
+Last change: 2026-12-22, 22:03 US Eastern, by group L.
 
 ## Rules
 
@@ -97,7 +97,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 53.2 | finished in Lean except for its input 53.1 (last clause) |
 | 53.3 | since 20:10; from 46.2, 46.3, 50.2, 53.1, 53.2 as hypotheses |
 | 69.1 | since 20:45; from 40.4, 42.4, 51.4, 65.4 and parts of 66.3 as hypotheses |
-| 68.4 | in work; all inputs finished except 34.4, 65.1, 66.1 |
+| 68.4 | not true as typed (see the issue, 12-22): the filling needs its order; the corrected form is in work; all inputs finished except 34.4, 65.1, 66.1 |
 | 53.4 | proved in Lean from 53.1 and 53.3 (corrected forms) |
 | 53.5 | finished in Lean except for its inputs: 40.4, the first clause of 46.3 and two clauses of 53.4 |
 | 55.1 | proved in Lean from 46.3 (first clause) and 53.4 (last clause) |
