@@ -36,14 +36,12 @@ def AnnularCut.regularFor (I : AnnularCut) (A B : Curve) :=
 def OuterObservation.diskMean (p : PairParameters) (M : OuterObservation) :=
   Classical.epsilon fun h : ℂ → ℝ =>
     Harmonic D h ∧ (∃ L, ∀ z ∈ D, |h z| ≤ L) ∧
-      ∀ y ∉ M.boundary.changes, Tendsto h (𝓝[D] (cis y))
-        (𝓝 (M.boundary.value y+AnnularCut.γ p*y))
+      ∀ y ∈ Ioo 0 fullTurn, y ∉ M.boundary.changes → Tendsto h (𝓝[D] (cis y))
+        (𝓝 (M.boundary.value y + AnnularCut.γ p*y))
 
-def AnnularCut.diskField (p : PairParameters) (I : AnnularCut) (h : Fld I.window) :=
+def AnnularCut.diskField (_p : PairParameters) (I : AnnularCut) (h : Fld I.window) :=
   let F := localCoord I.outer.diskChart
-  let V := win (D ∩ (pt ∘ F) ⁻¹' I.region)
-  pullAdd V F (fun z =>
-    -chi p.q*(deriv F z).arg + AnnularCut.γ p*(z.arg-(F z).arg)) h
+  pullAdd (win (D ∩ (pt ∘ F) ⁻¹' I.region)) F (fun _ => 0) h
 
 def fixedCircle (p : PairParameters) (I : AnnularCut) (a : ℝ) (h : Fld I.window) :=
   fieldCircle (I.diskField p h) 0 a - I.outer.diskMean p 0

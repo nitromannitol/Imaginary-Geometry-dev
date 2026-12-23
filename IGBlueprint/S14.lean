@@ -4,6 +4,9 @@ import IGBlueprint.Lib.N14_3Strict
 import IGBlueprint.S03
 import IGBlueprint.Bichords
 import IGBlueprint.S01
+import IGBlueprint.Lib.N14_1FinEnd
+import IGBlueprint.Lib.N14_1PocketOpening
+import IGBlueprint.Lib.N14_4Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -20,7 +23,7 @@ theorem n14_1 (k : ℝ) (hk : ordinary k) (w : Word) (hw : w.legal)
     ∀ μ, BichordIn f k w μ →
       μ.map Prod.fst = chordIn f k (w.more 0 2) ∧
       μ.map Prod.snd = chordIn f k (w.more 2 0) := by
-  sorry
+  exact Lib.N14_1FinEnd.n14_1_of_four (fun _ hw => Lib.N14_1.exists_bichord_at_four hw) k hk w hw U a b f hf
 
 /-- 14.2. The final implication assumes uniqueness for the two opposite
 orders of adjacent data. The coordinates of the pair are not exchanged. -/
@@ -67,6 +70,6 @@ theorem n14_4 (k : ℝ) (hk : ordinary k) (w : Word) (hw : w.legal)
       HasLawOn P (fun h i => (stackGraph k w h i).map f) μ ∧
       ∀ i : Fin n, PathOf k (w.stack i) P (fun h => shift h (-2*i.val*lam k))
         (fun h => stackGraph k w h i)) := by
-  sorry
+  exact Lib.N14_4Fin.n14_4_of_four (fun _ hw => Lib.N14_1.exists_bichord_at_four hw) k hk w hw U a b f hf n hn
 
 end IGBlueprint

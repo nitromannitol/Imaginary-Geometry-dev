@@ -127,13 +127,16 @@ def middleTurns (A : Curve) (t u : ℝ) : ℤ :=
   let θ := Classical.epsilon A.argLift
   ⌊(θ u-θ t-(value (A.run u)).arg+(value (A.run t)).arg)/fullTurn⌋
 
+/-- Time on `A` of the tip of the outer stub. -/
+def outerTime (A : Curve) (t : ℝ) :=
+  A.firstTime {invert (pt ((coordinateRay (invertedReverse A)).η t))}
+
 def retainedPair (A : Curve) (s t : ℝ) :=
   let B := invertedReverse A
   (orderedPrefix A s,orderedPrefix B t,
-    middleTurns A ((coordinateRay A).capTime A s) (1-(coordinateRay B).capTime B t))
+    middleTurns A ((coordinateRay A).capTime A s) (outerTime A t))
 
 def singleEnds (A : Curve) (s t : ℝ) :=
-  singleTip A s ∧ singleTip (invertedReverse A) t ∧
-    (coordinateRay A).capTime A s + (coordinateRay (invertedReverse A)).capTime (invertedReverse A) t < 1
+  singleTip A s ∧ singleTip (invertedReverse A) t ∧ (coordinateRay A).capTime A s < outerTime A t
 
 end IGBlueprint
