@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 21:54 US Eastern, by group L.
+Last change: 2026-12-22, 21:57 US Eastern, by group L.
 
 ## Rules
 
@@ -67,9 +67,9 @@ this is a claim, not a merged proof. The transfer has started.
 | 65.1 | strong form (cuts from a countable set fixed before the sample): proved except for one step (the arms), in work; from 35.3, 47.2, 57.2, 63.7 |
 | 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
 | 64.5 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 64.4; 34.4 is not needed; true as written |
-| 65.3 | proved except for the passage at the birth lift, which is reduced to six steps; four are proved, two in work |
+| 65.3 | proved in Lean from 35.3, 47.2, 63.7 and the first clause of 50.2, so it follows from 34.4 |
 | 65.4 | finished in Lean except for its inputs: 47.2, 63.7, 65.3, the first clause of 50.2 and the strong form of 65.1 |
-| 47.4 | assembly proved from ten steps; eight are proved, two in work |
+| 47.4 | nine of ten steps proved in Lean; the last one in work |
 | 65.2 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 59.1, 64.4 and 65.1; 42.2 is not needed; true as written |
 | 67.1 | finished in Lean except for its inputs: the first clause of 50.2, 63.7, and two steps of 65.4 |
 | 77.2 | proved in Lean in the agreed corrected form, no open inputs; waits for your merge of the definitions |
@@ -111,6 +111,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 51.4 | in work, in the agreed text (one lift, W.encloses), from 40.4, 49.2, 51.1 as hypotheses |
 | 56.1 | in work; from 46.1, 46.3, 55.1 as hypotheses |
 | 72.2 | corrected texts of 72.0, 72.1, 72.2, 72.8, 72.9, 72.11, 76.2 in work (offered on the issue 02:48Z) |
+| 56.2 | in work; from 53.1 and 55.1 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
