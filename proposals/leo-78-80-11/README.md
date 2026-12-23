@@ -1,0 +1,63 @@
+# Finished pieces of 78.1, 79.1, 80.2, 80.4, 80.5 and 11.4 (group L), not for `main`
+
+Everything named below is proved; `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`. The pieces stay here until the nodes above them can be closed.
+
+## 78.1, over the words of `proposals/open-pieces/78.1` at `3a76cb62`
+
+| Theorem | File in `Lib/` |
+|---|---|
+| `aux_kernel`, `source_exists`, `KernelExists` | `N78_KerFin` |
+| `trial_measurable`, `base_measurable`, `trial_factor` | `N78_TrlFin` |
+| `LiftShift`, `CutUnique`, `CutCoding` over the present words | `N78_TrlFinCut` |
+| `crossing_select` | `N78_CrsFin` |
+| `thin_through` | `N78_KmnThr` |
+| `off_mean`, `off_mean_stopped` | `N78_KmnOff` |
+| `mean_integrable`, `mean_identity` | `N78_KmiInt`, `N78_KmiId` |
+| `N78_Xone.step` | `N78_XoneTop` |
+
+## 79.1
+
+| Theorem | File |
+|---|---|
+| `follows_edge`, from the statement about the followed line in a disk only | `N79_1FedSndTwo` |
+| `followsEdgeAt_of`: the same for either line, from nine named parts | `N79_1FedSndAsm`, texts in `N79_1FedSndPts` |
+| `fore_followed_of`: `fore_followed` from two named parts (in work) | `N79_1FofTop`, `N79_1FofTxt` |
+| `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
+
+## Section 80
+
+| Theorem | File |
+|---|---|
+| `n80_2_of`: 80.2 from 79.1 and 80.1 | `N80_2Fin` |
+| `n80_4_of_nodes`: 80.4 from 79.1, 80.1, 80.2, 80.3 | `N80_4FinTop` |
+| `n80_5_of_lines`: 80.5 from 79.1, 80.1, `Nested`, `DrivenLines` | `N80_5FinMlfEnd` |
+
+## 11.4
+
+| Theorem | File |
+|---|---|
+| `n11_3WU`, `singleWU_closed`: 11.3 and the single transition with `beyondU` | `N11_3Rmu`, `N11_3RmuOne` |
+| `departureStmtU_free`: the free departure with `beyondU` | `N11_3RmuFree` |
+| `pastOk`, `wallChange`, `readingsDown` | `N11_4PokFin`, `N11_4Wch`, `N11_4RdnFinal` |
+| `n11_4_of`: the text of 11.4 from nine open statements, for any clause on the labels | `N11_4JnTop` |
+| the structure `Guarded` | `N11_4AdmFix` |
+
+## What changes in your files of 11.4 with `beyondU`
+
+`F.openRouteU` is defined in `N11_3RmuDef`, which your files can import. With exactly these replacements all 27 modules that depend on them compile.
+
+| File | Definition | Replacement |
+|---|---|---|
+| `N11_4Frames` | `DepartureStmt`, `DepartureLocalStmt` | `openRoute A r δ c` becomes `openRouteU A r δ c` |
+| `N11_4FrameRoot`, `N11_4FrameSplit`, `N11_4DepartureDesign` | `DepartureGeometry`, `DeparturePieces`, `DepartureDesign` | `(J.box κ).X.longer.beyond (alt k).reverse …` becomes `Lib.N14_1FinTrcRom.beyondU (J.box κ).X.longer (alt k).reverse …` |
+| `N11_4TransitionW` | `Stroke.Supported`; then `front_boundsW`, `single_transitionW` | `openRoute` becomes `openRouteU`, `departuresW` becomes `N11_3Rmu.departuresWU`, the hypothesis `N11_3W` becomes `N11_3Rmu.N11_3WU` |
+| `WallChangeB` | `N11_3WR` | `departuresW` becomes `N11_3Rmu.departuresWU` |
+
+Not changed: `F.small.beyond (alt k) (fun _ => 0) δ c` (the fronts), and every `room` of an arrival. `N11_1W`, `N11_3W`, `N11_3WR` are theorems now, so the hypotheses can be dropped.
+
+## To compile
+
+- The files are over `main` at `95236fe6`. Put `Lib/*.lean` and `renamed/*.lean` into `IGBlueprint/Lib/`.
+- `renamed/S2_X.lean` is your `X.lean` (branches `team/w3`, `team/s2`, `group-a/open-pieces`) with the prefix `S2_` in its imports, so that it can stand beside an older `X`. Nothing else is changed.
+- `GaLines79`, `GaMarkov79`, `GaMeasurable79`, `GaTransport79`, `Steps79` are your `Lines79`, `Markov79`, `Measurable79`, `Transport79`, `Steps79`. Some other modules are on your branches under the same name and are not repeated here.
+- **Import cycles.** `Steps79` must import `S79GaussianData` in place of `S79Gaussian`, and `Lines79`, `Measurable79` must not import `S78Annulus` (`S78AnnulusData` is there already). Otherwise the proofs of sections 78 to 81 import the nodes they prove.
