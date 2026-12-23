@@ -58,6 +58,49 @@ theorem stop_tip {B : EndBox} (hB : B.valid) {a : Curve} (h : B.passes a) :
       (fun y hy hlt => hoff _ (N11_3Fin.mid_mem N11_3Fin.I1 N11_3Fin.I0 hy) (by linarith))
       (by rw [e]; exact hv), e, N11_3Fin.seg_rev hz N11_3Fin.I1 hτ, hf]
 
+/-- The part after the box of a passing walk goes past `w` as the walk does. -/
+theorem fromW_fromV {B : EndBox} (hB : B.valid) {a : Curve} (h : B.passes a) :
+    B.fromW (B.fromV a) = B.fromW a := by
+  have hz := N11_3Fin.run_cont a
+  obtain ⟨T, τ, c, -, -⟩ := N11_3Fin.exists_cut hB a
+  have hτ : τ ∈ unitInterval := ⟨c.σ_mem.1, c.σ_mem.2.trans c.T_mem.2⟩
+  have hf : B.fromV a = N11_3Fin.seg a.run τ 1 := by
+    unfold EndBox.fromV
+    rw [c.toV]
+    have h := N11_3Fin.seg_after (F := a.run) hz N11_3Fin.I0 N11_3Fin.I1 hτ
+    rw [← N11_3Fin.seg_run a, show (0 : ℝ) + (1 - 0) * τ = τ by ring] at h
+    exact h
+  have hw : a.run T ∈ B.w := by
+    have h1 := h.2.1.2.2.1
+    rw [c.cross, (N11_3Fin.seg_ends hz hτ c.T_mem).2] at h1
+    exact h1
+  obtain ⟨x, hx, ex, hlt⟩ : ∃ x ∈ unitInterval, τ + (1 - τ) * x = T ∧
+      ∀ y ∈ unitInterval, y < x → τ + (1 - τ) * y < T := by
+    have h1 : τ ≤ T := c.σ_mem.2
+    have h2 : T ≤ 1 := c.T_mem.2
+    rcases eq_or_lt_of_le hτ.2 with h3 | h3
+    · exact ⟨0, N11_3Fin.I0, by linarith, fun y hy h => absurd (hy.1.trans_lt h) (lt_irrefl _)⟩
+    · have h4 : (0 : ℝ) < 1 - τ := by linarith
+      have e : τ + (1 - τ) * ((T - τ) / (1 - τ)) = T := by
+        rw [mul_div_cancel₀ _ h4.ne']
+        ring
+      refine ⟨(T - τ) / (1 - τ), ⟨div_nonneg (by linarith) h4.le, ?_⟩, e, fun y _ h => ?_⟩
+      · rw [div_le_one h4]
+        linarith
+      · have := mul_lt_mul_of_pos_left h h4
+        linarith
+  have hth : (N11_3Fin.seg a.run τ 1).through B.w = N11_3Fin.seg a.run τ T := by
+    have h1 := N11_3Fin.seg_through_eq hz hτ N11_3Fin.I1 (N11_3Fin.w_closed hB) hx
+      (fun y hy h => c.w_off _ (N11_3Fin.mid_mem hτ N11_3Fin.I1 hy) (hlt y hy h))
+      (by rw [ex]; exact hw)
+    rwa [ex] at h1
+  unfold EndBox.fromW EndBox.toW at *
+  rw [hf, hth]
+  have h1 := N11_3Fin.seg_after (F := a.run) hz hτ N11_3Fin.I1 hx
+  rw [ex] at h1
+  rw [h1]
+  exact c.fromW.symm
+
 /-- What a walk that uses its label and passes through the central set gives at its stopping stage,
 in the coordinates of the box. -/
 theorem stop_clauses {A : ArcLabel} {e : End} {N : ℕ} {H : ℝ} {F : BoxData}
