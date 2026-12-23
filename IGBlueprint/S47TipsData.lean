@@ -41,7 +41,7 @@ def retains (p : HitProgram) (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
   let c := d.slit K w g
   let Z := p.path D K w u g d
   let e := p.result D F k c
-  p.ended e ∧ Z.Simple ∧ pt 0 ∉ Z.trace ∧
+  p.ended e ∧ (Z.Nontrivial → Z.Simple) ∧ pt 0 ∉ Z.trace ∧
     ((c.state.past.map (d.place u)).join Z).Simple ∧
     (∀ s, p = extreme s → Z = d.banks K w u g s) ∧
     (p.last.isSome → Z.finish = cpt (2*u.arg)) ∧

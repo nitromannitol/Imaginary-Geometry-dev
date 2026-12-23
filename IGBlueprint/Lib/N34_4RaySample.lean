@@ -78,7 +78,7 @@ theorem agree_proper (hk : flowing k) {hG : PlaneGraph (sd k)} {F : WPField (sd 
 
 /-! ### The landing property in another field -/
 
-theorem ahead_congr {D W : Set ℂ} {u : ℂ} {N : Nest} {e : Side} {p p' q q' : ℝ → ℂ} {τ σ : ℝ} {χ : ℂ → ℂ}
+private theorem ahead_congr {D W : Set ℂ} {u : ℂ} {N : Nest} {e : Side} {p p' q q' : ℝ → ℂ} {τ σ : ℝ} {χ : ℂ → ℂ}
     (h : Ahead D W u N e p τ χ q σ) (hp : ∀ᶠ t in 𝓝 τ, p t = p' t) (hq : ∀ᶠ t in 𝓝 σ, q t = q' t) :
     Ahead D W u N e p' τ χ q' σ := by
   refine ⟨h.holo, h.bij, h.base, h.cont, h.inj, h.maps, h.wall, ?_, ?_⟩

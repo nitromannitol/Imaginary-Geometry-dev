@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N34_5FinDriF
-import IGBlueprint.Lib.N34_5FinDia
+import IGBlueprint.Lib.N34_5FinDiaS
 
 /-!
 # Node 34.5, step `DriveStep`

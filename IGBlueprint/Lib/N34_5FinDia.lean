@@ -4,7 +4,7 @@ import QuantumZipper.Proofs.Complex.KoebeDistortion
 /-!
 # Node 34.5, step `DiamStep`
 
-`diamStep`: a connected set in the closed disk whose image is close to `p` meets few radii (`rad_meas`) and few circles (`circ_meas`).
+`diam_small`: a connected set in the closed disk whose image is close to `p` meets few radii (`rad_meas`) and few circles (`circ_meas`).
 So its angles and its moduli lie in short intervals.
 -/
 
@@ -92,7 +92,10 @@ theorem near_origin (M : ℝ) {c : ℝ} (hc : 0 < c) : ∃ r₀ : ℝ, 0 < r₀ 
     _ = c := div_mul_cancel₀ _ (by positivity)
 
 /-- **Length and area.** -/
-theorem diamStep : DiamStep := by
+theorem diam_small : ∀ M c ε : ℝ, 0 < c → 0 < ε → ∃ ρ > 0, ∀ (f : ℂ → ℂ) (G : ℂ → Sph) (E : Set ℂ) (p : ℂ),
+  DifferentiableOn ℂ f D → InjOn f D → f 0 = 0 → ‖deriv f 0‖ ≤ M → c ≤ ‖p‖ → ContinuousOn G (closure D) →
+  (∀ z ∈ D, G z = pt (f z)) → E ⊆ closure D → IsPreconnected E → (∀ z ∈ E, ∃ y, G z = pt y ∧ ‖y - p‖ < ρ) →
+    ∀ z ∈ E, ∀ z' ∈ E, ‖z - z'‖ ≤ ε := by
   intro M c ε hc hε
   obtain ⟨r₀, hr0, hr1, hnear⟩ := near_origin M (half_pos hc)
   obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = 2 + 48 / ε := ⟨_, rfl⟩

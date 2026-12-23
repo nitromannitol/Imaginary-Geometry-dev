@@ -1,5 +1,7 @@
 import IGBlueprint.S51TourData
 import IGBlueprint.BoundaryTour
+import IGBlueprint.S35Targets
+import IGBlueprint.Lib.N51_2Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -14,7 +16,7 @@ theorem n51_2 (K : ℝ) (w : Word) (e : BoundaryList) (U : Window) (a b : Sph)
     (f : SphereMap) (hK : narrow K) (hw : w.twoEnded K) (he : e.good)
     (hb : Bornology.IsBounded (points U)) (hf : StripChart f (onSphere U) a b) :
     ∀ᵐ g ∂w.field K, (boundaryTree K w e g).smallSuffixes (onSphere U) f := by
-  sorry
+  exact (Lib.N51_2Fin.n51_2_of n35_3) K w e U a b f hK hw he hb hf
 
 /-- 51.3. Use one common area curve for every prescribed list.
 At this point the definition imposes no comparison with a
