@@ -134,6 +134,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 12.2 | in work, from 11.4 (group A) |
 | 13.5 | in work, from 12.2 |
 | 71.4 | proved in Lean, no open inputs (53.5 and 71.1 are not needed); comes to `main` with our next transfer |
+| 71.3 | in work, from 34.4 and 51.4; 70.2 and 71.1 seem not to be needed |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
