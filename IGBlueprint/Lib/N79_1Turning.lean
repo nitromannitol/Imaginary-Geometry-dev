@@ -173,4 +173,190 @@ theorem crossing_turning {Γ Γ' : ℝ → ℂ} (hd : ∀ t ∈ Icc (0 : ℝ) 1,
   have := congrArg im key
   simpa [log_im] using this
 
+/-- The sign of a derivative read from the right. -/
+theorem deriv_nonneg_of_right {f : ℝ → ℝ} {d x : ℝ} (hf : HasDerivAt f d x) (h : ∀ᶠ t in nhdsWithin x (Ioi x), f x ≤ f t) :
+    0 ≤ d := by
+  have ht := (hasDerivAt_iff_tendsto_slope.1 hf).mono_left
+    (nhdsWithin_mono x (show Ioi x ⊆ {x}ᶜ from fun t ht => ne_of_gt ht))
+  refine ge_of_tendsto ht ?_
+  filter_upwards [h, self_mem_nhdsWithin] with t h1 h2
+  rw [slope_def_field]
+  exact div_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 (le_of_lt h2))
+
+/-- **A map between strips has no winding on the left edge.** `Φ` is holomorphic near the closed strip `0 ≤ re ≤ s` around
+the two edges, maps the open strip injectively into the strip of width `S`, the right line to the right line and a piece of
+the left line to the left line.  A continuous argument `Θ` of `Φ'` which vanishes at the point `s` vanishes on that piece. -/
+theorem left_turn_zero {s S : ℝ} (hs : 0 < s) {U : Set ℂ} (hU : IsOpen U) {Φ : ℂ → ℂ} (hΦ : DifferentiableOn ℂ Φ U)
+    (hne : ∀ z ∈ U, deriv Φ z ≠ 0) {Θ : ℂ → ℝ} (hΘ : ContinuousOn Θ U)
+    (hlift : ∀ z ∈ U, (‖deriv Φ z‖ : ℂ) * exp (Θ z * I) = deriv Φ z)
+    (hstrip : ∀ z : ℂ, 0 < z.re → z.re < s → z ∈ U) (hout : ∀ y : ℝ, (s : ℂ) + y * I ∈ U)
+    {y0 : ℝ} (hy0 : (y0 : ℂ) * I ∈ U)
+    (hmaps : ∀ z : ℂ, 0 < z.re → z.re < s → 0 < (Φ z).re ∧ (Φ z).re < S)
+    (hinj : InjOn Φ {z : ℂ | 0 < z.re ∧ z.re < s}) (houter : ∀ y : ℝ, (Φ (s + y * I)).re = S)
+    (hleft : ∀ᶠ y : ℝ in nhds y0, (Φ (y * I)).re = 0) (h0 : Θ s = 0) : Θ (y0 * I) = 0 := by
+  have hd : ∀ z ∈ U, HasDerivAt Φ (deriv Φ z) z := fun z hz =>
+    (hΦ.differentiableAt (hU.mem_nhds hz)).hasDerivAt
+  -- derivatives of the real part along horizontal and vertical lines
+  have hH : ∀ (x y : ℝ), (x : ℂ) + y * I ∈ U →
+      HasDerivAt (fun t : ℝ => (Φ (t + y * I)).re) (deriv Φ (x + y * I)).re x := by
+    intro x y hz
+    have h1 : HasDerivAt (fun w : ℂ => Φ (w + y * I)) (deriv Φ (x + y * I)) (x : ℂ) :=
+      (hd _ hz).comp_add_const (x : ℂ) (y * I)
+    exact h1.real_of_complex
+  have hV : ∀ (x y : ℝ), (x : ℂ) + y * I ∈ U →
+      HasDerivAt (fun t : ℝ => (Φ (x + t * I)).re) (-(deriv Φ (x + y * I)).im) y := by
+    intro x y hz
+    have h0' : HasDerivAt (fun w : ℂ => (x : ℂ) + w * I) I (y : ℂ) := by
+      simpa using ((hasDerivAt_id (y : ℂ)).mul_const I).const_add (x : ℂ)
+    have h1 := (hd _ hz).comp (y : ℂ) h0'
+    have h2 := h1.real_of_complex
+    simpa [mul_comm, mul_re] using h2
+  have hpos : ∀ z ∈ U, (deriv Φ z).im = 0 → 0 ≤ (deriv Φ z).re → exp (Θ z * I) = 1 := by
+    intro z hz him hre
+    have hn : (‖deriv Φ z‖ : ℂ) = deriv Φ z := by
+      apply Complex.ext
+      · rw [ofReal_re, eq_comm, re_eq_norm]
+        exact ⟨hre, him.symm⟩
+      · rw [ofReal_im, him]
+    have := hlift z hz
+    rw [hn] at this
+    exact mul_left_cancel₀ (hne z hz) (by rw [this, mul_one])
+  -- the right line
+  have hR : ∀ y : ℝ, exp (Θ (s + y * I) * I) = 1 ∧ 0 < (deriv Φ (s + y * I)).re ∧ (deriv Φ (s + y * I)).im = 0 := by
+    intro y
+    have him : (deriv Φ (s + y * I)).im = 0 := by
+      have h1 := hV s y (hout y)
+      have h2 : (fun t : ℝ => (Φ (s + t * I)).re) = fun _ => S := funext houter
+      rw [h2] at h1
+      exact neg_eq_zero.1 (h1.unique (hasDerivAt_const y S))
+    have hre : 0 ≤ (deriv Φ (s + y * I)).re := by
+      have h1 := (hH s y (hout y))
+      have h2 : HasDerivAt (fun t : ℝ => -(Φ ((-t : ℝ) + y * I)).re) (deriv Φ (s + y * I)).re (-s) := by
+        have h3 : HasDerivAt (fun t : ℝ => (Φ (t + y * I)).re) (deriv Φ (s + y * I)).re (- -s) := by
+          rwa [neg_neg]
+        have h4 : HasDerivAt (fun t : ℝ => -(Φ ((-t : ℝ) + y * I)).re) (-((deriv Φ (s + y * I)).re * -1)) (-s) :=
+          (h3.comp (-s) (hasDerivAt_neg (-s))).neg
+        rwa [mul_neg_one, neg_neg] at h4
+      refine deriv_nonneg_of_right h2 ?_
+      filter_upwards [Ioo_mem_nhdsGT (show -s < 0 by linarith)] with t ht
+      have := (hmaps ((-t : ℝ) + y * I) (by simp; linarith [ht.2]) (by simp; linarith [ht.1])).2
+      rw [neg_neg, houter]
+      linarith
+    have hre' : 0 < (deriv Φ (s + y * I)).re :=
+      hre.lt_of_ne fun h => hne _ (hout y) (Complex.ext h.symm him)
+    exact ⟨hpos _ (hout y) him hre, hre', him⟩
+  have hΘR : ∀ y : ℝ, Θ (s + y * I) = 0 := by
+    intro y
+    have hc : ContinuousOn (fun t : ℝ => (Θ (s + (t * y : ℝ) * I) : ℂ) * I) (Icc 0 1) := by
+      refine (continuous_ofReal.comp_continuousOn ?_).mul continuousOn_const
+      exact hΘ.comp (Continuous.continuousOn (by fun_prop)) fun t _ => hout _
+    have h1 := eq_of_exp_eq_one hc (fun t _ => (hR (t * y)).1)
+    simp only [one_mul, zero_mul, ofReal_zero, add_zero, h0] at h1
+    exact_mod_cast (mul_eq_zero.1 h1).resolve_right I_ne_zero
+  -- the left point
+  have hL : 0 < (deriv Φ (y0 * I)).re ∧ (deriv Φ (y0 * I)).im = 0 := by
+    have hz : ((0 : ℝ) : ℂ) + y0 * I ∈ U := by rwa [ofReal_zero, zero_add]
+    have him : (deriv Φ (y0 * I)).im = 0 := by
+      have h1 := hV 0 y0 hz
+      simp only [ofReal_zero, zero_add] at h1
+      have h2 : (fun t : ℝ => (Φ (t * I)).re) =ᶠ[nhds y0] fun _ => (0 : ℝ) := hleft
+      exact neg_eq_zero.1 (h1.unique ((hasDerivAt_const y0 (0 : ℝ)).congr_of_eventuallyEq h2))
+    have hre : 0 ≤ (deriv Φ (y0 * I)).re := by
+      have h1 := hH 0 y0 hz
+      simp only [ofReal_zero, zero_add] at h1
+      refine deriv_nonneg_of_right h1 ?_
+      filter_upwards [Ioo_mem_nhdsGT hs] with t ht
+      have h3 := (hmaps (t + y0 * I) (by simpa using ht.1) (by simpa using ht.2)).1
+      have h4 : (Φ (y0 * I)).re = 0 := hleft.self_of_nhds
+      simp only [ofReal_zero, zero_add, h4]
+      exact h3.le
+    exact ⟨hre.lt_of_ne fun h => hne _ hy0 (Complex.ext h.symm him), him⟩
+  -- the segment across the strip
+  set c : ℝ → ℂ := fun t => ((t * s : ℝ) : ℂ) + y0 * I with hc
+  have hcre : ∀ t, (c t).re = t * s := fun t => by simp [hc]
+  have c0 : c 0 = y0 * I := by simp [hc]
+  have c1 : c 1 = s + y0 * I := by simp [hc]
+  have hmid : ∀ t ∈ Ioo (0 : ℝ) 1, 0 < (c t).re ∧ (c t).re < s := by
+    intro t ht
+    rw [hcre]
+    exact ⟨mul_pos ht.1 hs, by nlinarith [ht.2]⟩
+  have hcU : ∀ t ∈ Icc (0 : ℝ) 1, c t ∈ U := by
+    intro t ht
+    rcases ht.1.lt_or_eq with h | rfl
+    · rcases ht.2.lt_or_eq with h' | rfl
+      · exact hstrip _ (hmid t ⟨h, h'⟩).1 (hmid t ⟨h, h'⟩).2
+      · rw [c1]; exact hout y0
+    · rwa [c0]
+  have hcc : Continuous c := by fun_prop
+  have hcd : ∀ t : ℝ, HasDerivAt c (s : ℂ) t := by
+    intro t
+    have := (((hasDerivAt_id t).mul_const s).ofReal_comp).add_const ((y0 : ℂ) * I)
+    rw [one_mul] at this
+    exact this
+  have hΓ : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt (fun t => Φ (c t)) ((s : ℂ) * deriv Φ (c t)) t := by
+    intro t ht
+    have := (hd _ (hcU t ht)).comp_of_eq t (hcd t) rfl
+    simpa [Function.comp_def, mul_comm] using this
+  have h00 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have h11 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have re0 : (Φ (c 0)).re = 0 := by rw [c0]; exact hleft.self_of_nhds
+  have re1 : (Φ (c 1)).re = S := by rw [c1]; exact houter y0
+  have hS : 0 < S := by
+    have h := hmaps _ (hmid (1 / 2) (by norm_num)).1 (hmid (1 / 2) (by norm_num)).2
+    exact h.1.trans h.2
+  have hdc : ContinuousOn (deriv Φ) U := (hΦ.deriv hU).continuousOn
+  have key := crossing_turning (Γ := fun t => Φ (c t)) (Γ' := fun t => (s : ℂ) * deriv Φ (c t))
+    (θ := fun t => Θ (c t)) (fun t ht => (hΓ t ht).hasDerivWithinAt)
+    (continuousOn_const.mul (hdc.comp hcc.continuousOn hcU))
+    (fun t ht => mul_ne_zero (ofReal_ne_zero.2 hs.ne') (hne _ (hcU t ht)))
+    (by
+      intro a ha b hb hab
+      have hre : ∀ t ∈ Icc (0 : ℝ) 1, (t = 0 → (Φ (c t)).re = 0) ∧ (t = 1 → (Φ (c t)).re = S) ∧
+          (t ∈ Ioo (0 : ℝ) 1 → 0 < (Φ (c t)).re ∧ (Φ (c t)).re < S) := fun t _ =>
+        ⟨fun h => h ▸ re0, fun h => h ▸ re1, fun h => hmaps _ (hmid t h).1 (hmid t h).2⟩
+      have cls : ∀ t ∈ Icc (0 : ℝ) 1, t = 0 ∨ t = 1 ∨ t ∈ Ioo (0 : ℝ) 1 := fun t ht => by
+        rcases ht.1.lt_or_eq with h | h
+        · rcases ht.2.lt_or_eq with h' | h'
+          · exact Or.inr (Or.inr ⟨h, h'⟩)
+          · exact Or.inr (Or.inl h')
+        · exact Or.inl h.symm
+      have hab' : (Φ (c a)).re = (Φ (c b)).re := congrArg re hab
+      rcases cls a ha with h | h | h <;> rcases cls b hb with k | k | k
+      · rw [h, k]
+      · rw [(hre a ha).1 h, (hre b hb).2.1 k] at hab'; exact absurd hab' hS.ne
+      · rw [(hre a ha).1 h] at hab'; exact absurd hab' ((hre b hb).2.2 k).1.ne
+      · rw [(hre a ha).2.1 h, (hre b hb).1 k] at hab'; exact absurd hab' hS.ne'
+      · rw [h, k]
+      · rw [(hre a ha).2.1 h] at hab'; exact absurd hab' ((hre b hb).2.2 k).2.ne'
+      · rw [(hre b hb).1 k] at hab'; exact absurd hab' ((hre a ha).2.2 h).1.ne'
+      · rw [(hre b hb).2.1 k] at hab'; exact absurd hab' ((hre a ha).2.2 h).2.ne
+      · have := hinj (hmid a h) (hmid b k) hab
+        have h2 := congrArg re this
+        rw [hcre, hcre] at h2
+        exact mul_right_cancel₀ hs.ne' h2)
+    (by
+      intro t ht
+      rw [re0]
+      rcases ht.2.lt_or_eq with h | h
+      · exact (hmaps _ (hmid t ⟨ht.1, h⟩).1 (hmid t ⟨ht.1, h⟩).2).1
+      · rw [h, re1]; exact hS)
+    (by
+      intro t ht
+      rw [re1]
+      rcases ht.1.lt_or_eq with h | h
+      · exact (hmaps _ (hmid t ⟨h, ht.2⟩).1 (hmid t ⟨h, ht.2⟩).2).2
+      · rw [← h, re0]; exact hS)
+    (by rw [re_ofReal_mul, c0]; exact mul_pos hs hL.1)
+    (by rw [re_ofReal_mul, c1]; exact mul_pos hs (hR y0).2.1)
+    (hΘ.comp hcc.continuousOn hcU)
+    (by
+      intro t ht
+      rw [norm_mul, norm_real, Real.norm_of_nonneg hs.le, ofReal_mul, mul_assoc, hlift _ (hcU t ht)])
+  have a0 : ((s : ℂ) * deriv Φ (c 0)).arg = 0 := by
+    rw [arg_real_mul _ hs, c0, arg_eq_zero_iff]; exact ⟨hL.1.le, hL.2⟩
+  have a1 : ((s : ℂ) * deriv Φ (c 1)).arg = 0 := by
+    rw [arg_real_mul _ hs, c1, arg_eq_zero_iff]; exact ⟨(hR y0).2.1.le, (hR y0).2.2⟩
+  rw [a0, a1, sub_self, sub_eq_zero, c1, c0, hΘR] at key
+  exact key.symm
+
 end IGBlueprint.Lib.N79_1
