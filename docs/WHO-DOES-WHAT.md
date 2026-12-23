@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 23:01 US Eastern, by group L.
+Last change: 2026-12-22, 23:04 US Eastern, by group L.
 
 ## Rules
 
@@ -125,11 +125,11 @@ this is a claim, not a merged proof. The transfer has started.
 | 56.14 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 77.5 | group A, after 77.4 |
 | 56.8 | in work |
-| 56.12 | in work |
-| 56.10 | in work, from 56.4 |
-| 56.5 | in work, from 46.3, 53.4, 55.1, 56.1, 56.4 |
-| 71.5 | in work; seems to follow from 44.3 without 71.1 |
-| 71.6 | in work; seems to follow from 44.1 to 44.3 without 71.1 |
+| 56.12 | proved in Lean, no open inputs; comes to `main` with our next transfer |
+| 56.10 | proved in Lean from one clause of 53.4 (the low strip is the field graph) |
+| 56.5 | proved in Lean from one clause of 46.3 and one of 53.4 (the projected strips are the field graphs) |
+| 71.5 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
+| 71.6 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
 | 71.7 | in work; seems not to need 71.1 |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
