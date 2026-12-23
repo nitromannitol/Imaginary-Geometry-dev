@@ -22,6 +22,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `seedLineSpec`: `seedLine_spec` of `MarkovStep.lean` | `N78_MriSpc` |
 | **`oneField`: `one_field` in its words of `MarkovStep.lean`, without hypotheses** | `N78_MofMea` |
 | the two traversals of one held path (`LensPairStep`) | `N78_Mlp` |
+| for `LinesLocal`: `areaStep` (the logarithm of the distance to the boundary line is integrable; `chordal_point` is the one-point estimate behind it), `contThinStep` from `SeedThinStep`, `contKernStep`, `shapeStep`, `innerStep`, `stopStep`, `wallFix` | `N78_Mae`, `N78_MotFin`, `N78_MocKer`, `N78_MshTop`, `N78_MirTop`, `N78_MstStp`, `N78_MstWll` |
 | **`boundary_steps`** without hypotheses, with your `receiver_arc` (`895fcddd`, copied as `N78_Rcv*`) | `N78_RcvEnd` |
 | **`trueDec_measurable`, `decor_exists`** without hypotheses | `N78_RcvDec` |
 | `sideChartStep`, `pocketMeanStep` (steps of `one_field`) | `N78_MscTop`, `N78_MscMean` |
@@ -46,7 +47,9 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `CutLocal`, `CutMeasurable`, `Markov` from `DiscMarkov` (`cutLocal`, `cutMeasurable`, `markov`) | `N79_1DkfMkv` |
 | `smallAt_first`, `smallAt_second`: the edge clause in half discs of every radius, for both lines, without hypotheses | `N79_1DkfSma` |
 | **`remainderStep`, `remainderFull_first`: your `Remainder` and `RemainderFull` for the first line**, from `roots/79.1/Line1CutRef.lean` (`d5767ffc`), cut into 43 modules of at most 740 lines; names and texts are yours, what stands in the tree already is imported | `N79_1DkrEnd`, `N79_1Dkr01` to `N79_1Dkr43` |
-| **`n79_1_of_three`: the frozen text of the node** from `DiscMarkov`, `RemainderFull` for the second line, and 78.2 | `N79_1DkrEnd` |
+| **`edgeSmall`** in the words of `79.1/EdgeSmall.lean` | `N79_1DkmEdg` |
+| **`markov : QRoot.Markov p`, without hypotheses**, over your `79.1/DiscMarkov.lean` (`disc_markov`, `markov_of`; `cutMean` with the variance between two Green values) | `N79_1DkmDsc`, `N79_1DkmMea` |
+| **`n79_1_of_two`: the frozen text of the node** from `RemainderFull` for the second line and 78.2 | `N79_1DkmTop` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
 
 ## Section 80
@@ -74,6 +77,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **`n11_4_ofU`: the frozen text of 11.4 from exactly three open statements**, `WalkFor AdmUsedK`, `RedrawFor AdmUsedK`, `MiddleStmt`, with all departures in the repaired form | `N11_4Jnu` |
 | **`arrivalLocalH : ArrivalLocalStmtH`: every arrival, without hypotheses.** The words of `ArrivalLocalStmt` with one more clause on the chord, `x.P.trace ⊆ closure half` (it holds for the chords which are used: `path_half_of_stroke`) | `N11_4ArbEnd`, `N11_4ArbStm` |
 | `redrawPiecesC`, `open_trace` | `N11_4RdmTop` |
+| steps of the redrawn chord: `nearStep` (close laws from the piece of the band seen from the gate), `okStepS`, `facFull`, `okPart_used`, `agreeStep` | `N11_4RnrTop`, `N11_4RokStep`, `N11_4RfcFin`, `N11_4Rdm2Okp`, `N11_4RdpAgr` |
 | `roomStmt`: the room of the arrival, for labels with `Kept` | `N11_4RrdRoot` |
 | `joinPart_K`: one of the five statements for `RedrawFor` | `N11_4RdjRoot` |
 | **a wish, statement only:** `MiddleTrimAt`, the middle comparison with an alternative chord which sees only the record of the flanks | `N11_4Rdm2Wish` |
