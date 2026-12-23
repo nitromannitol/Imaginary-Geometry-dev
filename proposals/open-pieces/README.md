@@ -70,3 +70,15 @@ These files compile over the modules of this branch. `sorry` marks the statement
 | `78.1/joined` | 78.1 | `Assembly78.lean`: `n78_1_of_two`, `experimentsEndWell_of_two`, `Opening` | the node from 77.1, `DecorLaw` (words of `Lib/N78_1FinObs.lean`, `Base` with `GapZero`) and `Opening` (l. 50); neither of the two is proved |
 | `79.1` | 79.1 | `PLAN-ForeFollowed.md`, notes on `fore_followed` | a paper plan, nothing in Lean |
 | `79.1` | 79.1 | `Lines79.lean`, `Measurable79.lean`, `Transport79.lean`, `Steps79.lean` | the former files without the copied definitions, so without import cycles; `disk_followed`, `prefix_driven` and `lines_nested` are proved, with `IGBlueprint/Lib/N79_1DiskFollowed.lean` and `IGBlueprint/Lib/N79_1NestedLines.lean` on this branch; the open statements are named in `NOTES-ImportCycles.md` |
+
+## Fifth round (23 December 2026, 22:30 UTC)
+
+Four files which need nothing but `main` at `a156514c` (no words of 78.1 or 79.1 beside those of `S78AnnulusData` and
+`S79GaussianData`); each was compiled over it.
+
+| Folder | Node | File and theorem | What is left |
+|---|---|---|---|
+| `78.1` | 78.1 | `Pockets.lean`: `IGBlueprint.E3.pocket_reach`, `pocket_before` | both; deterministic |
+| `78.1` | 78.1 | `PocketHelp.lean`, lemmas about pockets and touching translates | nothing: no `sorry`; use what you need for `Pockets.lean` |
+| `78.1` | 78.1 | `CellPositive.lean`: `IGBlueprint.E3.cell_positive` | the theorem, from 77.4 |
+| `79.1` | 79.1 | `Line2Contacts.lean`: `IGBlueprint.Line2Contacts.lineOneArcT`, `touchOrderB`, `pocketUsual`, `pocketUsualLow` | all four; read on paper by a second reader for the three ranges of `κ` |
