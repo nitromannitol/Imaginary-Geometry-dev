@@ -68,6 +68,35 @@ structure Cells.Topo (D : Cells) : Prop where
       ∀ X Y, D.cr (X,Y) → level X Y = 0 → ∃ k ∈ C, X ∈ D.U k.1 ∧ D.cr (X, D.m2 k.2)
   connected : ∀ a b : D.ι × D.κ, D.pair a.1 a.2 → D.pair b.1 b.2 → Relation.ReflTransGen D.Step a b
 
+/-- The topology, with `cross1` asked only of first paths in a set `img i` which carries the model law. -/
+structure Cells.TopoImg (D : Cells) (img : D.ι → Curve → Prop) : Prop where
+  near1 : ∀ i k, D.pair i k → ∃ ε > 0, ∀ X Y : Curve, D.cr (X,Y) → (D.m1 i).fd X < ε → X ∈ D.U i
+  near2 : ∀ i k, D.pair i k → ∃ ε > 0, ∀ X Y : Curve, D.cr (X,Y) → (D.m2 k).fd Y < ε → Y ∈ D.V k
+  cross1 : ∀ i k, D.pair i k → ∀ X Y : Curve, X ∈ D.U i → img i X → D.cr (X,Y) → D.cr (X, D.m2 k)
+  cross2 : ∀ i k, D.pair i k → ∀ X Y : Curve, Y ∈ D.V k → D.cr (X,Y) → D.cr (D.m1 i, Y)
+  deformation : ∃ level : Curve → Curve → ℕ,
+    (∀ X Y, D.cr (X,Y) → 0 < level X Y →
+      ∃ X', D.cr (X',Y) ∧ ∃ δ > 0, ∀ X'', X'.fd X'' < δ → D.cr (X'',Y) →
+        ∃ Y', D.cr (X'',Y') ∧ ∃ η > 0, ∀ Y'', Y'.fd Y'' < η → D.cr (X'',Y'') →
+          level X'' Y'' < level X Y) ∧
+    ∃ C : Set (D.ι × D.κ), C.Countable ∧ (∀ k ∈ C, D.pair k.1 k.2) ∧
+      ∀ X Y, D.cr (X,Y) → level X Y = 0 → ∃ k ∈ C, X ∈ D.U k.1 ∧ D.cr (X, D.m2 k.2)
+  connected : ∀ a b : D.ι × D.κ, D.pair a.1 a.2 → D.pair b.1 b.2 → Relation.ReflTransGen D.Step a b
+
+/-- What holds almost everywhere for the model law holds on every positive cell. -/
+theorem ae_img (P : Measure (Curve × Curve)) (D : Cells) (hD : D.Good P) {i : D.ι} {k : D.κ} (hk : D.pair i k)
+    (hpos : Positive P (D.cell i k)) {img : Curve → Prop} (himg : ∀ᵐ m ∂D.M1 i, img m) :
+    ∀ᵐ x ∂P, x ∈ D.cell i k → img x.1 := by
+  obtain ⟨_, _, h3⟩ := hD.eq i k hk
+  have h0 : ((D.M1 i).prod (D.M2 k)) ({m | ¬ img m} ×ˢ univ) = 0 := by
+    rw [Measure.prod_prod, ae_iff.1 himg, zero_mul]
+  have h4 := (h3 hpos).1 h0
+  rw [ae_iff]
+  refine le_antisymm ((measure_mono ?_).trans ((Measure.le_restrict_apply (D.cell i k) _).trans h4.le)) zero_le
+  intro x hx
+  simp only [mem_setOf_eq, Classical.not_imp] at hx
+  exact ⟨⟨hx.2, mem_univ _⟩, hx.1⟩
+
 theorem disintegrate (P : Measure (Curve × Curve)) [IsFiniteMeasure P] (F G : (Curve × Curve) → Curve)
     (hF : Measurable F) (hG : Measurable G) (K : Curve → Measure Curve) (h : Given P F G K) :
     ∃ κ : Kernel Curve Curve, IsMarkovKernel κ ∧ (∀ᵐ x ∂P.map F, κ x = K x) ∧
@@ -128,7 +157,8 @@ theorem full_set (P : Measure (Curve × Curve)) (cr : (Curve × Curve) → Prop)
 
 /-- A common event of positive mass reaches some cell (c5's `reaches`, over abstract cells). -/
 theorem reaches (P : Measure (Curve × Curve)) (D : Cells) (hP : IsProbabilityMeasure P) (hx : ∀ᵐ x ∂P, D.cr x)
-    (hD : D.Good P) (htop : D.Topo)
+    (hD : D.Good P) {img : D.ι → Curve → Prop} (htop : D.TopoImg img)
+    (himg : ∀ i k, D.pair i k → ∀ᵐ m ∂D.M1 i, img i m)
     (f g : Curve → ℝ) (hf : Measurable f) (hg : Measurable g) (hfg : ∀ᵐ x ∂P, f x.1 = g x.2)
     (S : Set ℝ) (hS : MeasurableSet S) (hpos : 0 < P {x | f x.1 ∈ S}) :
     ∃ k : D.ι × D.κ, D.pair k.1 k.2 ∧ Positive P ({x | f x.1 ∈ S} ∩ D.cell k.1 k.2) := by
@@ -279,40 +309,75 @@ theorem reaches (P : Measure (Curve × Curve)) (D : Cells) (hP : IsProbabilityMe
 /-- A positive cell gives mass to first paths near the first model, and to second paths near the second.
 No full support of the reference laws is used: `cross` and the conditional laws give it. -/
 theorem marginal_pos (P : Measure (Curve × Curve)) [IsProbabilityMeasure P] (D : Cells) (hx : ∀ᵐ x ∂P, D.cr x)
-    (hD : D.Good P) (htop : D.Topo) (i : D.ι) (k : D.κ) (hk : D.pair i k) (hpos : Positive P (D.cell i k))
+    (hD : D.Good P) {img : D.ι → Curve → Prop} (htop : D.TopoImg img)
+    (himg : ∀ i k, D.pair i k → ∀ᵐ m ∂D.M1 i, img i m) (i : D.ι) (k : D.κ) (hk : D.pair i k) (hpos : Positive P (D.cell i k))
     {ε : ℝ} (hε : 0 < ε) :
-    0 < P (Metric.ball (D.m1 i) ε ×ˢ univ) ∧ 0 < P (univ ×ˢ Metric.ball (D.m2 k) ε) := by
+    0 < P {x | x.1 ∈ Metric.ball (D.m1 i) ε ∧ img i x.1} ∧ 0 < P (univ ×ˢ Metric.ball (D.m2 k) ε) := by
+  have himgae := ae_img P D hD hk hpos (himg i k hk)
   obtain ⟨W, hW, hsub, hW0⟩ := hpos
   constructor
   · obtain ⟨K, hK, hKs⟩ := hD.k1
     obtain ⟨κ, _, hae, hdis⟩ := disintegrate P Prod.snd Prod.fst measurable_snd measurable_fst K hK
-    have hm : MeasurableSet (Metric.ball (D.m1 i) ε) := Metric.isOpen_ball.measurableSet
-    set E : Set Curve := {y | 0 < κ y (Metric.ball (D.m1 i) ε)} with hE
-    have hEm : MeasurableSet E := measurableSet_lt measurable_const (κ.measurable_coe hm)
+    obtain ⟨ε0, hε0, hn1⟩ := htop.near1 i k hk
+    have hm : MeasurableSet (Metric.ball (D.m1 i) (min ε ε0)) := Metric.isOpen_ball.measurableSet
+    set E : Set Curve := {y | 0 < κ y (Metric.ball (D.m1 i) (min ε ε0))} with hE
+    set F : Set Curve := {y | 0 < κ y ((fun X => (X, y)) ⁻¹' W)} with hF
+    have hFm : MeasurableSet F :=
+      measurableSet_lt measurable_const (Kernel.measurable_kernel_prodMk_left (measurable_swap hW))
     have h1 : ∀ᵐ x ∂P, x ∈ W → x.2 ∈ E := by
       filter_upwards [hx, ae_of_ae_map measurable_snd.aemeasurable (hae.and hKs)] with x a b hxW
       have hc := htop.cross2 i k hk x.1 x.2 (hsub hxW).2 a
-      show 0 < κ x.2 (Metric.ball (D.m1 i) ε)
-      rw [b.1]; exact model_mass _ _ (b.2 _ hc) hε
-    have h2 : 0 < (P.map Prod.snd) E := by
-      rw [Measure.map_apply measurable_snd hEm]
-      exact hW0.trans_le (measure_mono_ae h1)
-    have h3 : P (Metric.ball (D.m1 i) ε ×ˢ univ)
-        = (P.map Prod.snd ⊗ₘ κ) (univ ×ˢ Metric.ball (D.m1 i) ε) := by
-      rw [← hdis, Measure.map_apply (measurable_snd.prodMk measurable_fst) (MeasurableSet.univ.prod hm)]
-      congr 1
-      ext x; simp
-    rw [h3, Measure.compProd_apply_prod MeasurableSet.univ hm, setLIntegral_univ,
-      lintegral_pos_iff_support (κ.measurable_coe hm)]
-    exact h2.trans_le (measure_mono fun y hy => (show 0 < κ y _ from hy).ne')
+      show 0 < κ x.2 (Metric.ball (D.m1 i) (min ε ε0))
+      rw [b.1]; exact model_mass _ _ (b.2 _ hc) (lt_min hε hε0)
+    have h1' : ∀ᵐ x ∂P, x ∈ W → x.2 ∈ F := by
+      set N : Set (Curve × Curve) := (Prod.swap ⁻¹' W) ∩ (Fᶜ ×ˢ univ) with hN
+      have hNm : MeasurableSet N := (measurable_swap hW).inter (hFm.compl.prod MeasurableSet.univ)
+      have h0 : (P.map Prod.snd ⊗ₘ κ) N = 0 := by
+        rw [Measure.compProd_apply hNm]
+        refine lintegral_eq_zero_of_ae_eq_zero (ae_of_all _ fun y => ?_)
+        by_cases hy : y ∈ F
+        · have : Prod.mk y ⁻¹' N = ∅ := by
+            ext X; simp [hN, hy]
+          simp [this]
+        · have h : κ y ((fun X => (X, y)) ⁻¹' W) = 0 := nonpos_iff_eq_zero.1 (not_lt.1 hy)
+          exact measure_mono_null (fun X hX => hX.1) h
+      rw [← hdis, Measure.map_apply (measurable_snd.prodMk measurable_fst) hNm] at h0
+      filter_upwards [measure_eq_zero_iff_ae_notMem.1 h0] with x hx0 hxW
+      by_contra hc
+      exact hx0 ⟨hxW, hc, mem_univ _⟩
+    have h2 : 0 < (P.map Prod.snd) (E ∩ F) := by
+      have hEm : MeasurableSet E := measurableSet_lt measurable_const (κ.measurable_coe hm)
+      rw [Measure.map_apply measurable_snd (hEm.inter hFm)]
+      refine hW0.trans_le (measure_mono_ae ?_)
+      filter_upwards [h1, h1'] with x a b hxW
+      exact ⟨a hxW, b hxW⟩
+    have h3 : 0 < P (Metric.ball (D.m1 i) (min ε ε0) ×ˢ F) := by
+      have e : P (Metric.ball (D.m1 i) (min ε ε0) ×ˢ F)
+          = (P.map Prod.snd ⊗ₘ κ) (F ×ˢ Metric.ball (D.m1 i) (min ε ε0)) := by
+        rw [← hdis, Measure.map_apply (measurable_snd.prodMk measurable_fst) (hFm.prod hm)]
+        congr 1
+        ext x; exact and_comm
+      rw [e, Measure.compProd_apply_prod hFm hm, setLIntegral_pos_iff (κ.measurable_coe hm)]
+      exact h2.trans_le (measure_mono fun y hy => ⟨(show 0 < κ y _ from hy.1).ne', hy.2⟩)
+    refine h3.trans_le (measure_mono_ae ?_)
+    filter_upwards [hx, himgae] with x a b hxb
+    obtain ⟨hb, hFx⟩ := hxb
+    have hb' := Metric.mem_ball.1 hb
+    have hU : x.1 ∈ D.U i := hn1 x.1 x.2 a (by
+      rw [dist_comm] at hb'
+      exact hb'.trans_le (min_le_right _ _))
+    have hV : x.2 ∈ D.V k := by
+      obtain ⟨X, hX⟩ := nonempty_of_measure_ne_zero (show 0 < κ x.2 _ from hFx).ne'
+      exact (hsub hX).2
+    exact ⟨Metric.mem_ball.2 (hb'.trans_le (min_le_left _ _)), b ⟨hU, hV⟩⟩
   · obtain ⟨K, hK, hKs⟩ := hD.k2
     obtain ⟨κ, _, hae, hdis⟩ := disintegrate P Prod.fst Prod.snd measurable_fst measurable_snd K hK
     have hm : MeasurableSet (Metric.ball (D.m2 k) ε) := Metric.isOpen_ball.measurableSet
     set E : Set Curve := {y | 0 < κ y (Metric.ball (D.m2 k) ε)} with hE
     have hEm : MeasurableSet E := measurableSet_lt measurable_const (κ.measurable_coe hm)
     have h1 : ∀ᵐ x ∂P, x ∈ W → x.1 ∈ E := by
-      filter_upwards [hx, ae_of_ae_map measurable_fst.aemeasurable (hae.and hKs)] with x a b hxW
-      have hc := htop.cross1 i k hk x.1 x.2 (hsub hxW).1 a
+      filter_upwards [hx, ae_of_ae_map measurable_fst.aemeasurable (hae.and hKs), himgae] with x a b c hxW
+      have hc := htop.cross1 i k hk x.1 x.2 (hsub hxW).1 (c (hsub hxW)) a
       show 0 < κ x.1 (Metric.ball (D.m2 k) ε)
       rw [b.1]; exact model_mass _ _ (b.2 _ hc) hε
     have h2 : 0 < (P.map Prod.fst) E := by
@@ -326,11 +391,12 @@ theorem marginal_pos (P : Measure (Curve × Curve)) [IsProbabilityMeasure P] (D 
     exact h2.trans_le (measure_mono fun y hy => (show 0 < κ y _ from hy).ne')
 
 theorem step_first (P : Measure (Curve × Curve)) [IsProbabilityMeasure P] (D : Cells) (hx : ∀ᵐ x ∂P, D.cr x)
-    (hD : D.Good P) (htop : D.Topo) (i : D.ι) (k k' : D.κ) (h : D.pair i k) (h' : D.pair i k')
+    (hD : D.Good P) {img : D.ι → Curve → Prop} (htop : D.TopoImg img)
+    (himg : ∀ i k, D.pair i k → ∀ᵐ m ∂D.M1 i, img i m) (i : D.ι) (k k' : D.κ) (h : D.pair i k) (h' : D.pair i k')
     (hpos : Positive P (D.cell i k)) : Positive P (D.cell i k') := by
   obtain ⟨ε, hε, hn1⟩ := htop.near1 i k' h'
   obtain ⟨δ, hδ, hn2⟩ := htop.near2 i k' h'
-  have hT := (marginal_pos P D hx hD htop i k h hpos hε).1
+  have hT := (marginal_pos P D hx hD htop himg i k h hpos hε).1
   obtain ⟨K, hK, hKs⟩ := hD.k2
   obtain ⟨κ, hκ, hae, hdis⟩ := disintegrate P Prod.fst Prod.snd measurable_fst measurable_snd K hK
   have hdis' : P = (P.map Prod.fst) ⊗ₘ κ := by
@@ -340,14 +406,14 @@ theorem step_first (P : Measure (Curve × Curve)) [IsProbabilityMeasure P] (D : 
   have hG2 : ∀ᵐ X ∂P.map Prod.fst, ∀ᵐ Y ∂κ X, (X, Y) ∈ G := by
     rw [hdis'] at hGae
     exact (Measure.ae_compProd_iff hG).1 hGae
-  have hmass : ∀ᵐ X ∂P.map Prod.fst, X ∈ Metric.ball (D.m1 i) ε → 0 < κ X (Metric.ball (D.m2 k') δ) := by
-    filter_upwards [hG2, hae, hKs] with X h1 h2 h3 hX
+  have hmass : ∀ᵐ X ∂P.map Prod.fst, X ∈ Metric.ball (D.m1 i) ε → img i X → 0 < κ X (Metric.ball (D.m2 k') δ) := by
+    filter_upwards [hG2, hae, hKs] with X h1 h2 h3 hX hXimg
     obtain ⟨Y, hY⟩ := h1.exists
     have hXY := hGc _ hY
     have hl : X ∈ D.U i := hn1 X Y hXY (by
       rw [Metric.mem_ball, dist_comm] at hX
       exact hX)
-    have hc := htop.cross1 i k' h' X Y hl hXY
+    have hc := htop.cross1 i k' h' X Y hl hXimg hXY
     rw [h2]
     exact model_mass _ _ (h3 _ hc) hδ
   set H := G ∩ (Metric.ball (D.m1 i) ε ×ˢ Metric.ball (D.m2 k') δ) with hH
@@ -363,20 +429,18 @@ theorem step_first (P : Measure (Curve × Curve)) [IsProbabilityMeasure P] (D : 
       filter_upwards [hGae] with x hxG
       exact propext ⟨fun a => a.2, fun a => ⟨hxG, a⟩⟩
     rw [h1, hdis', Measure.compProd_apply_prod Metric.isOpen_ball.measurableSet Metric.isOpen_ball.measurableSet]
-    have hA : 0 < (P.map Prod.fst) (Metric.ball (D.m1 i) ε) := by
-      rw [Measure.map_apply measurable_fst Metric.isOpen_ball.measurableSet, ← prod_univ]
-      exact hT
     rw [setLIntegral_pos_iff (κ.measurable_coe Metric.isOpen_ball.measurableSet)]
-    refine hA.trans_le (measure_mono_ae ?_)
-    filter_upwards [hmass] with X hX hXb
-    exact ⟨(hX hXb).ne', hXb⟩
+    refine hT.trans_le ((measure_mono_ae ?_).trans (Measure.le_map_apply measurable_fst.aemeasurable _))
+    filter_upwards [ae_of_ae_map measurable_fst.aemeasurable hmass] with x hX hxb
+    exact ⟨(hX hxb.1 hxb.2).ne', hxb.1⟩
 
 theorem step_second (P : Measure (Curve × Curve)) [IsProbabilityMeasure P] (D : Cells) (hx : ∀ᵐ x ∂P, D.cr x)
-    (hD : D.Good P) (htop : D.Topo) (i i' : D.ι) (k : D.κ) (h : D.pair i k) (h' : D.pair i' k)
+    (hD : D.Good P) {img : D.ι → Curve → Prop} (htop : D.TopoImg img)
+    (himg : ∀ i k, D.pair i k → ∀ᵐ m ∂D.M1 i, img i m) (i i' : D.ι) (k : D.κ) (h : D.pair i k) (h' : D.pair i' k)
     (hpos : Positive P (D.cell i k)) : Positive P (D.cell i' k) := by
   obtain ⟨ε, hε, hn1⟩ := htop.near1 i' k h'
   obtain ⟨δ, hδ, hn2⟩ := htop.near2 i' k h'
-  have hT := (marginal_pos P D hx hD htop i k h hpos hδ).2
+  have hT := (marginal_pos P D hx hD htop himg i k h hpos hδ).2
   obtain ⟨K, hK, hKs⟩ := hD.k1
   obtain ⟨κ, hκ, hae, hdis⟩ := disintegrate P Prod.snd Prod.fst measurable_snd measurable_fst K hK
   obtain ⟨G, hG, hGc, hGae⟩ := full_set P D.cr hx
@@ -421,15 +485,16 @@ theorem step_second (P : Measure (Curve × Curve)) [IsProbabilityMeasure P] (D :
     exact ⟨(hY hYb).ne', hYb⟩
 
 /-- Every cell is positive and a common variable is one constant. Both halves of the lemma. -/
-theorem open_cells (P : Measure (Curve × Curve)) (D : Cells) (hP : IsProbabilityMeasure P) (hx : ∀ᵐ x ∂P, D.cr x)
-    (hD : D.Good P) (htop : D.Topo) :
+theorem open_cells_img (P : Measure (Curve × Curve)) (D : Cells) (hP : IsProbabilityMeasure P) (hx : ∀ᵐ x ∂P, D.cr x)
+    (hD : D.Good P) {img : D.ι → Curve → Prop} (htop : D.TopoImg img)
+    (himg : ∀ i k, D.pair i k → ∀ᵐ m ∂D.M1 i, img i m) :
     (∀ F : Curve × Curve → ℝ, (Recovers P Prod.fst F ∧ Recovers P Prod.snd F ∧ ∃ M, ∀ᵐ x ∂P, |F x| ≤ M) → ∃ c, ∀ᵐ x ∂P, F x = c) ∧ ∀ i k, D.pair i k → Positive P (D.cell i k) := by
   have hstep : ∀ a b, D.Step a b → Positive P (D.cell a.1 a.2) → Positive P (D.cell b.1 b.2) := by
     rintro ⟨i, k⟩ ⟨i', k'⟩ ⟨h, h', e | e⟩ hpos
     · obtain rfl : i = i' := e
-      exact step_first P D hx hD htop i k k' h h' hpos
+      exact step_first P D hx hD htop himg i k k' h h' hpos
     · obtain rfl : k = k' := e
-      exact step_second P D hx hD htop i i' k h h' hpos
+      exact step_second P D hx hD htop himg i i' k h h' hpos
   have hchain : ∀ a b, Relation.ReflTransGen D.Step a b → Positive P (D.cell a.1 a.2) →
       Positive P (D.cell b.1 b.2) := by
     intro a b h
@@ -439,7 +504,7 @@ theorem open_cells (P : Measure (Curve × Curve)) (D : Cells) (hP : IsProbabilit
   have hall : ∀ a : D.ι × D.κ, D.pair a.1 a.2 → Positive P (D.cell a.1 a.2) := by
     intro a ha
     have h0 : 0 < P {x : (Curve × Curve) | (fun _ : Curve => (0 : ℝ)) x.1 ∈ (univ : Set ℝ)} := by simp
-    obtain ⟨k0, hk0, W, hW, hsub, h1⟩ := reaches P D hP hx hD htop (fun _ => 0) (fun _ => 0)
+    obtain ⟨k0, hk0, W, hW, hsub, h1⟩ := reaches P D hP hx hD htop himg (fun _ => 0) (fun _ => 0)
       measurable_const measurable_const (ae_of_all _ fun _ => rfl) univ .univ h0
     exact hchain k0 a (htop.connected k0 a hk0 ha) ⟨W, hW, fun x hxW => (hsub hxW).2, h1⟩
   refine ⟨fun F hF => ?_, fun i k h => hall (i, k) h⟩
@@ -480,7 +545,7 @@ theorem open_cells (P : Measure (Curve × Curve)) (D : Cells) (hP : IsProbabilit
     have h7 : ∀ᵐ x ∂(D.M1 a.1).prod (D.M2 a.2), f x.1 = f a0 := Measure.quasiMeasurePreserving_fst.ae hf0
     exact h.1.ae_le h7
   have h0 : 0 < P {x : (Curve × Curve) | f x.1 ∈ (univ : Set ℝ)} := by simp
-  obtain ⟨k0, hk0, _⟩ := reaches P D hP hx hD htop f g hf hg hfg univ .univ h0
+  obtain ⟨k0, hk0, _⟩ := reaches P D hP hx hD htop himg f g hf hg hfg univ .univ h0
   choose! c hc using hcell
   have hadj : ∀ a b, D.Step a b → c a = c b := by
     rintro ⟨i, k⟩ ⟨i', k'⟩ ⟨h, h', e | e⟩
@@ -501,7 +566,7 @@ theorem open_cells (P : Measure (Curve × Curve)) (D : Cells) (hP : IsProbabilit
   have key : ∀ᵐ x ∂P, f x.1 = c k0 := by
     rw [ae_iff]
     by_contra hne
-    obtain ⟨k, hk, W, hW, hsub, h1⟩ := reaches P D hP hx hD htop f g hf hg hfg {c k0}ᶜ
+    obtain ⟨k, hk, W, hW, hsub, h1⟩ := reaches P D hP hx hD htop himg f g hf hg hfg {c k0}ᶜ
       (measurableSet_singleton _).compl (pos_iff_ne_zero.2 hne)
     have h2 : c k0 = c k := hsame _ _ (htop.connected k0 k hk0 hk)
     have h3 := (hc k hk).1
@@ -514,6 +579,14 @@ theorem open_cells (P : Measure (Curve × Curve)) (D : Cells) (hP : IsProbabilit
     exact h1.ne' (le_antisymm (h4.trans h5.le) zero_le)
   filter_upwards [key, hfF] with x a b
   exact b.symm.trans a
+
+
+theorem open_cells (P : Measure (Curve × Curve)) (D : Cells) (hP : IsProbabilityMeasure P) (hx : ∀ᵐ x ∂P, D.cr x)
+    (hD : D.Good P) (htop : D.Topo) :
+    (∀ F : Curve × Curve → ℝ, (Recovers P Prod.fst F ∧ Recovers P Prod.snd F ∧ ∃ M, ∀ᵐ x ∂P, |F x| ≤ M) → ∃ c, ∀ᵐ x ∂P, F x = c) ∧ ∀ i k, D.pair i k → Positive P (D.cell i k) :=
+  open_cells_img P D hP hx hD (img := fun _ _ => True)
+    ⟨htop.near1, htop.near2, fun i k h X Y hX _ hXY => htop.cross1 i k h X Y hX hXY, htop.cross2,
+      htop.deformation, htop.connected⟩ (fun _ _ _ => ae_of_all _ fun _ => trivial)
 
 
 /-! ## c5's narrowing of one ribbon (copied from T/77.4/Root.lean; it should move to Lib) -/
