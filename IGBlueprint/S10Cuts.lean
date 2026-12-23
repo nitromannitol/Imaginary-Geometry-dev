@@ -11,6 +11,7 @@ namespace IGBlueprint
 /-- 10.10. Both incident steps are used. Reflection acts at vertices,
 so it swaps the two middles of a step and sends step j to step -j-1. -/
 theorem n10_10 (T : BandTests) (p : Profile) (k : ℝ) (e : End) (L q : ℝ)
+    (hp : p.valid) (hw : p.one = none) (hk : ordinary k) (hm : MeasurableSet T.accept)
     (hs : ∀ v, v ∈ T.accept ↔ v.swap ∈ T.accept) (ht : T.works p k e L q)
     (hL : 0 < L) (hq : 0 < q) (hsmall : 2 * Real.sqrt q < 1/16) :
     Measurable BadMask.cut ∧

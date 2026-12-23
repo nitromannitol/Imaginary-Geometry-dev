@@ -1,4 +1,6 @@
 import IGBlueprint.S62CornerData
+import IGBlueprint.S25Interior
+import IGBlueprint.Lib.N62_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -21,7 +23,7 @@ theorem n62_3 :
       ∀ e, (a.jump e = 0 → a.forwardWeight e = -2 ∧
           ∃ l r : ℝ, l < r ∧ realPt '' Ioo l r ⊆ (a.singleArc e).trace) ∧
         ((a.singleCompletion e).trace ⊆ X.trace → a.jump e = lam 3) := by
-  sorry
+  exact Lib.N62_3Fin.statement_of @n25_6
 
 /-- 63.8. Subtract the same period from all three heights. -/
 theorem n63_8 :
