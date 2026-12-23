@@ -1,4 +1,5 @@
 import IGBlueprint.S63EndData
+import IGBlueprint.Lib.N63_6Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -20,6 +21,6 @@ theorem n63_6 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (K : ℝ)
       let a := outwardArrival K w p θ (g x)
       let b := outwardArrival K v q φ (h x)
       E.compatible F O a b → E.agrees F O a b := by
-  sorry
+  exact Lib.N63_6Fin.n63_6 P K w v p q θ φ g h hK hw hv hp hq ht hf hg hh
 
 end IGBlueprint

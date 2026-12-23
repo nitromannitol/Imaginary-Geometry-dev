@@ -17,17 +17,18 @@ theorem n77_3 (q l r : ℝ) (hq : q ∈ Ioo 0 4) (hl : -2 < l) (hr : -2 < r) :
       let R := P.restrict {A | A ∈ S.hits ∧ (A.after (S.cut A)).rev ∈ T.hits ∧
         (twoStopped A S T).1.finish ∈ half ∧ (twoStopped A S T).2.finish ∈ half}
       Conditional R (fun A => twoStopped A S T) (fun A => middleChord A S T) fun z M =>
-        ∀ B : Ribbon, B.valid → B.entry = z.1.finish → B.exit = z.2.finish →
+        ∀ B : Ribbon, B.valid → tipFull B (z.1.trace ∪ z.2.trace) → B.entry = z.1.finish → B.exit = z.2.finish →
           B.outer ⊆ half \ (z.1.trace ∪ z.2.trace) →
           supportAt M B.model ∧
             Equivalent (M.restrict {A | B.confined A}) (B.reference q .bare)) ∧
-    ∀ (B : Ribbon) (U I : Region) (w v : Word),
-      B.valid → w.legal → v.legal → IsOpen I → trueLanding U I B.model →
-      (∀ s t, B.chart (realPt t) ∈ B.endFlanks →
-        w.cum s |t| = v.cum s |t|) →
-      let E := fun A => B.confined A ∧ trueLanding U I A
-      let J := fun z => (inChart B.chart (chordal q z)).restrict {A | E A}
-      supportAt (J w) B.model ∧ Equivalent (J w) (J v) := by
+    ∀ (B : Ribbon) (G U I : Region) (f : SphereMap) (w v : Word),
+      B.valid → endsFull B → B.sitsIn f G → w.ready → v.ready →
+      IsClosed U → Disjoint U G → (∃ O, IsOpen O ∧ I = O ∩ U ∩ frontier G) → trueLanding U I B.model →
+      (∀ᶠ r : ℝ in atTop, ∀ s : Side, B.chart (realPt (s.sign * r)) ∈ U ∨ -2 < w.cum s r) →
+      (∀ (s : Side) (r t : ℝ), 0 ≤ r → 0 ≤ t → B.chart (realPt (s.sign * r)) ∈ B.endFlanks →
+        B.access f (realPt (s.sign * r)) (realPt (s.sign * t)) → crit q < w.cum s r ∧ w.cum s r = v.cum s t) →
+      supportAt (B.stopped U I B.chart q w) B.model ∧
+        Equivalent (B.stopped U I B.chart q w) (B.stopped U I f q v) := by
   sorry
 
 theorem n77_4 (P : Measure DirectedPair) (A D : Curve) (j : ℤ) (p : PairParameters)

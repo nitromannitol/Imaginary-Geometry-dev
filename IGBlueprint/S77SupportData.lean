@@ -54,6 +54,31 @@ def ribbonsCompatible (B C : Ribbon) (A D : Curve) (j : ℤ) :=
 def inRibbons (B C : Ribbon) (x : DirectedPair) :=
   B.confined (x.1.between B.entry B.exit) ∧ C.confined (x.2.between C.entry C.exit)
 
+def tipFull (B : Ribbon) (R : Region) : Prop :=
+  IsOpen B.inner ∧ B.endFlanks ⊆ R ∧
+    ∃ ε > 0, ∀ v ∈ ({B.entry, B.exit} : Set Sph), (sBall v ε \ R) ∩ half ⊆ B.inner
+
+def endsFull (B : Ribbon) : Prop :=
+  IsOpen B.inner ∧ (∀ᶠ u in 𝓝[half] (pt 0) ⊔ 𝓝[half] pole, B.chart u ∈ B.inner) ∧
+    ∃ c : Curve, c.Simple ∧ IsChord half (pt 0) pole c ∧ c.map B.chart = B.model
+
+/-- `z` is the place, in the chart `f` of a larger disk, of the boundary access which `B.chart` reads at `u`. -/
+def Ribbon.access (B : Ribbon) (f : SphereMap) (u z : Sph) : Prop :=
+  Tendsto (InverseOn f half ∘ B.chart) (𝓝[half] u) (𝓝 z)
+
+/-- The disk `G` with chart `f` contains the disk of the ribbon and has the same two ends. Near the flanks nothing of
+`G` is missing in `B.outer`. -/
+def Ribbon.sitsIn (B : Ribbon) (f : SphereMap) (G : Region) : Prop :=
+  ChordChart f G B.entry B.exit ∧ B.outer ⊆ G ∧
+    B.access f (pt 0) (pt 0) ∧ B.access f pole pole ∧
+    ∀ u ∈ closure half \ half, ∀ z, B.chart u ∈ B.endFlanks → B.access f u z →
+      ∀ᶠ x in 𝓝[half] z, f x ∈ B.outer
+
+/-- The chord of the word `w` in the chart `f` up to its first visit of `U`, confined to the ribbon, with end in `I`. -/
+def Ribbon.stopped (B : Ribbon) (U I : Region) (f : SphereMap) (q : ℝ) (w : Word) : Measure Curve :=
+  ((inChart f (chordal q w)).map fun A => A.through U).restrict
+    {A | A.start = B.entry ∧ A.openTrace ⊆ B.inner ∪ B.endFlanks ∧ trueLanding U I A}
+
 def twoRibbonSupport (P : Measure DirectedPair) (A D : Curve) (j : ℤ) (q : ℝ) :=
   let admissible := fun (B C : Ribbon) => ribbonsCompatible B C A D j
   (∀ᵐ x ∂P, ∀ B C : Ribbon, admissible B C →

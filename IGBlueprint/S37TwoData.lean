@@ -31,7 +31,7 @@ def seen (x : Ω) := Ray.geometry U 0 (d.first x)
 def past (x : Ω) (c : RayCut) :=
   let a := d.second x
   let i := c.index U a
-  (d.first x,(c.sample a).addIndex (-i))
+  (d.first x,if c = .seed then default else (c.sample a).addIndex (-i))
 
 def stop (P : Measure Ω) (S : Ω → RayCut) :=
   AEMeasurable S P ∧ (∀ᵐ x ∂P, (S x).valid U (d.second x)) ∧
