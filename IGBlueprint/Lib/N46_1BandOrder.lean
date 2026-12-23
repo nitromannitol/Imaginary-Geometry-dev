@@ -3,6 +3,7 @@ import IGBlueprint.Lib.N46_1BandTop
 import IGBlueprint.Lib.N46_1ArmStart
 import IGBlueprint.Lib.N46_1Arms
 import IGBlueprint.Lib.N46_1Sticks
+import IGBlueprint.Lib.N46_1ArmsLoop
 import IGBlueprint.Lib.N6_4IntThrough
 import IGBlueprint.Lib.N19_2
 
@@ -210,5 +211,42 @@ theorem band_order_sub (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u 
         · exact mem_insert_of_mem _ (Or.inr h)
       · exact Or.inr h
   exact ⟨G, hGj, hpre, (loop_sub _ _ (hloop hin) hGl hsubf).symm⟩
+
+/-- **The band order of node 46.1**, from the strip trace and the chart arms. -/
+theorem band_order (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
+    (h29 : type_of% @IGBlueprint.n29_12)
+    (htrace : ∀ᵐ x ∂wpField p.r, sectorShape K p (sectorWalls p x.rep) ∧
+      (highProjection K p x.rep).trace = expPacked '' packedSector p (sectorWalls p x.rep))
+    (hchart : ∀ᵐ x ∂wpField p.r, stripInside p u x.rep →
+      (chartChord K p x.rep).trace = closure half ∧
+      ∀ z ∈ H, ((stripLens p x.rep).chart ∘ exchange) (pt z) = packed u →
+        ∃ L R : Curve, ∃ A : Region, ∃ T₁ T₂ : ℝ,
+          L.start = pt z ∧ R.start = pt z ∧
+          L.finish ∈ Side.left.physicalRay ∧ R.finish ∈ Side.right.physicalRay ∧
+          L.trace ∩ R.trace = {pt z} ∧
+          JordanDisk A ∧ A ⊆ half ∧
+          frontier A = (linePiece (value L.finish).re (value R.finish).re).trace ∪ L.trace ∪ R.trace ∧
+          ((chartChord K p x.rep).through {pt z}).trace = closure A ∧
+          (∃! t, t ∈ (chartChord K p x.rep).times (pt z)) ∧
+          ChartSide ((stripLens p x.rep).chart ∘ exchange) p (sectorWalls p x.rep)
+            (regularArms p x.rep u).1 (wallLines p (sectorWalls p x.rep)).1 L T₁ ∧
+          ChartSide ((stripLens p x.rep).chart ∘ exchange) p (sectorWalls p x.rep)
+            (regularArms p x.rep u).2 (wallLines p (sectorWalls p x.rep)).2 R T₂) :
+    ∀ᵐ x ∂wpField p.r, stripInside p u x.rep →
+      ∃ G : Region, JordanDisk G ∧ (stripPrefix K p u x.rep).trace = closure G ∧
+        frontier G = (regularArms p x.rep u).1.packedArc.trace ∪
+          (regularArms p x.rep u).2.packedArc.trace := by
+  have hA := arms_of_chart K p hK hp u h29 htrace hchart
+  have hloop := arms_loop K p hK hp u
+    (by filter_upwards [hA] with x h hin using (h hin).2.1)
+    (htrace.mono fun _ h => h.1)
+    (by
+      filter_upwards [hchart] with x h hin
+      obtain ⟨htr, hdisk⟩ := h hin
+      refine ⟨htr, fun z hz hu => ?_⟩
+      obtain ⟨L, R, A, T₁, T₂, h1, h2, h3, h4, h5, h6, h7, h8, h9, -, h10, h11⟩ := hdisk z hz hu
+      exact ⟨L, R, A, T₁, T₂, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩)
+    (by filter_upwards [hA] with x h hin using (h hin).2.2)
+  exact band_order_sub K p hK hp u h29 htrace hchart hloop
 
 end IGBlueprint.Lib.N46_1
