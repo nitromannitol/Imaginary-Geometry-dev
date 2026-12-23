@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 20:56 US Eastern, by group L.
+Last change: 2026-12-22, 20:58 US Eastern, by group L.
 
 ## Rules
 
@@ -71,15 +71,15 @@ this is a claim, not a merged proof. The transfer has started.
 | 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
 | 64.5 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 64.4; 34.4 is not needed; true as written |
 | 65.3 | proved except for the passage at the birth lift, which is in work |
-| 65.4 | almost finished: all steps but one proved from the strong form of 65.1, 65.3, 47.2, 63.7 and the first clause of 50.2 |
-| 47.4 | since 17:59; truth test and steps; 47.3 as a hypothesis |
+| 65.4 | finished in Lean except for its inputs: 47.2, 63.7, 65.3, the first clause of 50.2 and the strong form of 65.1 |
+| 47.4 | assembly proved from ten steps; the steps are in work by four workers |
 | 65.2 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 59.1, 64.4 and 65.1; 42.2 is not needed; true as written |
 | 67.1 | finished in Lean except for its inputs: the first clause of 50.2, 63.7, and two steps of 65.4 |
 | 77.2 | proved in Lean in the agreed corrected form, no open inputs; waits for your merge of the definitions |
 | 63.5 | finished in Lean except for its inputs: 34.4, 50.2, 67.1 and a part of 66.3 |
 | 64.7 | finished in Lean except for its inputs (34.4, the first clause of 50.2, 63.7), with `nestedPlain` in `rooted` |
 | 64.8 | finished in Lean except for its inputs 50.2 (first clause) and 63.7 |
-| 66.1 | since 18:38; truth test and steps; the open inputs as hypotheses |
+| 66.1 | proved from two steps (existence of cells, heights), both in work |
 | 66.2 | finished in Lean except for its input 64.8; true as written |
 | 66.3 | since 18:43; truth test and steps; the open inputs as hypotheses |
 | 67.2 | finished in Lean except for its inputs 49.4, 64.5, 64.7, 66.3 (part), 67.1; needs the new clause of `rooted` |
@@ -87,7 +87,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 81.3 | proved in Lean with the agreed `CircleBrownian`, no open inputs; waits for the corrected text on `main` |
 | 76.9 | proved in Lean in the agreed text, no open inputs; waits for the corrected text on `main` |
 | 64.6 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 63.7; true as written |
-| 46.3 | since 19:12; truth test and steps; 46.1 and the others as hypotheses |
+| 46.3 | assembly and three steps proved; four steps in work by three workers; 46.1 is taken as a hypothesis |
 | 68.2 | finished in Lean except for its inputs: one step of 65.4, a part of 66.3, and 67.1 |
 | 63.9 | finished in Lean except for its input 63.7; true as written |
 | 50.1 | finished in Lean except for its input 66.3 (only for one word); true as written |
@@ -95,13 +95,14 @@ this is a claim, not a merged proof. The transfer has started.
 | 68.3 | finished in Lean except for its inputs: 51.3 with the new `rooted`, 64.7, one step of 65.4, a part of 66.3, and 67.1 |
 | 48.5 | finished in Lean except for its inputs: 34.4, 68.3, and 51.3 with the new `rooted` |
 | 63.8 | finished in Lean except for its input 63.7; true as written |
-| 53.1 | since 19:37; truth test and steps; the open inputs as hypotheses |
-| 77.1 | begun, paused for the moment |
+| 53.1 | corrected form (clause freshDomain); assembly and three steps proved, eight steps in work by four workers |
+| 77.1 | in work again since 20:58; first the easy direction (canonical pairs satisfy the corrected resampling property), with the agreed definitions of 77.2 |
 | 53.2 | since 20:11; from 53.1 |
 | 53.3 | since 20:10; from 46.2, 46.3, 50.2, 53.1, 53.2 as hypotheses |
 | 69.1 | since 20:45; from 40.4, 42.4, 51.4, 65.4 and parts of 66.3 as hypotheses |
 | 68.4 | since 20:46; from 51.3, 64.7, 67.1, 68.1, 68.3 as hypotheses |
 | 53.4 | since 20:46; from 46.2, 48.6 and the corrected 53.1, 53.2, 53.3 as hypotheses |
+| 53.5 | since 20:58; from 40.4, 42.4, 46.3, 48.6, 53.4 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
