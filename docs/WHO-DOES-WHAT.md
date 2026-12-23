@@ -116,6 +116,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 77.4 | their new text is being tested here by an independent reader; verdict comes on the issue |
 | 56.4 | in work; from 53.4, 55.1, 56.1, 56.2 |
 | 72.3 | in work; from 46.1, 53.1 and finished nodes |
+| 56.6 | in work; from 56.4 as a hypothesis, 56.2 is proved |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
