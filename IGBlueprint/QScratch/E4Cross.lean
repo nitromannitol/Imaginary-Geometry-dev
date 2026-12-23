@@ -27,7 +27,11 @@ Self-touches (`8/3 < κ`): no clause. A component which reaches the tied end of 
 that end to one access point (lem:exteriorword), `τ` continuous on each; the only jump of `2 π chi` is at the access,
 and the sides are tied at the end and round the seed (`SeedTie`, at the access). Contacts of the seed arm of `L` with
 `Lh` (another angle, no corner tie) split arms in the same way: `cross_law` must not read those pieces, or needs a tie
-there. Pockets cut off by a line are in no chamber of `FlowPart`. `cross_law` has to prove
+there. `Cn` is that of `Continued` (E4C4): on a merge the rest of `X` stopped at its first contact with the seed line in `H`
+(`restCut`). Where it is stopped it ends in `H` on the seed line; success has no such contact (`Base`: the paths meet an
+auxiliary only where it lands), and `cross_law` drops these outcomes from `rho0`, as an event of the local data.
+
+Pockets cut off by a line are in no chamber of `FlowPart`. `cross_law` has to prove
 both of the chambers it takes.
 -/
 

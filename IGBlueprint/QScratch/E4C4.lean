@@ -211,17 +211,23 @@ def Merged (X L : Curve) : Prop :=
 /-- The part of `X` after the end of the seed line (after its wall hit; trivial if the seed line ends at the pole). -/
 def afterEnd (X L : Curve) : Curve := X.part (X.firstTime {L.finish}) 1
 
+/-- The rest of `X`, stopped at its first contact with the seed line in `H` (the whole rest if there is none). Such a
+contact is off the clause of `Base` that the paths meet an auxiliary only where it lands, so on success this is the whole
+rest. -/
+def restCut (X L : Curve) : Curve := (afterEnd X L).through (L.trace ∩ pt '' H)
+
 /-- The set of the three lines. -/
 def lineSet (zm zh : ℂ) (k : Ray × Curve × Ray) : Set ℂ :=
   (Ray.limitPath hWin zm k.1).finiteTrace ∪ k.2.1.finiteTrace ∪ (Ray.limitPath hWin zh k.2.2).finiteTrace
 
 /-- (a), changed. `Cn h` continues the seed line from `zm` after its wall hit. It is drawn from the field; where the seed
-line and the boundary line have merged it is the rest of the boundary line. With it the two seed lines are a local set. -/
+line and the boundary line have merged it is the rest of the boundary line up to its first contact with the seed line in
+`H` (`restCut`; past a contact nothing is asked). With it the two seed lines are a local set. -/
 def Continued (j σ : Bool) (zm zh : ℂ) (Cn : HField → Curve) : Prop :=
   let w := movingWord p j
   Measurable Cn ∧
   (∀ᵐ h ∂w.field p.q, Merged (graphPath p.q w h) (seedCurve p.q w zm 0 h) →
-    Cn h = afterEnd (graphPath p.q w h) (seedCurve p.q w zm 0 h)) ∧
+    Cn h = restCut (graphPath p.q w h) (seedCurve p.q w zm 0 h)) ∧
   let K := fun h : HField => (seedLine p.q w zm 0 h, Cn h, seedLine p.q w zh (turn p j σ) h)
   ∃ g : Ray × Curve × Ray → ℂ → ℝ, LocalLines (w.field p.q) id K (lineSet zm zh) g ∧
     ∀ᵐ h ∂w.field p.q, WallValues p.q w (lineSet zm zh (K h)) (g (K h))
