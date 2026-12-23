@@ -96,13 +96,13 @@ theorem gate_region {w : Word} {a : Stage} (h : N42_1Fin.Reg w a) {t : ℝ≥0} 
 path drawn before. -/
 theorem gate_reading {w : Word} (hw : w.ordered) {a : Stage} (h : N42_1Fin.Reg w a) {t : ℝ≥0}
     (ht0 : 0 < t) (ht : (t : ℝ≥0∞) ≤ a.life) {φ : SphereMap}
-    (hφ : ContinuousOn φ (closure half)) {N F P : Set Sph} {r : Side → ℝ} (hFc : IsClosed F)
+    (hφ : ContinuousOn φ (closure half)) {N F P : Set Sph} {r : Side → Sph → ℝ} (hFc : IsClosed F)
     (hF : ∀ s, bank φ s ⊆ F)
     (hold : ∀ s, ∀ v ∈ s.ray, φ (realPt v) ∈ N →
-      (φ (realPt v) ∉ P → w.cum s |v| = r s) ∧ (φ (realPt v) ∉ F → w.cum s |v| = 0)) :
+      (φ (realPt v) ∉ P → w.cum s |v| = r s (φ (realPt v))) ∧ (φ (realPt v) ∉ F → w.cum s |v| = 0)) :
     ∀ s, ∀ v ∈ s.ray, φ (a.zipChart t (realPt v)) ∈ N →
       (φ (a.zipChart t (realPt v)) ∉ P ∪ φ '' (a.segment t).trace →
-        (a.reword w t).cum s |v| = r s) ∧
+        (a.reword w t).cum s |v| = r s (φ (a.zipChart t (realPt v)))) ∧
       (φ (a.zipChart t (realPt v)) ∉ F → (a.reword w t).cum s |v| = 0) := by
   intro s v hv hN
   have hg := h.geo ht0 ht
@@ -142,8 +142,8 @@ theorem gate_reading {w : Word} (hw : w.ordered) {a : Stage} (h : N42_1Fin.Reg w
     · exact absurd h1 hnt
     have hy' : 0 < s.sign * y := hy
     obtain ⟨hsy, habsy⟩ := sign_abs s hy
-    have hcum : w.cum s |y| = r s :=
-      (hold s y hy (hgy ▸ hN)).1 fun hm => hnP (Or.inl (hgy ▸ hm))
+    have hcum : w.cum s |y| = r s (φ (g (realPt v))) :=
+      hgy ▸ (hold s y hy (hgy ▸ hN)).1 fun hm => hnP (Or.inl (hgy ▸ hm))
     -- the preimage of the point beyond `|v|`
     set Y : ℝ → ℝ := fun z => (value (g (realPt (s.sign * z)))).re with hY
     have hYv : g (realPt (s.sign * |v|)) = realPt y := by rw [hsv, hgy]
