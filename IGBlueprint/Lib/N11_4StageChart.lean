@@ -729,4 +729,105 @@ theorem st_clean {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField} {c : 
   rw [habs z hz0] at h1
   rw [h1, hat]
 
+/-- The boundary of the chart of a stage on the side away from the walk goes to the opposite ray
+or to the path drawn so far. -/
+theorem trav_opp {s : Side} {f : SphereMap} {P : Curve} (hT : Trav s f P) {v : ℝ}
+    (hv : v ∈ s.opp.ray) : f (realPt v) ∈ s.opp.physicalRay ∨ f (realPt v) ∈ P.trace := by
+  have hv' : 0 < s.opp.sign * v := hv
+  rw [sign_opp] at hv'
+  have h : f (realPt v) ∈ f '' shut s := mem_image_of_mem _ ⟨v, by show s.sign * v ≤ 0; linarith, rfl⟩
+  rwa [hT.left] at h
+
+/-- The chord of the stroke, with the marks of zero net weight dropped. -/
+noncomputable def tidyData (φ : SphereMap) (c : Cursor) : ChordData := ⟨tidy c.w, φ ∘ c.chart⟩
+
+theorem tidy_chord {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField} {c : Cursor}
+    (hc : St k s u h c) (hr : c.w.ready) {φ : SphereMap} {V : Region} {A : Set Sph}
+    (hφ : Extended φ half V) (hV : V ⊆ half) (hpole : φ pole = pole) (hA : IsComp (half \ A) V) :
+    (tidyData φ c).good ∧ (tidyData φ c).region ⊆ V ∧
+      (tidyData φ c).launch = (strokePath φ c).finish ∧ (tidyData φ c).goal = pole ∧
+      IsComp (half \ (A ∪ (strokePath φ c).trace)) (tidyData φ c).region ∧
+      (∀ t, bank (tidyData φ c).f t ⊆ bank φ t ∪ (strokePath φ c).trace) ∧
+      (tidyData φ c).law k = (strokeData φ c).law k := by
+  obtain ⟨g1, g2, g3, g4⟩ := stroke_good hc hr hφ hV hpole
+  obtain ⟨g5, g6⟩ := stroke_region hc hφ hV hA
+  obtain ⟨t1, t2, -⟩ := tidy_same hk hc.ord
+  refine ⟨⟨t2.2 g1.1, g1.2⟩, g2, g3, g4, g5, g6, ?_⟩
+  show chordIn (φ ∘ c.chart) k (tidy c.w) = chordIn (φ ∘ c.chart) k c.w
+  unfold chordIn
+  rw [t1]
+
+theorem tidy_bounded {φ : SphereMap} {c : Cursor} (hw : c.w.ordered) {N : ℕ} {B : ℝ}
+    (h : (strokeData φ c).bounded N B) : (tidyData φ c).bounded N B := fun t =>
+  ⟨(tidy_length c.w t).trans (h t).1, fun r hr => by
+    change |(tidy c.w).cum t r| ≤ B
+    rw [tidy_cum hw]
+    exact (h t).2 r hr⟩
+
+/-- A closed set which holds the two banks of a chart holds its values on the whole real line. -/
+theorem bank_real {φ : SphereMap} (hφ : ContinuousOn φ (closure half)) {F : Set Sph}
+    (hFc : IsClosed F) (hF : ∀ t, bank φ t ⊆ F) (y : ℝ) : φ (realPt y) ∈ F := by
+  have hc : Continuous fun z : ℝ => φ (realPt z) :=
+    hφ.comp_continuous (OnePoint.continuous_coe.comp Complex.continuous_ofReal)
+      fun z => realPt_mem _
+  have h : ∀ t : Side, closure t.ray ⊆ (fun z : ℝ => φ (realPt z)) ⁻¹' F := fun t =>
+    closure_minimal (fun z hz => hF t (mem_image_of_mem φ (mem_image_of_mem realPt hz)))
+      (hFc.preimage hc)
+  rcases le_total 0 y with hy | hy
+  · refine h .right ?_
+    have e : Side.right.ray = Ioi (0 : ℝ) := by ext z; simp [Side.ray, Side.sign]
+    rw [e, closure_Ioi]
+    exact hy
+  · refine h .left ?_
+    have e : Side.left.ray = Iio (0 : ℝ) := by ext z; simp [Side.ray, Side.sign]
+    rw [e, closure_Iio]
+    exact hy
+
+/-- **The readings of the stroke chord near an end.**  `N` is the window of the end, read after
+`Φ`; on it the wall takes one value on the side of the walk, and the flanks cover the banks of the
+pocket. -/
+theorem tidy_readings {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField} {c : Cursor}
+    (hc : St k s u h c) {φ : SphereMap} (hφ : ContinuousOn φ (closure half)) {N : Set Sph}
+    (hN : IsOpen N) {r : Side → ℝ} (hwall : ∀ y ∈ s.ray, φ (realPt y) ∈ N → u.val |y| = r s + 2)
+    (hopp : r s.opp = avoid k) {F : Set Sph} (hFc : IsClosed F) (hF : ∀ t, bank φ t ⊆ F) :
+    ∀ t, ∀ v ∈ t.ray, φ (c.chart (realPt v)) ∈ N →
+      (φ (c.chart (realPt v)) ∉ (strokePath φ c).trace → (tidy c.w).cum t |v| = r t) ∧
+      (φ (c.chart (realPt v)) ∉ F → (tidy c.w).cum t |v| = 0) := by
+  intro t v hv hvN
+  have hT := hc.trav
+  have e : (strokePath φ c).trace = φ '' c.past.trace := (map_facts hT.walk.sub hφ).2.2
+  rw [e, tidy_cum hc.ord]
+  have hts : t = s ∨ t = s.opp := by cases t <;> cases s <;> simp [Side.opp]
+  rcases hts with rfl | rfl
+  · have hmem : φ (c.chart (realPt v)) ∈ F :=
+      hF t (mem_image_of_mem φ (trav_ray hT hv))
+    refine ⟨fun _ => ?_, fun hn => absurd hmem hn⟩
+    rw [st_reading_wall hk hc hφ hN hwall hv hvN]
+    ring
+  · rcases trav_opp hT hv with hm | hm
+    · have hmem : φ (c.chart (realPt v)) ∈ F := hF s.opp (mem_image_of_mem φ hm)
+      refine ⟨fun _ => ?_, fun hn => absurd hmem hn⟩
+      rw [hopp]
+      exact st_reading_opp hk hc hv hm
+    · by_cases hH : c.chart (realPt v) ∈ half
+      · exact ⟨fun hn => absurd (mem_image_of_mem φ hm) hn, fun _ => st_reading_path hk hc hv hH⟩
+      have hmem : φ (c.chart (realPt v)) ∈ F := by
+        have hq : c.chart (realPt v) ∈ closure half := hT.emb.maps (realPt_mem v)
+        have hqp : c.chart (realPt v) ≠ pole := fun e => by
+          have h1 : realPt v = pole :=
+            hT.emb.inj (realPt_mem v) Lib.N1_1.pole_mem_closure_half (e.trans hT.emb.inf.symm)
+          exact OnePoint.coe_ne_infty _ h1
+        obtain ⟨z, hz⟩ := OnePoint.ne_infty_iff_exists.1 hqp
+        have h1 : z ∈ QuantumZipper.Hbar := Lib.N1_1.mem_closure_half (by rw [show pt z = c.chart (realPt v) from hz]; exact hq)
+        have h2 : ¬ 0 < z.im := fun h => hH (hz ▸ ⟨z, h, rfl⟩)
+        have h3 : z.im = 0 := le_antisymm (not_lt.1 h2) h1
+        have h4 : c.chart (realPt v) = realPt z.re := by
+          rw [← hz]
+          show pt z = pt (z.re : ℂ)
+          congr 1
+          exact Complex.ext (by simp) (by simp [h3])
+        rw [h4]
+        exact bank_real hφ hFc hF _
+      exact ⟨fun hn => absurd (mem_image_of_mem φ hm) hn, fun hn => absurd hmem hn⟩
+
 end IGBlueprint.Lib.N11_4
