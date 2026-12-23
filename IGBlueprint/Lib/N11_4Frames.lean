@@ -313,6 +313,9 @@ structure OK (r : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) : Prop where
   path_base : x.P.start ∉ half
   tip_off : ∀ t, x.P.finish ∉ (x.c t).trace
   far_off : x.d.f pole ∉ x.P.trace
+  -- after its first `w` the path, read from the tip backwards, stays off the middle of the box
+  center : Disjoint ((J.box κ).F.box.fromW (x.back J κ)).trace
+    ((J.box κ).F.box.F '' {z ∈ EndBox.frame | z.re ≤ 3/2 ∧ |z.im| ≤ 2})
 
 end ArrChord
 
@@ -437,6 +440,8 @@ structure Arc (m : Curve) : Prop where
   central₁ : startIn (J₁.box κ).K J₁.e (20 * J₁.L) (15 * J₁.L)
     (zoomEnd J₁.e (x.height₁ J₁ κ) m).rev
   crossing₁ : (zoomEnd J₁.e (x.height₁ J₁ κ) m).rev.through (J₁.box κ).F.box.w ∈ (J₁.box κ).F.K
+  center₁ : Disjoint ((J₁.box κ).F.box.fromW (zoomEnd J₁.e (x.height₁ J₁ κ) m).rev).trace
+    ((J₁.box κ).F.box.F '' {z ∈ EndBox.frame | z.re ≤ 3/2 ∧ |z.im| ≤ 2})
 
 end MidChord
 

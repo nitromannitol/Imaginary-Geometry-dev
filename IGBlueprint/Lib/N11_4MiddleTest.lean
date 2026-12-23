@@ -260,7 +260,9 @@ def midGood (J₀ J₁ : Junction) (κ : Shape) (z : (ℝ × ℝ) × Key) (a : C
       (z.2.2.join (zoomEnd J₀.e (z.1.1 + (J₀.box κ).off) a)) ∧
     startIn (J₁.box κ).K J₁.e (20 * J₁.L) (15 * J₁.L)
       (zoomEnd J₁.e (z.1.2 + (J₁.box κ).off) a).rev ∧
-    (zoomEnd J₁.e (z.1.2 + (J₁.box κ).off) a).rev.through (J₁.box κ).F.box.w ∈ (J₁.box κ).F.K
+    (zoomEnd J₁.e (z.1.2 + (J₁.box κ).off) a).rev.through (J₁.box κ).F.box.w ∈ (J₁.box κ).F.K ∧
+    Disjoint ((J₁.box κ).F.box.fromW (zoomEnd J₁.e (z.1.2 + (J₁.box κ).off) a).rev).trace
+      ((J₁.box κ).F.box.F '' {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2})
 
 /-- The set `Kp` of `MiddleStmt`. -/
 def midTest (J₀ J₁ : Junction) (κ : Shape) : Set (((ℝ × ℝ) × Key) × Curve) :=
@@ -277,6 +279,20 @@ theorem box_valid {J : Junction} (hJ : J.OK) {κ : Shape} (hκ : J.allows κ) :
     (J.box κ).F.box.valid ∧ compactCurves (J.box κ).F.K := by
   have h := (box_data hJ hκ).1.valid
   exact ⟨h.1, h.2.2.2.2.2.2.1⟩
+
+theorem isCompact_core {B : EndBox} (hB : B.valid) :
+    IsCompact (B.F '' {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2}) := by
+  have h : IsCompact {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2} := by
+    have e : {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2} =
+        (Icc (-4 : ℝ) 5 ×ℂ Icc (-4) 4) ∩ ({q | q.re ≤ 3/2} ∩ {q | |q.im| ≤ 2}) := by
+      ext q
+      simp only [EndBox.frame, Complex.mem_reProdIm, mem_inter_iff, mem_ofPred_eq, abs_le]
+      exact Iff.rfl
+    rw [e]
+    exact (isCompact_Icc.reProdIm isCompact_Icc).inter_right
+      ((isClosed_le Complex.continuous_re continuous_const).inter
+        (isClosed_le Complex.continuous_im.abs continuous_const))
+  exact h.image_of_continuousOn (hB.1.mono fun q hq => hq.1)
 
 theorem measurableSet_midGood {α : Type} [MeasurableSpace α] {J₀ J₁ : Junction} (hJ₀ : J₀.OK)
     (hJ₁ : J₁.OK) {κ : Shape} (hκ₀ : J₀.allows κ) (hκ₁ : J₁.allows κ) {z : α → (ℝ × ℝ) × Key}
@@ -323,10 +339,13 @@ theorem measurableSet_midGood {α : Type} [MeasurableSpace α] {J₀ J₁ : Junc
   have m6 := (measurableSet_startIn (box_closed hJ₁ hκ₁) J₁.e (20 * J₁.L) (15 * J₁.L)).preimage z2
   have m7 := (box_valid hJ₁ hκ₁).2.1.preimage
     (measurable_through_comp (N11_3Fin.w_closed (box_valid hJ₁ hκ₁).1) z2)
+  have m8 := (N4_1.measurableSet_disjoint_trace
+    (isCompact_core (box_valid hJ₁ hκ₁).1)).preimage
+      ((N11_3Fin.meas_fromW (box_valid hJ₁ hκ₁).1).comp z2)
   exact ((measurableSet_setOf.1 m1).and ((measurableSet_setOf.1 m2).and
     ((measurableSet_setOf.1 m3).and ((measurableSet_setOf.1 m4).and
     ((measurableSet_setOf.1 m5).and ((measurableSet_setOf.1 m6).and
-      (measurableSet_setOf.1 m7))))))).setOf
+      ((measurableSet_setOf.1 m7).and (measurableSet_setOf.1 m8)))))))).setOf
 
 theorem measurableSet_midTest {J₀ J₁ : Junction} (hJ₀ : J₀.OK) (hJ₁ : J₁.OK) {κ : Shape}
     (hκ₀ : J₀.allows κ) (hκ₁ : J₁.allows κ) : MeasurableSet (midTest J₀ J₁ κ) :=
@@ -351,7 +370,7 @@ theorem midTest_of_arc {J₀ J₁ : Junction} {κ : Shape} (hF : (J₁.box κ).F
   show midGood J₀ J₁ κ (x.record J₀ κ) (midRead J₁ κ (x.record J₀ κ, m))
   rw [midRead_arc hF h]
   exact ⟨h.simple, h.inside.trans hr.1, fun t => (hr.2 t).mono_left h.inside, h.finish,
-    h.central₀, h.central₁, h.crossing₁⟩
+    h.central₀, h.central₁, h.crossing₁, h.center₁⟩
 
 /-! ## What is read of a tested chord is an arc -/
 
@@ -502,9 +521,9 @@ theorem midRead_ae_arc {J₀ J₁ : Junction} (hJ₀ : J₀.OK) (hJ₁ : J₁.OK
   have hG : midGood J₀ J₁ κ z (midRead J₁ κ (z, m)) := hmem
   have hin := hm.2 hG
   set a := midRead J₁ κ (z, m) with ha
-  obtain ⟨g1, -, -, g4, g5, g6, g7⟩ := hG
+  obtain ⟨g1, -, -, g4, g5, g6, g7, g8⟩ := hG
   have hstart : a.start = x.d.launch := (stopArc_start J₁.e _ hF m).trans hm.1
-  refine ⟨g1, hstart, hin, g4, ?_, g5, g6, g7⟩
+  refine ⟨g1, hstart, hin, g4, ?_, g5, g6, g7, g8⟩
   set h := x.height₁ J₁ κ with hh
   have hc : Continuous (dilation (Real.exp (-(J₁.e.sign * h)))) :=
     (Lib.N14_2.dilationHomeo (Real.exp_pos _)).continuous

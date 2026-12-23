@@ -159,6 +159,14 @@ theorem arr_ok_of_stroke {J : Junction} (hJ : J.OK) (he : J.e = .top) {κ : Shap
     exact (Lib.N19_2.isCompact_trace _).isClosed.union (Lib.N19_2.isCompact_trace _).isClosed
   have hF' : ∀ t, bank φ t ⊆ ⋃ t, (cf t).trace := fun t =>
     (hbank t).trans (subset_iUnion (fun t => (cf t).trace) _)
+  have hcenter : Disjoint ((J.box κ).F.box.fromW (zoomEnd J.e H (strokePath φ c).rev)).trace
+      ((J.box κ).F.box.F '' {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2}) := by
+    have hp : (J.box κ).X.B.passes (J.e.outward w) := hw.2.2.1
+    have hB : (J.box κ).X.B.valid := hL.box ▸ hL.valid.1
+    rw [hstop, hL.box]
+    unfold centralPart
+    rw [fromW_fromV hB hp]
+    exact hp.2.2.1.2
   refine
     { good := zoom_good hcl J.e H
       bounded := tidy_bounded hc.ord hbd
@@ -177,7 +185,8 @@ theorem arr_ok_of_stroke {J : Junction} (hJ : J.OK) (he : J.e = .top) {κ : Shap
       path_simple := hPs
       path_base := hP0
       tip_off := hPtip
-      far_off := hPfar }
+      far_off := hPfar
+      center := hcenter }
   change dilation a ((tidyData φ c).goal) = J.e.turn (pt 0)
   rw [hgoal, he, Lib.PocketExist.dilation_pole]
   exact N17_2Ends.exchange_pt_zero.symm
