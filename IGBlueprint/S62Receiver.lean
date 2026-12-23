@@ -1,4 +1,5 @@
 import IGBlueprint.S62ReceiverData
+import IGBlueprint.Lib.N62_8Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -24,6 +25,6 @@ theorem n62_8 {Ω ι : Type} [MeasurableSpace Ω] [Countable ι]
         ∀ t ∈ Ioo (0 : ℝ) 1, X.run t ∈ realPt '' d.base →
           q < avoid k ∧ ∀ u ∈ b.I, b.localArc u →
             d.F (X.run t) = pt (b.pos u) → d.continues X b t u := by
-  sorry
+  exact Lib.N62_8Fin.n62_8 B k P z θ h γ Y hf hy
 
 end IGBlueprint
