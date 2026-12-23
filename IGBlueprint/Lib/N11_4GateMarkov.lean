@@ -66,22 +66,22 @@ def gateData (k : ℝ) (d : ChordData) (Z : Set Sph) (u : Curve) : ChordData :=
 
 /-- **The domain Markov property at the first hit of a gate.** -/
 def GateMarkov : Prop :=
-  ∀ (k : ℝ), ordinary k → ∀ (d : ChordData), d.good → d.w.legal →
-    ∀ (Z : Set Sph), IsClosed Z → d.launch ∉ Z → d.goal ∉ Z →
+  ∀ (k : ℝ), ordinary k → ∀ (d : ChordData), d.good → d.w.ready →
+    ∀ (Z : Set Sph), IsClosed Z → Z ⊆ half → d.launch ∉ Z → d.goal ∉ Z →
     ∃ L : Kernel Curve Curve, IsFiniteKernel L ∧
       (∀ A : Set Curve, MeasurableSet A → (∀ u ∈ A, u.finish ∈ Z) →
         ((d.law k).restrict ((fun c => c.through Z) ⁻¹' A)).map
             (fun c => (c.through Z, c.after (c.through Z))) =
           (((d.law k).restrict ((fun c => c.through Z) ⁻¹' A)).map fun c => c.through Z) ⊗ₘ L) ∧
       ∀ᵐ u ∂(((d.law k).restrict {c | (c.through Z).finish ∈ Z}).map fun c => c.through Z),
-        L u = (gateData k d Z u).law k ∧ (gateData k d Z u).good ∧ (gateData k d Z u).w.legal ∧
+        L u = (gateData k d Z u).law k ∧ (gateData k d Z u).good ∧ (d.w.legal → (gateData k d Z u).w.legal) ∧
         (gateData k d Z u).w.ready ∧ (gateData k d Z u).launch = u.finish ∧
         (gateData k d Z u).goal = d.goal ∧
         ∀ (N : ℕ) (B : ℝ), d.bounded N B → (gateData k d Z u).bounded N B
 
 /-- **The strong Markov property of a chordal law at a prefix stop.** -/
 def PrefixMarkov : Prop :=
-  ∀ (k : ℝ), ordinary k → ∀ (w : Word), w.legal → ∀ (S : PrefixStop), S.Valid → c0 ∉ S.hits →
+  ∀ (k : ℝ), ordinary k → ∀ (w : Word), w.ready → ∀ (S : PrefixStop), S.Valid → c0 ∉ S.hits →
     ∃ L : Kernel Curve Curve, IsFiniteKernel L ∧
       ((chordal k w).restrict S.live).map (fun c => (S.cut c, S.tail c)) =
         (((chordal k w).restrict S.live).map S.cut) ⊗ₘ L ∧
@@ -92,7 +92,7 @@ def PrefixMarkov : Prop :=
 def JointRest : Prop :=
   ∀ (U : Type) [MeasurableSpace U] (k : ℝ), ordinary k → ∀ (w : U → Word)
     (S : U → PrefixStop) (κ : Kernel U (Curve × Curve)) [IsFiniteKernel κ] (μ : Measure U),
-    (∀ᵐ u ∂μ, (w u).legal ∧ (S u).Valid ∧ c0 ∉ (S u).hits ∧
+    (∀ᵐ u ∂μ, (w u).ready ∧ (S u).Valid ∧ c0 ∉ (S u).hits ∧
       κ u = ((chordal k (w u)).restrict (S u).live).map fun c => ((S u).cut c, (S u).tail c)) →
     ∀ᵐ u ∂μ,
       κ u = (((chordal k (w u)).restrict (S u).live).map (S u).cut) ⊗ₘ
