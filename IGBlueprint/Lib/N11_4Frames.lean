@@ -307,6 +307,12 @@ structure OK (r : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) : Prop where
     (x.d.f (realPt u) ∉ x.P.trace → x.d.w.cum s |u| = r s) ∧
     (x.d.f (realPt u) ∉ ⋃ t, (x.c t).trace → x.d.w.cum s |u| = 0)
   clean : J.Clean (x.zoomed J κ)
+  -- the path so far is an arc from a point of a ray which has not reached a flank at its tip, and the
+  -- far end of the region is not on it
+  path_simple : x.P.Simple
+  path_base : x.P.start ∉ half
+  tip_off : ∀ t, x.P.finish ∉ (x.c t).trace
+  far_off : x.d.f pole ∉ x.P.trace
 
 end ArrChord
 
@@ -409,10 +415,12 @@ structure OK (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ)
   off_path : ∀ s, ∀ u ∈ s.ray, x.d.f (realPt u) ∉ x.P.trace →
     x.d.w.cum s |u| = ρ s (x.d.f (realPt u))
   off_flanks : ∀ s, ∀ u ∈ s.ray, x.d.f (realPt u) ∉ ⋃ t, (x.c t).trace → x.d.w.cum s |u| = 0
-  -- as `Clean`, but the path has left the end: the two marks of its base are there, at the end point
+  -- as `Clean`, but the path has left the end: the two marks of its base are there, at the end point,
+  -- and the path may have touched a ray, where the mark of that side then sits
   clean₀ : ∀ u ∈ x.d.w.marks, u ≠ 0 →
     (zoomData J₀.e (x.height₀ J₀ κ) x.d).f (realPt u) ∈ J₀.e.near (-(20 * J₀.L)) →
-      (zoomData J₀.e (x.height₀ J₀ κ) x.d).f (realPt u) = J₀.e.turn (pt 0)
+      (zoomData J₀.e (x.height₀ J₀ κ) x.d).f (realPt u) = J₀.e.turn (pt 0) ∨
+        (x.d.f (realPt u) ∈ x.P.trace ∧ x.d.f (realPt u) ∉ half)
   clean₁ : J₁.Clean (zoomData J₁.e (x.height₁ J₁ κ) x.d)
 
 /-- The arcs which the middle stroke records: from the tip to the first `v` of the other box, with
@@ -442,7 +450,10 @@ The alternative partition, the stop and the test are meant to be chosen from `re
 alternative chord, which is the reference law of the stroke, is for each `k` a finite kernel in
 `record`, and the slit chord is tested (`Kp`), read (`rd`) and drawn again (`phys`) by maps which are
 jointly measurable in the record and the curve.  What is read of a whole chord is an initial part
-of it, and a chord which begins with a recorded arc is read as that arc. -/
+of it, and a chord which begins with a recorded arc is read as that arc.  For almost every chord
+what is read of a tested chord is an arc.  This is asked almost surely only: `Arc.inside` speaks of
+the region of `x.d`, hence of the path, which is not in `record`; a chord does not touch the banks
+of the path, where the weight is zero. -/
 def MiddleStmt : Prop :=
   ∀ (J₀ J₁ : Junction), MidChord.Ends J₀ J₁ → ∀ κ, J₀.allows κ → J₁.allows κ →
     ∀ (r₀ r₁ : Side → ℝ), (∀ s, -2 < r₀ s) → (∀ s, -2 < r₁ s) → ∀ (ρ : Side → Sph → ℝ),
@@ -460,6 +471,7 @@ def MiddleStmt : Prop :=
                 ((x.d.law k).restrict {m | (z, m) ∈ Kp}).map (fun m => rd (z, m)) ∧
               (∀ m, x.Arc J₀ J₁ κ m → (z, m) ∈ Kp ∧ phys (z, rd (z, m)) = m) ∧
               (∀ m, (z, m) ∈ Kp → (phys (z, rd (z, m))).Prefix m) ∧
+              (∀ᵐ m ∂(x.d.law k), (z, m) ∈ Kp → x.Arc J₀ J₁ κ (phys (z, rd (z, m)))) ∧
               ∀ m c, x.Arc J₀ J₁ κ m → m.Prefix c → (z, c) ∈ Kp ∧ rd (z, c) = rd (z, m)) ∧
           (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
             Comparison.validW (C x) N B δ ∧ (C x).before.d = x.d ∧
