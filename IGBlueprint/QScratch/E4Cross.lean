@@ -25,7 +25,9 @@ across the pole of the chart, and no `k` of an inner line is asked to be that of
 
 Self-touches (`8/3 < κ`): no clause. A component which reaches the tied end of a line sees the line as two arms from
 that end to one access point (lem:exteriorword), `τ` continuous on each; the only jump of `2 π chi` is at the access,
-and both arms are tied at the end. Pockets cut off by a line are in no chamber of `FlowPart`. `cross_law` has to prove
+and the sides are tied at the end and round the seed (`SeedTie`, at the access). Contacts of the seed arm of `L` with
+`Lh` (another angle, no corner tie) split arms in the same way: `cross_law` must not read those pieces, or needs a tie
+there. Pockets cut off by a line are in no chamber of `FlowPart`. `cross_law` has to prove
 both of the chambers it takes.
 -/
 
@@ -118,11 +120,31 @@ def JoinTie (q : ℝ) (T : Set ℂ) (g : ℂ → ℝ) (c₁ c₂ : Curve) (z : S
         HasVal q g φ a s x0 (lam q - 2 * π * chi q * (k : ℝ)) ∧
         HasVal q g φ a x0 t (lam q - 2 * π * chi q * (k : ℝ)))
 
+/-- `z` is where the seed of `c` is entered from outside: the point of the last genuine self-contact of `c`, and its start
+if there is none. -/
+def AccessPt (c : Curve) (z : Sph) : Prop :=
+  (∃ u v : ℝ, 0 ≤ u ∧ u < v ∧ v ≤ 1 ∧ c.run u = z ∧ c.run v = z ∧ (∃ w ∈ Ioo u v, c.run w ≠ z) ∧
+      ∀ u' v' : ℝ, 0 ≤ u' → u' < v' → v' ≤ 1 → c.run u' = c.run v' → (∃ w ∈ Ioo u' v', c.run w ≠ c.run v') →
+        v' ≤ v) ∨
+    (z = c.run 0 ∧ ∀ u' v' : ℝ, 0 ≤ u' → u' < v' → v' ≤ 1 → c.run u' = c.run v' → ∀ w ∈ Ioo u' v', c.run w = c.run v')
+
+/-- The tie round the seed: the two sides of the seed line `c` where it is entered, the side run backward first. Without
+it the side of the seed away from the landing wall has a free integer. -/
+def SeedTie (q : ℝ) (T : Set ℂ) (g : ℂ → ℝ) (c : Curve) (θ : ℝ) : Prop :=
+  ∀ φ a, IsChart T φ a → ∀ s x0 t : ℝ, s < x0 → x0 < t → ContinuousOn φ (H ∪ (fun x : ℝ => (x : ℂ)) '' Ioo s t) →
+    AccessPt c (pt (φ x0)) → RunsBwd φ c s x0 → RunsFwd φ c x0 t → ∃ k : ℤ,
+      HasVal q g φ a s x0 (lam q - θ * chi q - 2 * π * chi q * ((k : ℝ) + 1)) ∧
+      HasVal q g φ a x0 t (-lam q - θ * chi q - 2 * π * chi q * (k : ℝ))
+
 /-- The ties for the lines of one field: `X` the boundary line, `X'` the same stopped, `L` the seed line with its ray
 `γm` from `zm`, `Cn` its continuation, `Lh` with its ray `γh` from `zh` the line of the held copy. -/
 def Ties (q θ : ℝ) (T : Set ℂ) (g : ℂ → ℝ) (X X' L Cn Lh : Curve) (zm : ℂ) (γm : Ray) (zh : ℂ) (γh : Ray) : Prop :=
   StartTie q T g X' 0 ∧
-  (∀ y, GapLands zm γm y → LandTie q T g L 0 y ∧ StartTie q T g Cn 0) ∧
+  SeedTie q T g L 0 ∧ SeedTie q T g Lh θ ∧
+  -- a line of angle 0 which meets a wall away from the origin splits the sides there
+  (∀ y : ℝ, y ≠ 0 → LandTie q T g X' 0 y ∧ JoinTie q T g X' X' (pt (y : ℂ))) ∧
+  (∀ y, GapLands zm γm y → LandTie q T g L 0 y ∧ StartTie q T g Cn 0 ∧
+    ∀ y' : ℝ, y' ≠ 0 → LandTie q T g Cn 0 y' ∧ JoinTie q T g Cn Cn (pt (y' : ℂ))) ∧
   (∀ y, GapLands zh γh y → LandTie q T g Lh θ y) ∧
   JoinTie q T g L Cn L.finish ∧
   (∀ t ∈ Ico (0 : ℝ) 1, L.run t = X'.finish → L.run t ≠ L.finish → L.run '' Icc t 1 ⊆ X.trace →
