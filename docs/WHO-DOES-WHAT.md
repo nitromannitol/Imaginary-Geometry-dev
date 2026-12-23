@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 08:28 US Eastern, by group L.
+Last change: 2026-12-23, 09:02 US Eastern, by group L.
 
 ## Rules
 
@@ -107,3 +107,4 @@ Rows corrected by group A on 22 December. Group A takes group L's proofs of 10.7
 | 2026-12-23 | A and L | 76.2 (new `DiffuseLimits`) | The clause that every bead has its boundary limits is dropped. It is the hypothesis of the lemma, and the paper does not claim it. That the strip coordinates exist stays. |
 | 2026-12-23 | A and L | 76.8, conditional law in the strip (`n76_8`) | The walls and the chord are read from the ground field `sectorField p x` in place of `x.rep`, as in 46.1. The sheet of `x.rep` is chosen by the field inside the strip, so the walls of `x.rep` reveal a number that is not independent of the chord, and as written the clause was false (an argument on paper, for `K = 12`, `ρ = 2`, `μ = 0`). The other clauses keep their meaning. |
 | 2026-12-23 | A and L | 11.1, 11.2, 11.3 (`Gate.clear`; new `stretch`) | A gate is conformal on a rectangle `8a : 1` with `a` between `min δ 1` and 1, in place of `8 : 1`. As written every gate has the shape 8:1, so `departure` can hold only emptily, and 11.3, which is true, gives 11.4 and 14.1 nothing. The case `a = 1` is the old clause. Proposed by group A. |
+| 2026-12-23 | A and L | 11.3, 11.4, 14.1 (`BoxData.valid`) | A member of the compact family `K` is a simple curve from `v` to `w` in the box; it is no longer asked that its open trace misses `v` and `w`. That condition is not closed under limits, so in general no compact family of curves which all satisfy it holds the crossings of every curve that uses a label, and 11.4 needs such a family. The new clause is weaker, so 11.3 says more than before. `EndBox.across` itself stays; `EndBox.passes` uses it. Proposed by group A. |
