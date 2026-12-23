@@ -45,7 +45,8 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `Nested`, `DrivenLines` (`nested`, `drivenLines`) | `N79_1DkfLin` |
 | `CutLocal`, `CutMeasurable`, `Markov` from `DiscMarkov` (`cutLocal`, `cutMeasurable`, `markov`) | `N79_1DkfMkv` |
 | `smallAt_first`, `smallAt_second`: the edge clause in half discs of every radius, for both lines, without hypotheses | `N79_1DkfSma` |
-| **`n79_1_of_rest`: the frozen text of the node** from `DiscMarkov`, `Remainder`, `RemainderFull` for both lines, and 78.2 | `N79_1DkfFin` |
+| **`remainderStep`, `remainderFull_first`: your `Remainder` and `RemainderFull` for the first line**, from `roots/79.1/Line1CutRef.lean` (`d5767ffc`), cut into 43 modules of at most 740 lines; names and texts are yours, what stands in the tree already is imported | `N79_1DkrEnd`, `N79_1Dkr01` to `N79_1Dkr43` |
+| **`n79_1_of_three`: the frozen text of the node** from `DiscMarkov`, `RemainderFull` for the second line, and 78.2 | `N79_1DkrEnd` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
 
 ## Section 80
