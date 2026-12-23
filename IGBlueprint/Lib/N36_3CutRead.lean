@@ -21,12 +21,6 @@ namespace IGBlueprint.Lib.N36_3
 
 open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N35_3 IGBlueprint.Lib.N21_1Pair
 
-theorem circular_cle_cut (K : ℝ) (u : ℂ) : (cleWord K).circular K u =
-    ⟨2 * (u - ((0 : ℝ) : ℂ)).arg,
-      [(2 * (u - ((0 : ℝ) : ℂ)).arg, 0, 0), (fullTurn, (cleWord K).balance K, 0),
-        (2 * (u - ((0 : ℝ) : ℂ)).arg + fullTurn, K - 6, 0),
-        (2 * (u - ((0 : ℝ) : ℂ)).arg + fullTurn, 0, 0)]⟩ := rfl
-
 theorem balance_cle (K : ℝ) : (cleWord K).balance K = 0 := by
   change K - 6 - (K - 6 + 0) - 0 = 0
   ring
