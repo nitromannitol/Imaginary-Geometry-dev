@@ -79,19 +79,21 @@ theorem reread {F G : ℝ → Sph} {ψ : ℝ → ℝ} (hF : ContinuousOn F unitI
     obtain ⟨y', rfl⟩ := Phi_surj pH LH t
     rcases le_total y y' with hy | hy
     · rw [hq, hq]
-      exact Phi_mono pF LF (hmono y.2 y'.2 hy)
-    · rw [le_antisymm hst (Phi_mono pH LH hy)]
+      exact Phi_mono pF (hmono y.2 y'.2 hy)
+    · rw [le_antisymm hst (Phi_mono pH hy)]
   let m : ℝ → ℝ := fun x => (q (Phi pG (projIcc 0 1 zero_le_one x)) : ℝ)
   have m0 : m 0 = (Phi pF (ψI 0) : ℝ) := by
     show (q (Phi pG (projIcc 0 1 zero_le_one 0)) : ℝ) = _
     rw [projIcc_left, show (⟨0, left_mem_Icc.2 zero_le_one⟩ : unitInterval) = 0 from rfl,
-      Phi_zero pG LG, ← Phi_zero pH LH, hq]
+      Phi_zero pG LG]
+    conv_lhs => rw [← Phi_zero pH LH]
+    rw [hq]
   have hψ0 : projIcc 0 1 zero_le_one (ψ 0) = ψI 0 := projIcc_of_mem _ (hmaps h0m)
   refine ⟨m, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact (continuous_subtype_val.comp (hqc.comp ((Phi_continuous pG).comp
       continuous_projIcc))).continuousOn
   · intro x _ y _ hxy
-    exact hqm (Phi_mono pG LG (monotone_projIcc _ hxy))
+    exact hqm (Phi_mono pG (monotone_projIcc _ hxy))
   · show (q (Phi pG (projIcc 0 1 zero_le_one 1)) : ℝ) = 1
     rw [projIcc_right, show (⟨1, right_mem_Icc.2 zero_le_one⟩ : unitInterval) = 1 from rfl,
       Phi_one pG LG, ← Phi_one pH LH, hq,
@@ -117,7 +119,7 @@ theorem reread {F G : ℝ → Sph} {ψ : ℝ → ℝ} (hF : ContinuousOn F unitI
 theorem inner_read {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.generated) {s L : ℝ}
     {f : ℂ → ℂ} (hF : stubFill (e.prefixTo s) ⊆ M.region)
     (h : RingData (chartSet M (e.prefixTo s)) L f) :
-    ∃ θ : ℝ → ℝ, Continuous θ ∧ StrictAnti θ ∧ (∀ y, θ (y + 2 * π) = θ y - 2 * π) ∧
+    ∃ θ : ℝ → ℝ, Continuous θ ∧ StrictAnti θ ∧ (∀ y, θ (y + 2 * Real.pi) = θ y - 2 * Real.pi) ∧
       ∀ y : ℝ, cutMap M L f (pt (Complex.exp ((y:ℂ) * I - (L:ℂ)))) = e.inv s (cpt (θ y)) := by
   set S := e.prefixTo s with hS
   set r := Real.exp (-L) with hr
@@ -160,7 +162,7 @@ theorem inner_read {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
     have hmz : m z = M.diskChart (pt (f z)) := by
       show cutMap M L f (pt z) = _
       unfold cutMap
-      rw [if_pos hzc, value_pt]
+      rw [if_pos (show pt z ∈ closure (pt '' AnnularCut.ring L) from hzc), value_pt]
     have := (h.inner (mem_sphere_zero_iff_norm.2 hz)).2
     rw [hmz] at h'
     rw [hU] at h'
@@ -187,7 +189,7 @@ theorem inner_read {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
     (N24_5Ray.atTip_of_generated he s).1.1
   have hdc : ∀ a : ℂ, ‖a‖ ≤ 1 → pt a ∈ closure disc := fun a ha => by
     refine image_closure_subset_closure_image OnePoint.continuous_coe (mem_image_of_mem _ ?_)
-    rw [closure_ball _ one_ne_zero]
+    rw [show D = ball (0:ℂ) 1 by ext w; simp [D], closure_ball _ one_ne_zero]
     exact mem_closedBall_zero_iff.2 ha
   have hcis : ∀ u : ℝ, ‖cis u‖ = 1 := fun u => by
     unfold cis
@@ -213,7 +215,7 @@ theorem side_read {e : PlaneRay} (he : e.generated) {s : ℝ} (side : Side) :
   · unfold cpt cis
     exact (OnePoint.continuous_coe.comp (by fun_prop)).continuousOn
   · refine image_closure_subset_closure_image OnePoint.continuous_coe (mem_image_of_mem _ ?_)
-    rw [closure_ball _ one_ne_zero]
+    rw [show D = ball (0:ℂ) 1 by ext w; simp [D], closure_ball _ one_ne_zero]
     refine mem_closedBall_zero_iff.2 (le_of_eq ?_)
     unfold cis
     exact Complex.norm_exp_ofReal_mul_I _
@@ -230,7 +232,7 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
   obtain ⟨hX, hbank⟩ := hb
   set X := e.X s with hXdef
   have hX0 : 0 < X := hX.1
-  have hX1 : X < 2 * π := hX.2
+  have hX1 : X < 2 * Real.pi := hX.2
   set F : ℝ → Sph := fun t => pt (N24_5Ray.arcFun e s t) with hFdef
   have hFc : ContinuousOn F unitInterval := OnePoint.continuous_coe.continuousOn.comp
     (N24_5Ray.continuousOn_arcFun he s) (fun _ _ => mem_univ _)
@@ -241,7 +243,7 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
     simp only [hFdef, N24_5Ray.arcFun]
     split_ifs <;> rfl
   have hF0 : F 0 = pt 0 := by simp [hFdef, N24_5Ray.arcFun]
-  have hF1 : F 1 = pt (e.η s) := by simp [hFdef, N24_5Ray.arcFun]
+  have hF1 : F 1 = pt (e.η s) := by norm_num [hFdef, N24_5Ray.arcFun]
   have hF01 : F 0 ≠ F 1 := fun e' => h0 (OnePoint.coe_injective (hF0.symm.trans (e'.trans hF1) |>.symm))
   set G : Side → ℝ → Sph := fun side x => e.inv s (cpt (e.v s + x * (X - side.select 0 fullTurn)))
     with hG
@@ -307,7 +309,8 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
         intro e'
         have LF : 0 < Curve.clock (N5_2.rawOf F) 1 := by
           refine N14_2.clock_of_distinct ?_
-          rw [N1_2.ofFun_spec hFc 0, N1_2.ofFun_spec hFc 1]; exact hF01
+          have spec : ∀ u : unitInterval, N5_2.rawOf F u = F u := N1_2.ofFun_spec hFc
+          rw [spec, spec]; exact hF01
         have hmem : ∀ r < s, Real.exp (r - s) ∈ Icc (0:ℝ) 1 := fun r hr =>
           ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.2 (by linarith)⟩
         rw [a0, b0, projIcc_of_mem _ (hmem u hus), projIcc_of_mem _ (hmem v hvs)] at e'
@@ -320,7 +323,8 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
           have hts : t < s := ht.2.trans_lt hvs
           have := N1_1.const_of_Phi_eq LF hle e'' (t := ⟨_, hmem t hts⟩)
             ⟨Real.exp_le_exp.2 (by linarith [ht.1]), Real.exp_le_exp.2 (by linarith [ht.2])⟩
-          rw [N1_2.ofFun_spec hFc, N1_2.ofFun_spec hFc] at this
+          have spec : ∀ u : unitInterval, N5_2.rawOf F u = F u := N1_2.ofFun_spec hFc
+          rw [spec, spec] at this
           have val : ∀ r : ℝ, F (Real.exp (r - s)) = pt (e.η r) := fun r => by
             simp only [hFdef, N24_5Ray.arcFun, if_neg (not_le.2 (Real.exp_pos _)), Real.log_exp]
             congr 2; ring
@@ -340,39 +344,38 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
   set w := e.w s with hw
   have hvw : e.v s = w - X := rfl
   -- the driver is read at the tip, and is taken in the first turn
-  have hθpn : ∀ (y : ℝ) (n : ℤ), θ₀ (y + n * (2 * π)) = θ₀ y - n * (2 * π) := by
+  have hθpn : ∀ (y : ℝ) (n : ℤ), θ₀ (y + n * (2 * Real.pi)) = θ₀ y - n * (2 * Real.pi) := by
     intro y n
-    have hp : Function.Periodic (fun y => θ₀ y + y) (2 * π) := fun y => by
-      show θ₀ (y + 2 * π) + (y + 2 * π) = θ₀ y + y
+    have hp : Function.Periodic (fun y => θ₀ y + y) (2 * Real.pi) := fun y => by
+      show θ₀ (y + 2 * Real.pi) + (y + 2 * Real.pi) = θ₀ y + y
       rw [hθp₀]; ring
     have := hp.int_mul n y
-    simp only at this
     linarith
   have hsurj₀ : ∀ a : ℝ, ∃ y, θ₀ y = a := by
     intro a
-    obtain ⟨n, hn⟩ := exists_nat_gt (|θ₀ 0 - a| / (2 * π))
+    obtain ⟨n, hn⟩ := exists_nat_gt (|θ₀ 0 - a| / (2 * Real.pi))
     rw [div_lt_iff₀ (by positivity)] at hn
-    have h1 : θ₀ (n * (2 * π)) = θ₀ 0 - n * (2 * π) := by
+    have h1 : θ₀ (n * (2 * Real.pi)) = θ₀ 0 - n * (2 * Real.pi) := by
       have := hθpn 0 n
       simpa using this
-    have h2 : θ₀ (-(n * (2 * π))) = θ₀ 0 + n * (2 * π) := by
+    have h2 : θ₀ (-(n * (2 * Real.pi))) = θ₀ 0 + n * (2 * Real.pi) := by
       have := hθpn 0 (-n)
       push_cast at this
       simpa [neg_mul, sub_neg_eq_add] using this
     have h3 := abs_le.1 (le_of_lt hn)
-    have hab' : -(n * (2 * π)) ≤ (n:ℝ) * (2 * π) := by
-      have : (0:ℝ) ≤ n * (2 * π) := by positivity
+    have hab' : -(n * (2 * Real.pi)) ≤ (n:ℝ) * (2 * Real.pi) := by
+      have : (0:ℝ) ≤ n * (2 * Real.pi) := by positivity
       linarith
     obtain ⟨y, -, hy⟩ := intermediate_value_Icc' hab' hθc₀.continuousOn
-      (show a ∈ Icc (θ₀ (n * (2 * π))) (θ₀ (-(n * (2 * π)))) by
+      (show a ∈ Icc (θ₀ (n * (2 * Real.pi))) (θ₀ (-(n * (2 * Real.pi)))) by
         rw [h1, h2]; exact ⟨by linarith [h3.2], by linarith [h3.1]⟩)
     exact ⟨y, hy⟩
   obtain ⟨d₀, hd₀⟩ := hsurj₀ w
-  set k : ℤ := ⌊d₀ / (2 * π)⌋ with hk
-  set θ : ℝ → ℝ := fun y => θ₀ y - k * (2 * π) with hθdef
+  set k : ℤ := ⌊d₀ / (2 * Real.pi)⌋ with hk
+  set θ : ℝ → ℝ := fun y => θ₀ y - k * (2 * Real.pi) with hθdef
   have hθc : Continuous θ := hθc₀.sub continuous_const
   have hθa : StrictAnti θ := fun x y hxy => sub_lt_sub_right (hθa₀ hxy) _
-  have hθp : ∀ y, θ (y + 2 * π) = θ y - 2 * π := fun y => by
+  have hθp : ∀ y, θ (y + 2 * Real.pi) = θ y - 2 * Real.pi := fun y => by
     simp only [hθdef, hθp₀]; ring
   have hθ : ∀ y : ℝ, cutMap M L f (pt (Complex.exp ((y:ℂ) * I - (L:ℂ))))
       = e.inv s (cpt (θ y)) := fun y => by
@@ -380,27 +383,27 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
     have e1 : cpt (θ₀ y) = cpt (θ y) := by
       unfold cpt cis
       congr 1
-      have e2 : (θ₀ y : ℂ) * I = (θ y : ℂ) * I + k * (2 * π * I) := by
+      have e2 : (θ₀ y : ℂ) * I = (θ y : ℂ) * I + k * (2 * Real.pi * I) := by
         simp only [hθdef]; push_cast; ring
       rw [e2, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
     rw [e1]
   have hsurj : ∀ a : ℝ, ∃ y, θ y = a := fun a => by
-    obtain ⟨y, hy⟩ := hsurj₀ (a + k * (2 * π))
+    obtain ⟨y, hy⟩ := hsurj₀ (a + k * (2 * Real.pi))
     exact ⟨y, by simp only [hθdef, hy]; ring⟩
-  set d : ℝ := d₀ - k * (2 * π) with hddef
+  set d : ℝ := d₀ - k * (2 * Real.pi) with hddef
   have hd : θ d = w := by
     have := hθpn d₀ (-k)
-    rw [show d₀ + ((-k : ℤ) : ℝ) * (2 * π) = d by rw [hddef]; push_cast; ring, hd₀] at this
+    rw [show d₀ + ((-k : ℤ) : ℝ) * (2 * Real.pi) = d by rw [hddef]; push_cast; ring, hd₀] at this
     simp only [hθdef, this]; push_cast; ring
   have hd01 : d ∈ Ico 0 fullTurn := by
-    have h2π : (0:ℝ) < 2 * π := by positivity
-    have h1 := (le_div_iff₀ h2π).1 (Int.floor_le (d₀ / (2 * π)))
-    have h2 := (div_lt_iff₀ h2π).1 (Int.lt_floor_add_one (d₀ / (2 * π)))
+    have h2π : (0:ℝ) < 2 * Real.pi := by positivity
+    have h1 := (le_div_iff₀ h2π).1 (Int.floor_le (d₀ / (2 * Real.pi)))
+    have h2 := (div_lt_iff₀ h2π).1 (Int.lt_floor_add_one (d₀ / (2 * Real.pi)))
     rw [← hk] at h1 h2
-    refine ⟨by rw [hddef]; linarith, show d < 2 * π by rw [hddef]; linarith⟩
+    refine ⟨by rw [hddef]; linarith, show d < 2 * Real.pi by rw [hddef]; linarith⟩
   obtain ⟨c, hc⟩ := hsurj (w - X)
   have hdc : d < c := hθa.lt_iff_gt.1 (by rw [hc, hd]; linarith)
-  have hcd : c < d + 2 * π := hθa.lt_iff_gt.1 (by rw [hθp, hc, hd]; linarith)
+  have hcd : c < d + 2 * Real.pi := hθa.lt_iff_gt.1 (by rw [hθp, hc, hd]; linarith)
   set C : AnnularCut := ⟨M, e.prefixTo s, s, L, d, c⟩ with hC
   obtain ⟨hmap, hext, -, hfits⟩ := cut_map hM hF h C rfl rfl rfl
   have hlogθ : ∀ y : ℝ, C.logPoint (y * I) = e.inv s (cpt (θ y)) := fun y => by
@@ -420,14 +423,14 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
     rw [← e1]
     exact this
   have hturn : c - d ∈ Ioo 0 fullTurn :=
-    ⟨by linarith, show c - d < 2 * π by linarith⟩
+    ⟨by linarith, show c - d < 2 * Real.pi by linarith⟩
   refine ⟨d, c, ⟨hM, hF, (isClosed_stubFill _).isCompact, h.pos, hext, htip,
     Ioo_subset_Icc_self hturn,
     ⟨e, he, rfl, N78_Member.readsTip_of_once C he rfl h.pos hext htip h0 h1⟩, hfits⟩, hturn, ?_, hd01⟩
   -- the two banks on the inner edge
-  have h2X : 0 < 2 * π - X := by linarith
+  have h2X : 0 < 2 * Real.pi - X := by linarith
   set x1 : ℝ → ℝ := fun y => (θ y - (w - X)) / X with hx1
-  set x2 : ℝ → ℝ := fun y => (w - X - θ y) / (2 * π - X) with hx2
+  set x2 : ℝ → ℝ := fun y => (w - X - θ y) / (2 * Real.pi - X) with hx2
   have hx1m : ∀ y ∈ Icc d c, x1 y ∈ Icc (0:ℝ) 1 := by
     intro y hy
     have h1' : θ y ≤ w := hd ▸ hθa.antitone hy.1
@@ -436,8 +439,8 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
   have hx2m : ∀ y ∈ Icc c (d + fullTurn), x2 y ∈ Icc (0:ℝ) 1 := by
     intro y hy
     have h1' : θ y ≤ w - X := hc ▸ hθa.antitone hy.1
-    have h2' : w - 2 * π ≤ θ y := by
-      have := hθa.antitone (show y ≤ d + 2 * π from hy.2)
+    have h2' : w - 2 * Real.pi ≤ θ y := by
+      have := hθa.antitone (show y ≤ d + 2 * Real.pi from hy.2)
       rwa [hθp, hd] at this
     exact ⟨div_nonneg (by linarith) h2X.le, (div_le_one h2X).2 (by linarith)⟩
   have hx1d : x1 d = 1 := by
@@ -447,7 +450,7 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
   have hx2c : x2 c = 0 := by simp only [hx2, hc, sub_self, zero_div]
   have hx2e : x2 (d + fullTurn) = 1 := by
     simp only [hx2, fullTurn, hθp, hd]
-    rw [show w - X - (w - 2 * π) = 2 * π - X by ring, div_self h2X.ne']
+    rw [show w - X - (w - 2 * Real.pi) = 2 * Real.pi - X by ring, div_self h2X.ne']
   have hlog1 : ∀ y ∈ Icc d c, C.logPoint (y * I) = (e.prefixTo s).run (ma (x1 y)) := by
     intro y hy
     rw [hlogθ, ← (a4 _ (hx1m y hy)).2]
@@ -461,10 +464,10 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
     intro y hy
     rw [hlogθ, ← (b4 _ (hx2m y hy)).2]
     show _ = e.inv s (cpt (e.v s + x2 y * (X - Side.right.select 0 fullTurn)))
-    rw [show Side.right.select 0 fullTurn = 2 * π from rfl, hvw]
+    rw [show Side.right.select 0 fullTurn = 2 * Real.pi from rfl, hvw]
     congr 2
     simp only [hx2]
-    rw [show X - 2 * π = -(2 * π - X) by ring, mul_neg, div_mul_cancel₀ _ h2X.ne']; ring
+    rw [show X - 2 * Real.pi = -(2 * Real.pi - X) by ring, mul_neg, div_mul_cancel₀ _ h2X.ne']; ring
   have hx1c' : ContinuousOn x1 (Icc d c) := by
     rw [hx1]; exact ((hθc.sub continuous_const).div_const _).continuousOn
   have hx2c' : ContinuousOn x2 (Icc c (d + fullTurn)) := by
