@@ -55,7 +55,7 @@ theorem stroke_of_data {n : ℕ} (F G : BoxData) (k : ℝ) (r r' : Side → ℝ)
           (L m).restrict E = G.outer.complete (far u m).before.d k) :
     ∃ T : Stroke n, T.ValidW F G k r r' N B δ H ∧ T.d = dep.before.d ∧ T.dep = dep ∧
       T.Dref = Dref ∧ T.mrec = (fun u c => rd (u, ι c)) ∧ T.rest = (fun u c => tail (u, ι c)) ∧
-      T.keep = {p | (p.1, ι p.2) ∈ Kp} ∧ T.E = (fun _ => E) ∧ T.cmp = cmp := by
+      T.keep = {p | (p.1, ι p.2) ∈ Kp} ∧ T.E = (fun _ => E) ∧ T.cmp = cmp ∧ T.R = R := by
   have mW : Measurable F.box.toW := N11_3Fin.meas_toW hF
   have mF : Measurable F.box.fromW := N11_3Fin.meas_fromW hF
   set ρ := splitW F dep.before.d k with hρ
@@ -119,7 +119,7 @@ theorem stroke_of_data {n : ℕ} (F G : BoxData) (k : ℝ) (r r' : Side → ℝ)
       finR := inferInstance
       fin₁ := inferInstance
       fin₂ := inferInstance }
-  refine ⟨T, ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  refine ⟨T, ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   exact
     { dep := hdep
       dom := rfl

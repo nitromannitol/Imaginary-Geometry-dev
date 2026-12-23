@@ -177,6 +177,13 @@ theorem cum_bound (w : Word) (s : Side) (r : ℝ) : |w.cum s r| ≤ ((w.atSide s
 
 /-! ### The departure -/
 
+/-- The number of marks of a word. -/
+def sizeN (w : Word) : ℕ := (w.atSide .left).length + (w.atSide .right).length
+
+/-- The sum of the absolute weights of a word. -/
+def sizeB (w : Word) : ℝ :=
+  ((w.atSide .left).map fun m => |m.2|).sum + ((w.atSide .right).map fun m => |m.2|).sum
+
 theorem extended_dil {a : ℝ} (ha : 0 < a) : Extended (dilation a) half half := by
   have haC : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
   have hc : Continuous (dilation a) := N17_2Rev.continuous_dilation ha
@@ -201,9 +208,10 @@ theorem extended_dil {a : ℝ} (ha : 0 < a) : Extended (dilation a) half half :=
 
 /-- The departure clause of `ChordAt`, for every junction at the lower end once the levels are high. -/
 theorem depart_ok {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) :
-    (base k p).good ∧ (p.protectedWord k).legal ∧ ∃ (r₀ : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ), (∀ s, -2 < r₀ s) ∧
+    (base k p).good ∧ (p.protectedWord k).legal ∧
       ∀ J : Junction, J.OK → J.e = .bottom → J.p = p → ∀ D : ℝ, 0 ≤ D → p.clearEnds (D - 40*J.L) →
-        DepChord.OK J .free ⟨D, base k p, rayC⟩ r₀ N₀ B₀ := by
+        DepChord.OK J .free ⟨D, base k p, rayC⟩ (fun s => (p.protectedWord k).cum s 0)
+          (sizeN (p.protectedWord k)) (sizeB (p.protectedWord k)) := by
   have hleg := N7_2Algebra.Profile.protectedWord_legal hp hk.1
   have hready := N7_2Algebra.Profile.protectedWord_ready hp hk.1
   set w := p.protectedWord k with hw
@@ -221,9 +229,7 @@ theorem depart_ok {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) :
       exact idext
     · show id '' half ⊆ half
       rw [image_id]
-  set N₀ : ℕ := (w.atSide .left).length + (w.atSide .right).length with hN
-  set B₀ : ℝ := ((w.atSide .left).map fun m => |m.2|).sum + ((w.atSide .right).map fun m => |m.2|).sum with hB
-  refine ⟨good, hleg, fun s => w.cum s 0, N₀, B₀, fun s => hleg.2 s 0 le_rfl, ?_⟩
+  refine ⟨good, hleg, ?_⟩
   intro J hJ hbot hJp D hD hclear
   have hL := hJ.pos
   have off : (J.box .free).off = (J.a : ℝ) * J.L := rfl
@@ -268,14 +274,17 @@ theorem depart_ok {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) :
       rw [Fhalf]
   · intro s
     refine ⟨?_, fun r _ => (cum_bound w s r).trans ?_⟩
-    · cases s <;> simp only [hN] <;> omega
+    · show (w.atSide s).length ≤ sizeN w
+      unfold sizeN
+      cases s <;> omega
     · have nn : ∀ s, 0 ≤ ((w.atSide s).map fun m => |m.2|).sum := fun s =>
         List.sum_nonneg fun x hx => by
           obtain ⟨m, -, rfl⟩ := List.mem_map.1 hx
           exact abs_nonneg _
       have := nn .left
       have := nn .right
-      cases s <;> simp only [hB] <;> linarith
+      unfold sizeB
+      cases s <;> linarith
   · rw [turn]
     show dilation (Real.exp h) (pt 0) = pt 0
     show pt (((Real.exp h : ℝ) : ℂ) * 0) = pt 0

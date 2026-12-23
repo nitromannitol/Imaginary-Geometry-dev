@@ -555,7 +555,7 @@ theorem fibre_rec (Pc : Measure Curve) [IsFiniteMeasure Pc] {R : Curve → Curve
     by_contra h
     exact hn ⟨hr, h⟩
 
-theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : ChordData} (hd₀ : d₀.good)
+theorem strokes_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : ChordData} (hd₀ : d₀.good)
     (hl₀ : d₀.w.legal) (hbot : J₀.e = .bottom) {c : Side → Curve} {D₀ D₁ : ℝ} {r₀ r₁ : Side → ℝ}
     {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ} (S : ChordAt k J₀ J₁ d₀ c D₀ D₁ r₀ r₁ ρ N₀ B₀)
     {X Y : Tube} {N : ℕ} {B δ H : ℝ}
@@ -571,7 +571,18 @@ theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
     (M : MidFacts k J₀ J₁ r₀ r₁ ρ N₀ B₀ N B δ C Rm rdm physm Kpm)
     {Pc : Measure Curve} (hPc : d₀.law k = Pc) {E E' : Set Curve} {Rc : Curve → Curve} (mE : MeasurableSet E)
     (up : ReadUp k J₀ J₁ d₀ c D₀ D₁ Pc E Rc) (down : ReadDown k J₀ J₁ d₀ c D₀ D₁ X Y Pc E E' Rc) :
-    Carried Pc Rc E E' (box₀ J₀) (box₁ J₁) X Y k r₀ r₁ N 3 B δ H := by
+    ∃ (T : Stroke 3) (g : Curve × Curve → Curve) (Rec : Set Curve),
+      T.ValidW (box₀ J₀) (box₁ J₁) k r₀ r₁ N B δ H ∧
+      (narrowStroke T Y).ValidW (narrowBox (box₀ J₀) X) (narrowBox (box₁ J₁) Y) k r₀ r₁ N B δ H ∧
+      Measurable g ∧ MeasurableSet Rec ∧ MeasurableSet {q : Curve × Curve | q.1 ∈ (box₀ J₀).K ∧ g q ∈ Rec} ∧
+      (∀ q, g q = (zoomEnd J₀.e (-(h₀ J₀ D₀)) q.1).join (physm (((D₀, D₁), c, q.1), q.2))) ∧
+      T.d = dz J₀ d₀ D₀ ∧ (∀ cr, T.R cr = Rm ((D₀, D₁), c, cr)) ∧
+      (narrowStroke T Y).Supported (narrowBox (box₀ J₀) X) (narrowBox (box₁ J₁) Y) k r₀ r₁ δ
+        {q : Curve × Curve | q.1 ∈ (box₀ J₀).K ∧ g q ∈ Rec} ∧
+      (∀ S : Set Curve, MeasurableSet S → (narrowStroke T Y).law (narrowBox (box₀ J₀) X) k
+        ({q : Curve × Curve | q.1 ∈ (box₀ J₀).K ∧ g q ∈ Rec} ∩ g ⁻¹' S) ≤ Pc (E' ∩ Rc ⁻¹' S)) ∧
+      (∀ S : Set Curve, MeasurableSet S → Pc (E ∩ Rc ⁻¹' S) ≤
+        T.law (box₀ J₀) k ({q : Curve × Curve | q.1 ∈ (box₀ J₀).K ∧ g q ∈ Rec} ∩ g ⁻¹' S)) := by
   have := M.fin
   set F := box₀ J₀ with hFd
   set G := box₁ J₁ with hGd
@@ -683,7 +694,7 @@ theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
     have q2 := M.pre _ ok m hm'
     rw [xrec] at q1 q2
     exact h3 _ q1 q2
-  obtain ⟨T, hT, Td, Tdep, TDref, Tmrec, Trest, Tkeep, TE, Tcmp⟩ :=
+  obtain ⟨T, hT, Td, Tdep, TDref, Tmrec, Trest, Tkeep, TE, Tcmp, TR⟩ :=
     stroke_of_data (n := 3) F G k r₀ r₁ N B δ H hE A hA cmp hsf Rs (sd k J₀ d₀ D₀) ι mι rd tail mrd mtail Kp mKp
       far Dref Eg mEg
       (by
@@ -758,7 +769,6 @@ theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
           exact congrArg (fun q => alt₂ (fun s => J₁.nearArc (J₁.deep D₁) (c s), q)) (hOk _ _ hin).2.2
         · rw [spec.2.1]; exact hlaw)
   -- the stroke carries the chord
-  refine ⟨T, hT, fun Sm mS => ?_⟩
   obtain ⟨Gr, hGr⟩ : ∃ f : Curve × Curve → Curve, ∀ q, f q = (ι q.1).join (physm (zc q.1, q.2)) :=
     ⟨_, fun _ => rfl⟩
   have mGr : Measurable Gr := by
@@ -795,8 +805,10 @@ theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
     by_contra h
     exact hy.2 (subset_toMeasurable _ _ ⟨hy.1, Ne.symm h⟩)
   obtain ⟨Rec, mRec, hRec, hRec0⟩ := fibre_rec Pc mRt mE₁
-  set Z : Set (Curve × Curve) := {q | q.1 ∈ F.K ∧ Gr q ∈ Sm ∩ Rec} with hZ
-  have mZ : MeasurableSet Z := (mK.preimage measurable_fst).inter ((mS.inter mRec).preimage mGr)
+  set W : Set (Curve × Curve) := {q | q.1 ∈ F.K ∧ Gr q ∈ Rec} with hW
+  have mW' : MeasurableSet W := (mK.preimage measurable_fst).inter (mRec.preimage mGr)
+  have mZ : ∀ Sm : Set Curve, MeasurableSet Sm → MeasurableSet (W ∩ Gr ⁻¹' Sm) :=
+    fun Sm mS => mW'.inter (mS.preimage mGr)
   -- transfer of almost-every statements to the protected chord
   have transferW : ∀ {P : Curve → Prop}, (∀ᵐ w ∂(d.law k).restrict F.startEvent, P w) →
       ∀ᵐ x ∂Pc, zoom₀ x ∈ F.startEvent → P (zoom₀ x) := by
@@ -840,12 +852,12 @@ theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
     refine transferW (P := fun w => (x (F.box.toW w)).OK J₀ J₁ .free r₀ r₁ ρ N₀ B₀) ?_
     exact ae_of_ae_map mW.aemeasurable (after.mono fun u hu => hu.1)
   -- the laws of the stroke and of the narrowed stroke
-  have key : ∀ (T' : Stroke 3) (F' : BoxData), T'.d = T.d → T'.mrec = T.mrec → F'.box = F.box →
-      MeasurableSet F'.startEvent → MeasurableSet T'.good →
+  have key : ∀ (T' : Stroke 3) (F' : BoxData) (Z : Set (Curve × Curve)), MeasurableSet Z →
+      T'.d = T.d → T'.mrec = T.mrec → F'.box = F.box → MeasurableSet F'.startEvent → MeasurableSet T'.good →
       T'.law F' k Z = Pc {x | zoom₀ x ∈ F'.startEvent ∧
         (F.box.toW (zoom₀ x), F.box.fromW (zoom₀ x)) ∈ T'.good ∧
         (F.box.crossing (F.box.toW (zoom₀ x)), T.mrec (F.box.toW (zoom₀ x)) (F.box.fromW (zoom₀ x))) ∈ Z} := by
-    intro T' F' e1 e2 e3 m1 m2
+    intro T' F' Z mZ e1 e2 e3 m1 m2
     unfold Stroke.law
     rw [e1, e2, e3, Td, Measure.map_apply mcrm mZ, Measure.restrict_apply (mZ.preimage mcrm),
       Measure.map_apply mpair ((mZ.preimage mcrm).inter m2), Measure.restrict_apply' m1]
@@ -882,7 +894,8 @@ theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
       ⟨fun h => ⟨⟨h.1, h.2.1⟩, h.2.2⟩, fun h => ⟨h.1.1, h.1.2, h.2⟩⟩
     rw [e, memgood, Trest]
     exact and_assoc
-  refine ⟨Z, mZ, ⟨fun z hz => ?_, ?_⟩, ?_, ?_⟩
+  refine ⟨T, Gr, Rec, hT, validW_narrow hk hT hF.1 hX hY, mGr, mRec, mW', hGr, Td.trans hAd,
+    fun cr => by rw [TR]; rfl, ⟨fun z hz => ?_, ?_⟩, fun Sm mS => ?_, fun Sm mS => ?_⟩
   · show (narrowBox F X).openRoute T.dep r₀ δ z.1
     rw [Tdep]
     exact hopen z.1 hz.1
@@ -910,7 +923,37 @@ theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
     show Y.room (T.Dref (F.box.crossing u) r) r₁ δ
     rw [TDref]
     exact this
-  · rw [key T F rfl rfl rfl mstart mgood]
+  · rw [key (narrowStroke T Y) (narrowBox F X) _ (mZ Sm mS) rfl rfl rfl mstart' mgoodY]
+    refine measure_mono_ae ?_
+    filter_upwards [down, hokx, hQx] with y h1 h2 h3 hy
+    obtain ⟨hw, hg', hZ'⟩ := hy
+    have hwF : zoom₀ y ∈ F.startEvent := front_narrow hX hw
+    set u := F.box.toW (zoom₀ y) with hu
+    have ok : (x u).OK J₀ J₁ .free r₀ r₁ ρ N₀ B₀ := h2 hwF
+    obtain ⟨hk1, htl, htlY⟩ := (memgoodY _ _).1 hg'
+    set μ := ι (F.box.fromW (zoom₀ y)) with hμ
+    have hOku : (u, ph u (rd (u, μ))) ∈ Ok := h3 hwF hk1
+    have hArc := (hOk _ _ hOku).1
+    have hpre : (ph u (rd (u, μ))).Prefix μ := by
+      have := M.pre _ ok μ (by rw [xrec]; exact hk1)
+      rw [xrec] at this
+      exact this
+    have hG0 : Rt y = Gr (F.box.crossing u, T.mrec u (F.box.fromW (zoom₀ y))) := by rw [hRt, hqx]
+    have hG : Rt y = (ι (F.box.crossing u)).join (ph u (rd (u, μ))) := by
+      rw [hG0, hGr]
+      show (ι (F.box.crossing u)).join (physm (zc (F.box.crossing u), T.mrec u (F.box.fromW (zoom₀ y)))) = _
+      rw [Tmrec]
+    have hr : Rt y ∈ Sm ∩ Rec := by
+      rw [hG0]
+      exact ⟨hZ'.2, hZ'.1.2⟩
+    obtain ⟨x', hx', hxR⟩ := hRec _ hr.2
+    obtain ⟨hE', hR⟩ := h1 hw _ hArc hpre htl htlY ⟨x', (hE₁R x' hx').1, by rw [(hE₁R x' hx').2, hxR, hG]⟩
+    refine ⟨hE', ?_⟩
+    show Rc y ∈ Sm
+    rw [hR, ← hG]
+    exact hr.1
+
+  · rw [key T F _ (mZ Sm mS) rfl rfl rfl mstart mgood]
     have hup : ∀ᵐ y ∂Pc, y ∈ E → Rt y = Rc y ∧ zoom₀ y ∈ F.startEvent ∧
         (F.box.toW (zoom₀ y), F.box.fromW (zoom₀ y)) ∈ T.good ∧ (qx y).1 ∈ F.K := by
       filter_upwards [up, hokx] with y h1 h2 hyE
@@ -949,36 +992,29 @@ theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
     have hm : Rt y ∈ Sm := by rw [e]; exact hyS
     rw [hqx] at hK
     rw [hRt, hqx] at hm hr
-    exact ⟨hw, hg, hK, hm, hr⟩
-  · rw [key (narrowStroke T Y) (narrowBox F X) rfl rfl rfl mstart' mgoodY]
-    refine measure_mono_ae ?_
-    filter_upwards [down, hokx, hQx] with y h1 h2 h3 hy
-    obtain ⟨hw, hg', hZ'⟩ := hy
-    have hwF : zoom₀ y ∈ F.startEvent := front_narrow hX hw
-    set u := F.box.toW (zoom₀ y) with hu
-    have ok : (x u).OK J₀ J₁ .free r₀ r₁ ρ N₀ B₀ := h2 hwF
-    obtain ⟨hk1, htl, htlY⟩ := (memgoodY _ _).1 hg'
-    set μ := ι (F.box.fromW (zoom₀ y)) with hμ
-    have hOku : (u, ph u (rd (u, μ))) ∈ Ok := h3 hwF hk1
-    have hArc := (hOk _ _ hOku).1
-    have hpre : (ph u (rd (u, μ))).Prefix μ := by
-      have := M.pre _ ok μ (by rw [xrec]; exact hk1)
-      rw [xrec] at this
-      exact this
-    have hG0 : Rt y = Gr (F.box.crossing u, T.mrec u (F.box.fromW (zoom₀ y))) := by rw [hRt, hqx]
-    have hG : Rt y = (ι (F.box.crossing u)).join (ph u (rd (u, μ))) := by
-      rw [hG0, hGr]
-      show (ι (F.box.crossing u)).join (physm (zc (F.box.crossing u), T.mrec u (F.box.fromW (zoom₀ y)))) = _
-      rw [Tmrec]
-    have hr : Rt y ∈ Sm ∩ Rec := by
-      rw [hG0]
-      exact hZ'.2
-    obtain ⟨x', hx', hxR⟩ := hRec _ hr.2
-    obtain ⟨hE', hR⟩ := h1 hw _ hArc hpre htl htlY ⟨x', (hE₁R x' hx').1, by rw [(hE₁R x' hx').2, hxR, hG]⟩
-    refine ⟨hE', ?_⟩
-    show Rc y ∈ Sm
-    rw [hR, ← hG]
-    exact hr.1
+    exact ⟨hw, hg, ⟨hK, hr⟩, hm⟩
+
+theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : ChordData} (hd₀ : d₀.good)
+    (hl₀ : d₀.w.legal) (hbot : J₀.e = .bottom) {c : Side → Curve} {D₀ D₁ : ℝ} {r₀ r₁ : Side → ℝ}
+    {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ} (S : ChordAt k J₀ J₁ d₀ c D₀ D₁ r₀ r₁ ρ N₀ B₀)
+    {X Y : Tube} {N : ℕ} {B δ H : ℝ}
+    (hF : BoxOK (box₀ J₀) N H) (hG : BoxOK (box₁ J₁) N H) (hX : Narrower (box₀ J₀) X N) (hY : Narrower (box₁ J₁) Y N)
+    (A : Comparison 1) (hA : departureW (box₀ J₀) A r₀ N B δ H) (hAd : A.before.d = dz J₀ d₀ D₀)
+    (hopen : ∀ cr ∈ (box₀ J₀).K, (narrowBox (box₀ J₀) X).openRoute A r₀ δ cr)
+    (alt₂ : Key → ChordData)
+    (harr : ∀ y : ArrChord, y.OK J₁ .free r₁ N₀ B₀ → ∃ A₂ : Comparison 2,
+      arrivalW (box₁ J₁) A₂ r₁ N B δ H ∧ A₂.before.d = y.zoomed J₁ .free ∧
+        A₂.alt.d = alt₂ (y.key J₁ .free) ∧ Y.room A₂.alt.d r₁ δ)
+    (C : MidChord → Comparison 3) (Rm : Kernel ((ℝ × ℝ) × Key) Curve)
+    (rdm physm : ((ℝ × ℝ) × Key) × Curve → Curve) (Kpm : Set (((ℝ × ℝ) × Key) × Curve))
+    (M : MidFacts k J₀ J₁ r₀ r₁ ρ N₀ B₀ N B δ C Rm rdm physm Kpm)
+    {Pc : Measure Curve} (hPc : d₀.law k = Pc) {E E' : Set Curve} {Rc : Curve → Curve} (mE : MeasurableSet E)
+    (up : ReadUp k J₀ J₁ d₀ c D₀ D₁ Pc E Rc) (down : ReadDown k J₀ J₁ d₀ c D₀ D₁ X Y Pc E E' Rc) :
+    Carried Pc Rc E E' (box₀ J₀) (box₁ J₁) X Y k r₀ r₁ N 3 B δ H := by
+  obtain ⟨T, g, Rec, hT, -, mg, -, mW, -, -, -, hsup, hup, hlow⟩ :=
+    strokes_of hk hd₀ hl₀ hbot S hF hG hX hY A hA hAd hopen alt₂ harr C Rm rdm physm Kpm M hPc mE up down
+  exact ⟨T, hT, fun Sm mS => ⟨_, mW.inter (mS.preimage mg),
+    ⟨fun z hz => hsup.1 z hz.1, hsup.2.mono fun u hu => hu.mono fun m hm hz => hm hz.1⟩, hlow Sm mS, hup Sm mS⟩⟩
 
 /-! ### The family -/
 
