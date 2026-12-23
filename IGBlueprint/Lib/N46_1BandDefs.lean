@@ -1,5 +1,5 @@
-import IGBlueprint.S46Strip
-import IGBlueprint.S42Occupied
+import IGBlueprint.OccupiedStrip
+import IGBlueprint.S42OccupiedData
 
 /-! # Words of the band order of node 46.1, the lens and the chord of its chart -/
 
