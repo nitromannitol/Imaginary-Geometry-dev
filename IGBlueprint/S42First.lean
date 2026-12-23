@@ -1,6 +1,9 @@
 import IGBlueprint.S42FirstData
 import IGBlueprint.BoundaryTips
 import IGBlueprint.CounterBands
+import IGBlueprint.S35Targets
+import IGBlueprint.Lib.N42_2Fin
+import IGBlueprint.Lib.N42_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -17,7 +20,7 @@ theorem n42_2 (K : ℝ) (w : Word) (U : Region) (a y e : Sph) (f : SphereMap)
     (hf : StripChart f U a y) (he : e ∈ frontier half) (hne : e ≠ pt 0)
     (hr : e ≠ pole ∨ x ≠ 0 → w.branching K) (hu : u.strict) :
     tipComparison K w e x u f := by
-  sorry
+  exact Lib.N42_2.n42_2_of n35_3 K w U a y e f x u hK hw hf he hne hr hu
 
 /-- 42.3. Only φ is required to be initially admissible. Other
 schedules can stop at a threshold, including a threshold at zero. -/
@@ -29,6 +32,6 @@ theorem n42_3 (K : ℝ) (w : Word) (A : Set ℝ) (φ : ℝ) (D : ChordDictionary
       D.dense (SwitchState.start (dual K) (w.outerSteps K) 0 h) (dual K) A) :
     (∀ᵐ h ∂(w.outerSteps K).law, firstExhaustion K w A φ D h) ∧
     extraStarts K w A φ D := by
-  sorry
+  exact Lib.N42_3Fin.n42_3 K w A φ D hK hw ha hi hc hφ hr hv hd
 
 end IGBlueprint

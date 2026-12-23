@@ -1,5 +1,6 @@
 import IGBlueprint.S76QuantumData
 import IGBlueprint.S29LiftsData
+import IGBlueprint.Lib.N76_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -40,7 +41,7 @@ theorem n76_1 (γ : ℝ) (hγ : γ ∈ Ioo 0 2) :
           let ν' := lengthLimit γ J h'
           CirclePatch h' (Complex.ofReal '' J) ∧ LengthLimit γ J h' ν' ∧ diffuseSupport J ν' ∧
           ν'.map f = ν.restrict (f '' J)) := by
-  sorry
+  exact Lib.N76_1Fin.n76_1 γ hγ
 
 theorem n76_2 (γ W : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
     (P : Measure PlaneField) (hP : planeUnitPinned γ W P) :

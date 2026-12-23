@@ -1,5 +1,6 @@
 import IGBlueprint.S32WallsData
 import IGBlueprint.LensFields
+import IGBlueprint.Lib.N32_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -25,6 +26,6 @@ theorem n32_3 {Ω : Type} [MeasurableSpace Ω] (k : ℝ) (P : Measure Ω)
     Recovers P (fun x => (c x).side z .left)
       (fun x => (planeBranch z (L x), planeBranch z (R x))) ∧
     Recovers P H₀ c ∧ Recovers P c H₀ ∧ wallSplit P Z H₁ c z := by
-  sorry
+  exact Lib.N32_3Fin.n32_3 k P z h L R hk hp hl hr
 
 end IGBlueprint

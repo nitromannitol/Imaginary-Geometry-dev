@@ -3,8 +3,13 @@ import IGBlueprint.Lib.N34_4RoomLinesReduce
 /-! # Node 34.4: the flow lines from another room, from the port
 
 The two flow lines from a fixed point `w` miss every other room, once (i) a line reaches another
-room only after leaving its room through the wall passage of its own angle, and (ii) after that it
-stays on the wall of this angle. The walls lie in no room (node 32.3). -/
+room only after an exit of the kind `Q`, and (ii) after such an exit it stays on the wall of its own
+angle. The walls lie in no room (node 32.3).
+
+The reduction holds for `0 < k < 4`; the right `Q` depends on `k`. For `k ≤ 8/3` a contact with the
+wall of the own angle is enough (`line_merges_low`). For `8/3 < k < 4` (ii) is false for that `Q`, since
+the line may bounce off this wall: `Q` must be a common point of both walls of the room, reached by a
+logarithm of the line about `z` that stays in the closed room. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -39,6 +44,7 @@ theorem lines_miss_of_exit (h32_3 : type_of% @IGBlueprint.n32_3)
     (w : ℂ) (Lw Rw : Ω → Ray)
     (hLw : ordinarySample P (.plane (period k)) k w (π/2) h Lw)
     (hRw : ordinarySample P (.plane (period k)) k w (-π/2) h Rw)
+    (Q : Ω → Side → Lens → Curve → ℝ → Prop)
     (hex : ∀ θ : ℝ, θ = π/2 ∨ θ = -π/2 → ∀ Lθ : Ω → Ray,
       ordinarySample P (.plane (period k)) k w θ h Lθ →
       ∀ᵐ x ∂P, ∀ (e : Side) (m : Lens), m.atWalls k (wallData L R x) e →
@@ -46,19 +52,13 @@ theorem lines_miss_of_exit (h32_3 : type_of% @IGBlueprint.n32_3)
         IsComp (points ((ordinaryContour k (h x)).openSide z e)) (points (m.window z)) →
         ∀ V, IsComp (points ((ordinaryContour k (h x)).openSide z e)) V → w ∉ V →
         ∀ t ∈ Icc (0:ℝ) 1, (planeBranch w (Lθ x)).run t ∈ pt '' V →
-        ∃ s ∈ Icc 0 t,
-          (∀ r ∈ Icc 0 s, (planeBranch w (Lθ x)).run r ∈ closure (onSphere (m.window z))) ∧
-          ∃ q ∈ closure (points m.dom) ∩ range (ownPassage k (wallData L R x) e θ).pos,
-            (planeBranch w (Lθ x)).run s = pt (z + Complex.exp q))
+        ∃ s ∈ Icc 0 t, Q x e m (planeBranch w (Lθ x)) s)
     (hme : ∀ θ : ℝ, θ = π/2 ∨ θ = -π/2 → ∀ Lθ : Ω → Ray,
       ordinarySample P (.plane (period k)) k w θ h Lθ →
       ∀ᵐ x ∂P, ∀ (e : Side) (m : Lens), m.atWalls k (wallData L R x) e →
         w ∈ points (m.window z) →
         IsComp (points ((ordinaryContour k (h x)).openSide z e)) (points (m.window z)) →
-        ∀ s ∈ Icc (0:ℝ) 1,
-        (∀ r ∈ Icc 0 s, (planeBranch w (Lθ x)).run r ∈ closure (onSphere (m.window z))) →
-        ∀ q ∈ closure (points m.dom) ∩ range (ownPassage k (wallData L R x) e θ).pos,
-        (planeBranch w (Lθ x)).run s = pt (z + Complex.exp q) →
+        ∀ s ∈ Icc (0:ℝ) 1, Q x e m (planeBranch w (Lθ x)) s →
         ∀ t ∈ Icc s 1, (planeBranch w (Lθ x)).run t ∈ (ownWall z L R θ x).trace)
     :
     ∀ᵐ x ∂P, ∀ (e : Side) (l : Lens), l.atWalls k (wallData L R x) e →
@@ -89,10 +89,9 @@ theorem lines_miss_of_exit (h32_3 : type_of% @IGBlueprint.n32_3)
     refine disjoint_left.2 fun y hy hy' => ?_
     obtain ⟨v, hv, rfl⟩ := hy
     obtain ⟨t, ht, hty⟩ := hy'
-    obtain ⟨s, hs, hstay, q, hq, hsq⟩ :=
-      hex e m hm hwm hmc _ hV hwl t ht (hty ▸ ⟨v, hv, rfl⟩)
+    obtain ⟨s, hs, hQ⟩ := hex e m hm hwm hmc _ hV hwl t ht (hty ▸ ⟨v, hv, rfl⟩)
     have htw : (planeBranch w (Lθ x)).run t ∈ (ownWall z L R θ x).trace :=
-      hme e m hm hwm hmc s ⟨hs.1, hs.2.trans ht.2⟩ hstay q hq hsq t ⟨hs.2, ht.2⟩
+      hme e m hm hwm hmc s ⟨hs.1, hs.2.trans ht.2⟩ hQ t ⟨hs.2, ht.2⟩
     rw [hty] at htw
     have hfr : pt v ∈ frontier ((ordinaryContour k (h x)).side z e).trace := by
       have e1 := hcb.2.1 e
