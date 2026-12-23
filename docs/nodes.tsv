@@ -356,7 +356,7 @@ node	declaration	title	file	state	external_theorems
 77.4	IGBlueprint.n77_4	Constancy with fixed stubs and sector	IGBlueprint/S77Support.lean	strict	
 77.5	IGBlueprint.n77_5	Two retained ends suffice for common functions	IGBlueprint/S77Ordered.lean	strict	
 78.1	IGBlueprint.n78_1	Two observed outer continuations	IGBlueprint/S78Annulus.lean	open	
-78.2	IGBlueprint.n78_2	Uniqueness of the annular crossing law	IGBlueprint/S78Annulus.lean	open	
+78.2	IGBlueprint.n78_2	Uniqueness of the annular crossing law	IGBlueprint/S78Annulus.lean	strict	
 79.1	IGBlueprint.n79_1	The Gaussian annulus experiment	IGBlueprint/S79Gaussian.lean	open	
 80.1	IGBlueprint.n80_1	Annular clock and regular cuts	IGBlueprint/S80Clock.lean	open	
 80.2	IGBlueprint.n80_2	A Gaussian slope	IGBlueprint/S80Clock.lean	open	

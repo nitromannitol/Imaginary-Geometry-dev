@@ -1,4 +1,6 @@
 import IGBlueprint.S78AnnulusData
+import IGBlueprint.S77Support
+import IGBlueprint.Lib.N78_2Node
 
 set_option autoImplicit false
 noncomputable section
@@ -11,7 +13,8 @@ namespace IGBlueprint
 theorem n78_2 (I : AnnularCut) (p : PairParameters) (hp : p.good)
     (hI : I.marked) (hs : I.separated) (hm : I.outer.matched p) :
     ∀ P Q : Measure DirectedPair, I.twoRules p P → I.twoRules p Q → P = Q := by
-  sorry
+  exact Root782.n78_2 I p hp hI hs hm
+    fun q hq => (n77_3 q 0 0 hq (by norm_num) (by norm_num)).2.2
 
 theorem n78_1 (p : PairParameters) (P : Measure DirectedPair)
     (hp : p.good) (hP : OrderedResampling p P) :
