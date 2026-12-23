@@ -1,7 +1,7 @@
 # ReadingsDown (11.4): notes
 
 Statement to prove: `IGBlueprint.Lib.N11_4ProtectedStroke.ReadingsDown k p`
-(branch `team/s2`, commit fd98e304b54c1d06419d288615cff46052102bfd, IGBlueprint/Lib/N11_4ProtectedRead.lean; the body is `ReadDown`, Lib/N11_4ProtectedStroke.lean l.458).
+(branch `team/s2`, commit 9b2a2af64ec37872313c8672d1b26e40a8da2b2f, IGBlueprint/Lib/N11_4ProtectedRead.lean; the body is `ReadDown`, Lib/N11_4ProtectedStroke.lean l.458).
 No proof line written yet.
 
 Already proved (same sha, axioms propext/choice/Quot.sound):
@@ -26,5 +26,4 @@ Proof on paper (read twice; true for every admissible label):
 Definitions: mTest, middle: IGBlueprint/Labels.lean l.95-110; ArcLabel.uses, localTest, margins: CutRecords.lean l.75-120;
 EndBox.passes, toV, fromV: Tubes.lean l.85-100; front, startEvent: BoxData.lean l.60-70; narrowBox: Lib/N11_4Protected l.70.
 
-Coming change: branch `team/c6`, commit 7f11ad88, adds `center0` to MidChord.Arc (not merged here). It only adds a hypothesis
-to ReadDown; `arr_of_two`/`arrPiece_of` must then supply it (the clause is measurable like center1).
+This commit has the clause `center₀` in `MidChord.Arc` (only one more hypothesis of `ReadDown`); `arrPiece_of` supplies it.

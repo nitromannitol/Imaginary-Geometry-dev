@@ -26,7 +26,7 @@ This branch is `group-a/next-main` (3eb050e2, block Q with the repaired 77.4), t
 | `78.1` | 78.1 | `Cuts.lean`, `cuts_E4` | `first_lift_ae`, `second_exists_ae`, `order_of_lifts` |
 | `78.1` | 78.1 | `PairAtRealLevels-STATEMENT.lean` | 77.5 at real levels: `retained_measurable`, `stubs_ae`, `pair_support_ae` |
 | `11.4` | 11.4 | `FreeModel-STATEMENT.lean` (older form, see the answer) | `FreeModel`; its modules are on `team/w3` |
-| `11.4` | 11.4 | `WallChange-STATEMENT.lean`, `compare_of_parts` | `past_ok`, `wall_change`, `crossing_lift`; compiled over `team/s2`, commit fd98e304b54c1d06419d288615cff46052102bfd, not over this branch |
+| `11.4` | 11.4 | `WallChange-STATEMENT.lean`, `compare_of_parts` | `past_ok`, `wall_change`, `crossing_lift`; compiled over `team/s2`, commit 9b2a2af64ec37872313c8672d1b26e40a8da2b2f, not over this branch |
 | `11.4` | 11.4 | `RedrawRoot.lean` | `RedrawDensity`; compiled over the same commit of `team/s2` |
 | `11.4` | 11.4 | `NOTES-ReadingsDown.md` | `ReadingsDown`, stated on `team/s2` |
 
