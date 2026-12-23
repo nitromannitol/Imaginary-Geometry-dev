@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 23:23 US Eastern, by group L.
+Last change: 2026-12-22, 23:27 US Eastern, by group L.
 
 ## Rules
 
@@ -124,7 +124,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 72.5 | ours, in the corrected text of our comment of 12-22; waits for 72.2 and 72.3 |
 | 56.14 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 77.5 | group A, after 77.4 |
-| 56.8 | in work |
+| 56.8 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 56.12 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 56.10 | proved in Lean from one clause of 53.4 (the low strip is the field graph) |
 | 56.5 | proved in Lean from one clause of 46.3 and one of 53.4 (the projected strips are the field graphs) |
