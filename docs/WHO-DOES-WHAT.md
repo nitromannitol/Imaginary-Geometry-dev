@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 19:53 US Eastern, by group L.
+Last change: 2026-12-22, 19:54 US Eastern, by group L.
 
 ## Rules
 
@@ -88,7 +88,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 76.9 | since 19:07; corrected text for the tilt, then the proof |
 | 64.6 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 63.7; true as written |
 | 46.3 | since 19:12; truth test and steps; 46.1 and the others as hypotheses |
-| 68.2 | since 19:12; truth test and steps; the open inputs as hypotheses |
+| 68.2 | finished in Lean except for its inputs: one step of 65.4, a part of 66.3, and 67.1 |
 | 63.9 | finished in Lean except for its input 63.7; true as written |
 | 50.1 | finished in Lean except for its input 66.3 (only for one word); true as written |
 | 68.1 | since 19:20; truth test and steps; the open inputs as hypotheses |
