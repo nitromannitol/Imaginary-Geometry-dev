@@ -1,5 +1,8 @@
 import IGBlueprint.S51BoundaryData
 import IGBlueprint.HighSlit
+import IGBlueprint.Lib.N51_1Fin
+import IGBlueprint.S35Targets
+import IGBlueprint.S49Root
 
 set_option autoImplicit false
 noncomputable section
@@ -17,6 +20,6 @@ theorem n51_1 (K : ℝ) (w : Word) (e : BoundaryList)
     ∀ U a b f, StripChart f U a b →
       ∀ᵐ g ∂w.field K,
         volume (pt ⁻¹' (U ∩ f '' (boundaryTree K w e g).skeleton)) = 0 := by
-  sorry
+  exact (Lib.N51_1Fin.n51_1_of n35_3 n49_2) K w e hK hw he
 
 end IGBlueprint

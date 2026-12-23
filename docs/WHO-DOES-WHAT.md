@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 01:11 US Eastern, by group L.
+Last change: 2026-12-23, 02:31 US Eastern, by group A.
 
 ## Rules
 
@@ -104,9 +104,9 @@ this is a claim, not a merged proof. The transfer has started.
 | 40.4 | proved in Lean, no open inputs; comes to `main` after your round that changes the import of `S42OccupiedData` |
 | 42.4 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
 | 48.6 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
-| 69.2 | in work; one step open (the walks of a copy trace the banks) |
-| 69.3 | proved in Lean from one step of 69.2 (the banks in the copies), which is in work |
-| 69.4 | proved in Lean from the same step of 69.2; with `J` and `W` given explicitly |
+| 69.2 | no longer in work: not needed, 70.2 is proved without it (proposal of 12-23 to take it out of the goals) |
+| 69.3 | no longer in work: not needed, 70.2 is proved without it (proposal of 12-23 to take it out of the goals) |
+| 69.4 | no longer in work: not needed, 70.2 is proved without it (proposal of 12-23 to take it out of the goals) |
 | 11.1 | proved in Lean for the wider clause of the gates, no inputs; one commit with 11.3 after your round |
 | 51.4 | proved in Lean in the agreed text from 35.3 and the first clause of 50.2, so it follows from 34.4; also proved: almost surely exactly one pair encloses the lift (`n51_4_enc`), so the text is not empty; the field after the cut (`n51_4_field`) from 35.3 alone |
 | 56.1 | proved in Lean from the first clause of 46.3 |
@@ -115,13 +115,13 @@ this is a claim, not a merged proof. The transfer has started.
 | 77.0 | group A (12-22) |
 | 77.4 | group A; the proposed text has our yes (12-22) |
 | 56.4 | proved in Lean from one clause of 53.4 (the low strip is the field graph) |
-| 72.3 | in work; one deterministic step left (the band of the rest of the path at a collision), from 72.2; for K ≥ 8 it also needs 46.1 |
+| 72.3 | finished in Lean except for its input 46.1, which is used only for K ≥ 8; for K < 8 it needs nothing open |
 | 56.6 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 56.11 | proved in Lean in the text of `main`, no inputs (55.1 is not needed); comes after your round |
 | 75.1 | proved in Lean in the text of `main`, no open inputs (74.0 is not needed); comes after your round |
 | 72.2 | proved in Lean from 42.2, in the corrected agreed text |
-| 72.4 | ours; waits for 72.3 |
-| 72.5 | ours, in the corrected text of our comment of 12-22; waits for 72.2 and 72.3 |
+| 72.4 | in work, from 72.3 |
+| 72.5 | in work, from 72.2 and 72.3, in the corrected agreed text |
 | 56.14 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 77.5 | group A, after 77.4 |
 | 56.8 | proved in Lean, no open inputs; comes to `main` with our next transfer |
@@ -131,23 +131,28 @@ this is a claim, not a merged proof. The transfer has started.
 | 71.5 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
 | 71.6 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
 | 71.7 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
-| 12.2 | in work: from 11.4 and seven steps, of which six are proved in Lean |
-| 13.5 | proved in Lean from 12.2 (only its second clause is used) |
+| 12.2 | finished in Lean except for its input 11.4; all seven steps are proved |
+| 13.5 | finished in Lean except for 11.4 (through 12.2) |
 | 71.4 | proved in Lean, no open inputs (53.5 and 71.1 are not needed); comes to `main` with our next transfer |
 | 71.3 | proved in Lean from one part of 66.3, so from 34.4, with the corrected `oppositeBank`; 70.2 and 71.1 are not needed |
 | 56.13 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 46.1 (piece `arc_noise`) | proved in Lean, word for word, no open inputs; comes as a branch |
 | 72.11 | proved in Lean, no open input, in the corrected agreed text |
 | 72.0 | in work, in the corrected agreed text |
-| 14.1 (uniqueness, `htests`) | in work (from the single transition of 11.4) |
-| 71.2 | proved in Lean from 71.1 and 35.3, with one sign corrected in `projectionValue` (see the issue) |
+| 14.1 (uniqueness, `htests`) | in work: reduced to the transition `Trans11_4In` and the step `Overlap`; the cover is proved in Lean |
+| 71.2 | finished in Lean except for 46.1 (through 71.1); no dimension theorem is used |
 | 14.4 | we take it; begins when 14.1 is reduced to one step of 11.4 |
-| 74.3 | we take it, with 76.6 and 76.7; begins on top of the second commit |
-| 76.6 | we take it, after 74.3 |
-| 76.7 | we take it, after 76.6 |
-| 70.2 (mirror step `hflip`) | in work |
-| 77.4 (chart of the annulus) | in work, in the words of group A; the two lemmas on the tips are proved in Lean |
+| 74.3 | finished in Lean except for its inputs 53.5 (which waits only for 46.1) and 74.0; 74.2 is not needed |
+| 76.6 | finished in Lean except for its inputs 74.0 and 74.3; 74.2 is not needed |
+| 76.7 | finished in Lean except for its input 74.0; 74.2, 74.3 are not needed |
+| 70.2 | proved in Lean from 66.3 and 42.2 alone, in the text of `main`; the mirror step and the clauses for 69.4 are not needed; comes with our next transfer |
+| 77.4 (chart of the annulus and the two tips) | proved in Lean, compiled on top of `main`; comes with our present transfer (`Lib/N77_4FinCht.lean`) |
 | 77.5 (coordinate ray of a curve that may touch itself) | proved in Lean, in the words of group A; comes to `main` with our present transfer |
+| 71.1 | finished in Lean except for 46.1 (through 53.5) |
+| 76.8 | our text for the last clause is proposed on the issue |
+| 14.1, transition `Trans11_4In` | in work (with the yes of group A, 12-23) |
+| 70.1 | not needed: 70.2 is proved without it (proposal of 12-23 to take it out of the goals) |
+| 76.2, 76.3, 76.4, 76.5 | not needed: used by no other result (proposal of 12-23 to take them out of the goals) |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
@@ -161,20 +166,20 @@ have the files if it wants them.
 |---|---|
 | 34.3 | on `main` since 22 December, proved from its inputs in the wording of `main` |
 | 34.4 | on `main` since 23 December; rests on three of the named external theorems |
-| 35.1 | in work since 22 December, from its inputs in the wording of `main` (34.5 is still open there) |
+| 35.1 | proved from its inputs in the wording of `main`, compiled; of these only 34.5 is not yet proved on `main`; comes with the next joint round |
 | 36.3 | proved from 36.2 in the wording of `main`; compiled, comes with our next round |
-| 46.1 | in work since 22 December; proved from three statements on the two regular arms, all three in work; `arc_noise` is proved by group L and goes in with our files |
+| 46.1 | proved from its cited nodes in the wording of `main`, compiled; of these only 40.4 is not yet proved on `main`, it comes with the first part of group L; `arc_noise` is proved by group L and goes in with our files |
 | 11.4 | in work since 22 December; with the wider gates of 11.1 and 11.3 as hypotheses until they are on `main` |
 | 14.1 | the existence at `κ = 4` is proved and comes with our next round; the uniqueness is with group L |
-| 70.1 | begun 22 December; proved from one hypothesis, the journey of 69.3 and 69.4 of group L with the clauses named in the issue |
-| 70.2 | begun 22 December; proved from the same hypothesis as 70.1 (for both alphabets), the added clause of 69.1 and the mirror step, all with group L |
+| 70.1 | not in work: postponed by both groups on 23 December, 70.2 is proved without it; still counted as open |
+| 70.2 | with group L, who proved it from 66.3 and 42.2; our work on it has ended |
 | 74.2 | proved from 74.0 in the wording of `main`; comes with our next round |
-| 77.0 | begun 23 December, in the wording of `main` |
-| 77.4 | begun 23 December, in the text both groups agreed on; the chart of the annulus is with group L |
-| 77.5 | after 77.4, with the corrected `retainedPair` and `singleEnds`: the laws of the pairs; the coordinate ray is with group L |
-| 76.4 | begun 23 December, from 76.3 as a hypothesis |
-| 76.3 | we take it, after 77.0 |
-| 76.5 | we take it, after 76.4 |
+| 77.0 | in work since 23 December: the clause on dilations and the last clause are proved, the latter from 81.1 and two facts on the canonical pair (asked of group L); that common variables are constant waits for the corrected section 79 |
+| 77.4 | in work since 23 December, in the text both groups agreed on: the second half is proved over the corrected records of section 78, the first half is reduced to steps in work; not in the next round |
+| 77.5 | in work since 23 December, with the corrected `retainedPair` and `singleEnds`: reduced to the laws of the pairs; the coordinate ray and `lifts_ordered` are with group L; comes after 77.4 |
+| 76.4 | not in work: postponed by both groups on 23 December; still counted as open |
+| 76.3 | not in work: postponed by both groups on 23 December; still counted as open |
+| 76.5 | not in work: postponed by both groups on 23 December; still counted as open |
 | 29.10 | we take it, after 77.4, from 76.6 as a hypothesis |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |
 

@@ -1,5 +1,8 @@
 import IGBlueprint.S48BlockData
 import IGBlueprint.HighSlit
+import IGBlueprint.Lib.N48_1Fin
+import IGBlueprint.S34Cells
+import IGBlueprint.S36Jordan
 
 set_option autoImplicit false
 noncomputable section
@@ -19,6 +22,6 @@ theorem n48_1 {Ω : Type} [MeasurableSpace Ω] (K : ℝ) (P : Measure Ω)
     (hr : ordinarySample P (.plane (period (dual K))) (dual K) z (-π/2) h R) :
     realCritical K ∧
     lowerLaw K P z (wallData L R) (wallSection (dual K) L h) (ordinaryContour (dual K) ∘ h) := by
-  sorry
+  exact (Lib.N48_1Fin.dev48_1_of n34_4 n36_2) K P z h L R hk hp hl hr
 
 end IGBlueprint

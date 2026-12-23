@@ -2,6 +2,9 @@ import IGBlueprint.S51TourData
 import IGBlueprint.BoundaryTour
 import IGBlueprint.S35Targets
 import IGBlueprint.Lib.N51_2Fin
+import IGBlueprint.Lib.N51_3Fin
+import IGBlueprint.S36Jordan
+import IGBlueprint.S49Root
 
 set_option autoImplicit false
 noncomputable section
@@ -25,6 +28,6 @@ theorem n51_3 (K : ℝ) (w : Word) (hK : narrow K) (hw : w.twoEnded K) :
     toursBoundary K w (treeFill K w) ∧
     (∀ G, toursBoundary K w G → G =ᵐ[w.field K] treeFill K w) ∧
     (w.filling K → treeFill K w =ᵐ[w.field K] insertedFill K w) := by
-  sorry
+  exact (Lib.N51_3Fin.n51_3_of n36_2 n35_3 n49_2) K w hK hw
 
 end IGBlueprint
