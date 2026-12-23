@@ -161,13 +161,23 @@ theorem crossing_of_lifts {I : AnnularCut} (hm : 0 < I.modulus)
     (hbase : ∀ u ∈ Ioc (0:ℝ) 1, ∀ y ∈ Icc (I.force - fullTurn) I.force,
       β₁ u ≠ (y : ℂ) * Complex.I)
     (hord : Ordering I β₁ β₂) :
-    ∃ B : DirectedPair, I.crossing B ∧ logCrossing I false X₁ B.1 ∧ logCrossing I true X₂ B.2 ∧
+    ∃ B : DirectedPair, I.crossing B ∧ pole ∉ B.1.trace ∧ pole ∉ B.2.trace ∧
+      logCrossing I false X₁ B.1 ∧ logCrossing I true X₂ B.2 ∧
       (let A := B.1.map (I.logPoint ∘ value)
        let A' := B.2.map (I.logPoint ∘ value)
        let C := I.outer.append (A, A')
        C.1 = X₁.after (X₁.through {A.start}) ∧ C.2 = X₂.after (X₂.through {A'.start})) := by
   obtain ⟨s1, st1, fin1, tr1, ft1, off1, map1, ran1⟩ := liftCurve_props hm h₁
-  obtain ⟨s2, st2, fin2, tr2, ft2, off2, map2, -⟩ := liftCurve_props hm h₂
+  obtain ⟨s2, st2, fin2, tr2, ft2, off2, map2, ran2⟩ := liftCurve_props hm h₂
+  have nopole : ∀ (s : Bool) (β : ℝ → ℂ), (liftCurve β).start = I.start s →
+      (liftCurve β).trace \ {(liftCurve β).start} ⊆ (fun u => pt (β u)) '' Ioc 0 1 →
+      pole ∉ (liftCurve β).trace := by
+    intro s β hst hran hp
+    by_cases h : pole = (liftCurve β).start
+    · rw [hst] at h
+      exact OnePoint.infty_ne_coe _ h
+    · obtain ⟨u, -, e⟩ := hran ⟨hp, h⟩
+      exact OnePoint.coe_ne_infty _ e
   have I0 : (0:ℝ) ∈ Icc (0:ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have run1 : X₁.run a₁ = startPt I false := by
     have := h₁.reads 0 I0
@@ -179,7 +189,8 @@ theorem crossing_of_lifts {I : AnnularCut} (hm : 0 < I.modulus)
     exact this.symm
   have edge : ∀ (s : Bool) (β : ℝ → ℂ), (β 1).re = I.modulus → pt (β 1) ∈ I.oneEdge :=
     fun _ β h => ⟨β 1, h, rfl⟩
-  refine ⟨(liftCurve β₁, liftCurve β₂), ⟨⟨fun s => ?_, ?_, hord⟩, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
+  refine ⟨(liftCurve β₁, liftCurve β₂), ⟨⟨fun s => ?_, ?_, hord⟩, ?_, ?_⟩,
+    nopole false β₁ st1 ran1, nopole true β₂ st2 ran2, ?_, ?_, ?_, ?_⟩
   · cases s
     · exact ⟨s1, st1, fin1 ▸ edge false β₁ h₁.finish, tr1, ft1, off1⟩
     · exact ⟨s2, st2, fin2 ▸ edge true β₂ h₂.finish, tr2, ft2, off2⟩
