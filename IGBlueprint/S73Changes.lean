@@ -1,6 +1,7 @@
 import IGBlueprint.S73ChangesData
 import IGBlueprint.S23
 import IGBlueprint.LogDriving
+import IGBlueprint.Lib.N73_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -23,6 +24,6 @@ theorem n73_1 (q ρ₀ μ₀ ρ₁ μ₁ : ℝ) (hq : 0 < q ∧ q < 4)
       ∀ Q : ℕ → Measure Curve, (∀ n, IsProbabilityMeasure (Q n) ∧
         (Q n).map invertedReverse = Q n) → uniformlyL2 Q H →
           (wpTrace q ρ₁ μ₁).map invertedReverse = wpTrace q ρ₁ μ₁ := by
-  sorry
+  exact Lib.N73_1Fin.n73_1 q ρ₀ μ₀ ρ₁ μ₁ hq h₀ h₁ h
 
 end IGBlueprint

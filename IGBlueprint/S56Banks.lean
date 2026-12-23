@@ -1,4 +1,5 @@
 import IGBlueprint.S56BanksData
+import IGBlueprint.Lib.N56_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -16,7 +17,7 @@ theorem n56_3 {Ω : Type} [MeasurableSpace Ω] (p : Seed) (P : Measure Ω)
       let a := sheets p (θ 0) (γ x 0) i
       let b := sheets p (θ 1) (γ x 1) j
       a.chartLaw p.q b ∧ b.chartLaw p.q a := by
-  sorry
+  exact Lib.N56_3Fin.n56_3 p P θ h γ hp hk hg
 
 /-- 56.14. For the physical plus logarithm the disk coordinate
 is minus the exterior superscript. No use of a dimension formula
