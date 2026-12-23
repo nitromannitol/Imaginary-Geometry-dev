@@ -81,4 +81,5 @@ Four files which need nothing but `main` at `a156514c` (no words of 78.1 or 79.1
 | `78.1` | 78.1 | `Pockets.lean`: `IGBlueprint.E3.pocket_reach`, `pocket_before` | both; deterministic |
 | `78.1` | 78.1 | `PocketHelp.lean`, lemmas about pockets and touching translates | nothing: no `sorry`; use what you need for `Pockets.lean` |
 | `78.1` | 78.1 | `CellPositive.lean`: `IGBlueprint.E3.cell_positive` | the theorem, from 77.4 |
-| `79.1` | 79.1 | `Line2Contacts.lean`: `IGBlueprint.Line2Contacts.lineOneArcT`, `touchOrderB`, `pocketUsual`, `pocketUsualLow` | all four; read on paper by a second reader for the three ranges of `κ` |
+| `79.1` | 79.1 | `Line2Contacts.lean`: `IGBlueprint.Line2Contacts.lineOneArcT`, `touchOrderB`, `pocketUsual`, `pocketUsualLow` | all four, now proved by the leobon12 group (`N79_1DkxEnd`); read on paper by a second reader for the three ranges of `κ` |
+| `79.1` | 79.1 | `Line2Meet.lean`: `IGBlueprint.Line2Meet.meetOn2Line` | the one statement; it needs `main` at `a156514c` alone, its definitions are copies of those above it in the root of 79.1; read on paper by a second reader |
