@@ -140,11 +140,10 @@ theorem norm_fderiv_liftD_le {B : NNReal} (hB : ∀ x, ‖deriv Real.smoothTrans
         mul_le_mul_of_nonneg_left hi (by positivity)
     _ = 2 * ((n : ℝ) + 1) := by ring
 
-theorem exists_fderiv_cutD {G : ℂ → ℝ} (hG : DiskCut W G) :
-    ∃ C : ℝ, ∀ n z, ‖fderiv ℝ (cutD G n) z‖ ≤ C := by
-  obtain ⟨B, hB⟩ := exists_deriv_bound_st
-  obtain ⟨M, hM0, hM⟩ := hG.bound
-  refine ⟨M * 4 * B + M, fun n z => ?_⟩
+theorem norm_fderiv_cutD_le {G : ℂ → ℝ} (hG : DiskCut W G) {B : NNReal}
+    (hB : ∀ x, ‖deriv Real.smoothTransition x‖₊ ≤ B) {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ z ∈ ball (0 : ℂ) 1, |G z| ≤ M * rho z ∧ ‖fderiv ℝ G z‖ ≤ M) (n : ℕ) (z : ℂ) :
+    ‖fderiv ℝ (cutD G n) z‖ ≤ M * 4 * B + M := by
   by_cases h0 : ((n : ℝ) + 1) * rho z - 1 < 0
   · rw [(eventually_cutD_zero G h0).fderiv_eq, fderiv_const_apply, norm_zero]
     positivity
@@ -180,6 +179,12 @@ theorem exists_fderiv_cutD {G : ℂ → ℝ} (hG : DiskCut W G) :
   · rw [norm_smul, Real.norm_eq_abs]; exact key
   · rw [norm_smul, Real.norm_eq_abs]
     exact (mul_le_of_le_one_left (norm_nonneg _) (abs_liftD_le n z)).trans hdG
+
+theorem exists_fderiv_cutD {G : ℂ → ℝ} (hG : DiskCut W G) :
+    ∃ C : ℝ, ∀ n z, ‖fderiv ℝ (cutD G n) z‖ ≤ C := by
+  obtain ⟨B, hB⟩ := exists_deriv_bound_st
+  obtain ⟨M, hM0, hM⟩ := hG.bound
+  exact ⟨M * 4 * B + M, fun n z => norm_fderiv_cutD_le hG hB hM0 hM n z⟩
 
 theorem eventually_cutD_eq (G : ℂ → ℝ) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
     ∃ N : ℕ, ∀ n, N ≤ n → cutD G n =ᶠ[𝓝 z] G := by
