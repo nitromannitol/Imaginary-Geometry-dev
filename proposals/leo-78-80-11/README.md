@@ -82,7 +82,9 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `redrawPiecesC`, `open_trace` | `N11_4RdmTop` |
 | steps of the redrawn chord: `nearStep` (close laws from the piece of the band seen from the gate), `okStepS`, `facFull`, `okPart_used`, `agreeStep` | `N11_4RnrTop`, `N11_4RokStep`, `N11_4RfcFin`, `N11_4Rdm2Okp`, `N11_4RdpAgr` |
 | `roomStmt`: the room of the arrival, for labels with `Kept` | `N11_4RrdRoot` |
-| **`redrawForK_two`: `RedrawFor AdmUsedK`** from `MiddleTrimAt .redraw` and two statements about the middle in work here, `NearOrd` and `TwinPartB`. **The departure (`depPartS`) and the arrival (`goodStepS`, `arrPartS_of_good`) are proved** | `N11_4RdzTwo`, `N11_4RdpFin`, `N11_4RgdTop`, `N11_4RmtRoot` |
+| **`redrawForK_of_mid`: `RedrawFor AdmUsedK`** from `MiddleTrimAt .redraw` (its words are being repaired) and `NearOrd` (in work here). **The departure (`depPartS`), the arrival (`goodStepS`, `arrPartS_of_good`) and `twinPartB` are proved** | `N11_4RtwFin`, `N11_4RdpFin`, `N11_4RgdTop`, `N11_4RmtRoot` |
+| **`joinPart`: the test and the record of a walk of a side**, for both walks, one of the four parts of `WalkFor AdmUsedK` (`walkFor_of_open`); the other three are in work here | `N11_4SdjFin`, `N11_4SdeMid` |
+| for `LinesLocal`: `greenStep` (`JoinReadStep`), `realStep` (`ContMergeStep`) | `N78_MsgFin`, `N78_Mrl` |
 | **a wish, statement only:** `MiddleTrimAt`, the middle comparison with an alternative chord which sees only the record of the flanks | `N11_4Rdm2Wish` |
 | `densityRecord` (also proved by you) | `N11_4DnsTop` |
 
