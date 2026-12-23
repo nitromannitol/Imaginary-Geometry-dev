@@ -94,7 +94,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 63.8 | finished in Lean except for its input 63.7; true as written |
 | 53.1 | corrected form (clause freshDomain); assembly and six steps proved, five steps in work |
 | 77.1 | in work again since 20:58; first the easy direction (canonical pairs satisfy the corrected resampling property), with the agreed definitions of 77.2 |
-| 53.2 | since 20:11; from 53.1 |
+| 53.2 | finished in Lean except for its input 53.1 (last clause) |
 | 53.3 | since 20:10; from 46.2, 46.3, 50.2, 53.1, 53.2 as hypotheses |
 | 69.1 | since 20:45; from 40.4, 42.4, 51.4, 65.4 and parts of 66.3 as hypotheses |
 | 68.4 | since 20:46; from 51.3, 64.7, 67.1, 68.1, 68.3 as hypotheses |
