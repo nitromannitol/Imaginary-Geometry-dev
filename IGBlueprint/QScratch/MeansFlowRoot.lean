@@ -1228,12 +1228,57 @@ theorem bad_measurable (hp : p.good) (second : Bool) (τ : Measure (AnnularCut �
             s w = lowest (badStrip w.1 (heldValue p w.1 w.2 second))) := by
   sorry
 
-/-- The success laws of a true decoration have moving laws (`moving_law`, for a decoration with the true marks). -/
+/-- The moving law for a true decoration with a measurable field. This is the moving path of `moving_law`, read for every
+true decoration: in the lane of the decoration it is `movingLaw_of_cross` applied to `cross_law` and `held_free`
+(78.1/PiecesMove.lean). -/
+theorem moving_of_true (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (hf : Measurable δ.field) (ht : TrueData p P δ) (J : Measure DirectedPair)
+    (hJ : J = P) (e : Exp) (S : Source p J e) (D : ℝ) (hae : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) :
+    ∃ ρ κ, MovingLaw p (S.R δ u D) j ρ κ := by
+  sorry
+
+/-- The success laws of a true decoration have moving laws. The field of the decoration does not enter a moving law, so
+it can be taken to be zero. -/
 theorem moving_exists (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
     (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
     (S : Source p J e) (D : ℝ) (hae : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) :
     ∃ ρ κ, MovingLaw p (S.R δ u D) j ρ κ := by
-  sorry
+  classical
+  set δ0 : Decor := ⟨δ.dec, fun _ => 0⟩ with hδ0
+  set g : OuterTrial → OuterTrial := fun x => if x.test = true then withField 0 x else x with hg
+  have hgm : Measurable g :=
+    Measurable.ite measurableSet_trial_test (measurable_withField measurable_const measurable_id) measurable_id
+  have htr : S.trial δ0 u D = g ∘ S.trial δ u D := by
+    funext ω
+    change trialMap e δ0 u D (S.X ω) (S.Γ ω) (S.U ω) = g (trialMap e δ u D (S.X ω) (S.Γ ω) (S.U ω))
+    unfold trialMap
+    by_cases h : Succeeds e δ u D (S.X ω) (S.Γ ω)
+    · have h0 : Succeeds e δ0 u D (S.X ω) (S.Γ ω) := h
+      rw [dif_pos h, dif_pos h0]
+      rfl
+    · have h0 : ¬ Succeeds e δ0 u D (S.X ω) (S.Γ ω) := h
+      rw [dif_neg h, dif_neg h0]
+      rfl
+  have hae0 : AEMeasurable (S.trial δ0 u D) S.μ := htr ▸ hgm.comp_aemeasurable hae
+  obtain ⟨ρ, κ, hρ, hκ, hκm, hlaw, hflow⟩ :=
+    moving_of_true p P hp hP u hu δ0 hm measurable_const ht J hJ e S D hae0 j
+  refine ⟨ρ, κ, hρ, hκ, hκm, fun A B hA hB => ?_, hflow⟩
+  rw [← hlaw A B hA hB]
+  have hR : S.R δ0 u D = (S.R δ u D).map g := by
+    unfold Source.R
+    rw [htr, AEMeasurable.map_map_of_aemeasurable hgm.aemeasurable hae]
+  have hE : MeasurableSet {x : OuterTrial | (seenOf j x ∈ A ∧ pr x.crossing (!j) ∈ B) ∧ x.test = true} :=
+    (((measurable_seenOf j) hA).inter (((measurable_pr (!j)).comp measurable_trial_crossing) hB)).inter
+      measurableSet_trial_test
+  rw [hR, Measure.map_apply hgm hE]
+  congr 1
+  ext x
+  by_cases h : x.test = true
+  · have e1 : g x = withField 0 x := if_pos h
+    rw [mem_preimage, e1]
+    rfl
+  · have e1 : g x = x := if_neg h
+    rw [mem_preimage, e1]
 
 /-- The moving crossing passes through a fixed point of the strip or of the bank, other than its start, only where
 the held crossing and its shift meet. -/
