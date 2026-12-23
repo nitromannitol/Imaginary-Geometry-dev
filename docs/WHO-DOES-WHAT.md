@@ -84,7 +84,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 81.3 | proved in Lean with the agreed `CircleBrownian`, no open inputs; waits for the corrected text on `main` |
 | 76.9 | proved in Lean in the agreed text, no open inputs; waits for the corrected text on `main` |
 | 64.6 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 63.7; true as written |
-| 46.3 | assembly and three steps proved; four steps in work by three workers; 46.1 is taken as a hypothesis |
+| 46.3 | proved from two steps, both in work (change of the field inside the domain of zero; conditional mean at a visit) |
 | 68.2 | finished in Lean except for its inputs: one step of 65.4, a part of 66.3, and 67.1 |
 | 63.9 | finished in Lean except for its input 63.7; true as written |
 | 50.1 | finished in Lean except for its input 66.3 (only for one word); true as written |
