@@ -222,29 +222,31 @@ theorem exp_eq_near {a b c : ℂ} (ha : ‖a - c‖ < 1) (hb : ‖b - c‖ < 1)
   rw [hn, h3]; simp
 
 /-- Two real points of an injective curve with one image have different boundary points. -/
-theorem sep_of_charts {q G : ℂ → ℂ} (hqi : InjOn q H) (hqc : ContinuousOn q {z | 0 ≤ z.im})
-    {x x' : ℝ} (hxx : x ≠ x') (hq : q x = q x') {r r' : ℝ} {φ ψ : ℂ → ℂ}
+theorem sep_of_charts {q G : ℂ → ℂ} {z₀ : ℂ} (hz₀ : 0 < z₀.im) (hqi : InjOn q (H \ {z₀}))
+    {x x' : ℝ} (hqx : ContinuousWithinAt q {z | 0 ≤ z.im} x)
+    (hqx' : ContinuousWithinAt q {z | 0 ≤ z.im} x') (hxx : x ≠ x') (hq : q x = q x') {r r' : ℝ} {φ ψ : ℂ → ℂ}
     (hφ : DiskPiece φ r) (hψ : DiskPiece ψ r')
     (hG : ∀ w ∈ halfDisk r, G (φ w) = Complex.exp (q (w + x)))
     (hG' : ∀ w ∈ halfDisk r', G (ψ w) = Complex.exp (q (w + x')))
     (h0 : φ 0 = ψ 0) : False := by
   set d := |x - x'| with hd
   have hd0 : 0 < d := abs_pos.2 (sub_ne_zero.2 hxx)
-  have hsmall : ∀ (y : ℝ), ∃ δ > 0, ∀ w : ℂ, 0 ≤ w.im → ‖w‖ < δ → ‖q (w + y) - q y‖ < 1 := by
-    intro y
-    have hy : (y : ℂ) ∈ {z : ℂ | 0 ≤ z.im} := by simp
-    obtain ⟨δ, hδ, h⟩ := Metric.continuousWithinAt_iff.1 (hqc _ hy) 1 one_pos
+  have hsmall : ∀ (y : ℝ), ContinuousWithinAt q {z | 0 ≤ z.im} y → ∃ δ > 0, ∀ w : ℂ, 0 ≤ w.im → ‖w‖ < δ → ‖q (w + y) - q y‖ < 1 := by
+    intro y hy
+    obtain ⟨δ, hδ, h⟩ := Metric.continuousWithinAt_iff.1 hy 1 one_pos
     refine ⟨δ, hδ, fun w hw hwd => ?_⟩
     rw [← dist_eq_norm]
     exact h (x := w + y) (by simpa using hw) (by simpa [dist_eq_norm] using hwd)
-  obtain ⟨δ₁, hδ₁, h₁⟩ := hsmall x
-  obtain ⟨δ₂, hδ₂, h₂⟩ := hsmall x'
-  set δ := min (min δ₁ r) (d / 2) with hδ
-  set δ' := min (min δ₂ r') (d / 2) with hδ'
-  have hδ0 : 0 < δ := lt_min (lt_min hδ₁ hφ.pos) (by linarith)
-  have hδ0' : 0 < δ' := lt_min (lt_min hδ₂ hψ.pos) (by linarith)
-  have hδr : δ ≤ r := (min_le_left _ _).trans (min_le_right _ _)
-  have hδr' : δ' ≤ r' := (min_le_left _ _).trans (min_le_right _ _)
+  obtain ⟨δ₁, hδ₁, h₁⟩ := hsmall x hqx
+  obtain ⟨δ₂, hδ₂, h₂⟩ := hsmall x' hqx'
+  set δ := min (min (min δ₁ r) z₀.im) (d / 2) with hδ
+  set δ' := min (min (min δ₂ r') z₀.im) (d / 2) with hδ'
+  have hδ0 : 0 < δ := lt_min (lt_min (lt_min hδ₁ hφ.pos) hz₀) (by linarith)
+  have hδ0' : 0 < δ' := lt_min (lt_min (lt_min hδ₂ hψ.pos) hz₀) (by linarith)
+  have hδr : δ ≤ r := (min_le_left _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hδr' : δ' ≤ r' := (min_le_left _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hδz : δ ≤ z₀.im := (min_le_left _ _).trans (min_le_right _ _)
+  have hδz' : δ' ≤ z₀.im := (min_le_left _ _).trans (min_le_right _ _)
   have han : AnalyticAt ℂ φ 0 :=
     hφ.diff.analyticAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hφ.pos))
   have hopen : φ '' Metric.ball 0 δ ∈ 𝓝 (φ 0) := by
@@ -288,19 +290,30 @@ theorem sep_of_charts {q G : ℂ → ℂ} (hqi : InjOn q H) (hqc : ContinuousOn 
   have hval : Complex.exp (q (w + x)) = Complex.exp (q (w' + x')) := by
     rw [← hG w ⟨him, hwr⟩, ← hG' w' ⟨him', hw'r⟩, hww]
   have hn1 : ‖q (w + x) - q x‖ < 1 :=
-    h₁ w him.le (hwn.trans_le ((min_le_left _ _).trans (min_le_left _ _)))
+    h₁ w him.le (hwn.trans_le
+      ((min_le_left _ _).trans ((min_le_left _ _).trans (min_le_left _ _))))
   have hn2 : ‖q (w' + x') - q x‖ < 1 := by
     rw [hq]
-    exact h₂ w' him'.le (hnw' ▸ htδ.trans_le ((min_le_left _ _).trans (min_le_left _ _)))
+    exact h₂ w' him'.le (hnw' ▸ htδ.trans_le
+      ((min_le_left _ _).trans ((min_le_left _ _).trans (min_le_left _ _))))
   have heq : w + (x : ℂ) = w' + x' :=
-    hqi (show 0 < (w + (x : ℂ)).im by simpa using him)
-      (show 0 < (w' + (x' : ℂ)).im by simpa using him') (exp_eq_near hn1 hn2 hval)
+    by
+    have hne : ∀ (u : ℂ) (y : ℝ), u.im < z₀.im → u + y ≠ z₀ := fun u y hu e => by
+      have h1 := congrArg Complex.im e
+      simp only [Complex.add_im, Complex.ofReal_im, add_zero] at h1
+      exact hu.ne h1
+    exact hqi ⟨show 0 < (w + (x : ℂ)).im by simpa using him,
+        hne w x (((le_abs_self _).trans (Complex.abs_im_le_norm w)).trans_lt (hwn.trans_le hδz))⟩
+      ⟨show 0 < (w' + (x' : ℂ)).im by simpa using him',
+        hne w' x' (((le_abs_self _).trans (Complex.abs_im_le_norm w')).trans_lt
+          (hnw' ▸ htδ.trans_le hδz'))⟩ (exp_eq_near hn1 hn2 hval)
   have h1 : (x : ℂ) - x' = w' - w := by linear_combination heq
   have h2 : d ≤ ‖w'‖ + ‖w‖ := by
     have h3 := norm_sub_le w' w
     rw [← h1, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs] at h3
     exact h3
   have h4 : δ ≤ d / 2 := min_le_right _ _
+  -- the two points are too close together
   have h5 : δ' ≤ d / 2 := min_le_right _ _
   linarith [hnw' ▸ htδ]
 

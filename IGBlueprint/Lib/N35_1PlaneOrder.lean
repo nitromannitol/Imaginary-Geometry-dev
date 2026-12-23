@@ -141,19 +141,24 @@ theorem contour_order (h32_2 : type_of% @IGBlueprint.n32_2) (k : ℝ) (hk : flow
   exact ⟨fun h => h.2, fun h => ⟨hij, h⟩⟩
 
 /-- **The order of the visits of the entrance ray is the order of the ports.** The marks are the
-inverses of entries `σ i` of a dense list, and `L` is the tree of that list in the field. -/
+inverses of entries `σ i` of a dense list, and `L` is the tree of that list in the field. The
+port also tells whether the ray visits the first mark before the second one. -/
 theorem entrance_order (h32_2 : type_of% @IGBlueprint.n32_2)
     (h34_5 : type_of% @IGBlueprint.n34_5) (z : SeedList) (hz : distinctDense z) (σ : ℕ → ℕ)
     (hσ : Function.Injective σ) :
     ∃ (L : PlaneField → Tree) (X : PlaneField → PlaneRay),
-      planeSamples 2 (Real.pi/2) (Background.plane (period 2)).law z id L ∧
+      (∀ i, RaySample (.plane (period 2)) (Seed.flow 2 0 0) (Background.plane (period 2)).law
+        (z i) (Real.pi/2) id (fun x => L x i)) ∧
       HasLawOn (Background.plane (period 2)).law
         (fun x => (X x, invertedField (ordinaryInversion 2)
           (reduceField (ordinaryInversion 2).r (moveField ⊤ 0 0 x))))
         (entrance (ordinaryInversion 2)) ∧
-      ∀ᵐ x ∂(Background.plane (period 2)).law, ∀ i j, i ≠ j → ∀ s t : ℝ,
-        (X x).η s = (z (σ i))⁻¹ → (X x).η t = (z (σ j))⁻¹ →
-        (s < t ↔ port 2 (Real.pi/2) z (L x) (σ i) (σ j) = 0) := by
+      ∀ᵐ x ∂(Background.plane (period 2)).law, ∀ i j, i ≠ j →
+        (∀ s t : ℝ, (X x).η s = (z (σ i))⁻¹ → (X x).η t = (z (σ j))⁻¹ →
+          (s < t ↔ port 2 (Real.pi/2) z (L x) (σ i) (σ j) = 0)) ∧
+        (((∃ s, (X x).η s = (z (σ i))⁻¹) ∨ ∃ s, (X x).η s = (z (σ j))⁻¹) →
+          (port 2 (Real.pi/2) z (L x) (σ i) (σ j) = 0 ↔
+            ∃ s, (X x).η s = (z (σ i))⁻¹ ∧ ∀ t ≤ s, (X x).η t ≠ (z (σ j))⁻¹)) := by
   have hk2 : flowing 2 := (N34_3.Parameters 2 (by norm_num) le_rfl).1
   have hper : (Seed.flow 2 0 0).r = period 2 := (N34_3.Parameters 2 (by norm_num) le_rfl).2.2.1
   set s := Seed.flow 2 0 0 with hs
@@ -193,9 +198,9 @@ theorem entrance_order (h32_2 : type_of% @IGBlueprint.n32_2)
   have ht : WholeTrees 2 P z id (fun x i => YL i x) (fun x i => YR i x) :=
     ⟨hz, ⟨hk2, hfit, inferInstance, hh, fun i => hYL i⟩,
       ⟨hk2, hfit, inferInstance, hh, fun i => hYR i⟩⟩
-  refine ⟨fun x i => YL i x, X, ht.2.1, hX, ?_⟩
+  refine ⟨fun x i => YL i x, X, fun i => hYL i, hX, ?_⟩
   filter_upwards [hmarks, hae, contour_order h32_2 2 hk2 P z id _ _ ht]
-    with x hm hx hco i j hij s t hs htt
+    with x hm hx hco i j hij
   have hmono : StrictMonoOn (e x).A (e x).I := hx.2.2.2 (by
     change (8 : ℝ) ≤ 16 / 2
     norm_num)
@@ -224,9 +229,63 @@ theorem entrance_order (h32_2 : type_of% @IGBlueprint.n32_2)
         {(ordinaryContour 2 x).through (z l)} := hm l
     rw [h4] at h3
     exact ⟨t, ht, htu, h3⟩
-  obtain ⟨s', hs', hsa, hs2⟩ := key s _ hs
-  obtain ⟨t', ht', htb, ht2⟩ := key t _ htt
-  rw [← hsa, ← htb, hmono.lt_iff_lt hs' ht', hs2, ht2]
-  exact hco _ _ (hσ.ne hij)
+  set ti := (ordinaryContour 2 x).through (z (σ i)) with hti
+  set tj := (ordinaryContour 2 x).through (z (σ j)) with htj
+  have hmark : ∀ l, (ordinaryContour 2 x).η ((ordinaryContour 2 x).through (z l)) = z l := by
+    intro l
+    have h : (ordinaryContour 2 x).through (z l) ∈ (ordinaryContour 2 x).η ⁻¹' ({z l} : Set ℂ) := by
+      rw [show (ordinaryContour 2 x).η ⁻¹' ({z l} : Set ℂ) =
+        {(ordinaryContour 2 x).through (z l)} from hm l]
+      rfl
+    exact h
+  have hvisit : ∀ l, (ordinaryContour 2 x).through (z l) ∈ (e x).I →
+      (X x).η ((e x).A ((ordinaryContour 2 x).through (z l))) = (z l)⁻¹ := by
+    intro l h
+    rw [hval _ h, hmark]
+  have huniq : ∀ s l, (X x).η s = (z l)⁻¹ →
+      (ordinaryContour 2 x).through (z l) ∈ (e x).I ∧
+        s = (e x).A ((ordinaryContour 2 x).through (z l)) := by
+    intro s l hs
+    obtain ⟨t, ht, hta, ht2⟩ := key s l hs
+    rw [← ht2]
+    exact ⟨ht, hta.symm⟩
+  have hne : ti ≠ tj := by
+    intro h
+    have h' : z (σ i) = z (σ j) := by
+      rw [← hmark (σ i), ← hmark (σ j), ← hti, ← htj, h]
+    exact hij (hσ (hz.2 h'))
+  have hport : ti < tj ↔ port 2 (Real.pi/2) z (fun k => YL k x) (σ i) (σ j) = 0 :=
+    hco _ _ (hσ.ne hij)
+  refine ⟨fun s t hs htt => ?_, fun hvis => ?_⟩
+  · obtain ⟨hs1, rfl⟩ := huniq s _ hs
+    obtain ⟨ht1, rfl⟩ := huniq t _ htt
+    rw [hmono.lt_iff_lt hs1 ht1]
+    exact hport
+  change port 2 (Real.pi/2) z (fun k => YL k x) (σ i) (σ j) = 0 ↔ _
+  rw [← hport]
+  have hdown : ∀ u v : ℝ, u ∈ (e x).I → v ∉ (e x).I → u < v := by
+    intro u v hu hv
+    rw [hI] at hu hv
+    exact lt_of_lt_of_le (mem_Iio.1 hu) (not_lt.1 fun h => hv (mem_Iio.2 h))
+  have hvis' : ti ∈ (e x).I ∨ tj ∈ (e x).I := by
+    rcases hvis with ⟨s, hs⟩ | ⟨s, hs⟩
+    · exact Or.inl (huniq s _ hs).1
+    · exact Or.inr (huniq s _ hs).1
+  constructor
+  · intro hlt
+    have hi : ti ∈ (e x).I := by
+      rcases hvis' with h | h
+      · exact h
+      · by_contra hc
+        exact lt_asymm hlt (hdown _ _ h hc)
+    refine ⟨(e x).A ti, hvisit _ hi, fun t ht htj' => ?_⟩
+    obtain ⟨hj1, rfl⟩ := huniq t _ htj'
+    exact absurd ((hmono.le_iff_le hj1 hi).1 ht) (not_le.2 hlt)
+  · rintro ⟨s, hs, hno⟩
+    obtain ⟨hi, rfl⟩ := huniq s _ hs
+    refine lt_of_le_of_ne (not_lt.1 fun h => ?_) hne
+    by_cases hj : tj ∈ (e x).I
+    · exact hno _ ((hmono.le_iff_le hj hi).2 h.le) (hvisit _ hj)
+    · exact lt_asymm h (hdown _ _ hi hj)
 
 end IGBlueprint.Lib.N35_1

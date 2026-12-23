@@ -85,7 +85,7 @@ theorem given_transfer {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] 
   exact ae_of_ae_map hpair h2
 
 /-- The lens of an occupied strip over walls of sector shape. -/
-theorem lens_of_shape {K : ℝ} {p : Seed} (hK : 8 ≤ K) {d : Walls} (hs : sectorShape K p d) :
+theorem scaled_lens_of_shape {K : ℝ} {p : Seed} (hK : 8 ≤ K) {d : Walls} (hs : sectorShape K p d) :
     (occupiedStrip p d).occupied p d ∧ (occupiedStrip p d).scaled ∧
       points (occupiedStrip p d).dom = sectorInterior p d := by
   obtain ⟨-, -, hne, -, hlens, h8, -⟩ := hs
@@ -194,7 +194,7 @@ theorem ae_chord_fills (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K)
     points (occupiedStrip p d).dom = sectorInterior p d with hgood
   have hgoodae : ∀ᵐ d ∂D, good d := by
     filter_upwards [hmemG, hshD] with d h1 h2
-    exact ⟨h1, h2, lens_of_shape hK h2⟩
+    exact ⟨h1, h2, scaled_lens_of_shape hK h2⟩
   obtain ⟨N, hN, hNm, hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hgoodae)
   set M : Set Walls := Nᶜ with hM
   have hMm : MeasurableSet M := hNm.compl
@@ -246,7 +246,7 @@ theorem ae_strip_trace (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K)
     (h40 : type_of% @IGBlueprint.n40_4) (h19 : type_of% @IGBlueprint.n19_2) :
     ∀ᵐ x ∂wpField p.r, (highStrip K p x.rep).trace = packedSector p (sectorWalls p x.rep) := by
   filter_upwards [ae_chord_fills K p hK hp h40 h19, ae_sectorShape_rep K p hK hp h40] with x hx hs
-  obtain ⟨hocc, -, hdom⟩ := lens_of_shape hK hs
+  obtain ⟨hocc, -, hdom⟩ := scaled_lens_of_shape hK hs
   rw [← closure_gap K p hK hp _ _ hs hocc hdom]
   exact trace_chart' _ hocc.1.1 hx
 

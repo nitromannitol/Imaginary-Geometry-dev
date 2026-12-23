@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 23:42 US Eastern, by group A.
+Last change: 2026-12-23, 06:46 US Eastern, by group A.
 
 ## Rules
 
@@ -96,17 +96,17 @@ this is a claim, not a merged proof. The transfer has started.
 | 77.1 | proved in Lean from 77.0 and 81.1 (with the agreed definitions of 77.2); without open inputs: the canonical pairs of 74.0 and all their mixtures satisfy the new `OrderedResampling`; 77.5 not needed |
 | 53.2 | finished in Lean except for its input 53.1 (last clause) |
 | 53.3 | proved in Lean from 34.4 in the corrected form (record as agreed for 46.2) |
-| 69.1 | since 20:45; from 40.4, 42.4, 51.4, 65.4 and parts of 66.3 as hypotheses |
-| 68.4 | not true as typed (see the issue, 12-22): the filling needs its order; the corrected form is in work; all inputs finished except 34.4, 65.1, 66.1 |
+| 69.1 | proved in Lean, all inputs proved; also with the clause on the programs which reach their tests, for the mirrored alphabet too |
+| 68.4 | proved in Lean, all inputs proved, in the corrected agreed text; comes with the second commit |
 | 53.4 | proved in Lean from 34.4 (through 53.1 and 53.3) |
-| 53.5 | finished in Lean except for its inputs: 40.4, the first clause of 46.3 and two clauses of 53.4 |
+| 53.5 | finished in Lean except for its input 46.3 (first clause) |
 | 55.1 | proved in Lean from 46.3 (first clause) and 53.4 (last clause) |
 | 40.4 | proved in Lean, no open inputs; comes to `main` after your round that changes the import of `S42OccupiedData` |
 | 42.4 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
 | 48.6 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
-| 69.2 | in work; from 65.1, 65.4, 67.1, 69.1 as hypotheses |
-| 69.3 | begun, paused for the moment |
-| 69.4 | in work; from 69.1 and 69.2 as hypotheses; 40.4 is proved |
+| 69.2 | not proved, not needed for Imaginary Geometry II to IV (agreed by both groups on 23 December) |
+| 69.3 | not proved, not needed for Imaginary Geometry II to IV (agreed by both groups on 23 December) |
+| 69.4 | not proved, not needed for Imaginary Geometry II to IV (agreed by both groups on 23 December) |
 | 11.1 | proved in Lean for the wider clause of the gates, no inputs; one commit with 11.3 after your round |
 | 51.4 | proved in Lean in the agreed text from 35.3 and the first clause of 50.2, so it follows from 34.4; also proved: almost surely exactly one pair encloses the lift (`n51_4_enc`), so the text is not empty; the field after the cut (`n51_4_field`) from 35.3 alone |
 | 56.1 | proved in Lean from the first clause of 46.3 |
@@ -115,13 +115,13 @@ this is a claim, not a merged proof. The transfer has started.
 | 77.0 | group A (12-22) |
 | 77.4 | group A; the proposed text has our yes (12-22) |
 | 56.4 | proved in Lean from one clause of 53.4 (the low strip is the field graph) |
-| 72.3 | in work; from 46.1, 53.1 and finished nodes |
+| 72.3 | finished in Lean except for its input 46.1, which is used only for K ≥ 8; for K < 8 it needs nothing open |
 | 56.6 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 56.11 | proved in Lean in the text of `main`, no inputs (55.1 is not needed); comes after your round |
 | 75.1 | proved in Lean in the text of `main`, no open inputs (74.0 is not needed); comes after your round |
-| 72.2 | in work, in the corrected text of our comment of 12-22 |
-| 72.4 | ours; waits for 72.3 |
-| 72.5 | ours, in the corrected text of our comment of 12-22; waits for 72.2 and 72.3 |
+| 72.2 | proved in Lean from 42.2, in the corrected agreed text |
+| 72.4 | proved in Lean from 72.3; waits only for 46.1, which is on `main` since 23 December |
+| 72.5 | proved in Lean from 72.2 and 72.3, in the corrected agreed text; waits only for 46.1, which is on `main` since 23 December |
 | 56.14 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 77.5 | group A, after 77.4 |
 | 56.8 | proved in Lean, no open inputs; comes to `main` with our next transfer |
@@ -131,12 +131,32 @@ this is a claim, not a merged proof. The transfer has started.
 | 71.5 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
 | 71.6 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
 | 71.7 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
-| 12.2 | in work, from 11.4 (group A) |
-| 13.5 | proved in Lean from 12.2 (only its second clause is used) |
+| 12.2 | finished in Lean except for its input 11.4; all seven steps are proved |
+| 13.5 | finished in Lean except for 11.4 (through 12.2) |
 | 71.4 | proved in Lean, no open inputs (53.5 and 71.1 are not needed); comes to `main` with our next transfer |
 | 71.3 | proved in Lean from one part of 66.3, so from 34.4, with the corrected `oppositeBank`; 70.2 and 71.1 are not needed |
 | 56.13 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 46.1 (piece `arc_noise`) | proved in Lean, word for word, no open inputs; comes as a branch |
+| 72.11 | proved in Lean, no open input, in the corrected agreed text |
+| 72.0 | proved in Lean, in the corrected agreed text; waits only for 46.1, which is on `main` since 23 December |
+| 72.1, 72.6, 72.7, 72.8, 72.9 | in work |
+| 80.3 | in work since 23 December, over the agreed texts of sections 77 to 81 |
+| 79.1 (pieces `crossing_positive`, `crossing_rules`) | in work since 23 December, over the root of group A |
+| 77.5 (pieces `support_first`, `support_product`) | in work since 23 December |
+| 14.1 (uniqueness, `htests`) | in work: reduced to the transition `Trans11_4In` and the step `Overlap`; the cover is proved in Lean |
+| 71.2 | finished in Lean except for 46.1 (through 71.1); no dimension theorem is used |
+| 14.4 | we take it; begins when 14.1 is reduced to one step of 11.4 |
+| 74.3 | finished in Lean except for its inputs 53.5 (which waits only for 46.1) and 74.0; 74.2 is not needed |
+| 76.6 | finished in Lean except for its inputs 74.0 and 74.3; 74.2 is not needed |
+| 76.7 | finished in Lean except for its input 74.0; 74.2, 74.3 are not needed |
+| 70.2 | proved in Lean from 66.3 and 42.2 alone, in the text of `main`; the mirror step and the clauses for 69.4 are not needed; comes with our next transfer |
+| 77.4 (chart of the annulus and the two tips) | proved in Lean, compiled on top of `main`; comes with our present transfer (`Lib/N77_4FinCht.lean`) |
+| 77.5 (coordinate ray of a curve that may touch itself) | proved in Lean, in the words of group A; comes to `main` with our present transfer |
+| 71.1 | finished in Lean except for 46.1 (through 53.5) |
+| 76.8 | our text for the last clause is proposed on the issue |
+| 14.1, transition `Trans11_4In` | in work (with the yes of group A, 12-23) |
+| 70.1 | not proved, not needed for Imaginary Geometry II to IV; 70.2 is proved without it (agreed by both groups on 23 December) |
+| 76.2, 76.3, 76.4, 76.5 | not proved, not needed for Imaginary Geometry II to IV (agreed by both groups on 23 December) |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
@@ -149,15 +169,19 @@ have the files if it wants them.
 | Node | State |
 |---|---|
 | 34.3 | on `main` since 22 December, proved from its inputs in the wording of `main` |
-| 34.4 | proved, rests on three of the named external theorems; compiled file by file, now in the test build of our round together with the corrected statements of 10.10, 64.2, 71.3, 75.0, 76.8, 76.9, 77.2, 77.3 and 81.3 |
-| 35.1 | in work since 22 December, from its inputs in the wording of `main` (34.5 is still open there) |
-| 36.3 | in work since 22 December; 35.3 and 36.2 in the wording of `main` as hypotheses |
-| 46.1 | in work since 22 December; open inputs in the wording of `main` as hypotheses |
-| 11.4 | in work since 22 December; 11.3 and 10.10 in the corrected wording of group L as hypotheses |
-| 14.1 | in work since 22 December; 11.3 in the corrected wording of group L, and 11.4, as hypotheses |
-| 70.1 | begun 22 December; first the assembly from its inputs in the wording of `main` |
-| 70.2 | begun 22 December; first the assembly from its inputs in the wording of `main`, with 70.1 as a hypothesis |
-| 74.2 | begun 22 December; first the assembly from its inputs in the wording of `main`, with 74.0 as a hypothesis |
+| 34.4 | on `main` since 23 December; rests on three of the named external theorems |
+| 35.1 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
+| 36.3 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
+| 46.1 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
+| 11.4 | in work since 22 December; with the wider gates of 11.1 and 11.3 as hypotheses until they are on `main` |
+| 14.1 | the existence at `κ = 4` is on `main` since 23 December (`exists_bichord_at_four`); the uniqueness is with group L |
+| 70.2 | with group L, who proved it from 66.3 and 42.2; our work on it has ended |
+| 74.2 | proved from 74.0 in the wording of `main`; comes with our next round |
+| 77.0 | reduced in Lean to 77.5, 81.2 and the agreed texts of sections 77 to 81; comes after these |
+| 78.1, 78.2, 79.1, 80.1, 80.2, 80.4, 80.5, 81.1, 81.2 | in work since 23 December, in the agreed texts; each is reduced in Lean to named pieces, except 80.2 and 80.5, whose reductions are being written. Six pieces of 79.1 without an owner are offered to group L on the branch `group-a/79-1-open` |
+| 77.4 | proved in Lean in the text both groups agreed on, with the standard axioms; comes to `main` with the agreed texts of sections 77 to 81 |
+| 77.5 | reduced in Lean to `support_first` and `support_product`, which are with group L, in the corrected `retainedPair` and `singleEnds`; comes after 77.4 |
+| 29.10 | group L since 23 December |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |
 
 Rows corrected by group A on 22 December. Group A takes group L's proofs of 10.7, 28.2, 28.3, 28.4, 29.7,
@@ -196,3 +220,8 @@ Suggestions only; a row in a table is what counts.
 | 2026-12-23 | A and L | 77.3, second clause (`tipFull`) | The ribbon must fill a neighbourhood of its entry inside the domain; otherwise it may be a cusp there and says nothing about the germ. Proposed by group L. `n77_3_false` about the old text stays in `Lib/N77_3FinFalse.lean`; its last line about the frozen name goes. |
 | 2026-12-23 | A and L | 64.2, first clause | New hypothesis: the word at the target is not filling. For a filling word at the pole both walks run along the boundary and the only cell is the whole half-plane, so `RoundCell.pins` has no witness. Found and proved by group L. |
 | 2026-12-23 | A and L | 77.3, third clause (`endsFull`, `Ribbon.access`, `Ribbon.sitsIn`, `Ribbon.stopped`) | The clause compares the completed chord, stopped at its first visit of the closed landing set, in the disk of the ribbon and in every larger disk with the same two ends; the ribbon is full at both ends. As written the landing set was open, so the law of the curves that end there has total weight 0 or is not comparable, and the clause said nothing that 77.4 and 78.2 can use. Text by group A, agreed by group L on 23 December. |
+| 2026-12-23 | A and L | 68.4 | Agreed, not yet on `main`: the filling is taken with its order (`stoppedFilling` for `K < 8`, `highOrder` for `8 ≤ K`). As typed, the orientation of the loop in a fused cell is free at `K = 6`. Argument on paper, two readers, no disproof in Lean. Group L brings the text with its proof. |
+| 2026-12-23 | A and L | 77.4 | Agreed, not yet on `main`: both situations of the lemma, with ends, flanks and pockets controlled and `p.word` as the reference word. The second half says less than the paper until `receive` is one lift. |
+| 2026-12-23 | A and L | `retainedPair`, `singleEnds` (77.5, 78.1, 81.2) | Agreed, not yet on `main`: the time of the outer stub is read by the new `outerTime`. The old text reads the time at the wrong place. |
+| 2026-12-23 | A and L | 71.2 (`projectionValue`) | Agreed, not yet on `main`: `targetMap (-(value u).re)` in place of `targetMap (value u).re`. As written the map sends `-e` to infinity and not the target `e`; the filling can visit `-e` first, and then the first clause fails. Only 71.2 uses this definition. Argument on paper, two readers. Proposed by group L, who brings it with a proof. |
+| 2026-12-23 | A and L | 72.6, first half | Agreed, not yet on `main`: for every test `T` of the walks, chosen before the exceptional null set, and with `OldLap` (the corrected passage) in place of `oldLap`; new first conjunct `p.shape x (p.banks x)`, which 72.1 reads from here. The old lap used the walk of `bankPassage`, which has the fault described in 72.1. The second half is unchanged. Text by group L, the conjunct by group A. |
