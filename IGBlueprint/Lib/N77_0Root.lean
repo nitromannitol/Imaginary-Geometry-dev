@@ -1,9 +1,9 @@
 import IGBlueprint.Lib.N77_0Scale
 import IGBlueprint.Lib.N77_0Inj
 
-/-! Node 77.0 from three statements on ordered pairs: the canonical pair resamples, dilations preserve
-the hypotheses, and a common variable is constant. The conditional law of one curve given the other is
-determined (`N77_0Inj`), and the two winding rates agree by scaling (`N77_0Scale`). -/
+/-! Node 77.0 from three statements on ordered pairs: the canonical pair resamples, dilations
+preserve the hypotheses, and a common variable is constant. The conditional law of one curve given
+the other is determined (`N77_0Inj`), and the two winding rates agree by scaling (`N77_0Scale`). -/
 
 set_option autoImplicit false
 noncomputable section

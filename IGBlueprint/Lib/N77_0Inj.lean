@@ -463,7 +463,7 @@ theorem rigid_law (p : PairParameters) (A : Curve) (M₁ M₂ : Measure Curve)
       M s = M.map G (G '' (s ∩ T)) := by
     intro M hM s hs
     have hm : MeasurableSet (G '' (s ∩ T)) :=
-      MeasurableSet.image_of_measurableSet_injOn (hs.inter hTm) hG (hGi.mono inter_subset_right)
+      MeasurableSet.image_of_measurable_injOn (hs.inter hTm) hG (hGi.mono inter_subset_right)
     rw [Measure.map_apply hG hm]
     refine measure_congr (ae_eq_set.2 ⟨?_, ?_⟩)
     · have h1 : s \ G ⁻¹' (G '' (s ∩ T)) ⊆ Tᶜ := fun B hB hBT =>
