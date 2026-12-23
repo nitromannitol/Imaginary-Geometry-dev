@@ -1,7 +1,8 @@
 import IGBlueprint.Lib.N77_4StubStep
 import IGBlueprint.Lib.N29_5FinPart
 import IGBlueprint.Lib.N29_5FinCross
-import IGBlueprint.Lib.N35_3FinStpCurve
+import IGBlueprint.Lib.N5_2FinI
+import IGBlueprint.Lib.N1_1Join
 import IGBlueprint.Lib.SphereTopology
 
 /-!
@@ -94,6 +95,86 @@ theorem proj_arc (f : ℝ → ℂ) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
   rw [proj_mem f ⟨h, h'⟩, N29_5Fin.lineArc_mid ⟨h, h'⟩, expPacked_pk]
   rfl
 
+/-- Join of two curves given by paths (copied to keep the import list small). -/
+theorem ofFun_join_st {f g : ℝ → Sph} (hf : ContinuousOn f unitInterval) (hg : ContinuousOn g unitInterval)
+    (h : f 1 = g 0) : (Curve.ofFun f).join (Curve.ofFun g) =
+      Curve.ofFun fun t => if t ≤ 1/2 then f (2*t) else g (2*t-1) := by
+  obtain ⟨φ, hφm, hφs, hφ⟩ := N5_2Fin.exists_clock hf
+  obtain ⟨ψ, hψm, hψs, hψ⟩ := N5_2Fin.exists_clock hg
+  have hφc : Continuous φ := hφm.continuous_of_surjective hφs
+  have hψc : Continuous ψ := hψm.continuous_of_surjective hψs
+  have end0 : ∀ {χ : unitInterval → unitInterval}, Monotone χ → Function.Surjective χ → χ 0 = 0 := by
+    intro χ hm hs
+    obtain ⟨x, hx⟩ := hs 0
+    exact le_antisymm ((hm (unitInterval.nonneg' : 0 ≤ x)).trans_eq hx) unitInterval.nonneg'
+  have end1 : ∀ {χ : unitInterval → unitInterval}, Monotone χ → Function.Surjective χ → χ 1 = 1 := by
+    intro χ hm hs
+    obtain ⟨x, hx⟩ := hs 1
+    exact le_antisymm unitInterval.le_one' (hx.symm.trans_le (hm (unitInterval.le_one' : x ≤ 1)))
+  set a := Curve.ofFun f
+  set b := Curve.ofFun g
+  have ha1 : a.run 1 = f 1 := by
+    have h1 := hφ 1
+    rwa [end1 hφm hφs] at h1
+  have hb0 : b.run 0 = g 0 := by
+    have h1 := hψ 0
+    rwa [end0 hψm hψs] at h1
+  have hab : a.finish = b.start := ha1.trans (h.trans hb0.symm)
+  let P : ℝ → unitInterval := projIcc 0 1 zero_le_one
+  have hP : Continuous P := continuous_projIcc
+  have hPm : Monotone P := monotone_projIcc _
+  let χ : ℝ → ℝ := fun t => ((φ (P (2*t)) : ℝ) + (ψ (P (2*t-1)) : ℝ))/2
+  have hχc : Continuous χ :=
+    ((continuous_subtype_val.comp (hφc.comp (hP.comp (continuous_const.mul continuous_id)))).add
+      (continuous_subtype_val.comp (hψc.comp (hP.comp ((continuous_const.mul continuous_id).sub
+        continuous_const))))).div_const 2
+  have hχm : Monotone χ := fun x y hxy => by
+    have h1 : (φ (P (2*x)) : ℝ) ≤ φ (P (2*y)) := hφm (hPm (by linarith))
+    have h2 : (ψ (P (2*x-1)) : ℝ) ≤ ψ (P (2*y-1)) := hψm (hPm (by linarith))
+    show (_+_)/2 ≤ (_+_)/2
+    linarith
+  have hχI : ∀ x ∈ unitInterval, χ x ∈ unitInterval := fun x _ => by
+    have h1 := (φ (P (2*x))).2
+    have h2 := (ψ (P (2*x-1))).2
+    exact ⟨div_nonneg (add_nonneg h1.1 h2.1) zero_le_two, by
+      show (_+_)/2 ≤ (1:ℝ)
+      linarith [h1.2, h2.2]⟩
+  have hP0 : ∀ x : ℝ, x ≤ 0 → P x = 0 := fun x hx => projIcc_of_le_left _ hx
+  have hP1 : ∀ x : ℝ, 1 ≤ x → P x = 1 := fun x hx => projIcc_of_right_le _ hx
+  have h0 : χ 0 = 0 := by
+    show ((φ (P (2*0)) : ℝ) + (ψ (P (2*0-1)) : ℝ))/2 = 0
+    rw [hP0 _ (by norm_num), hP0 _ (by norm_num), end0 hφm hφs, end0 hψm hψs]; simp
+  have h1 : χ 1 = 1 := by
+    show ((φ (P (2*1)) : ℝ) + (ψ (P (2*1-1)) : ℝ))/2 = 1
+    rw [hP1 _ (by norm_num), hP1 _ (by norm_num), end1 hφm hφs, end1 hψm hψs]; norm_num
+  rw [N1_1J.join_eq, ← N5_2.ofFun_comp (N1_1J.continuous_joinF hab).continuousOn hχI hχc.continuousOn
+    (hχm.monotoneOn _) h0 h1]
+  refine N5_2.ofFun_congr fun x hx => ?_
+  show (if χ x ≤ 1/2 then a.run (2*χ x) else b.run (2*χ x-1)) = _
+  by_cases hx2 : x ≤ 1/2
+  · have e1 : χ x = (φ (P (2*x)) : ℝ)/2 := by
+      show ((φ (P (2*x)) : ℝ) + (ψ (P (2*x-1)) : ℝ))/2 = _
+      rw [hP0 (2*x-1) (by linarith), end0 hψm hψs]; simp
+    have h2 := (φ (P (2*x))).2.2
+    have e2 : ((P (2*x) : unitInterval) : ℝ) = 2*x :=
+      congrArg Subtype.val (projIcc_of_mem zero_le_one (⟨by linarith [hx.1], by linarith⟩ : 2*x ∈ Icc (0:ℝ) 1))
+    rw [ite_eq_left hx2, ite_eq_left (by rw [e1]; linarith), e1,
+      show 2*((φ (P (2*x)) : ℝ)/2) = φ (P (2*x)) by ring, hφ, e2]
+  · rw [not_le] at hx2
+    have e1 : χ x = (1+(ψ (P (2*x-1)) : ℝ))/2 := by
+      show ((φ (P (2*x)) : ℝ) + (ψ (P (2*x-1)) : ℝ))/2 = _
+      rw [hP1 (2*x) (by linarith), end1 hφm hφs]; simp
+    have h2 := (ψ (P (2*x-1))).2.1
+    have e2 : ((P (2*x-1) : unitInterval) : ℝ) = 2*x-1 :=
+      congrArg Subtype.val (projIcc_of_mem zero_le_one
+        (⟨by linarith, by linarith [hx.2]⟩ : 2*x-1 ∈ Icc (0:ℝ) 1))
+    have e3 : b.run (ψ (P (2*x-1))) = g (2*x-1) := by rw [hψ, e2]
+    rw [ite_eq_right (not_le.2 hx2)]
+    split_ifs with h3
+    · have h4 : (ψ (P (2*x-1)) : ℝ) = 0 := le_antisymm (by rw [e1] at h3; linarith) h2
+      rw [e1, h4, show 2*((1+(0:ℝ))/2) = 1 by norm_num, ha1, h, ← hb0, ← e3, h4]
+    · rw [e1, show 2*((1+(ψ (P (2*x-1)) : ℝ))/2)-1 = ψ (P (2*x-1)) by ring, e3]
+
 /-! ### Cutting a path in three -/
 
 theorem join_three {F : ℝ → Sph} (hF : ContinuousOn F (Icc 0 1)) {a b : ℝ} (h0 : 0 ≤ a)
@@ -115,7 +196,7 @@ theorem join_three {F : ℝ → Sph} (hF : ContinuousOn F (Icc 0 1)) {a b : ℝ}
     with hG
   have j1 : (Curve.ofFun fun r => F (a * r)).join (Curve.ofFun fun r => F (a + (b - a) * r))
       = Curve.ofFun G :=
-    N35_3.ofFun_join35 c1 c2 (by simp)
+    ofFun_join_st c1 c2 (by simp)
   have gc : ContinuousOn G (Icc (0 : ℝ) 1) := by
     have h : ContinuousOn (fun t : ℝ => F (if t ≤ 1 / 2 then a * (2 * t)
         else a + (b - a) * (2 * t - 1))) (Icc (0 : ℝ) 1) := by
@@ -140,7 +221,7 @@ theorem join_three {F : ℝ → Sph} (hF : ContinuousOn F (Icc 0 1)) {a b : ℝ}
     have : ¬(1 : ℝ) ≤ 1 / 2 := by norm_num
     simp only [hG, if_neg this]
     congr 1; ring
-  rw [j1, N35_3.ofFun_join35 gc c3 (by rw [G1]; simp)]
+  rw [j1, ofFun_join_st gc c3 (by rw [G1]; simp)]
   set φ : ℝ → ℝ := fun t => if t ≤ 1 / 2 then
       (if t ≤ 1 / 4 then a * (4 * t) else a + (b - a) * (4 * t - 1))
     else b + (1 - b) * (2 * t - 1) with hφ
