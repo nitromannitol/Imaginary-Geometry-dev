@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N34_5FinDia
+import IGBlueprint.Lib.N34_5FinDiaS
 import IGBlueprint.Lib.N34_5FinDri
 import IGBlueprint.Lib.N34_5FinRad
 import IGBlueprint.Lib.N45_1FinClock

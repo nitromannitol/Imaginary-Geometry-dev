@@ -44,7 +44,8 @@ def driftAcross (m₀ m₁ s t : ℝ) :=
   m₀*(min t 0-min s 0)+m₁*(max t 0-max s 0)
 
 def CircleBrownian (v m₀ m₁ : ℝ) (P : Measure (ℝ → ℝ)) :=
-  IsProbabilityMeasure P ∧ (∀ᵐ X ∂P, Continuous X) ∧
+  IsProbabilityMeasure P ∧
+    (∃ (N : Experiment) (X : N.space → ℝ → ℝ), (∀ᵐ ω ∂N.law, Continuous (X ω)) ∧ HasLawOn N.law X P) ∧
     (∀ t, HasLawOn P (fun X => cis (X t)) uniformPhase) ∧
     ∀ (n : ℕ) (t : ℕ → ℝ), StrictMono t →
       let Δ := fun i : Fin n => fun X => X (t (i.val+1))-X (t i.val)
