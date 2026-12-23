@@ -20,6 +20,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `cuts` in the words of `MovingLaw.lean` | `N78_1FinOnc` |
 | proposed words for `line_local`, `cut_local` (`Merged`, `afterEnd`, `Continued`, `CutLocal`, `LinesLocal`, `GapZero`) and the steps of `seedLine_spec`, `one_field`; statements only, except the two joins | `N78_MkvTxt` |
 | `seedLineSpec`: `seedLine_spec` of `MarkovStep.lean` | `N78_MriSpc` |
+| **`oneField`: `one_field` in its words of `MarkovStep.lean`, without hypotheses** | `N78_MofMea` |
 | the two traversals of one held path (`LensPairStep`) | `N78_Mlp` |
 | **`boundary_steps`** without hypotheses, with your `receiver_arc` (`895fcddd`, copied as `N78_Rcv*`) | `N78_RcvEnd` |
 | **`trueDec_measurable`, `decor_exists`** without hypotheses | `N78_RcvDec` |
@@ -43,6 +44,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `lineReferenceFirst`, `lineReferenceSecond` | `N79_1DkfSec` |
 | `Nested`, `DrivenLines` (`nested`, `drivenLines`) | `N79_1DkfLin` |
 | `CutLocal`, `CutMeasurable`, `Markov` from `DiscMarkov` (`cutLocal`, `cutMeasurable`, `markov`) | `N79_1DkfMkv` |
+| `smallAt_first`, `smallAt_second`: the edge clause in half discs of every radius, for both lines, without hypotheses | `N79_1DkfSma` |
 | **`n79_1_of_rest`: the frozen text of the node** from `DiscMarkov`, `Remainder`, `RemainderFull` for both lines, and 78.2 | `N79_1DkfFin` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
 
@@ -67,8 +69,9 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **`departureLocalStmtU`, `departureStmtU`: every departure**, with `openRouteU`; with it `walkDesign`, `redrawDesign` | `N11_4WlkDep` |
 | **the arrival of the free chord** without hypotheses (`arrivalStmtAt_free`, `arrivalAt_free`) | `N11_4ArvEnd` |
 | `schemeKept : SchemeFor AdmUsedK`: the labels satisfy one more clause, `Kept`, needed for the room of the arrival | `N11_4GekTop` |
-| `redrawForK_of_five`: `RedrawFor` from five statements, in work here | `N11_4Rdd2Five` |
-| **`n11_4_ofU`: the frozen text of 11.4 from exactly four open statements**, `WalkFor AdmUsedK`, `RedrawFor AdmUsedK`, `ArrivalLocalStmt`, `MiddleStmt`, with all departures in the repaired form | `N11_4Jnu` |
+| `redrawForK_of_three`: `RedrawFor` from three statements (departure, middle, arrival), in work here | `N11_4RdlJoin` |
+| **`n11_4_ofU`: the frozen text of 11.4 from exactly three open statements**, `WalkFor AdmUsedK`, `RedrawFor AdmUsedK`, `MiddleStmt`, with all departures in the repaired form | `N11_4Jnu` |
+| **`arrivalLocalH : ArrivalLocalStmtH`: every arrival, without hypotheses.** The words of `ArrivalLocalStmt` with one more clause on the chord, `x.P.trace ⊆ closure half` (it holds for the chords which are used: `path_half_of_stroke`) | `N11_4ArbEnd`, `N11_4ArbStm` |
 | `redrawPiecesC`, `open_trace` | `N11_4RdmTop` |
 | `roomStmt`: the room of the arrival, for labels with `Kept` | `N11_4RrdRoot` |
 | `joinPart_K`: one of the five statements for `RedrawFor` | `N11_4RdjRoot` |

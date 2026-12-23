@@ -178,7 +178,7 @@ theorem redrawn_dataC {k : ℝ} (hk : ordinary k) (p : Profile) (hp : p.valid) (
 
 /-- `Jn.redraw_record_of_wallsC` without a hypothesis on the redrawn pieces: where the redrawn chord does not charge the
 test there is nothing to show. -/
-theorem redraw_record_of_wallsC (hdep : DepartureStmtU) (harr : ArrivalLocalStmt) (hmid : MiddleStmt)
+theorem redraw_record_of_wallsC (hdep : DepartureStmtU) (hmid : MiddleStmt)
     (h1 : N11_1W) (h3 : N11_3WU) (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.one = none)
     (hS : PastPieces k p) (hR : ReadPieces0 k p) (hWC : WallChangeStmt) :
     ∀ᶠ L : ℝ in atTop, ∀ A : Scheme, Admissible0 p L A →
@@ -228,7 +228,7 @@ theorem redraw_record_of_wallsC (hdep : DepartureStmtU) (harr : ArrivalLocalStmt
     have huse : ∀ c, (C.label out e).uses e true c → (C.label out e).uses e false c :=
       (((hA.1 e).1 _).2.2.2.2.2.2 rfl).2.2.2
     exact huse _ (hx.2 e)
-  exact redraw_of_data hk hgood hlegal hdep harr hmid h1 h3 X hr₀ hr₁ hρ Sx (meas_mTest hA C D out) up down sub
+  exact redraw_of_data hk hgood hlegal hdep hmid h1 h3 X hr₀ hr₁ hρ Sx (meas_mTest hA C D out) up down sub
     (fun G hG Z mZ _ => compare_of_parts h1 hmid hk X.ends hr₀ hr₁ hρ Sx py
       (lift_of_data hdep hk hp hwt.1.1 X ca) wc G hG Z mZ) S mS h0
 

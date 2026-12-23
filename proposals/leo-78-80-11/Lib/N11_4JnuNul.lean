@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N11_4ArvEnd
 import IGBlueprint.Lib.N11_4JnuStk
 import IGBlueprint.Lib.S2_WallChange
 
@@ -42,7 +43,7 @@ theorem Half.bounds {F : BoxData} {k : ℝ} (h1 : N11_1W) (h3 : N11_3WU) (hk : o
 /-- The protected side: a set of records of the redrawn stroke which the protected chord does not charge
 on the test is not charged by the protected chord after almost any departure. -/
 theorem protected_null {k : ℝ} (hk : ordinary k) {p : Profile} (hgood : (base k p).good)
-    (hlegal : (p.protectedWord k).legal) (hdep : DepartureStmtU) (harr : ArrivalLocalStmt) (hmid : MiddleStmt)
+    (hlegal : (p.protectedWord k).legal) (hdep : DepartureStmtU) (hmid : MiddleStmt)
     (h1 : N11_1W) (h3 : N11_3WU) {L : ℝ} {A : Scheme} {w : Walks} {E E' : Set Curve} {Rc : Curve → Curve}
     (X : XData k p L A w E Rc) {c : Side → Curve} {r₀ r₁ : Side → ℝ} {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ}
     (hr₀ : ∀ s, -2 < r₀ s) (hr₁ : ∀ s, -2 < r₁ s) (hρ : ∀ s, Measurable (ρ s))
@@ -59,7 +60,7 @@ theorem protected_null {k : ℝ} (hk : ordinary k) {p : Profile} (hgood : (base 
   -- the three statements at these junctions
   obtain ⟨N1, B1, δ1, H1, hB1, hδ1, hH1, hF1, hdep1⟩ := hdep X.J₀ Jok₀ .free trivial X.used_mid₀ r₀ hr₀ N₀ B₀
   obtain ⟨N2, B2, δ2, H2, hB2, hδ2, hH2, hF2, alt₂, place₂, _, harr2⟩ :=
-    harr X.J₁ Jok₁ .free trivial X.used_mid₁ r₁ hr₁ N₀ B₀
+    IGBlueprint.Lib.N11_4Arv.arrivalAt_free X.J₁ Jok₁ trivial X.used_mid₁ r₁ hr₁ N₀ B₀
   obtain ⟨N3, B3, δ3, hB3, hδ3, Cm, alt₃, place₃, _, hker, hval, _⟩ :=
     hmid X.J₀ X.J₁ X.ends .free trivial trivial r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   set N : ℕ := N1 + N2 + N3 + (X.J₀.A.mid X.J₀.i).longer.n + (X.J₁.A.mid X.J₁.i).longer.n with hN
@@ -200,7 +201,7 @@ theorem protected_null {k : ℝ} (hk : ordinary k) {p : Profile} (hgood : (base 
 /-- The conclusion for one copy and one choice of walks, from the data of the redrawn stroke, the
 reading of the protected chord and the comparison of the two chords. -/
 theorem redraw_of_data {k : ℝ} (hk : ordinary k) {p : Profile} (hgood : (base k p).good)
-    (hlegal : (p.protectedWord k).legal) (hdep : DepartureStmtU) (harr : ArrivalLocalStmt) (hmid : MiddleStmt)
+    (hlegal : (p.protectedWord k).legal) (hdep : DepartureStmtU) (hmid : MiddleStmt)
     (h1 : N11_1W) (h3 : N11_3WU) {L : ℝ} {A : Scheme} {w : Walks} {E E' : Set Curve} {Rc : Curve → Curve}
     (X : XData k p L A w E Rc) {c : Side → Curve} {r₀ r₁ : Side → ℝ} {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ}
     (hr₀ : ∀ s, -2 < r₀ s) (hr₁ : ∀ s, -2 < r₁ s) (hρ : ∀ s, Measurable (ρ s))
@@ -223,7 +224,7 @@ theorem redraw_of_data {k : ℝ} (hk : ordinary k) {p : Profile} (hgood : (base 
   have hZ : Z ⊆ X.Rec := inter_subset_right
   have prot : p.reference k (E ∩ Rc ⁻¹' Z) = 0 :=
     measure_mono_null (inter_subset_inter_right _ (preimage_mono inter_subset_left)) h0
-  have G := protected_null hk hgood hlegal hdep harr hmid h1 h3 X hr₀ hr₁ hρ Sx mE up down sub Z mZ hZ prot
+  have G := protected_null hk hgood hlegal hdep hmid h1 h3 X hr₀ hr₁ hρ Sx mE up down sub Z mZ hZ prot
   have hZim : Z ⊆ Rc '' E := fun r hr => by
     obtain ⟨x, hx, hxr⟩ := X.hRec r (hZ hr)
     exact ⟨x, hx, hxr⟩

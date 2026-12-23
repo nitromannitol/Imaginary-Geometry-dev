@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N11_4ArvEnd
 import IGBlueprint.Lib.N11_4JnuStk
 
 /-!
@@ -122,7 +123,7 @@ theorem carried_of {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} {d₀ : Ch
 
 /-- The protected stroke from the departure, arrival and middle statements of the frames and from the named
 statements on the paper's chords. -/
-theorem protected_stroke {k : ℝ} (hk : ordinary k) (p : Profile) (hdep : DepartureStmtU) (harr : ArrivalLocalStmt)
+theorem protected_stroke {k : ℝ} (hk : ordinary k) (p : Profile) (hdep : DepartureStmtU)
     (hmid : MiddleStmt) (hP : Pieces k p) (hR : ReadPieces k p) : ProtectedStrokeStmt k p := by
   obtain ⟨hd₀, hl₀, c, r₀, r₁, ρ, N₀, B₀, hr₀, hr₁, hρ, hPL⟩ := hP
   filter_upwards [hPL, hR c, eventually_gt_atTop (0:ℝ)] with L hPL hR hL
@@ -147,7 +148,7 @@ theorem protected_stroke {k : ℝ} (hk : ordinary k) (p : Profile) (hdep : Depar
   -- the three statements at every record
   have dep := fun x : ι => hdep (J .bottom x.1) (Jok _ _) .free trivial x.1.2.2.2 r₀ hr₀ N₀ B₀
   choose N1 B1 δ1 H1 hB1 hδ1 hH1 hF1 hdep1 using dep
-  have arr := fun x : ι => harr (J .top x.2) (Jok _ _) .free trivial x.2.2.2.2 r₁ hr₁ N₀ B₀
+  have arr := fun x : ι => IGBlueprint.Lib.N11_4Arv.arrivalAt_free (J .top x.2) (Jok _ _) trivial x.2.2.2.2 r₁ hr₁ N₀ B₀
   choose N2 B2 δ2 H2 hB2 hδ2 hH2 hF2 alt₂ place₂ _ harr2 using arr
   have md := fun x : ι => hmid (J .bottom x.1) (J .top x.2) (ends x) .free trivial trivial r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   choose N3 B3 δ3 hB3 hδ3 Cm alt₃ place₃ _ hker hval _ using md

@@ -29,7 +29,7 @@ open IGBlueprint.R11w.Jn IGBlueprint.R11w.Rdm
 
 
 /-- **The comparison with the longer tubes**, with all proved parts put in. -/
-theorem protected_longer_left (hdep : DepartureStmtU) (harr : ArrivalLocalStmt) (hmid : MiddleStmt)
+theorem protected_longer_left (hdep : DepartureStmtU) (hmid : MiddleStmt)
     (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.one = none) (hU : ReadingsUp k p) :
     ∀ᶠ L : ℝ in atTop, ∀ A : Scheme, N11_4Protected.Admissible p L A →
       ∃ M D₀ : ℝ, 0 < M ∧ 40*L < D₀ ∧
@@ -38,10 +38,10 @@ theorem protected_longer_left (hdep : DepartureStmtU) (harr : ArrivalLocalStmt) 
             p.reference k (C.mTest L D out false ∩ C.middle L D out ⁻¹' S) ≤
               ENNReal.ofReal M * p.reference k (C.mTest L D out true ∩ C.middle L D out ⁻¹' S) :=
   protected_longer (N11_3Rmu.singleWU N11_3Rmu.n11_1W N11_3Rmu.n11_3WU) k hk p
-    (protected_stroke hk p hdep harr hmid (pieces_ok hp hk) (readPieces_of (readings_left hk hp hw hU)))
+    (protected_stroke hk p hdep hmid (pieces_ok hp hk) (readPieces_of (readings_left hk hp hw hU)))
 
 /-- `Jn.redraw_record_leftT` without a hypothesis on the redrawn pieces. -/
-theorem redraw_record_leftC (hdep : DepartureStmtU) (harr : ArrivalLocalStmt) (hmid : MiddleStmt)
+theorem redraw_record_leftC (hdep : DepartureStmtU) (hmid : MiddleStmt)
     (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.one = none)
     (hU : Lib.N11_4ProtectedStroke.ReadingsUp k p) :
     ∀ᶠ L : ℝ in atTop, ∀ A : Scheme, R11w.Redrawn.Admissible0 p L A →
@@ -50,7 +50,7 @@ theorem redraw_record_leftC (hdep : DepartureStmtU) (harr : ArrivalLocalStmt) (h
           ∀ w ∈ C.wTest p L D, ∀ S : Set Curve, MeasurableSet S →
             p.reference k (C.mTest L D out false ∩ C.middle L D out ⁻¹' S) = 0 →
             p.redraw k (shields w) (C.mTest L D out false ∩ C.middle L D out ⁻¹' S) = 0 :=
-  redraw_record_of_wallsC hdep harr hmid Lib.N11_3Rmu.n11_1W Lib.N11_3Rmu.n11_3WU k hk p hp hw
+  redraw_record_of_wallsC hdep hmid Lib.N11_3Rmu.n11_1W Lib.N11_3Rmu.n11_3WU k hk p hp hw
     (R11w.Wall.pastOk hk hp hw (Lib.N11_4ProtectedStroke.pieces_ok hp hk)) (readPieces0_left hk hp hw hU)
     R11w.Wall.wallChange
 
@@ -58,7 +58,7 @@ theorem redraw_record_leftC (hdep : DepartureStmtU) (harr : ArrivalLocalStmt) (h
 theorem n11_4_ofC {Adm : Profile → ℝ → Scheme → Prop}
     (hAdm : ∀ {p L A}, Adm p L A → Lib.N11_4Protected.Admissible p L A)
     (hS : SchemeFor Adm) (hWalk : WalkFor Adm) (hRedraw : RedrawFor Adm) (hDens : DensityRecord)
-    (hdep : DepartureStmtU) (harr : ArrivalLocalStmt) (hmid : MiddleStmt)
+    (hdep : DepartureStmtU) (hmid : MiddleStmt)
     (hU : ∀ k p, ordinary k → p.valid → p.one = none → Lib.N11_4ProtectedStroke.ReadingsUp k p)
     (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.one = none) :
     ∃ (n : ℕ) (a : Fin n → ℝ), coversGates a ∧
@@ -71,8 +71,8 @@ theorem n11_4_ofC {Adm : Profile → ℝ → Scheme → Prop}
   refine ⟨n, a, ha, ?_⟩
   filter_upwards [hT, eventually_gt_atTop (0:ℝ), hWalk Lib.N11_3Rmu.n11_1W Lib.N11_3Rmu.n11_3W k hk p hp hw,
     hRedraw Lib.N11_3Rmu.n11_1W Lib.N11_3Rmu.n11_3W k hk p hp hw, hDens k hk p hp hw,
-    protected_longer_left hdep harr hmid k hk p hp hw (hU k p hk hp hw),
-    redraw_record_leftC hdep harr hmid k hk p hp hw (hU k p hk hp hw)]
+    protected_longer_left hdep hmid k hk p hp hw (hU k p hk hp hw),
+    redraw_record_leftC hdep hmid k hk p hp hw (hU k p hk hp hw)]
     with L hT L0 hW hR hd hl hr T Tv
   obtain ⟨A, hA, hcov⟩ := hT T Tv
   have hA' := hAdm hA
