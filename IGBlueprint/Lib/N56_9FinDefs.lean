@@ -63,6 +63,11 @@ def physicalFilling (K : ℝ) (w : Word) (G : HGraph) (f : SphereMap) (U : Windo
 def rootBranch (K : ℝ) (s : Side) (x : ℝ) (v : Sph) (h : HField) :=
   (targetBranch K (s.rootWord K) (rootBack x v) (rootSigned K x h)).map (rootMap x)
 
+def rootCut (s : Side) (K : ℝ) (u : ℂ) (ε : ℝ) (g : HField) : OneCut :=
+  let r := radialTarget K (s.rootWord K) u g
+  let i := s.select 3 1
+  ⟨u, r, i, sInf {t : ℝ≥0 | r.V i t - r.W t = s.select (fullTurn - ε) ε}⟩
+
 def rooted (K : ℝ) (s : Side) (G : HGraph) :=
   let P := s.rootLaw K
   let w := s.rootWord K
@@ -71,6 +76,9 @@ def rooted (K : ℝ) (s : Side) (G : HGraph) :=
   (∀ z, inHalf z → ∀ᵐ h ∂P, (G h).denseVisits z) ∧
   (∀ x, HasLawOn P (rootSigned K x) (w.field K) ∧
     ∀ v ∈ closure half, ∀ᵐ h ∂P, (G h).projectsTo half v (rootBranch K s x v h)) ∧
+  (∀ u ∈ H, ∀ ε ∈ Ioo 0 fullTurn, ∀ᵐ h ∂P,
+    let g := rootSigned K 0 h
+    (rootCut s K u ε g).resolves K g ((G h).map exchange)) ∧
   ∀ x : ℝ, ∀ a : ℝ, 0 < a → ∀ᵐ h ∂P,
     let F := translate x ∘ dilation a
     (G (pullAdd hWin (localCoord F) 0 h)).map F = G h

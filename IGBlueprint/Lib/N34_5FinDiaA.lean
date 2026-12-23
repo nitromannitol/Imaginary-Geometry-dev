@@ -1,4 +1,3 @@
-import IGBlueprint.Lib.N34_5FinChDefs
 import IGBlueprint.Lib.N74_1Area
 
 /-!
