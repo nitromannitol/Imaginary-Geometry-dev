@@ -503,4 +503,70 @@ theorem first_chord_ok_of_fit {J : Junction} (hJ : J.OK) (he : J.e = .bottom) {p
   intro x hmeets
   exact hbd D hc M hM h (mid_flank hJ hM hfit _ _) hmeets
 
+/-! ### The pocket meets the box of a fitting walk -/
+
+theorem crossing_trace_sub (B : EndBox) (c : Curve) : (B.crossing c).trace ⊆ c.trace := by
+  have h : ∀ (c : Curve) (A : Set Sph), (c.through A).trace ⊆ c.trace := fun c A =>
+    (Lib.N4_1.trace_through_subset c A).trans <| by
+      rintro _ ⟨t, ht, rfl⟩
+      exact ⟨t, ⟨ht.1, ht.2.trans (Lib.N4_1.firstTime_mem c A).2⟩, rfl⟩
+  unfold EndBox.crossing EndBox.toW
+  rw [Lib.N14_1.trace_rev_eq]
+  refine (h _ _).trans ?_
+  rw [Lib.N14_1.trace_rev_eq]
+  exact h _ _
+
+/-- A region whose closure holds a chord which uses the label meets the area of its box: the
+crossing of the chord is a member of the box family, so it ends in an open patch of the area. -/
+theorem box_meets {A : ArcLabel} {e : End} {N : ℕ} {H : ℝ} {F : BoxData}
+    (hF : LabelBox A e N H F) (hI : Inner F) {c : Curve} (hh : halfChord c) (hs : c.Simple)
+    (hu : A.uses e false c) {Ω : Set Sph} (hc : c.trace ⊆ closure Ω) :
+    (Ω ∩ F.box.area).Nonempty := by
+  have hK := hF.crossing c hh hs hu
+  obtain ⟨η, hη, hn, hp, hfin⟩ := hI.corridor
+  have ho : IsOpen (F.small.patch 0) := hF.valid.2.2.2.2.1.2 0 (by rw [hn]; norm_num)
+  have hx : (F.box.crossing (e.outward c)).finish ∈ c.trace := by
+    have hout : (e.outward c).trace = c.trace := by
+      unfold End.outward
+      split_ifs
+      · rfl
+      · exact Lib.N14_1.trace_rev_eq c
+    rw [← hout]
+    exact crossing_trace_sub F.box (e.outward c) ⟨1, unitInterval.one_mem, rfl⟩
+  obtain ⟨y, hy, hyΩ⟩ := mem_closure_iff.1 (hc hx) _ ho (hfin _ hK)
+  refine ⟨y, hyΩ, ?_⟩
+  rw [hp] at hy
+  refine image_mono (fun z (hz : z ∈ tipPatch η) => ?_) hy
+  obtain ⟨⟨h1, h2⟩, h3⟩ := hz
+  exact ⟨⟨by linarith, by linarith⟩, by linarith [hη.1]⟩
+
+/-- The departure chord of the first walk at the bottom is admissible as soon as the middle and the
+walk fit their labels and the walk lies in the closure of the pocket. -/
+theorem first_chord_ok_of_walk {J : Junction} (hJ : J.OK) (he : J.e = .bottom) {s : Side}
+    (hu : (J.p.wall s).valid) (hb : 0 < (J.p.wall s).bottom) {k : ℝ} (hk : ordinary k) :
+    ∃ (N₀ : ℕ) (B₀ : ℝ), ∀ D : ℝ, J.p.clearEnds (D - 40 * J.L) → ∀ M : Curve, Middle M →
+      (J.A.mid J.i).fits J.e (D + J.a * J.L) false M → ∀ h : HField,
+      let x : DepChord := ⟨D, strokeData (incident M s.sign).chart
+        (Cursor.beginPass k s ((J.p.wall s).inSide (incident M s.sign)) h),
+        fun t => if t = s then alongRay s else M⟩
+      ∀ w : Curve, halfChord w → w.Simple →
+      (J.A.edge J.h s).fits J.e (D + (J.edgePiece s).off) false w → w.trace ⊆ closure x.d.region →
+      x.OK J (.walk s) (fun t => if t = s then -2 + (J.p.wall s).bottom else avoid k) N₀ B₀ := by
+  obtain ⟨N₀, B₀, hbd⟩ := first_chord_ok_of_fit hJ he hu hb hk
+  refine ⟨N₀, B₀, fun D hc M hM hfit h => ?_⟩
+  intro x w hw hws hwfit hwc
+  refine hbd D hc M hM hfit h ?_
+  have hwall : J.e.wallValue (J.p.wall s) ≠ 0 := by
+    rw [he]
+    exact hb.ne'
+  have E := Lib.N7_4Fin.emb_dil (Real.exp_pos (-(J.e.sign * (D + (J.edgePiece s).off))))
+  refine box_meets (hJ.models.edgeBox J.h s hwall) (hJ.models.edgeInner J.h s hwall)
+    (half_zoom hw _ _) (simple_zoom hw hws _ _) hwfit ?_
+  have h3 := (Lib.N7_3Fin.map_facts (c := w) hw.2.2 E.cont).2.2
+  show (w.map (dilation (Real.exp (-(J.e.sign * (D + (J.edgePiece s).off)))))).trace ⊆
+    closure ((dilation (Real.exp (-(J.e.sign * (D + (J.edgePiece s).off)))) ∘ x.d.f) '' half)
+  rw [h3, image_comp]
+  exact (image_mono hwc).trans
+    (image_closure_subset_closure_image (Lib.N17_2Rev.continuous_dilation (Real.exp_pos _)))
+
 end IGBlueprint.Lib.N11_4
