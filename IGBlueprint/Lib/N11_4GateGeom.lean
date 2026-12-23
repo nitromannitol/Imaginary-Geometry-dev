@@ -6,6 +6,10 @@ import IGBlueprint.Lib.StrongMarkovWord
 import IGBlueprint.Lib.N4_6PrefixGeom
 import IGBlueprint.Lib.N15_1Markov
 import IGBlueprint.Lib.N10_7Weights
+import IGBlueprint.Lib.N10_7Cover
+import InteractingSLE.Spec.Restart.FCAux79MeanFlow
+import InteractingSLE.Spec.Sec5.CrossRestartKernelObst
+import InteractingSLE.Spec.Sec2.T2426Cert
 
 /-!
 # Node 11.4: the boundary of the domain after a cut, in the chart of the rest
@@ -329,6 +333,101 @@ theorem force_all {w : Word} (hc : c ∈ GoodSt) (hm : c ∈ wordM w) (s : ℝ�
     refine h1.trans ?_
     exact Sec7.Lemma71B.rightImg_congr hfc s.coe_nonneg (fun r hr => hdrv r hr.2) _
 
+/-! ### Beyond the image of the tip -/
+
+/-- A boundary value whose coordinate has a forward solution. -/
+theorem chart_of_sol (hc : c ∈ GoodSt) (ht : 0 < t) {v y : ℝ} {u : ℝ → ℂ}
+    (hu : QuantumZipper.IsForwardSol c.toDrive.realDriver (y : ℂ) t u) (hut : u t = v) :
+    segChart (c.segment t) (realPt v) = realPt y := by
+  have hW := realDriver_cont hc.2.2.1.1
+  have hW0 := realDriver_zero' hc.2.2.2
+  have h := InteractingSLE.Sec5.CrossRestart.extendFrom_eq_of_isForwardSol_real (good_trace hc) hW hW0
+    (NNReal.coe_nonneg t) hu
+  rw [hut] at h
+  rw [seg_real hc ht v]
+  show pt (bext c t v) = pt (y : ℂ)
+  exact congrArg pt h
+
+/-- The images of the alive points fill the half line beyond the image of `0+`. -/
+theorem exists_alive_eq {V : ℝ → ℝ} (hV : Continuous V) (hV0 : V 0 = 0) {t g : ℝ} (ht : 0 ≤ t)
+    (hg : rightImg V 0 t < g) : ∃ x, 0 < x ∧ Alive V x t ∧ gImg V x t = g := by
+  obtain ⟨y, hy, hal, hlt⟩ := exists_lt_of_rightImg_lt hV ht hg
+  set X := max y g with hX
+  have halX : Alive V X t := hal.of_le hV (le_max_left _ _) ht
+  have hXle : X ≤ gImg V X t := by
+    have h1 := halX.gImg_eq hV (s := t) ⟨ht, le_rfl⟩
+    have h2 : 0 ≤ ∫ r in (0 : ℝ)..t, 2 / cflow V X r :=
+      intervalIntegral.integral_nonneg ht fun r hr =>
+        div_nonneg two_pos.le (halX.cflow_pos hV hr).le
+    linarith
+  have hlip : LipschitzOnWith 1 (fun z => gImg V z t) (Icc y X) := by
+    refine LipschitzOnWith.of_dist_le_mul fun a ha b hb => ?_
+    have key : ∀ a b : ℝ, y ≤ a → a < b → |gImg V a t - gImg V b t| ≤ |a - b| := by
+      intro a b hya hab
+      have h := cflow_lt_and_sub_le hV (hal.of_le hV hya ht) hab ht (s := t) ⟨ht, le_rfl⟩
+      unfold gImg
+      rw [abs_sub_comm, abs_sub_comm a, abs_of_pos (by linarith [h.1]), abs_of_pos (by linarith)]
+      linarith [h.2]
+    rw [NNReal.coe_one, one_mul, Real.dist_eq, Real.dist_eq]
+    rcases lt_trichotomy a b with h | rfl | h
+    · exact key a b ha.1 h
+    · simp
+    · rw [abs_sub_comm, abs_sub_comm a]
+      exact key b a hb.1 h
+  obtain ⟨x, hx, he⟩ := intermediate_value_Icc (le_max_left y g) hlip.continuousOn
+    (show g ∈ Icc (gImg V y t) (gImg V X t) from ⟨hlt.le, (le_max_right _ _).trans hXle⟩)
+  exact ⟨x, hy.trans_le hx.1, hal.of_le hV hx.1 ht, he⟩
+
+/-- **Beyond the image of the tip the boundary of the chart of the rest lies on the wall.** -/
+theorem bank_beyond (hc : c ∈ GoodSt) (ht : 0 < t) (s : Side) (v : ℝ)
+    (hv : rightImg (fun r => s.sign * c.toDrive.realDriver r) 0 t -
+      s.sign * c.toDrive.realDriver t ≤ s.sign * v) :
+    segChart (c.segment t) (realPt v) ∈ closure s.physicalRay := by
+  have hW := realDriver_cont hc.2.2.1.1
+  have hW0 := realDriver_zero' hc.2.2.2
+  have ht0 := NNReal.coe_nonneg t
+  have hsq : s.sign * s.sign = 1 := by cases s <;> simp [Side.sign, Side.select]
+  have hcont : Continuous fun v : ℝ => segChart (c.segment t) (realPt v) := by
+    simp_rw [seg_real hc ht]
+    exact OnePoint.continuous_coe.comp (continuous_bext hc)
+  -- strictly beyond
+  have key : ∀ v' : ℝ, s.sign * v < s.sign * v' →
+      segChart (c.segment t) (realPt v') ∈ s.physicalRay := by
+    intro v' hv'
+    obtain ⟨x, hx, hal, he⟩ := exists_alive_eq
+      (V := fun r => s.sign * c.toDrive.realDriver r) (continuous_const.mul hW)
+      (by simp [hW0]) ht0
+      (g := s.sign * v' + s.sign * c.toDrive.realDriver t) (by linarith)
+    obtain ⟨u, hu, hut⟩ := InteractingSLE.Restart.FCAux79.exists_isForwardSol_of_alive
+      (w := fun r => s.sign * c.toDrive.realDriver r) (continuous_const.mul hW) (by simp [hW0]) ht0 hal
+    have hut' : u t = ((s.sign * v' : ℝ) : ℂ) := by
+      rw [hut, he]
+      congr 1
+      ring
+    refine ⟨s.sign * x, ?_, (chart_of_sol hc ht (y := s.sign * x) (u := fun r => (s.sign : ℂ) * u r) ?_ ?_).symm⟩
+    · show 0 < s.sign * (s.sign * x)
+      rw [← mul_assoc, hsq, one_mul]
+      exact hx
+    · cases s
+      · have h9 := InteractingSLE.Certify2426.isForwardSol_neg hu
+        simpa [Side.sign, Side.select, neg_mul, one_mul] using h9
+      · simpa [Side.sign, Side.select] using hu
+    · show (s.sign : ℂ) * u t = v'
+      rw [hut']
+      push_cast
+      rw [← mul_assoc, ← Complex.ofReal_mul, hsq, Complex.ofReal_one, one_mul]
+  have hlim : Tendsto (fun e : ℝ => segChart (c.segment t) (realPt (v + s.sign * e))) (𝓝[>] 0)
+      (𝓝 (segChart (c.segment t) (realPt v))) := by
+    have h : Continuous fun e : ℝ => segChart (c.segment t) (realPt (v + s.sign * e)) :=
+      hcont.comp (by fun_prop)
+    have h0 := h.tendsto 0
+    simp only [mul_zero, add_zero] at h0
+    exact h0.mono_left nhdsWithin_le_nhds
+  refine mem_closure_of_tendsto hlim (eventually_nhdsWithin_of_forall fun e he => key _ ?_)
+  rw [mul_add, ← mul_assoc, hsq, one_mul]
+  have : (0 : ℝ) < e := he
+  linarith
+
 /-! ### The reading of the new word -/
 
 /-- **A boundary point off the segment is read by the new word as the old word read it.** -/
@@ -387,6 +486,43 @@ theorem bank_reading {w : Word} (hw : w.ordered) (hc : c ∈ GoodSt) (hm : c ∈
       rightImg_le_iff (V := fun r => -c.toDrive.realDriver r) hW.neg ht0 (hal (-y₀) ⟨by linarith, le_rfl⟩)
     rw [hL, abs_of_nonpos h2, abs_of_neg hv0, abs_of_neg hy0, abs_of_nonpos (hw.2.1 _), ← h3, hvg, ← hWt]
     constructor <;> intro h <;> linarith
+
+/-- **A mark of the new word other than the middle one goes to the real line.** -/
+theorem mark_off_half {w : Word} (hw : w.ordered) (hc : c ∈ GoodSt) (hm : c ∈ wordM w) (ht : 0 < t)
+    {m : ℝ} (hmm : m ∈ (c.reword w t).marks) (hm0 : m ≠ 0) :
+    segChart (c.segment t) (realPt m) ∉ half := by
+  have hW := realDriver_cont hc.2.2.1.1
+  have ht0 := NNReal.coe_nonneg t
+  have hWt : c.toDrive.realDriver t = c.W t := by
+    show c.W (t : ℝ).toNNReal = c.W t
+    rw [Real.toNNReal_coe]
+  obtain ⟨hL, hR⟩ := force_all hc hm t
+  have hbey : ∃ s : Side, rightImg (fun r => s.sign * c.toDrive.realDriver r) 0 t -
+      s.sign * c.toDrive.realDriver t ≤ s.sign * m := by
+    rcases hmm with rfl | ⟨i, rfl⟩ | ⟨j, rfl⟩
+    · exact absurd rfl hm0
+    · refine ⟨Side.left, ?_⟩
+      have h1 := rightImg_mono_index (w := fun r => -c.toDrive.realDriver r) hW.neg ht0
+        (show (0 : ℝ) ≤ -w.xL (Fin.cast N15_1M.length_left_rw i) from
+          neg_nonneg.2 (hw.2.1 _))
+      have e : Side.left.sign = -1 := rfl
+      simp only [e, neg_one_mul]
+      rw [N15_1M.xL_rw, hL, hWt]
+      linarith
+    · refine ⟨Side.right, ?_⟩
+      have h1 := rightImg_mono_index (w := c.toDrive.realDriver) hW ht0
+        (show (0 : ℝ) ≤ w.xR (Fin.cast N15_1M.length_right_rw j) from hw.2.2.2 _)
+      have e : Side.right.sign = 1 := rfl
+      simp only [e, one_mul]
+      rw [N15_1M.xR_rw, hR, hWt]
+      linarith
+  obtain ⟨s, hs⟩ := hbey
+  intro hh
+  rcases IGBlueprint.Lib.N10_7.closure_physicalRay_sub s (bank_beyond hc ht s m hs) with
+    h | ⟨x, -, h⟩
+  · exact N15_1.pole_notMem_half (h ▸ hh)
+  · have h9 : realPt x ∈ half := by rw [h]; exact hh
+    exact N15_1.pt_notMem_half (z := (x : ℂ)) (by simp) h9
 
 /-- **A mark of the new word goes to the segment or to a mark of the old word.** -/
 theorem bank_marks {w : Word} (hw : w.ordered) (hc : c ∈ GoodSt) (hm : c ∈ wordM w) (ht : 0 < t)
