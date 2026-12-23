@@ -255,7 +255,7 @@ theorem edge_congr {F G : ℂ → ℂ} {s : ℝ} (h : EqOn F G (strip s)) (y : �
   rw [this]
 
 /-- The data of a marked cut give a point of the graph, and the right edge is read from its code. -/
-theorem exists_code {X : Type*} (a b c : X → Curve) (s : X → ℝ) (x : X) (D m : SphereMap)
+theorem exists_code_map {X : Type*} (a b c : X → Curve) (s : X → ℝ) (x : X) (D m : SphereMap)
     (hp : pole ∈ cut a b x) (hD0 : D (pt 0) = pt 0) (hD : Extended D disc (region a b x))
     (hre : 0 < (deriv (localCoord D) 0).re) (him0 : (deriv (localCoord D) 0).im = 0) (hs : 0 < s x)
     (h0 : pt 0 ∈ (connectedComponentIn (c x).traceᶜ pole)ᶜ)
@@ -267,8 +267,11 @@ theorem exists_code {X : Type*} (a b c : X → Curve) (s : X → ℝ) (x : X) (D
     (hfits : ∀ y ∈ Ioo 0 (2 * π), ∃ a' ∈ Ioo 0 (2 * π),
       Tendsto (fun w : ℂ => localCoord (InverseOn D disc) (value (m (pt (Complex.exp (w - s x))))))
         (𝓝[strip (s x)] ((s x : ℂ) + y * Complex.I)) (𝓝 (cis a'))) :
-    ∃ (f : Maps) (κ : Code), (x, f, κ) ∈ Graph a b c s ∧ ∀ y, edgeApprox (sfun κ (s x)) (s x) y =
-      edge (fun w : ℂ => localCoord (InverseOn D disc) (value (m (pt (Complex.exp (w - s x)))))) (s x) y := by
+    ∃ (f : Maps) (κ : Code), (x, f, κ) ∈ Graph a b c s ∧ (∀ y, edgeApprox (sfun κ (s x)) (s x) y =
+      edge (fun w : ℂ => localCoord (InverseOn D disc) (value (m (pt (Complex.exp (w - s x)))))) (s x) y) ∧
+      ∀ w ∈ strip (s x),
+        sfun κ (s x) w = localCoord (InverseOn D disc) (value (m (pt (Complex.exp (w - s x))))) ∧
+        m (pt (Complex.exp (w - s x))) = f (ret (sfun κ (s x) w)) := by
   set r := Real.exp (-s x) with hr
   have hr0 : 0 < r := Real.exp_pos _
   have hr1 : r < 1 := Real.exp_lt_one_iff.2 (by linarith)
@@ -762,7 +765,6 @@ theorem exists_code {X : Type*} (a b c : X → Curve) (s : X → ℝ) (x : X) (D
       have h7 : (0 : ℤ) < n := by exact_mod_cast h5
       have h8 : n < (1 : ℤ) := by exact_mod_cast h6
       omega
-  refine ⟨f, κ, ⟨hp, hdisk, hann⟩, fun y => ?_⟩
   set F : ℂ → ℂ := fun w => k (Complex.exp (w - s x)) with hF
   have hmemF : ∀ w ∈ strip (s x), Complex.exp (w - s x) ∈ ann r := by
     intro w hw
@@ -776,6 +778,16 @@ theorem exists_code {X : Type*} (a b c : X → Curve) (s : X → ℝ) (x : X) (D
   have heq : EqOn (sfun κ (s x)) F (strip (s x)) := fun w hw => by
     rw [sfun_eq hs]
     exact hkf (hmemF w hw)
+  refine ⟨f, κ, ⟨hp, hdisk, hann⟩, fun y => ?_, fun w hw => ⟨heq hw, ?_⟩⟩
+  swap
+  · have hz := hmemF w hw
+    rw [heq hw, show f (ret (F w)) = D (pt (F w)) from ?_]
+    · exact (hDk _ hz).symm
+    have h1 : ‖F w‖ ≤ 1 := (mem_ball_zero_iff.1 (hkb _ hz)).le
+    have h2 : (ret (F w) : ℂ) = F w := by
+      show F w / (max 1 ‖F w‖ : ℝ) = F w
+      rw [max_eq_left h1, Complex.ofReal_one, div_one]
+    rw [hfv, h2]
   have hFd : DifferentiableOn ℂ F (strip (s x)) :=
     hkd.comp ((differentiableOn_id.sub_const _).cexp) hmemF
   have hF0 : ∀ w ∈ strip (s x), F w ≠ 0 := by
@@ -830,6 +842,24 @@ theorem exists_code {X : Type*} (a b c : X → Curve) (s : X → ℝ) (x : X) (D
       obtain ⟨v, hv, h⟩ := hFl y
       exact ⟨v, hv, hcongr _ _ h⟩) y]
   exact edge_congr heq y
+
+theorem exists_code {X : Type*} (a b c : X → Curve) (s : X → ℝ) (x : X) (D m : SphereMap)
+    (hp : pole ∈ cut a b x) (hD0 : D (pt 0) = pt 0) (hD : Extended D disc (region a b x))
+    (hre : 0 < (deriv (localCoord D) 0).re) (him0 : (deriv (localCoord D) 0).im = 0) (hs : 0 < s x)
+    (h0 : pt 0 ∈ (connectedComponentIn (c x).traceᶜ pole)ᶜ)
+    (hfill : (connectedComponentIn (c x).traceᶜ pole)ᶜ ⊆ region a b x)
+    (hfc : IsCompact (connectedComponentIn (c x).traceᶜ pole)ᶜ)
+    (hm : Extended m (pt '' ann (Real.exp (-s x))) (region a b x \ (connectedComponentIn (c x).traceᶜ pole)ᶜ))
+    (hbase : Tendsto (fun w : ℂ => localCoord (InverseOn D disc) (value (m (pt (Complex.exp (w - s x))))))
+      (𝓝[strip (s x)] (s x : ℂ)) (𝓝 1))
+    (hfits : ∀ y ∈ Ioo 0 (2 * π), ∃ a' ∈ Ioo 0 (2 * π),
+      Tendsto (fun w : ℂ => localCoord (InverseOn D disc) (value (m (pt (Complex.exp (w - s x))))))
+        (𝓝[strip (s x)] ((s x : ℂ) + y * Complex.I)) (𝓝 (cis a'))) :
+    ∃ (f : Maps) (κ : Code), (x, f, κ) ∈ Graph a b c s ∧ ∀ y, edgeApprox (sfun κ (s x)) (s x) y =
+      edge (fun w : ℂ => localCoord (InverseOn D disc) (value (m (pt (Complex.exp (w - s x)))))) (s x) y := by
+  obtain ⟨f, κ, h, he, -⟩ := exists_code_map a b c s x D m hp hD0 hD hre him0 hs h0 hfill hfc hm hbase hfits
+  exact ⟨f, κ, h, he⟩
+
 
 end
 
