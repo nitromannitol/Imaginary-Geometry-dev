@@ -1,6 +1,4 @@
 import IGBlueprint.Chordal
-import IGBlueprint.Lib.N3_1Assembly
-import IGBlueprint.Lib.N3_2Left
 
 set_option autoImplicit false
 noncomputable section
