@@ -4,13 +4,16 @@ import IGBlueprint.Lib.N23_1FinGen
 import IGBlueprint.Lib.N20_1Rotate
 import IGBlueprint.Lib.RadGen
 import IGBlueprint.Lib.RadialHolo
+import IGBlueprint.Lib.N20_1RadialConvergence
+import IGBlueprint.Lib.N23_1CoverContinuity
 
 /-!
 # The driver of the reference line of block Q
 
 The reference driver is the driver of a generated ray up to a time `t0`, and from then on a radial driver
 `V` read backwards from the value at `t0`. Here: when `V` is generated at all its restarts, so is every restart
-of the glued driver after `t0`; and the radial driver of a reciprocal word is such a `V` almost surely.
+of the glued driver after `t0`; and the radial driver of a reciprocal word is such a `V` almost surely, with
+a tip whose lift to the covering never returns and which tends to the target.
 -/
 
 noncomputable section
@@ -118,9 +121,10 @@ theorem glue_tail {U : ℝ → ℝ} {t0 : ℝ} {V : Angle} (hV : AllGen V)
   rw [e, htip]
   exact ⟨continuous_const.mul (hV.tip σ), fun u => gen_turn hVσ (fun r _ => hV.gen σ r) c⟩
 
-/-- The radial driver of a reciprocal word is generated at all its restarts. -/
-theorem ae_allGen_reciprocal {q ρ μ w v : ℝ} (hq : 0 < q) (hρ : -2 < ρ) (hx : v + 2 * π - w ∈ Icc 0 (2 * π)) :
-    ∀ᵐ r ∂radial q μ (CircleWord.reciprocal w v ρ), AllGen r.W := by
+/-- A fact about the radial driver passes from the one-force word to the reciprocal word. -/
+theorem ae_reciprocal {q ρ μ w v : ℝ} (hρ : -2 < ρ) (hx : v + 2 * π - w ∈ Icc 0 (2 * π)) {P : Angle → Prop}
+    (h : ∀ᵐ r ∂OneRadial q ρ μ w (v + 2 * π - w), P r.W) :
+    ∀ᵐ r ∂radial q μ (CircleWord.reciprocal w v ρ), P r.W := by
   let e : Radial ≃ᵐ Radial :=
     { toFun := N20_1R.Sh (-(2 * π))
       invFun := N20_1R.Sh (2 * π)
@@ -129,11 +133,36 @@ theorem ae_allGen_reciprocal {q ρ μ w v : ℝ} (hq : 0 < q) (hρ : -2 < ρ) (h
       measurable_toFun := N20_1R.measurable_Sh _
       measurable_invFun := N20_1R.measurable_Sh _ }
   rw [N20_0.reciprocal_radial_eq_map q ρ μ w v hρ hx]
-  change ∀ᵐ r ∂(OneRadial q ρ μ w (v + 2 * π - w)).map e, AllGen r.W
+  change ∀ᵐ r ∂(OneRadial q ρ μ w (v + 2 * π - w)).map e, P r.W
   rw [e.measurableEmbedding.ae_map_iff]
-  exact N23_1Fin.ae_allGen hq hρ hx
+  exact h
+
+/-- The radial driver of a reciprocal word is generated at all its restarts. -/
+theorem ae_allGen_reciprocal {q ρ μ w v : ℝ} (hq : 0 < q) (hρ : -2 < ρ) (hx : v + 2 * π - w ∈ Icc 0 (2 * π)) :
+    ∀ᵐ r ∂radial q μ (CircleWord.reciprocal w v ρ), AllGen r.W :=
+  ae_reciprocal hρ hx (N23_1Fin.ae_allGen hq hρ hx)
+
+/-- The tip of the reciprocal word: its lift to the covering is continuous and never returns, and it
+tends to the target. -/
+theorem ae_tip_reciprocal {q ρ μ w v : ℝ} (hq : flowing q) (hρ : -2 < ρ) (hx : v + 2 * π - w ∈ Icc 0 (2 * π)) :
+    ∀ᵐ r ∂radial q μ (CircleWord.reciprocal w v ρ), AllGen r.W ∧ Continuous (N23_1.radialCoverTip r.W) ∧
+      Function.Injective (N23_1.radialCoverTip r.W) ∧
+      (∀ t : ℝ≥0, Complex.exp (Complex.I * N23_1.radialCoverTip r.W t) = radialTip r.W t) ∧
+      Tendsto (radialTip r.W) atTop (𝓝 0) := by
+  refine ae_reciprocal (P := fun W => AllGen W ∧ Continuous (N23_1.radialCoverTip W) ∧
+    Function.Injective (N23_1.radialCoverTip W) ∧
+    (∀ t : ℝ≥0, Complex.exp (Complex.I * N23_1.radialCoverTip W t) = radialTip W t) ∧
+    Tendsto (radialTip W) atTop (𝓝 0)) hρ hx ?_
+  filter_upwards [N23_1Fin.ae_coverTip_injective (μ := μ) (w := w) hq hρ hx,
+    N20_1.n20_1_radial q ρ μ hq.1 hρ w _ hx] with r hA h0
+  obtain ⟨hA, hinj⟩ := hA
+  have e0 : shiftW r.W 0 = r.W := funext fun u => by simp [shiftW]
+  have hg : ∀ t, diskGenerated r.W t := fun t => e0 ▸ hA.gen 0 t
+  exact ⟨hA, N23_1.continuous_radialCoverTip_of_restarts hA.cont hg hA.gen hA.tip, hinj,
+    fun t => N23_1.radialCoverTip_exp hA.cont (hg t), h0.1⟩
 
 #print axioms glue_tail
 #print axioms ae_allGen_reciprocal
+#print axioms ae_tip_reciprocal
 
 end IGBlueprint.Lib.N79_1RefTail
