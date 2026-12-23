@@ -3,7 +3,7 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
-- **REPAIR** (19): the statement as written has to be changed.
+- **REPAIR** (20): the statement as written has to be changed.
 - **CHECK_SCOPE** (4): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
@@ -25,6 +25,14 @@ Resting on it: 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.1, 72.9.
 The two faults named here earlier (`lowerProper`, the stopped order) were repaired on 22 December. The statement has not been read again since, and it uses 68.4, whose text is being corrected.
 
 Resting on it: 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.1, 72.9.
+
+### 71.2 Singularity of the projection clock
+
+`IGBlueprint.n71_2` in `IGBlueprint/S71Summary.lean`
+
+`projectionValue` moves a real target `e` with `targetMap e`, which sends `-e` to infinity and not `e`; 33.1 and 35.3 use `targetMap (-e)`. With positive probability the filling visits `-e` before `e`, and then the capacity is infinite too early and the first clause fails. This is an argument on paper. Both groups agreed on the corrected sign on 23 December; group L brings it with a proof.
+
+Resting on it: none.
 
 ### 72.0 Conical bank germs without fusion
 
@@ -54,7 +62,7 @@ Resting on it: 72.0, 72.1, 72.5, 72.6, 72.7, 72.8, 72.9, 72.11.
 
 `IGBlueprint.n72_6` in `IGBlueprint/S72Collision.lean`
 
-Its first half uses `oldLap`, and with it the walk of `bankPassage`, which has the fault described in 72.1; the law should be `p.markedLaw`. Group L has a corrected text.
+The first half uses `oldLap`, and with it the walk of `bankPassage`, which has the fault described in 72.1; and it does not say that `p.banks x` has the shape on which the later nodes rely. Both groups agreed on the corrected text on 23 December; group L brings it.
 
 Resting on it: 72.1, 72.7, 72.8, 72.9.
 
