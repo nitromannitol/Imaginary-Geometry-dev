@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N1_1Lift
 import IGBlueprint.Lib.N4_3Rep
 import IGBlueprint.Lib.N36_3NullAnalytic
 import IGBlueprint.Lib.CurveBorel
+import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
 import IGBlueprint.S19
 import IGBlueprint.S27Arrival
 import IGBlueprint.S27Common
@@ -382,7 +383,7 @@ private theorem enc_inj {s s' : ℚ → Option Curve} (h : enc s = enc s') : s =
   exact h2
 
 private theorem measurable_enc : Measurable enc := by
-  refine measurable_pi_lambda _ fun q => ?_
+  refine Measurable.of_eval fun q => ?_
   have hn : MeasurableSet ({none} : Set (Option Curve)) :=
     MeasurableSpace.measurableSet_generateFrom (mem_insert _ _)
   have h1 : Measurable fun o : Option Curve => o.isSome := by
@@ -416,11 +417,13 @@ theorem exists_order (μ : Measure ((ℚ → Bool × Curve) × (ℚ → Bool × 
         ¬ArmsUp ⟨u⟩ ⟨v⟩) := by
   letI : MeasurableSpace C(ℝ, ℂ) := borel _
   haveI : BorelSpace C(ℝ, ℂ) := ⟨rfl⟩
-  letI := upgradeStandardBorel ((ℚ → Bool × Curve) × (ℚ → Bool × Curve))
+  -- a real-valued code of the samples keeps the topology of `Curve` out of the argument
+  obtain ⟨e, he⟩ := MeasureTheory.exists_measurableEmbedding_real
+    ((ℚ → Bool × Curve) × (ℚ → Bool × Curve))
   set F : C(ℝ, ℂ) × C(ℝ, ℂ) → (ℚ → Bool × Curve) × (ℚ → Bool × Curve) :=
     fun w => (enc (OffRay.sample ⟨w.1⟩), enc (OffRay.sample ⟨w.2⟩)) with hFd
   have h1 : Measurable fun u : C(ℝ, ℂ) => enc (OffRay.sample ⟨u⟩) := by
-    refine measurable_enc.comp (measurable_pi_lambda _ fun q => ?_)
+    refine measurable_enc.comp (Measurable.of_eval fun q => ?_)
     obtain ⟨E, L, hE, hL, he⟩ := sample_form (Ω := C(ℝ, ℂ)) (u := fun u => u)
       (fun u => u.continuous) (fun t => (continuous_eval_const t).measurable) q
     have h := measurable_ite_some hE hL
@@ -452,19 +455,20 @@ theorem exists_order (μ : Measure ((ℚ → Bool × Curve) × (ℚ → Bool × 
     have hb : Measurable fun x : (C(ℝ, ℂ) × C(ℝ, ℂ)) × ℝ => lastHeight ⟨x.1.2⟩ x.2 :=
       measurable_height.comp ((measurable_snd.comp measurable_fst).prodMk measurable_snd)
     exact (measurableSet_le measurable_const measurable_snd).inter (measurableSet_le hb ha)
-  have hZ : AnalyticSet (F '' N) := by
+  have hZ : AnalyticSet ((fun w => e (F w)) '' N) := by
     rw [AnalyticSet] at hN
     rcases hN with h | ⟨f, hf, h⟩
     · rw [h, image_empty]; exact analyticSet_empty
     · rw [← h, ← range_comp, ← image_univ]
-      exact MeasurableSet.univ.analyticSet_image (hF.comp hf.measurable)
-  have hZm := N36_3.nullMeasurableSet_of_analytic μ hZ
-  refine ⟨toMeasurable μ (F '' N), measurableSet_toMeasurable _ _, ?_⟩
-  filter_upwards [hZm.toMeasurable_ae_eq.mem_iff] with y hy
-  rw [hy]
+      exact MeasurableSet.univ.analyticSet_image ((he.measurable.comp hF).comp hf.measurable)
+  have hZm := N36_3.nullMeasurableSet_of_analytic (μ.map e) hZ
+  refine ⟨e ⁻¹' toMeasurable (μ.map e) ((fun w => e (F w)) '' N),
+    he.measurable (measurableSet_toMeasurable _ _), ?_⟩
+  filter_upwards [ae_of_ae_map he.measurable.aemeasurable hZm.toMeasurable_ae_eq.mem_iff] with y hy
+  rw [mem_preimage, hy]
   constructor
-  · rintro ⟨w, hw, rfl⟩; exact ⟨w.1, w.2, rfl, hw⟩
-  · rintro ⟨u, v, h, hn⟩; exact ⟨(u, v), hn, h⟩
+  · rintro ⟨w, hw, h⟩; exact ⟨w.1, w.2, he.injective h, hw⟩
+  · rintro ⟨u, v, h, hn⟩; exact ⟨(u, v), hn, congrArg e h⟩
 
 theorem arm_order (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
     (h19 : type_of% @IGBlueprint.n19_2) (h29 : type_of% @IGBlueprint.n29_12)
