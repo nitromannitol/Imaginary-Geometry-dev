@@ -230,6 +230,69 @@ theorem launch_extends {k : ℝ} {a b : Stage}
     exact h1.trans (hδc.trans h2.symm)
   exact ⟨v,w,hpv,hqw,hEnd,hArc⟩
 
+/-- **Two samples at their roots, with one transition map near `0`, begin together** (the launch with `K={0}`). -/
+theorem start_extends {k : ℝ} {a b : Stage}
+    (ha : a.generated) (hb : b.generated)
+    (haW : Continuous a.W) (hbW : Continuous b.W)
+    (ha0 : a.W 0=0) (hb0 : b.W 0=0)
+    (haTop : a.life=⊤) (hbTop : b.life=⊤)
+    (haS : N2_8.SimpleStage a) (hbS : N2_8.SimpleStage b)
+    {w₁ w₂ : Word} {h₁ h₂ : HField} {C : Set (Word × (Curve × HField))}
+    (hEA : (w₁,(a.path,h₁))∈C) (hEB : (w₂,(b.path,h₂))∈C)
+    (hOpen : openingWord w₁=openingWord w₂)
+    {G : ∀ i : DiskRadii,Word × Fld (diskRadiiNest i).middle.inside→Curve}
+    {S : ∀ i : DiskRadii,(ℕ→ℝ) × Curve→Curve}
+    {E : ∀ i : DiskRadii,(ℕ→ℝ) × HField→Fld (diskRadiiNest i).middle.inside}
+    (hReady : ∀ p∈C,p.1.ready)
+    (hTest : ∀ p∈C,∀ᵐ X ∂gauss,∀ i,(p.1,X)∈diskCodeValid ChartCodeGood primCode i →
+      G i (openingWord p.1,E i (X,p.2.2))=S i (X,p.2.1))
+    (hCode : ∀ i X (L : Launch),L.valid (diskRadiiNest i) →
+      EqOn (primCode X) (localCoord L.embed) (points (diskRadiiNest i).middle.inside) →
+      EqOn (fun z=>(logCode X z).im) L.arg (points (diskRadiiNest i).middle.inside) →
+      (∀ z∈closure (onSphere (diskRadiiNest i).outer.inside),value z∈Hbar ∧
+        Tendsto (fun u=>pt (primCode X u)) (𝓝[H] (value z)) (𝓝 (L.embed z))) →
+      (∀ c,c.start=pt 0 → c.trace⊆closure half → S i (X,c)=L.segment (diskRadiiNest i) c) ∧
+        ∀ h,E i (X,h)=L.localField (diskRadiiNest i) k h)
+    {U : Set ℂ} (hU : IsOpen U) (h0U : (0:ℂ)∈U)
+    {L : ℂ→ℂ} (hLd : DifferentiableOn ℂ L U) (hLi : InjOn L U)
+    (hL0 : L 0=0) (hLp : 0<deriv L 0) (hLs : ∀ z∈U,L (conj z)=conj (L z))
+    (hLH : MapsTo L (U∩H) H)
+    {μ : ℂ→ℝ} (hLift : Lift (U∩H) L μ)
+    (hGround : ∀ V : Set ℂ,IsOpen V → (0:ℂ)∈V →
+      ∃ x : ℝ,(x:ℂ)∈V ∧ Tendsto μ (𝓝[U∩H] (x:ℂ)) (𝓝 0))
+    (hField : let V : Window := ⟨U∩H,hU.inter QuantumZipper.isOpen_H⟩
+      restrictField V h₁=coordField V L μ (chi k) h₂)
+    {F G' : SphereMap} {K₁ K₂ : Set Sph} (hK₁ : IsCompact K₁) (hK₂ : IsCompact K₂)
+    (hA : a.path.trace⊆K₁) (hB : b.path.trace⊆K₂)
+    (hFc : ContinuousOn F K₁) (hFi : InjOn F a.path.trace)
+    (hGc : ContinuousOn G' K₂) (hGi : InjOn G' b.path.trace)
+    (hPhysical : ∀ z∈U∩Hbar,pt z∈K₁ ∧ pt (L z)∈K₂ ∧ F (pt z)=G' (pt (L z))) :
+    ∃ p' q' : ℝ≥0,0<p' ∧ 0<q' ∧ F (pt (a.η p'))=G' (pt (b.η q')) ∧
+      (a.path.part 0 (cl a p')).map F=(b.path.part 0 (cl b q')).map G' := by
+  have hA00 : a.η 0=0 := ha.1.1
+  have hB00 : b.η 0=0 := hb.1.1
+  have htr (c : Stage) (hc : c.η 0=0) : c.track 0⊆{(0:ℂ)} := by
+    rintro _ ⟨x,hx,rfl⟩
+    rw [show x=0 from le_antisymm hx.2 hx.1,hc]
+    rfl
+  have h0H : (0:ℂ)∈U∩Hbar := ⟨h0U,by simp [Hbar]⟩
+  have hKc : IsPreconnected ({(0:ℂ)}ᶜ) := by
+    have : IsPathConnected ({(0:ℂ)}ᶜ) :=
+      isPathConnected_compl_singleton_of_one_lt_rank (by rw [Complex.rank_real_complex]; norm_num) 0
+    exact this.isConnected.isPreconnected
+  refine launch_extends (k := k) (a := a) (b := b) ha hb haW hbW ha0 hb0 haTop hbTop haS hbS hEA hEB hOpen
+    hReady hTest hCode (K := {(0:ℂ)}) (U := U) isCompact_singleton isPreconnected_singleton rfl hKc
+    (by rintro z rfl; simp) hU (singleton_subset_iff.2 h0U) hLd hLi hL0 hLp hLs hLH hLift
+    (fun y _ hy => ofReal_eq_zero.1 (mem_singleton_iff.1 hy))
+    (fun y _ hy => by
+      rw [image_singleton,hL0] at hy
+      exact ofReal_eq_zero.1 (mem_singleton_iff.1 hy))
+    hGround hField (p := 0) (q := 0) (htr a hA00) (by rw [image_singleton,hL0]; exact htr b hB00)
+    hK₁ hK₂ hA hB hFc hFi hGc hGi hPhysical ?_
+  have h := (hPhysical 0 h0H).2.2
+  rw [hL0] at h
+  rwa [hA00,hB00]
+
 /-- **A sample restarted at a landing end goes on with a sample at its root.**  `L` is the transition map in
 the coordinate of the restart. -/
 theorem root_extend {k : ℝ} {a b : Stage}
