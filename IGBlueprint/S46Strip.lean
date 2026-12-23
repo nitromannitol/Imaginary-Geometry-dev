@@ -1,4 +1,5 @@
 import IGBlueprint.OccupiedStrip
+import IGBlueprint.Lib.N46_1Final
 
 set_option autoImplicit false
 noncomputable section
@@ -20,6 +21,6 @@ theorem n46_1 (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) :
       (∀ u : ℂ, Complex.exp u = z → stripFromPair K p u) ∧
       ∀ᵐ h ∂P, pt z ∈ (highProjection K p h.rep).trace →
         ∃! j : ℤ, stripInside p (deck j z.log) h.rep := by
-  sorry
+  exact IGBlueprint.Lib.N46_1.n46_1_of_nodes K p hK hp @n19_2 @n29_12 @n27_3 @n27_5 @n43_2 @n43_4 @n44_3 @n40_4
 
 end IGBlueprint
