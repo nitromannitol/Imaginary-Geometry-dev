@@ -95,7 +95,7 @@ theorem ae_charts {k : ℝ} (hk : flowing k) (hpg : PlaneGraph (.flow k 0 0)) (s
   exact h n x y x' y' δ η ε δ' η' ε' β β'
 
 /-- a point near `v0 = ‖v0‖ e^{iθ}` lies in the half plane of every angle near `θ` -/
-private theorem re_pos_near {v v0 : ℂ} {β θ : ℝ} (h0 : v0 = (‖v0‖ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
+theorem re_pos_near {v v0 : ℂ} {β θ : ℝ} (h0 : v0 = (‖v0‖ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
     (hβ : |θ - β| ≤ 1 / 4) (hv : ‖v - v0‖ < ‖v0‖ / 2) : 0 < (v * Complex.exp (-(β : ℂ) * Complex.I)).re := by
   set E : ℂ := Complex.exp (-(β : ℂ) * Complex.I) with hE
   have hEn : ‖E‖ = 1 := by
@@ -122,7 +122,7 @@ private theorem re_pos_near {v v0 : ℂ} {β θ : ℝ} (h0 : v0 = (‖v0‖ : �
   rw [Complex.sub_re, Complex.ofReal_re, abs_lt] at h4
   linarith [h4.1]
 
-private theorem argAt_eq {v : ℂ} {β θ : ℝ} (hv : v ≠ 0) (h0 : v = (‖v‖ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
+theorem argAt_eq {v : ℂ} {β θ : ℝ} (hv : v ≠ 0) (h0 : v = (‖v‖ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
     (hβ : |θ - β| ≤ 1 / 4) : argAt β v = θ := by
   have h1 : v * Complex.exp (-(β : ℂ) * Complex.I) =
       (‖v‖ : ℂ) * (Complex.cos ((θ - β : ℝ) : ℂ) + Complex.sin ((θ - β : ℝ) : ℂ) * Complex.I) := by
@@ -138,7 +138,7 @@ private theorem argAt_eq {v : ℂ} {β θ : ℝ} (hv : v ≠ 0) (h0 : v = (‖v�
     ⟨by linarith [Real.pi_gt_three, hb.1], by linarith [Real.pi_gt_three, hb.2]⟩]
   ring
 
-private theorem exp_argAt (β : ℝ) (v : ℂ) :
+theorem exp_argAt (β : ℝ) (v : ℂ) :
     (‖v‖ : ℂ) * Complex.exp ((argAt β v : ℂ) * Complex.I) = v := by
   have h := Complex.norm_mul_exp_arg_mul_I (v * Complex.exp (-(β : ℂ) * Complex.I))
   have hn : ‖v * Complex.exp (-(β : ℂ) * Complex.I)‖ = ‖v‖ := by
@@ -149,7 +149,7 @@ private theorem exp_argAt (β : ℝ) (v : ℂ) :
   rw [Complex.ofReal_add, add_mul, Complex.exp_add, mul_left_comm, h, mul_left_comm, ← Complex.exp_add]
   rw [show (β : ℂ) * Complex.I + -(β : ℂ) * Complex.I = 0 by ring, Complex.exp_zero, mul_one]
 
-private theorem continuousOn_argAt {β : ℝ} {S : Set ℂ} {g : ℂ → ℂ} (hg : ContinuousOn g S)
+theorem continuousOn_argAt {β : ℝ} {S : Set ℂ} {g : ℂ → ℂ} (hg : ContinuousOn g S)
     (h : ∀ u ∈ S, 0 < (g u * Complex.exp (-(β : ℂ) * Complex.I)).re) :
     ContinuousOn (fun u => argAt β (g u)) S := by
   intro u hu
@@ -159,7 +159,7 @@ private theorem continuousOn_argAt {β : ℝ} {S : Set ℂ} {g : ℂ → ℂ} (h
   exact Complex.continuousAt_arg (Or.inl (h u hu))
 
 /-- a continuous real function with `exp (i h) = 1` on a preconnected set which vanishes somewhere is zero -/
-private theorem eq_zero_of_exp {S : Set ℂ} (hS : IsPreconnected S) {h : ℂ → ℝ} (hc : ContinuousOn h S)
+theorem eq_zero_of_exp {S : Set ℂ} (hS : IsPreconnected S) {h : ℂ → ℝ} (hc : ContinuousOn h S)
     (he : ∀ u ∈ S, Complex.exp ((h u : ℂ) * Complex.I) = 1) {u0 : ℂ} (hu0 : u0 ∈ S) (h0 : h u0 = 0) :
     ∀ u ∈ S, h u = 0 := by
   have hz : ∀ u ∈ S, ∃ n : ℤ, h u = n * (2 * π) := by
