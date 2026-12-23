@@ -577,9 +577,10 @@ theorem exists_tubes {m : Curve} {H : ℂ ≃ₜ ℂ} {σ : ℝ → ℝ} (h : Ch
     (hlev : ∀ z ∈ closedBall (0 : ℂ) 10, |level (pt (H z))| < L / 2 ∧ pt (H z) ≠ pt 0)
     (hbelow : ∀ z ∈ closedBall (0 : ℂ) 10, level (pt (H z)) < -(L / 10))
     (h30 : low (-(30 * L)) (m.run 0)) (hret : noReturn 0 (L / 10) m)
-    {n1 n2 : ℝ} (h1 : 1 ≤ n1) (h12 : n1 ≤ n2) (h2 : n2 ≤ 20) {r : ℝ} (hr : 0 < r) :
+    (hdeep : noReturn (-(20 * L)) (L / 10) m)
+    {n1 n2 : ℝ} (h1 : 1 ≤ n1) (h12 : n1 ≤ n2) (h2 : n2 ≤ 19) {r : ℝ} (hr : 0 < r) :
     ∃ (p : ℕ → ℝ) (ρ : ℝ) (M K : ℕ), 0 < ρ ∧ ρ ≤ r ∧ M ≤ K ∧
-      (∀ i ≤ K, p i ∈ Icc 0 (σ (-(3 / 2)))) ∧
+      (∀ i ≤ K, p i ∈ Icc 0 (σ (-(3 / 2)))) ∧ (∀ i ≤ K, high (-(21 * L)) (m.run (p i))) ∧
       (∀ i < K, N11_4D.disc (e.turn (m.run (p i))) ρ ⊆
         e.near (-L) ∩ ((box e H).F '' rearSet)ᶜ) ∧
       (∀ c, (tubeOf e H m p ρ L n2 K).follows c → (tubeOf e H m p ρ L n1 M).follows c) ∧
@@ -634,7 +635,7 @@ theorem exists_tubes {m : Curve} {H : ℂ ≃ₜ ℂ} {σ : ℝ → ℝ} (h : Ch
     rintro (hh | ⟨-, hh⟩)
     · exact h0 hh
     · nlinarith [hl.1]
-  have hstart : ∀ n : ℝ, n ≤ 20 → low (-((n + 1 / 2) * L)) (m.run 0) := fun n hn =>
+  have hstart : ∀ n : ℝ, n ≤ 19 → low (-((n + 1 / 2) * L)) (m.run 0) := fun n hn =>
     low_mono (by nlinarith) h30
   obtain ⟨s1, hs1, hs1t, hs1n, hs1l⟩ :=
     exists_exit m (hstart n1 (h12.trans h2)) ht1I (hnotlow n1 h1)
@@ -735,8 +736,30 @@ theorem exists_tubes {m : Curve} {H : ℂ ≃ₜ ℂ} {σ : ℝ → ℝ} (h : Ch
     ((image_mono (Icc_subset_Icc le_rfl hMs)).trans hN1)
   obtain ⟨η3, hη3, hst2⟩ := N11_4Tu.exists_stay hcI (le_refl 0)
     (show p K ≤ 1 from pK ▸ hs2.2) (N10_9Fin.isOpen_near e (n2 * L)) (pK.symm ▸ hN2)
+  have hhigh : ∀ i ≤ K, high (-(21 * L)) (m.run (p i)) := by
+    intro i hi
+    have h00 : m.run s2 ≠ pt 0 := fun hh => hs2n (Or.inl hh)
+    have h199 : high (-(20 * L) + L / 10) (m.run s2) := by
+      by_cases hpo : m.run s2 = pole
+      · exact Or.inl hpo
+      refine Or.inr ⟨h00, ?_⟩
+      have : ¬level (m.run s2) < -((n2 + 1 / 2) * L) := fun hh => hs2n (Or.inr ⟨hpo, hh⟩)
+      nlinarith [not_lt.1 this]
+    rcases (hpI i hi).1.lt_or_eq with hlt | heq
+    · have hv : ¬low (-(20 * L) - L / 10) (m.run (p i)) :=
+        fun hh => hdeep s2 (p i) hs2.1.le hlt ((hpI i hi).2.trans ht1I.2) h199 hh
+      have hv0 : m.run (p i) ≠ pt 0 := fun hh => hv (Or.inl hh)
+      by_cases hpo : m.run (p i) = pole
+      · exact Or.inl hpo
+      refine Or.inr ⟨hv0, ?_⟩
+      have : ¬level (m.run (p i)) < -(20 * L) - L / 10 := fun hh => hv (Or.inr ⟨hpo, hh⟩)
+      nlinarith [not_lt.1 this]
+    · rw [← heq]
+      rcases h199 with hh | ⟨-, hh⟩
+      · exact Or.inl hh
+      · exact Or.inr ⟨h00, by linarith⟩
   refine ⟨p, ρ, M, K, hρ, hρr.trans (min_le_left _ _), hMK,
-    fun i hi => ⟨hp0 i hi, (hpI i hi).2⟩, hdisc, hshort,
+    fun i hi => ⟨hp0 i hi, (hpI i hi).2⟩, hhigh, hdisc, hshort,
     min η0 (min η1 (min η2 η3)), lt_min hη0 (lt_min hη1 (lt_min hη2 hη3)),
     fun d a b φ hd ha hb φm φc φ0 φ1 hφ hout => ?_⟩
   obtain ⟨hP, x, hx, hσI, hσ0, htoV, -⟩ := hpass d a b φ hd ha hb φm φc φ0 φ1
@@ -774,7 +797,7 @@ theorem exists_tubes {m : Curve} {H : ℂ ≃ₜ ℂ} {σ : ℝ → ℝ} (h : Ch
     unfold N11_3Fin.seg at this
     rw [this, uIcc_of_le hσ0.le]
     exact ⟨w, ⟨hw0, hw.2⟩, rfl⟩
-  have key : ∀ (M' : ℕ) (n : ℝ), M' ≤ K → n ≤ 20 → u '' Icc 0 (p M') ⊆ e.near (n * L) →
+  have key : ∀ (M' : ℕ) (n : ℝ), M' ≤ K → n ≤ 19 → u '' Icc 0 (p M') ⊆ e.near (n * L) →
       (tubeOf e H m p ρ L n M').follows ((box e H).toV d).rev := by
     intro M' n hM' hn hend
     obtain ⟨t, t0, t1', tl, tanti, tsub⟩ := N11_4Tu.tube_cuts (U := (box e H).F '' boxPatch)
