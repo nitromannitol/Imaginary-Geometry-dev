@@ -108,12 +108,6 @@ crossing, is not enough: a bubble of a lift against the base can then be a chamb
 def HeldPath (I : AnnularCut) (A : Curve) (second : Bool) : Prop :=
   ∃ A' : Curve, I.ordered (if second then (A, A') else (A', A))
 
-/-- Each chamber of `disks` has a turn. -/
-theorem heldTurn_exists (p : PairParameters) (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve)
-    (second : Bool) (hA : HeldPath I A second) (D : Chamber) (hD : D ∈ I.disks A second) :
-    ∃ τ, HeldTurn I (I.pieces A second).1 (I.pieces A second).2 D τ := by
-  sorry
-
 /-- A chamber at the outer edge has its turn from the side chart. -/
 theorem chartTurn_terminal (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool) (hA : HeldPath I A second)
     (D : Chamber) (hD : D ∈ I.disks A second) (hE : (closure D.U ∩ I.oneEdge).Nonempty) :
