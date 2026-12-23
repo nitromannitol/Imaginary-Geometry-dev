@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 21:50 US Eastern, by group A.
+Last change: 2026-12-22, 21:51 US Eastern, by group L.
 
 ## Rules
 
@@ -98,7 +98,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 53.3 | since 20:10; from 46.2, 46.3, 50.2, 53.1, 53.2 as hypotheses |
 | 69.1 | since 20:45; from 40.4, 42.4, 51.4, 65.4 and parts of 66.3 as hypotheses |
 | 68.4 | begun, paused for the moment |
-| 53.4 | since 20:46; from 46.2, 48.6 and the corrected 53.1, 53.2, 53.3 as hypotheses |
+| 53.4 | proved in Lean from 53.1 and 53.3 (corrected forms) |
 | 53.5 | finished in Lean except for its inputs: 40.4, the first clause of 46.3 and two clauses of 53.4 |
 | 55.1 | proved in Lean from 46.3 (first clause) and 53.4 (last clause) |
 | 40.4 | proved in Lean, no open inputs; comes to `main` after your round that changes the import of `S42OccupiedData` |
@@ -110,6 +110,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 11.1 | proved on `main`; extension to the wider gates in work (issue, 12-23) |
 | 51.4 | in work, in the agreed text (one lift, W.encloses), from 40.4, 49.2, 51.1 as hypotheses |
 | 56.1 | in work; from 46.1, 46.3, 55.1 as hypotheses |
+| 72.2 | corrected texts of 72.0, 72.1, 72.2, 72.8, 72.9, 72.11, 76.2 in work (offered on the issue 02:48Z) |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
