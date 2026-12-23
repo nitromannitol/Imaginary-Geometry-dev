@@ -43,7 +43,7 @@ def freshDomain (P : Measure Ω) (i : ℕ) :=
   let A := fun x => points (d.target x i)
   let Z := d.record i
   AEMeasurable h Q ∧ Recovers Q Z (d.exteriorRecord i) ∧
-  ProjectionTest Q (readSigma Q Z) h 0 A ∧
+  (∃ X : Ω → PlaneField, Measurable X ∧ X =ᵐ[Q] h ∧ ProjectionTest Q (readSigma Q Z) X 0 A) ∧
   ∃ M : Ω → PlaneField, GreenGiven Q (readSigma Q (fun x => (Z x,M x))) h M A ∧
     ∀ᵐ x ∂Q, fieldGrowth (d.target x i) (M x)
 
