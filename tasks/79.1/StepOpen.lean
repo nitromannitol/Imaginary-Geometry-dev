@@ -15,7 +15,7 @@ open IGBlueprint AnnularCut
 theorem stepTransfer_of_open (p : PairParameters) (hp : p.good)
     (hL : ∀ J : AnnularCut, J.marked → J.separated → J.linesGiven p)
     (hC : RestartCut p) (hN : TailNest p) (hS : TailSame p) (hM : StepMeas p) : StepTransfer p :=
-  stepTransfer_of p (tailAE_of p (tailRest_proved p hp hL)) (restartGrow_proved p hp) hC hN hS hM
+  stepTransfer_of p (tailAE_of p (tailRest_proved p hp hL)) (restartGrow_proved p hp) hC hN hS hM hp hL
     fun I good => IGBlueprint.QLines.gaussian_prob p I good.1
 
 end IGBlueprint.Root79Line2
