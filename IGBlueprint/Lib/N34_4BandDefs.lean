@@ -9,6 +9,7 @@ import IGBlueprint.Lib.N28_2P5
 import IGBlueprint.Lib.N34_4RoomDefs
 import IGBlueprint.Lib.N34_4LtArms
 import IGBlueprint.Lib.N34_4RaySample
+import IGBlueprint.Lib.N34_4PairOrder
 
 /-!
 # The words of the band reading: one sample, the same field in a window, the arms in a room
@@ -34,32 +35,6 @@ variable {Ω : Type} [MeasurableSpace Ω]
 
 /-- They do so a little longer. -/
 def Beyond (x y : ℝ → ℂ) (s t : ℝ) : Prop := ∃ s' > s, ∃ t' > t, PastEq x y s' t'
-
-/-- Contacts of two rays near a point which neither has visited before happen in the same order on both (hypothesis of
-B3; words of igx-s2). -/
-def PairOrder {k : ℝ} (F : WPField (sd k).r → PlaneRay) (S : Set ℂ) (h : PlaneField) : Prop :=
-  ∀ θ ∈ ({π/2, -π/2} : Set ℝ), ∀ θ' ∈ ({π/2, -π/2} : Set ℝ), ∀ a ∈ S, ∀ u ∈ S, (a, θ) ≠ (u, θ') → ∀ p q : ℝ,
-    pth (N32_1Fin.rays F θ h) a q = pth (N32_1Fin.rays F θ' h) u p →
-    (∀ r < p, pth (N32_1Fin.rays F θ' h) u p ∉ (pass (pth (N32_1Fin.rays F θ' h) u)).earlier r) →
-    (∀ r < q, pth (N32_1Fin.rays F θ h) a q ∉ (pass (pth (N32_1Fin.rays F θ h) a)).earlier r) →
-    ∃ η > 0, ∀ r ∈ Ioc (p - η) p, ∀ r' ∈ Ioc (p - η) p, ∀ ρ ∈ Icc (q - η) (q + η), ∀ ρ' ∈ Icc (q - η) (q + η),
-      pth (N32_1Fin.rays F θ' h) u r = pth (N32_1Fin.rays F θ h) a ρ →
-      pth (N32_1Fin.rays F θ' h) u r' = pth (N32_1Fin.rays F θ h) a ρ' → r < r' → ρ < ρ'
-
-/-- Where a ray lands at its first contact with a wall, the wall is ahead (hypothesis of B3; words of igx-s2). -/
-def PairDir {k : ℝ} (F : WPField (sd k).r → PlaneRay) (S : Set ℂ) (h : PlaneField) : Prop :=
-  ∀ θ ∈ ({π/2, -π/2} : Set ℝ), ∀ θ' ∈ ({π/2, -π/2} : Set ℝ), ∀ a ∈ S, ∀ u ∈ S, (a, θ) ≠ (u, θ') →
-    ∀ D₀ ∈ N27_5Fin.regions, Bornology.IsBounded D₀ → ∀ s₀ s₁ t₀ t₁ : ℚ,
-    N27_3Fin.Frm D₀ (pass (pth (N32_1Fin.rays F θ h) a)) (pass (pth (N32_1Fin.rays F θ' h) u)) s₀ s₁ t₀ t₁ →
-    ∀ s' ∈ Ioo (s₀ : ℝ) s₁, ∀ t' ∈ Ioo (t₀ : ℝ) t₁, pth (N32_1Fin.rays F θ h) a s' = pth (N32_1Fin.rays F θ' h) u t' →
-    (∀ v ∈ Ioo (t₀ : ℝ) t', pth (N32_1Fin.rays F θ' h) u v ∉ pth (N32_1Fin.rays F θ h) a '' Icc (s₀ : ℝ) s₁) →
-    ∃ δ > 0, ∀ D ∈ N27_5Fin.regions, D ⊆ Metric.ball (pth (N32_1Fin.rays F θ' h) u t') δ →
-      ∀ N ∈ Kn, ∀ (i : ℚ × ℚ) (e : Side) (χ : ℂ → ℂ),
-      N28_2FinPer.Lands D (pth (N32_1Fin.rays F θ h) a '' Ioc (s₀ : ℝ) s₁ ∪
-          pth (N32_1Fin.rays F θ' h) u '' Ioc (t₀ : ℝ) t') (ratC i) N e (pth (N32_1Fin.rays F θ' h) u) t' χ →
-      N28_2FinPer.Ahead D (pth (N32_1Fin.rays F θ h) a '' Ioc (s₀ : ℝ) s₁ ∪
-          pth (N32_1Fin.rays F θ' h) u '' Ioc (t₀ : ℝ) t') (ratC i) N e (pth (N32_1Fin.rays F θ' h) u) t' χ
-        (pth (N32_1Fin.rays F θ h) a) s'
 
 /-- The two fields agree on the window, up to a multiple of the period. -/
 def SameOn (k : ℝ) (W : Window) (h₁ h₂ : PlaneField) : Prop :=
