@@ -24,8 +24,8 @@ gives `n ∈ {0,1}`. Then `w` is in the closure of one component of the gap betw
 and in the chart of its lens `w` becomes a real point `x ≠ 0`, which the chordal law misses.
 
 `tip_notMem` passes this to the pair law, and `tips_free` applies it to the tips of the two
-single-visit prefixes. The measurability of the two tips and the geometry of the stubs enter as
-hypotheses, so that the file needs only `S77OrderedData`.
+single-visit prefixes. The geometry of the stubs, and measurable versions `Z₁`, `Z₂` of the two
+tips, enter as hypotheses, so that the file needs only `S77OrderedData`.
 -/
 
 set_option autoImplicit false
@@ -661,20 +661,21 @@ theorem tip_data {A : Curve} (h0 : A.start = pt 0) (hg : stubGeometry A) {s : �
 theorem tips_free (p : PairParameters) (hp : p.good) (P : Measure DirectedPair)
     (hP : OrderedResampling p P)
     (hg : ∀ᵐ x ∂P, x.1 ∈ properCurves ∧ stubGeometry x.1 ∧ stubGeometry (invertedReverse x.1))
-    (s t : ℝ)
-    (hm₁ : AEMeasurable (fun A => (orderedPrefix A s).finish) (P.map Prod.fst))
-    (hm₂ : AEMeasurable (fun A => (invertedReverse (orderedPrefix (invertedReverse A) t)).start)
-      (P.map Prod.fst)) :
+    (s t : ℝ) {Z₁ Z₂ : Curve → Sph} (hm₁ : Measurable Z₁) (hm₂ : Measurable Z₂)
+    (h₁ : ∀ᵐ x ∂P, (orderedPrefix x.1 s).finish = Z₁ x.1)
+    (h₂ : ∀ᵐ x ∂P, (invertedReverse (orderedPrefix (invertedReverse x.1) t)).start = Z₂ x.1) :
     ∀ᵐ x ∂P, (singleTip x.1 s → (orderedPrefix x.1 s).finish ∉ x.2.trace) ∧
       (singleTip (invertedReverse x.1) t →
         (invertedReverse (orderedPrefix (invertedReverse x.1) t)).start ∉ x.2.trace) := by
-  refine (tip_notMem p hp P hP hm₁ (fun A => singleTip A s) ?_).and
-    (tip_notMem p hp P hP hm₂ (fun A => singleTip (invertedReverse A) t) ?_)
-  · filter_upwards [hg] with x hx hs
+  have m₁ : ∀ᵐ x ∂P, singleTip x.1 s → Z₁ x.1 ∉ x.2.trace := by
+    refine tip_notMem p hp P hP hm₁.aemeasurable (fun A => singleTip A s) ?_
+    filter_upwards [hg, h₁] with x hx e hs
     obtain ⟨z, hz, hfin, htimes⟩ := tip_data hx.1.1 hx.2.1 hs
     have hm : (coordinateRay x.1).capTime x.1 s ∈ x.1.times (pt z) := by rw [htimes]; rfl
-    exact ⟨z, hz, hfin, ⟨_, hm.1, hm.2⟩, once_of_times htimes⟩
-  · filter_upwards [hg] with x hx hs
+    exact ⟨z, hz, e.symm.trans hfin, ⟨_, hm.1, hm.2⟩, once_of_times htimes⟩
+  have m₂ : ∀ᵐ x ∂P, singleTip (invertedReverse x.1) t → Z₂ x.1 ∉ x.2.trace := by
+    refine tip_notMem p hp P hP hm₂.aemeasurable (fun A => singleTip (invertedReverse A) t) ?_
+    filter_upwards [hg, h₂] with x hx e hs
     have hrep : x.1 = Curve.ofRaw x.1.rep := (N17_2Chart.ofRaw_rep _).symm
     have hB : invertedReverse x.1 = Curve.ofRaw (invRaw x.1.rep) := by
       rw [← invertedReverse_ofRaw, ← hrep]
@@ -685,7 +686,7 @@ theorem tips_free (p : PairParameters) (hp : p.good) (P : Measure DirectedPair)
       show (if z' = 0 then pole else pt z'⁻¹) = pt z'⁻¹
       rw [ite_eq_right hz']
     refine ⟨z'⁻¹, inv_ne_zero hz', ?_, ?_, ?_⟩
-    · rw [start_invertedReverse, hfin, hinv]
+    · rw [← e, start_invertedReverse, hfin, hinv]
     · have hm : (coordinateRay (invertedReverse x.1)).capTime (invertedReverse x.1) t ∈
           (invertedReverse x.1).times (pt z') := by rw [htimes]; rfl
       have h1 : pt z' ∈ (invertedReverse x.1).trace := ⟨_, hm.1, hm.2⟩
@@ -697,5 +698,7 @@ theorem tips_free (p : PairParameters) (hp : p.good) (P : Measure DirectedPair)
       exact mem_range_self _
     · rw [← hinv]
       exact once_invert (once_of_times htimes)
+  filter_upwards [m₁, m₂, h₁, h₂] with x a b e₁ e₂
+  exact ⟨fun hs => e₁ ▸ a hs, fun hs => e₂ ▸ b hs⟩
 
 end IGBlueprint.Lib.N77_5Tips
