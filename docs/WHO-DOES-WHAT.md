@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 20:47 US Eastern, by group L.
+Last change: 2026-12-22, 20:48 US Eastern, by group L.
 
 ## Rules
 
@@ -59,7 +59,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 63.1 | finished in Lean except for its input 34.4 |
 | 46.2 | false as typed; the new form is agreed on the issue and proved in Lean from your `N33_2.MarkedSplit`; the proof comes when the statement is on `main` |
 | 61.3 | finished in Lean except for its inputs: it follows from 35.3 and the first clause of 50.2; 47.2, 51.1, 58.1 and 60.1 are not needed; true as written |
-| 63.3 | since 17:10; truth test and steps; 49.5, 50.2, 62.6, 62.8, 63.1 as hypotheses |
+| 63.3 | assembly proved from its steps; proved so far: records, order, landing against the wall, launch, fresh side; the other steps are in work |
 | 63.7 | finished in Lean except for its inputs 35.3 (on `main`), 63.3 and 63.6; 57.2, 63.1 and 50.2 are not needed; true as written |
 | 64.3 | finished in Lean except for its inputs: it follows from 35.3, 60.1 (so 47.2) and the root clause of 57.2; 49.2, 51.1 and 63.7 are not needed; true as written |
 | 48.4 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
