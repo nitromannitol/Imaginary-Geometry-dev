@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N70_2Assemble
+import IGBlueprint.Lib.N70_2Low
 import IGBlueprint.Lib.N70_2HintOrigin
 import IGBlueprint.Lib.CurvePartClock
 import IGBlueprint.Lib.N15_3Sole
