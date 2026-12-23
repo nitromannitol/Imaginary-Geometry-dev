@@ -37,17 +37,14 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 
 | Theorem | File |
 |---|---|
-| `follows_edge`, from the statement about the followed line in a disk only | `N79_1FedSndTwo` |
-| `followsEdgeAt_of`: the same for either line, from nine named parts | `N79_1FedSndAsm`, texts in `N79_1FedSndPts` |
-| `fore_followed_of`: `fore_followed` from two named parts (in work) | `N79_1FofTop`, `N79_1FofTxt` |
-| **the path half of `ForeGapStep`**, without hypotheses (`forePathStep`) | `N79_1FogeoTop` |
-| the field half (`ForeFieldStep`) from the survey of both lines and the heights; proved: `startStep`, `arcStep`, `birthStep`, `growStep` | `N79_1FobTxt`, `N79_1FstSta`, `N79_1FbiArc`, `N79_1FbiBrt`, `N79_1FgrRoot` |
-| the survey from its parts (`surveyStep_of_parts`); proved: `planeStep`, `hullStep`, `stubStep`, `lineStep` | `N79_1FsvEnd`, `N79_1FspTop`, `N79_1FshEnd`, `N79_1FslStb`, `N79_1FslLin` |
-| the run (`ForeRunStep`) from `ForeCoverStep` and `SeedSwapStep`; `foreHeightStep`, `seedSwapStep` proved | `N79_1FchEnd`, `N79_1Fse` |
+| **`foreEdge`: `fore_edge` in your words, without hypotheses** (`foreGapStep`) | `N79_1DkfFin` |
+| **`followsEdge`: `follows_edge`, without hypotheses** (with your `disk_followed`) | `N79_1DkfEnd` |
+| `linesNested` | `N79_1DkfNst` |
+| `lineReferenceFirst`, `lineReferenceSecond` | `N79_1DkfSec` |
+| `Nested`, `DrivenLines` (`nested`, `drivenLines`) | `N79_1DkfLin` |
+| `CutLocal`, `CutMeasurable`, `Markov` from `DiscMarkov` (`cutLocal`, `cutMeasurable`, `markov`) | `N79_1DkfMkv` |
+| **`n79_1_of_rest`: the frozen text of the node** from `DiscMarkov`, `Remainder`, `RemainderFull` for both lines, and 78.2 | `N79_1DkfFin` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
-| `fore_edge_of_gap`: `fore_edge` in your words from the one open statement `ForeGapStep` | `N79_1SndGap` |
-| `fore_edge_of_parts`: `fore_edge` in your words from three statements (two parts of `fore_followed`, the stay at a repeated contact) | `N79_1FedSnfEnd` |
-| the start and all fresh contacts of `fore_edge`; `fore_edge` when `avoid p.q ≤ p.ρ` | `N79_1FedSnfTop` |
 
 ## Section 80
 
