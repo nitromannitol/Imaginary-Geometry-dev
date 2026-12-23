@@ -25,6 +25,12 @@ This branch is `group-a/next-main` (3eb050e2, block Q with the repaired 77.4), t
 | `78.1` | 78.1 | `MarkAccess-STATEMENT.lean` | `mark_access`, not begun in Lean |
 | `78.1` | 78.1 | `Cuts.lean`, `cuts_E4` | `first_lift_ae`, `second_exists_ae`, `order_of_lifts` |
 | `78.1` | 78.1 | `PairAtRealLevels-STATEMENT.lean` | 77.5 at real levels: `retained_measurable`, `stubs_ae`, `pair_support_ae` |
+| `79.1` | 79.1 | `PartFollow.lean`, `partFollow_all` | nothing: proved, for reading |
+| `79.1` | 79.1 | `SecondLine.lean`, `line_reference_second` | `fore_followed`, `fore_edge` (yours if you want them); the other open statements in the file are proved elsewhere or in work, see the fifth answer |
+| `78.1` | 78.1 | `KernelMean.lean`, `hmean_of_pieces`, `hmean_stopped` | `thin_trace` (ours, in work); `thin_through`, `off_mean`, `off_mean_stopped`, `mean_integrable`, `mean_identity` |
+| `78.1` | 78.1 | `BaseMeasurable.lean` | `base_measurable`, `trial_measurable`; `TrialProofs.lean.txt` proves both over earlier words; ten errors over the present ones, listed in its first lines |
+| `78.1` | 78.1 | `MovingLaw.lean`, `moving_law` | `trial_factor`, `crossing_select`; `cross_law`, `decor_exists`, `goodOn_of_trueData`, `chamber_glue` are ours, in work |
+| `78.1` | 78.1 | `NOTES-MarkovStep.md` | the Markov step under `cross_law`: paper statement, no Lean words yet |
 | `11.4` | 11.4 | `FreeModel-STATEMENT.lean` (older form, see the answer) | `FreeModel`; its modules are on `team/w3` |
 | `11.4` | 11.4 | `WallChange-STATEMENT.lean`, `compare_of_parts` | `past_ok`, `wall_change`, `crossing_lift`; compiled over `team/s2`, commit 9b2a2af64ec37872313c8672d1b26e40a8da2b2f, not over this branch |
 | `11.4` | 11.4 | `RedrawRoot.lean` | `RedrawDensity`; compiled over the same commit of `team/s2` |
