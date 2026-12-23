@@ -21,8 +21,11 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | proposed words for `line_local`, `cut_local` (`Merged`, `afterEnd`, `Continued`, `CutLocal`, `LinesLocal`, `GapZero`) and the steps of `seedLine_spec`, `one_field`; statements only, except the two joins | `N78_MkvTxt` |
 | `seedLineSpec`: `seedLine_spec` of `MarkovStep.lean` | `N78_MriSpc` |
 | the two traversals of one held path (`LensPairStep`) | `N78_Mlp` |
-| `boundary_steps` from its parts; `TimesOnce`, `TailReads` proved | `N78_Bon`, `N78_BtlEnd` |
-| `trueDec_measurable_of`, `decor_exists_of`, from `MidSeen` | `N78_Dec` |
+| **`boundary_steps`** without hypotheses, with your `receiver_arc` (`895fcddd`, copied as `N78_Rcv*`) | `N78_RcvEnd` |
+| **`trueDec_measurable`, `decor_exists`** without hypotheses | `N78_RcvDec` |
+| `sideChartStep`, `pocketMeanStep` (steps of `one_field`) | `N78_MscTop`, `N78_MscMean` |
+| `flowMean_eq_runMean` | `N78_KmvUnq` |
+| `flowMean_stopped_thin`: `flowMean_stopped` from `thin_trace` and `measurable_flowMean` | `N78_KmcFin` |
 | `mark_access`, `OuterMeasurable`, `stub_lenses` (no open hypothesis; `p.good` is asked) | `N78_InsMac` |
 | `first_lift_ae`, `second_exists_ae` in the words of `Cuts.lean`, from a single tip at every level (77.1); at a level with a single tip without hypothesis | `N78_InsLif`, `N78_1FinCutF` |
 | `cutUnique`, `liftShift`, `cutCoding` | `N78_TrlFinCut` |
@@ -35,7 +38,10 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `follows_edge`, from the statement about the followed line in a disk only | `N79_1FedSndTwo` |
 | `followsEdgeAt_of`: the same for either line, from nine named parts | `N79_1FedSndAsm`, texts in `N79_1FedSndPts` |
 | `fore_followed_of`: `fore_followed` from two named parts (in work) | `N79_1FofTop`, `N79_1FofTxt` |
-| the path half of `ForeGapStep` from one statement (`forePathStep_of_geo`) | `N79_1FotTop` |
+| **the path half of `ForeGapStep`**, without hypotheses (`forePathStep`) | `N79_1FogeoTop` |
+| the field half (`ForeFieldStep`) from the survey of both lines and the heights; proved: `startStep`, `arcStep`, `birthStep`, `growStep` | `N79_1FobTxt`, `N79_1FstSta`, `N79_1FbiArc`, `N79_1FbiBrt`, `N79_1FgrRoot` |
+| the survey from five statements, in work here (`surveyStep_of_parts`) | `N79_1FsvEnd` |
+| the run (`ForeRunStep`) from `ForeCoverStep` and `SeedSwapStep`; `foreHeightStep` proved | `N79_1FchEnd` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
 | `fore_edge_of_gap`: `fore_edge` in your words from the one open statement `ForeGapStep` | `N79_1SndGap` |
 | `fore_edge_of_parts`: `fore_edge` in your words from three statements (two parts of `fore_followed`, the stay at a repeated contact) | `N79_1FedSnfEnd` |
@@ -59,9 +65,11 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `n11_4_of`: the text of 11.4 from nine open statements, for any clause on the labels | `N11_4JnTop` |
 | the structure `Guarded` | `N11_4AdmFix` |
 | **the labels of 11.4 exist** (`geom_labels`): `schemeUsed : SchemeFor AdmUsed`, `schemeFix : SchemeFor AdmFix` | `N11_4GeoFin` (26 files `N11_4Geo*`) |
-| `redrawDesign : RedrawDesign`, the departure of the redrawn chord | `N11_4RdgEnd` |
+| **`departureLocalStmtU`, `departureStmtU`: every departure**, with `openRouteU`; with it `walkDesign`, `redrawDesign` | `N11_4WlkDep` |
+| **the arrival of the free chord** without hypotheses (`arrivalStmtAt_free`, `arrivalAt_free`) | `N11_4ArvEnd` |
+| `schemeKept : SchemeFor AdmUsedK`: the labels satisfy one more clause, `Kept`, needed for the room of the arrival | `N11_4GekTop` |
+| `redrawForK_of_five`: `RedrawFor` from five statements, in work here | `N11_4Rdd2Five` |
 | `n11_4_ofC`: the text of 11.4 without a hypothesis on the redrawn pieces; `redrawPiecesC`, `open_trace` | `N11_4RdmTop` |
-| the arrival of the free chord from four open statements (`arrivalStmtAt_free_of_four`) | `N11_4ArvJoin` |
 | `densityRecord` (also proved by you) | `N11_4DnsTop` |
 
 ## What changes in your files of 11.4 with `beyondU`
