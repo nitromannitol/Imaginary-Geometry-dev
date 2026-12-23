@@ -18,6 +18,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `geometry_ae`, `ends_ae`, `retained_measurable` (words of `MovingLaw.lean`) | `N78_1FinGeo` |
 | `stubs_ae`, `pair_support_ae`; `retained_measurable` in the words of `PairAtRealLevels-STATEMENT.lean` under another name space | `N78_1FinPsa`, `N78_1FinRlv` |
 | `cuts` in the words of `MovingLaw.lean` | `N78_1FinOnc` |
+| proposed words for `line_local`, `cut_local` (`Merged`, `afterEnd`, `Continued`, `CutLocal`, `LinesLocal`, `GapZero`) and the steps of `seedLine_spec`, `one_field`; statements only, except the two joins | `N78_MkvTxt` |
 | `mark_access`, `OuterMeasurable`, `stub_lenses` (no open hypothesis; `p.good` is asked) | `N78_InsMac` |
 | `first_lift_ae`, `second_exists_ae` in the words of `Cuts.lean`, from a single tip at every level (77.1); at a level with a single tip without hypothesis | `N78_InsLif`, `N78_1FinCutF` |
 | `cutUnique`, `liftShift`, `cutCoding` | `N78_TrlFinCut` |
@@ -31,6 +32,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `followsEdgeAt_of`: the same for either line, from nine named parts | `N79_1FedSndAsm`, texts in `N79_1FedSndPts` |
 | `fore_followed_of`: `fore_followed` from two named parts (in work) | `N79_1FofTop`, `N79_1FofTxt` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
+| `fore_edge_of_gap`: `fore_edge` in your words from the one open statement `ForeGapStep` | `N79_1FedEnd` |
 | `fore_edge_of_parts`: `fore_edge` in your words from three statements (two parts of `fore_followed`, the stay at a repeated contact) | `N79_1FedSnfEnd` |
 | the start and all fresh contacts of `fore_edge`; `fore_edge` when `avoid p.q ≤ p.ρ` | `N79_1FedSnfTop` |
 

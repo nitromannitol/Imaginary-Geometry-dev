@@ -1,58 +1,41 @@
-import IGBlueprint.Lib.N79_1FedZer
-import IGBlueprint.Lib.N79_1FedCha
-import IGBlueprint.Lib.N79_1FedBeg
-import IGBlueprint.Lib.N79_1FedConTop
-import IGBlueprint.Lib.N79_1FedRepEnd
+import IGBlueprint.Lib.N79_1FomEnd
+import IGBlueprint.Lib.N79_1PdvRep
+import IGBlueprint.Lib.N79_1FedSnfEnd
+import IGBlueprint.Lib.N79_1FedSnfDsk
 
 /-!
-# `follows_edge` of node 79.1: the assembly
+# Node 79.1, the second line: everything from one statement
 
-`zeroStep`, `freshStep`: the start and the fresh contacts, without hypotheses. `follows_edge_small_of`, `follows_edge_of`: `follows_edge`, first with
-half discs as small as one likes, from the open parts of the repeated contacts.
+`ForeMoveStep` and the stay at a repeated contact are proved. What is left of the second line is `ForeGapStep`, its law
+at a typical starting position.
 -/
 
 set_option autoImplicit false
 noncomputable section
 
-open MeasureTheory ProbabilityTheory Set Filter Topology
+open MeasureTheory ProbabilityTheory Set Filter Topology Metric
 open scoped NNReal ENNReal Real Classical
+open IGBlueprint IGBlueprint.QLines IGBlueprint.Lib.N79_1Fed
+open IGBlueprint.Lib.N79_1FedSnd (TurnAt MissAt WeightAt HitAt StayInAt StayFreshAt StayRepeatAt FollowsEdgeAt edge_smallS followsEdgeAt_of)
+open IGBlueprint.Lib.N79_1Trw (DiskRefAt turnAt_ref missAt_true weightAt_of hitAt_of tailTrue_ref cornerStep follows_smallR)
+open IGBlueprint.Lib.N79_1Sty (InnerAt stayInAt_of stayFreshAt_of)
+open IGBlueprint.Lib.N79_1Fof (ForeGapStep ForeMoveStep)
 
-namespace IGBlueprint.Lib.N79_1Fed
+namespace IGBlueprint.Lib.N79_1FedSnf
 
-open IGBlueprint IGBlueprint.QLines
+theorem diskRef_of_gap (h : N79_1Fof.ForeGapStep) : N79_1Trw.DiskRefAt true := diskRefAt_true h N79_1Fom.foreMoveStep
 
-/-- **The start.** -/
-theorem zeroStep : ZeroStep := zero_of beginStep chartStep
-
-/-- **Fresh contacts.** -/
-theorem freshStep : FreshStep := fresh_of N79_1FedCon.contactStep chartStep
-
-/-- **Repeated contacts**, from the open parts. -/
-theorem repeat_of_parts (h1 : TurnStep) (h2 : MissStep) (h3 : WeightStep) (h4 : HitStep) (h5 : StayInStep) (h6 : StayFreshStep)
-    (h7 : StayRepeatStep) : RepeatStep := repeat_of zeroStep freshStep h1 h2 h3 h4 h5 h6 h7
-
-/-- **The edge clause with small half discs**, from the part of the repeated contacts. -/
-theorem follows_edge_small_of (hR : RepeatStep) (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+/-- `fore_edge` from the one open statement. -/
+theorem fore_edge_of_gap (h : N79_1Fof.ForeGapStep) (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
     (hs : I.separated) (ht : TipRead I) (x : ℝ) (hx : x ∈ Ioo 0 I.modulus)
-    (L : CircleWord → Measure DiskPair) (hL : IGBlueprint.Lib.N21_1Parts.DiskKernelsBody p.q 0 (refC p) L) (r : ℝ) (hr : 0 < r) :
-    ∀ᵐ y ∂L (refWord p I), ∀ A : Curve, RefLine I x y.1 A → ∀ h : Fld I.window,
-      restrictField (collar I (mid I x)) h = toCollar p I (mid I x) y.2 → ∀ t ∈ Ico (0 : ℝ) 1, A.run t ∈ I.base →
-      ∃ (c ε : ℚ) (y a b : ℝ), 0 < ε ∧ 2*(ε : ℝ) < min π I.modulus ∧ (ε : ℝ) < r ∧ |y-c| < ε ∧
-        ((t = 0 ∧ a = 0 ∧ y = I.driver) ∨ (0 < a ∧ a < t ∧ ∃ x : ℚ, y = x)) ∧
-        ((I.edgeSteps p c ε).word p.q (-y) (AnnularCut.pathAngle p false)).ready ∧ t < b ∧ b < 1 ∧
-        (A.part a b).subarc (I.edgeLine p false c ε y h) :=
-  edge_small_of zeroStep freshStep hR p I hp hI hs ht x hx L hL r hr
-
-/-- **`follows_edge`, word by word**, from the part of the repeated contacts. -/
-theorem follows_edge_of (hR : RepeatStep) (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
-    (hs : I.separated) (ht : TipRead I) (x : ℝ) (hx : x ∈ Ioo 0 I.modulus)
-    (L : CircleWord → Measure DiskPair) (hL : IGBlueprint.Lib.N21_1Parts.DiskKernelsBody p.q 0 (refC p) L) :
-    ∀ᵐ y ∂L (refWord p I), ∀ A : Curve, RefLine I x y.1 A → ∀ h : Fld I.window,
-      restrictField (collar I (mid I x)) h = toCollar p I (mid I x) y.2 → ∀ t ∈ Ico (0 : ℝ) 1, A.run t ∈ I.base →
+    (L : CircleWord → Measure DiskPair) (hL : IGBlueprint.Lib.N21_1Parts.DiskKernelsBody p.q 0 (refC p + p.d) L) :
+    ∀ᵐ y ∂L (foreWord p I), ∀ A : Curve, A.start = I.start true → RefPath I x y.1 A → ∀ h : Fld I.window,
+      restrictField (collar I (mid I x)) h = toCollar p I (mid I x) (shift y.2 (-p.d)) →
+      ∀ t ∈ Ico (0 : ℝ) 1, A.run t ∈ I.base →
       ∃ (c ε : ℚ) (y a b : ℝ), 0 < ε ∧ 2*(ε : ℝ) < min π I.modulus ∧ |y-c| < ε ∧
-        ((t = 0 ∧ a = 0 ∧ y = I.driver) ∨ (0 < a ∧ a < t ∧ ∃ x : ℚ, y = x)) ∧
-        ((I.edgeSteps p c ε).word p.q (-y) (AnnularCut.pathAngle p false)).ready ∧ t < b ∧ b < 1 ∧
-        (A.part a b).subarc (I.edgeLine p false c ε y h) :=
-  edge_of zeroStep freshStep hR p I hp hI hs ht x hx L hL
+        ((t = 0 ∧ a = 0 ∧ y = I.force) ∨ (0 < a ∧ a < t ∧ ∃ x : ℚ, y = x)) ∧
+        ((I.edgeSteps p c ε).word p.q (-y) (AnnularCut.pathAngle p true)).ready ∧ t < b ∧ b < 1 ∧
+        (A.part a b).subarc (I.edgeLine p true c ε y h) :=
+  fore_edge_of_parts h N79_1Fom.foreMoveStep (N79_1Pdv.stayRepeat_ref (diskRef_of_gap h)) p I hp hI hs ht x hx L hL
 
-end IGBlueprint.Lib.N79_1Fed
+end IGBlueprint.Lib.N79_1FedSnf
