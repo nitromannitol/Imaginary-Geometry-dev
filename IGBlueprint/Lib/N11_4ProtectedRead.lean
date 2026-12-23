@@ -46,9 +46,10 @@ theorem measurable_mTest {A : Scheme} (C : Copy A) {L D : ℝ} {out : Bool} {J�
   exact measurableSet_middle.inter
     (((huses .bottom).preimage (meas_zoom _ _)).inter ((huses .top).preimage (meas_zoom _ _)))
 
-/-- NAMED STATEMENT: the two readings, for the copies whose labels are those of the junctions. -/
+/-- NAMED STATEMENT: the two readings, for the copies whose labels are those of the junctions.  Nothing is
+asked of the copy of labels: the readings use the two middle labels only, through `J.OK`. -/
 def Readings (k : ℝ) (p : Profile) : Prop :=
-  ∀ (c : Side → Curve), ∀ᶠ L : ℝ in atTop, ∀ A : Scheme, Admissible p L A → ∀ J₀ J₁ : Junction,
+  ∀ (c : Side → Curve), ∀ᶠ L : ℝ in atTop, ∀ A : Scheme, ∀ J₀ J₁ : Junction,
     MidChord.Ends J₀ J₁ → J₀.e = .bottom → J₁.e = .top → J₀.p = p → J₀.L = L → J₀.A = A .bottom → J₁.A = A .top →
     ∃ Dmin : ℝ, ∀ C : Copy A, C.compatible → ∀ D : ℝ, p.clearEnds (D - 40*L) → ∀ out, ∀ D₀ D₁ : ℝ,
       Dmin ≤ D₀ → Dmin ≤ D₁ →
@@ -62,11 +63,24 @@ def Readings (k : ℝ) (p : Profile) : Prop :=
 theorem readPieces_of {k : ℝ} {p : Profile} (h : Readings k p) : ReadPieces k p := by
   intro c
   filter_upwards [h c] with L hL
-  intro A hA J₀ J₁ hE he₀ he₁ hp hJL hA₀ hA₁
-  obtain ⟨Dmin, hD⟩ := hL A hA J₀ J₁ hE he₀ he₁ hp hJL hA₀ hA₁
+  intro A _ J₀ J₁ hE he₀ he₁ hp hJL hA₀ hA₁
+  obtain ⟨Dmin, hD⟩ := hL A J₀ J₁ hE he₀ he₁ hp hJL hA₀ hA₁
   refine ⟨Dmin, fun C hC D hD' out D₀ D₁ h0 h1 l0 l1 e0 e1 => ?_⟩
   exact ⟨measurable_mTest C hE.ok₀ hE.ok₁ he₀ he₁ l0 l1,
     hD C hC D hD' out D₀ D₁ h0 h1 l0 l1 e0 e1⟩
+
+/-- **The two readings for any copy of labels**: `ReadPieces` without the admissibility of the copy. -/
+theorem readPieces_all {k : ℝ} {p : Profile} (h : Readings k p) (c : Side → Curve) :
+    ∀ᶠ L : ℝ in atTop, ∀ A : Scheme, ∀ J₀ J₁ : Junction,
+    MidChord.Ends J₀ J₁ → J₀.e = .bottom → J₁.e = .top → J₀.p = p → J₀.L = L → J₀.A = A .bottom → J₁.A = A .top →
+    ∃ Dmin : ℝ, ∀ C : Copy A, C.compatible → ∀ D : ℝ, p.clearEnds (D - 40*L) → ∀ out, ∀ D₀ D₁ : ℝ,
+      Dmin ≤ D₀ → Dmin ≤ D₁ →
+      C.label out .bottom = J₀.A.mid J₀.i → C.label out .top = J₁.A.mid J₁.i →
+      C.height L D out .bottom = h₀ J₀ D₀ → C.height L D out .top = h₁ J₁ D₁ →
+        ReadUp k J₀ J₁ (base k p) c D₀ D₁ (p.reference k) (C.mTest L D out false) (C.middle L D out) ∧
+        ReadDown k J₀ J₁ (base k p) c D₀ D₁ (J₀.A.mid J₀.i).longer (J₁.A.mid J₁.i).longer (p.reference k)
+          (C.mTest L D out false) (C.mTest L D out true) (C.middle L D out) :=
+  h c
 
 end IGBlueprint.Lib.N11_4ProtectedStroke
 
