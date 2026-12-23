@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N5_1Full
 import IGBlueprint.Lib.N14_1Pocket
 import IGBlueprint.Lib.N24_1FinWord
 import IGBlueprint.Lib.N8_1FinFit
@@ -131,7 +132,7 @@ theorem ae_chord {k : ℝ} (hk : ordinary k) {v : Word} (hv : v.legal) (s : Side
     intro pq
     by_cases h : ∃ r, OpenReading v s (Ioo (pq.1 : ℝ) pq.2) r ∧ avoid k ≤ r
     · obtain ⟨r, hr1, hr2⟩ := h
-      filter_upwards [n5_1 k v s _ r hk hr hr1 hr2] with c hc _ using hc
+      filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k v s _ r hk hr hr1 hr2] with c hc _ using hc
     · exact Eventually.of_forall fun c hc => absurd hc h
   have hfin := N6_3.ae_finish_legal hk.1 hv
   have hmark : ∀ᵐ c ∂chordal k v, ∀ x ∈ c.realTrace, x ∈ s.ray → x ∉ v.marks := by

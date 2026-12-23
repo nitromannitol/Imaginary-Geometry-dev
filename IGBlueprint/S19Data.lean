@@ -1,5 +1,5 @@
 import IGBlueprint.S17Refine
-import IGBlueprint.S03
+import IGBlueprint.S03Data
 
 set_option autoImplicit false
 noncomputable section

@@ -1,5 +1,6 @@
 import IGBlueprint.S37TwoData
 import IGBlueprint.Lib.N37_1Fin
+import IGBlueprint.Lib.N37_2Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -32,6 +33,13 @@ theorem n37_2 (d : ConeSample p U Ω) (m : ℂ → ℝ) (P : Measure Ω)
       GreenGiven P (readSigma P (d.Z S)) d.h M (points ∘ d.remains S) ∧
       ∀ᵐ x ∂P, HarmonicDist (M x) (points (d.remains S x)) ∧
         ∀ t, S x = .cut t → d.free x t → d.tip S x t (M x) := by
-  sorry
+  have he : Lib.N37_2Fin.ZC d S = d.Z S := by
+    funext x
+    unfold Lib.N37_2Fin.ZC Lib.N37_2Fin.pastC ConeSample.Z
+    split_ifs with h
+    · simp only [ConeSample.past, h, ite_true]
+    · rfl
+  rw [← he]
+  exact Lib.N37_2Fin.n37_2_corrected d m P hd S hs
 
 end IGBlueprint

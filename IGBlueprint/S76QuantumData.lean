@@ -220,6 +220,12 @@ def resolvesBeads (γ : ℝ) (A : Curve) (h : PlaneField) (D : ℕ → QuantumBe
   (∀ n, (D n).resolve γ A h) ∧
   range (fun n => (D n).openDisk) = componentsOf A.traceᶜ
 
+/-- On both open sides of every bead the boundary approximations have a limit which is finite on
+compact sets and has no atoms. This is the hypothesis of 76.2. -/
+def DiffuseLimits (γ : ℝ) (D : ℕ → QuantumBead) :=
+  ∀ n s, StripLengthLimit γ ((D n).shoreField s) ((D n).length γ s) ∧
+    ∀ y : ℝ, (D n).length γ s {y} = 0
+
 def planeUnitPinned (γ W : ℝ) (P : Measure PlaneField) :=
   IsProbabilityMeasure P ∧
     ∀ φ : PlaneTest, mass φ = 0 →

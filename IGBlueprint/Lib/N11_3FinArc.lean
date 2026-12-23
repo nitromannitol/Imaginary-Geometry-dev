@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N11_3FinStpB
-import IGBlueprint.Lib.N11_3FinMixB
+import IGBlueprint.Lib.N11_3FinMix
 import IGBlueprint.Lib.N11_3FinTig
 import IGBlueprint.Tubes
 
@@ -56,31 +56,6 @@ theorem withArcs_valid (h : C.valid N B δ) (hΦ : Arcs Z Φ) : (withArcs C Z Φ
   ⟨setStop_valid (Zc_closed (h.2.2.2.1 false) hΦ.closed), kp_meas (h.2.2.2.1 false) hΦ.meas, h.2.2.1, h.2.2.2.1,
     h.2.2.2.2.1, h.2.2.2.2.2⟩
 
-theorem arcs_eq (hk : ordinary k) (hδ : 0 < δ) (h : C.valid N B δ) (hΦ : Arcs Z Φ) (hs : C.shieldsAll (· ∈ Φ)) (t : Bool) :
-    arcs k (C.A t).d Z Φ = ((withArcs C Z Φ).law k t).map (mapOnTrace (closure half) (C.before.d.f ∘ C.before.core)) := by
-  have h1 := stop_law hk hδ (h.2.2.2.1 t) hΦ (hs t)
-  rw [arcs, h1, same_Zc h t, same_Kp h t]
-  refine Measure.map_congr ?_
-  filter_upwards [ae_restrict_mem (kp_meas (h.2.2.2.1 false) hΦ.meas)] with e he
-  rw [mapOnTrace_apply he.1, same_physical h t he.1]
-  rfl
-
-theorem arc_near (hk : ordinary k) (hδ : 0 < δ) (h : C.valid N B δ) (hΦ : Arcs Z Φ) (hs : C.shieldsAll (· ∈ Φ)) {M : ℝ}
-    (hM : Near M ((withArcs C Z Φ).law k true) ((withArcs C Z Φ).law k false)) :
-    Near M (arcs k C.alt.d Z Φ) (arcs k C.before.d Z Φ) := by
-  have h1 := arcs_eq hk hδ h hΦ hs true
-  have h2 := arcs_eq hk hδ h hΦ hs false
-  show Near M (arcs k (C.A true).d Z Φ) (arcs k (C.A false).d Z Φ)
-  rw [h1, h2]
-  exact hM.map (measurable_mapOnTrace half_compact (phys_cont (h.2.2.2.1 false)))
-
-/-- **The arcs of the two chords of a comparison.** -/
-theorem arc_bounded (k δ B : ℝ) (hk : ordinary k) (hδ : 0 < δ) (hB : 0 < B) (n N : ℕ) : ∃ M : ℝ, 0 < M ∧
-    ∀ (C : Comparison n) (Z : Set Sph) (Φ : Set Curve), C.valid N B δ → Arcs Z Φ → C.shieldsAll (· ∈ Φ) →
-      Near M (arcs k C.alt.d Z Φ) (arcs k C.before.d Z Φ) := by
-  obtain ⟨M, hM, h⟩ := bounded k δ B hk hδ hB n N
-  exact ⟨M, hM, fun C Z Φ hC hΦ hs => arc_near hk hδ hC hΦ hs (h _ (withArcs_valid hC hΦ))⟩
-
 theorem mvP_common (hA : A.valid N B δ) (hD : D.valid N B δ) (hd : A.alt.d = D.alt.d)
     (hpl : ∀ i, EqOn (A.before.place i) (D.before.place i) withRails) (hn : 0 < n) :
     (mvP A D).common = D.before.common := by
@@ -93,25 +68,5 @@ theorem mvP_common (hA : A.valid N B δ) (hD : D.valid N B δ) (hd : A.alt.d = D
   have sφ := chg_strip hch sa sd
   show (D.before.core ∘ chg D.alt.core A.alt.core) '' half = D.before.core '' half
   rw [image_comp, sφ.1.1.1.2.2.1.image_eq]
-
-/-- **The arcs of two comparisons with one local experiment.** -/
-theorem arc_tight (k δ B : ℝ) (hk : ordinary k) (hδ : 0 < δ) (hB : 0 < B) (n N : ℕ) (hn : 0 < n) {ε : ℝ} (hε : 0 < ε) :
-    ∃ R : ℝ, 0 < R ∧ ∀ (A D : Comparison n) (Z : Set Sph) (Φ : Set Curve), A.valid N B δ → D.valid N B δ →
-      A.alt.d = D.alt.d → A.agrees D R → Arcs Z Φ → A.shieldsAll (· ∈ Φ) → D.shieldsAll (· ∈ Φ) →
-      Near ε (arcs k A.before.d Z Φ) (arcs k D.before.d Z Φ) := by
-  obtain ⟨R, hR, h⟩ := tight k δ B hk hδ hB n N hε
-  refine ⟨R, hR, fun A D Z Φ hA hD hd hAD hΦ sA sD => ?_⟩
-  have hv : (mixC A D (setStop (Zc A.before Z)) (Kp A.before Φ)).valid N B δ :=
-    mix hA hD hd hAD.1 hn (setStop_valid (Zc_closed (hA.2.2.2.1 false) hΦ.closed)) (kp_meas (hA.2.2.2.1 false) hΦ.meas)
-  have hs : (mixC A D (setStop (Zc A.before Z)) (Kp A.before Φ)).shieldsAll (· ∈ Φ) := by
-    intro t
-    cases t
-    · exact sA false
-    · intro p c h1 h2 h3 h4
-      obtain ⟨a, b⟩ := sD false c h1 h2 h3 h4
-      refine ⟨?_, b⟩
-      show c.trace ⊆ closure (mvP A D).common
-      rw [mvP_common hA hD hd hAD.1 hn]; exact a
-  exact (arc_near hk hδ hv hΦ hs (h _ (withArcs_valid hv hΦ) (hAD.2 false))).symm
 
 end IGBlueprint.Lib.N11_3Fin

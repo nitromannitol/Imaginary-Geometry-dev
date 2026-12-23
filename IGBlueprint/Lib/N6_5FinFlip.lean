@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N6_5FinFam
 import IGBlueprint.Lib.N6_5FinKern
 import IGBlueprint.Lib.N6_5FinRev
-import IGBlueprint.S03
+import IGBlueprint.S03Data
 
 /-!
 # Node 6.5: the pieces of the reversed resampling law

@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N10_1Tail
 import IGBlueprint.Lib.N9_3_HitSet
 import IGBlueprint.Lib.N9_3_ClosedBank
 import IGBlueprint.Lib.N9_3_BetweenChosen
+import IGBlueprint.Lib.N3_2Joint
 
 set_option autoImplicit false
 

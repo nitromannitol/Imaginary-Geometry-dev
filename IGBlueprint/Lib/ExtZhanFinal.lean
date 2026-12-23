@@ -3,7 +3,12 @@ import IGBlueprint.Lib.N16_2
 import IGBlueprint.Lib.N3_2FreeLaw
 import IGBlueprint.Lib.N14_1Cum
 import IGBlueprint.Lib.N5_2S
-import IGBlueprint.S05
+import IGBlueprint.Boundary
+import IGBlueprint.Lib.N5_1Full
+import IGBlueprint.Lib.N5_3Complete
+import IGBlueprint.Lib.N5_2Complete
+import IGBlueprint.Lib.N5_4CorridorLaw
+import IGBlueprint.Lib.N4_1ExperimentEquivActual
 
 /-! # Reversibility of the chord with one force point next to its start -/
 
@@ -47,7 +52,7 @@ theorem ae_free {k ρ : ℝ} (hk : 0 < k) (hk4 : k < 4) (hρ : (k - 4) / 2 ≤ �
   have hI : OpenReading (Word.adjacent 0 ρ) .right (Ioi 0) ρ :=
     ⟨isOpen_Ioi, isConnected_Ioi, fun y hy => real_mem.2 hy, fun y _ => by
       rw [cum_adjacent_side _ _ _ (abs_nonneg y)]; rfl⟩
-  have h1 := n5_1 k (Word.adjacent 0 ρ) .right (Ioi 0) ρ ⟨hk, hk4.le⟩ (N5_2.ready_of_legal hl) hI
+  have h1 := IGBlueprint.Lib.N5_1Full.n5_1_full k (Word.adjacent 0 ρ) .right (Ioi 0) ρ ⟨hk, hk4.le⟩ (N5_2.ready_of_legal hl) hI
     (by unfold avoid; linarith)
   filter_upwards [good_adjacent ⟨hk, hk4.le⟩ (by norm_num : (-2 : ℝ) < 0) hρ', h1] with c h2 h3
   refine ⟨h2.1, h2.2, ?_⟩

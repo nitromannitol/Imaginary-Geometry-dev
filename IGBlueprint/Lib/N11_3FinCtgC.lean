@@ -1,5 +1,14 @@
 import IGBlueprint.Lib.N11_3FinCtgB
-import IGBlueprint.Lib.N11_1RepTop
+import IGBlueprint.Lib.N11_1RepAsmC
+import IGBlueprint.Lib.N11_1FinStaCap
+import IGBlueprint.Lib.N42_1FinCum
+import IGBlueprint.Lib.N11_1FinOne
+import IGBlueprint.Lib.N11_1FinStp
+import IGBlueprint.Lib.N11_1FinFin
+import IGBlueprint.Lib.N11_1FinCap
+import IGBlueprint.Lib.N11_1RepConv
+import IGBlueprint.Lib.N11_1RepRead
+import IGBlueprint.Lib.N11_1RepNear
 import Mathlib.MeasureTheory.Measure.MeasuredSets
 
 /-! # Node 11.3: contiguity of the laws in the gates
@@ -135,178 +144,5 @@ theorem ctg_span {Q Q' : Measure (Fin N → ℝ)} {g : Fin N → HTest} (hV : Is
   · exact hτ' r (fun i => Lam g (v i)) (fun i => ⟨_, rfl⟩) ho
 
 variable {P P' : Partition n} {B δ k : ℝ} {e e' : Curve} {K K' : Measure HField} {m m' : ℂ → ℝ}
-
-/-- **Contiguity of the laws in the gates.** -/
-theorem exists_ctg (n : ℕ) : ∃ c : ℝ, 0 ≤ c ∧ ∀ (P P' : Partition n) (N : ℕ) (B δ k : ℝ) (e e' : Curve)
-    (K K' : Measure HField) (m m' : ℂ → ℝ) (η τ : ℝ), P.valid N B δ → P'.valid N B δ →
-    (∀ i, EqOn (P.place i) (P'.place i) withRails) → Law k P e K m → Law k P' e' K' m' → 0 < η →
-    (∀ i, Van η fun z => Ei k P m i z - Ei k P' m' i z) →
-    TrB P (Qd P e) (Qd P e ∩ Qd P' e') τ → TrB P (Qd P' e') (Qd P e ∩ Qd P' e') τ →
-    Ctg (τ + τ + c * η ^ 2) (K.map (obs k P)) (K'.map (obs k P')) := by
-  obtain ⟨L, hL, hcut⟩ := exists_hcut
-  obtain ⟨θ, hθ, hθ1⟩ := hcut n
-  obtain ⟨L', hL', hs⟩ := exists_stepF
-  refine ⟨(2 * Real.pi)⁻¹ * (((L + 2 * L' + 1) * 13440) ^ 2 * volume.real (box (ccells n (33 / 10)) 0 1)),
-    by positivity, fun P P' N B δ k e e' K K' m m' η τ h h' hpl hK hK' hη hv ht ht' => ?_⟩
-  have := hK.prob
-  have := hK'.prob
-  have i1 : IsProbabilityMeasure (K.map (obs k P)) :=
-    (Measure.isProbabilityMeasure_map_iff (measurable_obs h).aemeasurable).2 inferInstance
-  have i2 : IsProbabilityMeasure (K'.map (obs k P')) :=
-    (Measure.isProbabilityMeasure_map_iff (measurable_obs h').aemeasurable).2 inferInstance
-  refine ctg_row fun M x => ?_
-  choose g hg1 hg2 hg3 using fun a => exists_phys h hK.off (x a).1 (x a).2
-  choose g' hg1' hg2' hg3' using fun a => exists_phys h' hK'.off (x a).1 (x a).2
-  have hgg : g' = g := funext fun a => by
-    have hEq : EqOn (gf P (x a).1) (gf P' (x a).1) (points slab) := fun z hz => gf_congr hpl _ (slab_box hz)
-    refine test_ext (f := gf P (x a).1) (D := points slab) (φ := (x a).2) (fun z hz => ?_) ?_ (hg2 a) (fun z hz => ?_)
-      (hg3 a)
-    · exact QuantumZipper.CA.deriv_ne_zero_of_injOn (isOpen_box isOpen_J 0 1) (gf_diff h _) (fun z hz w hw e => by
-        have := congrArg (nc P.d) e
-        rw [nc_gf h _ hz, nc_gf h _ hw] at this
-        exact (gp_rail h _).inj (box_tall hz) (box_tall hw) this) (slab_box hz)
-    · rw [hEq.image_eq]; exact hg2' a
-    · have e1 : gf P (x a).1 =ᶠ[𝓝 z] gf P' (x a).1 := by
-        filter_upwards [slab.isOpen.mem_nhds hz] with w hw using hEq hw
-      rw [e1.deriv_eq, hEq hz]; exact hg3' a z hz
-  subst hgg
-  set V := Qd P e ∩ Qd P' e' with hV
-  have hDo := Qd_open h e
-  have hDo' := Qd_open h' e'
-  have hVo : IsOpen V := hDo.inter hDo'
-  have hgV : ∀ a, tsupport (g' a) ⊆ V := fun a => (hg2 a).trans (by
-    rintro _ ⟨z, hz, rfl⟩
-    refine ⟨gate_Qd h hK.off _ (slab_box hz), ?_⟩
-    rw [gf_congr hpl _ (slab_box hz)]
-    exact gate_Qd h' hK'.off _ (slab_box hz))
-  have hgc : ∀ a, tsupport (g' a) ⊆ rw' P '' box (cells n (31 / 10)) 0 1 := fun a => (hg2 a).trans (by
-    rintro _ ⟨z, hz, rfl⟩
-    exact ⟨_, slab_cells _ hz, rw'_slab P _ hz⟩)
-  have hsp : ∀ v z, Lam g' v z ≠ 0 → z ∈ rw' P '' box (cells n (31 / 10)) 0 1 := fun v z hz =>
-    Lam_supp hgc v (subset_tsupport _ hz)
-  refine ctg_span hVo hDo hDo' (Qd_H h e) (Qd_H h' e') inter_subset_left inter_subset_right hgV
-    (law_vals h hK x hg1) (law_vals h' hK' x hg1') (by positivity)
-    (fun r Φ hΦ ho => ht r Φ (fun i z hz => ?_) ho) (fun r Φ hΦ ho => ht' r Φ (fun i z hz => ?_) ho) fun v => ?_
-  · obtain ⟨v, hv⟩ := hΦ i; rw [hv] at hz; exact hsp v z hz
-  · obtain ⟨v, hv⟩ := hΦ i; rw [hv] at hz; exact hsp v z hz
-  set d : Fin n → ℂ → ℝ := fun i z => Ei k P m i z - Ei k P' m' i z with hd
-  set F := rw' P with hF
-  set A := cells n (17 / 5) with hA
-  have hFG : Gated (cells n 4) 1 F (dm P.d) := row_gated h Subset.rfl fun i z hz => gf_mem h i hz
-  have hA4 : box A 0 1 ⊆ box (cells n 4) 0 1 := box_mono (cells_mono n (by norm_num)) 0 1
-  have hFd := hFG.diff.mono hA4
-  have hFi := hFG.inj.mono hA4
-  have hSo : IsOpen (box A 0 1) := isOpen_box (isOpen_cells _ _) 0 1
-  have hsh : ∀ {a : ℝ} {z : ℂ}, z ∈ box (cells n a) 0 1 → ∃ i : Fin n, |z.re - 10 * i| < a ∧ z.im ∈ Ioo 0 1 := fun hz => by
-    obtain ⟨i, hi⟩ := mem_cells.1 hz.1; exact ⟨i, hi, hz.2⟩
-  have hmb : ∀ {i : Fin n} {z : ℂ}, |z.re - 10 * i| < 17 / 5 → z.im ∈ Ioo 0 1 → z - ((10 * (i : ℝ) : ℝ) : ℂ) ∈ mb :=
-    fun h1 h2 => ⟨by simpa [abs_lt] using abs_lt.1 h1, by simpa using h2⟩
-  have hdc : ∀ i, ∀ z ∈ mb, ContDiffAt ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (d i) z := fun i z hz =>
-    (HarmonicAt.analyticAt ((hv i).harm z hz)).contDiffAt
-  have huc : ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (uu d) (box A 0 1) := fun z hz => by
-    obtain ⟨i, h1, h2⟩ := hsh hz
-    refine ContDiffAt.contDiffWithinAt ?_
-    refine ContDiffAt.congr_of_eventuallyEq ?_ (uu_near d (h1.trans (by norm_num)))
-    exact (hdc i _ (hmb h1 h2)).comp z (contDiffAt_id.sub contDiffAt_const)
-  set U := push (box A 0 1) F (uu d) with hU
-  have hθ' : HCut A (ccells n (33 / 10)) θ L :=
-    ⟨hθ.compact, N11_1FinCov.ccells_sub n (by norm_num), hθ.smooth, hθ.le, hθ.zero, hθ.slope⟩
-  have hcc : ∀ {z : ℂ}, z ∈ box (ccells n (33 / 10)) 0 1 → ∃ i : Fin n, |z.re - 10 * i| ≤ 33 / 10 ∧ z.im ∈ Ioo 0 1 :=
-    fun hz => by
-      obtain ⟨i, hi⟩ := mem_iUnion.1 hz.1
-      exact ⟨i, abs_le.2 ⟨by linarith [hi.1], by linarith [hi.2]⟩, hz.2⟩
-  have hFb : F '' box A 0 1 ⊆ V := by
-    rintro _ ⟨z, hz, rfl⟩
-    obtain ⟨i, h1, h2⟩ := hsh hz
-    have h3 : z - ((10 * (i : ℝ) : ℝ) : ℂ) ∈ box J 0 1 := sh_box.2 ⟨h1.trans (by norm_num), h2⟩
-    rw [hF, rw'_eq P (h1.trans (by norm_num))]
-    refine ⟨gate_Qd h hK.off _ h3, ?_⟩
-    rw [gf_congr hpl _ h3]
-    exact gate_Qd h' hK'.off _ h3
-  have key := pair_small (C := 13440 * η) hs (isOpen_cells n (17 / 5)) hθ' hFd hFi hVo
-    (inter_subset_left.trans (Qd_H h e)) ((image_mono (box_mono hθ'.sub 0 1)).trans hFb) (by positivity) huc
-    (fun z hz => ?_) (fun z hz => ?_) (Lam g' v) (U := U) (fun z hz => push_apply hFi hz)
-    (push_meas hSo hFd hFi huc.continuousOn) (fun w hw => ?_)
-  · have e1 : ∑ j, v j * ((∫ z, Ei k P m (x j).1 z * (x j).2 z) - ∫ z, Ei k P' m' (x j).1 z * (x j).2 z) =
-        ∫ w, U w * Lam g' v w := by
-      have a1 : ∀ w, U w * Lam g' v w = ∑ j, v j * (U w * g' j w) := fun w => by
-        rw [Lam_val, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun a _ => by ring
-      simp only [a1]
-      rw [integral_finsetSum _ fun j _ => ((int_test (push_cont hSo hFd hFi huc.continuousOn)
-        (g' j).contDiff.continuous (g' j).hasCompactSupport ((hgc j).trans (image_mono
-          (box_mono (cells_mono n (by norm_num)) 0 1)))).const_mul _)]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [integral_const_mul, (hg1 j).int (isOpen_ofc _) ((fc_diff h.1).mono (off_H _)) ((fc_inj h.1).mono (off_H _))
-        (fun z hz => (fc_pt h.1 hz.1).2), int_pushT h, ← integral_sub]
-      · congr 1
-        refine integral_congr_ae (Eventually.of_forall fun z => ?_)
-        show Ei k P m (x j).1 z * (x j).2 z - Ei k P' m' (x j).1 z * (x j).2 z = U (fc P.d (gp P (x j).1 z)) * (x j).2 z
-        by_cases hz : z ∈ points slab
-        · have hz' := slab_cells (x j).1 hz
-          rw [← gf_eq h _ (box_tall (slab_box hz)), ← rw'_slab P _ hz, hU,
-            push_apply hFi (box_mono (cells_mono n (by norm_num)) 0 1 hz'), uu_eq d (i := (x j).1),
-            add_sub_cancel_right, hd, sub_mul]
-          have := (slab_box hz).1
-          rw [mem_J] at this
-          simpa using this
-        · have : (x j).2 z = 0 := by
-            by_contra h0
-            exact hz ((x j).2.tsupport_subset (subset_tsupport _ h0))
-          rw [this]; simp
-      · exact int_test (Ei_cont h hK _) (x j).2.contDiff.continuous (x j).2.hasCompactSupport (x j).2.tsupport_subset
-      · exact int_test (Ei_cont h' hK' _) (x j).2.contDiff.continuous (x j).2.hasCompactSupport (x j).2.tsupport_subset
-    rw [e1]
-    refine key.trans (le_of_eq ?_)
-    ring
-  · obtain ⟨i, h1, h2⟩ := hcc hz
-    rw [uu_eq d (h1.trans_lt (by norm_num))]
-    refine ((hv i).small (by simpa using h1.trans (by norm_num)) (by simpa using h2)).trans ?_
-    rw [Complex.sub_im, Complex.ofReal_im, sub_zero]
-    have : 0 ≤ min z.im (1 - z.im) := le_min h2.1.le (by linarith [h2.2])
-    gcongr
-    norm_num
-  · obtain ⟨i, h1, h2⟩ := hcc hz
-    rw [(uu_near d (h1.trans_lt (by norm_num))).fderiv_eq, fderiv_comp_sub]
-    exact (hv i).grad hη (by simpa using h1) (by simpa using h2)
-  · obtain ⟨z, hz, rfl⟩ := hsp v w hw
-    exact ⟨z, box_mono (cells_mono n (by norm_num)) 0 1 hz, rfl, hθ1 _ hz.1⟩
-
-/-- **The law given a record is contiguous to the initial law, uniformly.** -/
-theorem contig (k δ B : ℝ) (n N : ℕ) (hk : ordinary k) (hδ : 0 < δ) (hB : 0 < B) : ∃ c : ℝ, 0 ≤ c ∧
-    ∀ P : Partition n, P.valid N B δ → ∀ e K m, Law k P e K m → Ctg c (initial k P) (K.map (obs k P)) := by
-  obtain ⟨c, hc, hctg⟩ := exists_ctg n
-  obtain ⟨τ₀, hτ₀, huni⟩ := exists_uniform n
-  have hlam : 0 < lam k := div_pos Real.pi_pos (Real.sqrt_pos.2 hk.1)
-  have hKR := KR_pos
-  have hCE : 0 < 2 * CE k B := by unfold CE; positivity
-  refine ⟨τ₀ + τ₀ + c * (2 * CE k B) ^ 2, by positivity, fun P h e K m hL => ?_⟩
-  have hL0 : Law k P (Curve.const (pt 0)) (P.d.w.field k) (P.d.w.mean k) :=
-    (all.read all.conv k δ B n N hk hδ P ⟨∅, id⟩ h ⟨MeasurableSet.empty, measurable_id, fun _ hc => absurd hc (notMem_empty _)⟩).2.2.1
-  set e₀ := Curve.const (pt 0) with he₀
-  have hpl : ∀ i, EqOn (P.place i) (P.place i) withRails := fun i => eqOn_refl _ _
-  have hVo : IsOpen (Qd P e₀ ∩ Qd P e) := (Qd_open h e₀).inter (Qd_open h e)
-  have hVg : ∀ {a : ℝ}, a ≤ 4 → rw' P '' box (cells n a) 0 1 ⊆ Qd P e₀ ∩ Qd P e := fun ha =>
-    subset_inter (row_Qd h hL0 ha) (row_Qd h hL ha)
-  have t1 : TrB P (Qd P e₀) (Qd P e₀ ∩ Qd P e) τ₀ :=
-    huni (rw' P) (Qd P e₀) _ (row_gated h (Qd_dm e₀) fun i z hz => gate_Qd h hL0.off i hz)
-      (Qd_open h e₀) (Qd_H h e₀) hVo inter_subset_left (hVg (by norm_num))
-  have t2 : TrB P (Qd P e) (Qd P e₀ ∩ Qd P e) τ₀ :=
-    huni (rw' P) (Qd P e) _ (row_gated h (Qd_dm e) fun i z hz => gate_Qd h hL.off i hz)
-      (Qd_open h e) (Qd_H h e) hVo inter_subset_right (hVg (by norm_num))
-  refine hctg P P N B δ k e₀ e _ K _ m (2 * CE k B) τ₀ h h hpl hL0 hL hCE (fun i => ?_) t1 t2
-  obtain ⟨τ, _, hτl⟩ := exists_top h i
-  have g1 := gate_mean h hL0 i hτl
-  have g2 := gate_mean h hL i hτl
-  have hJ : ∀ {p : ℂ}, |p.re| < 7 / 2 → p.re ∈ J := fun hp => mem_J.2 (hp.trans (by norm_num))
-  refine van_of (fun z hz => (g1.harm z hz).sub (g2.harm z hz)) (fun z hz => ?_) fun p hp hp' => ?_
-  · obtain ⟨hzb, hzx⟩ := mb_box hz
-    refine (abs_sub _ _).trans ?_
-    linarith [g1.le z hzb (hzx.le.trans (by norm_num)), g2.le z hzb (hzx.le.trans (by norm_num))]
-  · rcases hp' with h0 | h0
-    · have h1 := (g1.low p (hJ hp) h0).sub (g2.low p (hJ hp) h0)
-      rwa [sub_self] at h1
-    · have h1 := (g1.top p (hJ hp) h0).sub (g2.top p (hJ hp) h0)
-      rwa [sub_self] at h1
 
 end IGBlueprint.Lib.N11_3Fin
