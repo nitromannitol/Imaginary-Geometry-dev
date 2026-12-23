@@ -222,7 +222,7 @@ theorem line_merges (k : ℝ) (P : Measure Ω) (z : ℂ) (h : Ω → PlaneField)
         exact Or.inl hpar
       · rw [h] at hpar
         exact Or.inr hpar
-    have hpm := (pinch_walls k h83 hu m A _ _ hA hb1 hb2 (hcl e).1 (hcl e).2.1 hm.1 hm.2
+    have hpm := (pinch_walls k (by linarith) hu m A _ _ hA hb1 hb2 (hcl e).1 (hcl e).2.1 hm.1 hm.2
       (wall_offsets k (by linarith) _ e) u v1 v2 (hAu.trans hv1.symm) (hAu.trans hv2.symm) hin
       (hAu ▸ hend) hcls (hR v1 hv1) (hS v2 hv2)).2
     have hown : ∃ B : Passage, Tame B ∧

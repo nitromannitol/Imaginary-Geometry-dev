@@ -1,4 +1,6 @@
-import IGBlueprint.S34Cells
+import IGBlueprint.ContourCells
+import IGBlueprint.Lib.N34_3_Close
+import IGBlueprint.Lib.N34_4PocketChoice
 import IGBlueprint.S34CellsData
 import IGBlueprint.Lib.N32_3Fin
 import IGBlueprint.Lib.N31_7FinWorld
@@ -7,6 +9,7 @@ import IGBlueprint.Lib.N28_2P5
 import IGBlueprint.Lib.N34_4RoomDefs
 import IGBlueprint.Lib.N34_4LtArms
 import IGBlueprint.Lib.N34_4RaySample
+import IGBlueprint.Lib.N34_4PairOrder
 
 /-!
 # The words of the band reading: one sample, the same field in a window, the arms in a room
@@ -26,22 +29,12 @@ open IGBlueprint.Lib.N28_4Fin (sd plaw cw Pr lg Mat pass)
 open IGBlueprint.Lib.N32_1Fin (World pth)
 open IGBlueprint.Lib.N28_2FinPer (PairLand)
 open IGBlueprint.Lib.N28_2P5 (Kn)
+open IGBlueprint.Lib.N28_2Fin (ratC)
 
 variable {Ω : Type} [MeasurableSpace Ω]
 
 /-- They do so a little longer. -/
 def Beyond (x y : ℝ → ℂ) (s t : ℝ) : Prop := ∃ s' > s, ∃ t' > t, PastEq x y s' t'
-
-/-- Contacts of two rays near a point which neither has visited before happen in the same order on both (hypothesis of
-B3; words of igx-s2). -/
-def PairOrder {k : ℝ} (F : WPField (sd k).r → PlaneRay) (S : Set ℂ) (h : PlaneField) : Prop :=
-  ∀ θ ∈ ({π/2, -π/2} : Set ℝ), ∀ θ' ∈ ({π/2, -π/2} : Set ℝ), ∀ a ∈ S, ∀ u ∈ S, (a, θ) ≠ (u, θ') → ∀ p q : ℝ,
-    pth (N32_1Fin.rays F θ h) a q = pth (N32_1Fin.rays F θ' h) u p →
-    (∀ r < p, pth (N32_1Fin.rays F θ' h) u p ∉ (pass (pth (N32_1Fin.rays F θ' h) u)).earlier r) →
-    (∀ r < q, pth (N32_1Fin.rays F θ h) a q ∉ (pass (pth (N32_1Fin.rays F θ h) a)).earlier r) →
-    ∃ η > 0, ∀ r ∈ Ioc (p - η) p, ∀ r' ∈ Ioc (p - η) p, ∀ ρ ∈ Icc (q - η) (q + η), ∀ ρ' ∈ Icc (q - η) (q + η),
-      pth (N32_1Fin.rays F θ' h) u r = pth (N32_1Fin.rays F θ h) a ρ →
-      pth (N32_1Fin.rays F θ' h) u r' = pth (N32_1Fin.rays F θ h) a ρ' → r < r' → ρ < ρ'
 
 /-- The two fields agree on the window, up to a multiple of the period. -/
 def SameOn (k : ℝ) (W : Window) (h₁ h₂ : PlaneField) : Prop :=
