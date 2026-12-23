@@ -121,16 +121,56 @@ def Straight (B : EndBox) (c : Curve) : Prop :=
   ∀ u ∈ unitInterval, ∀ v ∈ unitInterval, u ≤ v → c.run u ∈ B.line (9 / 4) →
     c.run v ∉ B.F '' {z ∈ EndBox.frame | z.re ≤ 2 ∧ |z.im| ≤ 2}
 
+/-- The part of the box round the ends of the front crossings. -/
+def tipPatch (η : ℝ) : Set ℂ := {z : ℂ | z.re ∈ Ioo (1 : ℝ) (9 / 2) ∧ |z.im| < 1 - η}
+
 /-- The data of a box which are free to choose, chosen inside the box: the fixed domain is the
 image of a rectangle with the launch point `r` on its far side and the goal just beyond `v`; the
-corridor tube stays in the box, on the far side of `re = 1`; the outer tube begins in the box. -/
+corridor tube is one patch, the whole part of the box round the ends of the crossings, so that every
+front crossing leaves room at its tip; the outer tube begins in the box. -/
 structure Inner (F : BoxData) : Prop where
   fixed : ∃ r ∈ Ioo (5 / 2 : ℝ) 4,
     F.fixed.launch = F.box.F ⟨r, 0⟩ ∧ F.fixed.goal = F.box.F ⟨-1, 0⟩ ∧
     F.fixed.region = F.box.F '' {z : ℂ | z.re ∈ Ioo (-1) r ∧ |z.im| < 2}
-  corridor : ∀ k < F.small.n,
-    closure (F.small.patch k) ⊆ F.box.F '' {z ∈ EndBox.frame | 1 ≤ z.re ∧ |z.im| < 1}
+  corridor : ∃ η ∈ Ioo (0 : ℝ) 1, F.small.n = 1 ∧ F.small.patch 0 = F.box.F '' tipPatch η ∧
+    ∀ c ∈ F.K, c.finish ∈ F.small.patch 0
   start : closure (F.outer.patch 0) ⊆ F.box.F '' {z ∈ EndBox.frame | |z.im| ≤ 2}
+
+/-- The clause asks nothing new of the other data: a box whose crossings end in the open tip patch
+has it with that patch as its corridor tube. -/
+theorem inner_tip {F : BoxData} {N : ℕ} {H η : ℝ} (hv : N11_4R.boxValid F N H) (hη : η ∈ Ioo (0 : ℝ) 1)
+    (ho : IsOpen (F.box.F '' tipPatch η)) (hK : ∀ c ∈ F.K, c.finish ∈ F.box.F '' tipPatch η)
+    (hfix : ∃ r ∈ Ioo (5 / 2 : ℝ) 4,
+      F.fixed.launch = F.box.F ⟨r, 0⟩ ∧ F.fixed.goal = F.box.F ⟨-1, 0⟩ ∧
+      F.fixed.region = F.box.F '' {z : ℂ | z.re ∈ Ioo (-1) r ∧ |z.im| < 2})
+    (hstart : closure (F.outer.patch 0) ⊆ F.box.F '' {z ∈ EndBox.frame | |z.im| ≤ 2}) :
+    let G : BoxData := { F with small := ⟨1, fun _ => F.box.F '' tipPatch η⟩ }
+    N11_4R.boxValid G N H ∧ Inner G := by
+  intro G
+  obtain ⟨h1, h2, h3, h4, -, -, h7, h8, h9, h10, h11, h12, h13, -⟩ := hv
+  have hsub : tipPatch η ⊆ EndBox.frame := by
+    intro z hz
+    refine ⟨⟨by linarith [hz.1.1], by linarith [hz.1.2]⟩, ?_⟩
+    linarith [hz.2, hη.1]
+  have hsv : G.small.valid := ⟨Nat.zero_lt_one, fun _ _ => ho⟩
+  have hsn : G.small.n ≤ N := by
+    show 1 ≤ N
+    exact le_trans h3.1 h4
+  have hfol : ∀ c, G.small.follows c → Disjoint c.trace F.box.v := by
+    intro c hc
+    obtain ⟨a, ⟨ha0, ha1, -⟩, h⟩ := hc
+    have h0 := h 0 Nat.zero_lt_one
+    change a 1 = 1 at ha1
+    rw [zero_add, ha0, ha1, StrongMarkov.part_zero_one'] at h0
+    refine Disjoint.mono_left h0 ?_
+    rw [Set.disjoint_left]
+    rintro x ⟨z, hz, rfl⟩ ⟨w, ⟨hwf, hw0⟩, hwz⟩
+    have e := h1.2.1 hwf (hsub hz) hwz
+    rw [e] at hw0
+    have := hz.1.1
+    linarith
+  exact ⟨⟨h1, h2, h3, h4, hsv, hsn, h7, h8, h9, h10, h11, h12, h13, hfol⟩,
+    ⟨hfix, ⟨η, hη, rfl, rfl, hK⟩, hstart⟩⟩
 
 /-- The central arcs: compactness and separation. Everything is asked of ALL members of the compact
 families, so that the margins are uniform. -/

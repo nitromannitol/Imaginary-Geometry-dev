@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N11_4Repaired
 import IGBlueprint.Labels
 import IGBlueprint.BoxData
 import IGBlueprint.Lib.N11_3FinGeo
@@ -32,7 +33,8 @@ structure LabelBox (A : ArcLabel) (e : End) (N : ℕ) (H : ℝ) (F : BoxData) : 
   box : F.box = A.B
   side : F.endAt = e
   outer : F.outer = A.broad
-  valid : F.valid N H
+  -- members of `F.K` need not meet `v` and `w` only at their ends: that is not closed under limits
+  valid : N11_4R.boxValid F N H
   launch : F.fixed.launch ∈ F.box.F '' {z ∈ EndBox.frame | 2 < z.re}
   crossing : ∀ c, halfChord c → c.Simple → A.uses e false c → F.box.crossing (e.outward c) ∈ F.K
 
@@ -123,7 +125,7 @@ def cupLabel (η : ℝ) (K : Set Curve) : ArcLabel :=
 theorem cupLabel_box {η : ℝ} (he : Eta η) {K : Set Curve} (hKc : compactCurves K)
     (hK : ∀ c ∈ K, (cupData η K).box.across c) :
     LabelBox (cupLabel η K) .bottom 1 1 (cupData η K) := by
-  have hv := (cupData_valid he hKc hK (N := 1) le_rfl (H := 1) le_rfl).1
+  have hv := N11_4R.boxValid_of (cupData_valid he hKc hK (N := 1) le_rfl (H := 1) le_rfl).1
   refine ⟨rfl, rfl, rfl, hv, ?_, fun c _ _ hc => ?_⟩
   · rw [show (cupData η K).fixed = fixedStage from rfl, fixed_launch]
     refine ⟨4, ⟨⟨by norm_num, by norm_num⟩, by norm_num⟩, ?_⟩

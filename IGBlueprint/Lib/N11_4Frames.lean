@@ -224,33 +224,46 @@ structure OK (r : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) : Prop where
 
 end DepChord
 
-/-- The departure comparison, without locality. -/
+/-- The box of a middle label with its longer tube as outer tube: what `narrowBox` of the protected
+stroke does.  An edge label has no longer tube. -/
+def longerBox (P : Piece) : BoxData := { P.F with outer := P.X.longer }
+
+/-- The departure comparison, without locality.  A label which no chord uses is not asked about.
+The last clause is for the protected stroke: the alternative chord leaves room in the longer tube. -/
 def DepartureStmt : Prop :=
-  ∀ (J : Junction), J.OK → ∀ κ, J.allows κ → ∀ (r : Side → ℝ), (∀ s, -2 < r s) →
+  ∀ (J : Junction), J.OK → ∀ κ, J.allows κ → (∃ c, Uses (J.box κ).X J.e c) →
+    ∀ (r : Side → ℝ), (∀ s, -2 < r s) →
     ∀ (N₀ : ℕ) (B₀ : ℝ), ∃ (N : ℕ) (B δ H : ℝ), 0 < B ∧ 0 < δ ∧ 0 < H ∧
-      (J.box κ).F.valid N H ∧
+      N11_4R.boxValid (J.box κ).F N H ∧
       ∀ x : DepChord, x.OK J κ r N₀ B₀ →
         ∃ A : Comparison 1, departureW (J.box κ).F A r N B δ H ∧ A.before.d = x.zoomed J κ ∧
-          A.alt.d.launch = (J.box κ).F.point
+          A.alt.d.launch = (J.box κ).F.point ∧
+          (κ = .redraw ∨ κ = .free →
+            (∀ s, J.e.wallValue (J.p.wall s) ≠ 0 → ∃ c, Uses (J.A.edge J.h s) J.e c) →
+            ∀ c ∈ (J.box κ).F.K, (longerBox (J.box κ)).openRoute A r δ c)
 
 /-- The departure comparison with the alternative chord and the gates read from the key. -/
 def DepartureLocalStmt : Prop :=
-  ∀ (J : Junction), J.OK → ∀ κ, J.allows κ → ∀ (r : Side → ℝ), (∀ s, -2 < r s) →
+  ∀ (J : Junction), J.OK → ∀ κ, J.allows κ → (∃ c, Uses (J.box κ).X J.e c) →
+    ∀ (r : Side → ℝ), (∀ s, -2 < r s) →
     ∀ (N₀ : ℕ) (B₀ : ℝ), ∃ (N : ℕ) (B δ H : ℝ), 0 < B ∧ 0 < δ ∧ 0 < H ∧
-      (J.box κ).F.valid N H ∧
+      N11_4R.boxValid (J.box κ).F N H ∧
       ∃ (alt : Key → ChordData) (place : Key → Fin 1 → ℂ → Sph), Measurable alt ∧
         ∀ x : DepChord, x.OK J κ r N₀ B₀ →
           ∃ A : Comparison 1, departureW (J.box κ).F A r N B δ H ∧
             A.before.d = x.zoomed J κ ∧ A.alt.d = alt (x.key J) ∧
             A.alt.d.launch = (J.box κ).F.point ∧
+            (κ = .redraw ∨ κ = .free →
+              (∀ s, J.e.wallValue (J.p.wall s) ≠ 0 → ∃ c, Uses (J.A.edge J.h s) J.e c) →
+              ∀ c ∈ (J.box κ).F.K, (longerBox (J.box κ)).openRoute A r δ c) ∧
             ∀ i, EqOn (A.before.place i) (place (x.key J) i) withRails
 
 theorem departure_of_local (h : DepartureLocalStmt) : DepartureStmt := by
-  intro J hJ κ hκ r hr N₀ B₀
-  obtain ⟨N, B, δ, H, hB, hδ, hH, hv, alt, place, -, hx⟩ := h J hJ κ hκ r hr N₀ B₀
+  intro J hJ κ hκ hU r hr N₀ B₀
+  obtain ⟨N, B, δ, H, hB, hδ, hH, hv, alt, place, -, hx⟩ := h J hJ κ hκ hU r hr N₀ B₀
   refine ⟨N, B, δ, H, hB, hδ, hH, hv, fun x ok => ?_⟩
-  obtain ⟨A, h1, h2, -, h3, -⟩ := hx x ok
-  exact ⟨A, h1, h2, h3⟩
+  obtain ⟨A, h1, h2, -, h3, h4, -⟩ := hx x ok
+  exact ⟨A, h1, h2, h3, h4⟩
 
 /-! ### Arrival -/
 
@@ -298,28 +311,36 @@ structure OK (r : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) : Prop where
 end ArrChord
 
 def ArrivalStmt : Prop :=
-  ∀ (J : Junction), J.OK → ∀ κ, J.allows κ → ∀ (r : Side → ℝ), (∀ s, -2 < r s) →
+  ∀ (J : Junction), J.OK → ∀ κ, J.allows κ → (∃ c, Uses (J.box κ).X J.e c) →
+    ∀ (r : Side → ℝ), (∀ s, -2 < r s) →
     ∀ (N₀ : ℕ) (B₀ : ℝ), ∃ (N : ℕ) (B δ H : ℝ), 0 < B ∧ 0 < δ ∧ 0 < H ∧
-      (J.box κ).F.valid N H ∧
+      N11_4R.boxValid (J.box κ).F N H ∧
       ∀ x : ArrChord, x.OK J κ r N₀ B₀ →
-        ∃ A : Comparison 2, arrivalW (J.box κ).F A r N B δ H ∧ A.before.d = x.zoomed J κ
+        ∃ A : Comparison 2, arrivalW (J.box κ).F A r N B δ H ∧ A.before.d = x.zoomed J κ ∧
+          (κ = .redraw ∨ κ = .free →
+            (∀ s, J.e.wallValue (J.p.wall s) ≠ 0 → ∃ c, Uses (J.A.edge J.h s) J.e c) →
+            (J.box κ).X.longer.room A.alt.d r δ)
 
 def ArrivalLocalStmt : Prop :=
-  ∀ (J : Junction), J.OK → ∀ κ, J.allows κ → ∀ (r : Side → ℝ), (∀ s, -2 < r s) →
+  ∀ (J : Junction), J.OK → ∀ κ, J.allows κ → (∃ c, Uses (J.box κ).X J.e c) →
+    ∀ (r : Side → ℝ), (∀ s, -2 < r s) →
     ∀ (N₀ : ℕ) (B₀ : ℝ), ∃ (N : ℕ) (B δ H : ℝ), 0 < B ∧ 0 < δ ∧ 0 < H ∧
-      (J.box κ).F.valid N H ∧
+      N11_4R.boxValid (J.box κ).F N H ∧
       ∃ (alt : Key → ChordData) (place : Key → Fin 2 → ℂ → Sph), Measurable alt ∧
         ∀ x : ArrChord, x.OK J κ r N₀ B₀ →
           ∃ A : Comparison 2, arrivalW (J.box κ).F A r N B δ H ∧
             A.before.d = x.zoomed J κ ∧ A.alt.d = alt (x.key J κ) ∧
+            (κ = .redraw ∨ κ = .free →
+              (∀ s, J.e.wallValue (J.p.wall s) ≠ 0 → ∃ c, Uses (J.A.edge J.h s) J.e c) →
+              (J.box κ).X.longer.room A.alt.d r δ) ∧
             ∀ i, EqOn (A.before.place i) (place (x.key J κ) i) withRails
 
 theorem arrival_of_local (h : ArrivalLocalStmt) : ArrivalStmt := by
-  intro J hJ κ hκ r hr N₀ B₀
-  obtain ⟨N, B, δ, H, hB, hδ, hH, hv, alt, place, -, hx⟩ := h J hJ κ hκ r hr N₀ B₀
+  intro J hJ κ hκ hU r hr N₀ B₀
+  obtain ⟨N, B, δ, H, hB, hδ, hH, hv, alt, place, -, hx⟩ := h J hJ κ hκ hU r hr N₀ B₀
   refine ⟨N, B, δ, H, hB, hδ, hH, hv, fun x ok => ?_⟩
-  obtain ⟨A, h1, h2, -⟩ := hx x ok
-  exact ⟨A, h1, h2⟩
+  obtain ⟨A, h1, h2, -, h3, -⟩ := hx x ok
+  exact ⟨A, h1, h2, h3⟩
 
 /-! ### Middle -/
 
@@ -415,7 +436,13 @@ end MidChord
 from flank to flank beyond the first `v` of the other box.  Every arc of the stroke is recorded,
 identically, under both chords; the alternative chord is a function of `record`, the gates are a
 function of `key`, and near a region the alternative chord depends only on `key` and on the chord
-there. -/
+there.
+
+The alternative partition, the stop and the test are meant to be chosen from `record`: the law of the
+alternative chord, which is the reference law of the stroke, is for each `k` a finite kernel in
+`record`, and the slit chord is tested (`Kp`), read (`rd`) and drawn again (`phys`) by maps which are
+jointly measurable in the record and the curve.  What is read of a whole chord is an initial part
+of it, and a chord which begins with a recorded arc is read as that arc. -/
 def MiddleStmt : Prop :=
   ∀ (J₀ J₁ : Junction), MidChord.Ends J₀ J₁ → ∀ κ, J₀.allows κ → J₁.allows κ →
     ∀ (r₀ r₁ : Side → ℝ), (∀ s, -2 < r₀ s) → (∀ s, -2 < r₁ s) → ∀ (ρ : Side → Sph → ℝ),
@@ -423,6 +450,17 @@ def MiddleStmt : Prop :=
       ∃ (N : ℕ) (B δ : ℝ), 0 < B ∧ 0 < δ ∧
         ∃ (C : MidChord → Comparison 3) (alt : (ℝ × ℝ) × Key → ChordData)
           (place : (ℝ × ℝ) × Key × Key → Fin 3 → ℂ → Sph), Measurable alt ∧
+          (∀ k, ordinary k → ∃ (R : Kernel ((ℝ × ℝ) × Key) Curve)
+              (rd phys : ((ℝ × ℝ) × Key) × Curve → Curve) (Kp : Set (((ℝ × ℝ) × Key) × Curve)),
+            IsFiniteKernel R ∧ Measurable rd ∧ Measurable phys ∧ MeasurableSet Kp ∧
+            ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
+              let z := x.record J₀ κ
+              (C x).law k true = R z ∧
+              (C x).law k false =
+                ((x.d.law k).restrict {m | (z, m) ∈ Kp}).map (fun m => rd (z, m)) ∧
+              (∀ m, x.Arc J₀ J₁ κ m → (z, m) ∈ Kp ∧ phys (z, rd (z, m)) = m) ∧
+              (∀ m, (z, m) ∈ Kp → (phys (z, rd (z, m))).Prefix m) ∧
+              ∀ m c, x.Arc J₀ J₁ κ m → m.Prefix c → (z, c) ∈ Kp ∧ rd (z, c) = rd (z, m)) ∧
           (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
             Comparison.validW (C x) N B δ ∧ (C x).before.d = x.d ∧
             (C x).alt.d = alt (x.record J₀ κ) ∧
