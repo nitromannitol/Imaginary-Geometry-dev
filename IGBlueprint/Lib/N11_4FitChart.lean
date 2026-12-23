@@ -100,5 +100,42 @@ theorem exists_change (hQ : Partition.validW Q N B δ) (hd : d.good)
     rw [← he' hwd]
     exact hd.2.1.1.2.2.1.mapsTo h
 
+/-- The region `U` is locally connected at the point `p`. -/
+def LocalAt (U : Region) (p : Sph) : Prop :=
+  ∀ s ∈ 𝓝[U] p, ∃ W ⊆ s, W ∈ 𝓝[U] p ∧ IsPreconnected W
+
+theorem zero_mem_closure_half : pt 0 ∈ closure half := by
+  have : (0 : ℂ) ∈ closure QuantumZipper.H := by
+    rw [show QuantumZipper.H = {z : ℂ | 0 < z.im} from rfl, Complex.closure_setOf_lt_im]
+    show (0 : ℝ) ≤ (0 : ℂ).im
+    simp
+  exact image_closure_subset_closure_image OnePoint.continuous_coe (mem_image_of_mem pt this)
+
+theorem pole_mem_closure_half : pole ∈ closure half := by
+  have ht : Tendsto (fun y : ℝ => pt ((y : ℂ) * Complex.I)) atTop (𝓝 (pole : Sph)) := by
+    have h1 : Tendsto (fun y : ℝ => (y : ℂ) * Complex.I) atTop (Bornology.cobounded ℂ) := by
+      rw [← tendsto_norm_atTop_iff_cobounded]
+      refine tendsto_abs_atTop_atTop.congr fun y => ?_
+      rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
+    rw [Metric.cobounded_eq_cocompact, ← coclosedCompact_eq_cocompact] at h1
+    exact OnePoint.tendsto_coe_infty.comp h1
+  refine mem_closure_of_tendsto ht ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with y hy
+  refine mem_image_of_mem pt ?_
+  show 0 < ((y : ℂ) * Complex.I).im
+  simpa using hy
+
+/-- Only one point of the closed half plane goes to a point at which the region of the chord is
+locally connected. -/
+theorem chord_unique (hd : d.good) {v u : Sph} (hloc : LocalAt d.region (d.f v))
+    (hv : v ∈ closure half) (hu : u ∈ closure half) (h : d.f u = d.f v) : u = v :=
+  fibre_unique_of_local hd.2.1 hd.2.2 hloc hu hv h rfl
+
+/-- The change of charts fixes a point at which the two charts agree. -/
+theorem change_fixes (hd : d.good) {φ : SphereMap} (he : EqOn (d.f ∘ φ) Q.d.f (fitDom Q))
+    (hm : MapsTo φ (fitDom Q) (closure half)) {v : Sph} (hv : v ∈ closure half)
+    (hvd : v ∈ fitDom Q) (ha : Q.d.f v = d.f v) (hloc : LocalAt d.region (d.f v)) : φ v = v :=
+  chord_unique hd hloc hv (hm hvd) ((he hvd).trans ha)
+
 end Lib.N11_4
 end IGBlueprint
