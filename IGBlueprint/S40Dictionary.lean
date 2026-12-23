@@ -1,4 +1,5 @@
 import IGBlueprint.Switches
+import IGBlueprint.Lib.N40_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -23,6 +24,6 @@ theorem n40_1 (k x α : ℝ) (b : Steps) (C : Set (List Switch))
       let Z := ordinaryRanges c k (D.programs A)
       Y ⊆ Z ∧ ∀ (old : Region) (f : SphereMap), ContinuousOn f (closure half) →
                     closure (old ∪ f '' Y) ⊆ closure (old ∪ f '' Z) := by
-  sorry
+  exact Lib.N40_1Fin.n40_1 k x α b C A D hk hb hc ha hw hs hd hr
 
 end IGBlueprint

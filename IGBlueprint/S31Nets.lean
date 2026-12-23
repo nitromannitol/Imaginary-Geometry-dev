@@ -1,5 +1,7 @@
 import IGBlueprint.S31NetsData
 import IGBlueprint.S30Observation
+import IGBlueprint.Lib.N31_1Fin
+import IGBlueprint.Lib.N31_2FinG
 
 set_option autoImplicit false
 noncomputable section
@@ -17,7 +19,7 @@ theorem n31_1 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
     (b.U = ⊤ → ∀ᵐ x ∂P, joiningNets z (γ x)) ∧
     ∀ o s, 0 < s → insideCompactly (ballWin o (6*s)) b.U →
       ∀ᵐ x ∂P, finiteExits b.U z (γ x) o s := by
-  sorry
+  exact Lib.N31_1Fin.n31_1 P b k θ z h γ hs hz
 
 /-- 31.2. Discharges the proper-domain escape hypothesis for
 ordinary rays throughout the terminal observation theorem. -/
@@ -28,6 +30,6 @@ theorem n31_2 :
           Ray.escapes U z x.1) ∧
     ∀ {Ω : Type} [MeasurableSpace Ω] {n l : ℕ} {d : Survey n} (P : Measure Ω)
       (r : SurveyRun d l Ω), d.b.U ≠ ⊤ → d.ordinary → r.legal P → r.terminal P := by
-  sorry
+  exact Lib.N31_2Fin.n31_2
 
 end IGBlueprint

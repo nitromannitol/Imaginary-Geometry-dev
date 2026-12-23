@@ -15,6 +15,8 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
+attribute [-instance] IGBlueprint.curveTopology
+
 namespace IGBlueprint.Lib.N34_4
 
 open IGBlueprint

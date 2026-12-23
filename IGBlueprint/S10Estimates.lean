@@ -3,6 +3,8 @@ import IGBlueprint.Bands
 import IGBlueprint.S09Data
 import IGBlueprint.Lib.N10_1MarkedTail
 import IGBlueprint.Lib.N10_5Fin
+import IGBlueprint.Lib.N10_3Fin
+import IGBlueprint.Lib.N10_4Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -39,7 +41,7 @@ theorem n10_3 (k l r : ℝ) (hk : ordinary k) (hl : -2 < l) (hr : -2 < r)
       ∀ w : Word, w.single l r → (chordal k w).real Kᶜ < ε) ∧
     (∃ δ : ℝ, 0 < δ ∧ ∀ (w : Word) (s : Side) (h : ℝ),
       w.single l r → w.protects k s → (chordal k w).real (nearUnit s h δ) < ε) := by
-  sorry
+  exact Lib.N10_3Fin.n10_3 k l r hk hl hr ε he
 
 /-- 10.4. Includes the continuation domain, with newly exposed bank images.
 Width, opposite clearance and weights are fixed before choosing δ. -/
@@ -48,7 +50,7 @@ theorem n10_4 (k l r : ℝ) (hk : ordinary k) (hl : -2 < l) (hr : -2 < r)
     ∃ δ : ℝ, 0 < δ ∧
     ∀ (w : Word) (s : Side) (h : ℝ) (f : SphereMap), w.single l r → w.protects k s →
       ContinuationChart f → (chordal k w).real {c | CloseToBank f s h b d δ c} < ε := by
-  sorry
+  exact Lib.N10_4Fin.n10_4 k l r hk hl hr b d ε hb hd he
 
 /-- 10.5. Joint probability, before any conditioning on termination. -/
 theorem n10_5 (k : ℝ) (hk : ordinary k) (l r : List ℝ) :

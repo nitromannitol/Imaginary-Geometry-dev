@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 12:35 US Eastern, by group L.
+Last change: 2026-12-22, 18:36 US Eastern, by group A.
 
 ## Rules
 
@@ -25,13 +25,10 @@ Each has a Lean proof of the statement with only the axioms `propext`, `Classica
 from (the state of 18 December). They still have to be compiled against the present `main`; until then
 this is a claim, not a merged proof. The transfer has started.
 
-- State `open` here: 9.5, 9.6, 9.7, 9.8, 10.3, 10.4, 10.7, 10.8, 12.1, 13.1, 13.2, 13.3, 15.8, 16.1,
-  17.1, 17.3, 19.1, 19.3, 25.4, 25.7, 26.4, 26.5, 28.2, 29.9, 29.12, 29.14, 29.15, 29.16, 30.1,
-  30.2, 30.3, 30.4, 30.5, 31.1, 31.2, 31.3, 31.5, 31.6, 31.7, 31.8, 32.1, 32.2, 33.1, 40.1, 43.1,
-  73.1.
-- State `written` here: 16.2, 19.2, 28.3, 29.1, 29.2, 29.5.
-- State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 10.6, 14.2, 15.5, 15.7, 27.3,
-  27.4, 27.5.
+- State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 9.5, 9.6, 9.7, 9.8, 10.6, 10.7,
+  10.8, 10.9, 12.1, 13.1, 13.2, 13.3, 13.4, 14.2, 15.5, 15.7, 18.1, 27.3, 27.4, 27.5, 27.6, 28.3,
+  29.1, 29.2, 29.5, 29.13, 30.4, 30.5, 31.1, 31.2, 31.3, 31.6, 31.7, 31.8, 31.9, 32.1, 32.2, 32.3,
+  37.1, 43.1, 43.3, 43.4, 43.5, 44.1, 59.1, 61.4, 62.1, 62.2, 62.5, 62.7.
 - Literature: `Yu.prop_2_1`, `WangWuLevel.two_level_lines`, `WangWuLevel.level_line_reversal`,
   `Zhan.reversal_one_force`. Not `Yu.one_sided_reversal`; the proofs above do not use it.
 
@@ -39,20 +36,55 @@ this is a claim, not a merged proof. The transfer has started.
 
 | Node | State |
 |---|---|
-| 10.7, 28.2, 28.3 | proved; compiling against the present `main` now and pushed first, as the owner of the repository asked on 22 December |
-| 31.9 | in work |
-| 10.9 | in work |
-| 18.1 | partly done, continued later |
-| 11.1 | in work, in the repaired form of 22 December; reduced to nine pieces, three of them proved |
-| 32.3 | in work; it follows in Lean from eight steps, seven of them proved; 32.2 is proved |
-| 27.6 | in work since 12:16; group A has proved its input 25.6 |
-| 35.4, 36.1, 43.2 | since 12:25: truth test and reduction to steps, with the open inputs as hypotheses; 34.4 and 35.3 stay with group A |
-| 19.4, 38.1 | in work since 12:28; their inputs 19.1 and 19.3 are proved |
-| 37.1 | in work since 12:30, with 32.3 as a hypothesis |
-| 34.5 | since 12:28: truth test and reduction to steps, with 32.3, 34.3 and 34.4 as hypotheses |
-| 40.2 | in work, with the jointly measurable readers of group A; four of the five separate parts proved |
-| 10.10, 13.4 | next, as their inputs are finished |
-| Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
+| 34.5 | finished in Lean up to the two inputs 34.3 and 34.4 of group A (34.2 is proved on `main`) |
+| 77.3 | false as written: the negation is proved in Lean, see the issue; since 18:25 a corrected second and third clause and their proof; we write the exact text on the issue |
+| 10.10 | not true as written, a measurability hypothesis is missing: see the issue; the corrected form is proved in Lean and comes with the next batch |
+| 37.2 | not true as written when the second ray is stopped at the seed; form (a), the guard in `ConeSample.past`, is agreed on the issue and proved in Lean without 34.5; the proof comes when the definition is on `main` |
+| 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
+| 48.1 | finished in Lean except for its inputs: it follows from 34.4 and 36.2; true as written |
+| 48.2 | since 15:09: truth test and reduction to steps, with 34.4, 43.4, 43.5 and 48.1 as hypotheses |
+| 36.2 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
+| 49.1 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
+| 44.2 | since 15:19; three of its five steps are proved, two are in work (two workers); from 35.3 |
+| 56.9 | finished in Lean except for its inputs: it follows from 51.3, 67.1 and a part of 66.3 (the last two are missing in the list of inputs); true as written |
+| 47.3 | not true as written when a continuation is a single point: see the issue; the corrected form is in work |
+| 49.2 | finished in Lean except for your 34.3 and 34.4, also with the new clause `nestedPlain` of `rooted` |
+| 37.4 | since 15:07; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
+| 51.3 | finished in Lean except for its inputs: it follows from 35.3, 49.2 and the new clause `nestedPlain` of `rooted`; 43.4 is not needed |
+| 48.3 | since 15:51; truth test and steps; your 34.4 and our 44.2, 48.2 as hypotheses |
+| 57.2 | finished in Lean except for its inputs: it follows from 35.3 and the first clause of 50.2; 34.4, 47.2, 51.1 and 51.4 are not needed; true as written |
+| 51.1 | finished in Lean except for its inputs 35.3 and 49.2, so in effect your 34.3 and 34.4 and of 35.3; true as written |
+| 62.6 | since 16:18; truth test and steps; 27.6, 62.1 and 62.5 as hypotheses |
+| 49.5 | since 16:23; truth test and steps; your 34.4 and our 36.2, 49.2, 49.4 as hypotheses |
+| 63.6 | since 16:25; truth test and steps; 62.1, 62.5 and 62.7 as hypotheses |
+| 44.3 | finished in Lean except for its input 44.2; true as written |
+| 50.2 | since 16:28; true as written; 14 steps, five of them proved; three workers; your 34.3, 34.4 and our 36.2, 48.1, 48.3, 48.4, 49.5 as hypotheses |
+| 49.4 | finished in Lean except for its inputs 35.3 and 51.3; 42.2, 48.3 and 51.1 are not needed; true as written |
+| 63.1 | since 16:34; truth test and steps; your 34.4 and our 47.2, 50.2, 62.8 as hypotheses |
+| 46.2 | false as typed; the new form is agreed on the issue and proved in Lean from your `N33_2.MarkedSplit`; the proof comes when the statement is on `main` |
+| 61.3 | since 17:05; truth test and steps; 35.3, 47.2, 50.2, 51.1, 58.1, 61.2 as hypotheses |
+| 63.3 | since 17:10; truth test and steps; 49.5, 50.2, 62.6, 62.8, 63.1 as hypotheses |
+| 63.4 | since 18:06; all its inputs are proved; complete proof |
+| 63.7 | finished in Lean except for its inputs 35.3 (on `main`), 63.3 and 63.6; 57.2, 63.1 and 50.2 are not needed; true as written |
+| 64.3 | finished in Lean except for its inputs: it follows from 35.3, 60.1 (so 47.2) and the root clause of 57.2; 49.2, 51.1 and 63.7 are not needed; true as written |
+| 48.4 | finished in Lean except for its inputs: it follows from 34.3, 34.4 and one clause of 48.3 (the projection to the pole); true as written |
+| 64.4 | finished in Lean except for its inputs: it follows from 35.3, 63.7 and the lifted geometry of the root words of 57.2; true as written |
+| 64.2 | since 17:27; truth test and steps; the open inputs as hypotheses |
+| 42.4 | finished in Lean except for its inputs: it follows from 40.4 and 42.2; true as written |
+| 48.6 | finished in Lean except for its input 40.4 (42.2 is on `main`); 46.1 is not needed; true as written |
+| 65.1 | since 17:27; truth test and steps; the open inputs as hypotheses |
+| 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
+| 64.5 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 64.4; 34.4 is not needed; true as written |
+| 64.6 | since 17:46; truth test and steps; the open inputs as hypotheses |
+| 65.3 | since 17:46; truth test and steps; the open inputs as hypotheses |
+| 65.4 | since 17:49; truth test and steps; the open inputs as hypotheses |
+| 47.4 | since 17:59; truth test and steps; 47.3 as a hypothesis |
+| 65.2 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 59.1, 64.4 and 65.1; 42.2 is not needed; true as written |
+| 67.1 | since 18:01; truth test and steps; the open inputs as hypotheses |
+| 75.0 | false as written; the text posted on the issue is proved in Lean, without gaps; the proof comes when the statement is on `main` |
+| 77.2 | since 18:20; a corrected statement and its proof; we write the exact text on the issue |
+| 63.5 | since 18:25; truth test and steps; the open inputs as hypotheses |
+| 64.7 | since 18:34; truth test and steps; the open inputs as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
@@ -64,8 +96,14 @@ have the files if it wants them.
 
 | Node | State |
 |---|---|
-| 35.3 | in work; 13 of its 14 pieces are proved, not all in `main` yet; open: `menu35` |
-| 34.3, 34.4, 42.2 | in work |
+| 34.3 | proved from its inputs in the wording of `main`; comes with the batch after the present merge |
+| 34.4 | in work; assembled from its inputs and two open steps |
+| 35.1 | in work since 22 December, from its inputs in the wording of `main` (34.5 is still open there) |
+| 36.3 | in work since 22 December; 35.3 and 36.2 in the wording of `main` as hypotheses |
+| 46.1 | in work since 22 December; open inputs in the wording of `main` as hypotheses |
+| 11.4 | in work since 22 December; 11.3 and 10.10 in the corrected wording of group L as hypotheses |
+| 14.1 | in work since 22 December; 11.3 in the corrected wording of group L, and 11.4, as hypotheses |
+| 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |
 
 Rows corrected by group A on 22 December. Group A takes group L's proofs of 10.7, 28.2, 28.3, 28.4, 29.7,
 29.8 and 29.11 and has stopped its own work on these seven nodes; they belong to group L until they are in
@@ -87,3 +125,4 @@ Suggestions only; a row in a table is what counts.
 
 | Date | Group | Node or definition | Reason |
 |---|---|---|---|
+| 2026-12-22 | A and L | 11.3 | New hypothesis `(hq : F.fixed.launch ∉ F.box.w)`. Without it the half on the departures is false: `BoxData.valid` lets the auxiliary point `F.fixed.launch` lie on the crosscut `F.box.w` itself, and then no departure is admitted. Proposed by group L, whose proof (`Lib/N11_3Fin.lean`) has exactly this hypothesis; no definition changes. The nodes that use 11.3 (11.4 and 14.1) derive it from their choice of the point. |

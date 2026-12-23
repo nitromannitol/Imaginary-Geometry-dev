@@ -1,4 +1,6 @@
 import IGBlueprint.S64TurnData
+import IGBlueprint.S35Targets
+import IGBlueprint.Lib.N64_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -13,7 +15,7 @@ to the terminal one. The sign remains significant at K = 6. -/
 theorem n64_1 (K : ℝ) (w : Word) (u : ℂ) (hK : narrow K)
     (hw : w.branching K) (hu : u ∈ H) :
     ∀ᵐ g ∂w.field K, (fusedAt K w g u).turned := by
-  sorry
+  exact (Lib.N64_1Fin.n64_1_of n35_3) K w u hK hw hu
 
 /-- 64.3. The compact prefix in the parent includes the point
 of landing. The list of targets and the angle are prescribed. -/

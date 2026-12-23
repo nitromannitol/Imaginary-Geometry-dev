@@ -1,5 +1,6 @@
 import IGBlueprint.S18Data
 import IGBlueprint.Updates
+import IGBlueprint.Lib.N18_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -16,6 +17,6 @@ theorem n18_1 (K : ℝ) (hK : narrow K) :
     SideChance (adjLaw K (crit K) (crit K)) (fun z => 1/2 + (k/4-1/2)*z.re) ∧
     HasStripCoupling k (avoid k) (lp k) (-2*lp k) false ∧
     HasStripCoupling K (crit K) (2*lp k - lam k) (2*lam k) true := by
-  sorry
+  exact Lib.N18_1Fin.n18_1 K hK
 
 end IGBlueprint

@@ -1,4 +1,8 @@
 import IGBlueprint.S60ShoreData
+import IGBlueprint.Lib.N60_2Fin
+import IGBlueprint.S35Targets
+import IGBlueprint.S47Radial
+import IGBlueprint.Lib.N60_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -14,12 +18,12 @@ theorem n60_1 (K : ℝ) (w : Word) (z : SeedList) (hK : narrow K)
     (hw : w.branching K) (hz : range z ⊆ H) :
     ∀ᵐ g ∂w.field K, ∀ i,
       (fusedAt K w g (z i)).exposedShore (radialComparisons K w (z i)) := by
-  sorry
+  exact (Lib.N60_1Fin.n60_1_of n35_3 n47_2) K w z hK hw hz
 
 /-- 60.2. Both possible rotations are retained. -/
 theorem n60_2 (K : ℝ) (w : Word) (u : ℂ) (hK : narrow K)
     (hw : w.branching K) (hu : u ∈ H) :
     ∀ᵐ g ∂w.field K, (fusedAt K w g u).oneTurn := by
-  sorry
+  exact Lib.N60_2Fin.n60_2 K w u hK hw hu
 
 end IGBlueprint
