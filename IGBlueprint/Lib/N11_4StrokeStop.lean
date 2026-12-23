@@ -1,5 +1,8 @@
 import IGBlueprint.Lib.N11_4Stop
 import IGBlueprint.Lib.N37_3MC
+import IGBlueprint.Lib.CurveMeasCore
+import IGBlueprint.Lib.N11_3FinMkv
+import IGBlueprint.Lib.N6_1C9M
 import IGBlueprint.Lib.N14_1RecordLimit
 
 /-!
@@ -85,5 +88,25 @@ theorem stopArc_inside (e : End) (h : ℝ) (F : BoxData) {c : Curve} (hs : c.Sim
   refine ⟨_, ?_, rfl⟩
   rw [zero_add, sub_zero]
   exact ⟨mul_pos hpos hs1.1, lt_of_lt_of_le (by nlinarith [hs1.2]) h1⟩
+
+theorem stopArc_start (e : End) (h : ℝ) {F : BoxData} (hF : F.box.valid) (c : Curve) :
+    (stopArc e h F c).start = c.start :=
+  IGBlueprint.Lib.N11_3Fin.through_start c ((N11_3Fin.v_closed hF).preimage
+    (Lib.N14_2.dilationHomeo (Real.exp_pos _)).continuous)
+
+theorem stopArc_simple (e : End) (h : ℝ) (F : BoxData) {c : Curve} (hs : c.Simple)
+    (hpos : 0 < c.firstTime (dilation (Real.exp (-(e.sign * h))) ⁻¹' F.box.v)) :
+    (stopArc e h F c).Simple :=
+  Lib.N4_5B.simple_part hs le_rfl hpos (Lib.N4_1.firstTime_mem _ _).2
+
+/-- What is left of the chord after the stopping map (the `tail` of a stroke). -/
+noncomputable def restArc (e : End) (h : ℝ) (F : BoxData) (c : Curve) : Curve :=
+  c.part (c.firstTime (dilation (Real.exp (-(e.sign * h))) ⁻¹' F.box.v)) 1
+
+theorem measurable_restArc (e : End) (h : ℝ) {F : BoxData} (hF : F.box.valid) :
+    Measurable (restArc e h F) :=
+  Lib.CurveMeas.measurable_part.comp (measurable_id.prodMk
+    ((Lib.N6_1C.measurable_firstTime ((N11_3Fin.v_closed hF).preimage
+      (Lib.N14_2.dilationHomeo (Real.exp_pos _)).continuous)).prodMk measurable_const))
 
 end IGBlueprint.Lib.N11_4
