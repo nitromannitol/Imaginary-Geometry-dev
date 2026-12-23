@@ -2,6 +2,7 @@ import IGBlueprint.Lib.N11_4ProtectedArr
 import IGBlueprint.Lib.N47_2FinWalSid
 import IGBlueprint.Lib.N4_5I
 import IGBlueprint.Lib.N43_4FinTim
+import IGBlueprint.Lib.N17_2Chart
 
 /-!
 # `ArrPiece`
@@ -44,6 +45,15 @@ theorem curve_prefix_refl (c : Curve) : c.Prefix c := by
   refine Eq.trans ?_ (N42_1Fin.ofFun_run c)
   refine N5_2.ofFun_congr fun s _ => ?_
   congr 1; ring
+
+attribute [-instance] IGBlueprint.curveTopology in
+/-- The curves which stay off an open set are a measurable set. -/
+theorem meas_disjoint_open {V : Set Sph} (hV : IsOpen V) : MeasurableSet {c : Curve | Disjoint c.trace V} := by
+  have e : {c : Curve | Disjoint c.trace V} = {c : Curve | c.trace ⊆ Vᶜ} := by
+    ext c
+    exact subset_compl_iff_disjoint_right.symm
+  rw [e]
+  exact (N17_2Chart.isClosed_traceIn hV.isClosed_compl).measurableSet
 
 theorem arrPiece_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) : ArrPiece k p := by
   obtain ⟨good, hleg, -⟩ := depart_ok hp hk
@@ -247,6 +257,7 @@ theorem arrPiece_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) : A
   set K₀ := (J₀.box .free).K with hK0
   set K₁ := (J₁.box .free).K with hK1
   set core : Set Sph := (box₁ J₁).box.F '' {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2} with hcore
+  set core₀ : Set Sph := (box₀ J₀).box.F '' {q ∈ EndBox.frame | q.re ≤ 3/2 ∧ |q.im| ≤ 2} with hcore₀
   set Sa : Set (Curve × Curve) :=
     {q | q.2.Simple} ∩ {q | q.2.start = (y q.1).finish} ∩ {q | q.2.trace ⊆ half} ∩
     (⋂ n : ℕ, {q | Disjoint (q.2.part (1/((n:ℝ)+2)) 1).trace (y q.1).trace}) ∩
@@ -254,7 +265,8 @@ theorem arrPiece_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) : A
     {q | startIn K₀ J₀.e (20 * J₀.L) (15 * J₀.L) ((cr q.1).join (z₀ q.2))} ∩
     {q | startIn K₁ J₁.e (20 * J₁.L) (15 * J₁.L) (z q.2).rev} ∩
     {q | (z q.2).rev.through (box₁ J₁).box.w ∈ (box₁ J₁).K} ∩
-    {q | Disjoint ((box₁ J₁).box.fromW (z q.2).rev).trace core} with hSa
+    {q | Disjoint ((box₁ J₁).box.fromW (z q.2).rev).trace core} ∩
+    {q | Disjoint (z₀ q.2).trace (interior core₀)} with hSa
   have mrevz : Measurable fun m : Curve => (z m).rev := N11_3Fin.meas_rev.comp mz
   have mSa : MeasurableSet Sa := by
     have s1 : MeasurableSet {q : Curve × Curve | q.2.Simple} := msim.preimage measurable_snd
@@ -293,8 +305,10 @@ theorem arrPiece_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) : A
     have s10 : MeasurableSet {q : Curve × Curve | Disjoint ((box₁ J₁).box.fromW (z q.2).rev).trace core} :=
       (N4_1.measurableSet_disjoint_trace (isCompact_core hE1)).preimage
         ((N11_3Fin.meas_fromW hE1).comp (mrevz.comp measurable_snd))
-    exact (((((((((s1.inter s2).inter s3).inter (MeasurableSet.iInter s4)).inter s5).inter s6).inter s7).inter
-      s8).inter s9).inter s10)
+    have s11 : MeasurableSet {q : Curve × Curve | Disjoint (z₀ q.2).trace (interior core₀)} := by
+      exact (meas_disjoint_open (V := interior core₀) isOpen_interior).preimage (mz0.comp measurable_snd)
+    exact ((((((((((s1.inter s2).inter s3).inter (MeasurableSet.iInter s4)).inter s5).inter s6).inter s7).inter
+      s8).inter s9).inter s10).inter s11)
   -- what holds after almost every departure
   have hgeo : ∀ᵐ u ∂fr k J₀ d₀ D₀,
       (xm k J₀ d₀ rayC D₀ D₁ u).OK J₀ J₁ .free (fun s => w.cum s 0) (fun s => w.total s) (wallReading w)
@@ -382,7 +396,7 @@ theorem arrPiece_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) : A
     have hap : ∀ n : ℕ, (0 : ℝ) < 1 / ((n:ℝ)+2) := fun n => by positivity
     constructor
     · intro hS
-      obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨s1, s2⟩, s3⟩, s4⟩, s5⟩, s6⟩, s7⟩, s8⟩, s9⟩, s10⟩ := hS
+      obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨s1, s2⟩, s3⟩, s4⟩, s5⟩, s6⟩, s7⟩, s8⟩, s9⟩, s10⟩, s11⟩ := hS
       have hms : m.Simple := s1
       have hm0 : m.start = x.d.launch := (show m.start = (y u).finish from s2).trans htip.symm
       have hmh : m.trace ⊆ half := s3
@@ -398,7 +412,7 @@ theorem arrPiece_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) : A
         exact Set.disjoint_left.1 hd ⟨s, ⟨hn', hs.2⟩, rfl⟩ hq
       have hmU : (m.trace ∩ x.d.region).Nonempty := ⟨m.finish, ⟨1, I1, rfl⟩, (hfin s5).1⟩
       have hin := arc_run_mem rfl hxOK hms hm0 hmh hmy hmU
-      refine ⟨hms, hm0, ?_, s5, ?_, s7, s8, s9, s10⟩
+      refine ⟨hms, hm0, ?_, s5, ?_, s7, s8, s9, s11, s10⟩
       · rintro _ ⟨s, hs, rfl⟩
         exact hin s ⟨hs.1, hs.2.le⟩
       · have := through_first (z m) hvc
@@ -407,8 +421,8 @@ theorem arrPiece_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) : A
     · intro A
       have hf := hfin A.finish
       have hm0 : m.start = (y u).finish := A.start.trans htip
-      refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨A.simple, hm0⟩, ?_⟩, ?_⟩, A.finish⟩, ?_⟩, A.central₀⟩, A.central₁⟩, A.crossing₁⟩,
-        A.center₁⟩
+      refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨A.simple, hm0⟩, ?_⟩, ?_⟩, A.finish⟩, ?_⟩, A.central₀⟩, A.central₁⟩, A.crossing₁⟩,
+        A.center₁⟩, A.center₀⟩
       · show m.trace ⊆ half
         rintro _ ⟨s, hs, rfl⟩
         rcases eq_or_lt_of_le hs.1 with e | hs0
@@ -457,8 +471,8 @@ theorem arrPiece_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) : A
     obtain ⟨g1, g2, g3, g4, g5, g6, g7⟩ := Gz
     have hms : m.Simple := A.simple
     have hm0 : m.start = x.d.launch := A.start
-    have hmh : m.trace ⊆ half := hS.1.1.1.1.1.1.1.2
-    have s4 := hS.1.1.1.1.1.1.2
+    have hmh : m.trace ⊆ half := hS.1.1.1.1.1.1.1.1.2
+    have s4 := hS.1.1.1.1.1.1.1.2
     have hmy : ∀ q ∈ m.trace, q ∈ x.P.trace → q = x.d.launch := by
       rintro _ ⟨s, hs, rfl⟩ hq
       rcases eq_or_lt_of_le hs.1 with e | hs0
