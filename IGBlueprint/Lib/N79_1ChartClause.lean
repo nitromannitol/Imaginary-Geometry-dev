@@ -30,22 +30,26 @@ def ClauseAlong (k s : ℝ) (Ω : Set ℂ) (Z : ℕ → ℂ) (γ : ℝ≥0 → �
       (Curve.ofFun fun u => pt (γ (a + (b - a) * u).toNNReal)).subarc
         (ray k s β (win (Metric.ball c δ)) (win (Metric.ball c η)) (win (Metric.ball c ε)) (Z n) φ)
 
+/-- `N79_1FollowedTransfer.Charts` for the old windows inside `U` only -/
+def ChartsIn (k s : ℝ) (G : ℂ → ℂ) (a0 : ℂ → ℝ) (Z : ℕ → ℂ) (U : Set ℂ) (φ' : Fld dWin) : Prop :=
+  ∀ (n : ℕ) (c c' : ℂ) (δ η ε δ' η' ε' β β' : ℚ), ratPoint c → ratPoint c' → Metric.ball c (ε : ℝ) ⊆ U →
+    ChartAt k s G a0 (Z n) c c' δ η ε δ' η' ε' β β' φ'
+
 theorem clause_of_chart {k s : ℝ} {W : Angle} (hA : AllGen W) {τ s' t : ℝ≥0} (hτs : τ + s' = t) (hs'0 : 0 < s')
     {Ω : Set ℂ} (hΩ : IsOpen Ω) (hΩD : Ω ⊆ D \ {0}) (hy : radialTip W t ∈ Ω) (Z : ℕ → ℂ)
     {U V : Set ℂ} (hUo : IsOpen U) (hUD : U ⊆ D) (hVo : IsOpen V) (hVD : V ⊆ D) (hV0 : (0 : ℂ) ∉ V)
     {G F : ℂ → ℂ} (hGV : MapsTo G U V) (hFG' : ∀ z ∈ U, F (G z) = z)
     (hGF : ∀ v ∈ V, G (F v) = v) (hGd : DifferentiableOn ℂ G U) (hFd : ContinuousOn F V)
-    {L LD : ℂ → ℂ} (hLc : ContinuousOn L V) (hLDc : ContinuousOn LD V) (hLe : ∀ v ∈ V, Complex.exp (L v) = F v / v)
-    (hLD : ∀ u ∈ U, deriv G u = Complex.exp (-(LD (G u))))
-    {γ : ℝ≥0 → ℂ} {θ' : ℝ≥0 → ℝ} (hγ : Continuous γ)
-    (hθ' : ∀ r, γ r = (‖γ r‖ : ℂ) * Complex.exp ((θ' r : ℂ) * Complex.I))
+    {ℓ1 ℓ2 : ℂ → ℂ} (hℓ1 : ContinuousOn ℓ1 U) (hℓ2 : ContinuousOn ℓ2 U)
+    (hℓe1 : ∀ u ∈ U, Complex.exp (ℓ1 u) = u / G u) (hℓe2 : ∀ u ∈ U, deriv G u = Complex.exp (-(ℓ2 u)))
+    {γ : ℝ≥0 → ℂ} {θ' : ℝ≥0 → ℝ}
     (hyU : radialTip W t ∈ U) (hx : γ s' = G (radialTip W t))
-    (htip : ∀ᶠ r in 𝓝 s', radialTip W (τ + r) = F (γ r) ∧
-      (radialCoverTip W (τ + r)).re = θ' r + (L (γ r)).im)
+    (htip : ∀ᶠ r in 𝓝 s', ContinuousAt γ r ∧ γ r = (‖γ r‖ : ℂ) * Complex.exp ((θ' r : ℂ) * Complex.I) ∧
+      radialTip W (τ + r) = F (γ r) ∧ (radialCoverTip W (τ + r)).re = θ' r + (ℓ1 (radialTip W (τ + r))).im)
     (φ φ' : Fld dWin)
     (hφ' : ∀ (c : ℂ) (η : ℝ), Metric.ball c η ⊆ U → restrictField (win (Metric.ball c η)) φ =
-      pullAdd (win (Metric.ball c η)) G (fun u => chi k * (LD (G u)).im - s * (L (G u)).im) φ')
-    (hch : Charts k s G (fun u => -(LD (G u)).im) Z φ')
+      pullAdd (win (Metric.ball c η)) G (fun u => chi k * (ℓ2 u).im - s * (ℓ1 u).im) φ')
+    (hch : ChartsIn k s G (fun u => -(ℓ2 u).im) Z U φ')
     (hnew : ClauseAlong k s (G '' (Ω ∩ U)) (fun n => if Z n ∈ U then G (Z n) else 0) γ θ' φ' s') :
     Clause k s Ω Z W φ t := by
   intro N hN e he
@@ -118,8 +122,9 @@ theorem clause_of_chart {k s : ℝ} {W : Angle} (hA : AllGen W) {τ s' t : ℝ�
     exact hFd.isOpen_inter_preimage hVo Metric.isOpen_ball
   have hxN' : x ∈ N' := ⟨y, hyc, hGy⟩
   obtain ⟨e1, he1, hnear1⟩ : ∃ e1 > 0, ∀ r : ℝ≥0, |(r : ℝ) - s'| < e1 → γ r ∈ N' ∧
-      radialTip W (τ + r) = F (γ r) ∧ (radialCoverTip W (τ + r)).re = θ' r + (L (γ r)).im := by
-    have h1 : γ ⁻¹' N' ∈ 𝓝 s' := hγ.continuousAt.preimage_mem_nhds (hN'o.mem_nhds hxN')
+      (ContinuousAt γ r ∧ γ r = (‖γ r‖ : ℂ) * Complex.exp ((θ' r : ℂ) * Complex.I) ∧
+      radialTip W (τ + r) = F (γ r) ∧ (radialCoverTip W (τ + r)).re = θ' r + (ℓ1 (radialTip W (τ + r))).im) := by
+    have h1 : γ ⁻¹' N' ∈ 𝓝 s' := htip.self_of_nhds.1.preimage_mem_nhds (hN'o.mem_nhds hxN')
     obtain ⟨e1, he1, h2⟩ := Metric.eventually_nhds_iff.1 ((show ∀ᶠ r in 𝓝 s', γ r ∈ N' from h1).and htip)
     refine ⟨e1, he1, fun r hr => h2 ?_⟩
     rw [NNReal.dist_eq]
@@ -158,7 +163,7 @@ theorem clause_of_chart {k s : ℝ} {W : Angle} (hA : AllGen W) {τ s' t : ℝ�
     rw [hr, abs_lt]
     constructor <;> linarith
   have hv0N' : v0 ∈ N' := (hnear1 r hr1).1
-  have hu0F : u0 = F v0 := (hnear1 r hr1).2.1
+  have hu0F : u0 = F v0 := (hnear1 r hr1).2.2.2.1
   obtain ⟨u1, hu1, hu1v⟩ := hv0N'
   have hu1u0 : u1 = u0 := by rw [hu0F, ← hu1v]; exact (hFG' u1 (hbε (hbδ hu1))).symm
   have hu0δ : u0 ∈ Metric.ball c δ := hu1u0 ▸ hu1
@@ -180,9 +185,9 @@ theorem clause_of_chart {k s : ℝ} {W : Angle} (hA : AllGen W) {τ s' t : ℝ�
       rw [← h1, h2, norm_mul, Complex.norm_real, Complex.norm_exp_ofReal_mul_I, mul_one,
         Real.norm_of_nonneg (Real.exp_pos _).le]
     rw [h3, ← h2, h1]
-  have hv0p : v0 = (‖v0‖ : ℂ) * Complex.exp ((θ' r : ℂ) * Complex.I) := hθ' r
+  have hv0p : v0 = (‖v0‖ : ℂ) * Complex.exp ((θ' r : ℂ) * Complex.I) := (hnear1 r hr1).2.2.1
   have hu0p : u0 = (‖u0‖ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I) := hpolar W (τ + r) hA.cont (hA.gen0 _)
-  have hθθ : θ = θ' r + (L v0).im := (hnear1 r hr1).2.2
+  have hθθ : θ = θ' r + (ℓ1 u0).im := (hnear1 r hr1).2.2.2.2
   -- the old angle
   obtain ⟨β, hβ1, hβ2⟩ := exists_rat_btwn (show θ - e' < θ + e' by linarith)
   have hβθ : |θ - (β : ℝ)| < e' := by rw [abs_lt]; constructor <;> linarith
@@ -226,18 +231,17 @@ theorem clause_of_chart {k s : ℝ} {W : Angle} (hA : AllGen W) {τ s' t : ℝ�
   have hGball : ContinuousOn G (Metric.ball c ε) := hGd.continuousOn.mono hbε
   have hGmaps : MapsTo G (Metric.ball c ε) D := fun u hu => hGU u (hbε hu)
   have hGmapsV : MapsTo G (Metric.ball c ε) V := fun u hu => hGV (hbε hu)
-  have hdiff : ∀ u ∈ Metric.ball c ε, argAt β u - argAt β' (G u) = (L (G u)).im := by
-    have hc : ContinuousOn (fun u => argAt β u - argAt β' (G u) - (L (G u)).im) (Metric.ball c ε) :=
+  have hdiff : ∀ u ∈ Metric.ball c ε, argAt β u - argAt β' (G u) = (ℓ1 u).im := by
+    have hc : ContinuousOn (fun u => argAt β u - argAt β' (G u) - (ℓ1 u).im) (Metric.ball c ε) :=
       ((continuousOn_argAt (g := id) continuousOn_id hhβ).sub (continuousOn_argAt hGball hhβ')).sub
-        (Complex.continuous_im.comp_continuousOn (hLc.comp hGball hGmapsV))
+        (Complex.continuous_im.comp_continuousOn (hℓ1.mono hbε))
     have h1 := eq_zero_of_exp (convex_ball c (ε : ℝ)).isPreconnected hc (u0 := u0) (by
       intro u hu
       have hu0' := hne u hu
       have hv0' := hGne u hu
-      have h2 : Complex.exp (L (G u)) = u / G u := by
-        rw [hLe (G u) (hGmapsV hu)]
-        exact congrArg (· / G u) (hFG' u (hbε hu))
-      have h3 : Complex.exp (((L (G u)).im : ℂ) * Complex.I) = (u / G u) / (‖u / G u‖ : ℂ) := by
+      have h2 : Complex.exp (ℓ1 u) = u / G u := by
+        exact hℓe1 u (hbε hu)
+      have h3 : Complex.exp (((ℓ1 u).im : ℂ) * Complex.I) = (u / G u) / (‖u / G u‖ : ℂ) := by
         rw [← h2, Complex.norm_exp, eq_div_iff (by exact_mod_cast (Real.exp_pos _).ne'), mul_comm,
           Complex.ofReal_exp, ← Complex.exp_add, Complex.re_add_im]
       have hpu : Complex.exp ((argAt β u : ℂ) * Complex.I) = u / (‖u‖ : ℂ) := by
@@ -253,17 +257,17 @@ theorem clause_of_chart {k s : ℝ} {W : Angle} (hA : AllGen W) {τ s' t : ℝ�
       have h3 : argAt β' (G u0) = θ' r := by
         rw [hGu0]
         exact argAt_eq (hGu0 ▸ hGne u0 hu0ε) hv0p (hβ'θ.le.trans he'4)
-      rw [h2, h3, hGu0, hθθ]
+      rw [h2, h3, hθθ]
       ring)
     intro u hu
     linarith [h1 u hu]
   -- the argument of the derivative
-  set a0 : ℂ → ℝ := fun u => -(LD (G u)).im with ha0def
+  set a0 : ℂ → ℝ := fun u => -(ℓ2 u).im with ha0def
   have ha0c : ContinuousOn a0 (Metric.ball c ε) :=
-    (Complex.continuous_im.comp_continuousOn (hLDc.comp hGball hGmapsV)).neg
+    (Complex.continuous_im.comp_continuousOn (hℓ2.mono hbε)).neg
   have ha0 : Lift (Metric.ball c ε) G a0 := by
     refine ⟨ha0c, fun u hu => ?_⟩
-    have h1 : deriv G u = Complex.exp (-(LD (G u))) := hLD u (hbε hu)
+    have h1 : deriv G u = Complex.exp (-(ℓ2 u)) := hℓe2 u (hbε hu)
     refine ⟨by rw [h1]; exact Complex.exp_ne_zero _, ?_⟩
     rw [h1, Complex.norm_exp]
     unfold cis
@@ -288,7 +292,7 @@ theorem clause_of_chart {k s : ℝ} {W : Angle} (hA : AllGen W) {τ s' t : ℝ�
       ring
   -- the rays
   have hZ'ball : G (Z n) ∈ Metric.ball c' δ' := hZ'
-  obtain ⟨R, hRc, hRm, hray, σ, hσ, hray'⟩ := hch n c c' δ η ε δ' η' ε' β β' hcr hc'r hδη hηε hZδ hδη'' hηε'' hZ'ball
+  obtain ⟨R, hRc, hRm, hray, σ, hσ, hray'⟩ := hch n c c' δ η ε δ' η' ε' β β' hcr hc'r hbε hδη hηε hZδ hδη'' hηε'' hZ'ball
     (fun u hu => by
       have := hUD (hbε hu)
       rwa [D, Metric.mem_ball, dist_zero_right] at this)
@@ -318,8 +322,6 @@ theorem clause_of_chart {k s : ℝ} {W : Angle} (hA : AllGen W) {τ s' t : ℝ�
   · rw [hray]
     set A : ℝ → ℂ := fun u => γ (a' + (b' - a') * u).toNNReal with hAdef
     set B : ℝ → ℂ := fun u => G (R (σ * u)) with hBdef
-    have hAc : ContinuousOn A unitInterval :=
-      (hγ.comp (continuous_real_toNNReal.comp (by fun_prop))).continuousOn
     have hσI : MapsTo (fun u => σ * u) unitInterval unitInterval := fun u hu =>
       ⟨mul_nonneg hσ.1.le hu.1, by nlinarith [hσ.1, hσ.2, hu.1, hu.2]⟩
     have hRσ : ContinuousOn (fun u => R (σ * u)) unitInterval :=
@@ -338,6 +340,9 @@ theorem clause_of_chart {k s : ℝ} {W : Angle} (hA : AllGen W) {τ s' t : ℝ�
     have hAm : MapsTo A unitInterval K := fun u hu =>
       image_mono (Metric.ball_subset_closedBall.trans (Metric.closedBall_subset_closedBall (hδη.trans hηε).le))
         (hnear1 _ (hAr u hu)).1
+    have hAc : ContinuousOn A unitInterval := fun u hu =>
+      ((hnear1 _ (hAr u hu)).2.1.comp (f := fun u => (a' + (b' - a') * u).toNNReal)
+        (continuous_real_toNNReal.comp (by fun_prop)).continuousAt).continuousWithinAt
     have hKV : K ⊆ V := by
       rintro _ ⟨z, hz, rfl⟩
       exact hGV (hin z hz).2.2.1
@@ -378,7 +383,7 @@ theorem clause_of_chart {k s : ℝ} {W : Angle} (hA : AllGen W) {τ s' t : ℝ�
         Curve.ofFun fun u => pt (radialTip W ((τ : ℝ) + a' + ((τ : ℝ) + b' - ((τ : ℝ) + a')) * u).toNNReal) := by
       apply N34_3.ofFun_congr
       intro u
-      rw [htime u u.2, (hnear1 _ (hAr u u.2)).2.1]
+      rw [htime u u.2, (hnear1 _ (hAr u u.2)).2.2.2.1]
     have eB : (Curve.ofFun fun u => pt (F (B u))) = Curve.ofFun fun u => pt (R (σ * u)) := by
       apply N34_3.ofFun_congr
       intro u
