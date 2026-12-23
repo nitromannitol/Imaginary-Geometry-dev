@@ -9,6 +9,7 @@ import IGBlueprint.S34Cells
 import IGBlueprint.S25Interior
 import IGBlueprint.S35Targets
 import IGBlueprint.S46Strip
+import IGBlueprint.Lib.N72_8FinClosed
 
 set_option autoImplicit false
 noncomputable section
@@ -39,6 +40,6 @@ theorem n72_1 (p : ConeProfile) (hp : p.good) (hr : p.a₀ ≤ p.r) :
     AEMeasurable p.banks p.markedLaw ∧
       (∀ T : WalkTests, T.Full (dual p.K) → ∀ᵐ x ∂p.markedLaw, p.Completed T x) ∧
       Conditional p.markedLaw p.banks id p.componentLaw := by
-  sorry
+  exact (Lib.N72_8Fin.n72_1_top Lib.N33_2.MarkedSplit n34_2 n34_3 n34_4 n25_6 n35_3 n42_2 n46_1) p hp hr
 
 end IGBlueprint

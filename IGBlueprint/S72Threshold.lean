@@ -2,6 +2,7 @@ import IGBlueprint.S72ThresholdData
 import IGBlueprint.Lib.N72_10DriftLaw
 import IGBlueprint.Lib.N72_10Scalar
 import IGBlueprint.Lib.N72_11Fin
+import IGBlueprint.Lib.N72_9FinClosed
 
 set_option autoImplicit false
 noncomputable section
@@ -28,7 +29,7 @@ theorem n72_9 :
         F ((Z .left).run t) = cpt e ∧ (∀ s ∈ Ico (0 : ℝ) t, F ((Z .left).run s) ∈ disc) ∧
         F '' ((Z .left).part t 1).trace = cpt '' Icc 0 e ∧
         F '' ((Z .right).part v 1).trace = cpt '' Icc e fullTurn := by
-  sorry
+  exact Lib.N72_9Fin.n72_9_top
 
 theorem n72_10 (K α β : ℝ) (hK : 4 < K) (ha : α < chi (dual K)) :
     let p := halfPlaneCone K α β

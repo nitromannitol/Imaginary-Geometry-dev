@@ -34,8 +34,8 @@ Last change: 2026-12-23, 09:02 US Eastern, by group L.
 | 72.1, 72.6, 72.7, 72.8, 72.9 | in work. 72.1, 72.6 and 72.8 are proved from one common list of parts; 72.7 is reduced to named parts, and the turn of a walk at the foot of a lap is proved |
 | 77.5, `support_first`, `support_product`, `lifts_ordered` | proved over the agreed texts of sections 77 to 81, so that `n77_5_root` rests on 77.4 alone; the files are on the branch `leo/77-79-pieces` |
 | 79.1, `crossing_positive` | proved; on the branch `leo/77-79-pieces` |
-| 79.1, `crossing_rules`, `OrderedLines` | in work; `crossing_rules` is proved from two named parts (`StopRun`, `PastRun`), and so is `OrderedLines` when one of the two lines lands in its receiver (without this it is false) |
-| 79.1, `follows_edge` | in work; proved from seven parts on the contacts that are repeated after a full turn |
+| 79.1, `crossing_rules`, `OrderedReceived` | proved; on the branch `leo/77-79-pieces` (`N79_1RulDone`). `OrderedReceived` replaces `OrderedLines`, which is false when neither line lands in its receiver |
+| 79.1, `follows_edge` | in work; proved from `disk_followed` of group A and one statement about the stay at a repeated contact (`N79_1FedLast` on `leo/77-79-pieces`) |
 | 79.1, `CutMean` | proved from `CutLocal`, `DiscMarkov`, `lines_nested` and `ref_follows` |
 | 79.1, `LawCode`, `GrowGrow` | proved; on the branch `leo/77-79-pieces` |
 | 79.1, `NearStep` (with `RayStep`, `ChangeStep`) for the `CutLocal` of group A | proved; on the branch `leo/77-79-pieces` |
