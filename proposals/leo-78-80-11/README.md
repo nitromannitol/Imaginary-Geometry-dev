@@ -82,7 +82,11 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `redrawPiecesC`, `open_trace` | `N11_4RdmTop` |
 | steps of the redrawn chord: `nearStep` (close laws from the piece of the band seen from the gate), `okStepS`, `facFull`, `okPart_used`, `agreeStep` | `N11_4RnrTop`, `N11_4RokStep`, `N11_4RfcFin`, `N11_4Rdm2Okp`, `N11_4RdpAgr` |
 | `roomStmt`: the room of the arrival, for labels with `Kept` | `N11_4RrdRoot` |
-| **`redrawForK_of_mid`: `RedrawFor AdmUsedK`** from `MiddleTrimAt .redraw` (its words are being repaired) and `NearOrd` (in work here). **The departure (`depPartS`), the arrival (`goodStepS`, `arrPartS_of_good`) and `twinPartB` are proved** | `N11_4RtwFin`, `N11_4RdpFin`, `N11_4RgdTop`, `N11_4RmtRoot` |
+| **`MiddleTrimAtS`: the repaired words of the middle comparison** (flanks which are simple half chords); `redrawForK_twoS`: `RedrawFor AdmUsedK` from `MiddleTrimAtS .redraw` and `NearOrd` (in work here); `flk_half`: the flanks of the walks satisfy the new hypothesis | `N11_4RtmWrd`, `N11_4RtmFin`, `N11_4RtmWlk` |
+| the departure (`depPartS`), the arrival (`goodStepS`, `arrPartS_of_good`) and `twinPartB` of the redrawn chord, without hypotheses | `N11_4RdpFin`, `N11_4RgdTop`, `N11_4RmtRoot`, `N11_4Rtw` |
+| the end of a side: `arrivalAtW_walk` (the arrival for all walks), `arrPart_of_open`: `ArrPart` from four steps in work here | `N11_4SdaWka`, `N11_4SdaJon` |
+| **`allNodes_of_open`: 79.1, 80.2 to 80.5, 81.1, 81.2, 77.0, 77.1 and 78.1 at once** from the remainder of the second line, 78.2, 80.1 and `ExperimentsEndWell`, and from nothing else | `N81_2ZjnG` |
+| for `LinesLocal`: `approachStep`, `fluctStep` (with `greenStep` all of `JoinReadStep`), `catchLineStep`, `noBankStep`, `slitRunsStep` | `N78_MsaFin`, `N78_Msf`, `N78_MbgTop`, `N78_MosBnk`, `N78_Mos` |
 | **`joinPart`: the test and the record of a walk of a side**, for both walks, one of the four parts of `WalkFor AdmUsedK` (`walkFor_of_open`); the other three are in work here | `N11_4SdjFin`, `N11_4SdeMid` |
 | for `LinesLocal`: `greenStep` (`JoinReadStep`), `realStep` (`ContMergeStep`) | `N78_MsgFin`, `N78_Mrl` |
 | **a wish, statement only:** `MiddleTrimAt`, the middle comparison with an alternative chord which sees only the record of the flanks | `N11_4Rdm2Wish` |
