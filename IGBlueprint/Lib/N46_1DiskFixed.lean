@@ -44,7 +44,8 @@ theorem disk_fixed (K : ℝ) (hK : 8 ≤ K)
     (h434 : type_of% @IGBlueprint.n43_4) (h44 : type_of% @IGBlueprint.n44_3) (z : ℂ) (hz : z ∈ H) :
     ∀ᵐ g ∂(criticalPair K).field K,
       (graphPath K (criticalPair K) g).trace = closure half ∧
-      ∃ L R : Curve, ChartPicture z (graphPath K (criticalPair K) g) L R := by
+      ChartPicture z (graphPath K (criticalPair K) g) (matchingPair K (criticalPair K) z g).1.path
+        (matchingPair K (criticalPair K) z g).2.path := by
   obtain ⟨hfill, hnn, htwo⟩ := critical_adjacent_filling hK
   obtain ⟨f, a, b, hf⟩ := IGBlueprint.Lib.N43_3Fin.exists_strip
   have hb : Bornology.IsBounded (points dWin) := by
@@ -80,6 +81,6 @@ theorem disk_fixed (K : ℝ) (hK : 8 ≤ K)
     rw [if_pos rfl] at h
     exact h
   rw [← ge]
-  exact ⟨_, _, openingSide q, s1, s2, hL, hR, hLs, hRs, hmeet, hcross, hJ, hsub, hfr, hth, ht⟩
+  exact ⟨openingSide q, s1, s2, hL, hR, hLs, hRs, hmeet, hcross, hJ, hsub, hfr, hth, ht⟩
 
 end IGBlueprint.Lib.N46_1

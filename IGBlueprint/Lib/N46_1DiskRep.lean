@@ -6,7 +6,7 @@ import IGBlueprint.Lib.N46_1Fibre
 /-!
 # 46.1: the disk picture at the point over `u`, for the field itself
 
-`disk_at_walls` gives the picture for the grounded field, whose lens is the lens of the field moved by a random
+`at_walls` gives the property for the grounded field, whose lens is the lens of the field moved by a random
 number of whole turns. There are countably many turns, so the picture is taken at all of them at once.
 -/
 
@@ -123,7 +123,7 @@ theorem ae_lift_sectorField (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K
   change unpack (N34_3.turnHomeo m (l.chart (pt z))) = deck m (unpack (l.chart (pt z)))
   rw [← hv, N34_3.turnHomeo_packed, N34_3.unpack_packed, N34_3.unpack_packed]
 
-private theorem chart_pt_packed {l : Lens} (hv : l.valid) {w : ℂ} (hw : w ∈ H) :
+theorem chart_pt_packed {l : Lens} (hv : l.valid) {w : ℂ} (hw : w ∈ H) :
     l.chart (pt w) = packed (l.liftMap w) := by
   obtain ⟨m, _, em⟩ := hv.2.1 (show pt w ∈ half from ⟨w, hw, rfl⟩)
   have : l.liftMap w = m := by
@@ -131,14 +131,19 @@ private theorem chart_pt_packed {l : Lens} (hv : l.valid) {w : ℂ} (hw : w ∈ 
     rw [← em, IGBlueprint.Lib.N29_5.unpack_packed]
   rw [this, em]
 
-/-- The piece `disk_at`. -/
-theorem disk_at_rep (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
+/-- A property of the disk field that holds at every independent point holds, for the field itself, at the point
+of the chart over `u`. -/
+theorem at_rep (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
     (h40 : type_of% @IGBlueprint.n40_4)
-    (h434 : type_of% @IGBlueprint.n43_4)
-    (h44 : type_of% @IGBlueprint.n44_3)
     (hc2 : Conditional (wpField p.r) (sectorWalls p ∘ sectorField p) (sectorField p)
-      (highChordKernel K p)) :
-    ∀ᵐ x ∂wpField p.r, stripInside p u x.rep → DiskAt K p u x.rep := by
+      (highChordKernel K p))
+    (Φ : ℂ → HField → Prop)
+    (hΦ : ∀ (g : WPField p.r → HField) (z : WPField p.r → ℂ), Measurable g → Measurable z →
+      (wpField p.r).map g = (criticalPair K).field K → IndepFun z g (wpField p.r) →
+      ∀ᵐ x ∂wpField p.r, z x ∈ H → Φ (z x) (g x)) :
+    ∀ᵐ x ∂wpField p.r, ∃ z0 ∈ H, Φ z0 (sectorDisk K p (sectorWalls p x.rep) x.rep) ∧
+      ∀ z ∈ H, ((stripLens p x.rep).chart ∘ exchange) (pt z) = packed u →
+        z = z0 ∧ (stripLens p x.rep).liftMap (-z⁻¹) = u := by
   obtain ⟨G, Λ, hGm, hΛ, hΛG, -, hmemx⟩ := exists_wallReader K p hK hp
   have hm : AEMeasurable (sectorWalls p ∘ sectorField p) (wpField p.r) := by
     obtain ⟨κ, hgiv, -⟩ := id hc2
@@ -146,16 +151,19 @@ theorem disk_at_rep (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : �
   have hmem := ae_walls_mem p G hGm hm (hmemx.mono fun x hx => hx _ (Or.inr rfl))
   have hlift := ae_lift_sectorField K p hK hp h40
   have hshape := shape_walls K p hK hp hm (hlift.mono fun x ⟨_, _, _, _, h⟩ => h)
-  have hall : ∀ᵐ x ∂wpField p.r, ∀ m : ℤ, DiskAt K p (deck m u) (sectorField p x) := by
+  have hall : ∀ᵐ x ∂wpField p.r, ∀ m : ℤ, ∃ z0 ∈ H,
+      Φ z0 (sectorDisk K p (sectorWalls p (sectorField p x)) (sectorField p x)) ∧
+      ∀ z ∈ H, ((stripLens p (sectorField p x)).chart ∘ exchange) (pt z) = packed (deck m u) → z = z0 := by
     rw [ae_all_iff]
     intro m
-    exact disk_at_walls K hK p hp.2.2.1 (deck m u) h434 h44 G Λ hΛ (fun a ha => (hΛG a ha).2) hmem hshape hc2
-  filter_upwards [hlift, hall, ae_field_sectorField K p hK hp h40] with x ⟨m, hv', hv, heq, _⟩ hd hf _
-  have hchord : chartChord K p (sectorField p x) = chartChord K p x.rep := by
-    simp only [chartChord, stripLens]
+    exact at_walls K hK p hp.2.2.1 (deck m u) G Λ hΛ (fun a ha => (hΛG a ha).2) hmem hshape hc2 Φ hΦ
+  filter_upwards [hlift, hall, ae_field_sectorField K p hK hp h40] with x ⟨m, hv', hv, heq, _⟩ hd hf
+  have hfield : sectorDisk K p (sectorWalls p (sectorField p x)) (sectorField p x) =
+      sectorDisk K p (sectorWalls p x.rep) x.rep := by
+    unfold sectorDisk
     rw [hf]
-  obtain ⟨htr, hpic⟩ := hd m
-  refine ⟨by rw [← hchord]; exact htr, fun z hz he => ?_⟩
+  obtain ⟨z0, hz0H, hΦ0, huniq⟩ := hd m
+  refine ⟨z0, hz0H, hfield ▸ hΦ0, fun z hz he => ?_⟩
   have hz0 : z ≠ 0 := by
     intro h
     rw [h] at hz
@@ -168,11 +176,27 @@ theorem disk_at_rep (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : �
     change (stripLens p x.rep).chart (exchange (pt z)) = packed u at he
     rw [exchange_pt hz0, chart_pt_packed hv hzH'] at he
     exact N34_3.packed_injective he
-  have he' : ((stripLens p (sectorField p x)).chart ∘ exchange) (pt z) = packed (deck m u) := by
-    change (stripLens p (sectorField p x)).chart (exchange (pt z)) = packed (deck m u)
-    rw [exchange_pt hz0, chart_pt_packed hv' hzH', heq hzH']
-    exact congrArg (fun w => packed (deck m w)) hlu
-  obtain ⟨L, R, hLR⟩ := hpic z hz he'
-  exact ⟨L, R, hchord ▸ hLR⟩
+  refine ⟨huniq z hz ?_, hlu⟩
+  change (stripLens p (sectorField p x)).chart (exchange (pt z)) = packed (deck m u)
+  rw [exchange_pt hz0, chart_pt_packed hv' hzH', heq hzH']
+  exact congrArg (fun w => packed (deck m w)) hlu
+
+/-- The piece `disk_at`. -/
+theorem disk_at_rep (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
+    (h40 : type_of% @IGBlueprint.n40_4)
+    (h434 : type_of% @IGBlueprint.n43_4)
+    (h44 : type_of% @IGBlueprint.n44_3)
+    (hc2 : Conditional (wpField p.r) (sectorWalls p ∘ sectorField p) (sectorField p)
+      (highChordKernel K p)) :
+    ∀ᵐ x ∂wpField p.r, stripInside p u x.rep → DiskAt K p u x.rep := by
+  haveI : IsProbabilityMeasure (wpField p.r) := (N21_2.wpField_isWP p hp.2.2.1).1
+  have h := at_rep K p hK hp u h40 hc2
+    (fun z g => (graphPath K (criticalPair K) g).trace = closure half ∧
+      ∃ L R, ChartPicture z (graphPath K (criticalPair K) g) L R)
+    (fun g z hg hz hlaw hind => disk_at_law K hK h434 h44 (wpField p.r) g z hg hz hlaw hind)
+  filter_upwards [h] with x ⟨z0, _, ⟨htr, hpic⟩, huniq⟩ _
+  refine ⟨htr, fun z hz he => ?_⟩
+  obtain rfl := (huniq z hz he).1
+  exact hpic
 
 end IGBlueprint.Lib.N46_1

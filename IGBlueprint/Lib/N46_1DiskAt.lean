@@ -69,7 +69,7 @@ theorem disk_at_law (K : ℝ) (hK : 8 ≤ K)
           have ge' : c γ = graphPath K (criticalPair K) γ := ge
           show ∃ L R, ChartPicture w (c γ) L R
           rw [ge']
-          exact g1.2
+          exact ⟨_, _, g1.2⟩
         exact measure_eq_zero_iff_ae_notMem.2 h2
       · have : c ⁻¹' (Prod.mk w ⁻¹' B) = ∅ := by
           refine eq_empty_of_forall_notMem fun γ hγ => hBs hγ fun h => absurd h hw
