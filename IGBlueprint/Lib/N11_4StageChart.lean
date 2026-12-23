@@ -2,6 +2,9 @@ import IGBlueprint.Lib.N11_4Frames
 import IGBlueprint.Lib.N7_3FinRuns
 import IGBlueprint.Lib.KoebeChartUnique
 import IGBlueprint.Lib.N7_4TwoWallOrderB
+import IGBlueprint.Lib.N7_3FinNext
+import IGBlueprint.Lib.N9_3FinMarks
+import IGBlueprint.Lib.N19_2Geo
 
 /-!
 # 11.4: the chart of a stroke chord
@@ -216,7 +219,7 @@ theorem isComp_comp {g f : SphereMap} {A B : Set Sph} (hgc : ContinuousOn g (clo
   have hW : IsPreconnected (f '' half) := eb ▸ isPreconnected_connectedComponentIn
   have himg : IsPreconnected ((g ∘ f) '' half) := by
     rw [image_comp]
-    exact hW.image _ (hgc.mono ((hWsub.trans diff_subset).trans subset_closure))
+    exact hW.image _ (hgc.mono ((hWsub.trans sdiff_subset).trans subset_closure))
   refine ⟨g (f (pt Complex.I)), hsub hq,
     Subset.antisymm (himg.subset_connectedComponentIn hq hsub) fun c hc => ?_⟩
   set C := connectedComponentIn (half \ (A ∪ g '' B)) (g (f (pt Complex.I))) with hC
@@ -225,7 +228,7 @@ theorem isComp_comp {g f : SphereMap} {A B : Set Sph} (hgc : ContinuousOn g (clo
   have hCV : C ⊆ g '' half := by
     have h1 : C ⊆ connectedComponentIn (half \ A) (g (f (pt Complex.I))) :=
       isPreconnected_connectedComponentIn.subset_connectedComponentIn hqC
-        (hCsub.trans (diff_subset_diff_right subset_union_left))
+        (hCsub.trans (sdiff_subset_sdiff_right subset_union_left))
     have h2 : g (f (pt Complex.I)) ∈ connectedComponentIn (half \ A) a :=
       ea ▸ mem_image_of_mem g (hfm hp)
     rwa [← connectedComponentIn_eq h2, ← ea] at h1
@@ -255,6 +258,33 @@ theorem isComp_comp {g f : SphereMap} {A B : Set Sph} (hgc : ContinuousOn g (clo
   rw [image_comp]
   exact ⟨r c, hrC (mem_image_of_mem r hc), (hrm c (hCV hc)).2⟩
 
+/-- On the side of the walk the chart of a stage takes the boundary to the physical ray. -/
+theorem trav_ray {t : Side} {f : SphereMap} {P : Curve} (hT : Trav t f P) {x : ℝ}
+    (hx : x ∈ t.ray) : f (realPt x) ∈ t.physicalRay := by
+  have hx' : 0 < t.sign * x := hx
+  obtain ⟨r, hr, hmono⟩ := hT.real
+  have h0 : (0 : ℝ) ≤ t.sign * 0 := by rw [mul_zero]
+  have htip : P.finish = realPt (r 0) := by
+    rw [hT.tip, ← hr 0 h0]
+    rfl
+  have hr0 : 0 ≤ t.sign * r 0 := by
+    by_contra hc
+    refine disjoint_left.1 hT.walk.off (finish_mem P) ⟨r 0, ?_, htip.symm⟩
+    change 0 < t.opp.sign * r 0
+    rw [sign_opp]
+    linarith [not_le.1 hc]
+  have hrx : 0 < t.sign * r x := by
+    cases t
+    all_goals simp only [Side.sign] at hx' hr0 h0 hmono ⊢
+    all_goals have h1 : (0 : ℝ) ≤ _ := hx'.le
+    · have h2 := hmono (show x ∈ {y : ℝ | 0 ≤ -1 * y} from h1)
+        (show (0 : ℝ) ∈ {y : ℝ | 0 ≤ -1 * y} from h0) (by linarith)
+      linarith
+    · have h2 := hmono (show (0 : ℝ) ∈ {y : ℝ | 0 ≤ 1 * y} from h0)
+        (show x ∈ {y : ℝ | 0 ≤ 1 * y} from h1) (by linarith)
+      linarith
+  exact ⟨r x, hrx, (hr x hx'.le).symm⟩
+
 /-- The banks of the chart of a stage after a map lie on the banks of the map and on the image of
 the path. -/
 theorem bank_comp_sub {s : Side} {f g : SphereMap} {P : Curve} (hT : Trav s f P) (t : Side) :
@@ -263,29 +293,7 @@ theorem bank_comp_sub {s : Side} {f g : SphereMap} {P : Curve} (hT : Trav s f P)
   have hx' : 0 < t.sign * x := hx
   by_cases h : t = s
   · subst h
-    obtain ⟨r, hr, hmono⟩ := hT.real
-    have h0 : (0 : ℝ) ≤ t.sign * 0 := by rw [mul_zero]
-    have htip : P.finish = realPt (r 0) := by
-      rw [hT.tip, ← hr 0 h0]
-      rfl
-    have hr0 : 0 ≤ t.sign * r 0 := by
-      by_contra hc
-      refine disjoint_left.1 hT.walk.off (finish_mem P) ⟨r 0, ?_, htip.symm⟩
-      change 0 < t.opp.sign * r 0
-      rw [sign_opp]
-      linarith [not_le.1 hc]
-    have hrx : 0 < t.sign * r x := by
-      cases t
-      all_goals simp only [Side.sign] at hx' hr0 h0 hmono ⊢
-      all_goals have h1 : (0 : ℝ) ≤ _ := hx'.le
-      · have h2 := hmono (show x ∈ {y : ℝ | 0 ≤ -1 * y} from h1)
-          (show (0 : ℝ) ∈ {y : ℝ | 0 ≤ -1 * y} from h0) (by linarith)
-        linarith
-      · have h2 := hmono (show (0 : ℝ) ∈ {y : ℝ | 0 ≤ 1 * y} from h0)
-          (show x ∈ {y : ℝ | 0 ≤ 1 * y} from h1) (by linarith)
-        linarith
-    refine Or.inl ⟨realPt (r x), ⟨r x, hrx, rfl⟩, ?_⟩
-    rw [Function.comp_apply, hr x hx'.le]
+    refine Or.inl ⟨_, trav_ray hT hx, rfl⟩
   · have hts : t = s.opp := by
       cases s <;> cases t <;> first | rfl | exact absurd rfl h
     have hs : realPt x ∈ shut s := by
@@ -326,5 +334,162 @@ theorem stroke_good {k : ℝ} {s : Side} {u : Wall} {h : HField} {c : Cursor}
     rw [(map_facts hsub hφ.2).2.1, hc.trav.tip]
   · show φ (c.chart pole) = pole
     rw [E.inf, hpole]
+
+/-- The value of the word of a running stage, read off the heights just beyond a point. -/
+theorem st_value {k : ℝ} {s : Side} {u : Wall} {h : HField} {c : Cursor} (hc : St k s u h c)
+    (t : Side) {r : ℝ} (hr : 0 ≤ r) {a : ℝ}
+    (H : ∀ᶠ z in 𝓝[>] r, (c.chart (realPt (t.sign * z)) ∈ s.opp.physicalRay →
+        -(s.sign * lam k * (1 + avoid k)) = t.sign * lam k * (1 + a)) ∧
+      (c.chart (realPt (t.sign * z)) ∉ s.opp.physicalRay →
+        s.sign * lam k * (seen s u c.chart (t.sign * z) - 1) = t.sign * lam k * (1 + a)))
+    (hk : 0 < k) : c.w.cum t r = a := by
+  obtain ⟨S, hS, hb⟩ := hc.hgt
+  have hlam : 0 < lam k := lam_pos hk
+  have htt : t.sign * t.sign = 1 := by cases t <;> simp [Side.sign]
+  have hfin : (((t.sign * ·) ⁻¹' (S ∪ ↑(spots c.w t)))).Finite :=
+    (hS.union (spots c.w t).finite_toSet).preimage
+      (mul_right_injective₀ (by cases t <;> simp [Side.sign])).injOn
+  have h5 : ∀ᶠ z in 𝓝[>] r, z ∉ (t.sign * ·) ⁻¹' (S ∪ ↑(spots c.w t)) := by
+    have h6 : ∀ᶠ z in 𝓝[≠] r, z ∉ (t.sign * ·) ⁻¹' (S ∪ ↑(spots c.w t)) := by
+      have h7 : ((t.sign * ·) ⁻¹' (S ∪ ↑(spots c.w t)) \ {r})ᶜ ∈ 𝓝 r :=
+        (hfin.subset sdiff_subset).isClosed.isOpen_compl.mem_nhds (by simp)
+      filter_upwards [nhdsWithin_le_nhds h7, self_mem_nhdsWithin] with z hz hne hmem
+      exact hz ⟨hmem, hne⟩
+    exact h6.filter_mono (nhdsWithin_mono _ fun z (hz : r < z) => hz.ne')
+  obtain ⟨z, ⟨⟨hz1, hz2⟩, hz3⟩, hz4⟩ :=
+    ((((cum_right_cont hc.ord t r).and h5).and H).and self_mem_nhdsWithin).exists
+  have hz0 : 0 < z := hr.trans_lt hz4
+  rw [mem_preimage, mem_union, not_or] at hz2
+  have hx : 0 < t.sign * (t.sign * z) := by rw [← mul_assoc, htt, one_mul]; exact hz0
+  have h1 := heights_cum (k := k) hc.ord t hx (not_spot (by simpa using hz2.2))
+  rw [← mul_assoc, htt, one_mul] at h1
+  have h2 := hb _ hz2.1
+  have h3 : c.w.heights k (t.sign * z) = t.sign * lam k * (1 + a) := by
+    by_cases hm : c.chart (realPt (t.sign * z)) ∈ s.opp.physicalRay
+    · exact (h2.1 hm).trans (hz3.1 hm)
+    · exact (h2.2.1 hm).trans (hz3.2 hm)
+  rw [h1] at h3
+  have hne : t.sign * lam k ≠ 0 := mul_ne_zero (by cases t <;> simp [Side.sign]) hlam.ne'
+  rw [← hz1]
+  linarith [mul_left_cancel₀ hne h3]
+
+/-- A boundary point is the point at its distance on its side, and the chart of a stage is
+continuous along that side. -/
+theorem chart_near_ray {f : SphereMap} (E : Emb f) {t : Side} {v : ℝ} (hv : v ∈ t.ray) :
+    f (realPt (t.sign * |v|)) = f (realPt v) ∧
+      ContinuousAt (fun z : ℝ => f (realPt (t.sign * z))) |v| := by
+  have hv' : 0 < t.sign * v := hv
+  have habs : |v| = t.sign * v := by
+    rw [← abs_of_pos hv', abs_mul]
+    cases t <;> simp [Side.sign]
+  refine ⟨by rw [habs, ← mul_assoc, sign_sq, one_mul], ?_⟩
+  have h1 : Continuous fun z : ℝ => f (realPt (t.sign * z)) :=
+    E.cont.comp_continuous (OnePoint.continuous_coe.comp
+      (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)))
+      fun z => realPt_mem _
+  exact h1.continuousAt
+
+/-- The reading on the side of the walk: the wall value at the image, less two. -/
+theorem st_reading_wall {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField} {c : Cursor}
+    (hc : St k s u h c) {φ : SphereMap} (hφ : ContinuousOn φ (closure half)) {N : Set Sph}
+    (hN : IsOpen N) {a : ℝ} (hwall : ∀ y ∈ s.ray, φ (realPt y) ∈ N → u.val |y| = a) {v : ℝ}
+    (hv : v ∈ s.ray) (hvN : φ (c.chart (realPt v)) ∈ N) : c.w.cum s |v| = a - 2 := by
+  have hT := hc.trav
+  have hss : s.sign * s.sign = 1 := sign_sq s
+  obtain ⟨hzs, hc1⟩ := chart_near_ray hT.emb hv
+  refine st_value hc s (abs_nonneg v) ?_ hk
+  have hcont : ContinuousAt (fun z : ℝ => φ (c.chart (realPt (s.sign * z)))) |v| := by
+    have h1 : Continuous fun z : ℝ => c.chart (realPt (s.sign * z)) :=
+      hT.emb.cont.comp_continuous (OnePoint.continuous_coe.comp
+        (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)))
+        fun z => realPt_mem _
+    exact (hφ.comp_continuous h1 fun z => hT.emb.maps (realPt_mem _)).continuousAt
+  have hev : ∀ᶠ z in 𝓝[>] |v|, φ (c.chart (realPt (s.sign * z))) ∈ N := by
+    refine (hcont.eventually (hN.mem_nhds ?_)).filter_mono nhdsWithin_le_nhds
+    show φ (c.chart (realPt (s.sign * |v|))) ∈ N
+    rw [hzs]
+    exact hvN
+  filter_upwards [hev, self_mem_nhdsWithin] with z hz (hzv : |v| < z)
+  have hz0 : 0 < z := (abs_nonneg v).trans_lt hzv
+  have hzs : s.sign * z ∈ s.ray := by
+    change 0 < s.sign * (s.sign * z)
+    rw [← mul_assoc, hss, one_mul]
+    exact hz0
+  have hray := trav_ray hT hzs
+  have hopp : c.chart (realPt (s.sign * z)) ∉ s.opp.physicalRay := by
+    obtain ⟨y, hy, e⟩ := hray
+    rintro ⟨y', hy', e'⟩
+    have h1 : y' = y := Complex.ofReal_injective (OnePoint.coe_injective (e'.trans e.symm))
+    have h2 : 0 < s.opp.sign * y' := hy'
+    have h3 : 0 < s.sign * y := hy
+    rw [sign_opp, h1] at h2
+    linarith
+  have hnear : near s c.chart (s.sign * z) := by
+    have hev : ∀ᶠ x in 𝓝 (s.sign * z), x ∈ s.ray :=
+      (isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hzs
+    exact hev.mono fun x hx => trav_ray hT hx
+  have hseen : seen s u c.chart (s.sign * z) = a := by
+    unfold seen
+    rw [ite_eq_left hnear]
+    obtain ⟨y, hy, e⟩ := hray
+    have h1 : value (c.chart (realPt (s.sign * z))) = (y : ℂ) := by rw [← e]; rfl
+    rw [h1, Complex.ofReal_re]
+    exact hwall y hy (e ▸ hz)
+  refine ⟨fun h => absurd h hopp, fun _ => ?_⟩
+  rw [hseen]
+  ring
+
+/-- The reading on the boundary which goes to the opposite ray. -/
+theorem st_reading_opp {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField} {c : Cursor}
+    (hc : St k s u h c) {v : ℝ} (hv : v ∈ s.opp.ray)
+    (hm : c.chart (realPt v) ∈ s.opp.physicalRay) : c.w.cum s.opp |v| = avoid k := by
+  have hT := hc.trav
+  obtain ⟨hzs, hcont⟩ := chart_near_ray hT.emb hv
+  refine st_value hc s.opp (abs_nonneg v) ?_ hk
+  have hP : IsClosed c.past.trace := (Lib.N19_2.isCompact_trace c.past).isClosed
+  have hmP : c.chart (realPt v) ∉ c.past.trace := fun h => disjoint_left.1 hT.walk.off h hm
+  have hev : ∀ᶠ z in 𝓝[>] |v|, c.chart (realPt (s.opp.sign * z)) ∉ c.past.trace := by
+    refine (hcont.eventually (hP.isOpen_compl.mem_nhds ?_)).filter_mono nhdsWithin_le_nhds
+    show c.chart (realPt (s.opp.sign * |v|)) ∈ c.past.traceᶜ
+    rw [hzs]
+    exact hmP
+  filter_upwards [hev, self_mem_nhdsWithin] with z hz (hzv : |v| < z)
+  have hz0 : 0 < z := (abs_nonneg v).trans_lt hzv
+  have hsh : realPt (s.opp.sign * z) ∈ shut s := by
+    refine ⟨_, ?_, rfl⟩
+    change s.sign * (s.opp.sign * z) ≤ 0
+    rw [sign_opp, neg_mul, mul_neg, ← mul_assoc, sign_sq, one_mul]
+    linarith
+  have h1 : c.chart (realPt (s.opp.sign * z)) ∈ s.opp.physicalRay ∪ c.past.trace :=
+    hT.left ▸ mem_image_of_mem c.chart hsh
+  refine ⟨fun _ => ?_, fun h => absurd (h1.resolve_right hz) h⟩
+  rw [sign_opp]
+  ring
+
+/-- Nothing is read on the banks of the path inside the half-plane. -/
+theorem st_reading_path {k : ℝ} (hk : 0 < k) {s : Side} {u : Wall} {h : HField} {c : Cursor}
+    (hc : St k s u h c) {v : ℝ} (hv : v ∈ s.opp.ray) (hm : c.chart (realPt v) ∈ half) :
+    c.w.cum s.opp |v| = 0 := by
+  obtain ⟨hzs, hcont⟩ := chart_near_ray hc.trav.emb hv
+  refine st_value hc s.opp (abs_nonneg v) ?_ hk
+  have hHo : IsOpen half := OnePoint.isOpenMap_coe _ isOpen_H'
+  have hev : ∀ᶠ z in 𝓝[>] |v|, c.chart (realPt (s.opp.sign * z)) ∈ half := by
+    refine (hcont.eventually (hHo.mem_nhds ?_)).filter_mono nhdsWithin_le_nhds
+    show c.chart (realPt (s.opp.sign * |v|)) ∈ half
+    rw [hzs]
+    exact hm
+  filter_upwards [hev] with z hz
+  have hnot : ∀ t : Side, c.chart (realPt (s.opp.sign * z)) ∉ t.physicalRay := fun t h => by
+    obtain ⟨y, -, e⟩ := h
+    exact realPt_not_half y (e ▸ hz)
+  refine ⟨fun h => absurd h (hnot _), fun _ => ?_⟩
+  have hseen : seen s u c.chart (s.opp.sign * z) = 0 := by
+    have hfar : ¬ near s c.chart (s.opp.sign * z) := fun h => by
+      have h1 : ∀ᶠ x in 𝓝 (s.opp.sign * z), c.chart (realPt x) ∈ s.physicalRay := h
+      exact hnot s h1.self_of_nhds
+    unfold seen
+    exact ite_eq_right hfar
+  rw [hseen, sign_opp]
+  ring
 
 end IGBlueprint.Lib.N11_4
