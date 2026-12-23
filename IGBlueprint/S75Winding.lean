@@ -1,4 +1,5 @@
 import IGBlueprint.S75WindingData
+import IGBlueprint.Lib.N75_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -23,6 +24,6 @@ theorem n75_0 (q ρ μ : ℝ) (hq : 0 < q) (hρ : -2 < ρ) :
 theorem n75_1 (q ρ : ℝ) (hq : 0 < q ∧ q < 4) (hρ : -2 < ρ ∧ ρ < avoid q)
     (h : (wpTrace q ρ 0).map invertedReverse = wpTrace q ρ 0) :
     ∀ μ : ℝ, (wpTrace q ρ μ).map invertedReverse = wpTrace q ρ μ := by
-  sorry
+  exact Lib.N75_1Fin.n75_1 q ρ hq hρ h
 
 end IGBlueprint

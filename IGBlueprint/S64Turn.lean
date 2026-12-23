@@ -1,6 +1,9 @@
 import IGBlueprint.S64TurnData
 import IGBlueprint.S35Targets
 import IGBlueprint.Lib.N64_1Fin
+import IGBlueprint.Lib.N64_3Fin
+import IGBlueprint.S57Rooted
+import IGBlueprint.S60Shore
 
 set_option autoImplicit false
 noncomputable section
@@ -24,6 +27,6 @@ theorem n64_3 (K : ℝ) (w : Word) (z : SeedList) (θ : ℝ)
     ∀ᵐ g ∂w.field K, ∀ i,
       let d := fusedAt K w g (z i)
       d.firstLanding θ ∧ ∀ s : Side, d.firstLanding (s.θ+π) := by
-  sorry
+  exact (Lib.N64_3Fin.n64_3_of n25_6 n35_3 n60_1 n57_2) K w z θ hK hw hz ht
 
 end IGBlueprint
