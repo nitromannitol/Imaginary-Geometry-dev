@@ -1204,11 +1204,11 @@ theorem protected_stroke {k : ℝ} (hk : ordinary k) (p : Profile) (hdep : Depar
   refine carried_of hk hd₀ hl₀ (show (J .bottom x.1).e = .bottom from rfl) Sx (boxes x).1 (boxes x).2.1
     (boxes x).2.2.1 (boxes x).2.2.2 Ac
     (departureW_mono (Nle x).1 (Ble x).1 hδ (δle x).1 (Hle x).1 hAc) hAd
-    (fun cr hcr => openRoute_mono (δle x).1 (hopen (Or.inr rfl) (hsh .bottom x.1) cr hcr))
+    (fun cr hcr => openRoute_mono (δle x).1 (hopen rfl (hsh .bottom x.1) cr hcr))
     (alt₂ x) (fun y hy => ?_) (Cm x) Rm rdm physm Kpm M (base_law k p) mE up down
   obtain ⟨A₂, a1, a2, a3, a4, -⟩ := harr2 x y hy
   exact ⟨A₂, arrivalW_mono (Nle x).2.1 (Ble x).2.1 (δle x).2.1 (Hle x).2 a1, a2, a3,
-    room_mono (δle x).2.1 (a4 (Or.inr rfl) (hsh .top x.2))⟩
+    room_mono (δle x).2.1 (a4 rfl (hsh .top x.2))⟩
 
 end
 
