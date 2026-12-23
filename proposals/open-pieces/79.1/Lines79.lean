@@ -33,6 +33,7 @@ import IGBlueprint.Lib.CurvePartClock
 import IGBlueprint.Lib.N46_1LoopCurves
 import IGBlueprint.Lib.N21_2FinTurn
 import IGBlueprint.Lib.N79_1DiskFollowed
+import IGBlueprint.Lib.N79_1DrivenPrefix
 import IGBlueprint.S28Graph
 
 
@@ -3132,7 +3133,7 @@ theorem prefix_driven {e : PlaneRay} (hg : e.generated) {T t : ℝ} {Φ : Sph �
     (hAB : A.Prefix B) (hΦ : ContinuousOn Φ B.trace) (hS : (e.prefixTo T).finish = Φ B.start)
     (hP : (e.prefixTo T).join (B.map Φ) = e.prefixTo t) (hA : Φ A.finish ∉ (e.prefixTo T).trace) :
     ∃ t' > T, (e.prefixTo T).join (A.map Φ) = e.prefixTo t' := by
-  sorry
+  exact IGBlueprint.Lib.N79_1Driven.prefix_driven hg hAB hΦ hS hP hA
 
 /-- A prefix of a driven line which reaches into the strip is driven. -/
 theorem driven_prefix (I : AnnularCut) (hI : I.marked) (A B : Curve) (h : A.Prefix B)

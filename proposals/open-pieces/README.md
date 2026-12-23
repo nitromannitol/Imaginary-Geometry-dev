@@ -64,7 +64,8 @@ These files compile over the modules of this branch. `sorry` marks the statement
 | `78.1` | 78.1 | `KernelProof.lean`, `lens_meas`, `kernel_exists`, `source_exists_all` | nothing: proved, standard axioms |
 | `78.1` | 78.1 | `CutLevelMeas.lean`, `measurable_cutLevel` | nothing: proved, standard axioms |
 | `78.1` | 78.1 | `TrueMarks.lean`, `decor_of_measurable` (proves `decor_exists`) | `trueDec_measurable` |
-| `78.1` | 78.1 | `Receivers.lean`, `goodOn_of_pieces` (proves `goodOn_of_trueData`) | `boundary_steps`; `receiver_arc` and `heights_of_stepped` are ours, in work; imports `IGBlueprint/Lib/N78_ObsChart.lean`, new on this branch |
+| `78.1` | 78.1 | `Receivers.lean`, `goodOn_of_pieces` (proves `goodOn_of_trueData`) | `boundary_steps`; `receiver_arc` is proved: `IGBlueprint/QScratch/E4Good2.lean` on `team/w1` at `895fcddd`; `heights_of_stepped` is ours, in work |
 | `78.1` | 78.1 | `MarkovStep.lean`, statements only | `seedLine_spec`, `one_field`, `line_local`, `cut_local` |
+| `78.1/joined` | 78.1 | `DepthLocalJ.lean` (`depth_local`), `HeldFreeJ.lean` (`held_free`), `J78/E5Rules.lean` | nothing: both theorems have standard axioms only; they build over your modules of `leo/78-80-11-pieces`. The files in `J78` with `sorry` only carry the words of 78.1; no proof here uses those statements |
 | `79.1` | 79.1 | `PLAN-ForeFollowed.md`, notes on `fore_followed` | a paper plan, nothing in Lean |
-| `79.1` | 79.1 | `Lines79.lean`, `Measurable79.lean`, `Transport79.lean`, `Steps79.lean` | the former files without the copied definitions, so without import cycles; `disk_followed` is proved in `IGBlueprint/Lib/N79_1DiskFollowed.lean` on this branch; the open statements are named in `NOTES-ImportCycles.md` |
+| `79.1` | 79.1 | `Lines79.lean`, `Measurable79.lean`, `Transport79.lean`, `Steps79.lean` | the former files without the copied definitions, so without import cycles; `disk_followed` and `prefix_driven` are proved, the first in `IGBlueprint/Lib/N79_1DiskFollowed.lean` on this branch; the open statements are named in `NOTES-ImportCycles.md` |
