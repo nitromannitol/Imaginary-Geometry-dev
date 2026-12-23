@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N37_4FinBnkB
 import IGBlueprint.Lib.N11_4Shields
 import IGBlueprint.Lib.CurveRepMeasurable
 import IGBlueprint.Lib.N42_2_Avoid
+import IGBlueprint.Lib.N27_5ExitIdent
 
 /-!
 # The middle comparison of 11.4: the design in three statements
@@ -19,9 +20,9 @@ import IGBlueprint.Lib.N42_2_Avoid
 * `MidChoice` (D): the measurable choice of the unstopped chord, the stopped chord and the test
   from the record.
 
-The uniform `δ` is proved here (`exists_ratio`): the gates enter `δ` only through the pictures
-`value ∘ place key i`, and (A), (B) give these as members of a family over a compact set.
-`N` and `B` are uniform in (A) and (B).
+The constants are uniform in (A) and (B).  The gates enter `δ` only through their physical
+pictures `place key i`, which depend on the key alone: `GateBounds` asks of these pictures the
+free length of `Partition.validW` and the lower bound of the derivative.
 
 The stop, the kept set, the confinement of an arc and the comparison of the two readings are proved
 here for every chord of the closed half plane, so for every `κ` and every weight.  The members are:
@@ -48,47 +49,29 @@ theorem isOpen_rect' : IsOpen rect :=
 theorem rCenter_rect : rCenter ∈ rect :=
   ⟨by simp [rCenter], by simp [rCenter]; norm_num⟩
 
-theorem exists_ratio {n : ℕ} {Λ : Type} [TopologicalSpace Λ] [CompactSpace Λ]
-    (φ : Λ → Fin n → ℂ → ℂ)
-    (hc : ∀ i, ContinuousOn (fun p : Λ × ℂ => φ p.1 i p.2) (univ ×ˢ rect))
-    (hd : ∀ l i, DifferentiableOn ℂ (φ l i) rect)
-    (h0 : ∀ l i, φ l i rCenter ≠ 0) (h1 : ∀ l i, deriv (φ l i) rCenter ≠ 0) :
-    ∃ δ, 0 < δ ∧ ∀ l i, δ ≤ ‖deriv (φ l i) rCenter‖ / ‖φ l i rCenter‖ := by
-  set g : Λ × Fin n → ℝ := fun p =>
-    ‖deriv (φ p.1 p.2) rCenter‖ / ‖φ p.1 p.2 rCenter‖ with hg
-  have hcont : ∀ i, Continuous fun l => g (l, i) := by
-    intro i
-    have hv : Continuous fun l => φ l i rCenter :=
-      (hc i).comp_continuous (continuous_id.prodMk continuous_const)
-        fun _ => ⟨mem_univ _, rCenter_rect⟩
-    have hder : Continuous fun l => deriv (φ l i) rCenter := by
-      refine continuous_iff_continuousAt.2 fun l₀ => ?_
-      have : LocallyCompactSpace rect := isOpen_rect'.locallyCompactSpace
-      have hu : Continuous fun p : Λ × rect => φ p.1 i p.2 :=
-        (hc i).comp_continuous (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
-          fun p => ⟨mem_univ _, p.2.2⟩
-      let G : C(Λ, C(rect, ℂ)) := ContinuousMap.curry ⟨_, hu⟩
-      have ht := ContinuousMap.tendsto_iff_tendstoLocallyUniformly.1 (G.continuous.tendsto l₀)
-      have ht' : TendstoLocallyUniformlyOn (fun l => φ l i) (φ l₀ i) (𝓝 l₀) rect :=
-        tendstoLocallyUniformlyOn_iff_tendstoLocallyUniformly_comp_coe.2 ht
-      exact (ht'.deriv (Eventually.of_forall fun l => hd l i) isOpen_rect').tendsto_at
-        rCenter_rect
-    exact hder.norm.div hv.norm fun l => norm_ne_zero_iff.2 (h0 l i)
-  have hg' : Continuous g := continuous_prod_of_discrete_right.2 hcont
-  rcases isEmpty_or_nonempty (Λ × Fin n) with h | h
-  · exact ⟨1, one_pos, fun l i => (h.false (l, i)).elim⟩
-  · obtain ⟨p, -, hp⟩ := isCompact_univ.exists_isMinOn univ_nonempty hg'.continuousOn
-    refine ⟨g p, ?_, fun l i => hp (mem_univ (l, i))⟩
-    exact div_pos (norm_pos_iff.2 (h1 _ _)) (norm_pos_iff.2 (h0 _ _))
+/-- The rectangle of half length `4 * a`. -/
+def rectA (a : ℝ) : Set ℂ := {z : ℂ | |z.re| < 4 * a ∧ z.im ∈ Ioo 0 1}
 
-/-- The pictures of the gates `place k i`, `k ∈ s`, lie, up to a factor, in a family over a
-compact set.  The factor is needed: the heights in the keys are not bounded. -/
-def CompactGates {K : Type} {n : ℕ} (place : K → Fin n → ℂ → Sph) (s : Set K) : Prop :=
-  ∃ (Λ : Type) (_ : TopologicalSpace Λ) (_ : CompactSpace Λ) (φ : Λ → Fin n → ℂ → ℂ),
-    (∀ i, ContinuousOn (fun p : Λ × ℂ => φ p.1 i p.2) (univ ×ˢ rect)) ∧
-    (∀ l i, DifferentiableOn ℂ (φ l i) rect) ∧
-    (∀ l i, φ l i rCenter ≠ 0) ∧ (∀ l i, deriv (φ l i) rCenter ≠ 0) ∧
-    ∀ k ∈ s, ∃ l, ∀ i, ∃ c : ℂ, c ≠ 0 ∧ EqOn (value ∘ place k i) (fun w => c * φ l i w) rect
+theorem isOpen_rectA (a : ℝ) : IsOpen (rectA a) :=
+  (isOpen_lt Complex.continuous_re.abs continuous_const).inter
+    (isOpen_Ioo.preimage Complex.continuous_im)
+
+theorem stretch_rectA {a : ℝ} (ha : 0 < a) {z : ℂ} (hz : z ∈ rectA a) : stretch a z ∈ rect := by
+  refine ⟨?_, hz.2⟩
+  show |z.re / a| < 4
+  rw [abs_div, abs_of_pos ha, div_lt_iff₀ ha]
+  exact hz.1
+
+theorem rCenter_rectA {a : ℝ} (ha : 0 < a) : rCenter ∈ rectA a :=
+  ⟨by simp [rCenter, ha], by simp [rCenter]; norm_num⟩
+
+/-- The physical pictures of the gates `place k i`, `k ∈ s`, are conformal rectangles of free
+length with one lower bound for the length and for the derivative at the centre. -/
+def GateBounds {K : Type} {n : ℕ} (place : K → Fin n → ℂ → Sph) (s : Set K) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ k ∈ s, ∀ i, ∃ a ∈ Icc δ 1,
+    DifferentiableOn ℂ (value ∘ place k i ∘ stretch a) (rectA a) ∧
+    δ ≤ ‖deriv (value ∘ place k i ∘ stretch a) rCenter‖ /
+      ‖(value ∘ place k i ∘ stretch a) rCenter‖
 
 /-! ## The frame of the middle comparison -/
 
@@ -118,24 +101,61 @@ structure Rails (g : Gate) (d : ChordData) : Prop where
   inj : InjOn g withRails
   maps : MapsTo g rect half
   rails : ∀ z ∈ withRails \ rect, ∃ s : Side, ∃ x ∈ s.ray, g z = realPt x ∧ x ∉ d.w.marks
-  holo : DifferentiableOn ℂ (value ∘ g) rect
 
-theorem clearW_of_rails {g : Gate} {d : ChordData} {δ : ℝ} (h : Rails g d) {P : ℂ → Sph}
-    (hP : EqOn (d.f ∘ g) P withRails)
-    (hδ : δ ≤ ‖deriv (value ∘ P) rCenter‖ / ‖(value ∘ P) rCenter‖) : clearW g d δ := by
+/-- A gate whose physical picture is a conformal rectangle of length `a` is clear. -/
+theorem clearW_of_rails {g : Gate} {d : ChordData} {δ a : ℝ} (h : Rails g d) (hd : d.good)
+    {P : ℂ → Sph} (hP : EqOn (d.f ∘ g) P withRails) (ha : a ∈ Icc δ 1) (ha0 : 0 < a)
+    (hPd : DifferentiableOn ℂ (value ∘ P ∘ stretch a) (rectA a))
+    (hδ : δ ≤ ‖deriv (value ∘ P ∘ stretch a) rCenter‖ / ‖(value ∘ P ∘ stretch a) rCenter‖) :
+    clearW g d δ := by
   have hsub : rect ⊆ withRails := fun z hz => ⟨hz.1, Ioo_subset_Icc_self hz.2⟩
-  have he : value ∘ d.f ∘ g =ᶠ[𝓝 rCenter] value ∘ P := by
-    filter_upwards [isOpen_rect'.mem_nhds rCenter_rect] with z hz
-    exact congrArg value (hP (hsub hz))
-  refine ⟨h.cont, h.inj, h.maps, h.rails, 1, ⟨min_le_right _ _, le_rfl⟩, ?_, ?_⟩
-  · have e : {z : ℂ | |z.re| < 4 * 1 ∧ z.im ∈ Ioo 0 1} = rect := by
-      rw [mul_one]
+  have hV : ∀ z ∈ rectA a, stretch a z ∈ rect := fun z hz => stretch_rectA ha0 hz
+  have he : EqOn (value ∘ d.f ∘ g ∘ stretch a) (value ∘ P ∘ stretch a) (rectA a) := fun z hz =>
+    congrArg value (hP (hsub (hV z hz)))
+  have he' : value ∘ d.f ∘ g ∘ stretch a =ᶠ[𝓝 rCenter] value ∘ P ∘ stretch a := by
+    filter_upwards [(isOpen_rectA a).mem_nhds (rCenter_rectA ha0)] with z hz
+    exact he hz
+  refine ⟨h.cont, h.inj, h.maps, h.rails, a, ⟨(min_le_left _ _).trans ha.1, ha.2⟩, ?_, ?_⟩
+  · -- the chart of the chord has a holomorphic inverse
+    obtain ⟨-, hf, hΩ⟩ := hd
+    set G : ℂ → ℂ := fun w => value (d.f (pt w)) with hG
+    set U : Set ℂ := {w : ℂ | 0 < w.im} with hU
+    have hUo : IsOpen U := isOpen_lt continuous_const Complex.continuous_im
+    have hmemH : ∀ w ∈ U, pt w ∈ IGBlueprint.half := fun w hw => ⟨w, hw, rfl⟩
+    have hGf : ∀ w ∈ U, d.f (pt w) = pt (G w) := fun w hw => by
+      obtain ⟨y, -, hy⟩ := hΩ (hf.1.2.2.1.mapsTo (hmemH w hw))
+      rw [hG]
+      dsimp only
+      rw [← hy]
       rfl
-    rw [e, stretch_one]
-    exact h.holo
-  · show δ ≤ ‖deriv (value ∘ d.f ∘ g ∘ stretch 1) rCenter‖ /
-      ‖(value ∘ d.f ∘ g ∘ stretch 1) rCenter‖
-    rw [stretch_one, Function.comp_id, he.deriv_eq, he.eq_of_nhds]
+    have hGd : DifferentiableOn ℂ G U := fun w hw => by
+      refine (hf.1.2.2.2.2 w (hmemH w hw) fun e => ?_).differentiableWithinAt
+      rw [hGf w hw] at e
+      exact OnePoint.coe_ne_infty _ e
+    have hGi : InjOn G U := fun w hw v hv e => by
+      have : d.f (pt w) = d.f (pt v) := by rw [hGf w hw, hGf v hv, e]
+      exact OnePoint.coe_injective (hf.1.2.2.1.injOn (hmemH w hw) (hmemH v hv) this)
+    have hGinv := Lib.N27_5.exit_differentiableOn_inv hUo hGd hGi
+    have hpre : ∀ z ∈ rectA a, (value ∘ P ∘ stretch a) z ∈ G '' U ∧
+        (value ∘ g ∘ stretch a) z = Function.invFunOn G U ((value ∘ P ∘ stretch a) z) := by
+      intro z hz
+      obtain ⟨w, hw, e⟩ := h.maps (hV z hz)
+      have hw' : w ∈ U := hw
+      have hGw : G w = (value ∘ P ∘ stretch a) z := by
+        rw [← he hz]
+        show value (d.f (pt w)) = value (d.f (g (stretch a z)))
+        rw [e]
+      have hm : (value ∘ P ∘ stretch a) z ∈ G '' U := ⟨w, hw', hGw⟩
+      refine ⟨hm, ?_⟩
+      have h2 := Function.invFunOn_eq (f := G) (s := U) (b := (value ∘ P ∘ stretch a) z) hm
+      rw [hGi (Function.invFunOn_mem (f := G) (s := U) hm) hw' (h2.trans hGw.symm)]
+      show value (g (stretch a z)) = w
+      rw [← e]
+      rfl
+    exact (hGinv.comp hPd fun z hz => (hpre z hz).1).congr fun z hz => (hpre z hz).2
+  · show δ ≤ ‖deriv (value ∘ d.f ∘ g ∘ stretch a) rCenter‖ /
+      ‖(value ∘ d.f ∘ g ∘ stretch a) rCenter‖
+    rw [he'.deriv_eq, he'.eq_of_nhds]
     exact hδ
 
 /-- What a partition is, but for the constant `δ`. -/
@@ -235,7 +255,7 @@ def MidFirstGates : Prop := MidSetup fun J₀ J₁ κ r₀ r₁ ρ N₀ B₀ =>
     (∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
       x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, x.d.agrees y.d Z →
         (alt (x.record J₀ κ)).agrees (alt (y.record J₀ κ)) Z) ∧
-    CompactGates phys (midKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
+    GateBounds phys (midKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
     ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → FirstAt J₀ J₁ κ alt phys g₀ g₁ x N B
 
 /-- The alternative chord and the cores are measurable in the record, and near a region the
@@ -260,7 +280,7 @@ structure Coherent (J₀ J₁ : Junction) (κ : Shape) (r₀ r₁ : Side → ℝ
 def MidFrames : Prop := MidSetup fun J₀ J₁ κ r₀ r₁ ρ N₀ B₀ =>
   ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∃ F : MidFrame,
     Coherent J₀ J₁ κ r₀ r₁ ρ N₀ B₀ F ∧
-    CompactGates F.place (midKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
+    GateBounds F.place (midKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
     ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → FrameAt J₀ J₁ κ F x N B
 
 /-- (B) The third gate and the cores. -/
@@ -417,8 +437,7 @@ theorem middleDesign_of_frames (hF' : MidFrames) (hD : MidChoice) : MiddleDesign
   obtain ⟨N, B, hB, F, hcoh, hcg, hfr⟩ := hF' J₀ J₁ hE κ hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   obtain ⟨into, out, g, T, hch⟩ :=
     hD J₀ J₁ hE κ hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ N B F hcoh hfr
-  obtain ⟨Λ, _, _, φ, hφc, hφd, hφ0, hφ1, hφk⟩ := hcg
-  obtain ⟨δ, hδ, hratio⟩ := exists_ratio φ hφc hφd hφ0 hφ1
+  obtain ⟨δ, hδ, -, hgates⟩ := hcg
   have hJ₀ := hE.ok₀
   have hJ₁ := hE.ok₁
   have hbox := (box_valid hJ₁ hκ₁).1
@@ -528,16 +547,9 @@ theorem middleDesign_of_frames (hF' : MidFrames) (hD : MidChoice) : MiddleDesign
         (∀ i, EqOn (P.d.f ∘ P.gate i) (F.place (x.key J₀ J₁ κ) i) withRails) →
         Partition.validW P N B δ := by
       intro P hP hpl
-      obtain ⟨l, hl⟩ := hφk _ ⟨x, ok, rfl⟩
       refine ⟨hP.good, hP.bounded, fun i => ?_, hP.disj, hP.strip, hP.comp, hP.left⟩
-      refine clearW_of_rails (hP.gates i) (hpl i) ?_
-      obtain ⟨a, ha, hl⟩ := hl i
-      have he : value ∘ F.place (x.key J₀ J₁ κ) i =ᶠ[𝓝 rCenter] fun w => a * φ l i w := by
-        filter_upwards [isOpen_rect'.mem_nhds rCenter_rect] with w hw
-        exact hl hw
-      rw [he.deriv_eq, he.eq_of_nhds, deriv_const_mul_field, norm_mul, norm_mul,
-        mul_div_mul_left _ _ (norm_ne_zero_iff.2 ha)]
-      exact hratio l i
+      obtain ⟨a, ha, hPd, hr⟩ := hgates _ ⟨x, ok, rfl⟩ i
+      exact clearW_of_rails (hP.gates i) hP.good (hpl i) ha (hδ.trans_le ha.1) hPd hr
     refine ⟨Lib.N4_6ClosedHit.closedHit_valid isClosed_closure, hkm z,
       ⟨hcm, hx.boundary, hx.goalSide⟩, fun t => ?_, fun i w hw => ?_, hx.rails⟩
     · cases t
