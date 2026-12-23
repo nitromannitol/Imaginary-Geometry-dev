@@ -91,7 +91,7 @@ be false, empty or too strong as written. They are listed with the reason, and w
 rest on them, in [`docs/statements-to-repair.md`](docs/statements-to-repair.md).
 
 <!-- repair:start -->
-At present 23 statements are marked REPAIR and 7 CHECK_SCOPE.
+At present 17 statements are marked REPAIR and 5 CHECK_SCOPE.
 <!-- repair:end -->
 
 ## Building
