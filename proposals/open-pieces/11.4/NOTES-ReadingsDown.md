@@ -8,7 +8,7 @@ Already proved (same sha, axioms propext/choice/Quot.sound):
 - `protected_stroke` from DepartureStmt, ArrivalLocalStmt, MiddleStmt, `Pieces`, `ReadPieces` (Lib/N11_4ProtectedStroke).
 - `pieces_ok : Pieces k p` (Lib/N11_4ProtectedArrPiece): all the chords and wall data.
 - `readPieces_of`, `readings_of_up_down` (Lib/N11_4ProtectedRead): ReadPieces from ReadingsUp and ReadingsDown.
-ReadingsUp is in work with us.
+ReadingsUp is proved: `ReadingsUp.lean` in this folder.
 
 Data of ReadDown, a.e. x of the reference chord: the first box accepts the zoomed chord with the longer tube X;
 m is an `Arc` after the departure, a prefix of mu; after its first top v the chord follows `outer` and Y;
