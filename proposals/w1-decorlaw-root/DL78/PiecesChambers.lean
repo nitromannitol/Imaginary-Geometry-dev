@@ -1,3 +1,5 @@
+import IGBlueprint.Lib.N78_MpqTop
+import IGBlueprint.Lib.N78_MpqBef
 import IGBlueprint.Lib.N4_3Rep
 import IGBlueprint.Lib.N30_1Disk
 import IGBlueprint.Lib.N30_1DiskEmbedding
@@ -4875,13 +4877,7 @@ theorem pieces_off (I : AnnularCut) (hs : I.separated) (A : Curve) (s : Bool) (G
 
 /-! The pockets between the two arcs. `pocket_last` is `last_chamber` of node 78.2. -/
 
-theorem pocket_reach (I : AnnularCut) (hI : I.marked) (hs : I.separated) (A : Curve) (s : Bool)
-    (hA : ∃ B, I.crossing (if s then (A, B) else (B, A))) (B : Curve)
-    (hB : I.ordered (if s then (A, B) else (B, A))) :
-    ∀ z ∈ I.gap A s, z.re ∈ Ioo 0 I.modulus →
-      (∃ b ∈ B.trace, ∃ k : ℤ, z = value b + (k : ℂ) * (2 * Real.pi * Complex.I)) →
-      ∃ D ∈ I.disks A s, pt z ∈ D.U := by
-  sorry
+-- `pocket_reach`: proved by group L, imported above.
 
 theorem pocket_stays (I : AnnularCut) (hI : I.marked) (hs : I.separated) (A : Curve) (s : Bool)
     (hA : ∃ B, I.crossing (if s then (A, B) else (B, A))) (B : Curve)
@@ -5497,13 +5493,7 @@ theorem pocket_last (I : AnnularCut) (hI : I.marked) (hs : I.separated) (A X : C
     D.U = D'.U ∧ D.enter = D'.enter :=
   IGBlueprint.Root782.last_chamber I hI hs A X s h D D' hD hD' e e'
 
-theorem pocket_before (I : AnnularCut) (hI : I.marked) (hs : I.separated) (A : Curve) (s : Bool)
-    (hA : ∃ B, I.crossing (if s then (A, B) else (B, A))) (B : Curve)
-    (hB : I.ordered (if s then (A, B) else (B, A))) :
-    ∀ D ∈ I.disks A s, Disjoint (closure D.U) I.oneEdge → ∀ D0 ∈ I.disks A s,
-      (closure D0.U ∩ I.oneEdge).Nonempty →
-      D.piece (B.through {D0.enter}) = D.piece B ∧ (D.piece B).trace ⊆ closure D.U := by
-  sorry
+-- `pocket_before`: proved by group L, imported above.
 
 theorem pocket_facts (I : AnnularCut) (hI : I.marked) (hs : I.separated) (A : Curve) (s : Bool)
     (hA : ∃ B, I.crossing (if s then (A, B) else (B, A))) : PocketFacts I A s := by

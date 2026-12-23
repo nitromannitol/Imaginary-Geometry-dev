@@ -442,69 +442,75 @@ n	module	sha256_12	where
 441	IGBlueprint.Lib.N78_2Copies	8d34357e5ad2	main:IGBlueprint/Lib/N78_2Copies.lean
 442	IGBlueprint.Lib.N78_2Lens	dbf06ae416de	main:IGBlueprint/Lib/N78_2Lens.lean
 443	IGBlueprint.Lib.N78_2Facts	1982a640f942	main:IGBlueprint/Lib/N78_2Facts.lean
-444	IGBlueprint.Lib.N78_2Measure	fe54fe41ff90	main:IGBlueprint/Lib/N78_2Measure.lean
-445	DL78.PiecesChambers	b2336b45fc49	HERE DL78/PiecesChambers.lean
-446	IGBlueprint.Lib.N78_KmnTxt	c262c42556be	group-a/open-pieces:IGBlueprint/Lib/N78_KmnTxt.lean
-447	IGBlueprint.Lib.N78_KmnThr	76e6f07c403f	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmnThr.lean
-448	IGBlueprint.Lib.N78_KmnVal	fe4f55554a1c	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmnVal.lean
-449	IGBlueprint.Lib.N79_1CmnHarZer	bc22fa1773b2	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N79_1CmnHarZer.lean
-450	IGBlueprint.Lib.N78_KmnDis	0fbbd4cb34a9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmnDis.lean
-451	IGBlueprint.Lib.N78_KmnStp	64e5b761dbb0	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmnStp.lean
-452	IGBlueprint.Lib.N78_KmnOff	f28baf3f362d	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmnOff.lean
-453	IGBlueprint.Lib.N78_KmiMom	687b7a33e4cc	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiMom.lean
-454	IGBlueprint.Lib.N78_KmiFar	42e568bb99ab	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiFar.lean
-455	IGBlueprint.Lib.N78_KmiSum	88812e3bd542	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiSum.lean
-456	IGBlueprint.Lib.N78_KmiInt	b95100377ef9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiInt.lean
-457	IGBlueprint.Lib.N78_KmiCel	a70bfce86dbe	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiCel.lean
-458	IGBlueprint.Lib.N78_KmiId	5ccc28e301aa	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiId.lean
-459	IGBlueprint.Lib.N78_1Small	f48630ff86e5	group-a/open-pieces:IGBlueprint/Lib/N78_1Small.lean
-460	IGBlueprint.Lib.N78_1Image	356f96a0738f	group-a/open-pieces:IGBlueprint/Lib/N78_1Image.lean
-461	IGBlueprint.Lib.N78_1Join	5d4e1a12ee84	group-a/open-pieces:IGBlueprint/Lib/N78_1Join.lean
-462	IGBlueprint.Lib.N78_1Gap	4009a45fde3d	group-a/open-pieces:IGBlueprint/Lib/N78_1Gap.lean
-463	IGBlueprint.Lib.N78_1Sle	aeba0086570b	group-a/open-pieces:IGBlueprint/Lib/N78_1Sle.lean
-464	IGBlueprint.Lib.N78_1Window	036dfdccb99e	group-a/open-pieces:IGBlueprint/Lib/N78_1Window.lean
-465	IGBlueprint.Lib.N78_1Thin	f62c4bd5c677	group-a/open-pieces:IGBlueprint/Lib/N78_1Thin.lean
-466	IGBlueprint.Lib.N78_1Hmean	493495c674a8	NOT ON GITHUB /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/leadq/m_gl/src/IGBlueprint/Lib/N78_1Hmean.lean
-467	IGBlueprint.Lib.N78_1Whole	6fb27c76f5d7	NOT ON GITHUB /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/leadq/m_gl/src/IGBlueprint/Lib/N78_1Whole.lean
-468	IGBlueprint.Lib.N78_1GreenSum	4b922432cbd5	team/c5:IGBlueprint/Lib/N78_1GreenSum.lean
-469	IGBlueprint.Lib.N78_1Cells	709fdb8668f3	team/c5:IGBlueprint/Lib/N78_1Cells.lean
-470	IGBlueprint.Lib.N78_1Chart	455a2f7fea5c	team/c5:IGBlueprint/Lib/N78_1Chart.lean
-471	DL78.PiecesLanding	a33f24aea496	HERE DL78/PiecesLanding.lean
-472	IGBlueprint.Lib.N78_2Words	d225a251d7c2	main:IGBlueprint/Lib/N78_2Words.lean
-473	IGBlueprint.Lib.N78_2Support	64234f33870b	main:IGBlueprint/Lib/N78_2Support.lean
-474	DL78.OneCut	11b8e5116b50	HERE DL78/OneCut.lean
-475	DL78.Cross	2097011f5567	HERE DL78/Cross.lean
-476	IGBlueprint.Lib.N78_1FinHru	ce6bc9e17f84	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_1FinHru.lean
-477	IGBlueprint.Lib.N78_CrsFinUnq	a2606f86198b	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_CrsFinUnq.lean
-478	IGBlueprint.Lib.N80_2FinDefs	d33035ce406d	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N80_2FinDefs.lean
-479	IGBlueprint.Lib.N80_2FinLaw	7d6bc251991b	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N80_2FinLaw.lean
-480	IGBlueprint.Lib.N80_2FinRoot	a1ebc1e91bff	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N80_2FinRoot.lean
-481	IGBlueprint.Lib.N78_CrsFinMap	3c69757ea96d	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_CrsFinMap.lean
-482	IGBlueprint.Lib.N78_CrsFin	eb01e321d50a	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_CrsFin.lean
-483	IGBlueprint.Lib.N78_1FinSlw	9b272655a1d9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_1FinSlw.lean
-484	IGBlueprint.Lib.N78_SlnFinGeo	8b4e38f9006f	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinGeo.lean
-485	IGBlueprint.Lib.N78_SlnFinOrd	9b5a2747def1	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinOrd.lean
-486	IGBlueprint.Lib.N78_SlnFinTai	c31ad1b0b97b	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinTai.lean
-487	IGBlueprint.Lib.N78_SlnFinOut	b1137d042cd9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinOut.lean
-488	IGBlueprint.Lib.N79_1CloSep	4ddc7da0fa08	leo/77-79-pieces:proposals/leo-77-79/Lib/N79_1CloSep.lean
-489	IGBlueprint.Lib.N78_SlnFinCod	729f7da6f4e2	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinCod.lean
-490	IGBlueprint.Lib.N78_SlnFinCht	9e3d624b3725	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinCht.lean
-491	IGBlueprint.Lib.N78_SlnFinUnq	ceb0aa0cd8db	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinUnq.lean
-492	IGBlueprint.Lib.N78_SlnFinWal	0000b97a847e	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinWal.lean
-493	IGBlueprint.Lib.N78_SlnFinExi	43fea0abd8be	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinExi.lean
-494	IGBlueprint.Lib.N78_1FinSln	d4c592be7654	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_1FinSln.lean
-495	IGBlueprint.Lib.N78_1FinHdt	4216862088e6	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_1FinHdt.lean
-496	J78.E5Rules	ecfdfe8f75f7	HERE J78/E5Rules.lean
-497	J78.Inside	85cae3b14a4e	group-a/open-pieces:proposals/open-pieces/78.1/joined/J78/Inside.lean
-498	J78.Same	3a90b56c12d9	group-a/open-pieces:proposals/open-pieces/78.1/joined/J78/Same.lean
-499	IGBlueprint.Lib.N78_MacFinDet	408056f88a59	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MacFinDet.lean
-500	IGBlueprint.Lib.N78_1FinMac	31533f6e3cde	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_1FinMac.lean
-501	IGBlueprint.Lib.N78_Acw	dd95a9a335e6	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_Acw.lean
-502	IGBlueprint.Lib.N78_InsMac	f04b42b72bc4	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_InsMac.lean
-503	DepthLocalJ	98b07b757778	HERE DepthLocalJ.lean
-504	IGBlueprint.Lib.N78_KerFinLoc	bcc8a982b7b0	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KerFinLoc.lean
-505	IGBlueprint.Lib.N78_KerFinRay	204663009cf9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KerFinRay.lean
-506	IGBlueprint.Lib.N78_KerFin	00912d8e61fa	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KerFin.lean
-507	HeldFreeJ	d4ccd7daee4a	HERE HeldFreeJ.lean
-508	DL78.PiecesMove	80b0b0f0b79a	HERE DL78/PiecesMove.lean
-509	DL78.Root	86b8c1e20226	HERE DL78/Root.lean
+444	IGBlueprint.Lib.N78_MpqFrm	33b15b61e5d2	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MpqFrm.lean
+445	IGBlueprint.Lib.N78_MpqBef	dfda2daa579f	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MpqBef.lean
+446	IGBlueprint.Lib.N78_MpqCel	524a8f285c46	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MpqCel.lean
+447	IGBlueprint.Lib.N78_MpqExt	e9bb097673a3	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MpqExt.lean
+448	IGBlueprint.Lib.N78_MpqTop	344d76b9e3fe	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MpqTop.lean
+449	IGBlueprint.Lib.N78_2Measure	fe54fe41ff90	main:IGBlueprint/Lib/N78_2Measure.lean
+450	DL78.PiecesChambers	889c695769d9	HERE DL78/PiecesChambers.lean
+451	IGBlueprint.Lib.N78_KmnTxt	c262c42556be	group-a/open-pieces:IGBlueprint/Lib/N78_KmnTxt.lean
+452	IGBlueprint.Lib.N78_KmnThr	76e6f07c403f	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmnThr.lean
+453	IGBlueprint.Lib.N78_KmnVal	fe4f55554a1c	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmnVal.lean
+454	IGBlueprint.Lib.N79_1CmnHarZer	bc22fa1773b2	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N79_1CmnHarZer.lean
+455	IGBlueprint.Lib.N78_KmnDis	0fbbd4cb34a9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmnDis.lean
+456	IGBlueprint.Lib.N78_KmnStp	64e5b761dbb0	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmnStp.lean
+457	IGBlueprint.Lib.N78_KmnOff	f28baf3f362d	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmnOff.lean
+458	IGBlueprint.Lib.N78_KmiMom	687b7a33e4cc	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiMom.lean
+459	IGBlueprint.Lib.N78_KmiFar	42e568bb99ab	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiFar.lean
+460	IGBlueprint.Lib.N78_KmiSum	88812e3bd542	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiSum.lean
+461	IGBlueprint.Lib.N78_KmiInt	b95100377ef9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiInt.lean
+462	IGBlueprint.Lib.N78_KmiCel	a70bfce86dbe	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiCel.lean
+463	IGBlueprint.Lib.N78_KmiId	5ccc28e301aa	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KmiId.lean
+464	IGBlueprint.Lib.N78_1Small	f48630ff86e5	group-a/open-pieces:IGBlueprint/Lib/N78_1Small.lean
+465	IGBlueprint.Lib.N78_1Image	356f96a0738f	group-a/open-pieces:IGBlueprint/Lib/N78_1Image.lean
+466	IGBlueprint.Lib.N78_1Join	5d4e1a12ee84	group-a/open-pieces:IGBlueprint/Lib/N78_1Join.lean
+467	IGBlueprint.Lib.N78_1Gap	4009a45fde3d	group-a/open-pieces:IGBlueprint/Lib/N78_1Gap.lean
+468	IGBlueprint.Lib.N78_1Sle	aeba0086570b	group-a/open-pieces:IGBlueprint/Lib/N78_1Sle.lean
+469	IGBlueprint.Lib.N78_1Window	036dfdccb99e	group-a/open-pieces:IGBlueprint/Lib/N78_1Window.lean
+470	IGBlueprint.Lib.N78_1Thin	f62c4bd5c677	group-a/open-pieces:IGBlueprint/Lib/N78_1Thin.lean
+471	IGBlueprint.Lib.N78_1Hmean	493495c674a8	NOT ON GITHUB /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/leadq/m_gl/src/IGBlueprint/Lib/N78_1Hmean.lean
+472	IGBlueprint.Lib.N78_1Whole	6fb27c76f5d7	NOT ON GITHUB /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/leadq/m_gl/src/IGBlueprint/Lib/N78_1Whole.lean
+473	IGBlueprint.Lib.N78_1GreenSum	4b922432cbd5	team/c5:IGBlueprint/Lib/N78_1GreenSum.lean
+474	IGBlueprint.Lib.N78_1Cells	709fdb8668f3	team/c5:IGBlueprint/Lib/N78_1Cells.lean
+475	IGBlueprint.Lib.N78_1Chart	455a2f7fea5c	team/c5:IGBlueprint/Lib/N78_1Chart.lean
+476	DL78.PiecesLanding	a33f24aea496	HERE DL78/PiecesLanding.lean
+477	IGBlueprint.Lib.N78_MokLnd	2e701c1d52ec	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MokLnd.lean
+478	IGBlueprint.Lib.N78_2Words	d225a251d7c2	main:IGBlueprint/Lib/N78_2Words.lean
+479	IGBlueprint.Lib.N78_2Support	64234f33870b	main:IGBlueprint/Lib/N78_2Support.lean
+480	DL78.OneCut	729feb0a7ea3	HERE DL78/OneCut.lean
+481	DL78.Cross	2097011f5567	HERE DL78/Cross.lean
+482	IGBlueprint.Lib.N78_1FinHru	ce6bc9e17f84	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_1FinHru.lean
+483	IGBlueprint.Lib.N78_CrsFinUnq	a2606f86198b	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_CrsFinUnq.lean
+484	IGBlueprint.Lib.N80_2FinDefs	d33035ce406d	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N80_2FinDefs.lean
+485	IGBlueprint.Lib.N80_2FinLaw	7d6bc251991b	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N80_2FinLaw.lean
+486	IGBlueprint.Lib.N80_2FinRoot	a1ebc1e91bff	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N80_2FinRoot.lean
+487	IGBlueprint.Lib.N78_CrsFinMap	3c69757ea96d	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_CrsFinMap.lean
+488	IGBlueprint.Lib.N78_CrsFin	eb01e321d50a	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_CrsFin.lean
+489	IGBlueprint.Lib.N78_1FinSlw	9b272655a1d9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_1FinSlw.lean
+490	IGBlueprint.Lib.N78_SlnFinGeo	8b4e38f9006f	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinGeo.lean
+491	IGBlueprint.Lib.N78_SlnFinOrd	9b5a2747def1	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinOrd.lean
+492	IGBlueprint.Lib.N78_SlnFinTai	c31ad1b0b97b	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinTai.lean
+493	IGBlueprint.Lib.N78_SlnFinOut	b1137d042cd9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinOut.lean
+494	IGBlueprint.Lib.N79_1CloSep	4ddc7da0fa08	leo/77-79-pieces:proposals/leo-77-79/Lib/N79_1CloSep.lean
+495	IGBlueprint.Lib.N78_SlnFinCod	729f7da6f4e2	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinCod.lean
+496	IGBlueprint.Lib.N78_SlnFinCht	9e3d624b3725	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinCht.lean
+497	IGBlueprint.Lib.N78_SlnFinUnq	ceb0aa0cd8db	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinUnq.lean
+498	IGBlueprint.Lib.N78_SlnFinWal	0000b97a847e	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinWal.lean
+499	IGBlueprint.Lib.N78_SlnFinExi	43fea0abd8be	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_SlnFinExi.lean
+500	IGBlueprint.Lib.N78_1FinSln	d4c592be7654	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_1FinSln.lean
+501	IGBlueprint.Lib.N78_1FinHdt	4216862088e6	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_1FinHdt.lean
+502	J78.E5Rules	ecfdfe8f75f7	HERE J78/E5Rules.lean
+503	J78.Inside	85cae3b14a4e	group-a/open-pieces:proposals/open-pieces/78.1/joined/J78/Inside.lean
+504	J78.Same	3a90b56c12d9	group-a/open-pieces:proposals/open-pieces/78.1/joined/J78/Same.lean
+505	IGBlueprint.Lib.N78_MacFinDet	408056f88a59	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MacFinDet.lean
+506	IGBlueprint.Lib.N78_1FinMac	31533f6e3cde	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_1FinMac.lean
+507	IGBlueprint.Lib.N78_Acw	dd95a9a335e6	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_Acw.lean
+508	IGBlueprint.Lib.N78_InsMac	f04b42b72bc4	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_InsMac.lean
+509	DepthLocalJ	98b07b757778	HERE DepthLocalJ.lean
+510	IGBlueprint.Lib.N78_KerFinLoc	bcc8a982b7b0	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KerFinLoc.lean
+511	IGBlueprint.Lib.N78_KerFinRay	204663009cf9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KerFinRay.lean
+512	IGBlueprint.Lib.N78_KerFin	00912d8e61fa	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_KerFin.lean
+513	HeldFreeJ	d4ccd7daee4a	HERE HeldFreeJ.lean
+514	DL78.PiecesMove	80b0b0f0b79a	HERE DL78/PiecesMove.lean
+515	DL78.Root	86b8c1e20226	HERE DL78/Root.lean
