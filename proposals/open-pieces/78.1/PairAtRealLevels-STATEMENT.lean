@@ -39,7 +39,7 @@ def PairSupportAE (p : PairParameters) (P : Measure DirectedPair) (u : ℝ) : Pr
     ∀ᵐ w ∂((P.restrict {x | singleEnds x.1 (u + s) (u + t)}).map fun x => retainedPair x.1 (u + s) (u + t)),
       Disjoint (innerFill w.1) (outerFill (stubD w)) → pairSupport (K w) w.1 (stubD w) w.2.2 p
 
-theorem retained_measurable (p : PairParameters) (P : Measure DirectedPair) (hp : p.good)
+theorem retained_measurable_level (p : PairParameters) (P : Measure DirectedPair) (hp : p.good)
     (hP : OrderedResampling p P) (u : ℝ) : RetainedMeasurable P u := by
   sorry
 
