@@ -302,24 +302,26 @@ theorem cap_eq {K : NonemptyCompacts ℂ} (hK : K ∈ N23_1.ExteriorHull) :
 
 /-- Paths from `0`, constant after `t`, which leave `0` at once, with each rational initial piece below `t` of the right
 capacity. -/
-def Clocked (t : ℝ) : Set From0 :=
+def Clocked (t d : ℝ) : Set From0 :=
   {η | (∀ u : ℝ, η.1 u = η.1 (min u t)) ∧
-    ∀ q : ℚ, (q : ℝ) < t → (∃ r : ℚ, (r : ℝ) ≤ q ∧ η.1 r ≠ 0) ∧ cap (piece q η) = q}
+    ∀ q : ℚ, (q : ℝ) < t → (∃ r : ℚ, (r : ℝ) ≤ q ∧ η.1 r ≠ 0) ∧ cap (piece q η) = q + d}
 
-theorem measurableSet_clocked (t : ℝ) : MeasurableSet (Clocked t) := by
-  have h : Clocked t = (⋂ u : ℝ, {η : From0 | η.1 u = η.1 (min u t)}) ∩ ⋂ q : ℚ, ⋂ _ : (q : ℝ) < t,
-      (⋃ r : ℚ, ⋃ _ : (r : ℝ) ≤ q, {η : From0 | η.1 r ≠ 0}) ∩ {η : From0 | cap (piece q η) = q} := by
-    ext η
+theorem measurableSet_clocked (t : ℝ) : MeasurableSet {x : From0 × ℝ | x.1 ∈ Clocked t x.2} := by
+  have h : {x : From0 × ℝ | x.1 ∈ Clocked t x.2} =
+      (⋂ u : ℝ, {x : From0 × ℝ | x.1.1 u = x.1.1 (min u t)}) ∩ ⋂ q : ℚ, ⋂ _ : (q : ℝ) < t,
+        (⋃ r : ℚ, ⋃ _ : (r : ℝ) ≤ q, {x : From0 × ℝ | x.1.1 r ≠ 0}) ∩
+          {x : From0 × ℝ | cap (piece q x.1) = q + x.2} := by
+    ext x
     simp [Clocked]
   rw [h]
-  refine MeasurableSet.inter (isClosed_iInter fun u => ?_).measurableSet
+  have hev : ∀ u : ℝ, Continuous fun x : From0 × ℝ => x.1.1 u := fun u =>
+    (continuous_eval_const u).comp (continuous_subtype_val.comp continuous_fst)
+  refine MeasurableSet.inter (isClosed_iInter fun u => isClosed_eq (hev _) (hev _)).measurableSet
     (MeasurableSet.iInter fun q => MeasurableSet.iInter fun _ => MeasurableSet.inter ?_ ?_)
-  · exact isClosed_eq ((continuous_eval_const _).comp continuous_subtype_val)
-      ((continuous_eval_const _).comp continuous_subtype_val)
   · refine MeasurableSet.iUnion fun r => MeasurableSet.iUnion fun _ => ?_
-    exact (isOpen_ne_fun ((continuous_eval_const _).comp continuous_subtype_val)
-      continuous_const).measurableSet
-  · exact measurableSet_eq_fun (measurable_cap.comp (measurable_piece q)) measurable_const
+    exact (isOpen_ne_fun (hev _) continuous_const).measurableSet
+  · exact measurableSet_eq_fun (measurable_cap.comp ((measurable_piece q).comp measurable_fst))
+      (measurable_const.add measurable_snd)
 
 theorem piece_mem {η : From0} {q : ℝ} (hn : ∃ t : ℝ, t ≤ q ∧ η.1 t ≠ 0) :
     piece q η ∈ N23_1.ExteriorHull := by
@@ -358,10 +360,10 @@ theorem capacity_mono {K L : NonemptyCompacts ℂ} (hK : K ∈ N23_1.ExteriorHul
   · exact (N24_3.hullCapacity_lt hK hL hs).le
 
 /-- **The curve of the initial piece determines the ray.** -/
-theorem eq_of_curve_eq {t : ℝ} {η ζ : From0} (hη : η ∈ Clocked t) (hζ : ζ ∈ Clocked t)
+theorem eq_of_curve_eq {t d : ℝ} {η ζ : From0} (hη : η ∈ Clocked t d) (hζ : ζ ∈ Clocked t d)
     (h : Curve.ofRaw (raw t η) = Curve.ofRaw (raw t ζ)) : η = ζ := by
-  have hm : ∀ (ξ : From0), ξ ∈ Clocked t → ∀ q : ℚ, (q : ℝ) < t → piece q ξ ∈ N23_1.ExteriorHull ∧
-      N23_1.hullCapacity (piece q ξ) = q := by
+  have hm : ∀ (ξ : From0), ξ ∈ Clocked t d → ∀ q : ℚ, (q : ℝ) < t → piece q ξ ∈ N23_1.ExteriorHull ∧
+      N23_1.hullCapacity (piece q ξ) = q + d := by
     intro ξ hξ q hq
     obtain ⟨⟨r, hr, h0⟩, hc⟩ := hξ.2 q hq
     have hmem := piece_mem (η := ξ) (q := q) ⟨r, hr, h0⟩
@@ -439,7 +441,7 @@ theorem eq_of_curve_eq {t : ℝ} {η ζ : From0} (hη : η ∈ Clocked t) (hζ :
           exact insert_subset_insert (image_mono (Iic_subset_Iic.2 hr2.le))
         have := capacity_mono hmr hmem hsub
         rw [hc, hcr] at this
-        exact absurd hr1 (not_lt.2 this)
+        exact absurd hr1 (not_lt.2 (by linarith))
       · by_contra hlt
         obtain ⟨r, hr1, hr2⟩ := exists_rat_btwn (not_le.1 hlt)
         obtain ⟨hmr, hcr⟩ := hm ζ hζ r (hr2.trans hq)
@@ -449,7 +451,7 @@ theorem eq_of_curve_eq {t : ℝ} {η ζ : From0} (hη : η ∈ Clocked t) (hζ :
           exact insert_subset_insert (image_mono (Iic_subset_Iic.2 hr1.le))
         have := capacity_mono hmem hmr hsub
         rw [hc, hcr] at this
-        exact absurd hr2 (not_lt.2 this)
+        exact absurd hr2 (not_lt.2 (by linarith))
     rw [hK, hσq]
   have below : EqOn η.1 ζ.1 (Iio t) := by
     intro s hs
@@ -467,7 +469,7 @@ theorem eq_of_curve_eq {t : ℝ} {η ζ : From0} (hη : η ∈ Clocked t) (hζ :
       intro hsub
       have h3 := capacity_mono (hm η hη b hbt).1 (hm η hη a hat).1 hsub
       rw [(hm η hη b hbt).2, (hm η hη a hat).2] at h3
-      have : (b : ℝ) ≤ a := h3
+      have : (b : ℝ) ≤ a := by linarith
       linarith
     obtain ⟨z, hzb, hza⟩ := not_subset.1 hne
     have hfind : ∀ ξ : From0, z ∈ initial ξ.1 b → z ∉ initial ξ.1 a →
@@ -501,96 +503,141 @@ theorem continuous_of_generated {e : PlaneRay} (he : e.generated) : Continuous e
   continuous_iff_continuousAt.2 fun s =>
     ((he (s + 1)).2.2.1).continuousAt (Iic_mem_nhds (by linarith))
 
-/-- The ray stopped at the level `t`. -/
-def stopped (e : PlaneRay) (he : e.generated) (t : ℝ) : From0 :=
-  ⟨⟨fun u => e.η (min u t), (continuous_of_generated he).comp (continuous_id.min continuous_const)⟩, by
-    refine ((he t).1).congr' ?_
+/-- The ray moved down by `d` levels and stopped at the level `t`. -/
+def shifted (e : PlaneRay) (he : e.generated) (t d : ℝ) : From0 :=
+  ⟨⟨fun u => e.η (min u t + d), (continuous_of_generated he).comp
+    ((continuous_id.min continuous_const).add continuous_const)⟩, by
+    refine ((he t).1.comp (tendsto_atBot_add_const_right _ d tendsto_id)).congr' ?_
     filter_upwards [eventually_le_atBot t] with u hu
-    change e.η u = e.η (min u t)
+    change e.η (u + d) = e.η (min u t + d)
     rw [min_eq_left hu]⟩
 
-theorem stopped_apply (e : PlaneRay) (he : e.generated) {t u : ℝ} (hu : u ≤ t) : (stopped e he t).1 u = e.η u := by
-  change e.η (min u t) = e.η u
+theorem shifted_apply (e : PlaneRay) (he : e.generated) {t d u : ℝ} (hu : u ≤ t) :
+    (shifted e he t d).1 u = e.η (u + d) := by
+  change e.η (min u t + d) = e.η (u + d)
   rw [min_eq_left hu]
 
-theorem clocked_stopped (e : PlaneRay) (he : e.generated) (t : ℝ) : stopped e he t ∈ Clocked t := by
+theorem clocked_shifted (e : PlaneRay) (he : e.generated) (t d : ℝ) : shifted e he t d ∈ Clocked t d := by
   have hrec : ∀ s : ℝ, reciprocalDisk (initial e.η s) s (exteriorInverse (initial e.η s) s) :=
     fun s => ((he s).2.2.2 s le_rfl).2.1.1
-  have hpiece : ∀ q : ℝ, q ≤ t → initial (stopped e he t).1 q = initial e.η q := by
+  have hpiece : ∀ q : ℝ, q ≤ t → initial (shifted e he t d).1 q = initial e.η (q + d) := by
     intro q hq
     unfold initial
-    rw [show ((stopped e he t).1 : ℝ → ℂ) '' Iic q = e.η '' Iic q from
-      image_congr fun u hu => stopped_apply e he ((mem_Iic.1 hu).trans hq)]
+    rw [show ((shifted e he t d).1 : ℝ → ℂ) '' Iic q = (fun u => e.η (u + d)) '' Iic q from
+      image_congr fun u hu => shifted_apply e he ((mem_Iic.1 hu).trans hq),
+      ← image_image e.η (fun u => u + d), image_add_const_Iic]
   refine ⟨fun u => ?_, fun q hq => ?_⟩
-  · change e.η (min u t) = e.η (min (min u t) t)
+  · change e.η (min u t + d) = e.η (min (min u t) t + d)
     rw [min_assoc, min_self]
-  have hr : ∀ s : ℝ, s ≤ t → reciprocalDisk (piece s (stopped e he t) : Set ℂ) s
-      (exteriorInverse (piece s (stopped e he t) : Set ℂ) s) := by
-    intro s hs
-    change reciprocalDisk (initial (stopped e he t).1 s) s (exteriorInverse (initial (stopped e he t).1 s) s)
-    rw [hpiece s hs]
-    exact hrec s
-  have hmem : piece q (stopped e he t) ∈ N23_1.ExteriorHull := ⟨mem_insert _ _, q, hr q hq.le⟩
-  refine ⟨?_, (cap_eq hmem).trans (N27_1.hullCapacity_eq (hr q hq.le) (mem_insert _ _))⟩
+  have hr : reciprocalDisk (piece q (shifted e he t d) : Set ℂ) (q + d)
+      (exteriorInverse (piece q (shifted e he t d) : Set ℂ) (q + d)) := by
+    change reciprocalDisk (initial (shifted e he t d).1 q) (q + d)
+      (exteriorInverse (initial (shifted e he t d).1 q) (q + d))
+    rw [hpiece q hq.le]
+    exact hrec (q + d)
+  have hmem : piece q (shifted e he t d) ∈ N23_1.ExteriorHull := ⟨mem_insert _ _, q + d, hr⟩
+  refine ⟨?_, (cap_eq hmem).trans (N27_1.hullCapacity_eq hr (mem_insert _ _))⟩
   by_contra hno
   push Not at hno
-  have hzero : ∀ s : ℝ, s ≤ q → initial e.η s = {0} := by
+  have hζ : ∀ x : ℝ, x ≤ q → (shifted e he t d).1 x = 0 := by
+    have hcl : IsClosed {x : ℝ | (shifted e he t d).1 x = 0} :=
+      isClosed_eq (shifted e he t d).1.continuous continuous_const
+    intro x hx
+    have hsub : Iio (q : ℝ) ⊆ closure (Iio (q : ℝ) ∩ range ((↑) : ℚ → ℝ)) :=
+      Rat.denseRange_cast.open_subset_closure_inter isOpen_Iio
+    have h2 : closure (Iio (q : ℝ) ∩ range ((↑) : ℚ → ℝ)) ⊆ {x : ℝ | (shifted e he t d).1 x = 0} := by
+      refine hcl.closure_subset_iff.2 ?_
+      rintro _ ⟨hy, r, rfl⟩
+      exact hno r (le_of_lt hy)
+    have h3 := closure_mono (hsub.trans h2)
+    rw [closure_Iio, hcl.closure_eq] at h3
+    exact h3 hx
+  have hzero : ∀ s : ℝ, s ≤ q + d → initial e.η s = {0} := by
     intro s hs
-    have hz : ∀ x : ℝ, x ≤ q → e.η x = 0 := by
-      have hcl : IsClosed {x : ℝ | e.η x = 0} := isClosed_eq (continuous_of_generated he) continuous_const
+    have hz : ∀ x : ℝ, x ≤ q + d → e.η x = 0 := by
       intro x hx
-      have hsub : Iio (q : ℝ) ⊆ closure (Iio (q : ℝ) ∩ range ((↑) : ℚ → ℝ)) :=
-        Rat.denseRange_cast.open_subset_closure_inter isOpen_Iio
-      have h2 : closure (Iio (q : ℝ) ∩ range ((↑) : ℚ → ℝ)) ⊆ {x : ℝ | e.η x = 0} := by
-        refine hcl.closure_subset_iff.2 ?_
-        rintro _ ⟨hy, r, rfl⟩
-        have := hno r (le_of_lt hy)
-        rwa [stopped_apply e he ((le_of_lt hy).trans hq.le)] at this
-      have h3 := closure_mono (hsub.trans h2)
-      rw [closure_Iio, hcl.closure_eq] at h3
-      exact h3 hx
+      have h := hζ (x - d) (by linarith)
+      rwa [shifted_apply e he (show x - d ≤ t by linarith), sub_add_cancel] at h
     apply Subset.antisymm
     · rintro z (rfl | ⟨x, hx, rfl⟩)
       · rfl
       · exact hz x (le_trans hx hs)
     · rintro z rfl
       exact mem_insert _ _
-  have h1 : reciprocalDisk ({0} : Set ℂ) q (exteriorInverse (initial e.η q) q) := by
-    have := hrec q
-    rwa [hzero q le_rfl] at this ⊢
-  have h2 : reciprocalDisk ({0} : Set ℂ) ((q : ℝ) - 1) (exteriorInverse (initial e.η ((q : ℝ) - 1)) ((q : ℝ) - 1)) := by
-    have := hrec ((q : ℝ) - 1)
+  have h1 : reciprocalDisk ({0} : Set ℂ) (q + d) (exteriorInverse (initial e.η (q + d)) (q + d)) := by
+    have := hrec (q + d)
+    rwa [hzero _ le_rfl] at this ⊢
+  have h2 : reciprocalDisk ({0} : Set ℂ) (q + d - 1) (exteriorInverse (initial e.η (q + d - 1)) (q + d - 1)) := by
+    have := hrec (q + d - 1)
     rwa [hzero _ (by linarith)] at this ⊢
   have := N26_1.reciprocalDisk_time_unique (mem_singleton 0) h1 h2
   linarith
 
+/-- **A shorter initial piece is a Borel function of a longer one and its level**, the same function for every
+generated ray. -/
+theorem prefix_of_level (s : ℝ) :
+    ∃ f : Curve × ℝ → Curve, Measurable f ∧ ∀ e : PlaneRay, e.generated → ∀ T : ℝ, s ≤ T →
+      e.prefixTo s = f (e.prefixTo T, T) := by
+  haveI : StandardBorelSpace From0 := measurableSet_from0.standardBorel
+  haveI : StandardBorelSpace {x : From0 × ℝ | x.1 ∈ Clocked s x.2} := (measurableSet_clocked s).standardBorel
+  let F := fun x : {x : From0 × ℝ | x.1 ∈ Clocked s x.2} => (Curve.ofRaw (raw s x.1.1), x.1.2)
+  have hf : Measurable F :=
+    (CurveBorel.continuous_ofRaw.measurable.comp ((measurable_raw s).comp
+      (measurable_fst.comp measurable_subtype_coe))).prodMk (measurable_snd.comp measurable_subtype_coe)
+  have hinj : Function.Injective F := by
+    rintro ⟨⟨η, d⟩, hη⟩ ⟨⟨ζ, d'⟩, hζ⟩ h
+    have h1 : Curve.ofRaw (raw s η) = Curve.ofRaw (raw s ζ) := congrArg Prod.fst h
+    have h2 : d = d' := congrArg Prod.snd h
+    subst h2
+    obtain rfl := eq_of_curve_eq hη hζ h1
+    rfl
+  have hemb := hf.measurableEmbedding hinj
+  obtain ⟨G, hG, hcomp⟩ := hemb.exists_measurable_extend
+    (g := fun x : {x : From0 × ℝ | x.1 ∈ Clocked s x.2} => (x.1.1.1 : C(ℝ, ℂ)))
+    (measurable_subtype_coe.comp (measurable_fst.comp measurable_subtype_coe)) (fun _ => ⟨0⟩)
+  let S : C(ℝ, ℂ) × ℝ → C(ℝ, ℂ) := fun x => x.1.comp ⟨fun u => u - x.2, by fun_prop⟩
+  have hS : Continuous S := by
+    refine ContinuousMap.continuous_of_continuous_uncurry _ ?_
+    change Continuous fun y : (C(ℝ, ℂ) × ℝ) × ℝ => y.1.1 (y.2 - y.1.2)
+    exact continuous_eval.comp ((continuous_fst.comp continuous_fst).prodMk
+      (continuous_snd.sub (continuous_snd.comp continuous_fst)))
+  refine ⟨fun z => cut s (S (G (z.1, z.2 - s), z.2 - s)), (measurable_cut s).comp (hS.measurable.comp
+    ((hG.comp (measurable_fst.prodMk (measurable_snd.sub measurable_const))).prodMk
+      (measurable_snd.sub measurable_const))), fun e he T hsT => ?_⟩
+  set d := T - s with hd
+  set η := shifted e he s d with hη
+  let e' : PlaneRay := ⟨e.U, e.X, fun u => e.η (u + d)⟩
+  have hcur : Curve.ofRaw (raw s η) = e.prefixTo T := by
+    have h := cut_eq s e' η.1 η.2 (fun u hu => shifted_apply e he hu)
+    unfold cut at h
+    rw [dif_pos η.2] at h
+    refine h.trans (congrArg Curve.ofFun (funext fun τ => ?_))
+    change (if τ ≤ 0 then pt 0 else pt (e.η (s + Real.log τ + d))) =
+      if τ ≤ 0 then pt 0 else pt (e.η (T + Real.log τ))
+    rw [show s + Real.log τ + d = T + Real.log τ by rw [hd]; ring]
+  have hGe : G (e.prefixTo T, d) = η.1 := by
+    have h := congrFun hcomp ⟨(η, d), clocked_shifted e he s d⟩
+    rw [← hcur]
+    exact h
+  have hSη : ∀ u ≤ s, S (η.1, d) u = e.η u := by
+    intro u hu
+    change η.1 (u - d) = e.η u
+    rw [shifted_apply e he (show u - d ≤ s by linarith), sub_add_cancel]
+  have h0 : Tendsto (S (η.1, d)) atBot (𝓝 0) := by
+    refine ((he s).1).congr' ?_
+    filter_upwards [eventually_le_atBot s] with u hu
+    exact (hSη u hu).symm
+  change e.prefixTo s = cut s (S (G (e.prefixTo T, d), d))
+  rw [hGe]
+  exact (cut_eq s e _ h0 hSη).symm
+
 /-- **A shorter initial piece is a Borel function of a longer one**, the same function for every generated ray. -/
 theorem prefix_of_prefix {s t : ℝ} (hst : s ≤ t) :
     ∃ f : Curve → Curve, Measurable f ∧ ∀ e : PlaneRay, e.generated → e.prefixTo s = f (e.prefixTo t) := by
-  haveI : StandardBorelSpace From0 := measurableSet_from0.standardBorel
-  haveI : StandardBorelSpace (Clocked t) := (measurableSet_clocked t).standardBorel
-  have hf : Measurable fun η : Clocked t => Curve.ofRaw (raw t η.1) :=
-    CurveBorel.continuous_ofRaw.measurable.comp ((measurable_raw t).comp measurable_subtype_coe)
-  have hinj : Function.Injective fun η : Clocked t => Curve.ofRaw (raw t η.1) := fun η ζ h =>
-    Subtype.ext (eq_of_curve_eq η.2 ζ.2 h)
-  have hemb := hf.measurableEmbedding hinj
-  obtain ⟨G, hG, hcomp⟩ := hemb.exists_measurable_extend
-    (g := fun η : Clocked t => (η.1.1 : C(ℝ, ℂ)))
-    (measurable_subtype_coe.comp measurable_subtype_coe) (fun _ => ⟨0⟩)
-  refine ⟨fun B => cut s (G B), (measurable_cut s).comp hG, fun e he => ?_⟩
-  set η := stopped e he t with hη
-  have hcur : Curve.ofRaw (raw t η) = e.prefixTo t := by
-    have := cut_eq t e η.1 η.2 (fun u hu => stopped_apply e he hu)
-    unfold cut at this
-    rwa [dif_pos η.2] at this
-  have hGe : G (e.prefixTo t) = η.1 := by
-    have h := congrFun hcomp ⟨η, clocked_stopped e he t⟩
-    rw [← hcur]
-    exact h
-  change e.prefixTo s = cut s (G (e.prefixTo t))
-  rw [hGe]
-  exact (cut_eq s e η.1 η.2 (fun u hu => stopped_apply e he (hu.trans hst))).symm
+  obtain ⟨f, hf, h⟩ := prefix_of_level s
+  exact ⟨fun B => f (B, t), hf.comp (measurable_id.prodMk measurable_const), fun e he => h e he t hst⟩
 
 end IGBlueprint.Lib.N81_2Fin
 
+#print axioms IGBlueprint.Lib.N81_2Fin.prefix_of_level
 #print axioms IGBlueprint.Lib.N81_2Fin.prefix_of_prefix
