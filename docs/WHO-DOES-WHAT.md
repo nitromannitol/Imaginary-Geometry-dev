@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 22:13 US Eastern, by group L.
+Last change: 2026-12-22, 22:14 US Eastern, by group L.
 
 ## Rules
 
@@ -108,7 +108,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 69.3 | begun, paused for the moment |
 | 69.4 | in work; from 69.1 and 69.2 as hypotheses; 40.4 is proved |
 | 11.1 | proved on `main`; extension to the wider gates in work (issue, 12-23) |
-| 51.4 | proved in Lean in the agreed text from 35.3 and the first clause of 50.2, so it follows from 34.4; the field after the cut (`n51_4_field`) from 35.3 alone |
+| 51.4 | proved in Lean in the agreed text from 35.3 and the first clause of 50.2, so it follows from 34.4; also proved: almost surely exactly one pair encloses the lift (`n51_4_enc`), so the text is not empty; the field after the cut (`n51_4_field`) from 35.3 alone |
 | 56.1 | proved in Lean from the first clause of 46.3 |
 | 72.2 | corrected texts of 72.0, 72.1, 72.2, 72.8, 72.9, 72.11, 76.2 in work here (agreed on the issue, 12-22 22:07 ET); 72.2 first |
 | 56.2 | proved in Lean, no inputs (neither 53.1 nor 55.1 is needed); comes after your round |
@@ -117,6 +117,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 56.4 | in work; from 53.4, 55.1, 56.1, 56.2 |
 | 72.3 | in work; from 46.1, 53.1 and finished nodes |
 | 56.6 | in work; from 56.4 as a hypothesis, 56.2 is proved |
+| 56.11 | in work; from 55.1 |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
