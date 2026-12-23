@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 01:22 US Eastern, by group L.
+Last change: 2026-12-23, 01:25 US Eastern, by group L.
 
 ## Rules
 
@@ -131,8 +131,8 @@ this is a claim, not a merged proof. The transfer has started.
 | 71.5 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
 | 71.6 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
 | 71.7 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
-| 12.2 | in work: from 11.4 and seven steps, of which six are proved in Lean |
-| 13.5 | proved in Lean from 12.2 (only its second clause is used) |
+| 12.2 | finished in Lean except for its input 11.4; all seven steps are proved |
+| 13.5 | finished in Lean except for 11.4 (through 12.2) |
 | 71.4 | proved in Lean, no open inputs (53.5 and 71.1 are not needed); comes to `main` with our next transfer |
 | 71.3 | proved in Lean from one part of 66.3, so from 34.4, with the corrected `oppositeBank`; 70.2 and 71.1 are not needed |
 | 56.13 | proved in Lean, no open inputs; comes to `main` with our next transfer |
