@@ -1,0 +1,1408 @@
+import IGBlueprint.QScratch.MeansRoot
+import IGBlueprint.QScratch.HeldRoot
+import IGBlueprint.QScratch.MeansMeas
+import IGBlueprint.Lib.N11_1RepConvWord
+import IGBlueprint.Lib.N4_1CorrA
+import IGBlueprint.Lib.N79_1Standard
+import InteractingSLE.Spec.Exist.Param12LimitGiry
+import InteractingSLE.Foundations.Measure.AnalyticUniversal
+
+/-! Root of `means_flow` (w3), over the words of HeldMean.
+
+The held mean at a point is read in the chamber which covers it (`heldValue`); the mean off both paths is the held
+mean of the first path plus, in its chambers, `flowMean - mean` of the piece of the second (`pairValue false`).
+Proved here: `held_isHeldMean` from the single-valuedness, and `means_flow` from the named lemmas. Open:
+* `heldValue_unique`: one value at each point (chambers have disjoint images; the word fixes its mean).
+* `means_data`: Borel sets of good data with jointly measurable versions of the two means (`means_sets` is proved
+  from it, with the measurability of MeansMeas).
+* `cutPoint_measurable`: `Lib.N78_1CutMeas.cut_measurable`, proved, not importable beside the scratch statement files.
+* `held_takesRight`: the outer boundary values.
+* `held_harmonic`, `pair_harmonic`: field data (admissibility is proved, MeansAdm).
+* `pair_symm`: both descriptions of the mean off both paths agree (values of `flowMean` on both sides: group L).
+* `corr_cell`, `corr_off`: the correction in a cell of `Canon`, and none outside the cells.
+* `held_integrable`, `pair_integrable`: local integrability. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.E3
+open IGBlueprint.Lib.N78_1MeansMeas
+
+variable (p : PairParameters) (P : Measure DirectedPair)
+
+/-! ### The words -/
+
+def ChamberWord (I : AnnularCut) (A : Curve) (second : Bool) (D : Chamber) (v : Word) : Prop :=
+  (Disjoint (closure D.U) I.oneEdge ∧ v = I.word p second A D) ∨
+    ((closure D.U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A D v)
+
+/-- `y` is the value of the held mean at `x`, read in a chamber. -/
+def HeldValueAt (I : AnnularCut) (A : Curve) (second : Bool) (x : ℂ) (y : ℝ) : Prop :=
+  ∃ D ∈ I.disks A second, ∃ v : Word, ChamberWord p I A second D v ∧
+    ∃ τ : ℂ → ℝ, ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ ∧
+      ∃ ζ ∈ QuantumZipper.H, ∃ w : ℂ, pt w = D.chart (pt ζ) ∧ value (I.logPoint w) = x ∧
+        y = v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) +
+          AnnularCut.γ p * (I.diskLift w).im + chi p.q * I.diskTurn w
+
+def heldValue (I : AnnularCut) (A : Curve) (second : Bool) (x : ℂ) : ℝ :=
+  Classical.epsilon (HeldValueAt p I A second x)
+
+/-- The strip crossing `A` of the full path `F`, the `j`-th of the pair. -/
+def HeldCross (I : AnnularCut) (j : Bool) (F A : Curve) : Prop := HeldPath I A (!j) ∧ logCrossing I j F A
+
+def heldCross (I : AnnularCut) (j : Bool) (F : Curve) : Curve := Classical.epsilon (HeldCross I j F)
+
+/-- The heights of the outer edge on the closure of a chamber. -/
+def edgeHeights (I : AnnularCut) (D : Chamber) : Set ℝ :=
+  {y | pt ((I.modulus : ℂ) + y * Complex.I) ∈ closure D.U}
+
+/-- The chamber with a canonical leave: in the terminal chamber the middle of the outer edge on its closure
+(records with another leave are chambers too, and the chart depends on the leave). -/
+def canonLeave (I : AnnularCut) (D : Chamber) : Chamber :=
+  if Disjoint (closure D.U) I.oneEdge then D
+  else ⟨D.U, D.enter,
+    pt ((I.modulus : ℂ) + ((sInf (edgeHeights I D) + sSup (edgeHeights I D)) / 2 : ℝ) * Complex.I)⟩
+
+/-- `flowMean - mean` of the piece of the moving path `B` in the chamber of `A` which covers `x` and which `B`
+enters; 0 where there is none (the piece of a path which stays away from a chamber says nothing). -/
+def cellCorr (I : AnnularCut) (A : Curve) (second : Bool) (B : Curve) (x : ℂ) : ℝ :=
+  if h : ∃ D ∈ I.disks A second, x ∈ cellDomain I D ∧ (B.openTrace ∩ D.U).Nonempty then
+    let D := canonLeave I h.choose
+    let v := Classical.epsilon (ChamberWord p I A second D)
+    flowMean p.q v (cellPiece I D B) (cellCoord I D x) - v.mean p.q (cellCoord I D x)
+  else 0
+
+/-- The mean off both paths, described from the path `j`. -/
+def pairValue (I : AnnularCut) (j : Bool) (X : DirectedPair) (x : ℂ) : ℝ :=
+  heldValue p I (pr X j) (!j) x + cellCorr p I (pr X j) (!j) (pr X (!j)) x
+
+def meanHeld (G : Bool → Set Held) (j : Bool) (z : Held) : ℂ → ℝ :=
+  if z ∈ G j then heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j) else 0
+
+def meanPair (GP : Set (AnnularCut × DirectedPair)) (w : AnnularCut × DirectedPair) : ℂ → ℝ :=
+  if w ∈ GP then pairValue p w.1 false w.2 else 0
+
+/-! ### The open lemmas -/
+
+/-- The canonical record is a chamber: the edge heights of the terminal chamber are the segment between the
+finishes of the two lifts (of length `fullTurn`), so their middle is on its closure. -/
+theorem canonLeave_mem (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool) (hA : HeldPath I A second)
+    (D : Chamber) (hD : D ∈ I.disks A second) : canonLeave I D ∈ I.disks A second := by
+  sorry
+
+theorem heldValue_unique (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
+    (hA : HeldPath I A second) (x : ℂ) (y y' : ℝ) (h : HeldValueAt p I A second x y)
+    (h' : HeldValueAt p I A second x y') : y = y' := by
+  sorry
+
+/-- The point of the cut at a point of the strip is measurable in both (`Lib.N78_1CutMeas.cut_measurable`). -/
+theorem cutPoint_measurable : ∃ Pt : AnnularCut × ℂ → Sph, Measurable Pt ∧
+    ∀ I : AnnularCut, I.marked → ∀ t ∈ I.openStrip, Pt (I, t) = I.logPoint t := by
+  sorry
+
+/-- The chamber clauses fix the law of the moving path. So there are countably many success laws, and `means_dom`
+has its dominating measure for the pairs. -/
+theorem flowPart_unique (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
+    (hA : HeldPath I A second) (ν ν' : Measure Curve) [IsProbabilityMeasure ν] [IsProbabilityMeasure ν']
+    (h : FlowPart I p A second ν) (h' : FlowPart I p A second ν') : ν = ν' := by
+  sorry
+
+/-- The moving crossing passes through a fixed point of the strip only where the held crossing and its shift
+meet, and it misses a fixed point outside the region. -/
+theorem flowPart_misses (hp : p.good) (I : AnnularCut) (hI : I.marked) (second : Bool) (A : Curve)
+    (hA : HeldPath I A second) (ν : Measure Curve) [IsProbabilityMeasure ν] (h : FlowPart I p A second ν) :
+    (∀ ζ ∈ I.openStrip, ∀ᵐ B ∂ν, pt ζ ∈ B.trace → pt ζ ∈ A.trace ∧
+      pt (ζ - (if second then 1 else -1) * (fullTurn * Complex.I)) ∈ A.trace) ∧
+    (∀ x ∉ I.region, x ∉ I.fill → ∀ᵐ B ∂ν, x ∉ inRegion I B) := by
+  sorry
+
+theorem pair_harmonic (hp : p.good) (I : AnnularCut) (hI : I.marked) (X : DirectedPair) (hX : I.ordered X)
+    (h1 : pole ∉ X.1.trace) (h2 : pole ∉ X.2.trace) :
+    Harmonic (pairDomain (I, X)) (pairValue p I false X) := by
+  sorry
+
+theorem pair_harmonic_second (hp : p.good) (I : AnnularCut) (hI : I.marked) (X : DirectedPair) (hX : I.ordered X)
+    (h1 : pole ∉ X.1.trace) (h2 : pole ∉ X.2.trace) :
+    Harmonic (pairDomain (I, X)) (pairValue p I true X) := by
+  sorry
+
+/-- At `w`: if the flow law exists, the kernel gives it. -/
+def FlowAt (second : Bool) (K : Kernel (AnnularCut × Curve) Curve) (w : AnnularCut × Curve) : Prop :=
+  w.1.marked → HeldPath w.1 w.2 second →
+    (∃ ν : Measure Curve, IsProbabilityMeasure ν ∧ FlowPart w.1 p w.2 second ν) → FlowPart w.1 p w.2 second (K w)
+
+/-- Countably many success laws dominate all of them: the law of the sample is fixed by `J = P` and the experiment,
+and the modulus enters the trial only through the cut level. -/
+theorem success_dom (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) :
+    ∃ R : ℕ → Measure OuterTrial,
+      (∀ n, R n = 0 ∨ ∃ (J : Measure DirectedPair), J = P ∧ ∃ (e : Exp) (S : Source p J e) (D : ℝ),
+        AEMeasurable (S.trial δ u D) S.μ ∧ R n = onSuccess (S.R δ u D)) ∧
+      ∀ (J : Measure DirectedPair), (J = P) → ∀ (e : Exp) (S : Source p J e) (D : ℝ),
+        AEMeasurable (S.trial δ u D) S.μ → onSuccess (S.R δ u D) ≪ Measure.sum R := by
+  sorry
+
+/-- A crossing read in the region has the image of its points as trace. -/
+theorem trace_map_logPoint (J : AnnularCut) (hJ : J.marked) (c : Curve) (h1 : pole ∉ c.trace)
+    (h2 : c.trace ⊆ closure J.strip) : (c.map (J.logPoint ∘ value)).trace = inRegion J c := by
+  have hoe : IsOpenEmbedding pt := OnePoint.isOpenEmbedding_coe
+  set t : ℝ → ℂ := fun s => value (c.run s) with ht
+  have hmem : ∀ s ∈ unitInterval, c.run s ∈ c.trace := fun s hs => mem_image_of_mem _ hs
+  have hpt : ∀ s ∈ unitInterval, pt (t s) = c.run s := fun s hs => by
+    have h : c.run s ≠ pole := fun h => h1 (h ▸ hmem s hs)
+    obtain ⟨z, hz⟩ := OnePoint.ne_infty_iff_exists.1 h
+    change pt (value (c.run s)) = c.run s
+    rw [← hz]
+    rfl
+  have hcl : ∀ s ∈ unitInterval, t s ∈ closure J.openStrip := by
+    have e : pt ⁻¹' closure J.strip = closure J.openStrip := by
+      rw [hoe.isOpenMap.preimage_closure_eq_closure_preimage OnePoint.continuous_coe]
+      change closure (pt ⁻¹' (pt '' J.openStrip)) = _
+      rw [preimage_image_eq _ hoe.injective]
+    intro s hs
+    rw [← e]
+    change pt (t s) ∈ closure J.strip
+    rw [hpt s hs]
+    exact h2 (hmem s hs)
+  have htc : ContinuousOn t unitInterval := by
+    rw [hoe.isInducing.continuousOn_iff]
+    refine (IGBlueprint.Lib.N1_2.continuousOn_run c).congr fun s hs => ?_
+    exact hpt s hs
+  have hFc : ContinuousOn (fun s => J.logPoint (t s)) unitInterval :=
+    (continuousOn_logPoint J hJ).comp htc hcl
+  have e1 : (c.map (J.logPoint ∘ value)).trace = (fun s => J.logPoint (t s)) '' unitInterval :=
+    IGBlueprint.Lib.N30_2Trace.trace_ofFun hFc
+  rw [e1]
+  change _ = (fun s => J.logPoint (value s)) '' (c.run '' unitInterval)
+  rw [image_image]
+
+theorem part_trace_le (c : Curve) {a b : ℝ} (ha : a ∈ unitInterval) (hb : b ∈ unitInterval) :
+    (c.part a b).trace ⊆ c.trace := by
+  have hmaps : MapsTo (fun s : ℝ => a + (b - a) * s) unitInterval unitInterval := by
+    intro s hs
+    constructor
+    · nlinarith [ha.1, hb.1, hs.1, hs.2, mul_nonneg ha.1 (sub_nonneg.2 hs.2), mul_nonneg hb.1 hs.1]
+    · nlinarith [ha.2, hb.2, hs.1, hs.2, mul_le_mul_of_nonneg_right ha.2 (sub_nonneg.2 hs.2),
+        mul_le_mul_of_nonneg_right hb.2 hs.1]
+  have hc : ContinuousOn (fun s => c.run (a + (b - a) * s)) unitInterval :=
+    (IGBlueprint.Lib.N1_2.continuousOn_run c).comp (by fun_prop) hmaps
+  have e : (c.part a b).trace = (fun s => c.run (a + (b - a) * s)) '' unitInterval :=
+    IGBlueprint.Lib.N30_2Trace.trace_ofFun hc
+  rw [e]
+  rintro _ ⟨s, hs, rfl⟩
+  exact ⟨_, hmaps hs, rfl⟩
+
+theorem run_firstTime_point (c : Curve) (y : Sph) (h : y ∈ c.trace) : c.run (c.firstTime {y}) = y := by
+  set T : Set ℝ := {t ∈ unitInterval | c.run t ∈ ({y} : Set Sph)} with hT
+  have hne : T.Nonempty := by
+    obtain ⟨t, ht, rfl⟩ := h
+    exact ⟨t, ht, rfl⟩
+  have hcl : IsClosed T :=
+    (IGBlueprint.Lib.N1_2.continuousOn_run c).preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton
+  have hbdd : BddBelow T := ⟨0, fun t ht => ht.1.1⟩
+  have hm := hcl.csInf_mem hne hbdd
+  have e : c.firstTime {y} = sInf T := by
+    unfold Curve.firstTime
+    rw [← hT, csInf_insert hbdd hne]
+    exact min_eq_right hm.1.2
+  rw [e]
+  exact hm.2
+
+/-- After the crossing the full path only runs on its outer line, outside the region. -/
+theorem trace_inter_of_after (F A P : Curve) (R : Set Sph)
+    (hap : F.after (F.through {A.start}) = A.join (P.between A.finish pole)) (hfin : A.finish ∈ P.trace)
+    (hR : Disjoint R P.trace) (hb : (F.through {A.start}).trace ∩ R ⊆ A.trace) : F.trace ∩ R = A.trace ∩ R := by
+  have hft : ∀ (c : Curve) (y : Set Sph), c.firstTime y ∈ unitInterval := fun c y =>
+    IGBlueprint.Lib.N15_3G1Cut.firstTime_mem c y
+  have hB : (P.between A.finish pole).start = A.finish := by
+    unfold Curve.between
+    rw [IGBlueprint.Lib.N1_1J.part_start, run_firstTime_point P _ hfin]
+  have hBsub : (P.between A.finish pole).trace ⊆ P.trace := part_trace_le P (hft _ _) (hft _ _)
+  have hj : (A.join (P.between A.finish pole)).trace = A.trace ∪ (P.between A.finish pole).trace :=
+    IGBlueprint.Lib.N42_1JoinGeometry.trace_join hB.symm
+  have hF : F.trace = (F.through {A.start}).trace ∪ (F.after (F.through {A.start})).trace := by
+    have hex : ∃ c : Curve, ∃ t ∈ unitInterval, F.part 0 t = F.through {A.start} ∧ F.part t 1 = c :=
+      ⟨_, F.firstTime {A.start}, hft _ _, rfl, rfl⟩
+    obtain ⟨t, ht, h1, h2⟩ : ∃ t ∈ unitInterval, F.part 0 t = F.through {A.start} ∧
+        F.part t 1 = F.after (F.through {A.start}) := Classical.epsilon_spec hex
+    rw [← h1] at h2 ⊢
+    rw [← h2, IGBlueprint.Lib.N15_1.trace_part F le_rfl ht.1 ht.2,
+      IGBlueprint.Lib.N15_1.trace_part F ht.1 ht.2 le_rfl, ← image_union, Icc_union_Icc_eq_Icc ht.1 ht.2]
+    rfl
+  rw [hF, hap, hj]
+  ext y
+  constructor
+  · rintro ⟨h | h | h, hy⟩
+    · exact ⟨hb ⟨h, hy⟩, hy⟩
+    · exact ⟨h, hy⟩
+    · exact absurd (hBsub h) (disjoint_left.1 hR hy)
+  · rintro ⟨h, hy⟩
+    exact ⟨Or.inr (Or.inl h), hy⟩
+
+/-- The crossings of a success do not pass through `∞`. -/
+theorem trial_pole (e : Exp) (δ : Decor) (u D : ℝ) (x : DirectedPair) (γ : Ray × Ray) (v : ℝ)
+    (h : Succeeds e δ u D x γ) : pole ∉ (trialMap e δ u D x γ v).crossing.1.trace ∧
+      pole ∉ (trialMap e δ u D x γ v).crossing.2.trace := by
+  set k := cutLevel u D (obs e δ x γ) with hk
+  have hT : trialMap e δ u D x γ v = goodTrial e δ (cut (obs e δ x γ) x (u - (k : ℝ))) x γ v := by
+    unfold trialMap; rw [dif_pos h]
+  have hdeep : DeepCut u D (obs e δ x γ) x k := h.2
+  obtain ⟨-, ⟨-, -, hex, -, -⟩, -⟩ := hdeep
+  set I := cut (obs e δ x γ) x (u - (k : ℝ)) with hI
+  obtain ⟨-, -, -, -, -, -, hB₀⟩ : cutProp (obs e δ x γ) x (u - (k : ℝ)) I := Classical.epsilon_spec hex
+  have hB : crossProp I x (Classical.epsilon (crossProp I x)) := Classical.epsilon_spec hB₀
+  rw [hT]
+  exact ⟨hB.2.1, hB.2.2.1⟩
+
+/-- Before the crossing the full path does not enter the region (for the first path this is the stub, for the second
+the crossing starts at the base of the stub). -/
+theorem held_through (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) (j : Bool) :
+    ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true →
+      let x := S.trial δ u D ω
+      let A := (pr x.crossing j).map (x.data.logPoint ∘ value)
+      ((pr x.full j).through {A.start}).trace ∩ x.data.region ⊆ A.trace := by
+  sorry
+
+/-- The second path leaves the region of the observation on its own outer line (for the first path this is a clause of
+the good cut). -/
+theorem held_exit_snd (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) :
+    ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true →
+      let x := S.trial δ u D ω
+      x.full.2.run (x.full.2.firstTime (frontier x.data.outer.region)) ∈ x.data.outer.paths.2.trace := by
+  sorry
+
+/-- The crossing of the first path of a success ends on the first outer line. -/
+theorem trial_exit_fst (e : Exp) (δ : Decor) (u D : ℝ) (x : DirectedPair) (γ : Ray × Ray) (v : ℝ)
+    (h : Succeeds e δ u D x γ)
+    (hl : logCrossing (trialMap e δ u D x γ v).data false (trialMap e δ u D x γ v).full.1
+      (trialMap e δ u D x γ v).crossing.1) :
+    ((trialMap e δ u D x γ v).crossing.1.map ((trialMap e δ u D x γ v).data.logPoint ∘ value)).finish ∈
+      (trialMap e δ u D x γ v).data.outer.paths.1.trace := by
+  set k := cutLevel u D (obs e δ x γ) with hk
+  have hT : trialMap e δ u D x γ v = goodTrial e δ (cut (obs e δ x γ) x (u - (k : ℝ))) x γ v := by
+    unfold trialMap; rw [dif_pos h]
+  have hdeep : DeepCut u D (obs e δ x γ) x k := h.2
+  obtain ⟨-, ⟨-, -, hex, hon, -⟩, -⟩ := hdeep
+  set I := cut (obs e δ x γ) x (u - (k : ℝ)) with hI
+  obtain ⟨hIo, -⟩ : cutProp (obs e δ x γ) x (u - (k : ℝ)) I := Classical.epsilon_spec hex
+  rw [hT] at hl ⊢
+  change _ ∈ I.outer.paths.1.trace
+  change ((goodTrial e δ I x γ v).crossing.1.map (I.logPoint ∘ value)).finish ∈ _
+  have h1 := hl.1
+  change (goodTrial e δ I x γ v).crossing.1.map (I.logPoint ∘ value) =
+    x.1.part (x.1.firstTime {I.stub.finish}) (x.1.firstTime (frontier I.outer.region)) at h1
+  rw [h1, IGBlueprint.Lib.N1_1J.part_finish, hIo]
+  exact hon
+
+/-- Before the crossing the full path does not enter the region, and the crossing ends on its outer line. -/
+theorem held_before (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) (j : Bool) :
+    ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true →
+      let x := S.trial δ u D ω
+      let A := (pr x.crossing j).map (x.data.logPoint ∘ value)
+      A.finish ∈ (pr x.data.outer.paths j).trace ∧
+        ((pr x.full j).through {A.start}).trace ∩ x.data.region ⊆ A.trace := by
+  filter_upwards [goodOn_of_trueData p P hp hP δ ht J hJ e S,
+    held_through p P hp hP u hu δ hm ht J hJ e S D j, held_exit_snd p P hp hP u hu δ hm ht J hJ e S D]
+    with ω hG hth hex htst
+  have hS : Succeeds e δ u D (S.X ω) (S.Γ ω) := (trial_test _ _ _ _ _ _).1 htst
+  have hsucc : (S.trial δ u D ω).success :=
+    (trial_success_spec δ u D _ _ (S.U ω) (hG hS.1).1 hS).1
+  have hex := hex htst
+  refine ⟨?_, hth htst⟩
+  obtain ⟨-, -, -, -, -, -, -, hl1, hl2, -, -⟩ := hsucc
+  cases j
+  · exact trial_exit_fst e δ u D _ _ (S.U ω) hS hl1
+  · change _ ∈ (S.trial δ u D ω).data.outer.paths.2.trace
+    have h1 := hl2.1
+    change (S.trial δ u D ω).crossing.2.map ((S.trial δ u D ω).data.logPoint ∘ value) =
+      (S.trial δ u D ω).full.2.part
+        ((S.trial δ u D ω).full.2.firstTime {(S.trial δ u D ω).data.logPoint
+          ((S.trial δ u D ω).data.force * Complex.I)})
+        ((S.trial δ u D ω).full.2.firstTime (frontier (S.trial δ u D ω).data.outer.region)) at h1
+    change ((S.trial δ u D ω).crossing.2.map ((S.trial δ u D ω).data.logPoint ∘ value)).finish ∈ _
+    rw [h1, IGBlueprint.Lib.N1_1J.part_finish]
+    exact hex
+
+/-- In the region the full path of a success is its crossing. -/
+theorem held_trace (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) (j : Bool) :
+    ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true →
+      (pr (S.trial δ u D ω).full j).trace ∩ (S.trial δ u D ω).data.region =
+        inRegion (S.trial δ u D ω).data (pr (S.trial δ u D ω).crossing j) ∩ (S.trial δ u D ω).data.region := by
+  filter_upwards [goodOn_of_trueData p P hp hP δ ht J hJ e S,
+    held_before p P hp hP u hu δ hm ht J hJ e S D j] with ω hG hb htst
+  have hS : Succeeds e δ u D (S.X ω) (S.Γ ω) := (trial_test _ _ _ _ _ _).1 htst
+  have hsucc : (S.trial δ u D ω).success :=
+    (trial_success_spec δ u D _ _ (S.U ω) (hG hS.1).1 hS).1
+  have hpole : pole ∉ (S.trial δ u D ω).crossing.1.trace ∧ pole ∉ (S.trial δ u D ω).crossing.2.trace :=
+    trial_pole e δ u D _ _ (S.U ω) hS
+  have hb := hb htst
+  set x := S.trial δ u D ω with hx
+  obtain ⟨hobs, hmk, -, -, -, -, hcr, -, -, -, happ⟩ := hsucc
+  obtain ⟨hb1, hb2⟩ := hb
+  have hc : pole ∉ (pr x.crossing j).trace ∧ (pr x.crossing j).trace ⊆ closure x.data.strip := by
+    cases j
+    · exact ⟨hpole.1, (hcr.1.1 false).2.2.2.1⟩
+    · exact ⟨hpole.2, (hcr.1.1 true).2.2.2.1⟩
+  have hap : (pr x.full j).after ((pr x.full j).through
+        {((pr x.crossing j).map (x.data.logPoint ∘ value)).start}) =
+      ((pr x.crossing j).map (x.data.logPoint ∘ value)).join ((pr x.data.outer.paths j).between
+        ((pr x.crossing j).map (x.data.logPoint ∘ value)).finish pole) := by
+    rw [← hobs]
+    cases j
+    · exact happ.1.symm
+    · exact happ.2.symm
+  have hR : Disjoint x.data.region (pr x.data.outer.paths j).trace := by
+    refine disjoint_left.2 fun y hy h => ?_
+    have h' := connectedComponentIn_subset _ _ (show y ∈ x.data.outer.region from hy.1)
+    cases j
+    · exact h' (Or.inl h)
+    · exact h' (Or.inr h)
+  rw [trace_inter_of_after _ _ _ _ hap hb1 hR hb2, trace_map_logPoint _ hmk _ hc.1 hc.2]
+
+/-- Off the held crossing and the stubs the held mean is integrable: it is harmonic in the region, it is bounded
+near the outer edge in disk coordinates, and it is constant outside. -/
+theorem held_off_self (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
+    (hA : HeldPath I A second) : ∀ x : ℂ, pt x ∉ inRegion I A → pt x ∉ I.fill →
+      IntegrableAtFilter (heldValue p I A second) (𝓝 x) := by
+  sorry
+
+/-- The held means read from the two crossings of a success differ by a locally integrable function (their
+difference is the difference of the two chamber corrections). -/
+theorem held_diff (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) (j : Bool) :
+    ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true →
+      LocallyIntegrable (fun x =>
+        heldValue p (S.trial δ u D ω).data (pr (S.trial δ u D ω).crossing j) (!j) x -
+        heldValue p (S.trial δ u D ω).data (pr (S.trial δ u D ω).crossing (!j)) j x) := by
+  sorry
+
+/-- The held mean of a success is integrable near the stub. -/
+theorem held_stubs (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) (j : Bool) :
+    ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true → ∀ x : ℂ, pt x ∈ (S.trial δ u D ω).data.fill →
+      IntegrableAtFilter (heldValue p (S.trial δ u D ω).data (pr (S.trial δ u D ω).crossing j) (!j)) (𝓝 x) := by
+  sorry
+
+/-- The held mean of a success is locally integrable (turnings of the chambers). -/
+theorem held_locallyIntegrable (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) (j : Bool) :
+    ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true → ∀ A : Curve,
+      HeldCross (S.trial δ u D ω).data j (pr (S.trial δ u D ω).full j) A →
+        LocallyIntegrable (heldValue p (S.trial δ u D ω).data A (!j)) := by
+  sorry
+
+set_option synthInstance.maxSize 1000 in
+/-- The cuts form a standard Borel space (as in `N80_4MapAnalytic`, which cannot be imported here). -/
+theorem cut_standardQ : StandardBorelSpace AnnularCut := by
+  have ho : StandardBorelSpace OuterObservation :=
+    IGBlueprint.Lib.N79_1Std.standard_of_observed
+      (fun M : OuterObservation => (M.paths, M.receiverEnds, M.jumps, M.offsets, M.seeds, M.spots))
+      (fun x => ⟨x.1, x.2.1, x.2.2.1, x.2.2.2.1, x.2.2.2.2.1, x.2.2.2.2.2⟩) (fun _ => rfl) (fun _ => rfl)
+  exact IGBlueprint.Lib.N79_1Std.standard_of_observed
+    (fun I : AnnularCut => (I.outer, I.stub, I.time, I.modulus, I.driver, I.force))
+    (fun x => ⟨x.1, x.2.1, x.2.2.1, x.2.2.2.1, x.2.2.2.2.1, x.2.2.2.2.2⟩) (fun _ => rfl) (fun _ => rfl)
+
+set_option synthInstance.maxSize 1000 in
+theorem held_standard : StandardBorelSpace Held := by
+  have hc := cut_standardQ
+  have ho : StandardBorelSpace OuterObservation :=
+    IGBlueprint.Lib.N79_1Std.standard_of_observed
+      (fun M : OuterObservation => (M.paths, M.receiverEnds, M.jumps, M.offsets, M.seeds, M.spots))
+      (fun x => ⟨x.1, x.2.1, x.2.2.1, x.2.2.2.1, x.2.2.2.2.1, x.2.2.2.2.2⟩) (fun _ => rfl) (fun _ => rfl)
+  exact inferInstanceAs (StandardBorelSpace (OuterObservation × AnnularCut × Curve))
+
+/-- The crossing of a success is the one read from the held path (uniqueness of the lift). -/
+theorem seen_success (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) (hae : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) :
+    ∀ᵐ z ∂(onSuccess (S.R δ u D)).map (seenOf j), z.1.marked ∧ HeldPath z.1 z.2.2 (!j) ∧
+      heldCross z.1 j z.2.1 = z.2.2 := by
+  sorry
+
+/-- The held data of a success. -/
+theorem held_success (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) (hae : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) :
+    ∀ᵐ z ∂(onSuccess (S.R δ u D)).map (heldOf j), z.1 = z.2.1.outer ∧ z.2.1.marked ∧
+      HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2) ∧
+      z.2.2.trace ∩ z.2.1.region = inRegion z.2.1 (heldCross z.2.1 j z.2.2) ∩ z.2.1.region ∧
+      LocallyIntegrable (heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j)) := by
+  set T := hae.mk (S.trial δ u D) with hT
+  have hTm : Measurable T := hae.measurable_mk
+  have heq : S.trial δ u D =ᵐ[S.μ] T := hae.ae_eq_mk
+  have hbit : Measurable fun x : OuterTrial => x.test := by
+    have h : Measurable fun x : OuterTrial =>
+        (x.observation, x.data, x.auxiliary, x.crossing, x.full, x.field, x.test) := comap_measurable _
+    exact h.snd.snd.snd.snd.snd.snd
+  have htest : MeasurableSet {x : OuterTrial | x.test = true} := hbit (measurableSet_singleton true)
+  have e1 : (onSuccess (S.R δ u D)).map (heldOf j) =
+      (S.μ.restrict (T ⁻¹' {x | x.test = true})).map (heldOf j ∘ T) := by
+    unfold onSuccess Source.R
+    rw [Measure.map_congr heq, Measure.restrict_map hTm htest, Measure.map_map (measurable_heldOf j) hTm]
+  have hseen : ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true →
+      heldCross (S.trial δ u D ω).data j (pr (S.trial δ u D ω).full j) = pr (S.trial δ u D ω).crossing j := by
+    have h := seen_success p P hp hP u hu δ hm ht J hJ e S D hae j
+    have h2 : ∀ᵐ x ∂onSuccess (S.R δ u D), heldCross (seenOf j x).1 j (seenOf j x).2.1 = (seenOf j x).2.2 :=
+      (ae_of_ae_map (measurable_seenOf j).aemeasurable h).mono fun _ h => h.2.2
+    exact ae_of_ae_map hae ((ae_restrict_iff' htest).1 h2)
+  rw [e1]
+  have := held_standard
+  refine IGBlueprint.Lib.N78_1Transfer.ae_map_of_ae _ _ ((measurable_heldOf j).comp hTm) _ ?_
+  have hsT : MeasurableSet (T ⁻¹' {x : OuterTrial | x.test = true}) := hTm htest
+  rw [ae_restrict_iff' hsT]
+  filter_upwards [heq, goodOn_of_trueData p P hp hP δ ht J hJ e S,
+    held_trace p P hp hP u hu δ hm ht J hJ e S D j,
+    held_locallyIntegrable p P hp hP u hu δ hm ht J hJ e S D j, hseen] with ω hω hG htr hint hsee hω'
+  have htst : (S.trial δ u D ω).test = true := by rw [hω]; exact hω'
+  have hS : Succeeds e δ u D (S.X ω) (S.Γ ω) := (trial_test _ _ _ _ _ _).1 htst
+  have hsucc : (S.trial δ u D ω).success :=
+    (trial_success_spec δ u D _ _ (S.U ω) (hG hS.1).1 hS).1
+  have htr := htr htst
+  have hint := hint htst
+  have hsee := hsee htst
+  simp only [Function.comp_apply, ← hω]
+  set x := S.trial δ u D ω with hx
+  obtain ⟨ho, hmk, -, -, -, -, hcr, hl0, hl1, -⟩ := hsucc
+  show x.observation = x.data.outer ∧ x.data.marked ∧
+    HeldCross x.data j (pr x.full j) (heldCross x.data j (pr x.full j)) ∧
+    (pr x.full j).trace ∩ x.data.region =
+      inRegion x.data (heldCross x.data j (pr x.full j)) ∩ x.data.region ∧
+    LocallyIntegrable (heldValue p x.data (heldCross x.data j (pr x.full j)) (!j))
+  have hex : ∃ A, HeldCross x.data j (pr x.full j) A := by
+    cases j
+    · exact ⟨x.crossing.1, ⟨x.crossing.2, hcr.1⟩, hl0⟩
+    · exact ⟨x.crossing.2, ⟨x.crossing.1, hcr.1⟩, hl1⟩
+  have hA : HeldCross x.data j (pr x.full j) (heldCross x.data j (pr x.full j)) := Classical.epsilon_spec hex
+  exact ⟨ho, hmk, hA, hsee ▸ htr, hint _ hA⟩
+
+/-- The two paths of a success form good pairs. (`pole ∉` the moving path is no clause of `FlowPart`: it comes from
+the chain of chamber pieces, as in `flowPart_unique`.) -/
+theorem pair_success (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) (hae : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) (ρ : Measure Seen)
+    (κ : AnnularCut × Curve → Measure Curve) (hML : MovingLaw p (S.R δ u D) j ρ κ) :
+    ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) → ∀ᵐ B ∂κ (z.1, z.2.2),
+      z.1.marked ∧ z.1.ordered (pairAt j z.2.2 B) ∧ pole ∉ (pairAt j z.2.2 B).1.trace ∧
+        pole ∉ (pairAt j z.2.2 B).2.trace := by
+  sorry
+
+/-- The good pairs are measurable for every measure (they need not be Borel). -/
+theorem goodPairs_nullMeasurable (ν : Measure (AnnularCut × DirectedPair)) [SFinite ν] :
+    NullMeasurableSet {w : AnnularCut × DirectedPair | w.1.marked ∧ w.1.ordered w.2 ∧ pole ∉ w.2.1.trace ∧
+      pole ∉ w.2.2.trace} ν := by
+  sorry
+
+/-- The graph of the flow laws is analytic: the clauses of `FlowPart` are Borel in the cut, the held path and the
+law, up to the fields `G`, which are quantified over. -/
+theorem flowGraph_analytic (hp : p.good) (second : Bool) :
+    ∃ T : Set (((AnnularCut × Curve) × ProbabilityMeasure Curve) × ℝ), MeasurableSet T ∧
+      ∀ (w : AnnularCut × Curve) (ν : ProbabilityMeasure Curve), (∃ r, ((w, ν), r) ∈ T) ↔
+        w.1.marked ∧ HeldPath w.1 w.2 second ∧ FlowPart w.1 p w.2 second (ν : Measure Curve) := by
+  sorry
+
+/-- The flow law can be chosen measurably in the cut and the held crossing (analytic graph, one value). -/
+theorem flowPart_kernel (hp : p.good) (second : Bool) (τ : Measure (AnnularCut × Curve)) [SFinite τ] :
+    ∃ K : Kernel (AnnularCut × Curve) Curve, IsMarkovKernel K ∧ ∀ᵐ w ∂τ, w.1.marked →
+      HeldPath w.1 w.2 second → (∃ ν : Measure Curve, IsProbabilityMeasure ν ∧ FlowPart w.1 p w.2 second ν) →
+        FlowPart w.1 p w.2 second (K w) := by
+  classical
+  have := cut_standardQ
+  obtain ⟨T, hT, hTG⟩ := flowGraph_analytic p hp second
+  set G : AnnularCut × Curve → ProbabilityMeasure Curve → Prop := fun w ν =>
+    w.1.marked ∧ HeldPath w.1 w.2 second ∧ FlowPart w.1 p w.2 second (ν : Measure Curve) with hG
+  have an : ∀ U : Set (ProbabilityMeasure Curve), MeasurableSet U →
+      NullMeasurableSet {w | ∃ ν ∈ U, G w ν} τ := by
+    intro U hU
+    obtain ⟨tW, hbW, hpW⟩ := (inferInstance : StandardBorelSpace (AnnularCut × Curve)).polish
+    obtain ⟨tM, hbM, hpM⟩ := (inferInstance : StandardBorelSpace (ProbabilityMeasure Curve)).polish
+    have h : {w | ∃ ν ∈ U, G w ν} = (fun x => x.1.1) '' (T ∩ (fun x => x.1.2) ⁻¹' U) := by
+      ext w
+      constructor
+      · rintro ⟨ν, hν, h⟩
+        obtain ⟨r, hr⟩ := (hTG w ν).2 h
+        exact ⟨((w, ν), r), ⟨hr, hν⟩, rfl⟩
+      · rintro ⟨⟨⟨w', ν⟩, r⟩, ⟨hr, hν⟩, rfl⟩
+        exact ⟨ν, hν, (hTG w' ν).1 ⟨r, hr⟩⟩
+    rw [h]
+    have hm : MeasurableSet (T ∩ (fun x => x.1.2) ⁻¹' U) := hT.inter ((measurable_snd.comp measurable_fst) hU)
+    exact InteractingSLE.analyticSet_nullMeasurableSet_of_sFinite
+      (hm.analyticSet.image_of_continuous (continuous_fst.comp continuous_fst)) τ
+  have hE : NullMeasurableSet {w | ∃ ν, G w ν} τ := by
+    simpa using an univ MeasurableSet.univ
+  set ν0 : ProbabilityMeasure Curve := ⟨Measure.dirac (Curve.const pole), inferInstance⟩
+  set f : AnnularCut × Curve → ProbabilityMeasure Curve := fun w =>
+    if h : ∃ ν, G w ν then h.choose else ν0 with hfd
+  have hf : NullMeasurable f τ := by
+    intro U hU
+    have h : f ⁻¹' U = {w | ∃ ν ∈ U, G w ν} ∪ ({w | ∃ ν, G w ν}ᶜ ∩ {_w | ν0 ∈ U}) := by
+      ext w
+      by_cases h : ∃ ν, G w ν
+      · have hc := h.choose_spec
+        have huni : ∀ ν, G w ν → ν = h.choose := fun ν hν =>
+          Subtype.ext (flowPart_unique p hp w.1 hν.1 w.2 second hν.2.1 ν h.choose hν.2.2 hc.2.2)
+        have hfw : f w = h.choose := dif_pos h
+        constructor
+        · intro hw
+          rw [mem_preimage, hfw] at hw
+          exact Or.inl ⟨_, hw, hc⟩
+        · rintro (⟨ν, hν, hGν⟩ | ⟨hn, -⟩)
+          · rw [mem_preimage, hfw, ← huni ν hGν]
+            exact hν
+          · exact absurd h hn
+      · have hfw : f w = ν0 := dif_neg h
+        constructor
+        · intro hw
+          rw [mem_preimage, hfw] at hw
+          exact Or.inr ⟨h, hw⟩
+        · rintro (⟨ν, -, hGν⟩ | ⟨-, hw⟩)
+          · exact absurd ⟨ν, hGν⟩ h
+          · rw [mem_preimage, hfw]
+            exact hw
+    rw [h]
+    exact (an U hU).union (hE.compl.inter (MeasurableSet.const _).nullMeasurableSet)
+  have hfa : AEMeasurable f τ := hf.aemeasurable
+  obtain ⟨g, hg, hfg⟩ := hfa
+  have hgm : Measurable fun w => (g w : Measure Curve) := measurable_subtype_coe.comp hg
+  refine ⟨⟨fun w => (g w : Measure Curve), hgm⟩, ⟨fun w => (g w).2⟩, ?_⟩
+  filter_upwards [hfg] with w hw hm hA hex
+  have h : ∃ ν, G w ν := by
+    obtain ⟨ν, hν, hF⟩ := hex
+    exact ⟨⟨ν, hν⟩, hm, hA, hF⟩
+  show FlowPart w.1 p w.2 second (g w : Measure Curve)
+  rw [← hw, show f w = h.choose from dif_pos h]
+  exact h.choose_spec.2.2
+
+/-- Measures which dominate the success laws, concentrated on good data. The success outcomes of all sources and
+all moduli are among countably many forms (the experiment, the cut level). -/
+theorem means_dom (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) :
+    ∃ (M : Bool → Measure Held) (MP : Measure (AnnularCut × DirectedPair)),
+      (∀ j, SFinite (M j)) ∧ SFinite MP ∧
+      (∀ j, ∀ᵐ z ∂M j, z.1 = z.2.1.outer ∧ z.2.1.marked ∧
+        HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2) ∧
+        z.2.2.trace ∩ z.2.1.region = inRegion z.2.1 (heldCross z.2.1 j z.2.2) ∩ z.2.1.region ∧
+        LocallyIntegrable (heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j))) ∧
+      (∀ᵐ w ∂MP, w.1.marked ∧ w.1.ordered w.2 ∧ pole ∉ w.2.1.trace ∧ pole ∉ w.2.2.trace) ∧
+      ∀ (J : Measure DirectedPair), (J = P) → ∀ (e : Exp) (S : Source p J e) (D : ℝ),
+        AEMeasurable (S.trial δ u D) S.μ → ∀ j : Bool,
+          (onSuccess (S.R δ u D)).map (heldOf j) ≪ M j ∧
+          ∀ (ρ : Measure Seen) (κ : AnnularCut × Curve → Measure Curve), MovingLaw p (S.R δ u D) j ρ κ →
+            (∀ N : Set Held, M j N = 0 → ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+              (z.1.outer, z.1, z.2.1) ∉ N) ∧
+            (∀ N : Set (AnnularCut × DirectedPair), MP N = 0 → ∀ᵐ z ∂ρ,
+              0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+                ∀ᵐ B ∂κ (z.1, z.2.2), (z.1, pairAt j z.2.2 B) ∉ N) ∧
+            ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) → heldCross z.1 j z.2.1 = z.2.2 := by
+  obtain ⟨R, hR, hdom⟩ := success_dom p P hp hP u hu δ hm ht
+  have hfin : ∀ n, IsFiniteMeasure (R n) := by
+    intro n
+    rcases hR n with h | ⟨J, -, e, S, D, -, h⟩
+    · rw [h]
+      infer_instance
+    · rw [h]
+      unfold onSuccess Source.R
+      infer_instance
+  have hw : ∀ j : Bool, Measurable fun x : OuterTrial => (x.data, pr x.crossing j) := fun j =>
+    measurable_trial_data.prodMk ((measurable_pr j).comp measurable_trial_crossing)
+  set τ : Bool → Measure (AnnularCut × Curve) := fun j =>
+    (Measure.sum R).map fun x => (x.data, pr x.crossing j) with hτ
+  have hτs : ∀ j, SFinite (τ j) := fun j => by rw [hτ]; infer_instance
+  have hK := fun j => flowPart_kernel p hp (!j) (τ j)
+  choose K hKm hKF using hK
+  have hf : ∀ j : Bool, Measurable fun a : (AnnularCut × Curve) × Curve => (a.1.1, pairAt j a.1.2 a.2) := by
+    intro j
+    refine (measurable_fst.comp measurable_fst).prodMk ?_
+    cases j
+    · exact (measurable_snd.comp measurable_fst).prodMk measurable_snd
+    · exact measurable_snd.prodMk (measurable_snd.comp measurable_fst)
+  set μ0 : Bool → Measure (AnnularCut × DirectedPair) := fun j =>
+    (τ j ⊗ₘ K j).map fun a => (a.1.1, pairAt j a.1.2 a.2) with hμ0
+  have hμ0s : ∀ j, SFinite (μ0 j) := fun j => by
+    have := hτs j
+    have := hKm j
+    rw [hμ0]
+    infer_instance
+  set G0 : Set (AnnularCut × DirectedPair) := {w | w.1.marked ∧ w.1.ordered w.2 ∧ pole ∉ w.2.1.trace ∧
+    pole ∉ w.2.2.trace} with hG0
+  have hG0n : NullMeasurableSet G0 (μ0 false + μ0 true) := by
+    have := hμ0s false
+    have := hμ0s true
+    exact goodPairs_nullMeasurable _
+  obtain ⟨GP, hGP, hGPm, hGPe⟩ := hG0n.exists_measurable_subset_ae_eq
+  set μ : Bool → Measure (AnnularCut × DirectedPair) := fun j => (μ0 j).restrict GP with hμ
+  have hμs : ∀ j, SFinite (μ j) := fun j => by
+    have := hμ0s j
+    rw [hμ]
+    infer_instance
+  have hfacts : ∀ n (j : Bool), ∀ᵐ z ∂(R n).map (heldOf j), z.1 = z.2.1.outer ∧ z.2.1.marked ∧
+      HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2) ∧
+      z.2.2.trace ∩ z.2.1.region = inRegion z.2.1 (heldCross z.2.1 j z.2.2) ∩ z.2.1.region ∧
+      LocallyIntegrable (heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j)) := by
+    intro n j
+    rcases hR n with h | ⟨J, hJ, e, S, D, hae, h⟩
+    · rw [h, Measure.map_zero]
+      simp
+    · rw [h]
+      exact held_success p P hp hP u hu δ hm ht J hJ e S D hae j
+  refine ⟨fun j => (Measure.sum R).map (heldOf j), μ false + μ true, fun j => inferInstance, ?_, ?_, ?_, ?_⟩
+  · have := hμs false
+    have := hμs true
+    infer_instance
+  · intro j
+    dsimp only
+    rw [Measure.map_sum (measurable_heldOf j).aemeasurable, Measure.ae_sum_iff]
+    exact fun n => hfacts n j
+  · have h : ∀ j, ∀ᵐ w ∂μ j, w.1.marked ∧ w.1.ordered w.2 ∧ pole ∉ w.2.1.trace ∧ pole ∉ w.2.2.trace :=
+      fun j => (ae_restrict_mem hGPm).mono fun w hw => hGP hw
+    rw [ae_add_measure_iff]
+    exact ⟨h false, h true⟩
+  intro J hJ e S D hae j
+  have hsucc := hdom J hJ e S D hae
+  refine ⟨hsucc.map (measurable_heldOf j), fun ρ κ hML => ?_⟩
+  set g : Seen → ℝ≥0∞ := fun z => κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) with hg
+  have hproj : Measurable fun z : Seen => (z.1, z.2.2) := measurable_fst.prodMk (measurable_snd.comp measurable_snd)
+  have hgm : AEMeasurable g ρ := by
+    have h := (Measure.measurable_coe MeasurableSet.univ).comp_aemeasurable hML.2.2.1
+    refine (h.comp_measurable hproj).congr (Eventually.of_forall fun z => ?_)
+    simp [hg, Function.comp]
+  have hseen : (onSuccess (S.R δ u D)).map (seenOf j) = ρ.withDensity g := by
+    refine Measure.ext fun A hA => ?_
+    rw [Measure.map_apply (measurable_seenOf j) hA, withDensity_apply _ hA, onSuccess,
+      Measure.restrict_apply ((measurable_seenOf j) hA)]
+    have h := hML.2.2.2.1 A univ hA MeasurableSet.univ
+    simp only [mem_univ, and_true, univ_inter] at h
+    exact h
+  have down : ∀ Q : Seen → Prop, (∀ᵐ z ∂(onSuccess (S.R δ u D)).map (seenOf j), Q z) →
+      ∀ᵐ z ∂ρ, g z ≠ 0 → Q z := fun Q hQ => (ae_withDensity_iff' hgm).1 (hseen ▸ hQ)
+  have hQ := down _ (seen_success p P hp hP u hu δ hm ht J hJ e S D hae j)
+  have hflow := ae_of_ae_map hproj.aemeasurable hML.2.2.2.2
+  have hker : ∀ᵐ z ∂ρ, g z ≠ 0 → FlowAt p (!j) (K j) (z.1, z.2.2) := by
+    refine down _ ?_
+    refine ae_of_ae_map (f := fun z : Seen => (z.1, z.2.2)) hproj.aemeasurable ?_
+    rw [Measure.map_map hproj (measurable_seenOf j)]
+    exact ((hsucc.map (hw j)).ae_le (hKF j))
+  have huniq : ∀ᵐ z ∂ρ, g z ≠ 0 → K j (z.1, z.2.2) = κ (z.1, z.2.2) := by
+    filter_upwards [hQ, hflow, hker] with z h1 h2 h3 hz
+    obtain ⟨hI, hA, -⟩ := h1 hz
+    have hF : FlowPart z.1 p z.2.2 (!j) (κ (z.1, z.2.2)) := h2 (pos_iff_ne_zero.2 hz)
+    have hprob := hML.2.1 (z.1, z.2.2)
+    have hKF' := h3 hz hI hA ⟨_, hprob, hF⟩
+    have := hKm j
+    exact flowPart_unique p hp z.1 hI z.2.2 (!j) hA _ _ hKF' hF
+  refine ⟨fun N hN => ?_, fun N hN => ?_, ?_⟩
+  · have hN' := measure_toMeasurable (μ := (Measure.sum R).map (heldOf j)) N
+    rw [hN] at hN'
+    have h1 : ∀ᵐ y ∂(onSuccess (S.R δ u D)).map (heldOf j),
+        y ∉ toMeasurable ((Measure.sum R).map (heldOf j)) N :=
+      (hsucc.map (measurable_heldOf j)).ae_le (measure_eq_zero_iff_ae_notMem.1 hN')
+    have h2 := ae_of_ae_map (measurable_heldOf j).aemeasurable h1
+    have h3 := ae_of_ae_map (measurable_heldOf j).aemeasurable
+      (held_success p P hp hP u hu δ hm ht J hJ e S D hae j)
+    have h4 : ∀ᵐ z ∂(onSuccess (S.R δ u D)).map (seenOf j),
+        (z.1.outer, z.1, z.2.1) ∉ toMeasurable ((Measure.sum R).map (heldOf j)) N := by
+      have hm' : Measurable fun z : Seen => (z.1.outer, z.1, z.2.1) :=
+        (measurable_outer.comp measurable_fst).prodMk
+          (measurable_fst.prodMk (measurable_fst.comp measurable_snd))
+      rw [ae_map_iff (measurable_seenOf j).aemeasurable]
+      swap
+      · exact (hm' (measurableSet_toMeasurable _ _)).compl
+      filter_upwards [h2, h3] with x hx hx3
+      have e1 : heldOf j x = (x.data.outer, x.data, pr x.full j) := by
+        have : x.observation = x.data.outer := hx3.1
+        show (x.observation, x.data, pr x.full j) = _
+        rw [this]
+      rw [e1] at hx
+      exact hx
+    filter_upwards [down _ h4] with z hz hpos h
+    exact hz (pos_iff_ne_zero.1 hpos) (subset_toMeasurable _ _ h)
+  · have trans : ∀ N' : Set (AnnularCut × DirectedPair), MeasurableSet N' → μ0 j N' = 0 →
+        ∀ᵐ z ∂ρ, g z ≠ 0 → ∀ᵐ B ∂κ (z.1, z.2.2), (z.1, pairAt j z.2.2 B) ∉ N' := by
+      intro N' hN'm hN'
+      rw [hμ0] at hN'
+      rw [Measure.map_apply (hf j) hN'm] at hN'
+      have := hτs j
+      have := hKm j
+      rw [Measure.compProd_apply ((hf j) hN'm),
+        lintegral_eq_zero_iff (Kernel.measurable_kernel_prodMk_left ((hf j) hN'm))] at hN'
+      have h1 : ∀ᵐ z ∂ρ, g z ≠ 0 → K j (z.1, z.2.2)
+          (Prod.mk (z.1, z.2.2) ⁻¹' ((fun a => (a.1.1, pairAt j a.1.2 a.2)) ⁻¹' N')) = 0 := by
+        refine down _ ?_
+        refine ae_of_ae_map (f := fun z : Seen => (z.1, z.2.2)) (p := fun w => K j w
+          (Prod.mk w ⁻¹' ((fun a => (a.1.1, pairAt j a.1.2 a.2)) ⁻¹' N')) = 0) hproj.aemeasurable ?_
+        rw [Measure.map_map hproj (measurable_seenOf j)]
+        exact (hsucc.map (hw j)).ae_le hN'
+      filter_upwards [h1, huniq] with z h1 h2 hz
+      have h4 := h1 hz
+      rw [h2 hz] at h4
+      filter_upwards [measure_eq_zero_iff_ae_notMem.1 h4] with B hB
+      exact hB
+    have hNj : μ j N = 0 := by
+      cases j
+      · exact (le_zero_iff.1 (le_trans (Measure.le_add_right le_rfl _) hN.le))
+      · exact (le_zero_iff.1 (le_trans (Measure.le_add_left le_rfl _) hN.le))
+    set N' := toMeasurable (μ j) N with hN'd
+    have hN'm : MeasurableSet N' := measurableSet_toMeasurable _ _
+    have hN' : μ0 j (N' ∩ GP) = 0 := by
+      rw [← Measure.restrict_apply hN'm]
+      show μ j N' = 0
+      rw [hN'd, measure_toMeasurable, hNj]
+    set Bad := toMeasurable (μ0 false + μ0 true) (G0 \ GP) with hBadd
+    have hBad : μ0 j Bad = 0 := by
+      have h : (μ0 false + μ0 true) Bad = 0 := by
+        rw [hBadd, measure_toMeasurable]
+        exact (ae_eq_set.1 hGPe).2
+      cases j
+      · exact (le_zero_iff.1 (le_trans (Measure.le_add_right le_rfl _) h.le))
+      · exact (le_zero_iff.1 (le_trans (Measure.le_add_left le_rfl _) h.le))
+    filter_upwards [trans _ (hN'm.inter hGPm) hN', trans _ (measurableSet_toMeasurable _ _) hBad,
+      pair_success p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML] with z h1 h2 h3 hpos
+    have hz : g z ≠ 0 := pos_iff_ne_zero.1 hpos
+    filter_upwards [h1 hz, h2 hz, h3 hpos] with B hB1 hB2 hB3 h
+    have hBG : (z.1, pairAt j z.2.2 B) ∈ GP := by
+      by_contra hc
+      exact hB2 (subset_toMeasurable _ _ ⟨hB3, hc⟩)
+    exact hB1 ⟨subset_toMeasurable _ _ h, hBG⟩
+  · filter_upwards [hQ] with z hz hpos
+    exact (hz (pos_iff_ne_zero.1 hpos)).2.2
+
+/-- The held mean is measurable in the data and the point, for every law of good data (no Borel set is needed). -/
+theorem held_aemeasurable (hp : p.good) (j : Bool) (M : Measure Held) [SFinite M]
+    (h : ∀ᵐ z ∂M, z.2.1.marked ∧ HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2)) :
+    AEMeasurable (fun w : Held × ℂ => heldValue p w.1.2.1 (heldCross w.1.2.1 j w.1.2.2) (!j) w.2)
+      (M.prod volume) := by
+  sorry
+
+/-- The mean off both paths is measurable in the data and the point, for every law of good data. (The records of the
+terminal chamber must give one value of `flowMean - mean`: `corr_cell`.) -/
+theorem pair_aemeasurable (hp : p.good) (M : Measure (AnnularCut × DirectedPair)) [SFinite M]
+    (h : ∀ᵐ w ∂M, w.1.marked ∧ w.1.ordered w.2 ∧ pole ∉ w.2.1.trace ∧ pole ∉ w.2.2.trace) :
+    AEMeasurable (fun w : (AnnularCut × DirectedPair) × ℂ => pairValue p w.1.1 false w.1.2 w.2)
+      (M.prod volume) := by
+  sorry
+
+/-- The good data, as Borel sets with jointly measurable versions of the two means, and the success outcomes are in
+them. -/
+theorem means_data (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) :
+    ∃ (G : Bool → Set Held) (GP : Set (AnnularCut × DirectedPair)) (f : Bool → Held × ℂ → ℝ)
+      (fP : (AnnularCut × DirectedPair) × ℂ → ℝ),
+      (∀ j, MeasurableSet (G j)) ∧ MeasurableSet GP ∧ (∀ j, Measurable (f j)) ∧ Measurable fP ∧
+      (∀ j, ∀ z ∈ G j, z.1 = z.2.1.outer ∧ z.2.1.marked ∧
+        HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2) ∧
+        z.2.2.trace ∩ z.2.1.region = inRegion z.2.1 (heldCross z.2.1 j z.2.2) ∩ z.2.1.region ∧
+        heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j) =ᵐ[volume] fun x => f j (z, x)) ∧
+      (∀ w ∈ GP, w.1.marked ∧ w.1.ordered w.2 ∧ pole ∉ w.2.1.trace ∧ pole ∉ w.2.2.trace ∧
+        pairValue p w.1 false w.2 =ᵐ[volume] fun x => fP (w, x)) ∧
+      ∀ (J : Measure DirectedPair), (J = P) → ∀ (e : Exp) (S : Source p J e) (D : ℝ),
+        AEMeasurable (S.trial δ u D) S.μ → ∀ j : Bool,
+          (∀ᵐ y ∂(onSuccess (S.R δ u D)).map (heldOf j), y ∈ G j ∧
+            LocallyIntegrable (heldValue p y.2.1 (heldCross y.2.1 j y.2.2) (!j))) ∧
+          ∀ (ρ : Measure Seen) (κ : AnnularCut × Curve → Measure Curve), MovingLaw p (S.R δ u D) j ρ κ →
+            ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+              (z.1.outer, z.1, z.2.1) ∈ G j ∧ heldCross z.1 j z.2.1 = z.2.2 ∧
+                ∀ᵐ B ∂κ (z.1, z.2.2), (z.1, pairAt j z.2.2 B) ∈ GP := by
+  obtain ⟨M, MP, hM, hMP, hMG, hMPG, H⟩ := means_dom p P hp hP u hu δ hm ht
+  have hF := fun j => held_aemeasurable p hp j (M j) ((hMG j).mono fun z hz => ⟨hz.2.1, hz.2.2.1⟩)
+  have hFP := pair_aemeasurable p hp MP hMPG
+  have conull : ∀ {α : Type} [MeasurableSpace α] (μ : Measure α) (Q : α → Prop), (∀ᵐ z ∂μ, Q z) →
+      ∃ G : Set α, MeasurableSet G ∧ μ Gᶜ = 0 ∧ ∀ z ∈ G, Q z := by
+    intro α _ μ Q h
+    refine ⟨(toMeasurable μ {z | ¬ Q z})ᶜ, (measurableSet_toMeasurable _ _).compl, ?_, fun z hz => ?_⟩
+    · rw [compl_compl, measure_toMeasurable]
+      exact ae_iff.1 h
+    · exact not_not.1 fun hn => hz (subset_toMeasurable _ _ hn)
+  have hG := fun j => conull (M j) _ ((hMG j).and (Measure.ae_ae_of_ae_prod (hF j).ae_eq_mk))
+  have hGP := conull MP _ (hMPG.and (Measure.ae_ae_of_ae_prod hFP.ae_eq_mk))
+  choose G hGm hG0 hGf using hG
+  obtain ⟨GP, hGPm, hGP0, hGPf⟩ := hGP
+  refine ⟨G, GP, fun j => (hF j).mk _, hFP.mk _, hGm, hGPm, fun j => (hF j).measurable_mk, hFP.measurable_mk,
+    fun j z hz => ?_, fun w hw => ?_, fun J hJ e S D hae j => ?_⟩
+  · obtain ⟨⟨h1, h2, h3, h4, -⟩, h5⟩ := hGf j z hz
+    exact ⟨h1, h2, h3, h4, h5⟩
+  · obtain ⟨⟨h1, h2, h3, h4⟩, h5⟩ := hGPf w hw
+    exact ⟨h1, h2, h3, h4, h5⟩
+  obtain ⟨hac, hmv⟩ := H J hJ e S D hae j
+  refine ⟨?_, fun ρ κ hML => ?_⟩
+  · have : ∀ᵐ y ∂(onSuccess (S.R δ u D)).map (heldOf j), y ∈ G j := ae_iff.2 (hac (hG0 j))
+    exact this.mono fun y hy => ⟨hy, (hGf j y hy).1.2.2.2.2⟩
+  obtain ⟨h1, h2, h3⟩ := hmv ρ κ hML
+  filter_upwards [h1 _ (hG0 j), h2 _ hGP0, h3] with z hz1 hz2 hz3 hpos
+  exact ⟨not_not.1 (hz1 hpos), hz3 hpos, (hz2 hpos).mono fun B hB => not_not.1 hB⟩
+
+section Moving
+
+variable (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+  (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+  (S : Source p J e) (D : ℝ) (hae : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) (ρ : Measure Seen)
+  (κ : AnnularCut × Curve → Measure Curve) (hML : MovingLaw p (S.R δ u D) j ρ κ)
+include hp hP hu hm ht hJ hae hML
+
+theorem held_integrable : ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+    LocallyIntegrable (heldValue p z.1 z.2.2 (!j)) := by
+  sorry
+
+/-- Off the pair domain the two descriptions agree almost everywhere (no chamber, or a null trace). -/
+theorem pair_agree_off : ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+    ∀ᵐ B ∂κ (z.1, z.2.2), ∀ᵐ x ∂(volume : Measure ℂ), x ∉ pairDomain (z.1, pairAt j z.2.2 B) →
+      pairValue p z.1 false (pairAt j z.2.2 B) x = pairValue p z.1 true (pairAt j z.2.2 B) x := by
+  sorry
+
+/-- Reciprocity: in each component the two descriptions have the same boundary values. (The turning of either order
+has no boundary limit: identify the two turnings first, then take limits.) -/
+theorem pair_agree_boundary : ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+    ∀ᵐ B ∂κ (z.1, z.2.2), ∀ w ∈ pairDomain (z.1, pairAt j z.2.2 B), ∃ φ : ℂ → ℂ,
+      QuantumZipper.K3.IsConformalOnto φ QuantumZipper.H
+        (connectedComponentIn (pairDomain (z.1, pairAt j z.2.2 B)) w) ∧
+      (∃ C : ℝ, ∀ ζ ∈ QuantumZipper.H, |pairValue p z.1 false (pairAt j z.2.2 B) (φ ζ) -
+        pairValue p z.1 true (pairAt j z.2.2 B) (φ ζ)| ≤ C) ∧
+      ∃ E : Finset ℝ, ∀ x : ℝ, x ∉ E → Tendsto (fun ζ => pairValue p z.1 false (pairAt j z.2.2 B) (φ ζ) -
+        pairValue p z.1 true (pairAt j z.2.2 B) (φ ζ)) (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 0) := by
+  sorry
+
+/-- The two descriptions agree. -/
+theorem pair_symm : ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+    ∀ᵐ B ∂κ (z.1, z.2.2), ∀ᵐ x ∂(volume : Measure ℂ),
+      pairValue p z.1 false (pairAt j z.2.2 B) x = pairValue p z.1 j (pairAt j z.2.2 B) x := by
+  cases hj : j
+  · exact Eventually.of_forall fun z _ => Eventually.of_forall fun B => Eventually.of_forall fun x => rfl
+  rw [← hj]
+  obtain ⟨G, GP, f, fP, hGm, hGPm, hf, hfP, hG, hGP, H⟩ := means_data p P hp hP u hu δ hm ht
+  filter_upwards [(H J hJ e S D hae j).2 ρ κ hML, pair_agree_off p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML,
+    pair_agree_boundary p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML] with z hz hoff hbd hpos
+  obtain ⟨hzG, -, hzP⟩ := hz hpos
+  have hI : z.1.marked := (hG j _ hzG).2.1
+  filter_upwards [hzP, hoff hpos, hbd hpos] with B hB hoffB hbdB
+  obtain ⟨-, hX, h1, h2, -⟩ := hGP _ hB
+  filter_upwards [hoffB] with x hx
+  by_cases hxV : x ∈ pairDomain (z.1, pairAt j z.2.2 B)
+  swap
+  · rw [hx hxV, hj]
+  obtain ⟨φ, hφ, ⟨C, hC⟩, E, hE⟩ := hbdB x hxV
+  have hu0 := pair_harmonic p hp z.1 hI _ hX h1 h2
+  have hu1 := pair_harmonic_second p hp z.1 hI _ hX h1 h2
+  have hmem : x ∈ φ '' QuantumZipper.H := by
+    rw [hφ.image_eq]
+    exact mem_connectedComponentIn hxV
+  obtain ⟨ζ, hζ, hζx⟩ := hmem
+  have hmaps : ∀ z' ∈ QuantumZipper.H, φ z' ∈ pairDomain (z.1, pairAt j z.2.2 B) := fun z' hz' =>
+    connectedComponentIn_subset _ _ (hφ.image_eq ▸ mem_image_of_mem φ hz')
+  have hharm : InnerProductSpace.HarmonicOnNhd (fun ζ => pairValue p z.1 false (pairAt j z.2.2 B) (φ ζ) -
+      pairValue p z.1 true (pairAt j z.2.2 B) (φ ζ)) QuantumZipper.H := fun z' hz' =>
+    IGBlueprint.Lib.N4_1.harmonicAt_comp
+      (m := fun x => pairValue p z.1 false (pairAt j z.2.2 B) x - pairValue p z.1 true (pairAt j z.2.2 B) x)
+      ((hu0 _ (hmaps z' hz')).sub (hu1 _ (hmaps z' hz'))) (hφ.diffOn.analyticAt (hφ.isOpen.mem_nhds hz'))
+  have h0 := IGBlueprint.Lib.N11_1Rep.abs_le_of_data (E := E) (g := fun _ => 0) (M := 0) hharm hC hE
+    (fun _ => by simp) ζ hζ
+  rw [hj]
+  have h3 := abs_nonpos_iff.1 h0
+  rw [hζx, hj] at h3
+  exact sub_eq_zero.1 h3
+
+end Moving
+
+/-! ### The values on the outer edge -/
+
+/-- The covering of the outer edge reads one turn of the disc per turn of the strip. -/
+theorem strip_periodic (I : AnnularCut) (hI : I.marked) (n : ℤ) (w : ℂ) (hw : w ∈ I.openStrip) :
+    I.diskLift (deck n w) = I.diskLift w + fullTurn * n * Complex.I ∧ I.diskTurn (deck n w) = I.diskTurn w := by
+  sorry
+
+/-- Near a point of the outer edge off the full path, one translate of the half disc lies in one chamber, which
+reaches the edge. -/
+theorem edge_chamber (I : AnnularCut) (hI : I.marked) (j : Bool) (F A : Curve) (hA : HeldCross I j F A) (y : ℝ)
+    (hy : ∀ᶠ w in 𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I), I.logPoint w ∈ I.region \ F.trace) :
+    ∃ n : ℤ, ∃ D ∈ I.disks A (!j), (closure D.U ∩ I.oneEdge).Nonempty ∧ ∃ g : ℂ → ℂ,
+      ∀ᶠ w in 𝓝[I.openStrip] ((I.modulus : ℂ) + (y - fullTurn * n : ℝ) * Complex.I),
+        g w ∈ QuantumZipper.H ∧ D.chart (pt (g w)) = pt w := by
+  sorry
+
+theorem terminalWord_exists (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
+    (hA : HeldPath I A second) (D : Chamber) (hD : D ∈ I.disks A second)
+    (hE : (closure D.U ∩ I.oneEdge).Nonempty) : ∃ v, I.terminalWord p second A D v := by
+  sorry
+
+/-- The limit on the outer edge of the chamber formula, in the terminal chamber. -/
+theorem terminal_limit (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
+    (hA : HeldPath I A second) (D : Chamber) (hD : D ∈ I.disks A second)
+    (hE : (closure D.U ∩ I.oneEdge).Nonempty) (v : Word) (hv : I.terminalWord p second A D v) (τ : ℂ → ℝ)
+    (hτ : ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ) (y : ℝ)
+    (hy : y - fullTurn * (⌊y / fullTurn⌋ : ℤ) ∉ I.rightBank.changes) (g : ℂ → ℂ)
+    (hg : ∀ᶠ w in 𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I),
+      g w ∈ QuantumZipper.H ∧ D.chart (pt (g w)) = pt w) :
+    Tendsto (fun w => v.mean p.q (g w) + chi p.q * τ (g w) - (if second then p.d else 0))
+      (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I)) (𝓝 (I.rightHeight p y)) := by
+  sorry
+
+theorem held_takesRight (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool) (F A : Curve)
+    (hA : HeldCross I j F A) :
+    I.takesRight p {w | I.logPoint w ∈ I.region \ F.trace}
+      (fun w => heldValue p I A (!j) (value (I.logPoint w)) - AnnularCut.γ p * (I.diskLift w).im -
+        chi p.q * I.diskTurn w) := by
+  intro y hy hnear
+  obtain ⟨n, D, hD, hE, g, hg⟩ := edge_chamber I hI j F A hA y hnear
+  have hT : fullTurn ≠ 0 := by
+    have := Real.pi_pos
+    unfold fullTurn; positivity
+  set y' : ℝ := y - fullTurn * n with hy'
+  have hfl : ⌊y' / fullTurn⌋ = ⌊y / fullTurn⌋ - n := by
+    rw [show y' / fullTurn = y / fullTurn - n by rw [hy']; field_simp, Int.floor_sub_intCast]
+  have hmod : y' - fullTurn * (⌊y' / fullTurn⌋ : ℤ) = y - fullTurn * (⌊y / fullTurn⌋ : ℤ) := by
+    rw [hfl, hy']; push_cast; ring
+  have hrh : I.rightHeight p y' = I.rightHeight p y + n * p.r := by
+    unfold AnnularCut.rightHeight
+    simp only [hmod]
+    rw [hfl]; push_cast; ring
+  obtain ⟨v, hv⟩ := terminalWord_exists p hp I hI A (!j) hA.1 D hD hE
+  obtain ⟨τ, hτ⟩ := chartTurn_exists p hp I hI A (!j) hA.1 D hD
+  have lim := terminal_limit p hp I hI A (!j) hA.1 D hD hE v hv τ hτ y' (hmod ▸ hy) g hg
+  have hshift : Tendsto (deck (-n)) (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I))
+      (𝓝[I.openStrip] ((I.modulus : ℂ) + y' * Complex.I)) := by
+    have e : deck (-n) ((I.modulus : ℂ) + y * Complex.I) = (I.modulus : ℂ) + y' * Complex.I := by
+      rw [deck, hy']; push_cast; ring
+    rw [← e]
+    refine ContinuousWithinAt.tendsto_nhdsWithin ?_ fun w hw => ?_
+    · exact (continuous_id.add continuous_const).continuousWithinAt
+    · simpa [AnnularCut.openStrip, deck] using hw
+  have h := (lim.comp hshift).sub_const ((n : ℝ) * p.r)
+  rw [show I.rightHeight p y' - n * p.r = I.rightHeight p y by rw [hrh]; ring] at h
+  refine h.congr' ?_
+  filter_upwards [hshift.eventually hg, self_mem_nhdsWithin] with w hw hwS
+  set w' := deck (-n) w with hw'
+  have hw'S : w' ∈ I.openStrip := by simpa [hw', AnnularCut.openStrip, deck] using hwS
+  have hww : w = deck n w' := by rw [hw', deck, deck]; push_cast; ring
+  have hlp : I.logPoint w' = I.logPoint w := by
+    have : Complex.exp (w' - (I.modulus : ℂ)) = Complex.exp (w - (I.modulus : ℂ)) := by
+      rw [show w' - (I.modulus : ℂ) = (w - I.modulus) + ((-n : ℤ) : ℂ) * (2 * π * Complex.I) by
+        rw [hw', deck, fullTurn]; push_cast; ring]
+      exact Complex.exp_periodic.int_mul (-n) _
+    unfold AnnularCut.logPoint
+    rw [this]
+  have hval : HeldValueAt p I A (!j) (value (I.logPoint w))
+      (v.mean p.q (g w') + chi p.q * τ (g w') - (if (!j) = true then p.d else 0) +
+        AnnularCut.γ p * (I.diskLift w').im + chi p.q * I.diskTurn w') :=
+    ⟨D, hD, v, Or.inr ⟨hE, hv⟩, τ, hτ, g w', hw.1, w', hw.2.symm, by rw [hlp], rfl⟩
+  have hhv : heldValue p I A (!j) (value (I.logPoint w)) = _ :=
+    heldValue_unique p hp I hI A (!j) hA.1 _ _ _ (Classical.epsilon_spec ⟨_, hval⟩) hval
+  obtain ⟨h1, h2⟩ := strip_periodic I hI n w' hw'S
+  rw [← hww] at h1 h2
+  have him : (I.diskLift w).im = (I.diskLift w').im + fullTurn * n := by
+    rw [h1]; simp
+  have hγ : AnnularCut.γ p * (fullTurn * n) = n * p.r := by
+    unfold AnnularCut.γ; field_simp
+  simp only [Function.comp]
+  rw [hhv, him, h2, mul_add, hγ]
+  ring
+
+theorem held_harmonic (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool) (F A : Curve)
+    (hA : HeldCross I j F A) (o : OuterObservation) :
+    Harmonic (heldDomain (o, I, F)) (heldValue p I A (!j)) := by
+  sorry
+
+
+
+
+theorem corr_cell (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
+    (hA : HeldPath I A second) {V : Set ℂ} {W : Curve → Set ℂ} {ν : Measure Curve} (C : Cells p.q V W ν)
+    (ch : C.ι → Chamber) (hC : Canon I p A second C ch) :
+    ∀ᵐ B ∂ν, ∀ i, ∀ᵐ x ∂volume.restrict (C.U i), cellCorr p I A second B x =
+      flowMean p.q (C.w i) (cellPiece I (ch i) B) (C.g i x) - (C.w i).mean p.q (C.g i x) := by
+  sorry
+
+theorem corr_off (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool) (F A : Curve)
+    (hA : HeldCross I j F A) (hF : F.trace ∩ I.region = inRegion I A ∩ I.region) (o : OuterObservation)
+    {ν : Measure Curve} (C : Cells p.q (heldDomain (o, I, F)) (fun B => pairDomain (I, pairAt j A B)) ν)
+    (ch : C.ι → Chamber) (hC : Canon I p A (!j) C ch) :
+    ∀ᵐ B ∂ν, ∀ᵐ x ∂(volume : Measure ℂ), x ∉ ⋃ i, C.U i → cellCorr p I A (!j) B x = 0 := by
+  sorry
+
+/-! ### The correction is locally integrable -/
+
+/-- The second moment of the change of the mean by the curve: the martingale's quadratic variation is the fall of the
+log conformal radius, and the conformal radius at the end is at least the distance to the curve and the line.
+(`flowMean - mean` is read in a measurable version.) -/
+theorem flowMean_sq_log (q : ℝ) (hq : q ∈ Ioo (0 : ℝ) 4) (M : ℝ) : ∃ K : ℝ≥0, ∀ w : Word, w.ready →
+    (∀ s r, |w.cum s r| ≤ M) → ∀ S : Set Sph, IsClosed S → ∃ N : Curve × ℂ → ℝ, Measurable N ∧
+      (∀ᵐ c ∂(paired q w).map (fun x => x.1.through S), ∀ᵐ z ∂volume.restrict QuantumZipper.H,
+        N (c, z) = flowMean q w c z - w.mean q z) ∧
+      ∀ z ∈ QuantumZipper.H,
+        ∫⁻ c, ENNReal.ofReal (N (c, z) ^ 2) ∂(paired q w).map (fun x => x.1.through S) ≤
+          K + ∫⁻ c, ENNReal.ofReal (Real.log (z.im / Metric.infDist z (pt ⁻¹' c.trace)))
+            ∂(paired q w).map (fun x => x.1.through S) := by
+  sorry
+
+/-- The uniform interior one-point estimate, for any number of force points with bounded cumulative weights. -/
+theorem flowLine_one_point (q : ℝ) (hq : q ∈ Ioo (0 : ℝ) 4) (M : ℝ) : ∃ K : ℝ≥0, ∀ w : Word, w.ready →
+    (∀ s r, |w.cum s r| ≤ M) → ∀ S : Set Sph, IsClosed S → ∀ z ∈ QuantumZipper.H,
+      ∫⁻ c, ENNReal.ofReal (Real.log (z.im / Metric.infDist z (pt ⁻¹' c.trace)))
+        ∂(paired q w).map (fun x => x.1.through S) ≤ K := by
+  sorry
+
+/-- Winding of the flow line: the change of the mean by the curve has a second moment bounded at all points,
+uniformly over the words with bounded cumulative weights. -/
+theorem flowMean_sq (q : ℝ) (hq : q ∈ Ioo (0 : ℝ) 4) (M : ℝ) : ∃ K : ℝ≥0, ∀ w : Word, w.ready →
+    (∀ s r, |w.cum s r| ≤ M) → ∀ S : Set Sph, IsClosed S → ∃ N : Curve × ℂ → ℝ, Measurable N ∧
+      (∀ᵐ c ∂(paired q w).map (fun x => x.1.through S), ∀ᵐ z ∂volume.restrict QuantumZipper.H,
+        N (c, z) = flowMean q w c z - w.mean q z) ∧
+      ∀ z ∈ QuantumZipper.H,
+        ∫⁻ c, ENNReal.ofReal (N (c, z) ^ 2) ∂(paired q w).map (fun x => x.1.through S) ≤ K := by
+  obtain ⟨K1, h1⟩ := flowMean_sq_log q hq M
+  obtain ⟨K2, h2⟩ := flowLine_one_point q hq M
+  refine ⟨K1 + K2, fun w hw hM S hS => ?_⟩
+  obtain ⟨N, hN, hae, hb⟩ := h1 w hw hM S hS
+  refine ⟨N, hN, hae, fun z hz => (hb z hz).trans ?_⟩
+  rw [ENNReal.coe_add]
+  gcongr
+  exact h2 w hw hM S hS z hz
+
+/-- The words of the chambers of one held path have bounded cumulative weights. -/
+theorem chamberWord_cum_bound (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
+    (hA : HeldPath I A second) : ∃ M : ℝ, ∀ D ∈ I.disks A second, ∀ v : Word,
+      ChamberWord p I A second D v → ∀ s r, |v.cum s r| ≤ M := by
+  sorry
+
+/-- A function which in every cell is read from the piece of the moving path through a kernel with bounded second
+moments, and vanishes off the cells, is almost surely locally integrable. -/
+theorem cells_locallyIntegrable {q : ℝ} {V : Set ℂ} {W : Curve → Set ℂ} {ν : Measure Curve}
+    [IsProbabilityMeasure ν] (C : Cells q V W ν) (f : Curve → ℂ → ℝ) (N : C.ι → Curve × ℂ → ℝ)
+    (hN : ∀ i, Measurable (N i)) (K : ℝ≥0)
+    (hK : ∀ i, ∀ z ∈ QuantumZipper.H, ∫⁻ c, ENNReal.ofReal (N i (c, z) ^ 2) ∂ν.map (C.X i) ≤ K)
+    (hf : ∀ᵐ B ∂ν, (∀ i, ∀ᵐ x ∂volume.restrict (C.U i), f B x = N i (C.X i B, C.g i x)) ∧
+      ∀ᵐ x ∂(volume : Measure ℂ), x ∉ ⋃ i, C.U i → f B x = 0) :
+    ∀ᵐ B ∂ν, LocallyIntegrable (f B) := by
+  have := C.countable
+  have hg : ∀ i, Measurable ((C.U i).indicator (C.g i)) := fun i => by
+    rw [← Set.piecewise_eq_indicator]
+    exact ContinuousOn.measurable_piecewise (C.hg i).diffOn.continuousOn continuousOn_const
+      (C.isOpen i).measurableSet
+  set F : C.ι → Curve × ℂ → ℝ := fun i => (Prod.snd ⁻¹' C.U i).indicator
+    fun a => N i (C.X i a.1, (C.U i).indicator (C.g i) a.2) with hFdef
+  have hF : ∀ i, Measurable (F i) := fun i =>
+    ((hN i).comp (((C.meas i).comp measurable_fst).prodMk ((hg i).comp measurable_snd))).indicator
+      (measurable_snd (C.isOpen i).measurableSet)
+  set G : Curve × ℂ → ℝ := fun a =>
+    (∑' i, ENNReal.ofReal (F i a)).toReal - (∑' i, ENNReal.ofReal (-F i a)).toReal with hGdef
+  have hG : Measurable G :=
+    (Measurable.ennreal_tsum fun i => (hF i).ennreal_ofReal).ennreal_toReal.sub
+      (Measurable.ennreal_tsum fun i => (hF i).neg.ennreal_ofReal).ennreal_toReal
+  have hin : ∀ i (B : Curve) (x : ℂ), x ∈ C.U i → G (B, x) = N i (C.X i B, C.g i x) ∧
+      ∑' k, ENNReal.ofReal (F k (B, x) ^ 2) = ENNReal.ofReal (N i (C.X i B, C.g i x) ^ 2) := by
+    intro i B x hx
+    have h0 : ∀ k, k ≠ i → F k (B, x) = 0 := fun k hk =>
+      indicator_of_notMem (show (B, x) ∉ Prod.snd ⁻¹' C.U k from
+        fun h => Set.disjoint_left.1 (C.disj hk) h hx) _
+    have h1 : F i (B, x) = N i (C.X i B, C.g i x) := by
+      simp only [hFdef]
+      rw [indicator_of_mem (show (B, x) ∈ Prod.snd ⁻¹' C.U i from hx), indicator_of_mem hx]
+    refine ⟨?_, ?_⟩
+    · simp only [hGdef]
+      rw [tsum_eq_single i fun k hk => by rw [h0 k hk, ENNReal.ofReal_zero],
+        tsum_eq_single i fun k hk => by rw [h0 k hk, neg_zero, ENNReal.ofReal_zero], h1,
+        ENNReal.toReal_ofReal', ENNReal.toReal_ofReal', max_zero_sub_eq_self]
+    · rw [tsum_eq_single i fun k hk => by rw [h0 k hk]; simp, h1]
+  have hout : ∀ (B : Curve) (x : ℂ), x ∉ ⋃ i, C.U i → G (B, x) = 0 ∧
+      ∑' k, ENNReal.ofReal (F k (B, x) ^ 2) = 0 := by
+    intro B x hx
+    have h0 : ∀ k, F k (B, x) = 0 := fun k =>
+      indicator_of_notMem (show (B, x) ∉ Prod.snd ⁻¹' C.U k from fun h => hx (mem_iUnion.2 ⟨k, h⟩)) _
+    exact ⟨by simp [hGdef, h0], by simp [h0]⟩
+  have hsq : ∀ a : Curve × ℂ, ENNReal.ofReal (G a ^ 2) = ∑' k, ENNReal.ofReal (F k a ^ 2) := by
+    rintro ⟨B, x⟩
+    by_cases hx : x ∈ ⋃ i, C.U i
+    · obtain ⟨i, hi⟩ := mem_iUnion.1 hx
+      rw [(hin i B x hi).1, (hin i B x hi).2]
+    · rw [(hout B x hx).1, (hout B x hx).2]
+      simp
+  have hbound : ∀ x : ℂ, ∫⁻ B, ENNReal.ofReal (G (B, x) ^ 2) ∂ν ≤ K := by
+    intro x
+    by_cases hx : x ∈ ⋃ i, C.U i
+    · obtain ⟨i, hi⟩ := mem_iUnion.1 hx
+      have hgx : C.g i x ∈ QuantumZipper.H := (C.hg i).image_eq ▸ mem_image_of_mem _ hi
+      simp_rw [(hin i _ x hi).1]
+      rw [← lintegral_map (f := fun c => ENNReal.ofReal (N i (c, C.g i x) ^ 2))
+        ((hN i).comp (measurable_id.prodMk measurable_const) |>.pow_const 2).ennreal_ofReal (C.meas i)]
+      exact hK i _ hgx
+    · simp [fun B => (hout B x hx).1]
+  have hfin : ∀ n : ℕ, ∀ᵐ B ∂ν,
+      ∫⁻ x in Metric.closedBall (0 : ℂ) n, ENNReal.ofReal (G (B, x) ^ 2) < ∞ := by
+    intro n
+    have hm : Measurable fun a : Curve × ℂ => ENNReal.ofReal (G a ^ 2) := (hG.pow_const 2).ennreal_ofReal
+    refine ae_lt_top hm.lintegral_prod_right' (ne_of_lt ?_)
+    rw [lintegral_lintegral_swap hm.aemeasurable]
+    calc ∫⁻ x in Metric.closedBall (0 : ℂ) n, ∫⁻ B, ENNReal.ofReal (G (B, x) ^ 2) ∂ν
+        ≤ ∫⁻ _ in Metric.closedBall (0 : ℂ) n, (K : ℝ≥0∞) := lintegral_mono fun x => hbound x
+      _ < ∞ := by
+        rw [setLIntegral_const]
+        exact ENNReal.mul_lt_top ENNReal.coe_lt_top measure_closedBall_lt_top
+  filter_upwards [ae_all_iff.2 hfin, hf] with B hB hfB
+  have hfG : f B =ᵐ[volume] fun x => G (B, x) := by
+    have h1 : ∀ᵐ x ∂(volume : Measure ℂ), ∀ i, x ∈ C.U i → f B x = N i (C.X i B, C.g i x) :=
+      ae_all_iff.2 fun i => (ae_restrict_iff' (C.isOpen i).measurableSet).1 (hfB.1 i)
+    filter_upwards [h1, hfB.2] with x h1x h2x
+    by_cases hx : x ∈ ⋃ i, C.U i
+    · obtain ⟨i, hi⟩ := mem_iUnion.1 hx
+      rw [h1x i hi, (hin i B x hi).1]
+    · rw [h2x hx, (hout B x hx).1]
+  have hGB : Measurable fun x => G (B, x) := hG.comp measurable_prodMk_left
+  refine locallyIntegrable_iff.2 fun k hk => ?_
+  obtain ⟨R, hR⟩ := hk.isBounded.subset_closedBall (0 : ℂ)
+  obtain ⟨n, hn⟩ := exists_nat_ge R
+  refine IntegrableOn.mono_set ?_ (hR.trans (Metric.closedBall_subset_closedBall hn))
+  refine Integrable.congr ?_ (ae_restrict_of_ae hfG.symm)
+  have : IsFiniteMeasure (volume.restrict (Metric.closedBall (0 : ℂ) n)) :=
+    isFiniteMeasure_restrict.2 measure_closedBall_lt_top.ne
+  have h2 : Integrable (fun x => G (B, x) ^ 2) (volume.restrict (Metric.closedBall (0 : ℂ) n)) :=
+    ⟨(hGB.pow_const 2).aestronglyMeasurable,
+      (hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun x => sq_nonneg _)).2 (hB n)⟩
+  refine ((integrable_const (1 : ℝ)).add h2).mono' hGB.aestronglyMeasurable
+    (Eventually.of_forall fun x => ?_)
+  change ‖G (B, x)‖ ≤ 1 + G (B, x) ^ 2
+  rw [Real.norm_eq_abs]
+  nlinarith [sq_nonneg (|G (B, x)| - 1), sq_abs (G (B, x))]
+
+/-- A property of almost every point of the half plane holds at the chart of almost every point of a cell. -/
+theorem ae_chart {q : ℝ} {V : Set ℂ} {W : Curve → Set ℂ} {ν : Measure Curve} (C : Cells q V W ν) (i : C.ι)
+    (P : ℂ → Prop) (h : ∀ᵐ z ∂volume.restrict QuantumZipper.H, P z) :
+    ∀ᵐ x ∂volume.restrict (C.U i), P (C.g i x) := by
+  have hH : MeasurableSet QuantumZipper.H := (isOpen_lt continuous_const Complex.continuous_im).measurableSet
+  rw [ae_restrict_iff' hH, ae_iff] at h
+  rw [ae_restrict_iff' (C.isOpen i).measurableSet, ae_iff]
+  refine measure_mono_null (t := C.f i '' {z | ¬ (z ∈ QuantumZipper.H → P z)}) (fun x hx => ?_) ?_
+  · obtain ⟨hxU, hxP⟩ := Classical.not_imp.1 hx
+    exact ⟨C.g i x, fun h' => hxP (h' ((C.hg i).image_eq ▸ mem_image_of_mem _ hxU)), C.fg i x hxU⟩
+  · refine addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero volume ?_ h
+    exact ((C.hf i).diffOn.restrictScalars ℝ).mono fun z hz => (Classical.not_imp.1 hz).1
+
+section Moving2
+
+variable (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+  (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+  (S : Source p J e) (D : ℝ) (hae : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) (ρ : Measure Seen)
+  (κ : AnnularCut × Curve → Measure Curve) (hML : MovingLaw p (S.R δ u D) j ρ κ)
+include hp hP hu hm ht hJ hae hML
+
+/-- The correction by the moving path in its chambers is locally integrable (winding of the moving path). -/
+theorem cellCorr_integrable : ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+    ∀ᵐ B ∂κ (z.1, z.2.2), LocallyIntegrable (cellCorr p z.1 z.2.2 (!j) B) := by
+  obtain ⟨G, GP, f, fP, hGm, hGPm, hf, hfP, hG, hGP, H⟩ := means_data p P hp hP u hu δ hm ht
+  filter_upwards [(H J hJ e S D hae j).2 ρ κ hML,
+    chambers_exist p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML] with z hz hc hpos
+  obtain ⟨hzG, hzA, -⟩ := hz hpos
+  obtain ⟨C, ch, hC⟩ := hc hpos
+  obtain ⟨-, hI, hA, hF, -⟩ := hG j _ hzG
+  change z.1.marked at hI
+  change HeldCross z.1 j z.2.1 (heldCross z.1 j z.2.1) at hA
+  change z.2.1.trace ∩ z.1.region = inRegion z.1 (heldCross z.1 j z.2.1) ∩ z.1.region at hF
+  rw [hzA] at hA hF
+  have := C.countable
+  have := hML.2.1 (z.1, z.2.2)
+  obtain ⟨M, hM⟩ := chamberWord_cum_bound p hp z.1 hI z.2.2 (!j) hA.1
+  obtain ⟨K, hK⟩ := flowMean_sq p.q hp.1 M
+  have hN := fun i => hK (C.w i) (C.ready i) (hM _ (hC i).1 _ (hC i).2.2.2.2.1) (C.S i) (C.closed i)
+  choose N hNm hNae hNb using hN
+  refine cells_locallyIntegrable C _ N hNm K (fun i w hw => by rw [C.law i]; exact hNb i w hw) ?_
+  have hXa : ∀ᵐ B ∂κ (z.1, z.2.2), ∀ i, C.X i B = cellPiece z.1 (ch i) B :=
+    ae_all_iff.2 fun i => (hC i).2.2.2.2.2
+  have hNB : ∀ᵐ B ∂κ (z.1, z.2.2), ∀ i, ∀ᵐ w ∂volume.restrict QuantumZipper.H,
+      N i (C.X i B, w) = flowMean p.q (C.w i) (C.X i B) w - (C.w i).mean p.q w :=
+    ae_all_iff.2 fun i => ae_of_ae_map (C.meas i).aemeasurable (by rw [C.law i]; exact hNae i)
+  filter_upwards [corr_cell p hp _ hI _ _ hA.1 C ch hC,
+    corr_off p hp _ hI j _ _ hA hF z.1.outer C ch hC, hXa, hNB] with B hcell hoff hX hNB
+  refine ⟨fun i => ?_, hoff⟩
+  filter_upwards [hcell i, ae_chart C i _ (hNB i)] with x h1 h2
+  rw [h1, h2, hX i]
+
+theorem pair_integrable : ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+    ∀ᵐ B ∂κ (z.1, z.2.2), LocallyIntegrable (pairValue p z.1 false (pairAt j z.2.2 B)) := by
+  filter_upwards [held_integrable p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML,
+    pair_symm p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML,
+    cellCorr_integrable p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML] with z h1 h2 h3 hpos
+  filter_upwards [h2 hpos, h3 hpos] with B hB hc
+  have e : pairValue p z.1 j (pairAt j z.2.2 B) =
+      heldValue p z.1 z.2.2 (!j) + cellCorr p z.1 z.2.2 (!j) B := by
+    funext x
+    cases j <;> rfl
+  have h : LocallyIntegrable (pairValue p z.1 j (pairAt j z.2.2 B)) := e ▸ (h1 hpos).add hc
+  intro x
+  obtain ⟨t, ht', hi⟩ := h x
+  refine ⟨t, ht', hi.congr_fun_ae (ae_restrict_of_ae ?_)⟩
+  exact hB.mono fun y hy => hy.symm
+
+end Moving2
+
+theorem means_sets (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) :
+    ∃ (G : Bool → Set Held) (GP : Set (AnnularCut × DirectedPair)),
+      (∀ j, MeasurableSet (G j)) ∧ MeasurableSet GP ∧
+      (∀ j, ∀ z ∈ G j, z.1 = z.2.1.outer ∧ z.2.1.marked ∧
+        HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2) ∧
+        z.2.2.trace ∩ z.2.1.region = inRegion z.2.1 (heldCross z.2.1 j z.2.2) ∩ z.2.1.region) ∧
+      (∀ w ∈ GP, w.1.marked ∧ w.1.ordered w.2 ∧ pole ∉ w.2.1.trace ∧ pole ∉ w.2.2.trace) ∧
+      (∀ j, Measurable fun z => regular ⊤ (meanHeld p G j z)) ∧
+      Measurable (fun w => regular ⊤ (meanPair p GP w)) ∧
+      (∀ φ : PlaneTest, Measurable fun z => greenCov (heldDomain z) φ φ) ∧
+      (∀ φ : PlaneTest, Measurable fun w => greenCov (if w ∈ GP then pairDomain w else ∅) φ φ) ∧
+      ∀ (J : Measure DirectedPair), (J = P) → ∀ (e : Exp) (S : Source p J e) (D : ℝ),
+        AEMeasurable (S.trial δ u D) S.μ → ∀ j : Bool,
+          (∀ᵐ y ∂(onSuccess (S.R δ u D)).map (heldOf j), y ∈ G j) ∧
+          ∀ (ρ : Measure Seen) (κ : AnnularCut × Curve → Measure Curve), MovingLaw p (S.R δ u D) j ρ κ →
+            ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+              (z.1.outer, z.1, z.2.1) ∈ G j ∧ heldCross z.1 j z.2.1 = z.2.2 ∧
+                ∀ᵐ B ∂κ (z.1, z.2.2), (z.1, pairAt j z.2.2 B) ∈ GP := by
+  obtain ⟨G, GP, f, fP, hGm, hGPm, hf, hfP, hG, hGP, H⟩ := means_data p P hp hP u hu δ hm ht
+  obtain ⟨Pt, hPt, hPv⟩ := cutPoint_measurable
+  set G' : Bool → Set Held := fun j => G j ∩ {z | LocallyIntegrable (fun x => f j (z, x))} with hG'
+  set GP' : Set (AnnularCut × DirectedPair) := GP ∩ {w | LocallyIntegrable (fun x => fP (w, x))} with hGP'
+  have hG'm : ∀ j, MeasurableSet (G' j) := fun j => (hGm j).inter (measurableSet_locallyIntegrable _ (hf j))
+  have hGP'm : MeasurableSet GP' := hGPm.inter (measurableSet_locallyIntegrable _ hfP)
+  have congr : ∀ (g g' : ℂ → ℝ), g =ᵐ[volume] g' → LocallyIntegrable g → LocallyIntegrable g' := by
+    intro g g' h hg x
+    obtain ⟨s, hs, hi⟩ := hg x
+    exact ⟨s, hs, hi.congr_fun_ae (ae_restrict_of_ae h)⟩
+  refine ⟨G', GP', hG'm, hGP'm, fun j z hz => ?_, fun w hw => ?_, fun j => ?_, ?_,
+    measurable_greenCov_heldDomain, fun φ => ?_, fun J hJ e S D hae j => ?_⟩
+  · obtain ⟨h1, h2, h3, h4, -⟩ := hG j z hz.1
+    exact ⟨h1, h2, h3, h4⟩
+  · obtain ⟨h1, h2, h3, h4, -⟩ := hGP w hw.1
+    exact ⟨h1, h2, h3, h4⟩
+  · refine measurable_regular (f j) (hf j) (meanHeld p G' j) (G' j) (hG'm j) (fun z hz => ?_) (fun z hz => ?_)
+      fun z hz => if_neg hz
+    · rw [show meanHeld p G' j z = heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j) from if_pos hz]
+      exact (hG j z hz.1).2.2.2.2
+    · rw [show meanHeld p G' j z = heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j) from if_pos hz]
+      exact congr _ _ (hG j z hz.1).2.2.2.2.symm hz.2
+  · refine measurable_regular fP hfP (meanPair p GP') GP' hGP'm (fun w hw => ?_) (fun w hw => ?_)
+      fun w hw => if_neg hw
+    · rw [show meanPair p GP' w = pairValue p w.1 false w.2 from if_pos hw]
+      exact (hGP w hw.1).2.2.2.2
+    · rw [show meanPair p GP' w = pairValue p w.1 false w.2 from if_pos hw]
+      exact congr _ _ (hGP w hw.1).2.2.2.2.symm hw.2
+  · refine measurable_greenCov_pairDomain hGP'm (fun w hw => ?_) Pt hPt hPv φ
+    obtain ⟨h1, h2, h3, h4, -⟩ := hGP w hw.1
+    exact ⟨h1, h2, h3, h4⟩
+  obtain ⟨ha, hb⟩ := H J hJ e S D hae j
+  refine ⟨ha.mono fun y hy => ⟨hy.1, congr _ _ (hG j y hy.1).2.2.2.2 hy.2⟩, fun ρ κ hML => ?_⟩
+  filter_upwards [hb ρ κ hML, held_integrable p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML,
+    pair_integrable p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML] with z hz hint hint' hpos
+  obtain ⟨hzG, hzA, hzP⟩ := hz hpos
+  refine ⟨⟨hzG, congr _ _ (hG j _ hzG).2.2.2.2 ?_⟩, hzA, ?_⟩
+  · change LocallyIntegrable (heldValue p z.1 (heldCross z.1 j z.2.1) (!j))
+    rw [hzA]
+    exact hint hpos
+  · filter_upwards [hzP, hint' hpos] with B hB h
+    exact ⟨hB, congr _ _ (hGP _ hB).2.2.2.2 h⟩
+
+/-! ### Assembly -/
+
+theorem held_isHeldMean (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
+    (hA : HeldPath I A second) : IsHeldMean p I A second (heldValue p I A second) := by
+  intro D hD v hv τ hτ ζ hζ w hw
+  have h : HeldValueAt p I A second (value (I.logPoint w))
+      (v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) +
+        AnnularCut.γ p * (I.diskLift w).im + chi p.q * I.diskTurn w) :=
+    ⟨D, hD, v, hv, τ, hτ, ζ, hζ, w, hw, rfl, rfl⟩
+  exact heldValue_unique p hp I hI A second hA _ _ _ (Classical.epsilon_spec ⟨_, h⟩) h
+
+theorem means_flow_of_parts (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u)
+    (δ : Decor) (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) :
+    ∃ (m : Bool → Held → ℂ → ℝ) (mP : AnnularCut × DirectedPair → ℂ → ℝ) (G : Bool → Set Held)
+      (GP : Set (AnnularCut × DirectedPair)),
+      (∀ j, MeasurableSet (G j)) ∧ MeasurableSet GP ∧
+      (∀ j, ∀ z ∈ G j, FieldData (heldDomain z) (m j z)) ∧ (∀ w ∈ GP, FieldData (pairDomain w) (mP w)) ∧
+      (∀ j, Measurable fun z => regular ⊤ (m j z)) ∧ Measurable (fun w => regular ⊤ (mP w)) ∧
+      (∀ φ : PlaneTest, Measurable fun z => greenCov (heldDomain z) φ φ) ∧
+      (∀ φ : PlaneTest, Measurable fun w => greenCov (if w ∈ GP then pairDomain w else ∅) φ φ) ∧
+      ∀ (J : Measure DirectedPair), (J = P) → ∀ (e : Exp) (S : Source p J e) (D : ℝ),
+        AEMeasurable (S.trial δ u D) S.μ → ∀ j : Bool,
+          (∀ᵐ y ∂(onSuccess (S.R δ u D)).map (heldOf j), y ∈ G j ∧ y.1 = y.2.1.outer ∧ y.2.1.marked ∧
+            y.2.1.takesRight p {w | y.2.1.logPoint w ∈ y.2.1.region \ y.2.2.trace}
+              (fun w => m j y (value (y.2.1.logPoint w)) - AnnularCut.γ p * (y.2.1.diskLift w).im -
+                chi p.q * y.2.1.diskTurn w)) ∧
+          ∀ (ρ : Measure Seen) (κ : AnnularCut × Curve → Measure Curve), MovingLaw p (S.R δ u D) j ρ κ →
+            ∀ᵐ z ∂ρ, 0 < κ (z.1, z.2.2) (Tests z.1 z.2.2 (!j)) →
+              (z.1.outer, z.1, z.2.1) ∈ G j ∧
+              (∀ᵐ B ∂κ (z.1, z.2.2), (z.1, pairAt j z.2.2 B) ∈ GP) ∧
+              ∀ (C : Cells p.q (heldDomain (z.1.outer, z.1, z.2.1))
+                  (fun B => pairDomain (z.1, pairAt j z.2.2 B)) (κ (z.1, z.2.2))) (ch : C.ι → Chamber),
+                Canon z.1 p z.2.2 (!j) C ch →
+                  (∀ᵐ B ∂κ (z.1, z.2.2), (∀ i, ∀ᵐ x ∂volume.restrict (C.U i),
+                      mP (z.1, pairAt j z.2.2 B) x = m j (z.1.outer, z.1, z.2.1) x +
+                        (flowMean p.q (C.w i) (C.X i B) (C.g i x) - (C.w i).mean p.q (C.g i x))) ∧
+                    ∀ᵐ x ∂(volume : Measure ℂ), x ∉ ⋃ i, C.U i →
+                      mP (z.1, pairAt j z.2.2 B) x = m j (z.1.outer, z.1, z.2.1) x) ∧
+                  LocallyIntegrable (m j (z.1.outer, z.1, z.2.1)) ∧
+                  ∀ᵐ B ∂κ (z.1, z.2.2), LocallyIntegrable (mP (z.1, pairAt j z.2.2 B)) := by
+  obtain ⟨G, GP, hGm, hGPm, hG, hGP, hmm, hmP, hgh, hgp, H⟩ := means_sets p P hp hP u hu δ hm ht
+  have eh : ∀ j, ∀ z ∈ G j, meanHeld p G j z = heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j) :=
+    fun j z hz => if_pos hz
+  have ep : ∀ w ∈ GP, meanPair p GP w = pairValue p w.1 false w.2 := fun w hw => if_pos hw
+  refine ⟨meanHeld p G, meanPair p GP, G, GP, hGm, hGPm, fun j z hz => ?_, fun w hw => ?_, hmm, hmP,
+    hgh, hgp, fun J hJ e S D hae j => ?_⟩
+  · obtain ⟨-, hI, hA, -⟩ := hG j z hz
+    rw [eh j z hz]
+    exact ⟨held_admissible _ hI _ z.1, held_harmonic p hp _ hI j _ _ hA z.1⟩
+  · obtain ⟨hI, hX, h1, h2⟩ := hGP w hw
+    rw [ep w hw]
+    exact ⟨pair_admissible _ hI _ hX h1 h2, pair_harmonic p hp _ hI _ hX h1 h2⟩
+  obtain ⟨ha, hb⟩ := H J hJ e S D hae j
+  refine ⟨ha.mono fun y hy => ?_, fun ρ κ hML => ?_⟩
+  · obtain ⟨ho, hI, hA, -⟩ := hG j y hy
+    refine ⟨hy, ho, hI, ?_⟩
+    rw [eh j y hy]
+    exact held_takesRight p hp _ hI j _ _ hA
+  filter_upwards [hb ρ κ hML, pair_symm p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML,
+    held_integrable p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML,
+    pair_integrable p P hp hP u hu δ hm ht J hJ e S D hae j ρ κ hML] with z hz hsym hint hint' hpos
+  obtain ⟨hzG, hzA, hzP⟩ := hz hpos
+  obtain ⟨-, hI, hA, hF⟩ := hG j _ hzG
+  change z.1.marked at hI
+  change HeldCross z.1 j z.2.1 (heldCross z.1 j z.2.1) at hA
+  change z.2.1.trace ∩ z.1.region = inRegion z.1 (heldCross z.1 j z.2.1) ∩ z.1.region at hF
+  rw [hzA] at hA hF
+  have em : meanHeld p G j (z.1.outer, z.1, z.2.1) = heldValue p z.1 z.2.2 (!j) := by
+    rw [eh j _ hzG]
+    change heldValue p z.1 (heldCross z.1 j z.2.1) (!j) = _
+    rw [hzA]
+  have e1 : ∀ B, pr (pairAt j z.2.2 B) j = z.2.2 := fun B => by cases j <;> rfl
+  have e2 : ∀ B, pr (pairAt j z.2.2 B) (!j) = B := fun B => by cases j <;> rfl
+  refine ⟨hzG, hzP, fun C ch hC => ⟨?_, ?_, ?_⟩⟩
+  · have := C.countable
+    have hXa : ∀ᵐ B ∂κ (z.1, z.2.2), ∀ i, C.X i B = cellPiece z.1 (ch i) B :=
+      ae_all_iff.2 fun i => (hC i).2.2.2.2.2
+    filter_upwards [hzP, hsym hpos, corr_cell p hp _ hI _ _ hA.1 C ch hC,
+      corr_off p hp _ hI j _ _ hA hF z.1.outer C ch hC, hXa] with B hB hs hcell hoff hX
+    have hv : ∀ᵐ x ∂(volume : Measure ℂ), meanPair p GP (z.1, pairAt j z.2.2 B) x =
+        meanHeld p G j (z.1.outer, z.1, z.2.1) x + cellCorr p z.1 z.2.2 (!j) B x := by
+      filter_upwards [hs] with x hx
+      rw [ep _ hB, em, hx]
+      unfold pairValue
+      rw [e1, e2]
+    refine ⟨fun i => ?_, ?_⟩
+    · filter_upwards [ae_restrict_of_ae hv, hcell i] with x hx hc
+      rw [hx, hc, hX i]
+    · filter_upwards [hv, hoff] with x hx h0 hxU
+      rw [hx, h0 hxU, add_zero]
+  · rw [em]
+    exact hint hpos
+  · filter_upwards [hzP, hint' hpos] with B hB h
+    rw [ep _ hB]
+    exact h
+
+end IGBlueprint.E3
+
+namespace IGBlueprint.E3
+example : type_of% @means_flow := @means_flow_of_parts
+end IGBlueprint.E3
