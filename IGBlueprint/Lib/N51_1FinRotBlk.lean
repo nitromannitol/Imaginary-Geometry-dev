@@ -115,7 +115,7 @@ theorem affine_ae {Z : Type} [MeasurableSpace Z] (h49 : Stm49_2) (hK : narrow K)
     have h5 := measurableSet_eq_fun h3 h4
     exact h5
   have h1 := N8_1Fin.ae_of_given_on hG (R := univ) hE fun z _ =>
-    (h49 K (σ z) hK).2.1.2.2.2.2.2.2.2 (fh (ψ z)).re (fh (ψ z)).im (fh_mem (ψ z))
+    (h49 K (σ z) hK).2.1.2.2.2.2.2.2.2.2 (fh (ψ z)).re (fh (ψ z)).im (fh_mem (ψ z))
   exact h1.mono fun g h => h (mem_univ _)
 
 end Aff

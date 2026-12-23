@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 20:45 US Eastern, by group A.
+Last change: 2026-12-23, 01:11 US Eastern, by group L.
 
 ## Rules
 
@@ -37,10 +37,9 @@ this is a claim, not a merged proof. The transfer has started.
 | Node | State |
 |---|---|
 | 34.5 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
-| 77.3 | the second clause (with `tipFull`) is proved in Lean; the third clause in the agreed wide form is in work |
+| 77.3 | proved in Lean in all three clauses (texts with `tipFull`, `endsFull`, wide third clause), no inputs; also proved: the one-cut case of clause (1), as the separate theorem `first_cut`; comes after your round |
 | 10.10 | not true as written, a measurability hypothesis is missing: see the issue; the corrected form is proved in Lean and comes with the next batch |
 | 37.2 | not true as written when the second ray is stopped at the seed; form (a), the guard in `ConeSample.past`, is agreed on the issue and proved in Lean without 34.5; the proof comes when the definition is on `main` |
-| 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
 | 48.1 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 48.2 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 36.2 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
@@ -48,57 +47,107 @@ this is a claim, not a merged proof. The transfer has started.
 | 56.9 | finished in Lean except for its inputs: it follows from 51.3, 67.1 and a part of 66.3 (the last two are missing in the list of inputs); true as written |
 | 47.3 | proved in Lean in the corrected form (one word in `retains`), from 35.3 and 42.2, which are proved on `main`; the old text is refuted in Lean; waits for the corrected definition |
 | 49.2 | finished in Lean except for your 34.3 and 34.4, also with the new clause `nestedPlain` of `rooted` |
-| 37.4 | since 15:07; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
+| 37.4 | proved in Lean, no open inputs; comes to `main` with our next transfer |
 | 51.3 | finished in Lean except for its inputs: it follows from 35.3, 49.2 and the new clause `nestedPlain` of `rooted`; 43.4 is not needed |
 | 48.3 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 57.2 | finished in Lean except for its inputs: it follows from 35.3 and the first clause of 50.2; 34.4, 47.2, 51.1 and 51.4 are not needed; true as written |
 | 51.1 | finished in Lean except for its inputs 35.3 and 49.2, so in effect your 34.3 and 34.4 and of 35.3; true as written |
-| 62.6 | since 16:18; truth test and steps; 27.6, 62.1 and 62.5 as hypotheses |
-| 50.2 | first clause: all steps proved except one, the joint law of the fields in the band; the chart, the band and the start of the banks are proved |
+| 62.6 | proved in Lean, only input 62.4 (on main); comes to `main` with our next transfer |
+| 50.2 | proved in Lean, all three clauses, from 34.2, 34.3, 34.4, 35.3: complete with 34.4 |
 | 49.4 | finished in Lean except for its inputs 35.3 and 51.3; 42.2, 48.3 and 51.1 are not needed; true as written |
 | 63.1 | finished in Lean except for its input 34.4 |
 | 46.2 | false as typed; the new form is agreed on the issue and proved in Lean from your `N33_2.MarkedSplit`; the proof comes when the statement is on `main` |
 | 61.3 | finished in Lean except for its inputs: it follows from 35.3 and the first clause of 50.2; 47.2, 51.1, 58.1 and 60.1 are not needed; true as written |
-| 63.3 | since 17:10; truth test and steps; 49.5, 50.2, 62.6, 62.8, 63.1 as hypotheses |
+| 63.3 | proved in Lean, only input 34.4 |
 | 63.7 | finished in Lean except for its inputs 35.3 (on `main`), 63.3 and 63.6; 57.2, 63.1 and 50.2 are not needed; true as written |
 | 64.3 | finished in Lean except for its inputs: it follows from 35.3, 60.1 (so 47.2) and the root clause of 57.2; 49.2, 51.1 and 63.7 are not needed; true as written |
 | 48.4 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 64.4 | finished in Lean except for its inputs: it follows from 35.3, 63.7 and the lifted geometry of the root words of 57.2; true as written |
-| 64.2 | proved in Lean in the corrected form (one hypothesis in the first clause), from 35.3, which is proved on `main`; the old text is refuted in Lean; waits for the corrected text |
-| 42.4 | finished in Lean except for its inputs: it follows from 40.4 and 42.2; true as written |
-| 48.6 | finished in Lean except for its input 40.4 (42.2 is on `main`); 46.1 is not needed; true as written |
-| 65.1 | in work in a stronger form (the cuts from a countable set fixed before the sample); four steps, none finished; 65.4 and 67.1 use this form |
-| 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
+| 64.2 | proved in Lean from 35.3, also in the stronger form (addition of 12-22); comes after your round |
+| 65.1 | proved in Lean from 35.3, 47.2, 57.2, 63.7, all finished: complete with 34.4 |
+| 11.3 | proved in Lean for the wider clause of the gates (`n11_3_wide`), no inputs; one commit with 11.1 after your round |
 | 64.5 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 64.4; 34.4 is not needed; true as written |
-| 65.3 | proved except for the passage at the birth lift, which is in work |
-| 65.4 | almost finished: all steps but one proved from the strong form of 65.1, 65.3, 47.2, 63.7 and the first clause of 50.2 |
-| 47.4 | since 17:59; truth test and steps; 47.3 as a hypothesis |
+| 65.3 | proved in Lean from 35.3, 47.2, 63.7 and the first clause of 50.2, so it follows from 34.4 |
+| 65.4 | finished in Lean except for its inputs: 47.2, 63.7, 65.3, the first clause of 50.2 and the strong form of 65.1 |
+| 47.4 | proved in Lean from 35.3 and 42.2 (both on `main`), so no open input; the transfer is being prepared |
 | 65.2 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 59.1, 64.4 and 65.1; 42.2 is not needed; true as written |
 | 67.1 | finished in Lean except for its inputs: the first clause of 50.2, 63.7, and two steps of 65.4 |
-| 77.2 | proved in Lean in the agreed corrected form, no open inputs; waits for your merge of the definitions |
+| 77.2 | proved in Lean, no inputs, also in the stronger form (addition of 12-22); comes after your round |
 | 63.5 | finished in Lean except for its inputs: 34.4, 50.2, 67.1 and a part of 66.3 |
 | 64.7 | finished in Lean except for its inputs (34.4, the first clause of 50.2, 63.7), with `nestedPlain` in `rooted` |
 | 64.8 | finished in Lean except for its inputs 50.2 (first clause) and 63.7 |
-| 66.1 | since 18:38; truth test and steps; the open inputs as hypotheses |
+| 66.1 | proved in Lean from 34.4 |
 | 66.2 | finished in Lean except for its input 64.8; true as written |
-| 66.3 | since 18:43; truth test and steps; the open inputs as hypotheses |
+| 66.3 | proved in Lean from 35.3, 47.2, 63.7, 65.1, 65.3, 66.1 and the first clause of 50.2 |
 | 67.2 | finished in Lean except for its inputs 49.4, 64.5, 64.7, 66.3 (part), 67.1; needs the new clause of `rooted` |
-| 75.0 | proved in Lean with the first clause in the direct form (no auxiliary space), the form you want; waits for the corrected text on `main` |
+| 75.0 | proved in Lean, no inputs, also in the stronger form (addition of 12-22); comes after your round |
 | 81.3 | proved in Lean with the agreed `CircleBrownian`, no open inputs; waits for the corrected text on `main` |
 | 76.9 | proved in Lean in the agreed text, no open inputs; waits for the corrected text on `main` |
 | 64.6 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 63.7; true as written |
-| 46.3 | since 19:12; truth test and steps; 46.1 and the others as hypotheses |
+| 46.3 | proved in Lean from 46.1 and finished nodes, no step left; waits for 46.1 (group A) |
 | 68.2 | finished in Lean except for its inputs: one step of 65.4, a part of 66.3, and 67.1 |
 | 63.9 | finished in Lean except for its input 63.7; true as written |
 | 50.1 | finished in Lean except for its input 66.3 (only for one word); true as written |
-| 68.1 | since 19:20; truth test and steps; the open inputs as hypotheses |
+| 68.1 | proved in Lean from 35.3, 47.2, 63.7, 65.1, 65.3 and the first clause of 50.2 |
 | 68.3 | finished in Lean except for its inputs: 51.3 with the new `rooted`, 64.7, one step of 65.4, a part of 66.3, and 67.1 |
 | 48.5 | finished in Lean except for its inputs: 34.4, 68.3, and 51.3 with the new `rooted` |
 | 63.8 | finished in Lean except for its input 63.7; true as written |
-| 53.1 | since 19:37; truth test and steps; the open inputs as hypotheses |
-| 77.1 | in work again since 20:44; first the easy direction (canonical pairs satisfy the corrected resampling property), with the agreed definitions of 77.2 |
-| 53.2 | since 20:11; from 53.1 |
-| 53.3 | since 20:10; from 46.2, 46.3, 50.2, 53.1, 53.2 as hypotheses |
+| 53.1 | proved in Lean from 34.4 in the corrected form (`freshDomain` as agreed for 46.2; to be compared with the text of the coming round) |
+| 77.1 | proved in Lean from 77.0 and 81.1 (with the agreed definitions of 77.2); without open inputs: the canonical pairs of 74.0 and all their mixtures satisfy the new `OrderedResampling`; 77.5 not needed |
+| 53.2 | finished in Lean except for its input 53.1 (last clause) |
+| 53.3 | proved in Lean from 34.4 in the corrected form (record as agreed for 46.2) |
+| 69.1 | proved in Lean, all inputs proved; also with the clause on the programs which reach their tests, for the mirrored alphabet too |
+| 68.4 | proved in Lean, all inputs proved, in the corrected agreed text; comes with the second commit |
+| 53.4 | proved in Lean from 34.4 (through 53.1 and 53.3) |
+| 53.5 | finished in Lean except for its input 46.3 (first clause) |
+| 55.1 | proved in Lean from 46.3 (first clause) and 53.4 (last clause) |
+| 40.4 | proved in Lean, no open inputs; comes to `main` after your round that changes the import of `S42OccupiedData` |
+| 42.4 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
+| 48.6 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
+| 69.2 | in work; one step open (the walks of a copy trace the banks) |
+| 69.3 | proved in Lean from one step of 69.2 (the banks in the copies), which is in work |
+| 69.4 | proved in Lean from the same step of 69.2; with `J` and `W` given explicitly |
+| 11.1 | proved in Lean for the wider clause of the gates, no inputs; one commit with 11.3 after your round |
+| 51.4 | proved in Lean in the agreed text from 35.3 and the first clause of 50.2, so it follows from 34.4; also proved: almost surely exactly one pair encloses the lift (`n51_4_enc`), so the text is not empty; the field after the cut (`n51_4_field`) from 35.3 alone |
+| 56.1 | proved in Lean from the first clause of 46.3 |
+| 56.2 | proved in Lean, no inputs (neither 53.1 nor 55.1 is needed); comes after your round |
+| 74.0 | proved in Lean from 77.0 (its clauses 1 and 3, with the definitions of the new 77.2); 77.1 and 81.1 are not needed; the marginals and the conjugation have no open input |
+| 77.0 | group A (12-22) |
+| 77.4 | group A; the proposed text has our yes (12-22) |
+| 56.4 | proved in Lean from one clause of 53.4 (the low strip is the field graph) |
+| 72.3 | in work; one deterministic step left (the band of the rest of the path at a collision), from 72.2; for K ≥ 8 it also needs 46.1 |
+| 56.6 | proved in Lean, no open inputs; comes to `main` with our next transfer |
+| 56.11 | proved in Lean in the text of `main`, no inputs (55.1 is not needed); comes after your round |
+| 75.1 | proved in Lean in the text of `main`, no open inputs (74.0 is not needed); comes after your round |
+| 72.2 | proved in Lean from 42.2, in the corrected agreed text |
+| 72.4 | ours; waits for 72.3 |
+| 72.5 | ours, in the corrected text of our comment of 12-22; waits for 72.2 and 72.3 |
+| 56.14 | proved in Lean, no open inputs; comes to `main` with our next transfer |
+| 77.5 | group A, after 77.4 |
+| 56.8 | proved in Lean, no open inputs; comes to `main` with our next transfer |
+| 56.12 | proved in Lean, no open inputs; comes to `main` with our next transfer |
+| 56.10 | proved in Lean from one clause of 53.4 (the low strip is the field graph) |
+| 56.5 | proved in Lean from one clause of 46.3 and one of 53.4 (the projected strips are the field graphs) |
+| 71.5 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
+| 71.6 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
+| 71.7 | proved in Lean, no open inputs (71.1 is not needed); comes to `main` with our next transfer |
+| 12.2 | in work: from 11.4 and seven steps, of which six are proved in Lean |
+| 13.5 | proved in Lean from 12.2 (only its second clause is used) |
+| 71.4 | proved in Lean, no open inputs (53.5 and 71.1 are not needed); comes to `main` with our next transfer |
+| 71.3 | proved in Lean from one part of 66.3, so from 34.4, with the corrected `oppositeBank`; 70.2 and 71.1 are not needed |
+| 56.13 | proved in Lean, no open inputs; comes to `main` with our next transfer |
+| 46.1 (piece `arc_noise`) | proved in Lean, word for word, no open inputs; comes as a branch |
+| 72.11 | proved in Lean, no open input, in the corrected agreed text |
+| 72.0 | in work, in the corrected agreed text |
+| 14.1 (uniqueness, `htests`) | in work (from the single transition of 11.4) |
+| 71.2 | proved in Lean from 71.1 and 35.3, with one sign corrected in `projectionValue` (see the issue) |
+| 14.4 | we take it; begins when 14.1 is reduced to one step of 11.4 |
+| 74.3 | we take it, with 76.6 and 76.7; begins on top of the second commit |
+| 76.6 | we take it, after 74.3 |
+| 76.7 | we take it, after 76.6 |
+| 70.2 (mirror step `hflip`) | in work |
+| 77.4 (chart of the annulus) | in work, in the words of group A; the two lemmas on the tips are proved in Lean |
+| 77.5 (coordinate ray of a curve that may touch itself) | proved in Lean, in the words of group A; comes to `main` with our present transfer |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
@@ -111,12 +160,22 @@ have the files if it wants them.
 | Node | State |
 |---|---|
 | 34.3 | on `main` since 22 December, proved from its inputs in the wording of `main` |
-| 34.4 | in work by seven of our sessions, first of all nodes; assembled from its inputs and two open steps (the order of the bands lacks one lemma, the reading of a band six) |
+| 34.4 | on `main` since 23 December; rests on three of the named external theorems |
 | 35.1 | in work since 22 December, from its inputs in the wording of `main` (34.5 is still open there) |
-| 36.3 | in work since 22 December; 35.3 and 36.2 in the wording of `main` as hypotheses |
-| 46.1 | in work since 22 December; open inputs in the wording of `main` as hypotheses |
-| 11.4 | in work since 22 December; 11.3 and 10.10 in the corrected wording of group L as hypotheses |
-| 14.1 | in work since 22 December; 11.3 in the corrected wording of group L, and 11.4, as hypotheses |
+| 36.3 | proved from 36.2 in the wording of `main`; compiled, comes with our next round |
+| 46.1 | in work since 22 December; proved from three statements on the two regular arms, all three in work; `arc_noise` is proved by group L and goes in with our files |
+| 11.4 | in work since 22 December; with the wider gates of 11.1 and 11.3 as hypotheses until they are on `main` |
+| 14.1 | the existence at `κ = 4` is proved and comes with our next round; the uniqueness is with group L |
+| 70.1 | begun 22 December; proved from one hypothesis, the journey of 69.3 and 69.4 of group L with the clauses named in the issue |
+| 70.2 | begun 22 December; proved from the same hypothesis as 70.1 (for both alphabets), the added clause of 69.1 and the mirror step, all with group L |
+| 74.2 | proved from 74.0 in the wording of `main`; comes with our next round |
+| 77.0 | begun 23 December, in the wording of `main` |
+| 77.4 | begun 23 December, in the text both groups agreed on; the chart of the annulus is with group L |
+| 77.5 | after 77.4, with the corrected `retainedPair` and `singleEnds`: the laws of the pairs; the coordinate ray is with group L |
+| 76.4 | begun 23 December, from 76.3 as a hypothesis |
+| 76.3 | we take it, after 77.0 |
+| 76.5 | we take it, after 76.4 |
+| 29.10 | we take it, after 77.4, from 76.6 as a hypothesis |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |
 
 Rows corrected by group A on 22 December. Group A takes group L's proofs of 10.7, 28.2, 28.3, 28.4, 29.7,
@@ -155,3 +214,8 @@ Suggestions only; a row in a table is what counts.
 | 2026-12-23 | A and L | 77.3, second clause (`tipFull`) | The ribbon must fill a neighbourhood of its entry inside the domain; otherwise it may be a cusp there and says nothing about the germ. Proposed by group L. `n77_3_false` about the old text stays in `Lib/N77_3FinFalse.lean`; its last line about the frozen name goes. |
 | 2026-12-23 | A and L | 64.2, first clause | New hypothesis: the word at the target is not filling. For a filling word at the pole both walks run along the boundary and the only cell is the whole half-plane, so `RoundCell.pins` has no witness. Found and proved by group L. |
 | 2026-12-23 | A and L | 77.3, third clause (`endsFull`, `Ribbon.access`, `Ribbon.sitsIn`, `Ribbon.stopped`) | The clause compares the completed chord, stopped at its first visit of the closed landing set, in the disk of the ribbon and in every larger disk with the same two ends; the ribbon is full at both ends. As written the landing set was open, so the law of the curves that end there has total weight 0 or is not comparable, and the clause said nothing that 77.4 and 78.2 can use. Text by group A, agreed by group L on 23 December. |
+| 2026-12-23 | A and L | 68.4 | Agreed, not yet on `main`: the filling is taken with its order (`stoppedFilling` for `K < 8`, `highOrder` for `8 ≤ K`). As typed, the orientation of the loop in a fused cell is free at `K = 6`. Argument on paper, two readers, no disproof in Lean. Group L brings the text with its proof. |
+| 2026-12-23 | A and L | 77.4 | Agreed, not yet on `main`: both situations of the lemma, with ends, flanks and pockets controlled and `p.word` as the reference word. The second half says less than the paper until `receive` is one lift. |
+| 2026-12-23 | A and L | `retainedPair`, `singleEnds` (77.5, 78.1, 81.2) | Agreed, not yet on `main`: the time of the outer stub is read by the new `outerTime`. The old text reads the time at the wrong place. |
+| 2026-12-23 | A and L | 71.2 (`projectionValue`) | Agreed, not yet on `main`: `targetMap (-(value u).re)` in place of `targetMap (value u).re`. As written the map sends `-e` to infinity and not the target `e`; the filling can visit `-e` first, and then the first clause fails. Only 71.2 uses this definition. Argument on paper, two readers. Proposed by group L, who brings it with a proof. |
+| 2026-12-23 | A and L | 72.6, first half | Agreed, not yet on `main`: for every test `T` of the walks, chosen before the exceptional null set, and with `OldLap` (the corrected passage) in place of `oldLap`; new first conjunct `p.shape x (p.banks x)`, which 72.1 reads from here. The old lap used the walk of `bankPassage`, which has the fault described in 72.1. The second half is unchanged. Text by group L, the conjunct by group A. |
