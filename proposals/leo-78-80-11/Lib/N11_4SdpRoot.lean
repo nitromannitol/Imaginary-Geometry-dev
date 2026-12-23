@@ -31,7 +31,7 @@ theorem site_of {p : Profile} {L : ℝ} {A : Scheme} (hA : N11_4Gek.AdmUsedK p L
   · rw [hJ.lab, hJ.prof, hJ.at_, hJ.len]; exact hA.2 e
 
 /-- **`DepPart` for the walk `i` from the open steps.** -/
-theorem depPart_of_steps {i : Bool} (hK : CarryStep i) (hFr : FrontStep) (hLi : LineStep) (hC : CompareStep)
+theorem depPart_of_four {i : Bool} (hK : CarryStep i) (hFr : FrontStep) (hLi : LineStep) (hC : CompareStep)
     {k : ℝ} (hk : ordinary k) {p : Profile} (hp : p.valid) (h1 : p.one = none) : DepPart N11_4Gek.AdmUsedK i k p := by
   filter_upwards [eventually_ge_atTop (64 : ℝ)] with L hL A hA J₀ J₁ B₀ B₁ s
   have L0 : 0 < L := by linarith
@@ -67,5 +67,10 @@ theorem depPart_of_steps {i : Bool} (hK : CarryStep i) (hFr : FrontStep) (hLi : 
   · refine part_of_found (Dm := 80 * L) (ρ := fun _ => 40 * L) one_pos fun C D D₀ D₁ ok => ?_
     obtain ⟨G, Kr⟩ := car C D D₀ D₁ ok.deep ok.clear
     exact wall_found hLi hk (geo_of val B₀ B₁ le_rfl ok) (by have := ok.deep; show 40 * L < D; linarith) ok.clear hb Kr
+
+/-- The same with `MeetStep`, which is false and not used; for the files which call it so. -/
+theorem depPart_of_steps {i : Bool} (hK : CarryStep i) (hFr : FrontStep) (hLi : LineStep) (hC : CompareStep) (_ : MeetStep)
+    {k : ℝ} (hk : ordinary k) {p : Profile} (hp : p.valid) (h1 : p.one = none) : DepPart N11_4Gek.AdmUsedK i k p :=
+  depPart_of_four hK hFr hLi hC hk hp h1
 
 end IGBlueprint.Lib.N11_4Sdp
