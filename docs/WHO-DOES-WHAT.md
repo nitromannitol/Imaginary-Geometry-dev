@@ -78,7 +78,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 64.8 | finished in Lean except for its inputs 50.2 (first clause) and 63.7 |
 | 66.1 | proved from one step (heights in the cells), which is in work, and 47.2, 50.2 (first clause), 63.7, 65.1, 65.3 |
 | 66.2 | finished in Lean except for its input 64.8; true as written |
-| 66.3 | since 18:43; truth test and steps; the open inputs as hypotheses |
+| 66.3 | proved from three steps, which are in work, and 35.3, 47.2, 50.2 (first clause), 63.7, 65.1, 65.3, 66.1 |
 | 67.2 | finished in Lean except for its inputs 49.4, 64.5, 64.7, 66.3 (part), 67.1; needs the new clause of `rooted` |
 | 75.0 | proved in Lean with the first clause in the direct form (no auxiliary space), the form you want; waits for the corrected text on `main` |
 | 81.3 | proved in Lean with the agreed `CircleBrownian`, no open inputs; waits for the corrected text on `main` |
