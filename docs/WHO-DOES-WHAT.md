@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 20:18 US Eastern, by group L.
+Last change: 2026-12-22, 20:25 US Eastern, by group L.
 
 ## Rules
 
@@ -71,7 +71,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
 | 64.5 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 64.4; 34.4 is not needed; true as written |
 | 65.3 | since 17:46; truth test and steps; the open inputs as hypotheses |
-| 65.4 | since 17:49; truth test and steps; the open inputs as hypotheses |
+| 65.4 | in work; the banks along the rays: proved from 65.3 except for one step (contacts with the old lap); the measurability and the start of the banks are proved from that |
 | 47.4 | since 17:59; truth test and steps; 47.3 as a hypothesis |
 | 65.2 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 59.1, 64.4 and 65.1; 42.2 is not needed; true as written |
 | 67.1 | finished in Lean except for its inputs: the first clause of 50.2, 63.7, and two steps of 65.4 |
