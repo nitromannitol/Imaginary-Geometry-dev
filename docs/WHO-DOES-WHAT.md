@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 19:57 US Eastern, by group L.
+Last change: 2026-12-22, 20:02 US Eastern, by group L.
 
 ## Rules
 
@@ -37,7 +37,7 @@ this is a claim, not a merged proof. The transfer has started.
 | Node | State |
 |---|---|
 | 34.5 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
-| 77.3 | false as written: the negation is proved in Lean, see the issue; since 18:25 a corrected second and third clause and their proof; we write the exact text on the issue |
+| 77.3 | the second clause (with `tipFull`) is proved in Lean; the third clause in the agreed wide form is in work |
 | 10.10 | not true as written, a measurability hypothesis is missing: see the issue; the corrected form is proved in Lean and comes with the next batch |
 | 37.2 | not true as written when the second ray is stopped at the seed; form (a), the guard in `ConeSample.past`, is agreed on the issue and proved in Lean without 34.5; the proof comes when the definition is on `main` |
 | 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
@@ -84,8 +84,8 @@ this is a claim, not a merged proof. The transfer has started.
 | 66.3 | since 18:43; truth test and steps; the open inputs as hypotheses |
 | 67.2 | finished in Lean except for its inputs 49.4, 64.5, 64.7, 66.3 (part), 67.1; needs the new clause of `rooted` |
 | 75.0 | proved in Lean with the first clause in the direct form (no auxiliary space), the form you want; waits for the corrected text on `main` |
-| 81.3 | since 19:07; corrected text in the style of 75.0, then the proof |
-| 76.9 | since 19:07; corrected text for the tilt, then the proof |
+| 81.3 | proved in Lean with the agreed `CircleBrownian`, no open inputs; waits for the corrected text on `main` |
+| 76.9 | since 19:07; the agreed text compiles, the proof is in work |
 | 64.6 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 63.7; true as written |
 | 46.3 | since 19:12; truth test and steps; 46.1 and the others as hypotheses |
 | 68.2 | finished in Lean except for its inputs: one step of 65.4, a part of 66.3, and 67.1 |
