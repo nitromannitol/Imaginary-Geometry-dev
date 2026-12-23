@@ -27,6 +27,8 @@ structure Changes {n : ℕ} (d : ChordData) (Q : Partition n) (φ : SphereMap) :
   inj : InjOn φ (fitDom Q)
   maps : MapsTo φ (fitDom Q) (closure half)
   boundary : ∀ w ∈ closure Q.common, w ∉ half → φ w ∉ half
+  int : MapsTo φ (fitInt Q) half
+  diff : ∀ z, pt z ∈ fitInt Q → DifferentiableAt ℂ (localCoord φ) z
 
 /-- The values on the line: the clauses of `Fit` about rails and readings. -/
 structure LineValues {n : ℕ} (d : ChordData) (Q : Partition n) (φ : SphereMap) : Prop where
@@ -56,7 +58,7 @@ theorem exists_fit {n N : ℕ} {B δ : ℝ} {d : ChordData} {Q : Partition n}
     rwa [e] at h
   have h0 : φ (pt 0) = pt 0 :=
     change_fixes hd he hcl zero_mem_closure_half (Or.inl h0c) hl R.launch
-  exact ⟨φ, ⟨he, hc, hi, hcl, hb⟩, fun L hp =>
+  exact ⟨φ, ⟨he, hc, hi, hcl, hb, hm, hdf⟩, fun L hp =>
     ⟨he, hc, hi, hm, hdf, hb, h0, L.rail, L.reading, L.railReading, hp⟩⟩
 
 /-- The regions of the two chords at an arrival. The path drawn so far is two-sided, so neither chart
@@ -152,7 +154,7 @@ theorem exists_fit_two {n N : ℕ} {B δ : ℝ} {d : ChordData} {Q : Partition n
     rwa [e] at h
   have h0 : φ (pt 0) = pt 0 :=
     change_fixes hd he hcl zero_mem_closure_half (Or.inl h0c) hl R.launch
-  exact ⟨φ, ⟨he, hc, hi, hcl, hb⟩, fun L hp =>
+  exact ⟨φ, ⟨he, hc, hi, hcl, hb, hm, hdf⟩, fun L hp =>
     ⟨he, hc, hi, hm, hdf, hb, h0, L.rail, L.reading, L.railReading, hp⟩⟩
 
 /-- **The pieces of the arrival geometry.** -/
