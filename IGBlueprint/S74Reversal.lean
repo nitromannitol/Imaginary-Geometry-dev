@@ -1,5 +1,7 @@
 import IGBlueprint.S74ReversalData
 import IGBlueprint.Lib.N74_1Sep
+import IGBlueprint.S77Ordered
+import IGBlueprint.Lib.N74_2Of
 
 set_option autoImplicit false
 noncomputable section
@@ -28,7 +30,7 @@ theorem n74_1 (B : Set Curve) (hB : IsCompact B)
 
 theorem n74_2 (q ρ μ : ℝ) (hq : 0 < q ∧ q < 4) (hρ : avoid q ≤ ρ) :
     ordinaryReverse q ρ μ := by
-  sorry
+  exact Lib.N74_2.n74_2_of n74_0 q ρ μ hq hρ
 
 theorem n74_3 (K ρ μ : ℝ) (hK : 4 < K ∧ K ≤ 8) :
     (0 ≤ ρ → ordinaryReverse K ρ μ) ∧

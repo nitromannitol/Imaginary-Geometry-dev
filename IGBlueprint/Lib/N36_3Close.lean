@@ -67,6 +67,7 @@ arbitrarily far out. -/
 def FarTurns (y : SeedList) : Prop :=
   ∀ (m : ℕ) (τm : ℝ≥0),
     (∀ s < τm, gapAt (radialTarget K .bare (y m) h) 1 s ∈ Ioo 0 fullTurn) →
+    pos K .bare h (y m) τm ≠ pole →
     ∀ α : ℝ, α = 0 ∨ α = fullTurn → ∀ N : ℕ,
       ∃ (q : ℕ) (τ : ℝ≥0) (ρ : ℝ≥0 → ℝ≥0),
         (∀ s < τ, gapAt (radialTarget K .bare (y q) h) 1 s ∈ Ioo 0 fullTurn) ∧
@@ -122,6 +123,8 @@ theorem extend_of_cut (b : Excursion) (hb : occursAt K .bare 1 z h b) {r : ℝ�
       (arcAt K .bare z h b').finish ∈ O := by
   obtain ⟨hst, hends, hint⟩ := hb
   set k := b.index with hk
+  by_cases hfin : (arcAt K .bare z h b).finish ∈ O
+  · exact ⟨b, ⟨hst, hends, hint⟩, rfl, rd_pcPrefix K .bare z h hz hr k hst.le le_rfl, hfin⟩
   obtain ⟨hφ, hpole, ⟨m, hm⟩, hall⟩ := hcut
   have hstartpos : (arcAt K .bare z h b).start = pos K .bare h (z k) b.s := by
     have hc : ContinuousOn (fun x : ℝ => pos K .bare h (z k) (b.s + (b.t - b.s) * x.toNNReal)) I :=
@@ -152,8 +155,25 @@ theorem extend_of_cut (b : Excursion) (hb : occursAt K .bare 1 z h b) {r : ℝ�
     refine hint _ ⟨hsr.trans_le le_self_add, ?_⟩
     rw [← hrτ]
     exact add_lt_add_right hs r
+  have hne : pos K .bare h' (y m) τm ≠ pole := by
+    intro he
+    refine hfin ?_
+    have hc : ContinuousOn (fun x : ℝ =>
+        pos K .bare h (z k) (b.s + (b.t - b.s) * x.toNNReal)) I :=
+      ((rd_cont K .bare z h hz hr k).comp (continuous_const.add
+        (continuous_const.mul continuous_real_toNNReal))).continuousOn
+    have h1 : (arcAt K .bare z h b).finish = pos K .bare h (z k)
+        (b.s + (b.t - b.s) * (1 : ℝ).toNNReal) := by
+      change (Curve.ofRaw _).finish = _
+      rw [N4_3Rep.finish_ofRaw]
+      exact N1_2.ofFun_spec hc 1
+    rw [Real.toNNReal_one, mul_one, add_tsub_cancel_of_le hst.le] at h1
+    have h2 : pos K .bare h (z k) b.t = pos K .bare h (z k) b.s := by
+      rw [← hrτ, hm.1 τm, he, hφp]
+    rw [h1, h2, ← hstartpos]
+    exact hstart
   obtain ⟨q', τ, ρ', hq'int, hq'α, hq'cl, hq'far, hρ'c, hρ'm, hρ'0, hρ'τ, hρ'p⟩ :=
-    hfar m τm hmint α hα N
+    hfar m τm hmint hne α hα N
   obtain ⟨q, s₀, ⟨ρq, hρc, hρm, hρ0, hρr, hρ⟩, hq⟩ := hall q'
   set σ : ℝ≥0 → ℝ≥0 := fun v => if v ≤ r then ρq v else s₀ + ρ' (v - r) with hσ
   have hσ1 : EqOn σ ρq (Icc 0 r) := fun v hv => if_pos hv.2
