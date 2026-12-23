@@ -1,4 +1,6 @@
 import IGBlueprint.S56CircleData
+import IGBlueprint.Lib.N56_4Fin
+import IGBlueprint.S53Dual
 
 set_option autoImplicit false
 noncomputable section
@@ -18,7 +20,7 @@ for each exact level. These have different quantifiers. -/
 theorem n56_4 (K r μ : ℝ) (hK : narrow K)
     (hr : r ∈ Ioo (period (dual K)/2) (2*lam K)) :
     lowCircle K (r/lam K-2) μ := by
-  sorry
+  exact (Lib.N56_4Fin.n56_4_of_53_4 n53_4) K r μ hK hr
 
 /-- 56.5. Quotient observation is in the signed convention of
 Seed.counter. The disk coordinate is obtained by inversion. -/

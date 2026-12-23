@@ -110,7 +110,7 @@ Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7
 
 `IGBlueprint.n79_1` in `IGBlueprint/S79Gaussian.lean`
 
-`AnnularCut.physicalMean` in S79GaussianData has the term γ·(height modulo 2π) where the paper has γ·height without a jump, so `twoGraphs` and `grows` have no witness and `experiment`, `successProbability` and `growthLaw` are arbitrary. Also `Marked` permits receiver offsets that no ordered crossing meets. And `graphAt` chooses its ray function after the field, so any curve passes and the two paths are not determined (argument on paper, no Lean disproof).
+`AnnularCut.physicalMean` in S79GaussianData has the term γ·(height modulo 2π) where the paper has γ·height without a jump, so `twoGraphs` and `grows` have no witness and `experiment`, `successProbability` and `growthLaw` are arbitrary. Also `Marked` permits receiver offsets that no ordered crossing meets. The main fault is in `graphAt`: its law clause cannot be met. It asks that the field of the strip, read in a small disc, has the law of the zero-boundary field of that disc plus a function, but the variances differ, so `twoGraphs` has no provable witness. `graphAt` also uses the seed with a cone at the starting point, where the field of the strip is regular, and it fixes the angle only modulo 2π (on paper, two readers; no Lean disproof).
 
 Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
 

@@ -1,5 +1,9 @@
 import IGBlueprint.S56ExamplesData
 import IGBlueprint.S05
+import IGBlueprint.Lib.N56_11Fin
+import IGBlueprint.Lib.N56_12Fin
+import IGBlueprint.Lib.N56_13Fin
+import IGBlueprint.Lib.N56_8Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -19,7 +23,7 @@ theorem n56_8 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (hP : IsProbabil
       let E := H ∩ (A ω).finiteTrace ∩ (B ω).finiteTrace
       (twoDistance (θ-φ) = lam 2 → E = ∅) ∧
       (E.Nonempty → dimH E = ENNReal.ofReal (twoAngle (θ-φ))) := by
-  sorry
+  exact Lib.N56_8Fin.n56_8 P hP x y θ φ b hb h hh A B hA hB
 
 /-- 56.11. Positivity alone cannot give simplicity at six. -/
 theorem n56_11 (μ w : ℝ) :
@@ -29,7 +33,7 @@ theorem n56_11 (μ w : ℝ) :
     ∀ v, sidedStart v → ∀ᵐ a ∂OneRadial 6 2 μ w v,
       a.openGap ∧ dimH (a.path.finiteTrace ∩ a.original) = ENNReal.ofReal (2/3) ∧
       (a.path.exactLevel (D \ {0}) 2).Nonempty := by
-  sorry
+  exact Lib.N56_11Fin.n56_11 μ w
 
 /-- 56.12. Using the disk coefficient without conversion
 would ask for a hit on a protected interval. -/
@@ -44,7 +48,7 @@ theorem n56_12 (k a β w v : ℝ) (hk : flowing k) (hv : sidedStart v) :
     (∀ᵐ a ∂OneRadial 3 s.ρ (-s.μ) w v,
       dimH (a.originalLevel 1) = ENNReal.ofReal (5/6)) ∧
     ∀ᵐ c ∂adjLaw 3 0 (1/2), c.openTrace ⊆ half := by
-  sorry
+  exact Lib.N56_12Fin.n56_12 k a β w v hk hv
 
 /-- 56.13. On the same impossible angle, the allowed value 1
 misses two distinct zero-dimensional answers. -/
@@ -61,6 +65,6 @@ theorem n56_13 (μ w v : ℝ) (hv : sidedStart v) :
        E.Nonempty ∧ E.Countable ∧ dimH E = 0) ∧
     ∀ᵐ a ∂OneRadial 8 2 (-μ) w v, a.firstCircle true = ∅ ∧
       (a.typeLevel false 2).Nonempty := by
-  sorry
+  exact Lib.N56_13Fin.n56_13 μ w v hv
 
 end IGBlueprint
