@@ -53,3 +53,17 @@ All five files compile over the modules of this branch, without `sorry` and with
 | `79.1` | 79.1 | `GrowthAnalytic.lean`, `IGBlueprint.Piece.growthAnalytic : RayAnalytic → GrowthAnalytic` | the join with `rayAnalytic : RayAnalytic` in `80.5/P31_rayAnalytic.lean` |
 | `79.1` | 79.1 | `EdgeBorelRoot.lean`, `IGBlueprint.QEdge.edgeBorel_of` | `EdgeBorel p` from three inputs, each proved here: `LineReader` by `exists_stopped_line_reader` (`IGBlueprint/Lib/N79HalfDiscLine.lean`), `EdgeAC p` by `edgeAC` (`EdgeAC.lean`), `TurnSpec p` by `cut_lift` (`EdgeAC.lean`); the join is not made |
 | `81.1` | 81.1 | `GoodNull.lean`, `IGBlueprint.QGood.goodBorelAE : RayAnalytic → MapAnalytic → ∀ p, GoodBorelAE p` | the join with `rayAnalytic` and with `mapAnalytic` (`IGBlueprint/Lib/N80_4MapAnalytic.lean`) |
+
+## Fourth round (23 December 2026, 19:00 UTC)
+
+These files compile over the modules of this branch. `sorry` marks the statements named in the last column and the parts of
+78.1 that stand at the beginning of each file as words. `Base` has its present words in all of them.
+
+| Folder | Node | File and theorem | What is left |
+|---|---|---|---|
+| `78.1` | 78.1 | `KernelProof.lean`, `lens_meas`, `kernel_exists`, `source_exists_all` | nothing: proved, standard axioms |
+| `78.1` | 78.1 | `CutLevelMeas.lean`, `measurable_cutLevel` | nothing: proved, standard axioms |
+| `78.1` | 78.1 | `TrueMarks.lean`, `decor_of_measurable` (proves `decor_exists`) | `trueDec_measurable` |
+| `78.1` | 78.1 | `Receivers.lean`, `goodOn_of_pieces` (proves `goodOn_of_trueData`) | `boundary_steps`; `receiver_arc` and `heights_of_stepped` are ours, in work |
+| `78.1` | 78.1 | `MarkovStep.lean`, statements only | `seedLine_spec`, `one_field`, `line_local`, `cut_local` |
+| `79.1` | 79.1 | `PLAN-ForeFollowed.md`, notes on `fore_followed` | a paper plan, nothing in Lean |
