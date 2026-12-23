@@ -67,7 +67,7 @@ theorem Barrier.ae_chart {v : Word} {α β : ℝ} (h : Barrier v α β) :
     ∀ᵐ c ∂chordal 4 v, ∀ p ∈ c.trace,
       p = pole ∨ ∃ z ∈ ball (0 : ℂ) 1, p = pt (koeI α β z) := by
   have hav : avoid 4 = 0 := by unfold avoid; norm_num
-  have hR := IGBlueprint.n5_1 4 v .right (Ioi β) 0 ordinary_four h.ready
+  have hR := IGBlueprint.Lib.N5_1Full.n5_1_full 4 v .right (Ioi β) 0 ordinary_four h.ready
     ⟨isOpen_Ioi, isConnected_Ioi, fun x hx => by
       show 0 < Side.right.sign * x
       have : β < x := hx
@@ -75,7 +75,7 @@ theorem Barrier.ae_chart {v : Word} {α β : ℝ} (h : Barrier v α β) :
       have hx' : β < x := hx
       rw [abs_of_pos (h.pos.trans hx')]
       exact h.cumR x hx'.le⟩ hav.le
-  have hL := IGBlueprint.n5_1 4 v .left (Iio α) 0 ordinary_four h.ready
+  have hL := IGBlueprint.Lib.N5_1Full.n5_1_full 4 v .left (Iio α) 0 ordinary_four h.ready
     ⟨isOpen_Iio, isConnected_Iio, fun x hx => by
       show 0 < Side.left.sign * x
       have hx' : x < α := hx

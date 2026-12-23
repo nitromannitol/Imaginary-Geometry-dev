@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N3_2Cancel
 import IGBlueprint.Lib.N3_2Orders
-import IGBlueprint.External.Zhan
+import IGBlueprint.Lib.ExtZhanFinal
 
 /-! Two applications of cancellation, in opposite directions. Only the
 positive one-sided starting laws use Zhan's one-force reversal theorem. -/
@@ -31,7 +31,7 @@ theorem star_one {k r : ℝ} (hk : flowing k) (hr : 0 ≤ r) (s : Side) :
       simp [hx]
   dsimp only
   rw [he,star_map]
-  exact External.Zhan.reversal_one_force k r hk.1 hk.2 (by linarith [hk.2]) s
+  exact ExtZhan.reversal_one_force k r hk.1 hk.2 (by linarith [hk.2]) s
 
 theorem star_of_branch {P Q M : Measure Curve} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (hp : P.map starPath = P) (hq : Q.map starPath = Q)

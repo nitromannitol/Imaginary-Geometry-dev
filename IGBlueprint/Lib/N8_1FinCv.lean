@@ -2,6 +2,7 @@ import IGBlueprint.Lib.N8_1FinBack
 import IGBlueprint.Lib.N8_1FinPw
 import IGBlueprint.Lib.N8_1FinVal
 import IGBlueprint.Lib.N7_3FinPass
+import IGBlueprint.S73ChangesData
 
 /-!
 # Node 8.1: convergence of the states of a pass
@@ -22,9 +23,7 @@ namespace IGBlueprint.Lib.N8_1Fin
 open IGBlueprint
 open N17_2Chart (aff)
 open IGBlueprint.Lib.N3_2 (BankDomain BankMap fillChart fill_at fill_cont)
-open IGBlueprint.Lib.N7_3Fin (Stop Drv loc Emb Trav Walk Hgt seen shut nextMark ahead mem_ahead
-  nextMark_spec realPt_mem sign_ne sign_sq sign_opp realPt_inj realPt_zero translate_eq conn_facts
-  trav_translate linePiece_eq lineRaw)
+open IGBlueprint.Lib.N7_3Fin (Stop Drv loc Emb Trav Walk Hgt seen shut nextMark ahead mem_ahead nextMark_spec realPt_mem sign_ne sign_sq sign_opp realPt_inj realPt_zero translate_eq conn_facts trav_translate linePiece_eq lineRaw)
 
 attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable
 attribute [-instance] curveTopology

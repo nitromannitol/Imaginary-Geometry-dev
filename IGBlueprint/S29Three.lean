@@ -1,6 +1,7 @@
 import IGBlueprint.S29ThreeData
 import IGBlueprint.Lib.N29_11Closed
 import IGBlueprint.Lib.N29_9Fin
+import IGBlueprint.Lib.N29_10Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -34,7 +35,7 @@ theorem n29_10 (P : Measure Ω) (h : Ω → PlaneField) (γ : Ω → Fin 2 → R
       ∃ l : Lens, l.based (.flow 3 0 0) 0 a ∧
         l.physicalError (Ray.limitPath ⊤ 0 a) e ∧
         l.crosses (sheets (.flow 3 0 0) π (γ x 1) 0).packedLine} := by
-  sorry
+  exact Lib.N29_10Fin.n29_10 P h γ hg
 
 /-- 29.11. Count parameter pairs, including those at multiply visited points. -/
 theorem n29_11 (b : Background) (k : ℝ) (P : Measure Ω) (z : Fin 2 → ℂ) (θ : Fin 2 → ℝ)

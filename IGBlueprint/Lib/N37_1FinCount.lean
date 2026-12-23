@@ -106,7 +106,7 @@ theorem piece_count (hp : p.good) (hL : L.ok U) (hg : Gd hk hG F φ w g) (hf : F
 
 theorem range_ioo {a b : ℝ} (hab : a < b) : ∃ ς : ℝ → ℝ, Continuous ς ∧ StrictMono ς ∧ range ς = Ioo a b := by
   have h : 0 < b - a := by linarith
-  refine ⟨fun x => a + stretch (b - a) x, continuous_const.add (stretch_cont _),
+  refine ⟨fun x => a + N29_12Fin.stretch (b - a) x, continuous_const.add (stretch_cont _),
     fun x y hxy => by have := stretch_mono h hxy; show a + _ < a + _; linarith, ?_⟩
   ext t
   constructor
@@ -115,7 +115,7 @@ theorem range_ioo {a b : ℝ} (hab : a < b) : ∃ ς : ℝ → ℝ, Continuous �
     exact ⟨by linarith [this.1], by linarith [this.2]⟩
   · intro ht
     obtain ⟨x, hx⟩ := exists_stretch h (t := t - a) ⟨by linarith [ht.1], by linarith [ht.2]⟩
-    exact ⟨x, by show a + stretch (b - a) x = t; rw [hx]; ring⟩
+    exact ⟨x, by show a + N29_12Fin.stretch (b - a) x = t; rw [hx]; ring⟩
 
 theorem range_iio (b : ℝ) : ∃ ς : ℝ → ℝ, Continuous ς ∧ StrictMono ς ∧ range ς = Iio b := by
   refine ⟨fun x => b - Real.exp (-x), by fun_prop, fun x y hxy => ?_, ?_⟩

@@ -1,4 +1,4 @@
-import IGBlueprint.S46Visits
+import IGBlueprint.S46VisitsData
 import IGBlueprint.Gauges
 import IGBlueprint.Lib.N22_1FinInv
 

@@ -345,11 +345,4 @@ theorem n6_3_of_hid_seg (k : ℝ) (w : Word) (hk : flowing k) (hw : w.legal)
     EndTrivial (chordal k w) ∧ CommonGerm (twoEnds (chordal k w)) (endReference k w) :=
   n6_3_of_hid_open k w hk hw hid fun t ht => (hseg t ht).mono fun _ h => openLaunch_of_seg h
 
-/-! ### The adjacent case of `hid` -/
-
-/-- **The terminal identification of every adjacent word**, from the frozen 3.2. -/
-theorem termIdent_adjacent {k a b : ℝ} (hk : flowing k) (ha : -2 < a) (hb : -2 < b) :
-    TermIdent k (Word.adjacent a b) :=
-  termIdent_adj (n3_2 k a b hk ha hb)
-
 end IGBlueprint.Lib.N6_3

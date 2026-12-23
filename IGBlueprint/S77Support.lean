@@ -1,4 +1,5 @@
 import IGBlueprint.S77SupportData
+import IGBlueprint.Lib.N77_3FinSuh
 
 set_option autoImplicit false
 noncomputable section
@@ -29,7 +30,7 @@ theorem n77_3 (q l r : ℝ) (hq : q ∈ Ioo 0 4) (hl : -2 < l) (hr : -2 < r) :
         B.access f (realPt (s.sign * r)) (realPt (s.sign * t)) → crit q < w.cum s r ∧ w.cum s r = v.cum s t) →
       supportAt (B.stopped U I B.chart q w) B.model ∧
         Equivalent (B.stopped U I B.chart q w) (B.stopped U I f q v) := by
-  sorry
+  exact Lib.N77_3Fin.corrected q l r hq hl hr
 
 theorem n77_4 (P : Measure DirectedPair) (A D : Curve) (j : ℤ) (p : PairParameters)
     (hp : p.good) (hP : IsProbabilityMeasure P)

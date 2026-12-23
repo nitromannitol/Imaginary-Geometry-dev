@@ -1,4 +1,8 @@
-import IGBlueprint.Lib.N11_1RepNearMea
+import IGBlueprint.Lib.N11_1RepNearRai
+import IGBlueprint.Lib.N11_1RepNearGat
+import IGBlueprint.Lib.N11_1FinTop
+import IGBlueprint.Lib.N11_1FinClose
+import IGBlueprint.Lib.N7_1Field
 import IGBlueprint.Lib.N11_1RepNearDcy
 
 /-! # Node 11.1, `Near`: the difference of the means in the physical domain -/

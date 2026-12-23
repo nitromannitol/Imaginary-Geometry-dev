@@ -1,5 +1,5 @@
 import IGBlueprint.S11CompareData
-import IGBlueprint.Lib.N11_1RepTop
+import IGBlueprint.Lib.N11_1Wid
 
 set_option autoImplicit false
 noncomputable section
@@ -29,6 +29,6 @@ theorem n11_1 (k δ B : ℝ) (hk : ordinary k) (hd : 0 < δ) (hB : 0 < B) (n N :
         (∀ t, Comparison.bankMatch k (C.before.nearby R) (C.A t) (E.A t)
           c e (m C t c) (m E t e)) →
           |g C c - g E e| < ε := by
-  exact Lib.N11_1Rep.n11_1_rep k δ B hk hd hB n N
+  exact Lib.N11_1Wid.n11_1_wide k δ B hk hd hB n N
 
 end IGBlueprint
