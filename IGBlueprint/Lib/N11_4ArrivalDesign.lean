@@ -285,6 +285,175 @@ theorem arrChord_localAt_goal {J : Junction} {κ : Shape} {x : ArrChord} {r : Si
   exact arr_localAt ok pole_mem_closure_half (Or.inr (Or.inl (mem_iUnion.2
     ⟨Side.left, hmem Side.left⟩))) hFp
 
+/-- Along a segment of a ray of the alternative chart which is read inside the window, the chord's
+own reading is the one near its tip, which is nothing. The path may touch the flanks there. -/
+theorem cum_bank_zero {J : Junction} {κ : Shape} {x : ArrChord} {r : Side → ℝ} {N₀ : ℕ} {B₀ : ℝ}
+    (ok : x.OK J κ r N₀ B₀) {n : ℕ} {Q : Partition n} {φ : SphereMap}
+    (hc : Changes (x.zoomed J κ) Q φ) (h0 : φ (pt 0) = pt 0) (hp : pole ∈ fitDom Q)
+    (hpole : φ pole = pole) {ρ : ℝ} (hρ : 0 < ρ)
+    (hnear : ∀ z ∈ Metric.ball (0 : ℂ) ρ, 0 < z.im → pt z ∈ Q.common) {s : Side} {y : ℝ}
+    (hy : y ∈ s.ray) (hI : ∀ t ∈ uIcc 0 y, realPt t ∈ fitDom Q)
+    (hout : ∀ t ∈ uIcc 0 y, φ (realPt t) ∉ half)
+    (hW : ∀ t ∈ uIcc 0 y, t ∈ s.ray → Q.d.f (realPt t) ∈ J.e.near (-(20 * J.L)))
+    {u : ℝ} (hu : u ∈ s.ray) (e : φ (realPt y) = realPt u) : x.d.w.cum s |u| = 0 := by
+  have hsub : ∀ t ∈ uIcc 0 y, uIcc 0 t ⊆ uIcc 0 y := fun t ht =>
+    uIcc_subset_uIcc left_mem_uIcc ht
+  have hray : ∀ t ∈ uIcc 0 y, t ≠ 0 → t ∈ s.ray := by
+    intro t ht ht0
+    change 0 < s.sign * y at hy
+    change 0 < s.sign * t
+    rcases mem_uIcc.1 ht with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> cases s <;>
+      simp only [Side.sign] at hy ⊢ <;> rcases lt_or_gt_of_ne ht0 with h | h <;> linarith
+  set g : ℝ → ℝ := fun t => (value (φ (realPt t))).re with hg
+  have hval : ∀ t ∈ uIcc 0 y, φ (realPt t) = realPt (g t) ∧ (t ≠ 0 → g t ∈ s.ray) := by
+    intro t ht
+    by_cases ht0 : t = 0
+    · have e0 : φ (realPt t) = pt 0 := by
+        rw [ht0]
+        exact h0
+      refine ⟨?_, fun h => absurd ht0 h⟩
+      have : g t = 0 := by
+        show (value (φ (realPt t))).re = 0
+        rw [e0]
+        rfl
+      rw [this, e0]
+      rfl
+    · obtain ⟨v, hv, ev⟩ := change_side hc h0 hp hpole hρ hnear (hray t ht ht0)
+        (fun a ha => hI a (hsub t ht ha)) (fun a ha => hout a (hsub t ht ha))
+      have : g t = v := by
+        show (value (φ (realPt t))).re = v
+        rw [ev]
+        rfl
+      exact ⟨this ▸ ev, fun _ => this ▸ hv⟩
+  have hgy : g y = u := by
+    show (value (φ (realPt y))).re = u
+    rw [e]
+    rfl
+  have hg0 : g 0 = 0 := by
+    show (value (φ (realPt 0))).re = 0
+    rw [show φ (realPt 0) = pt 0 from h0]
+    rfl
+  have hcont : ContinuousOn g (uIcc 0 y) := by
+    have h1 : ContinuousOn (fun t => φ (realPt t)) (uIcc 0 y) :=
+      hc.cont.comp (OnePoint.continuous_coe.comp continuous_ofReal).continuousOn hI
+    intro t ht
+    have h2 : ContinuousAt value (φ (realPt t)) := by
+      rw [(hval t ht).1]
+      exact OnePoint.continuousAt_coe.2 (continuousAt_id : ContinuousAt (fun z : ℂ => z) _)
+    exact continuous_re.continuousAt.comp_continuousWithinAt
+      (h2.comp_continuousWithinAt (h1 t ht))
+  have hread : ∀ t ∈ uIcc 0 y, t ≠ 0 →
+      (x.zoomed J κ).f (realPt (g t)) ∈ J.e.near (-(20 * J.L)) := by
+    intro t ht ht0
+    have h := hc.agree (hI t ht)
+    rw [Function.comp_apply, (hval t ht).1] at h
+    rw [h]
+    exact hW t ht (hray t ht ht0)
+  -- there is no mark between the tip and `u`
+  have hmark : ∀ i : Fin (x.d.w.atSide s).length, |((x.d.w.atSide s).get i).1| ≤ |u| →
+      ((x.d.w.atSide s).get i).1 = 0 := by
+    intro i hi
+    by_contra hne
+    set m := ((x.d.w.atSide s).get i).1 with hm
+    have hord : x.d.w.ordered := ok.good.1.1
+    have hsm : m ∈ x.d.w.marks ∧ 0 ≤ s.sign * m := by
+      cases s
+      · refine ⟨mem_insert_of_mem _ (Or.inl ⟨i, rfl⟩), ?_⟩
+        have : m ≤ 0 := hord.2.1 i
+        simp only [Side.sign]
+        linarith
+      · refine ⟨mem_insert_of_mem _ (Or.inr ⟨i, rfl⟩), ?_⟩
+        have : 0 ≤ m := hord.2.2.2 i
+        simp only [Side.sign]
+        linarith
+    have hmu : m ∈ uIcc 0 u := by
+      have h1 : 0 < s.sign * u := hu
+      have h2 := hsm.2
+      cases s <;> simp only [Side.sign] at h1 h2
+      · have h3 : u < 0 := by linarith
+        have h4 : m ≤ 0 := by linarith
+        rw [abs_of_neg h3, abs_of_nonpos h4] at hi
+        exact mem_uIcc.2 (Or.inr ⟨by linarith, h4⟩)
+      · have h3 : 0 < u := by linarith
+        have h4 : 0 ≤ m := by linarith
+        rw [abs_of_pos h3, abs_of_nonneg h4] at hi
+        exact mem_uIcc.2 (Or.inl ⟨h4, hi⟩)
+    obtain ⟨t, ht, htm⟩ := intermediate_value_uIcc hcont (hg0.symm ▸ hgy.symm ▸ hmu)
+    have ht0 : t ≠ 0 := fun h => hne (by rw [← htm, h, hg0])
+    exact ok.clean m hsm.1 hne (htm ▸ hread t ht ht0)
+  -- so the reading at `u` is that at any point nearer to the tip
+  have hsame : ∀ v : ℝ, v ≠ 0 → |v| ≤ |u| → x.d.w.cum s |u| = x.d.w.cum s |v| := by
+    intro v _ hv
+    refine Finset.sum_congr rfl fun i _ => ?_
+    by_cases h : |((x.d.w.atSide s).get i).1| ≤ |u|
+    · have h' : |((x.d.w.atSide s).get i).1| ≤ |v| := by
+        rw [hmark i h, abs_zero]
+        exact abs_nonneg v
+      rw [if_pos h, if_pos h']
+    · rw [if_neg h, if_neg fun h' => h (h'.trans hv)]
+  -- and near the tip the chord is off the flanks
+  set a : ℕ → ℝ := fun k => y * (1 / ((k : ℝ) + 1)) with ha
+  have hak : ∀ k, a k ∈ uIcc 0 y ∧ a k ≠ 0 := by
+    intro k
+    have h1 : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
+    have h2 : 1 / ((k : ℝ) + 1) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+      linarith
+    have hy0 : y ≠ 0 := by
+      intro h
+      change 0 < s.sign * y at hy
+      rw [h, mul_zero] at hy
+      exact lt_irrefl _ hy
+    refine ⟨?_, mul_ne_zero hy0 h1.ne'⟩
+    rcases le_total 0 y with h | h
+    · exact mem_uIcc.2 (Or.inl ⟨mul_nonneg h h1.le, mul_le_of_le_one_right h h2⟩)
+    · refine mem_uIcc.2 (Or.inr ⟨?_, mul_nonpos_of_nonpos_of_nonneg h h1.le⟩)
+      have := mul_le_mul_of_nonpos_left h2 h
+      simpa only [mul_one] using this
+  have hat : Tendsto a atTop (𝓝 0) := by
+    have := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul y
+    rwa [mul_zero] at this
+  have hgt : Tendsto (fun k => g (a k)) atTop (𝓝 0) := by
+    have h1 := (hcont 0 left_mem_uIcc).tendsto.comp
+      (tendsto_nhdsWithin_iff.2 ⟨hat, Eventually.of_forall fun k => (hak k).1⟩)
+    rwa [hg0] at h1
+  have hft : Tendsto (fun k => x.d.f (realPt (g (a k)))) atTop (𝓝 (x.d.f (pt 0))) := by
+    have h1 : ∀ v : ℝ, realPt v ∈ closure half := by
+      intro v
+      exact (pt_real_bdry' v).1
+    refine (arr_continuousOn ok (pt 0) zero_mem_closure_half).tendsto.comp
+      (tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun k => h1 _⟩)
+    have h2 : Continuous realPt := OnePoint.continuous_coe.comp continuous_ofReal
+    exact (h2.tendsto 0).comp hgt
+  have hoff : ∀ᶠ k in atTop, x.d.f (realPt (g (a k))) ∉ ⋃ t, (x.c t).trace := by
+    have := finite_side
+    have hF : IsClosed (⋃ t, (x.c t).trace) :=
+      isClosed_iUnion_of_finite fun t => isClosed_trace (x.c t)
+    refine hft.eventually (hF.isOpen_compl.mem_nhds ?_)
+    rw [show x.d.f (pt 0) = x.P.finish from ok.tip]
+    intro h
+    obtain ⟨t, ht⟩ := mem_iUnion.1 h
+    exact ok.tip_off t ht
+  have hsmall : ∀ᶠ k in atTop, |g (a k)| ≤ |u| := by
+    have hu0 : (0 : ℝ) < |u| := by
+      refine abs_pos.2 fun h => ?_
+      change 0 < s.sign * u at hu
+      rw [h, mul_zero] at hu
+      exact lt_irrefl _ hu
+    have h1 := hgt.abs
+    rw [abs_zero] at h1
+    exact (h1.eventually (gt_mem_nhds hu0)).mono fun k hk => hk.le
+  obtain ⟨k, hk1, hk2⟩ := (hoff.and hsmall).exists
+  have hv : g (a k) ∈ s.ray := (hval _ (hak k).1).2 (hak k).2
+  have hv0 : g (a k) ≠ 0 := by
+    intro h
+    change 0 < s.sign * g (a k) at hv
+    rw [h, mul_zero] at hv
+    exact lt_irrefl _ hv
+  rw [hsame _ hv0 hk2]
+  exact (ok.readings s _ hv (hread _ (hak k).1 (hak k).2)).2 hk1
+
 /-- **The design of the arrival comparison.** The first block is `ArrivalPieces`' own, on the
 alternative chord and the gates. The second places the images of the alternative chart: `K` is the
 complement of the alternative region. -/
@@ -313,8 +482,9 @@ def ArrivalDesign : Prop :=
             (∃ q ∈ fitDom Q, (alt k).f q ∈ (x.zoomed J κ).region) ∧
             (∀ q ∈ fitDom Q, (alt k).f q ∉ closure (arrCut J κ x \ K)) ∧
             (∀ q ∈ fitDom Q, (alt k).f q ∉ closure (K \ arrCut J κ x))) ∧
-          -- the line: a point of it is read either on a flank, or on a bank of the path, and there
-          -- along the line from the tip
+          -- the line: a point of it is read either on a flank off the path, or along the line from
+          -- the tip, where nothing is read
+          -- (the path may touch a flank there, so nothing is asked of the image)
           (∀ s : Side, ∀ y ∈ s.ray, realPt y ∈ fitDom Q →
             (alt k).f (realPt y) ∈ J.e.near (-(20 * J.L)) ∧
             (((alt k).f (realPt y) ∉ arrPath J κ x ∧
@@ -322,9 +492,7 @@ def ArrivalDesign : Prop :=
                 (alt k).f (realPt y) ≠ (x.zoomed J κ).launch ∧
                 (alt k).f (realPt y) ≠ (x.zoomed J κ).goal ∧
                 (alt k).w.cum s |y| = r s) ∨
-              ((alt k).f (realPt y) ∈ arrPath J κ x ∧
-                (∀ t, (alt k).f (realPt y) ∉ arrShift J κ x '' (x.c t).trace) ∧
-                (∀ u ∈ uIcc 0 y, realPt u ∈ fitDom Q) ∧
+              ((∀ u ∈ uIcc 0 y, realPt u ∈ fitDom Q) ∧
                 (alt k).w.cum s |y| = 0))) ∧
           (∃ ρ > (0 : ℝ), ∀ z ∈ Metric.ball (0 : ℂ) ρ, 0 < z.im → pt z ∈ Q.common) ∧
           pole ∈ closure Q.common ∧
@@ -591,7 +759,7 @@ theorem arrivalPieces_of_design (h : ArrivalDesign) : ArrivalPieces := by
       (fun u hu hu0 => ok.clean u hu hu0) fun s y hy hq => ?_
     obtain ⟨hW, hcase⟩ := hline s y hy hq
     refine ⟨hW, ?_⟩
-    rcases hcase with ⟨hP, hF, hf0, hfp, hcum⟩ | ⟨hP, hflank, hseg, hcum⟩
+    rcases hcase with ⟨hP, hF, hf0, hfp, hcum⟩ | ⟨hseg, hcum⟩
     · obtain ⟨u, hu, e, hfx⟩ := line_point ok.good hc hDT hbanks hq (hinT y hq).2 hF hf0 hfp
       refine ⟨u, hu, e, hfx, ?_⟩
       exact ((ok.readings s u hu (hfx ▸ hW)).1 fun hm =>
@@ -605,9 +773,8 @@ theorem arrivalPieces_of_design (h : ArrivalDesign) : ArrivalPieces := by
       obtain ⟨u, hu, e⟩ := change_side hc h0 (Or.inl hpc) (hfix hpc) hρ hnear hy hseg hout
       have hfx : d.f (realPt u) = Q.d.f (realPt y) := e ▸ hc.agree hq
       refine ⟨u, hu, e, hfx, Eq.trans ?_ hcum.symm⟩
-      refine (ok.readings s u hu (hfx ▸ hW)).2 fun hm => ?_
-      obtain ⟨t, ht⟩ := mem_iUnion.1 hm
-      exact hflank t (hfx ▸ mem_image_of_mem _ ht)
+      refine cum_bank_zero ok hc h0 (Or.inl hpc) (hfix hpc) hρ hnear hy hseg hout
+        (fun t ht htr => (hline s t htr (hseg t ht)).1) hu e
   refine ⟨hL, ?_⟩
   exact shieldsAll_pair_two hQ hc (fun c a b e => (hsh c a b e).1) fun c a b e hu =>
     lift_of_cover hQ ok.good hc h0 a b e ((hsh c a b e).2 hu)
