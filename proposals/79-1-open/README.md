@@ -36,10 +36,15 @@ proved in a module of its own; `plane_graph` is node 28.3 and closes when block 
   `lines_nested`, `prefix_driven` and `tip_lineBefore` are word for word the old ones.
 - Proved by group L: `LawCode`, `GrowGrow`, and `CutLocal` from `NestedStep`, `DrivenStep`, `NearStep`; `NearStep`, `CutMean` and
   `follows_edge` are theirs. We have stopped `CutLocal`. `CrossCarries` is ours and in work.
+- **`Cross79.lean` (new):** `crossCarries_of_three` derives `CrossCarries` for good `p` from `linesGiven`, `OrderedLines` and
+  `RemainderFull p b` for the two lines `b`; compiled, no error, standard axioms. `OrderedLines` (l.2105) is the piece offered to you
+  in issue 1; `RemainderFull` (l.2092) is ours, both lines, and in work.
 - For `NestedStep`: `lines_nested` (l.4030) is proved here in a file that needs more modules than this branch has; it
   comes with block Q. For `DrivenStep`: `lines_driven` (l.4243), proved from `disk_followed` (ours, in work), `follows_edge`,
   `prefix_driven` and 28.3.
 - `DiscMarkov` is proved.
+- `tipRead_of_marked` (end of `Lines79.lean`): `marked` gives the hypothesis `ht : TipRead I` of the theorems there, so it need not be
+  carried on. `lines_driven_of_marked` is `lines_driven` without it, in the form of `DrivenLines` for good `p`.
 
 # The reference line is a line of the field
 

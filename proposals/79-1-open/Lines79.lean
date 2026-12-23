@@ -4541,6 +4541,15 @@ theorem tip_lineBefore (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI :
   · rw [hstart', mul_zero, ← hstart, ← hAe]; exact h0
   · rw [← hAe]; exact hfl h hh
 
+/-- The tip clause of `marked` is `TipRead`: a marked cut satisfies the hypothesis `ht` of the theorems above. -/
+theorem tipRead_of_marked {I : AnnularCut} (hI : I.marked) : TipRead I :=
+  hI.2.2.2.2.2.2.2.1
+
+/-- `lines_driven` without the separate hypothesis on the tip. -/
+theorem lines_driven_of_marked (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) : ∀ᵐ h ∂I.gaussian p, ∀ A : Curve, I.lineBefore p h false A → Driven I A :=
+  lines_driven p I hp hI hs (tipRead_of_marked hI)
+
 end IGBlueprint.QLines
 
 #print axioms IGBlueprint.QLines.ray_transport
@@ -4559,3 +4568,4 @@ end IGBlueprint.QLines
 #print axioms IGBlueprint.QLines.logPoint_domain
 #print axioms IGBlueprint.QLines.line_reference_first
 #print axioms IGBlueprint.QLines.tip_lineBefore
+#print axioms IGBlueprint.QLines.tipRead_of_marked
