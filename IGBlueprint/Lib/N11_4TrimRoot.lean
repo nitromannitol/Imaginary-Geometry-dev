@@ -86,13 +86,16 @@ structure TrimFirstAt (J₀ J₁ : Junction) (κ : Shape) (alt : (ℝ × ℝ) ×
     (phys (x.key J₀ J₁ κ) i) withRails
   rails : ∀ i, ∀ z ∈ withRails \ rect,
     x.d.sameReading (alt (trim J₀ J₁ κ x)) (g₀ x i z) (g₁ (trim J₀ J₁ κ x) i z)
-  part : ∃ U : Set Sph,
+  -- each domain has its own part: at the other end the alternative chord does not see the flanks
+  -- beyond their cuts, so the two parts differ there until a third gate
+  part : ∃ U V : Set Sph,
     U = connectedComponentIn (x.d.region \ ⋃ i, phys (x.key J₀ J₁ κ) i '' transverse)
       (phys (x.key J₀ J₁ κ) 0 ⟨-2, 1/2⟩) ∧
-    U = connectedComponentIn
+    V = connectedComponentIn
       ((alt (trim J₀ J₁ κ x)).region \ ⋃ i, phys (x.key J₀ J₁ κ) i '' transverse)
       (phys (x.key J₀ J₁ κ) 0 ⟨-2, 1/2⟩) ∧
-    (∀ i, ∀ w ∈ rect, phys (x.key J₀ J₁ κ) i w ∈ U ↔ w.re < 0) ∧
+    (∀ i, ∀ w ∈ rect, (phys (x.key J₀ J₁ κ) i w ∈ U ↔ w.re < 0) ∧
+      (phys (x.key J₀ J₁ κ) i w ∈ V ↔ w.re < 0)) ∧
     ∀ m, x.Arc J₀ J₁ κ m → m.openTrace ⊆ U ∧
       Disjoint m.trace (⋃ i, phys (x.key J₀ J₁ κ) i '' withRails)
   -- the part cut off meets a flank beyond its trimmed part only at the other end
