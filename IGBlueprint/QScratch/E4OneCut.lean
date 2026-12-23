@@ -37,9 +37,11 @@ theorem flow_kernel (hp : p.good) (j : Bool) (σ : Measure (AnnularCut × Curve)
   sorry
 
 /-- Piece (measurability). The restriction of a measurable law to the landing event is measurable in the data. It is
-enough that `{(w, B) | B.finish ∈ w.1.receive (!j)}` is measurable. -/
+enough that `{(w, B) | B.finish ∈ w.1.receive (!j)}` is measurable on marked cuts. `σ` charges only marked cuts: on an
+unmarked cut `edgeAngle` rests on an arbitrary choice. -/
 theorem lands_measurable (j : Bool) (κ : AnnularCut × Curve → Measure Curve) (hκ : ∀ w, IsProbabilityMeasure (κ w))
-    (σ : Measure (AnnularCut × Curve)) [IsFiniteMeasure σ] (hm : AEMeasurable κ σ) :
+    (σ : Measure (AnnularCut × Curve)) [IsFiniteMeasure σ] (hm : AEMeasurable κ σ)
+    (h : ∀ᵐ w ∂σ, w.1.marked) :
     AEMeasurable (fun w => (κ w).restrict {B : Curve | B.finish ∈ w.1.receive (!j)}) σ := by
   sorry
 
