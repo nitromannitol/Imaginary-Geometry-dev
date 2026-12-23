@@ -23,7 +23,8 @@ where the second stroke is active.
 
 `clearW` is part of `Comparison.validW`: a rail point may not be the image of a listed mark, of
 whatever weight. So each `OK` asks that no mark but the launch point sits in the window of the end
-(`Junction.Clean`). Where the marks of the strokes of a walk sit: at the launch point; at the images
+(`Junction.Clean`; in the middle also the base of the path, which is the end point of the first
+end). Where the marks of the strokes of a walk sit: at the launch point or base; at the images
 of the jumps of the wall (`passWord_mem_marks_iff`, excluded by `p.clearEnds (D - 40L)`); after a
 connector only at jumps of the reading (`mem_marks_atNewRoot_iff_jump`); and a strand carries the
 listed points along with their weights (`Stage.reword`). None of this is proved for a walk here.
@@ -387,7 +388,10 @@ structure OK (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ)
   off_path : ∀ s, ∀ u ∈ s.ray, x.d.f (realPt u) ∉ x.P.trace →
     x.d.w.cum s |u| = ρ s (x.d.f (realPt u))
   off_flanks : ∀ s, ∀ u ∈ s.ray, x.d.f (realPt u) ∉ ⋃ t, (x.c t).trace → x.d.w.cum s |u| = 0
-  clean₀ : J₀.Clean (zoomData J₀.e (x.height₀ J₀ κ) x.d)
+  -- as `Clean`, but the path has left the end: the two marks of its base are there, at the end point
+  clean₀ : ∀ u ∈ x.d.w.marks, u ≠ 0 →
+    (zoomData J₀.e (x.height₀ J₀ κ) x.d).f (realPt u) ∈ J₀.e.near (-(20 * J₀.L)) →
+      (zoomData J₀.e (x.height₀ J₀ κ) x.d).f (realPt u) = J₀.e.turn (pt 0)
   clean₁ : J₁.Clean (zoomData J₁.e (x.height₁ J₁ κ) x.d)
 
 /-- The arcs which the middle stroke records: from the tip to the first `v` of the other box, with
@@ -414,8 +418,8 @@ function of `key`, and near a region the alternative chord depends only on `key`
 there. -/
 def MiddleStmt : Prop :=
   ∀ (J₀ J₁ : Junction), MidChord.Ends J₀ J₁ → ∀ κ, J₀.allows κ → J₁.allows κ →
-    ∀ (r₀ r₁ : Side → ℝ), (∀ s, -2 < r₀ s) → (∀ s, -2 < r₁ s) → ∀ (ρ : Side → Sph → ℝ)
-      (N₀ : ℕ) (B₀ : ℝ),
+    ∀ (r₀ r₁ : Side → ℝ), (∀ s, -2 < r₀ s) → (∀ s, -2 < r₁ s) → ∀ (ρ : Side → Sph → ℝ),
+      (∀ s, Measurable (ρ s)) → ∀ (N₀ : ℕ) (B₀ : ℝ),
       ∃ (N : ℕ) (B δ : ℝ), 0 < B ∧ 0 < δ ∧
         ∃ (C : MidChord → Comparison 3) (alt : (ℝ × ℝ) × Key → ChordData)
           (place : (ℝ × ℝ) × Key × Key → Fin 3 → ℂ → Sph), Measurable alt ∧
