@@ -53,15 +53,6 @@ def exchangeH : Sph ≃ₜ Sph where
   continuous_toFun := IGBlueprint.Lib.N17_2Rev.continuous_exchange
   continuous_invFun := IGBlueprint.Lib.N17_2Rev.continuous_exchange
 
-theorem exchange_pt {z : ℂ} (h : z ≠ 0) : exchange (pt z) = pt (-z⁻¹) := by
-  have e : invert (pt z) = pt z⁻¹ := by
-    change (if z = 0 then pole else pt z⁻¹) = _
-    rw [if_neg h]
-  show dilation (-1) (invert (pt z)) = _
-  rw [e]
-  show pt _ = pt _
-  norm_num
-
 theorem exchange_zero : exchange (pt 0) = pole := by
   have e : invert (pt 0) = pole := by
     change (if (0 : ℂ) = 0 then pole else pt (0 : ℂ)⁻¹) = _
@@ -86,7 +77,8 @@ theorem sendH_symm (c : ℂ) {w : ℂ} (h : w ≠ 0) : (sendH c).symm (pt w) = p
   have h' : -w⁻¹ ≠ 0 := neg_ne_zero.2 (inv_ne_zero h)
   show pt w = exchange (pt (c - w⁻¹ + -c))
   have e : c - w⁻¹ + -c = -w⁻¹ := by ring
-  rw [e, exchange_pt h', inv_neg, inv_inv, neg_neg]
+  rw [e, IGBlueprint.Lib.N17_2Raw.exchange_pt h', inv_neg, inv_inv]
+  exact congrArg pt (by push_cast; ring)
 
 theorem sendH_symm_zero (c : ℂ) : (sendH c).symm (pt 0) = pole := by
   rw [Homeomorph.symm_apply_eq]
