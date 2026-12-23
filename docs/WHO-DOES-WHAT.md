@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 21:35 US Eastern, by group L.
+Last change: 2026-12-22, 21:36 US Eastern, by group L.
 
 ## Rules
 
@@ -47,7 +47,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 56.9 | finished in Lean except for its inputs: it follows from 51.3, 67.1 and a part of 66.3 (the last two are missing in the list of inputs); true as written |
 | 47.3 | proved in Lean in the corrected form (one word in `retains`), from 35.3 and 42.2, which are proved on `main`; the old text is refuted in Lean; waits for the corrected definition |
 | 49.2 | finished in Lean except for your 34.3 and 34.4, also with the new clause `nestedPlain` of `rooted` |
-| 37.4 | since 15:07; true as written; no open inputs; it follows in Lean from 13 steps, one proved, the others in work |
+| 37.4 | proved except for the path at a tip (reduced to two statements) and the path at the banks, in work |
 | 51.3 | finished in Lean except for its inputs: it follows from 35.3, 49.2 and the new clause `nestedPlain` of `rooted`; 43.4 is not needed |
 | 48.3 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 57.2 | finished in Lean except for its inputs: it follows from 35.3 and the first clause of 50.2; 34.4, 47.2, 51.1 and 51.4 are not needed; true as written |
@@ -97,14 +97,14 @@ this is a claim, not a merged proof. The transfer has started.
 | 53.2 | finished in Lean except for its input 53.1 (last clause) |
 | 53.3 | since 20:10; from 46.2, 46.3, 50.2, 53.1, 53.2 as hypotheses |
 | 69.1 | since 20:45; from 40.4, 42.4, 51.4, 65.4 and parts of 66.3 as hypotheses |
-| 68.4 | since 20:46; from 51.3, 64.7, 67.1, 68.1, 68.3 as hypotheses |
+| 68.4 | begun, paused for the moment |
 | 53.4 | since 20:46; from 46.2, 48.6 and the corrected 53.1, 53.2, 53.3 as hypotheses |
 | 53.5 | finished in Lean except for its inputs: 40.4, the first clause of 46.3 and two clauses of 53.4 |
 | 55.1 | since 21:09; from 46.1, 48.6, 53.1, 53.5 as hypotheses |
 | 40.4 | proved in Lean, no open inputs; comes to `main` after your round that changes the import of `S42OccupiedData` |
 | 42.4 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
 | 48.6 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
-| 69.2 | since 21:12; from 65.1, 65.4, 67.1, 69.1 as hypotheses |
+| 69.2 | begun, paused for the moment |
 | 69.3 | begun, paused for the moment |
 | 69.4 | begun, paused for the moment |
 | 11.1 | proved on `main`; extension to the wider gates in work (issue, 12-23) |
