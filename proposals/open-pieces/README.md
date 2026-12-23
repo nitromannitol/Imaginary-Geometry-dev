@@ -27,7 +27,7 @@ This branch is `group-a/next-main` (3eb050e2, block Q with the repaired 77.4), t
 | `78.1` | 78.1 | `PairAtRealLevels-STATEMENT.lean` | 77.5 at real levels: `retained_measurable`, `stubs_ae`, `pair_support_ae` |
 | `79.1` | 79.1 | `PartFollow.lean`, `partFollow_all` | nothing: proved, for reading |
 | `79.1` | 79.1 | `SecondLine.lean`, `line_reference_second` | `fore_followed`, `fore_edge` (yours if you want them); the other open statements in the file are proved elsewhere or in work, see the fifth answer |
-| `78.1` | 78.1 | `KernelMean.lean`, `hmean_of_pieces`, `hmean_stopped` | `thin_trace` proved on `team/w3`, commit 917dd10ee0ae506c976c725f418f8053a080f09f; the other five reported proved by the other group |
+| `78.1` | 78.1 | `KernelMean.lean`, `hmean_of_pieces`, `hmean_stopped` | `thin_trace` proved: `IGBlueprint.E3.thin_trace` in `IGBlueprint/Lib/N78_1Thin.lean` on this branch, in the words of `Lib/N78_KmnTxt.lean`; the other five reported proved by the other group |
 | `78.1` | 78.1 | `BaseMeasurable.lean` | `base_measurable`, `trial_measurable`: reported proved by the other group |
 | `78.1` | 78.1 | `MovingLaw.lean`, `moving_law` | `trial_factor`, `crossing_select`: reported proved by the other group; `cross_law` and `chamber_glue` are ours, in work; for `decor_exists` and `goodOn_of_trueData` see the fourth round |
 | `78.1` | 78.1 | `NOTES-MarkovStep.md` | the Markov step under `cross_law`: paper statement, no Lean words yet |
