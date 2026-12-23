@@ -10,12 +10,11 @@ moving path is `X = graphPath p.q w h`, the held copy `q` is the positive half l
 * W1 (`SeedLine`, `seedLine`): the flow lines from interior points of the same field `h`.
 * W2 (`LocalLines`): a set drawn from the field is local, with its harmonic part.
 * (a0) `one_field`: the two crossings and the two auxiliaries are lines of one field.
-* (a) `line_local`: the two seed lines are a local set.
-* (b), (c) `cut_local`: the boundary line stopped at a hitting time, together with the two seed lines, is local.
+* (a), (b), (c) `LinesLocal`: the seed lines, continued, are local, also with the boundary line stopped at a hitting
+  time. The old texts `line_local`, `cut_local` were false (the start of `mergedTail` reveals the merge point).
 
-The values of the harmonic part on the two sides of the lines are not written in (a), (b): `LocalLines` determines the
-harmonic part (the conditional characteristic function of every test function), and the values follow from the laws in
-W1 by stopping. That computation, and the chamber words of `FlowPart`, stay with `cross_law`. The stub is a capacity
+The values of the harmonic part on the two sides of the lines are in E4Cross.lean (`LinesValued`); the chamber words of
+`FlowPart` stay with `cross_law`. The stub is a capacity
 stop, not a hitting time: `cross_law` conditions on the data first and uses the Markov property of the chamber line.
 -/
 
@@ -202,36 +201,49 @@ def LocalLines {Ω K : Type} [MeasurableSpace Ω] [MeasurableSpace K] (Q : Measu
 def WallValues (q : ℝ) (w : Word) (T : Set ℂ) (g : ℂ → ℝ) : Prop :=
   ∀ t : ℝ, (t : ℂ) ∉ closure T → Tendsto (fun u => g u - w.mean q u) (𝓝[H] (t : ℂ)) (𝓝 0)
 
-/-! ### (a), (b), (c) -/
+/-! ### (a), (b): the texts of group L (N78_MkvTxt.lean f67ad46449d8, word for word; read by igx-s1) -/
 
-/-- (a). The seed line of angle 0 from `zm`, continued along the boundary line to the pole, and the line from `zh` at
-the angle of a held copy are a local set of the field. -/
-theorem line_local (hp : p.good) (j σ : Bool) (zm zh : ℂ) (hzm : zm ∈ H) (hzh : zh ∈ H) :
-    let w := movingWord p j
-    let K := fun h : HField =>
-      (seedLine p.q w zm 0 h, mergedTail (graphPath p.q w h) (seedCurve p.q w zm 0 h),
-        seedLine p.q w zh (turn p j σ) h)
-    let T := fun k : Ray × Curve × Ray => (Ray.limitPath hWin zm k.1).finiteTrace ∪ k.2.1.finiteTrace ∪
-      (Ray.limitPath hWin zh k.2.2).finiteTrace
-    ∃ g : Ray × Curve × Ray → ℂ → ℝ, LocalLines (w.field p.q) id K T g ∧
-      ∀ᵐ h ∂w.field p.q, WallValues p.q w (T (K h)) (g (K h)) := by
-  sorry
+/-- The seed line `L` ends on an arc of the boundary line `X`: they have merged. A touch is not enough: for
+`8/3 < κ` the seed line can touch `X` at another height and leave it again. -/
+def Merged (X L : Curve) : Prop :=
+  ∃ t ∈ Ico (0 : ℝ) 1, L.run t ≠ L.finish ∧ L.run '' Icc t 1 ⊆ X.trace
 
-/-- (b), (c). The same together with the boundary line up to its first hit of a closed set `C` or of the seed line: the
-boundary line before the merge is still the flow line of the field off the set of (a). -/
-theorem cut_local (hp : p.good) (j σ : Bool) (zm zh : ℂ) (hzm : zm ∈ H) (hzh : zh ∈ H) (C : Set Sph)
-    (hC : IsClosed C) :
-    let w := movingWord p j
-    let K := fun h : HField =>
-      let L := seedCurve p.q w zm 0 h
-      let X := graphPath p.q w h
-      ((seedLine p.q w zm 0 h, mergedTail X L, seedLine p.q w zh (turn p j σ) h), X.through (C ∪ L.trace))
-    let T := fun k : (Ray × Curve × Ray) × Curve =>
-      (Ray.limitPath hWin zm k.1.1).finiteTrace ∪ k.1.2.1.finiteTrace ∪ (Ray.limitPath hWin zh k.1.2.2).finiteTrace ∪
-        k.2.finiteTrace
-    ∃ g : (Ray × Curve × Ray) × Curve → ℂ → ℝ, LocalLines (w.field p.q) id K T g ∧
-      ∀ᵐ h ∂w.field p.q, WallValues p.q w (T (K h)) (g (K h)) := by
-  sorry
+/-- The part of `X` after the end of the seed line (after its wall hit; trivial if the seed line ends at the pole). -/
+def afterEnd (X L : Curve) : Curve := X.part (X.firstTime {L.finish}) 1
+
+/-- The set of the three lines. -/
+def lineSet (zm zh : ℂ) (k : Ray × Curve × Ray) : Set ℂ :=
+  (Ray.limitPath hWin zm k.1).finiteTrace ∪ k.2.1.finiteTrace ∪ (Ray.limitPath hWin zh k.2.2).finiteTrace
+
+/-- (a), changed. `Cn h` continues the seed line from `zm` after its wall hit. It is drawn from the field; where the seed
+line and the boundary line have merged it is the rest of the boundary line. With it the two seed lines are a local set. -/
+def Continued (j σ : Bool) (zm zh : ℂ) (Cn : HField → Curve) : Prop :=
+  let w := movingWord p j
+  Measurable Cn ∧
+  (∀ᵐ h ∂w.field p.q, Merged (graphPath p.q w h) (seedCurve p.q w zm 0 h) →
+    Cn h = afterEnd (graphPath p.q w h) (seedCurve p.q w zm 0 h)) ∧
+  let K := fun h : HField => (seedLine p.q w zm 0 h, Cn h, seedLine p.q w zh (turn p j σ) h)
+  ∃ g : Ray × Curve × Ray → ℂ → ℝ, LocalLines (w.field p.q) id K (lineSet zm zh) g ∧
+    ∀ᵐ h ∂w.field p.q, WallValues p.q w (lineSet zm zh (K h)) (g (K h))
+
+/-- (b), changed. The boundary line up to its first hit of the closed set `C` or of one of the three lines, together
+with the three lines, is a local set. -/
+def CutLocal (j σ : Bool) (zm zh : ℂ) (Cn : HField → Curve) (C : Set Sph) : Prop :=
+  let w := movingWord p j
+  let K := fun h : HField =>
+    let L := seedCurve p.q w zm 0 h
+    let Lh := seedCurve p.q w zh (turn p j σ) h
+    let X := graphPath p.q w h
+    ((seedLine p.q w zm 0 h, Cn h, seedLine p.q w zh (turn p j σ) h),
+      X.through (C ∪ L.trace ∪ (Cn h).trace ∪ Lh.trace))
+  let T := fun k : (Ray × Curve × Ray) × Curve => lineSet zm zh k.1 ∪ k.2.finiteTrace
+  ∃ g : (Ray × Curve × Ray) × Curve → ℂ → ℝ, LocalLines (w.field p.q) id K T g ∧
+    ∀ᵐ h ∂w.field p.q, WallValues p.q w (T (K h)) (g (K h))
+
+/-- The text proposed in place of `line_local` and `cut_local`: one continuation serves both. -/
+def LinesLocal : Prop :=
+  ∀ p : PairParameters, p.good → ∀ (j σ : Bool) (zm zh : ℂ), zm ∈ H → zh ∈ H →
+    ∃ Cn : HField → Curve, Continued p j σ zm zh Cn ∧ ∀ C : Set Sph, IsClosed C → CutLocal p j σ zm zh Cn C
 
 #print axioms side_values
 #print axioms lensProp_eq
