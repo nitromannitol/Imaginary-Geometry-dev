@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N17_2Window
 import IGBlueprint.S77OrderedData
 import IGBlueprint.Lib.N78_StubBanks
 import IGBlueprint.Lib.N24_5RayCore
@@ -73,8 +74,8 @@ theorem stub_hull {M : OuterObservation} (hM : M.good) {S : Curve} (h0 : S.start
       chartSet M S ⊆ ball (0 : ℂ) 1 ∧ IsConnected (ball (0 : ℂ) 1 \ chartSet M S) ∧
       LocallyConnectedSpace (frontier (chartSet M S)) := by
   set T := S.trace with hT
-  have hTcpt : IsCompact T := isCompact_Icc.image S.run.continuous
-  have hTc : IsPreconnected T := isPreconnected_Icc.image _ S.run.continuous.continuousOn
+  have hTcpt : IsCompact T := isCompact_Icc.image (IGBlueprint.Lib.N17_2Window.continuous_run S)
+  have hTc : IsPreconnected T := isPreconnected_Icc.image _ (IGBlueprint.Lib.N17_2Window.continuous_run S).continuousOn
   have hTne : T.Nonempty := ⟨_, 0, unitInterval.zero_mem, rfl⟩
   set C := connectedComponentIn Tᶜ pole with hC
   have hfill : stubFill S = Cᶜ := rfl
@@ -233,7 +234,7 @@ theorem stub_hull {M : OuterObservation} (hM : M.good) {S : Curve} (h0 : S.start
     pt_value fun h => hpT (h ▸ hrun t)
   have hγ : Continuous γ := by
     rw [OnePoint.isOpenEmbedding_coe.isInducing.continuous_iff]
-    refine (S.run.continuous.comp continuous_subtype_val).congr fun t => (hpγ t).symm
+    refine ((IGBlueprint.Lib.N17_2Window.continuous_run S).comp continuous_subtype_val).congr fun t => (hpγ t).symm
   have hγT : ∀ t, γ t ∈ Tc := fun t => by
     show pt (γ t) ∈ T
     rw [hpγ]; exact hrun t
@@ -282,7 +283,9 @@ theorem stub_hull {M : OuterObservation} (hM : M.good) {S : Curve} (h0 : S.start
             exact connectedComponentIn_subset Tcᶜ _ hz
           have h1 := hEc.subset_connectedComponentIn (mem_image_of_mem _ hw) hET
           have h2 : C = connectedComponentIn Tᶜ (pt w) := connectedComponentIn_eq hwC
-          exact h2.symm ▸ h1 (mem_image_of_mem _ hkE)
+          show pt (k u) ∈ C
+          rw [h2]
+          exact h1 (mem_image_of_mem _ hkE)
         have hN : ball (0:ℂ) 1 ∩ k ⁻¹' E ∈ 𝓝 u :=
           (hkd.continuousOn.isOpen_inter_preimage isOpen_ball hEo).mem_nhds ⟨hu, hkE⟩
         refine mem_of_superset hN fun y hy => ⟨(hK y).2 ⟨hy.1, hEF hy.2⟩, fun h => ?_⟩
