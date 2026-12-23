@@ -251,6 +251,47 @@ theorem length_stepWord (N : ℕ) (G : Side → ℝ → ℝ) (s : Side) :
     exact length_jumps _ _ _ _
   · exact length_jumps _ _ _ _
 
+/-! ## Values from the right -/
+
+/-- A dyadic point just above `r`. -/
+def above (r : ℝ) (n : ℕ) : ℝ := ((⌊r * 2 ^ n⌋ : ℝ) + 2) / 2 ^ n
+
+/-- `g` read from the right.  Finitely many wrong values of `g` are not seen. -/
+def fromRight (g : ℝ → ℝ) (r : ℝ) : ℝ := liminf (fun n => g (above r n)) atTop
+
+theorem lt_above (r : ℝ) (n : ℕ) : r < above r n := by
+  have h2 : (0 : ℝ) < 2 ^ n := by positivity
+  rw [above, lt_div_iff₀ h2]
+  have := Int.lt_floor_add_one (r * 2 ^ n)
+  linarith
+
+theorem above_le (r : ℝ) (n : ℕ) : above r n ≤ r + 2 * (1 / 2) ^ n := by
+  have h2 : (0 : ℝ) < 2 ^ n := by positivity
+  have e : r + 2 * (1 / 2) ^ n = (r * 2 ^ n + 2) / 2 ^ n := by
+    rw [div_pow, one_pow]
+    field_simp
+  rw [above, e]
+  exact div_le_div_of_nonneg_right (by linarith [Int.floor_le (r * 2 ^ n)]) h2.le
+
+theorem fromRight_eq {g : ℝ → ℝ} (w : Word) (s : Side) (F : Finset ℝ)
+    (h : ∀ r, 0 ≤ r → r ∉ F → g r = w.cum s r) {r : ℝ} (hr : 0 ≤ r) : fromRight g r = w.cum s r := by
+  classical
+  have H := steps_within (h := fun x => w.cum s x) (w.atSide s) fun x _ => cum_eq_within w s x
+  set J := ((w.atSide s).map fun m => |m.1|).toFinset with hJ
+  obtain ⟨q, hq, -, hfree⟩ := exists_right (J := J ∪ F) (lt_add_one r)
+  have ht : Tendsto (fun n : ℕ => r + 2 * (1 / 2 : ℝ) ^ n) atTop (𝓝 r) := by
+    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      (by norm_num)).const_mul 2).const_add r
+  have he : ∀ᶠ n in atTop, g (above r n) = w.cum s r := by
+    filter_upwards [ht.eventually_lt_const hq] with n hn
+    have h1 : above r n < q := (above_le r n).trans_lt hn
+    have h2 : above r n ∉ F := fun hF =>
+      (lt_irrefl _ ((hfree _ (Finset.mem_union_right _ hF) (lt_above r n)).trans h1)).elim
+    rw [h _ (hr.trans (lt_above r n).le) h2]
+    exact H.flat r _ hr (lt_above r n).le fun j hj hrj =>
+      h1.trans (hfree j (Finset.mem_union_left _ hj) hrj)
+  rw [fromRight, liminf_congr he, liminf_const]
+
 /-! ## Measurability -/
 
 variable {α : Type} [MeasurableSpace α]
@@ -372,6 +413,14 @@ theorem measurable_stepWord (N : ℕ) (G : α → Side → ℝ → ℝ)
     exact hm.comp (measurable_jumps_get (fun z => G z .left) (hG .left) N i _ _
       measurable_const measurable_const)
   exact measurable_comap_iff.2 (hl.prodMk (h .right))
+
+theorem measurable_fromRight (g : α → ℝ → ℝ) (hg : Measurable fun x : α × ℝ => g x.1 x.2) :
+    Measurable fun x : α × ℝ => fromRight (g x.1) x.2 := by
+  refine Measurable.liminf fun n => ?_
+  have h : Measurable fun x : α × ℝ => above x.2 n :=
+    ((measurable_of_countable (fun k : ℤ => (k : ℝ))).comp
+      (measurable_snd.mul_const _).floor |>.add_const 2).div_const _
+  exact hg.comp (measurable_fst.prodMk h)
 
 end Lib.N11_4W
 end IGBlueprint
