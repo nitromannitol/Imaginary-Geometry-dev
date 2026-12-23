@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 21:11 US Eastern, by group L.
+Last change: 2026-12-22, 21:12 US Eastern, by group L.
 
 ## Rules
 
@@ -40,7 +40,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 77.3 | the second clause (with `tipFull`) is proved in Lean; the third clause in the agreed wide form is in work |
 | 10.10 | not true as written, a measurability hypothesis is missing: see the issue; the corrected form is proved in Lean and comes with the next batch |
 | 37.2 | not true as written when the second ray is stopped at the seed; form (a), the guard in `ConeSample.past`, is agreed on the issue and proved in Lean without 34.5; the proof comes when the definition is on `main` |
-| 40.4 | since 14:56: truth test and reduction to steps, with 34.4 and 40.3 as hypotheses |
 | 48.1 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 48.2 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 36.2 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
@@ -65,8 +64,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.4 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 64.4 | finished in Lean except for its inputs: it follows from 35.3, 63.7 and the lifted geometry of the root words of 57.2; true as written |
 | 64.2 | proved in Lean in the corrected form (one hypothesis in the first clause), from 35.3, which is proved on `main`; the old text is refuted in Lean; waits for the corrected text |
-| 42.4 | finished in Lean except for its inputs: it follows from 40.4 and 42.2; true as written |
-| 48.6 | finished in Lean except for its input 40.4 (42.2 is on `main`); 46.1 is not needed; true as written |
 | 65.1 | strong form (cuts from a countable set fixed before the sample) proved from six steps; two are proved, four in work |
 | 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
 | 64.5 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 64.4; 34.4 is not needed; true as written |
@@ -104,6 +101,10 @@ this is a claim, not a merged proof. The transfer has started.
 | 53.4 | since 20:46; from 46.2, 48.6 and the corrected 53.1, 53.2, 53.3 as hypotheses |
 | 53.5 | finished in Lean except for its inputs: 40.4, the first clause of 46.3 and two clauses of 53.4 |
 | 55.1 | since 21:09; from 46.1, 48.6, 53.1, 53.5 as hypotheses |
+| 40.4 | proved in Lean, no open inputs; comes to `main` after your round that changes the import of `S42OccupiedData` |
+| 42.4 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
+| 48.6 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
+| 69.2 | since 21:12; from 65.1, 65.4, 67.1, 69.1 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
