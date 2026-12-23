@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 22:04 US Eastern, by group L.
+Last change: 2026-12-22, 22:06 US Eastern, by group L.
 
 ## Rules
 
@@ -93,7 +93,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.5 | finished in Lean except for its inputs: 34.4, 68.3, and 51.3 with the new `rooted` |
 | 63.8 | finished in Lean except for its input 63.7; true as written |
 | 53.1 | corrected form (clause freshDomain); assembly and eight steps proved; three steps in work (the two arms of a label, visits, their order) |
-| 77.1 | in work again since 20:58; first the easy direction (canonical pairs satisfy the corrected resampling property), with the agreed definitions of 77.2 |
+| 77.1 | proved in Lean from 77.0 and 81.1 (with the agreed definitions of 77.2); without open inputs: the canonical pairs of 74.0 and all their mixtures satisfy the new `OrderedResampling`; 77.5 not needed |
 | 53.2 | finished in Lean except for its input 53.1 (last clause) |
 | 53.3 | since 20:10; from 46.2, 46.3, 50.2, 53.1, 53.2 as hypotheses |
 | 69.1 | since 20:45; from 40.4, 42.4, 51.4, 65.4 and parts of 66.3 as hypotheses |
@@ -112,6 +112,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 56.1 | in work; from 46.1, 46.3, 55.1 as hypotheses |
 | 72.2 | corrected texts of 72.0, 72.1, 72.2, 72.8, 72.9, 72.11, 76.2 in work (offered on the issue 02:48Z) |
 | 56.2 | in work; from 53.1 and 55.1 as hypotheses |
+| 74.0 | in work; from 77.0 and 77.1 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
