@@ -305,11 +305,10 @@ def ArrivalDesign : Prop :=
             (∀ i, |level ((alt k).f (gate k i rCenter))| ≤ H)) ∧
           (alt k).launch = (x.zoomed J κ).launch ∧
           -- the images of the alternative chart
-          (∃ K : Set Sph, IsClosed K ∧ halfᶜ ⊆ K ∧ IsComp Kᶜ (alt k).region ∧ (alt k).f pole ∈ K ∧
+          (∃ K : Set Sph, IsClosed K ∧ halfᶜ ⊆ K ∧ (alt k).region = Kᶜ ∧ (alt k).f pole ∈ K ∧
             (∃ q ∈ fitDom Q, (alt k).f q ∈ (x.zoomed J κ).region) ∧
             (∀ q ∈ fitDom Q, (alt k).f q ∉ closure (arrCut J κ x \ K)) ∧
-            (∀ q ∈ fitDom Q, (alt k).f q ∈ K →
-              (alt k).f q ∈ arrCut J κ x ∧ IsPreconnected (K \ {(alt k).f q}))) ∧
+            (∀ q ∈ fitDom Q, (alt k).f q ∉ closure (K \ arrCut J κ x))) ∧
           -- the line
           (∀ s : Side, ∀ y ∈ s.ray, realPt y ∈ fitDom Q →
             (alt k).f (realPt y) ∈ J.e.near (-(20 * J.L)) ∧
@@ -324,17 +323,139 @@ def ArrivalDesign : Prop :=
             ((J.box κ).F.arrivalArc (c.map (alt k).f) →
               c.trace ⊆ closure Q.common ∧ Disjoint c.trace Q.excluded) ∧
             ((J.box κ).F.arrivalArc (c.map (x.zoomed J κ).f) →
-              (∃ c' : Curve, c'.Simple ∧ c'.start = pt 0 ∧ c'.trace ⊆ closure half ∧
+              ∃ c' : Curve, c'.Simple ∧ c'.start = pt 0 ∧ c'.trace ⊆ closure half ∧
                 c'.map (alt k).f = c.map (x.zoomed J κ).f ∧
-                (x.zoomed J κ).f '' c.trace ⊆ (alt k).f '' c'.trace) ∧
-              ∀ u ∈ c.trace, ∀ v ∈ closure half,
-                (x.zoomed J κ).f v = (x.zoomed J κ).f u → v = u))
+                ∀ φ : SphereMap, Changes (x.zoomed J κ) Q φ → c.trace ⊆ φ '' c'.trace))
+
+/-- A region of a chart which is the whole complement of `K` is a component of it. -/
+theorem isComp_of_region_eq {f : SphereMap} {U : Region} {K : Set Sph} (hf : Extended f half U)
+    (hΩ : U = Kᶜ) : IsComp Kᶜ U := by
+  have h1 : IsPreconnected half := by
+    have : half = pt '' QuantumZipper.H := rfl
+    rw [this]
+    exact (convex_halfSpace_im_gt 0).isPreconnected.image _ OnePoint.continuous_coe.continuousOn
+  have hpc : IsPreconnected Kᶜ := by
+    rw [← hΩ, ← hf.1.2.2.1.image_eq]
+    exact h1.image _ (hf.2.mono subset_closure)
+  have hne : (𝓝[half] (pt 0)).NeBot := mem_closure_iff_nhdsWithin_neBot.1 zero_mem_closure_half
+  obtain ⟨z1, hz1⟩ := Filter.nonempty_of_mem (self_mem_nhdsWithin : half ∈ 𝓝[half] (pt 0))
+  have hz : f z1 ∈ Kᶜ := hΩ ▸ hf.1.2.2.1.mapsTo hz1
+  refine ⟨f z1, hz, ?_⟩
+  rw [hΩ]
+  exact (hpc.subset_connectedComponentIn hz subset_rfl).antisymm (connectedComponentIn_subset _ _)
+
+/-- The two regions from the position of the image of the fit domain: near it the two cuts agree. -/
+theorem slitRegions_of_image {n N : ℕ} {B δ : ℝ} {d : ChordData} {Q : Partition n}
+    (hQ : Partition.validW Q N B δ) (hQg : Q.d.good)
+    {K T : Set Sph} (hK : IsClosed K) (hT : IsClosed T) (hhK : halfᶜ ⊆ K) (hhT : halfᶜ ⊆ T)
+    (hΩ : Q.d.region = Kᶜ) (hD : IsComp Tᶜ d.region) (hd : d.good) (hpole : Q.d.f pole ∈ K)
+    (hmeet : ∃ q ∈ fitDom Q, Q.d.f q ∈ d.region)
+    (hfar : ∀ q ∈ fitDom Q, Q.d.f q ∉ closure (T \ K))
+    (hfar' : ∀ q ∈ fitDom Q, Q.d.f q ∉ closure (K \ T))
+    (hl : LocalAt d.region d.launch) : SlitRegions d Q := by
+  have hf : Extended Q.d.f half Q.d.region := hQg.2.1
+  have hEc : fitDom Q ⊆ closure half := fitDom_subset_closure hQ
+  have hhalf : IsOpen half := OnePoint.isOpenEmbedding_coe.isOpenMap _ N1_1.isOpen_H
+  have hDo : IsOpen d.region := by
+    obtain ⟨z0, -, h⟩ := hD
+    exact h ▸ hT.isOpen_compl.connectedComponentIn
+  have hDT : d.region ⊆ Tᶜ := by
+    obtain ⟨z0, -, h⟩ := hD
+    exact h ▸ connectedComponentIn_subset _ _
+  have hΩc : IsComp Kᶜ Q.d.region := isComp_of_region_eq hf hΩ
+  have hW : ∀ q ∈ fitDom Q, ∃ W ∈ 𝓝[half] q, IsPreconnected W ∧ W ⊆ half ∧
+      ∀ z ∈ W, Q.d.f z ∉ T ∧ (Q.d.f q ∈ d.region → Q.d.f z ∈ d.region) := by
+    intro q hq
+    have hc : Tendsto Q.d.f (𝓝[half] q) (𝓝 (Q.d.f q)) :=
+      (hf.2 q (hEc hq)).mono subset_closure
+    have h1 : ∀ᶠ z in 𝓝[half] q, Q.d.f z ∉ T := by
+      filter_upwards [hc (isClosed_closure.isOpen_compl.mem_nhds (hfar q hq)),
+        self_mem_nhdsWithin] with z hz hzh hzT
+      exact hz (subset_closure ⟨hzT, hΩ.subset (hf.1.2.2.1.mapsTo hzh)⟩)
+    have h2 : ∀ᶠ z in 𝓝[half] q, Q.d.f q ∈ d.region → Q.d.f z ∈ d.region := by
+      by_cases h : Q.d.f q ∈ d.region
+      · filter_upwards [hc (hDo.mem_nhds h)] with z hz _
+        exact hz
+      · exact Eventually.of_forall fun _ h' => absurd h' h
+    obtain ⟨W, hWs, hWn, hWc, hWh⟩ := half_local (h1.and h2)
+    exact ⟨W, hWn, hWc, hWh, fun z hz => hWs hz⟩
+  choose! W hWn hWc hWh hWf using hW
+  set S := ⋃ q ∈ fitDom Q, W q with hS
+  have hSc : IsPreconnected S :=
+    preconnected_collar (fitDom_preconnected hQ) hEc W hWn hWc hWh
+  have hSh : S ⊆ half := iUnion₂_subset hWh
+  have himg : IsPreconnected (Q.d.f '' S) :=
+    hSc.image _ (hf.2.mono (hSh.trans subset_closure))
+  have himgT : Q.d.f '' S ⊆ Tᶜ := by
+    rintro _ ⟨z, hz, rfl⟩
+    obtain ⟨q, hq, hzq⟩ := mem_iUnion₂.1 hz
+    exact (hWf q hq z hzq).1
+  have hSD : Q.d.f '' S ⊆ d.region := by
+    obtain ⟨q0, hq0, hmem⟩ := hmeet
+    have : (𝓝[half] q0).NeBot := mem_closure_iff_nhdsWithin_neBot.1 (hEc hq0)
+    obtain ⟨z1, hz1⟩ := Filter.nonempty_of_mem (hWn q0 hq0)
+    have hz1D : Q.d.f z1 ∈ d.region := (hWf q0 hq0 z1 hz1).2 hmem
+    have hz1S : z1 ∈ S := mem_iUnion₂.2 ⟨q0, hq0, hz1⟩
+    have h := himg.subset_connectedComponentIn (mem_image_of_mem _ hz1S) himgT
+    obtain ⟨z0, -, e⟩ := hD
+    rw [e] at hz1D ⊢
+    rwa [connectedComponentIn_eq hz1D]
+  refine ⟨fun q hq => ?_, fun q hq p hp e => ?_, fun w hw hwh => ?_, hl⟩
+  · filter_upwards [hWn q hq] with z hz
+    exact hSD (mem_image_of_mem _ (mem_iUnion₂.2 ⟨q, hq, hz⟩))
+  · have hc : Tendsto d.f (𝓝[half] p) (𝓝 (Q.d.f q)) :=
+      e ▸ (hd.2.1.2 p hp).mono subset_closure
+    filter_upwards [hc (isClosed_closure.isOpen_compl.mem_nhds (hfar' q hq)),
+      self_mem_nhdsWithin] with z hz hzh
+    rw [hΩ]
+    intro hzK
+    exact hz (subset_closure ⟨hzK, hDT (hd.2.1.1.2.2.1.mapsTo hzh)⟩)
+  · have hwd : w ∈ fitDom Q := Or.inl hw
+    have hwK := boundary_mem_cut hK hhK hΩc hf hpole (hEc hwd) hwh
+    have hwT : Q.d.f w ∈ T := by
+      by_contra h
+      exact hfar' w hwd (subset_closure ⟨hwK, h⟩)
+    exact fun h => hDT h hwT
+
+/-- `shieldsAll_pair` when the chart of the chord is not injective on its boundary: the lift is given
+with the change of charts. -/
+theorem shieldsAll_pair_two {n N : ℕ} {B δ : ℝ} {d : ChordData} {Q : Partition n} {φ : SphereMap}
+    (hQ : Partition.validW Q N B δ) (hc : Changes d Q φ) {use : Curve → Prop}
+    (halt : ∀ c : Curve, c.Simple → c.start = pt 0 → c.trace ⊆ closure half →
+      use (c.map Q.d.f) → c.trace ⊆ closure Q.common ∧ Disjoint c.trace Q.excluded)
+    (hlift : ∀ c : Curve, c.Simple → c.start = pt 0 → c.trace ⊆ closure half → use (c.map d.f) →
+      ∃ c' : Curve, c'.Simple ∧ c'.start = pt 0 ∧ c'.trace ⊆ closure half ∧
+        c'.map Q.d.f = c.map d.f ∧ c.trace ⊆ φ '' c'.trace) :
+    (pair d Q φ).shieldsAll use := by
+  intro t
+  cases t
+  swap
+  · exact halt
+  intro _ c hs h0 hcl hu
+  change c.trace ⊆ closure (pull d Q φ).common ∧ Disjoint c.trace (pull d Q φ).excluded
+  change use (c.map d.f) at hu
+  obtain ⟨c', hs', h0', hcl', he, hlie⟩ := hlift c hs h0 hcl hu
+  obtain ⟨hin, hdis⟩ := halt c' hs' h0' hcl' (he ▸ hu)
+  have hfit : closure Q.common ⊆ fitDom Q := subset_union_left
+  constructor
+  · intro u hu'
+    obtain ⟨v, hv, rfl⟩ := hlie hu'
+    rw [pull_common]
+    exact (((hc.cont.mono hfit) v (hin hv)).mono subset_closure).mem_closure_image (hin hv)
+  · rw [Set.disjoint_left]
+    intro u hu' hex
+    obtain ⟨v, hv, rfl⟩ := hlie hu'
+    obtain ⟨i, w, hw, e⟩ := mem_iUnion.1 hex
+    change φ (Q.gate i w) = φ v at e
+    have hg : Q.gate i w ∈ fitDom Q := Or.inr (mem_iUnion.2 ⟨i, mem_image_of_mem _ hw⟩)
+    have hgv : Q.gate i w = v := hc.inj hg (hfit (hin hv)) e
+    exact Set.disjoint_left.1 hdis hv (mem_iUnion.2 ⟨i, w, hw, hgv⟩)
 
 theorem arrivalPieces_of_design (h : ArrivalDesign) : ArrivalPieces := by
   intro J hJ κ hκ hU r hr N₀ B₀
   obtain ⟨N, B, δ, H, hB, hδ, hH, alt, core, gate, halt, hx⟩ := h J hJ κ hκ hU r hr N₀ B₀
   refine ⟨N, B, δ, H, hB, hδ, hH, alt, core, gate, halt, fun x ok => ?_⟩
-  obtain ⟨hA, hl', ⟨K, hK, hhK, hΩ, hpole, hmeet, hfar, hon⟩, hline, hpc, hsh⟩ := hx x ok
+  obtain ⟨hA, hl', ⟨K, hK, hhK, hΩ, hpole, hmeet, hfar, hfar'⟩, hline, hpc, hsh⟩ := hx x ok
   have hQ := hA.1
   set d := x.zoomed J κ with hd
   set k := x.key J κ with hk
@@ -348,9 +469,9 @@ theorem arrivalPieces_of_design (h : ArrivalDesign) : ArrivalPieces := by
     have := (dilationHomeo_mem_half ha ((arrShift J κ x).symm z)).2 hm
     change (arrShift J κ x) ((arrShift J κ x).symm z) ∈ half at this
     rwa [(arrShift J κ x).apply_symm_apply] at this
-  have hR : Regions d Q :=
-    regions_of_image hQ hQg hK ((arrShift J κ x).isClosedMap _ (isClosed_arrBase x)) hhK hhT
-      hΩ (isComp_arrCut ok) hpole hmeet hfar hon (arrChord_localAt_launch ok)
+  have hR : SlitRegions d Q :=
+    slitRegions_of_image hQ hQg hK ((arrShift J κ x).isClosedMap _ (isClosed_arrBase x)) hhK hhT
+      hΩ (isComp_arrCut ok) ok.good hpole hmeet hfar hfar' (arrChord_localAt_launch ok)
   have hg : LocalAt d.region d.goal := arrChord_localAt_goal ok
   refine ⟨hA, hl', hR, hg, hpc, fun φ hc => ?_⟩
   have h0c : pt 0 ∈ closure Q.common := by
@@ -388,11 +509,16 @@ theorem arrivalPieces_of_design (h : ArrivalDesign) : ArrivalPieces := by
         obtain rfl := OnePoint.coe_injective e
         exact lt_irrefl _ (show ((y : ℂ)).im > 0 from hw)
       have hK' : Q.d.f (realPt y) ∈ K :=
-        boundary_mem_cut hK hhK hΩ hQg.2.1 hpole (fitDom_subset_closure hQ hq) hrn
-      exact ⟨(hon _ hq hK').1, ⟨hW, hP⟩, hF, hf0, hfp⟩
+        boundary_mem_cut hK hhK (isComp_of_region_eq hQg.2.1 hΩ) hQg.2.1 hpole
+          (fitDom_subset_closure hQ hq) hrn
+      have hT' : Q.d.f (realPt y) ∈ arrCut J κ x := by
+        by_contra h
+        exact hfar' _ hq (subset_closure ⟨hK', h⟩)
+      exact ⟨hT', ⟨hW, hP⟩, hF, hf0, hfp⟩
   refine ⟨hL, ?_⟩
-  exact shieldsAll_pair hQ hQg hc (fun c a b e => (hsh c a b e).1)
-    (fun c a b e hu => ((hsh c a b e).2 hu).1) (fun c a b e hu => ((hsh c a b e).2 hu).2)
+  exact shieldsAll_pair_two hQ hc (fun c a b e => (hsh c a b e).1) fun c a b e hu => by
+    obtain ⟨c', h1, h2, h3, h4, h5⟩ := (hsh c a b e).2 hu
+    exact ⟨c', h1, h2, h3, h4, h5 φ hc⟩
 
 theorem arrivalStmt_of_design (h : ArrivalDesign) : ArrivalLocalStmt :=
   arrivalLocal_of_geometry (arrivalGeometry_of_pieces (arrivalPieces_of_design h))
