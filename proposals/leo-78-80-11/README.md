@@ -25,7 +25,9 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **`trueDec_measurable`, `decor_exists`** without hypotheses | `N78_RcvDec` |
 | `sideChartStep`, `pocketMeanStep` (steps of `one_field`) | `N78_MscTop`, `N78_MscMean` |
 | `flowMean_eq_runMean` | `N78_KmvUnq` |
-| `flowMean_stopped_thin`: `flowMean_stopped` from `thin_trace` and `measurable_flowMean` | `N78_KmcFin` |
+| **`thin_trace`, `measurable_flowMean`, `flowMean_stopped`** without hypotheses (`thinTraceStep`, `flowMeas`, `flowMean_stopped`) | `N78_KmeEnd` |
+| `pocketRayStep`, `pocketRaysStep` (steps of `one_field`) | `N78_MpkAsm` |
+| `measurableSet_gapZero`; `base_measurable`, `trial_measurable`, `trial_factor` with `GapZero` in `Base` | `N78_Gpz` |
 | `mark_access`, `OuterMeasurable`, `stub_lenses` (no open hypothesis; `p.good` is asked) | `N78_InsMac` |
 | `first_lift_ae`, `second_exists_ae` in the words of `Cuts.lean`, from a single tip at every level (77.1); at a level with a single tip without hypothesis | `N78_InsLif`, `N78_1FinCutF` |
 | `cutUnique`, `liftShift`, `cutCoding` | `N78_TrlFinCut` |
@@ -40,8 +42,8 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `fore_followed_of`: `fore_followed` from two named parts (in work) | `N79_1FofTop`, `N79_1FofTxt` |
 | **the path half of `ForeGapStep`**, without hypotheses (`forePathStep`) | `N79_1FogeoTop` |
 | the field half (`ForeFieldStep`) from the survey of both lines and the heights; proved: `startStep`, `arcStep`, `birthStep`, `growStep` | `N79_1FobTxt`, `N79_1FstSta`, `N79_1FbiArc`, `N79_1FbiBrt`, `N79_1FgrRoot` |
-| the survey from five statements, in work here (`surveyStep_of_parts`) | `N79_1FsvEnd` |
-| the run (`ForeRunStep`) from `ForeCoverStep` and `SeedSwapStep`; `foreHeightStep` proved | `N79_1FchEnd` |
+| the survey from its parts (`surveyStep_of_parts`); proved: `planeStep`, `hullStep`, `stubStep`, `lineStep` | `N79_1FsvEnd`, `N79_1FspTop`, `N79_1FshEnd`, `N79_1FslStb`, `N79_1FslLin` |
+| the run (`ForeRunStep`) from `ForeCoverStep` and `SeedSwapStep`; `foreHeightStep`, `seedSwapStep` proved | `N79_1FchEnd`, `N79_1Fse` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
 | `fore_edge_of_gap`: `fore_edge` in your words from the one open statement `ForeGapStep` | `N79_1SndGap` |
 | `fore_edge_of_parts`: `fore_edge` in your words from three statements (two parts of `fore_followed`, the stay at a repeated contact) | `N79_1FedSnfEnd` |
@@ -69,7 +71,11 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **the arrival of the free chord** without hypotheses (`arrivalStmtAt_free`, `arrivalAt_free`) | `N11_4ArvEnd` |
 | `schemeKept : SchemeFor AdmUsedK`: the labels satisfy one more clause, `Kept`, needed for the room of the arrival | `N11_4GekTop` |
 | `redrawForK_of_five`: `RedrawFor` from five statements, in work here | `N11_4Rdd2Five` |
-| `n11_4_ofC`: the text of 11.4 without a hypothesis on the redrawn pieces; `redrawPiecesC`, `open_trace` | `N11_4RdmTop` |
+| **`n11_4_ofU`: the frozen text of 11.4 from exactly four open statements**, `WalkFor AdmUsedK`, `RedrawFor AdmUsedK`, `ArrivalLocalStmt`, `MiddleStmt`, with all departures in the repaired form | `N11_4Jnu` |
+| `redrawPiecesC`, `open_trace` | `N11_4RdmTop` |
+| `roomStmt`: the room of the arrival, for labels with `Kept` | `N11_4RrdRoot` |
+| `joinPart_K`: one of the five statements for `RedrawFor` | `N11_4RdjRoot` |
+| **a wish, statement only:** `MiddleTrimAt`, the middle comparison with an alternative chord which sees only the record of the flanks | `N11_4Rdm2Wish` |
 | `densityRecord` (also proved by you) | `N11_4DnsTop` |
 
 ## What changes in your files of 11.4 with `beyondU`
