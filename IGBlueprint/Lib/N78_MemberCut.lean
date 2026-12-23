@@ -74,72 +74,197 @@ lemma H_G {p : ℂ} (hp : p ∈ S0.U) : G p ∈ ball (0:ℂ) 1 ∧ H (G p) = p :
   rw [G_H (ball_subset_closedBall hz)]
   exact ⟨hz, rfl⟩
 
-def loop (t : ℝ) : ℂ := if t ≤ 1/2 then ((1/2 : ℝ) : ℂ) * cis (4*Real.pi*t) else ((1 - t : ℝ) : ℂ)
+/-- The two halves of the circle of radius one half, each followed by a radius to 0. -/
+def loop1 (t : ℝ) : ℂ :=
+  if t ≤ 1/2 then ((1/2 : ℝ) : ℂ) * cis (Real.pi - 2*Real.pi*t) else ((1 - t : ℝ) : ℂ)
+
+def loop2 (t : ℝ) : ℂ :=
+  if t ≤ 1/2 then ((1/2 : ℝ) : ℂ) * cis (-(2*Real.pi*t)) else ((t - 1 : ℝ) : ℂ)
 
 lemma norm_cis' (t : ℝ) : ‖cis t‖ = 1 := Complex.norm_exp_ofReal_mul_I t
 
 lemma continuous_cis : Continuous cis :=
   (Complex.continuous_ofReal.mul continuous_const).cexp
 
-lemma continuous_loop : Continuous loop := by
-  refine Continuous.if_le (continuous_const.mul (continuous_cis.comp
-    (continuous_const.mul continuous_id)))
-    (Complex.continuous_ofReal.comp (continuous_const.sub continuous_id)) continuous_id
-    continuous_const fun t ht => ?_
-  rw [ht]
-  have : cis (4*Real.pi*(1/2)) = 1 := by
-    unfold cis
-    have e : ((4*Real.pi*(1/2) : ℝ) : ℂ) * Complex.I = 2 * Real.pi * Complex.I := by
-      push_cast; ring
-    rw [e, Complex.exp_two_pi_mul_I]
-  rw [this]
-  norm_num
+lemma continuous_loop1 : Continuous loop1 := by
+  refine continuous_if_le continuous_id continuous_const ?_ ?_ fun t ht => ?_
+  · exact (continuous_const.mul (continuous_cis.comp
+      (continuous_const.sub (continuous_const.mul continuous_id)))).continuousOn
+  · exact (Complex.continuous_ofReal.comp (continuous_const.sub continuous_id)).continuousOn
+  · rw [show t = 1/2 from ht,
+      show Real.pi - 2*Real.pi*(1/2) = 0 by ring, show (1:ℝ) - 1/2 = 1/2 by norm_num]
+    simp [cis]
 
-lemma loop_mem {t : ℝ} (ht : t ∈ unitInterval) : loop t ∈ closedBall (0:ℂ) (1/2) := by
+lemma continuous_loop2 : Continuous loop2 := by
+  refine continuous_if_le continuous_id continuous_const ?_ ?_ fun t ht => ?_
+  · exact (continuous_const.mul (continuous_cis.comp
+      (continuous_const.mul continuous_id).neg)).continuousOn
+  · exact (Complex.continuous_ofReal.comp (continuous_id.sub continuous_const)).continuousOn
+  · rw [show t = 1/2 from ht,
+      show -(2*Real.pi*(1/2)) = -Real.pi by ring, show (1/2:ℝ) - 1 = -(1/2) by norm_num]
+    have : cis (-Real.pi) = -1 := by
+      unfold cis
+      rw [Complex.ofReal_neg, neg_mul, Complex.exp_neg, Complex.exp_pi_mul_I]
+      norm_num
+    rw [this]
+    push_cast; ring
+
+lemma loop1_mem {t : ℝ} (ht : t ∈ unitInterval) : loop1 t ∈ closedBall (0:ℂ) (1/2) := by
   rw [mem_closedBall_zero_iff]
-  unfold loop
+  unfold loop1
   split_ifs with h
   · rw [norm_mul, norm_cis', Complex.norm_real]; norm_num
   · rw [Complex.norm_real, Real.norm_of_nonneg (by linarith [ht.2])]
     linarith [not_le.1 h]
 
-lemma continuousOn_loop : ContinuousOn (fun t => S0.h (loop t)) unitInterval :=
+lemma loop2_mem {t : ℝ} (ht : t ∈ unitInterval) : loop2 t ∈ closedBall (0:ℂ) (1/2) := by
+  rw [mem_closedBall_zero_iff]
+  unfold loop2
+  split_ifs with h
+  · rw [norm_mul, norm_cis', Complex.norm_real]; norm_num
+  · rw [Complex.norm_real, Real.norm_of_nonpos (by linarith [ht.2])]
+    linarith [not_le.1 h]
+
+/-- A radius one half arc of angle at most `π`, then a segment of smaller radius. -/
+lemma inj_loop_aux {f g : ℝ → ℂ} {a : ℝ → ℝ} (hf : ∀ t, f t = ((1/2 : ℝ) : ℂ) * cis (a t))
+    (ha : InjOn a unitInterval) (hc : ∀ t ∈ unitInterval, t ≤ 1/2 → ∀ u ∈ unitInterval,
+      u ≤ 1/2 → cis (a t) = cis (a u) → a t = a u)
+    (hg : ∀ t ∈ unitInterval, ¬ t ≤ 1/2 → ‖g t‖ = 1 - t) (hgi : InjOn g unitInterval) :
+    InjOn (fun t => if t ≤ 1/2 then f t else g t) unitInterval := by
+  have hfn : ∀ t, ‖f t‖ = 1/2 := fun t => by
+    rw [hf, norm_mul, norm_cis', Complex.norm_real]; norm_num
+  intro t ht u hu e
+  simp only at e
+  split_ifs at e with h1 h2 h2
+  · rw [hf, hf] at e
+    exact ha ht hu (hc t ht h1 u hu h2 (mul_left_cancel₀ (by norm_num) e))
+  · have := congrArg (‖·‖) e
+    simp only [hfn, hg u hu h2] at this
+    exact absurd (not_le.1 h2) (by linarith)
+  · have := congrArg (‖·‖) e
+    simp only [hfn, hg t ht h1] at this
+    exact absurd (not_le.1 h1) (by linarith)
+  · exact hgi ht hu e
+
+lemma cis_inj {x y : ℝ} (h : |x - y| < 2*Real.pi) (e : cis x = cis y) : x = y := by
+  unfold cis at e
+  obtain ⟨n, hn⟩ := Complex.exp_eq_exp_iff_exists_int.1 e
+  have h1 : x = y + n * (2*Real.pi) := by
+    have := congrArg Complex.im hn
+    simpa using this
+  have h2 : x - y = n * (2*Real.pi) := by linarith
+  rw [h2, abs_mul, abs_of_pos (by positivity : (0:ℝ) < 2*Real.pi)] at h
+  have h3 : |(n:ℝ)| < 1 := (mul_lt_iff_lt_one_left (by positivity)).1 h
+  have h4 : |n| < 1 := by exact_mod_cast h3
+  have h5 : n = 0 := Int.abs_lt_one_iff.1 h4
+  rw [h5] at h2
+  simp at h2
+  linarith
+
+lemma injOn_loop1 : InjOn loop1 unitInterval := by
+  refine inj_loop_aux (a := fun t => Real.pi - 2*Real.pi*t) (fun _ => rfl) ?_ ?_ ?_ ?_
+  · intro t _ u _ e
+    simp only at e
+    exact mul_left_cancel₀ (by positivity : (2*Real.pi) ≠ 0) (by linarith)
+  · intro t ht h1 u hu h2 e
+    refine cis_inj ?_ e
+    have hπ := Real.pi_pos
+    rw [abs_lt]
+    constructor <;> nlinarith [ht.1, hu.1]
+  · intro t ht _
+    rw [Complex.norm_real, Real.norm_of_nonneg (by linarith [ht.2])]
+  · intro t _ u _ e
+    have := Complex.ofReal_injective e
+    linarith
+
+lemma injOn_loop2 : InjOn loop2 unitInterval := by
+  refine inj_loop_aux (a := fun t => -(2*Real.pi*t)) (fun _ => rfl) ?_ ?_ ?_ ?_
+  · intro t _ u _ e
+    simp only at e
+    exact mul_left_cancel₀ (by positivity : (2*Real.pi) ≠ 0) (by linarith)
+  · intro t ht h1 u hu h2 e
+    refine cis_inj ?_ e
+    have hπ := Real.pi_pos
+    rw [abs_lt]
+    constructor <;> nlinarith [ht.1, hu.1]
+  · intro t ht _
+    rw [Complex.norm_real, Real.norm_of_nonpos (by linarith [ht.2])]
+    ring
+  · intro t _ u _ e
+    have := Complex.ofReal_injective e
+    linarith
+
+lemma continuousOn_loop1 : ContinuousOn (fun t => S0.h (loop1 t)) unitInterval :=
   (S0.continuousOn_h.mono (Slit.half_sub.trans ball_subset_closedBall)).comp
-    continuous_loop.continuousOn fun _ ht => loop_mem ht
+    continuous_loop1.continuousOn fun _ ht => loop1_mem ht
 
-def outline : Curve := Curve.ofFun fun t => S0.h (loop t)
+lemma continuousOn_loop2 : ContinuousOn (fun t => S0.h (loop2 t)) unitInterval :=
+  (S0.continuousOn_h.mono (Slit.half_sub.trans ball_subset_closedBall)).comp
+    continuous_loop2.continuousOn fun _ ht => loop2_mem ht
 
-lemma outline_trace : outline.trace ⊆ S0.h '' closedBall 0 (1/2) := by
-  unfold outline
-  rw [N1_1.ofFun_eq_rawOf continuousOn_loop, N4_7Dim.trace_ofRaw]
-  rintro x ⟨u, rfl⟩
-  exact mem_image_of_mem _ (loop_mem u.2)
+lemma injOn_path1 : InjOn (fun t => S0.h (loop1 t)) unitInterval := fun _ ht _ hu e =>
+  injOn_loop1 ht hu (S0.injOn_h (Slit.half_sub (loop1_mem ht)) (Slit.half_sub (loop1_mem hu)) e)
 
-lemma outline_finish : outline.finish = pole := by
-  unfold outline
-  rw [N1_1.ofFun_eq_rawOf continuousOn_loop, N4_3Rep.finish_ofRaw]
-  show S0.h (loop 1) = pole
-  have : loop 1 = 0 := by
-    unfold loop
+lemma injOn_path2 : InjOn (fun t => S0.h (loop2 t)) unitInterval := fun _ ht _ hu e =>
+  injOn_loop2 ht hu (S0.injOn_h (Slit.half_sub (loop2_mem ht)) (Slit.half_sub (loop2_mem hu)) e)
+
+def path1 : Curve := Curve.ofFun fun t => S0.h (loop1 t)
+
+def path2 : Curve := Curve.ofFun fun t => S0.h (loop2 t)
+
+lemma path1_trace : path1.trace = range fun u : unitInterval => S0.h (loop1 u) := by
+  unfold path1
+  rw [N1_1.ofFun_eq_rawOf continuousOn_loop1, N4_7Dim.trace_ofRaw]
+  rfl
+
+lemma path2_trace : path2.trace = range fun u : unitInterval => S0.h (loop2 u) := by
+  unfold path2
+  rw [N1_1.ofFun_eq_rawOf continuousOn_loop2, N4_7Dim.trace_ofRaw]
+  rfl
+
+lemma path1_finish : path1.finish = pole := by
+  unfold path1
+  rw [N1_1.ofFun_eq_rawOf continuousOn_loop1, N4_3Rep.finish_ofRaw]
+  show S0.h (loop1 1) = pole
+  have : loop1 1 = 0 := by
+    unfold loop1
+    rw [if_neg (by norm_num)]
+    norm_num
+  rw [this]
+  exact S0.pole
+
+lemma path2_finish : path2.finish = pole := by
+  unfold path2
+  rw [N1_1.ofFun_eq_rawOf continuousOn_loop2, N4_3Rep.finish_ofRaw]
+  show S0.h (loop2 1) = pole
+  have : loop2 1 = 0 := by
+    unfold loop2
     rw [if_neg (by norm_num)]
     norm_num
   rw [this]
   exact S0.pole
 
 def outer : OuterObservation where
-  paths := (outline, outline)
+  paths := (path1, path2)
   receiverEnds := fun j => if j then (2, 3) else (0, 1)
   jumps := []
   offsets := fun _ => 0
-  seeds := fun j => if j then -3 else 3
-  spots := fun j => (if j then -3 else 3, 1/2)
+  seeds := fun j => (if j then -3 else 6) + Complex.I/4
+  spots := fun j => (if j then -3 else 6, 1/2)
 
 lemma outer_region : outer.region = S0.Ω := by
-  have hsub : outline.trace ∪ outline.trace ⊆ S0.h '' closedBall 0 (1/2) :=
-    union_subset outline_trace outline_trace
-  have hΩ : S0.Ω ⊆ (outline.trace ∪ outline.trace)ᶜ := compl_subset_compl.2 hsub
-  show connectedComponentIn (outline.trace ∪ outline.trace)ᶜ (pt 0) = S0.Ω
-  have h1 : S0.Ω ⊆ connectedComponentIn (outline.trace ∪ outline.trace)ᶜ (pt 0) :=
+  have h1s : path1.trace ⊆ S0.h '' closedBall 0 (1/2) := by
+    rw [path1_trace]
+    rintro x ⟨u, rfl⟩
+    exact mem_image_of_mem _ (loop1_mem u.2)
+  have h2s : path2.trace ⊆ S0.h '' closedBall 0 (1/2) := by
+    rw [path2_trace]
+    rintro x ⟨u, rfl⟩
+    exact mem_image_of_mem _ (loop2_mem u.2)
+  have hsub : path1.trace ∪ path2.trace ⊆ S0.h '' closedBall 0 (1/2) := union_subset h1s h2s
+  have hΩ : S0.Ω ⊆ (path1.trace ∪ path2.trace)ᶜ := compl_subset_compl.2 hsub
+  show connectedComponentIn (path1.trace ∪ path2.trace)ᶜ (pt 0) = S0.Ω
+  have h1 : S0.Ω ⊆ connectedComponentIn (path1.trace ∪ path2.trace)ᶜ (pt 0) :=
     S0.isPreconnected_Ω.subset_connectedComponentIn S0.zero_mem_Ω hΩ
   refine Subset.antisymm ?_ h1
   have hO : IsOpen (S0.h '' ball 0 (1/2)) := by
@@ -156,40 +281,33 @@ lemma outer_region : outer.region = S0.Ω := by
     have hx2 : x ∈ S0.h '' closedBall 0 (1/2) := not_not.1 hΩx
     obtain ⟨u, hu, rfl⟩ := hx2
     refine ⟨u, mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hu).lt_of_ne fun e => ?_), rfl⟩
-    refine hxt (Or.inl ?_)
-    -- the circle of radius one half lies on the outline
-    unfold outline
-    rw [N1_1.ofFun_eq_rawOf continuousOn_loop, N4_7Dim.trace_ofRaw]
-    have hfr : u ≠ 0 := fun h => by rw [h, norm_zero] at e; norm_num at e
+    -- the circle of radius one half lies on the two paths
     set a := Complex.arg u with ha
-    set t : ℝ := if 0 ≤ a then a / (4*Real.pi) else (a + 2*Real.pi) / (4*Real.pi) with ht
     have hπ := Real.pi_pos
     have ha1 := Complex.neg_pi_lt_arg u
     have ha2 := Complex.arg_le_pi u
-    have ht01 : 0 ≤ t ∧ t ≤ 1/2 := by
-      rw [ht]
-      split_ifs with h
-      · refine ⟨div_nonneg h (by positivity), ?_⟩
+    have hu' : ((1/2 : ℝ) : ℂ) * cis a = u := by
+      rw [← e]
+      exact Complex.norm_mul_exp_arg_mul_I u
+    rcases le_or_gt 0 a with h | h
+    · refine hxt (Or.inl ?_)
+      rw [path1_trace]
+      have ht : (Real.pi - a) / (2*Real.pi) ≤ 1/2 := by
         rw [div_le_iff₀ (by positivity)]; linarith
-      · refine ⟨div_nonneg (by linarith) (by positivity), ?_⟩
-        rw [div_le_iff₀ (by positivity)]; linarith [not_le.1 h]
-    have hcis : cis (4*Real.pi*t) = cis a := by
-      rw [ht]
-      split_ifs with h
-      · rw [mul_div_cancel₀ _ (by positivity : (4*Real.pi) ≠ 0)]
-      · rw [mul_div_cancel₀ _ (by positivity : (4*Real.pi) ≠ 0)]
-        unfold cis
-        rw [Complex.ofReal_add, add_mul, Complex.exp_add]
-        have : Complex.exp (((2*Real.pi : ℝ) : ℂ) * Complex.I) = 1 := by
-          push_cast
-          exact Complex.exp_two_pi_mul_I
-        rw [this, mul_one]
-    refine ⟨⟨t, ht01.1, ht01.2.trans (by norm_num)⟩, ?_⟩
-    show S0.h (loop t) = S0.h u
-    congr 1
-    unfold loop
-    rw [if_pos ht01.2, hcis, ← e]
-    exact Complex.norm_mul_exp_arg_mul_I u
+      have ht0 : 0 ≤ (Real.pi - a) / (2*Real.pi) := div_nonneg (by linarith) (by positivity)
+      refine ⟨⟨_, ht0, ht.trans (by norm_num)⟩, ?_⟩
+      show S0.h (loop1 _) = S0.h u
+      unfold loop1
+      rw [if_pos ht, mul_div_cancel₀ _ (by positivity : (2*Real.pi) ≠ 0), sub_sub_cancel, hu']
+    · refine hxt (Or.inr ?_)
+      rw [path2_trace]
+      have ht : (-a) / (2*Real.pi) ≤ 1/2 := by
+        rw [div_le_iff₀ (by positivity)]; linarith
+      have ht0 : 0 ≤ (-a) / (2*Real.pi) := div_nonneg (by linarith) (by positivity)
+      refine ⟨⟨_, ht0, ht.trans (by norm_num)⟩, ?_⟩
+      show S0.h (loop2 _) = S0.h u
+      unfold loop2
+      rw [if_pos ht, mul_div_cancel₀ _ (by positivity : (2*Real.pi) ≠ 0), neg_neg, hu']
 
 open Classical in
 def chart0 : SphereMap := fun x => if x ∈ closure disc then pt (H (value x)) else pole
@@ -269,7 +387,7 @@ lemma diskChart_spec : outer.diskChart (pt 0) = pt 0 ∧ Extended outer.diskChar
 
 theorem outer_good : outer.good := by
   have h := diskChart_spec
-  refine ⟨outline_finish, outline_finish, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2,
+  refine ⟨path1_finish, path2_finish, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2,
     fun j => by cases j <;> norm_num [outer], ?_, fun j => ?_, ?_,
     by simp [outer], by simp [outer]⟩
   · rw [disjoint_left]
@@ -289,8 +407,10 @@ theorem outer_good : outer.good := by
       nlinarith [ha.1, hb.2, Real.pi_pos]
   · show outer.seeds j ∈ interior (ball (outer.spots j).1 (outer.spots j).2)
     rw [isOpen_ball.interior_eq]
-    exact mem_ball_self (by norm_num [outer])
-  · show Disjoint (interior (ball (3:ℂ) (1/2))) (interior (ball (-3:ℂ) (1/2)))
+    show dist ((if j then -3 else 6) + Complex.I/4) (if j then (-3:ℂ) else 6) < 1/2
+    rw [dist_eq_norm, add_sub_cancel_left, norm_div, Complex.norm_I]
+    norm_num
+  · show Disjoint (interior (ball (6:ℂ) (1/2))) (interior (ball (-3:ℂ) (1/2)))
     rw [isOpen_ball.interior_eq, isOpen_ball.interior_eq]
     refine ball_disjoint_ball ?_
     rw [dist_eq_norm]

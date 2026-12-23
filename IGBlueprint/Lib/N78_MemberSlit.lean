@@ -1,10 +1,10 @@
 import IGBlueprint.PlaneGrowth
 import IGBlueprint.Lib.ArcNonconstancy
-import IGBlueprint.Lib.N20_0EntranceLaw
 import IGBlueprint.Lib.N23_1PrefixCharts
 import IGBlueprint.Lib.N27_4_CutVisible
 import IGBlueprint.Lib.N8_2Jordan
 import IGBlueprint.Lib.N78_MemberAnnulus
+import IGBlueprint.Lib.N78_MemberStraight
 
 /-! Members of the records of block Q: the geometry. One slit `K` (the trace of a generated ray)
 with its exterior map `g`; the outer region is the complement of the image of the closed disk of
@@ -29,17 +29,12 @@ structure Slit where
   ext : Extended g disc (unboundedComp K)
   pole : g (pt 0) = pole
 
-theorem exists_ray : ∃ e : PlaneRay, e.generated := by
-  obtain ⟨P, hP⟩ := N20_0.exists_planeLaw (q := 1) (ρ := 0) (μ := 0) one_pos (by norm_num)
-  have := hP.1
-  obtain ⟨e, he⟩ := hP.2.1.exists
-  exact ⟨e, he.1⟩
+/-- The straight ray `[0, 4 e^s]`. -/
+abbrev ray : PlaneRay := N78Ray.ray
 
-def ray : PlaneRay := Classical.choose exists_ray
+lemma ray_generated : ray.generated := N78Ray.generated_ray
 
-lemma ray_generated : ray.generated := Classical.choose_spec exists_ray
-
-lemma ray_atTip : ray.atTip 0 := ((ray_generated 0).2.2.2 0 le_rfl).2.1
+lemma ray_atTip : ray.atTip 0 := N78Ray.atTip_ray 0
 
 lemma trace_props : IsCompact (pt '' ray.trace 0) ∧ IsConnected (pt '' ray.trace 0) := by
   obtain ⟨f, -, hf⟩ := N23_1.prefix_trace_raw ray_generated 0
