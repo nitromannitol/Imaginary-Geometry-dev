@@ -150,7 +150,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 77.5 (coordinate ray of a curve that may touch itself) | proved in Lean, in the words of group A; comes to `main` with our present transfer |
 | 71.1 | finished in Lean except for 46.1 (through 53.5) |
 | 76.8 | our text for the last clause is proposed on the issue |
-| 29.10 | in work, from 76.6 as hypothesis |
 | 14.1, transition `Trans11_4In` | in work (with the yes of group A, 12-23) |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
