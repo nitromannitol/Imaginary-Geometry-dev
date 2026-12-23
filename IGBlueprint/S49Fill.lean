@@ -1,5 +1,8 @@
 import IGBlueprint.S49FillData
 import IGBlueprint.FusionCells
+import IGBlueprint.Lib.N49_4Fin
+import IGBlueprint.S35Targets
+import IGBlueprint.S51Tour
 
 set_option autoImplicit false
 noncomputable section
@@ -15,6 +18,6 @@ theorem n49_4 (K : ℝ) (w : Word) (hK : narrow K) (hw : w.filling K) :
     (∀ G, insertsInChord K w G → G =ᵐ[w.field K] insertedFill K w) ∧
     (∀ v ∈ frontier half, ∀ᵐ g ∂w.field K,
       targetBranch K w v g = (graphPath K w g).through {v}) := by
-  sorry
+  exact (Lib.N49_4Fin.n49_4_of n35_3 n51_3) K w hK hw
 
 end IGBlueprint

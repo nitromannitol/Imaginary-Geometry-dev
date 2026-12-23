@@ -12,7 +12,9 @@ import IGBlueprint.S77SupportData
 * `SecondFix` is the smallest correction: the inner part is open and contains a full neighbourhood of both tips in
   the domain, and the free flanks belong to the two retained paths.
 * `Third` is empty, since no path lands for the first time in a set which is open in the sphere
-  (`N77_3FinThird.third`). A version with a receiving set relatively open in the frontier is not stated here.
+  (`N77_3FinThird.third`).
+* `thirdClause` is the corrected third clause in the form agreed with the other group: the receiving set is relatively
+  open in the frontier, the path is stopped at its first visit of `U`, and the ribbon may be read in two disks.
 -/
 
 set_option autoImplicit false
@@ -67,6 +69,45 @@ def Third (q : ℝ) : Prop :=
     let E := fun A => B.confined A ∧ trueLanding U I A
     let J := fun z => (inChart B.chart (chordal q z)).restrict {A | E A}
     supportAt (J w) B.model ∧ Equivalent (J w) (J v)
+
+/-! ### The third clause in the wide form
+
+The same ribbon is compared in two disks. The names are those of the common text of 23 December; the ribbon is written as an
+argument, so that they do not clash with the names in the shared file after a merge. -/
+
+/-- **The ribbon is full at both ends of its outer part**: the inner part is open and contains a neighbourhood of
+both ends in the chart, and the model goes from the marked access of the entry to the marked access of the exit. -/
+def endsFull (B : Ribbon) : Prop :=
+  IsOpen B.inner ∧ (∀ᶠ u in 𝓝[half] (pt 0) ⊔ 𝓝[half] pole, B.chart u ∈ B.inner) ∧
+    ∃ c : Curve, c.Simple ∧ IsChord half (pt 0) pole c ∧ c.map B.chart = B.model
+
+/-- `z` is the place, in the chart `f` of a larger disk, of the boundary access which `B.chart` reads at `u`. -/
+def Ribbon.access (B : Ribbon) (f : SphereMap) (u z : Sph) : Prop :=
+  Tendsto (InverseOn f half ∘ B.chart) (𝓝[half] u) (𝓝 z)
+
+/-- The disk `G` with chart `f` contains the disk of the ribbon and has the same two ends. Near the flanks nothing of
+`G` is missing in `B.outer`. -/
+def Ribbon.sitsIn (B : Ribbon) (f : SphereMap) (G : Region) : Prop :=
+  ChordChart f G B.entry B.exit ∧ B.outer ⊆ G ∧
+    Ribbon.access B f (pt 0) (pt 0) ∧ Ribbon.access B f pole pole ∧
+    ∀ u ∈ closure half \ half, ∀ z, B.chart u ∈ B.endFlanks → Ribbon.access B f u z →
+      ∀ᶠ x in 𝓝[half] z, f x ∈ B.outer
+
+/-- The chord of the word `w` in the chart `f` up to its first visit of `U`, confined to the ribbon, with end in `I`. -/
+def Ribbon.stopped (B : Ribbon) (U I : Region) (f : SphereMap) (q : ℝ) (w : Word) : Measure Curve :=
+  ((inChart f (chordal q w)).map fun A => A.through U).restrict
+    {A | A.start = B.entry ∧ A.openTrace ⊆ B.inner ∪ B.endFlanks ∧ trueLanding U I A}
+
+/-- The third clause, corrected, for two disks. -/
+def thirdClause (q : ℝ) : Prop :=
+  ∀ (B : Ribbon) (G U I : Region) (f : SphereMap) (w v : Word),
+    B.valid → endsFull B → Ribbon.sitsIn B f G → w.ready → v.ready →
+    IsClosed U → Disjoint U G → (∃ O, IsOpen O ∧ I = O ∩ U ∩ frontier G) → trueLanding U I B.model →
+    (∀ᶠ r : ℝ in atTop, ∀ s : Side, B.chart (realPt (s.sign * r)) ∈ U ∨ -2 < w.cum s r) →
+    (∀ (s : Side) (r t : ℝ), 0 ≤ r → 0 ≤ t → B.chart (realPt (s.sign * r)) ∈ B.endFlanks →
+      Ribbon.access B f (realPt (s.sign * r)) (realPt (s.sign * t)) → crit q < w.cum s r ∧ w.cum s r = v.cum s t) →
+    supportAt (Ribbon.stopped B U I B.chart q w) B.model ∧
+      Equivalent (Ribbon.stopped B U I B.chart q w) (Ribbon.stopped B U I f q v)
 
 /-- 77.3 is the conjunction of its three clauses. -/
 theorem n77_3_iff : IGBlueprint.Lib.Stm.n77_3 ↔
