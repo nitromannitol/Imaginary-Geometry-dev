@@ -2,7 +2,7 @@ import IGBlueprint.Lib.N14_1Field
 import IGBlueprint.Lib.N15_6
 import IGBlueprint.Boundary
 import IGBlueprint.Lib.N5_1Full
-import IGBlueprint.Lib.N5_3Complete
+import IGBlueprint.Lib.N5_3PairPatchKernel
 import IGBlueprint.Lib.N5_2Complete
 import IGBlueprint.Lib.N5_4CorridorLaw
 import IGBlueprint.Lib.N4_1ExperimentEquivActual

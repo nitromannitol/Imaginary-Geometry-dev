@@ -1,7 +1,6 @@
 import IGBlueprint.Lib.ExtYuShiftLaw
 import IGBlueprint.S03Data
 import IGBlueprint.Lib.ExtYuPair
-import IGBlueprint.S03
 
 /-!
 # Lowering the weights by two in the one-sided reversal, one mark
@@ -25,7 +24,7 @@ variable {k m ρ : ℝ}
 /-- The step for nonpositive `ρ`. -/
 theorem rev_step (hk : flowing k) (hm : -2 < m) (hρ : -2 < m + ρ) (h0 : ρ ≤ 0)
     (h : Rev k (pin .right 0 (m + 2) ρ)) : Rev k (pin .right 0 m ρ) := by
-  obtain ⟨κ₁, κ₂, κ₃, κ₄, H⟩ := exists_orders IGBlueprint.n3_2 ExtYu.pairStatement hk hm hρ
+  obtain ⟨κ₁, κ₂, κ₃, κ₄, H⟩ := exists_orders IGBlueprint.Lib.N3_2.Closed.n3_2 ExtYu.pairStatement hk hm hρ
   exact branch_rev hk hm hρ H (inner_rev hk hm hρ h0 H h)
 
 /-- The exchange of the ends followed by the mirror. -/

@@ -1,5 +1,4 @@
 import IGBlueprint.Lib.N5_3FinArms
-import IGBlueprint.Lib.N3_2Left
 
 /-! Existence and uniqueness of the resampling law on one side of a chord, for every legal word.
 A curve pasted on one side is the glueing of its pocket paths. -/

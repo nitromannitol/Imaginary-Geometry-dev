@@ -107,7 +107,7 @@ theorem zero_wall : pt 0 ∉ P.wall := by
   · have h1 : P.gate i z ∈ half := (h.2.2.1 i).2.2.1 hr
     rw [e, mem_half] at h1
     exact absurd h1 (lt_irrefl _)
-  · obtain ⟨s, x, hx, e', -⟩ := (h.2.2.1 i).2.2.2.2.1 z ⟨hz.1, hr⟩
+  · obtain ⟨s, x, hx, e', -⟩ := (h.2.2.1 i).2.2.2.1 z ⟨hz.1, hr⟩
     rw [e] at e'
     have h2 : (0 : ℂ) = (x : ℂ) := pt_inj e'
     rw [← Complex.ofReal_zero, Complex.ofReal_inj] at h2

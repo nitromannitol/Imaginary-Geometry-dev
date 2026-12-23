@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N30_4FinSMeA
 import IGBlueprint.Lib.N30_4FinSMeB
 import IGBlueprint.Lib.N24_1FinCrv
+import IGBlueprint.S73ChangesData
 
 /-!
 # Node 30.4, starts: the first piece in the chart of the tip is measurable

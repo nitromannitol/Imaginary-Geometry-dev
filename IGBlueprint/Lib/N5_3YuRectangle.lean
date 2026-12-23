@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N5_3RectangleReduction
-import IGBlueprint.Lib.N3_2Orders
+import IGBlueprint.Lib.N3_2OrdersYu
 
 set_option autoImplicit false
 noncomputable section
@@ -10,8 +10,7 @@ namespace IGBlueprint.Lib.N5_3
 open IGBlueprint IGBlueprint.Lib YuWays
 
 /-- Exact zero-power Yu rectangle for the frozen arbitrary-word inputs.
-This wrapper uses the existing named external External.Yu.prop_2_1
-through N3_2.rectangle, with no added external assumption. -/
+This wrapper uses ExtYu.prop_2_1 through N3_2.rectangle. -/
 theorem all_word_rectangle {k d : ℝ} (hk : flowing k) (hd : 0 < d)
     {w v : Word} (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v)
     {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :

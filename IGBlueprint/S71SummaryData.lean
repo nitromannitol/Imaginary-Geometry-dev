@@ -33,7 +33,7 @@ def projectionValue (A : Curve) (u : Sph) :=
     -Real.log (Classical.epsilon fun r =>
       InteractingSLE.IsConformalRadius (pt ⁻¹' A.survivor half u 1) (value u) r)
   else
-    let B := if u = pole then A else A.map (targetMap (value u).re)
+    let B := if u = pole then A else A.map (targetMap (-(value u).re))
     B.halfCut.cap 1
 
 def oppositeBank (Z : BankPair) : BankPair :=
