@@ -109,6 +109,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 69.4 | in work; from 69.1 and 69.2 as hypotheses; 40.4 is proved |
 | 11.1 | proved on `main`; extension to the wider gates in work (issue, 12-23) |
 | 51.4 | in work, in the agreed text (one lift, W.encloses), from 40.4, 49.2, 51.1 as hypotheses |
+| 56.1 | in work; from 46.1, 46.3, 55.1 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
