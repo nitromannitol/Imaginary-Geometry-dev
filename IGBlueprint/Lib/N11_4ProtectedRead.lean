@@ -82,6 +82,39 @@ theorem readPieces_all {k : ℝ} {p : Profile} (h : Readings k p) (c : Side → 
           (C.mTest L D out false) (C.mTest L D out true) (C.middle L D out) :=
   h c
 
+/-- NAMED STATEMENT, OPEN: the first reading alone, for the copies whose labels are those of the junctions. -/
+def ReadingsUp (k : ℝ) (p : Profile) : Prop :=
+  ∀ (c : Side → Curve), ∀ᶠ L : ℝ in atTop, ∀ A : Scheme, ∀ J₀ J₁ : Junction,
+    MidChord.Ends J₀ J₁ → J₀.e = .bottom → J₁.e = .top → J₀.p = p → J₀.L = L → J₀.A = A .bottom → J₁.A = A .top →
+    ∃ Dmin : ℝ, ∀ C : Copy A, C.compatible → ∀ D : ℝ, p.clearEnds (D - 40*L) → ∀ out, ∀ D₀ D₁ : ℝ,
+      Dmin ≤ D₀ → Dmin ≤ D₁ →
+      C.label out .bottom = J₀.A.mid J₀.i → C.label out .top = J₁.A.mid J₁.i →
+      C.height L D out .bottom = h₀ J₀ D₀ → C.height L D out .top = h₁ J₁ D₁ →
+        ReadUp k J₀ J₁ (base k p) c D₀ D₁ (p.reference k) (C.mTest L D out false) (C.middle L D out)
+
+/-- NAMED STATEMENT, OPEN: the converse reading alone. -/
+def ReadingsDown (k : ℝ) (p : Profile) : Prop :=
+  ∀ (c : Side → Curve), ∀ᶠ L : ℝ in atTop, ∀ A : Scheme, ∀ J₀ J₁ : Junction,
+    MidChord.Ends J₀ J₁ → J₀.e = .bottom → J₁.e = .top → J₀.p = p → J₀.L = L → J₀.A = A .bottom → J₁.A = A .top →
+    ∃ Dmin : ℝ, ∀ C : Copy A, C.compatible → ∀ D : ℝ, p.clearEnds (D - 40*L) → ∀ out, ∀ D₀ D₁ : ℝ,
+      Dmin ≤ D₀ → Dmin ≤ D₁ →
+      C.label out .bottom = J₀.A.mid J₀.i → C.label out .top = J₁.A.mid J₁.i →
+      C.height L D out .bottom = h₀ J₀ D₀ → C.height L D out .top = h₁ J₁ D₁ →
+        ReadDown k J₀ J₁ (base k p) c D₀ D₁ (J₀.A.mid J₀.i).longer (J₁.A.mid J₁.i).longer (p.reference k)
+          (C.mTest L D out false) (C.mTest L D out true) (C.middle L D out)
+
+/-- The two readings may be proved apart. -/
+theorem readings_of_up_down {k : ℝ} {p : Profile} (up : ReadingsUp k p) (down : ReadingsDown k p) :
+    Readings k p := by
+  intro c
+  filter_upwards [up c, down c] with L hu hd
+  intro A J₀ J₁ hE he₀ he₁ hp hJL hA₀ hA₁
+  obtain ⟨Du, hDu⟩ := hu A J₀ J₁ hE he₀ he₁ hp hJL hA₀ hA₁
+  obtain ⟨Dd, hDd⟩ := hd A J₀ J₁ hE he₀ he₁ hp hJL hA₀ hA₁
+  refine ⟨max Du Dd, fun C hC D hD out D₀ D₁ h0 h1 l0 l1 e0 e1 => ?_⟩
+  exact ⟨hDu C hC D hD out D₀ D₁ (le_of_max_le_left h0) (le_of_max_le_left h1) l0 l1 e0 e1,
+    hDd C hC D hD out D₀ D₁ (le_of_max_le_right h0) (le_of_max_le_right h1) l0 l1 e0 e1⟩
+
 end IGBlueprint.Lib.N11_4ProtectedStroke
 
 end
