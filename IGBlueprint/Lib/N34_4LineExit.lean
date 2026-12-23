@@ -1,4 +1,6 @@
 import IGBlueprint.Lib.N28_4Least
+import IGBlueprint.Lib.N34_4LastIn
+import IGBlueprint.Lib.N29_11LiftRules
 import IGBlueprint.Lib.N28_4Polarity
 import IGBlueprint.Lib.N28_4TwoSeedDefs
 import IGBlueprint.Lib.N34_4RoomLines
@@ -13,8 +15,8 @@ import IGBlueprint.Lib.N27_1TurnShift
 /-! # Node 34.4: a flow line leaves its room at a pinch
 
 A flow line from a point of one room reaches another room only after passing a point which lies on
-both walls of its room, and up to that point it has a continuous logarithm about the pole which
-stays in the closure of the lens domain. The interaction rule at every common point of two lines
+both walls of its room, at the last time up to which it has a continuous logarithm about the pole
+which stays in the closure of the lens domain. The interaction rule at every common point of two lines
 with different seeds is a hypothesis. -/
 
 set_option autoImplicit false
@@ -125,15 +127,18 @@ theorem near_closure {U W : Set ℂ} {q u0 : ℂ}
   exact fun x hx => hTD (h1 ⟨hx.2, interior_subset hx.1⟩)
 
 /-- **A continuous path in the closed strip between two proper lines, starting in a component of
-the gap and ending outside its closure, passes a point of both lines.** -/
+the gap and ending outside its closure, is at a point of both lines at the last time of its initial
+stretch in the closure.** -/
 theorem path_pinch {f₁ f₂ : ℝ → ℂ} (h1 : ProperLine f₁) (h2 : ProperLine f₂) {u0 : ℂ}
     {ℓ : ℝ → ℂ} {t : ℝ} (ht : 0 ≤ t) (hℓ : ContinuousOn ℓ (Icc 0 t))
     (h0 : ℓ 0 ∈ connectedComponentIn (upSet f₁ ∩ downSet f₂) u0)
     (hC : ∀ r ∈ Icc 0 t, ℓ r ∈ closure (upSet f₁) ∩ closure (downSet f₂))
     (hend : ℓ t ∉ closure (connectedComponentIn (upSet f₁ ∩ downSet f₂) u0)) :
-    ∃ s ∈ Icc 0 t, (∀ r ∈ Icc 0 s,
+    ∃ s ∈ Icc 0 t, s < t ∧ (∀ r ∈ Icc 0 s,
         ℓ r ∈ closure (connectedComponentIn (upSet f₁ ∩ downSet f₂) u0)) ∧
-      ℓ s ∈ range f₁ ∧ ℓ s ∈ range f₂ := by
+      ℓ s ∈ range f₁ ∧ ℓ s ∈ range f₂ ∧
+      ∀ s' ∈ Ioc s t, ¬ ∀ r ∈ Icc 0 s',
+        ℓ r ∈ closure (connectedComponentIn (upSet f₁ ∩ downSet f₂) u0) := by
   set D := connectedComponentIn (upSet f₁ ∩ downSet f₂) u0 with hD
   obtain ⟨hU1, hD1, hdis1, hcov1, -, -, -, -, -⟩ := h1.sides'
   obtain ⟨hU2, hD2, hdis2, hcov2, -, -, -, -, -⟩ := h2.sides'
@@ -178,45 +183,55 @@ theorem path_pinch {f₁ f₂ : ℝ → ℂ} (h1 : ProperLine f₁) (h2 : Proper
         (hside h1 (S := upSet f₁) (S' := downSet f₁) (Or.inl ⟨rfl, rfl⟩) hD1 hdis1 hcov1 hU1 hqu)
         hW hqD
       exact ⟨N, hN, fun x hx => h ⟨hx.1, hx.2.1⟩⟩
-  -- up to a first point of both lines the path stays in the closure of the component
-  have hsup : ∀ s ∈ Icc 0 t, (∀ r ∈ Ico 0 s, ¬ (ℓ r ∈ range f₁ ∧ ℓ r ∈ range f₂)) →
-      ∀ r ∈ Icc 0 s, ℓ r ∈ closure D := by
-    intro s hs hno
-    have hsub : Icc 0 s ⊆ Icc 0 t := Icc_subset_Icc_right hs.2
-    have hcl : IsClosed (Icc 0 s ∩ ℓ ⁻¹' closure D) :=
-      (hℓ.mono hsub).preimage_isClosed_of_isClosed isClosed_Icc isClosed_closure
-    have hA : Icc 0 s ⊆ {r | ℓ r ∈ closure D} := by
-      refine IsClosed.Icc_subset_of_forall_mem_nhdsGT_of_Icc_subset
-        (by rwa [inter_comm] at hcl) (subset_closure h0) fun x hx hsubx => ?_
-      have hxt : x ∈ Icc 0 t := hsub (Ico_subset_Icc_self hx)
-      obtain ⟨N, hN, hN'⟩ := hstep (ℓ x) (hsubx ⟨hx.1, le_rfl⟩) (hC x hxt).1 (hC x hxt).2
-        (hno x hx)
-      have hxt' : x < t := hx.2.trans_le hs.2
-      have h3 : ∀ᶠ r in 𝓝[>] x, r ∈ Icc 0 t := by
-        filter_upwards [Ioo_mem_nhdsGT hxt'] with r hr
-        exact ⟨hx.1.trans hr.1.le, hr.2.le⟩
-      have h4 : Tendsto ℓ (𝓝[>] x) (𝓝 (ℓ x)) :=
-        (hℓ x hxt).mono_left (nhdsWithin_le_of_mem h3)
+  -- the last time of the initial stretch in the closure of the component
+  set A : Set ℝ := {s | s ∈ Icc 0 t ∧ ∀ r ∈ Icc 0 s, ℓ r ∈ closure D} with hA
+  have h0A : (0:ℝ) ∈ A := ⟨⟨le_rfl, ht⟩, fun r hr => by
+    rw [le_antisymm hr.2 hr.1]
+    exact subset_closure h0⟩
+  have hAne : A.Nonempty := ⟨0, h0A⟩
+  have hAb : BddAbove A := ⟨t, fun s hs => hs.1.2⟩
+  set σ := sSup A with hσ
+  have hσ0 : 0 ≤ σ := le_csSup hAb h0A
+  have hσt : σ ≤ t := csSup_le hAne fun s hs => hs.1.2
+  have hlt : ∀ r ∈ Ico 0 σ, ℓ r ∈ closure D := by
+    intro r hr
+    obtain ⟨s, hs, hrs⟩ := exists_lt_of_lt_csSup hAne hr.2
+    exact hs.2 r ⟨hr.1, hrs.le⟩
+  have hσD : ℓ σ ∈ closure D := by
+    rcases hσ0.eq_or_lt with h | h
+    · rw [← h]
+      exact subset_closure h0
+    · have hT : Tendsto ℓ (𝓝[Ico 0 σ] σ) (𝓝 (ℓ σ)) :=
+        (hℓ σ ⟨hσ0, hσt⟩).mono_left (nhdsWithin_mono _ fun r hr => ⟨hr.1, hr.2.le.trans hσt⟩)
+      have : (𝓝[Ico 0 σ] σ).NeBot := by
+        rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ico h.ne]
+        exact right_mem_Icc.2 hσ0
+      exact isClosed_closure.mem_of_tendsto hT (eventually_nhdsWithin_of_forall hlt)
+  have hσA : ∀ r ∈ Icc 0 σ, ℓ r ∈ closure D := fun r hr => by
+    rcases hr.2.eq_or_lt with h | h
+    · rw [h]
+      exact hσD
+    · exact hlt r ⟨hr.1, h⟩
+  have hσt' : σ < t := hσt.lt_of_ne fun h => hend (h ▸ hσD)
+  have hmax : ∀ s' ∈ Ioc σ t, ¬ ∀ r ∈ Icc 0 s', ℓ r ∈ closure D := fun s' hs' h =>
+    absurd (le_csSup hAb (show s' ∈ A from ⟨⟨hσ0.trans hs'.1.le, hs'.2⟩, h⟩)) (not_le.2 hs'.1)
+  have hboth : ℓ σ ∈ range f₁ ∧ ℓ σ ∈ range f₂ := by
+    by_contra hno
+    obtain ⟨N, hN, hN'⟩ := hstep (ℓ σ) hσD (hC σ ⟨hσ0, hσt⟩).1 (hC σ ⟨hσ0, hσt⟩).2 hno
+    have h3 : ∀ᶠ r in 𝓝[>] σ, r ∈ Icc 0 t := by
+      filter_upwards [Ioo_mem_nhdsGT hσt'] with r hr
+      exact ⟨hσ0.trans hr.1.le, hr.2.le⟩
+    have h4 : Tendsto ℓ (𝓝[>] σ) (𝓝 (ℓ σ)) :=
+      (hℓ σ ⟨hσ0, hσt⟩).mono_left (nhdsWithin_le_of_mem h3)
+    have h5 : ∀ᶠ r in 𝓝[>] σ, ℓ r ∈ closure D := by
       filter_upwards [h4.eventually_mem hN, h3] with r hr hr'
       exact hN' ⟨hr, hC r hr'⟩
-    exact fun r hr => hA hr
-  set K : Set ℝ := Icc 0 t ∩ ℓ ⁻¹' (range f₁ ∩ range f₂) with hK
-  have hclos : ∀ {f : ℝ → ℂ}, ProperLine f → IsClosed (range f) := by
-    intro f hf
-    obtain ⟨-, -, -, hcov, -⟩ := hf.sides'
-    obtain ⟨hu, hd, -⟩ := hf.sides'
-    rw [← isOpen_compl_iff, ← hcov]
-    exact hu.union hd
-  have hKc : IsClosed K :=
-    hℓ.preimage_isClosed_of_isClosed isClosed_Icc ((hclos h1).inter (hclos h2))
-  have hKne : K.Nonempty := by
-    by_contra hne
-    apply hend
-    refine hsup t ⟨ht, le_rfl⟩ (fun r hr h => hne ⟨r, Ico_subset_Icc_self hr, h⟩) t ⟨ht, le_rfl⟩
-  have hKb : BddBelow K := ⟨0, fun x hx => hx.1.1⟩
-  have hs := hKc.csInf_mem hKne hKb
-  refine ⟨sInf K, hs.1, hsup _ hs.1 (fun r hr h => ?_), hs.2.1, hs.2.2⟩
-  exact absurd (csInf_le hKb ⟨⟨hr.1, hr.2.le.trans hs.1.2⟩, h⟩) (not_le.2 hr.2)
+    obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1 (inter_mem h5 h3)
+    refine hmax u ⟨hu, (hsub ⟨hu, le_rfl⟩).2.2⟩ fun r hr => ?_
+    rcases le_or_gt r σ with h | h
+    · exact hσA r ⟨hr.1, h⟩
+    · exact (hsub ⟨h, hr.2⟩).1
+  exact ⟨σ, ⟨hσ0, hσt⟩, hσt', hσA, hboth.1, hboth.2, hmax⟩
 
 /-- **A flow line from another room reaches a room only after a pinch of its own room.** -/
 theorem line_exit (h28_3 : type_of% @IGBlueprint.n28_3)
@@ -237,7 +252,8 @@ theorem line_exit (h28_3 : type_of% @IGBlueprint.n28_3)
         (∀ r ∈ Icc 0 s, l r ∈ closure (points m.dom) ∧
           (planeBranch w (Lθ x)).run r = pt (z + Complex.exp (l r))) ∧
         l s ∈ range (incidentPair k (wallData L R x) e).1.pos ∧
-        l s ∈ range (incidentPair k (wallData L R x) e).2.pos := by
+        l s ∈ range (incidentPair k (wallData L R x) e).2.pos ∧
+        LastIn z (planeBranch w (Lθ x)) m s l := by
   have hk0 : 0 < k := by linarith
   have hk' : flowing k := ⟨hk0, hu⟩
   by_cases hwz : w = z
@@ -439,12 +455,26 @@ theorem line_exit (h28_3 : type_of% @IGBlueprint.n28_3)
     rw [hy2] at hpW hw
     rwa [connectedComponentIn_eq hpV, ← connectedComponentIn_eq hpW]
   rw [hDeq] at hend
-  obtain ⟨s, hs, hsD, hs1, hs2⟩ := path_pinch hP1 hP2 (u0 := u0) ht.1 hℓc
+  obtain ⟨s, hs, hst, hsD, hs1, hs2, hmax⟩ := path_pinch hP1 hP2 (u0 := u0) ht.1 hℓc
     (by rw [hℓ0, ← hDeq]; exact hl0D) hC hend
-  refine ⟨s, hs, ℓ, hℓc.mono (Icc_subset_Icc_right hs.2), fun r hr => ⟨?_, ?_⟩, hs1, hs2⟩
+  refine ⟨s, hs, ℓ, hℓc.mono (Icc_subset_Icc_right hs.2), fun r hr => ⟨?_, ?_⟩, hs1, hs2, ?_⟩
   · rw [hDeq]
     exact hsD r hr
   · rw [hcurve]
     exact hℓrun r ⟨hr.1, hr.2.trans hs.2⟩
+  · intro s' hs' _ l' hl'c heq hall
+    have hsu : s < min s' t := lt_min hs' hst
+    have hus : min s' t ≤ s' := min_le_left _ _
+    have hut : min s' t ≤ t := min_le_right _ _
+    have he : EqOn l' ℓ (Icc 0 (min s' t)) := by
+      refine N29_11.eqOn_of_exp_eq (c := 0) (hl'c.mono (Icc_subset_Icc_right hus))
+        (hℓc.mono (Icc_subset_Icc_right hut)) (fun r hr => ?_) ⟨le_rfl, hs.1.trans hsu.le⟩
+        (heq ⟨le_rfl, hs.1⟩)
+      have h1 := (hall r ⟨hr.1, hr.2.trans hus⟩).2
+      rw [hcurve, hℓrun r ⟨hr.1, hr.2.trans hut⟩] at h1
+      exact (add_left_cancel (OnePoint.coe_injective h1)).symm
+    refine hmax (min s' t) ⟨hsu, hut⟩ fun r hr => ?_
+    rw [← hDeq, ← he hr]
+    exact (hall r ⟨hr.1, hr.2.trans hus⟩).1
 
 end IGBlueprint.Lib.N34_4
