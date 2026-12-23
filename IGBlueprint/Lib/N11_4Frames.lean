@@ -238,7 +238,7 @@ def DepartureStmt : Prop :=
       ∀ x : DepChord, x.OK J κ r N₀ B₀ →
         ∃ A : Comparison 1, departureW (J.box κ).F A r N B δ H ∧ A.before.d = x.zoomed J κ ∧
           A.alt.d.launch = (J.box κ).F.point ∧
-          (κ = .redraw ∨ κ = .free →
+          (κ = .free →
             (∀ s, J.e.wallValue (J.p.wall s) ≠ 0 → ∃ c, Uses (J.A.edge J.h s) J.e c) →
             ∀ c ∈ (J.box κ).F.K, (longerBox (J.box κ)).openRoute A r δ c)
 
@@ -253,7 +253,7 @@ def DepartureLocalStmt : Prop :=
           ∃ A : Comparison 1, departureW (J.box κ).F A r N B δ H ∧
             A.before.d = x.zoomed J κ ∧ A.alt.d = alt (x.key J) ∧
             A.alt.d.launch = (J.box κ).F.point ∧
-            (κ = .redraw ∨ κ = .free →
+            (κ = .free →
               (∀ s, J.e.wallValue (J.p.wall s) ≠ 0 → ∃ c, Uses (J.A.edge J.h s) J.e c) →
               ∀ c ∈ (J.box κ).F.K, (longerBox (J.box κ)).openRoute A r δ c) ∧
             ∀ i, EqOn (A.before.place i) (place (x.key J) i) withRails
@@ -323,7 +323,7 @@ def ArrivalStmt : Prop :=
       N11_4R.boxValid (J.box κ).F N H ∧
       ∀ x : ArrChord, x.OK J κ r N₀ B₀ →
         ∃ A : Comparison 2, arrivalW (J.box κ).F A r N B δ H ∧ A.before.d = x.zoomed J κ ∧
-          (κ = .redraw ∨ κ = .free →
+          (κ = .free →
             (∀ s, J.e.wallValue (J.p.wall s) ≠ 0 → ∃ c, Uses (J.A.edge J.h s) J.e c) →
             (J.box κ).X.longer.room A.alt.d r δ)
 
@@ -336,7 +336,7 @@ def ArrivalLocalStmt : Prop :=
         ∀ x : ArrChord, x.OK J κ r N₀ B₀ →
           ∃ A : Comparison 2, arrivalW (J.box κ).F A r N B δ H ∧
             A.before.d = x.zoomed J κ ∧ A.alt.d = alt (x.key J κ) ∧
-            (κ = .redraw ∨ κ = .free →
+            (κ = .free →
               (∀ s, J.e.wallValue (J.p.wall s) ≠ 0 → ∃ c, Uses (J.A.edge J.h s) J.e c) →
               (J.box κ).X.longer.room A.alt.d r δ) ∧
             ∀ i, EqOn (A.before.place i) (place (x.key J κ) i) withRails
