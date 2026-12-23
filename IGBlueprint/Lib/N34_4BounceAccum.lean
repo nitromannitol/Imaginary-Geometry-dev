@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N34_4BounceCase
 import IGBlueprint.Lib.N34_4BounceThrough
 import IGBlueprint.Lib.N34_4BounceOff
+import IGBlueprint.Lib.N27_1RayRead
 
 /-!
 # Node 34.4, B3 at a wall: contacts which accumulate at the bounce
@@ -70,7 +71,7 @@ theorem leaves_of_contact {a c : ℝ → ℂ} (ac : Continuous a) (cc : Continuo
   have gτ : g τ = q := ai (hg τ τm).1 (Ioo_subset_Icc_self hq) ((hg τ τm).2.trans meet.symm)
   rcases gc.strictMonoOn_of_injOn_Icc' τx.le gi with mono | anti
   swap
-  · refine norev ⟨x, τx, fun r => -g r, by rw [gτ], gc.neg, fun v hv w hw h => neg_lt_neg (anti hv hw h), ?_⟩
+  · refine norev ⟨x, τx, fun r => -g r, by simp only [gτ], gc.neg, fun v hv w hw h => neg_lt_neg (anti hv hw h), ?_⟩
     intro r hr
     simp only [neg, neg_neg]
     exact (hg r hr).2
@@ -124,7 +125,7 @@ theorem lands_past {D Wc Γ E : Set ℂ} {j : ℝ → ℂ} {a c : Passage} {s₀
   obtain ⟨-, χy, yc, yn⟩ := hy τ' hτ'
   obtain ⟨ρ₁, -, -, -, ρ1, ρp⟩ := R.clock
   have sub : closure (points N.inner.inside) ⊆ closure (points N.outer.inside) :=
-    closure_mono ((points_subset_of_within hNv.2.2.2.1).trans (points_subset_of_within hNv.2.2.2.2))
+    closure_mono ((IGBlueprint.Lib.N27_1.points_subset_of_within hNv.2.2.2.1).trans (IGBlueprint.Lib.N27_1.points_subset_of_within hNv.2.2.2.2))
   have h1 := R.inside 1 (right_mem_Icc.2 zero_le_one)
   have h2 : χ (y τ') = χ (value (g.run 1)) := by
     rw [χy, ρp τ' (right_mem_Icc.2 R.lt.le), ρ1]
