@@ -411,12 +411,17 @@ def fits (I : AnnularCut) :=
   ∀ y ∈ Ioo 0 fullTurn, ∃ a ∈ Ioo 0 fullTurn,
     Tendsto I.diskLog (𝓝[I.openStrip] ((I.modulus : ℂ)+y*Complex.I)) (𝓝 (cis a))
 
+/-- The driver is the height at which the ray's own driver reads the tip. -/
+def readsTip (I : AnnularCut) (e : PlaneRay) :=
+  Tendsto (fun w => value (e.j I.time (I.logPoint w))) (𝓝[I.openStrip] (I.driver*Complex.I))
+    (𝓝 (cis (e.w I.time)))
+
 def marked (I : AnnularCut) :=
   I.outer.good ∧ I.fill ⊆ I.outer.region ∧ IsCompact I.fill ∧
     0 < I.modulus ∧ Extended I.map (pt '' ring I.modulus) I.region ∧
     I.logPoint (I.driver*Complex.I) = I.stub.finish ∧
     I.force-I.driver ∈ Icc 0 fullTurn ∧
-    (∃ e : PlaneRay, e.generated ∧ I.stub = e.prefixTo I.time) ∧ I.fits
+    (∃ e : PlaneRay, e.generated ∧ I.stub = e.prefixTo I.time ∧ I.readsTip e) ∧ I.fits
 
 def γ (p : PairParameters) := p.r/fullTurn
 
@@ -569,6 +574,20 @@ def twoRules (I : AnnularCut) (p : PairParameters) (J : Measure DirectedPair) :=
     Conditional J Prod.fst Prod.snd (fun A => I.crossingKernel p A true) ∧
     Conditional J Prod.snd Prod.fst (fun A => I.crossingKernel p A false)
 
+/-- lem:singlestub. The two banks of the stub read its terminal intervals in forward order: the first from the tip at
+height `driver` down to the mark at height `force`, the second from the mark up to the tip at height `driver+2π`. The two
+times at the mark are those of the contact, or both 0 at the initial end if there is no contact. -/
+def stubMark (I : AnnularCut) : Prop :=
+  ∃ m₁ m₂ : ℝ → ℝ,
+    (ContinuousOn m₁ (Icc I.driver I.force) ∧ AntitoneOn m₁ (Icc I.driver I.force) ∧ m₁ I.driver = 1 ∧
+      ∀ y ∈ Icc I.driver I.force,
+        m₁ y ∈ Icc (0 : ℝ) 1 ∧ I.logPoint (y*Complex.I) = I.stub.run (m₁ y)) ∧
+    (ContinuousOn m₂ (Icc I.force (I.driver+fullTurn)) ∧ MonotoneOn m₂ (Icc I.force (I.driver+fullTurn)) ∧
+      m₂ (I.driver+fullTurn) = 1 ∧
+      ∀ y ∈ Icc I.force (I.driver+fullTurn),
+        m₂ y ∈ Icc (0 : ℝ) 1 ∧ I.logPoint (y*Complex.I) = I.stub.run (m₂ y)) ∧
+    (m₁ I.force ≠ m₂ I.force ∨ (m₁ I.force = 0 ∧ m₂ I.force = 0))
+
 end AnnularCut
 
 def markedPrefix (I : AnnularCut) (A : Curve) :=
@@ -592,7 +611,7 @@ instance : MeasurableSpace OuterTrial := observed fun T : OuterTrial =>
   (T.observation,T.data,T.auxiliary,T.crossing,T.full,T.field,T.test)
 
 def OuterTrial.success (T : OuterTrial) :=
-  T.observation = T.data.outer ∧ T.data.marked ∧ T.data.separated ∧
+  T.observation = T.data.outer ∧ T.data.marked ∧ T.data.separated ∧ T.data.stubMark ∧
     markedPrefix T.data T.full.1 ∧ T.data.stub.finish ∉ T.full.2.trace ∧
     T.data.crossing T.crossing ∧
     logCrossing T.data false T.full.1 T.crossing.1 ∧
@@ -642,6 +661,13 @@ def OuterTrial.observationKernel (p : PairParameters) (R : Measure OuterTrial) :
     Conditional (normalize S) (fun x => (T x,x.full.2)) (fun x => x.crossing.1)
       (fun z M => ∃ A : Curve, logCrossing z.1 true z.2 A ∧ z.1.crossingKernel p A false M)
 
+/-- `R'` is the experiment `R` with a cut of modulus above `D`. Observation and paths have the same law on success. -/
+def OuterTrial.deeper (p : PairParameters) (R R' : Measure OuterTrial) (D : ℝ) :=
+  IsFiniteMeasure R' ∧ OuterTrial.observationKernel p R' ∧
+    (∀ᵐ x ∂ R', x.test = true → D < x.data.modulus) ∧
+    (R'.restrict {x | x.test = true}).map (fun x => (x.observation,x.full)) =
+      (R.restrict {x | x.test = true}).map (fun x => (x.observation,x.full))
+
 end IGBlueprint
 
 end Nc_S78AnnulusData
@@ -658,19 +684,21 @@ open scoped NNReal ENNReal Real Classical
 namespace IGBlueprint
 
 theorem n78_2 (I : AnnularCut) (p : PairParameters) (hp : p.good)
-    (hI : I.marked) (hs : I.separated) :
+    (hI : I.marked) (hs : I.separated) (hm : I.outer.matched p) :
     ∀ P Q : Measure DirectedPair, I.twoRules p P → I.twoRules p Q → P = Q := by
   sorry
 
 theorem n78_1 (p : PairParameters) (P : Measure DirectedPair)
     (hp : p.good) (hP : OrderedResampling p P) :
-    ∃ N : ℕ, ∀ s t : ℚ, s ≤ -(N : ℚ) → t ≤ -(N : ℚ) →
+    ∃ N : ℕ,
+      (∃ s t : ℚ, s ≤ -(N : ℚ) ∧ t ≤ -(N : ℚ) ∧ 0 < P {x | singleEnds x.1 s t}) ∧
+      ∀ s t : ℚ, s ≤ -(N : ℚ) → t ≤ -(N : ℚ) →
       let F := fun x : DirectedPair => retainedPair x.1 s t
       let J := P.restrict {x | singleEnds x.1 s t}
       ∃ (R : ℕ → Measure OuterTrial) (L : ℕ → (Curve × Curve × ℤ) → Measure OuterTrial),
         (∀ n, (R n).map OuterTrial.full = J ∧ OuterTrial.observationKernel p (R n) ∧
-          Given (R n) (fun x => F x.full) id (L n)) ∧
-        ∀ᵐ z ∂J.map F, ∃ n, 0 < L n z {x | x.success} := by
+          Given (R n) (fun x => F x.full) id (L n) ∧ ∀ D : ℝ, ∃ R', OuterTrial.deeper p (R n) R' D) ∧
+        ∀ᵐ z ∂J.map F, ∃ n, 0 < L n z {x | x.test = true} := by
   sorry
 
 end IGBlueprint
@@ -778,7 +806,7 @@ def edgeLine (p : PairParameters) (I : AnnularCut) (s : Bool) (c ε y : ℝ) (h 
 /-- the last two clauses of graphAt, unchanged: interior clause and edge clause -/
 def follows (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (s : Bool) (A : Curve) : Prop :=
     (∀ t ∈ Ioo (0 : ℝ) 1, A.run t ∈ I.strip →
-      ∃ (c z : ℂ) (δ η ε : ℚ) (a b : ℝ), ratPoint c ∧ ratPoint z ∧ δ < η ∧ η < ε ∧ (ε : ℝ) < π ∧
+      ∃ (c z : ℂ) (δ η ε : ℚ) (a b : ℝ), ratPoint c ∧ ratPoint z ∧ δ < η ∧ η < ε ∧ 2*(ε : ℝ) < π ∧
         let V := win (Metric.ball c δ)
         let O := win (Metric.ball c η)
         let U := win (Metric.ball c ε)
@@ -859,11 +887,23 @@ def growthLaw (p : PairParameters) (I : AnnularCut) (s : ℝ) :=
 
 /-- Restart at level `s`: the success test of `I` is the test of the grown cut `J`, and later growth of `I` is growth of `J`. -/
 def restarts (p : PairParameters) (I : AnnularCut) (s : ℝ) :=
-  Conditional (I.gaussian p) (I.unselectedGrowth p s) id fun J R => J.separated →
-    (∀ᵐ h ∂ R, (I.crossing (I.experiment p h) ↔
+  Conditional (I.gaussian p) (I.unselectedGrowth p s) id (fun J R => J.separated →
+    ∀ᵐ h ∂ R, (I.crossing (I.experiment p h) ↔
       J.crossing (J.experiment p (restrictField J.window h)))) ∧
-    ∀ u ∈ Ioo 0 s, ∀ᵐ h ∂ R,
-      I.unselectedGrowth p u h = J.unselectedGrowth p u (restrictField J.window h)
+  ∀ u ∈ Ioo 0 s, Conditional (I.gaussian p) (I.unselectedGrowth p s) id fun J R => J.separated →
+    ∀ᵐ h ∂ R, I.unselectedGrowth p u h = J.unselectedGrowth p u (restrictField J.window h)
+
+/-- On success the grown cut continues the stub along the first crossing itself. -/
+def growsAlong (p : PairParameters) (I : AnnularCut) (s : ℝ) :=
+  ∀ᵐ h ∂I.gaussian p, I.crossing (I.experiment p h) →
+    I.growthCut (I.experiment p h).1 s (I.unselectedGrowth p s h)
+
+/-- Growth depends measurably on the cut and the level, under every finite law of good pairs. -/
+def growthMeasurable (p : PairParameters) : Prop :=
+  ∀ R : Measure (AnnularCut × ℝ), IsFiniteMeasure R →
+    (∀ᵐ z ∂ R, z.1.marked ∧ z.1.separated ∧ z.1.outer.matched p ∧ z.2 ∈ Ioo 0 z.1.modulus) →
+    AEMeasurable (fun z : AnnularCut × ℝ => z.1.growthLaw p z.2) R ∧
+      AEMeasurable (fun z : AnnularCut × ℝ => z.1.successProbability p) R
 
 end AnnularCut
 
@@ -891,7 +931,7 @@ theorem edgeAngle_props {I : AnnularCut} (hI : I.marked) :
   obtain ⟨e, hg, hs⟩ := hI.2.2.2.2.2.2.2.1
   have h0 : pt 0 ∈ I.fill := by
     have h := pt_zero_mem_fill hg I.time
-    rw [← hs] at h
+    rw [← hs.1] at h
     exact h
   have h0' : I.outer.diskChart (pt 0) ∉ I.region := by
     rw [ho.2.2.1]
@@ -1201,7 +1241,7 @@ theorem cut_lift {I : AnnularCut} (hI : I.marked) :
       (∀ w ∈ strip I.modulus, I.diskTurn (w + (2 * π : ℝ) * Complex.I) = I.diskTurn w) := by
   have hm : 0 < I.modulus := hI.2.2.2.1
   obtain ⟨e, hg, hs⟩ := hI.2.2.2.2.2.2.2.1
-  obtain ⟨hf, hF, hK, hKne, hreg, hO, hOc, hpole, hc, h0, h1⟩ := cut_data hI hg hs
+  obtain ⟨hf, hF, hK, hKne, hreg, hO, hOc, hpole, hc, h0, h1⟩ := cut_data hI hg hs.1
   have hdom : IsOpen (e.domain I.time) := hf.1.1.2.1.1
   have hsp := (stripDisk_edge hm hF hc inter_subset_left h0 hpole h1
     hI.2.2.2.2.2.2.2.2.2.2 _ rfl).1
@@ -1241,7 +1281,7 @@ theorem physicalMean_harmonic (p : PairParameters) {I : AnnularCut} (hI : I.mark
     Harmonic (points I.window) (I.physicalMean p) := by
   have hm : 0 < I.modulus := hI.2.2.2.1
   obtain ⟨e, hg, hs⟩ := hI.2.2.2.2.2.2.2.1
-  obtain ⟨-, hF, -, -, hreg, hO, -, hpole, -⟩ := cut_data hI hg hs
+  obtain ⟨-, hF, -, -, hreg, hO, -, hpole, -⟩ := cut_data hI hg hs.1
   have hV : pole ∉ I.outer.region ∩ e.domain I.time := fun h => hpole h.1
   obtain ⟨hLd, hLpt, -, hLinj, hLimg⟩ := logMap_props hF hV
   have hsopen : IsOpen (strip I.modulus) :=
@@ -2171,7 +2211,7 @@ theorem collar_equivalent (p : PairParameters) (I : AnnularCut) (hp : p.good) (h
 
 theorem cut_window_admissible {I : AnnularCut} (hI : I.marked) : LQGMetric.ZBAdmissible I.window := by
   obtain ⟨e, hg, hs⟩ := hI.2.2.2.2.2.2.2.1
-  obtain ⟨-, -, -, -, hreg, -, -, hpole, hc, -, -⟩ := cut_data hI hg hs
+  obtain ⟨-, -, -, -, hreg, -, -, hpole, hc, -, -⟩ := cut_data hI hg hs.1
   have hc' : Extended I.outer.diskChart (pt '' Metric.ball (0 : ℂ) 1) I.outer.region := hc
   obtain ⟨-, hpt, hφd, hφi⟩ := IGBlueprint.Lib.N79_2.plane_chart Metric.isOpen_ball hc' hpole
   set φ : ℂ → ℂ := localCoord I.outer.diskChart with hφ
@@ -3491,7 +3531,7 @@ theorem follows_inside (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI :
     (L : CircleWord → Measure DiskPair) (hL : IGBlueprint.Lib.N21_1Parts.DiskKernelsBody p.q 0 (refC p) L) :
     ∀ᵐ y ∂L (refWord p I), ∀ A : Curve, RefLine I x y.1 A → ∀ h : Fld I.window,
       restrictField (collar I (mid I x)) h = toCollar p I (mid I x) y.2 → ∀ t ∈ Ioo (0 : ℝ) 1, A.run t ∈ I.strip →
-      ∃ (c z : ℂ) (δ η ε : ℚ) (a b : ℝ), ratPoint c ∧ ratPoint z ∧ δ < η ∧ η < ε ∧ (ε : ℝ) < π ∧
+      ∃ (c z : ℂ) (δ η ε : ℚ) (a b : ℝ), ratPoint c ∧ ratPoint z ∧ δ < η ∧ η < ε ∧ 2*(ε : ℝ) < π ∧
         z ∈ points (win (Metric.ball c δ)) ∧ onSphere (win (Metric.ball c ε)) ⊆ I.strip ∧ 0 < a ∧ a < t ∧ t < b ∧
         b < 1 ∧ (A.part a b).subarc (I.localRay p false (win (Metric.ball c δ)) (win (Metric.ball c η))
           (win (Metric.ball c ε)) z h) := by
@@ -3866,7 +3906,7 @@ theorem follows_inside (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI :
   have hqm := (hqr c δ hδ0).subset (mem_range_self n)
   have hwin : ∀ (r : ℚ), points (win (Metric.ball (cc c) r)) = Metric.ball (cc c) r := fun r =>
     Metric.isOpen_ball.interior_eq
-  refine ⟨cc c, q c δ n, δ, η, ε, a', b', hrat c, hqm.2, hg.2.1, hg.2.2.1, hεπ, ?_, ?_, e1, e2, e3, e4, hfinal⟩
+  refine ⟨cc c, q c δ n, δ, η, ε, a', b', hrat c, hqm.2, hg.2.1, hg.2.2.1, by linarith, ?_, ?_, e1, e2, e3, e4, hfinal⟩
   · rw [hwin]; exact hqm.1
   · rw [onSphere, hwin]
     exact image_mono (Metric.ball_subset_closedBall.trans hUS)
