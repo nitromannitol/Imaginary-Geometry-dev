@@ -214,7 +214,8 @@ def DepartureStmt : Prop :=
     ∀ (N₀ : ℕ) (B₀ : ℝ), ∃ (N : ℕ) (B δ H : ℝ), 0 < B ∧ 0 < δ ∧ 0 < H ∧
       (J.box κ).F.valid N H ∧
       ∀ x : DepChord, x.OK J κ r N₀ B₀ →
-        ∃ A : Comparison 1, departureW (J.box κ).F A r N B δ H ∧ A.before.d = x.zoomed J κ
+        ∃ A : Comparison 1, departureW (J.box κ).F A r N B δ H ∧ A.before.d = x.zoomed J κ ∧
+          A.alt.d.launch = (J.box κ).F.point
 
 /-- The departure comparison with the alternative chord and the gates read from the key. -/
 def DepartureLocalStmt : Prop :=
@@ -225,14 +226,15 @@ def DepartureLocalStmt : Prop :=
         ∀ x : DepChord, x.OK J κ r N₀ B₀ →
           ∃ A : Comparison 1, departureW (J.box κ).F A r N B δ H ∧
             A.before.d = x.zoomed J κ ∧ A.alt.d = alt (x.key J) ∧
+            A.alt.d.launch = (J.box κ).F.point ∧
             ∀ i, EqOn (A.before.place i) (place (x.key J) i) withRails
 
 theorem departure_of_local (h : DepartureLocalStmt) : DepartureStmt := by
   intro J hJ κ hκ r hr N₀ B₀
   obtain ⟨N, B, δ, H, hB, hδ, hH, hv, alt, place, -, hx⟩ := h J hJ κ hκ r hr N₀ B₀
   refine ⟨N, B, δ, H, hB, hδ, hH, hv, fun x ok => ?_⟩
-  obtain ⟨A, h1, h2, -⟩ := hx x ok
-  exact ⟨A, h1, h2⟩
+  obtain ⟨A, h1, h2, -, h3, -⟩ := hx x ok
+  exact ⟨A, h1, h2, h3⟩
 
 /-! ### Arrival -/
 
