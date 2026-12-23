@@ -258,17 +258,20 @@ theorem piece_change {A R : Curve} (hA : A.Simple) (hR : R.Simple) {a b : ℝ} (
     exact hab.ne' (hA ⟨ha.trans hab.le, hb⟩ ⟨ha, hab.le.trans hb⟩ h1)
   exact ⟨p, q, hp.1, hpq, hq1, hst, arc_change hA hR ha hab.le hb hp.1 hq.1 hq1 htr hst.symm⟩
 
-/-- **Nesting from pieces.** `A` and `B` run along arcs of the family `R`, and two members of the family do not
-branch. -/
-theorem nested_of_pieces {ι : Type*} (R : ι → Curve) {A B : Curve} (hA : A.Simple) (hB : B.Simple)
-    (h0 : A.run 0 = B.run 0)
+/-- **Nesting from pieces.** `A` and `B` run along arcs of the family `R`. The predicate `Q` says which members may be
+used at a point, and two members usable at one point do not branch. -/
+theorem nested_of_pieces {ι : Type*} (R : ι → Curve) (Q : Sph → ι → Prop) {A B : Curve} (hA : A.Simple)
+    (hB : B.Simple) (h0 : A.run 0 = B.run 0)
     (hbeg : ∃ u ∈ Ioc (0 : ℝ) 1, ∃ v ∈ Ioc (0 : ℝ) 1, A.run '' Icc 0 u = B.run '' Icc 0 v)
-    (hAR : ∀ s ∈ Ioo (0 : ℝ) 1, ∃ i a b, 0 ≤ a ∧ a < s ∧ s < b ∧ b ≤ 1 ∧ (R i).Simple ∧ (A.part a b).subarc (R i))
-    (hBR : ∀ s ∈ Ioo (0 : ℝ) 1, ∃ i a b, 0 ≤ a ∧ a < s ∧ s < b ∧ b ≤ 1 ∧ (R i).Simple ∧ (B.part a b).subarc (R i))
-    (hnb : ∀ i j, (R i).Simple → (R j).Simple → NoBranch (R i) (R j)) : A.Prefix B ∨ B.Prefix A := by
+    (hAR : ∀ s ∈ Ioo (0 : ℝ) 1, ∃ i a b, 0 ≤ a ∧ a < s ∧ s < b ∧ b ≤ 1 ∧ Q (A.run s) i ∧ (R i).Simple ∧
+      (A.part a b).subarc (R i))
+    (hBR : ∀ s ∈ Ioo (0 : ℝ) 1, ∃ i a b, 0 ≤ a ∧ a < s ∧ s < b ∧ b ≤ 1 ∧ Q (B.run s) i ∧ (R i).Simple ∧
+      (B.part a b).subarc (R i))
+    (hnb : ∀ x i j, Q x i → Q x j → (R i).Simple → (R j).Simple → NoBranch (R i) (R j)) :
+    A.Prefix B ∨ B.Prefix A := by
   refine prefix_or_prefix hA hB h0 hbeg fun s hs t ht hst he => ?_
-  obtain ⟨i, a, b, ha, has, hsb, hb, hRi, hpA⟩ := hAR s hs
-  obtain ⟨j, a', b', ha', hat, htb, hb', hRj, hpB⟩ := hBR t ht
+  obtain ⟨i, a, b, ha, has, hsb, hb, hQi, hRi, hpA⟩ := hAR s hs
+  obtain ⟨j, a', b', ha', hat, htb, hb', hQj, hRj, hpB⟩ := hBR t ht
   obtain ⟨p, q, hp, _, hq, _, g, _, hgb, hgc, hgm, hgmap, hgR, hgim⟩ :=
     piece_change hA hRi ha (has.trans hsb) hb hpA
   obtain ⟨p', q', hp', _, hq', _, g', _, hgb', hgc', hgm', hgmap', hgR', hgim'⟩ :=
@@ -341,7 +344,7 @@ theorem nested_of_pieces {ι : Type*} (R : ι → Curve) {A B : Curve} (hA : A.S
     rw [← harc hgm hgc hgR x s hxmem hsmem hxs.le, ← harc hgm' hgc' hgR' (σ x) t hσxmem htmem hσxt.le, hcommon]
   have e0 : (R i).run (g x) = (R j).run (g' (σ x)) := by
     rw [hgR x hxmem, hgR' (σ x) hσxmem, hσB x hxI]
-  obtain ⟨u, hu, v, hv, huv⟩ := hnb i j hRi hRj _ _ _ _ hg0 hgxs (hgsq.trans_le hq) hg0' hgxt
+  obtain ⟨u, hu, v, hv, huv⟩ := hnb (A.run s) i j hQi (hst ▸ hQj) hRi hRj _ _ _ _ hg0 hgxs (hgsq.trans_le hq) hg0' hgxt
     (hgtq.trans_le hq') e1 e0
   have hend : (R i).run (g s) = (R j).run (g' t) := by rw [hgR s hsmem, hgR' t htmem, hst]
   -- shorten until both arcs lie in the pieces
