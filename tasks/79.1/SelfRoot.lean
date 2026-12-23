@@ -11,7 +11,7 @@ contact of line 1 with the old edge on the first turn, and line 2 of `J₁` is t
 field of `I`, because `J₁` depends on the field: a statement for the law of the cut `J₁` and its conditional field does not
 give them unless the exceptional set is null measurable.
 
-Neither is proved.
+Neither is proved; `Fiber` and `GrowSome` are pieces of `Transport`.
 -/
 
 noncomputable section
@@ -30,14 +30,14 @@ def FirstContact (J₁ J : AnnularCut) (Φc : ℂ → ℂ) : Prop :=
 /-- **Stated lemma** (topology of line 1 and the lines of the intermediate cut): where line 1 closed the force mark of `J`
 on itself, some cut of a rational level sees it as a first-turn contact, with the same stopped tail of line 2. -/
 def RestartCut (p : PairParameters) : Prop :=
-  ∀ I : AnnularCut, Good p I → ∀ s ∈ Ioo 0 I.modulus,
-    ∀ᵐ h ∂I.gaussian p, ∀ J : AnnularCut, J.marked → J.modulus = s → J.separated →
+  ∀ I : AnnularCut, Good p I → ∀ s ∈ Ioo 0 I.modulus, ∃ S : Set ℝ, S.Countable ∧
+    ∀ᵐ h ∂I.gaussian p, ∀ J : AnnularCut, J.marked → J.outer = I.outer → J.modulus = s → J.separated →
       ∀ A T, I.lineBefore p h false A → GrownAt I A T J → ∀ Φ, Reads I (A.part 0 T) J Φ →
         Lands p I h false → Lands p J (restrictField J.window h) false →
         ∀ Φc, Closes I J Φ Φc → ((Φc ((J.force:ℂ)*Complex.I)).re ≠ 0 ∨ ¬ FirstTurn I J Φc) →
           ∀ B, I.lineBefore p h true B → ∀ C, IsStoppedTail I J Φc B C →
-            ∃ s₁ : ℚ, (s₁:ℝ) ∈ Ioo s I.modulus ∧
-              ∀ J₁ : AnnularCut, J₁ = I.unselectedGrowth p (s₁:ℝ) h →
+            ∃ s₁ ∈ S, s₁ ∈ Ioo s I.modulus ∧
+              ∀ J₁ : AnnularCut, J₁ = I.unselectedGrowth p s₁ h →
                 Good p J₁ ∧ J₁.modulus = s₁ ∧
                 restrictField J.window (restrictField J₁.window h) = restrictField J.window h ∧
                 ∃ A₁ T₁ Φ₁ Φ₁c B₁, J₁.lineBefore p (restrictField J₁.window h) false A₁ ∧ GrownAt J₁ A₁ T₁ J ∧
@@ -50,7 +50,7 @@ def SampleAtCut (p : PairParameters) : Prop :=
   ∀ U : Set (Word × (Curve × HField)), MeasurableSet U → (∀ w : Word, w.ready → ∀ᵐ z ∂paired p.q w, (w,z) ∈ U) →
   ∀ I : AnnularCut, Good p I → ∀ s ∈ Ioo 0 I.modulus, ∀ s₁ ∈ Ioo s I.modulus,
     ∀ᵐ h ∂I.gaussian p, ∀ J₁ : AnnularCut, J₁ = I.unselectedGrowth p s₁ h → Good p J₁ → J₁.modulus = s₁ →
-      ∀ J : AnnularCut, J.marked → J.modulus = s → J.separated →
+      ∀ J : AnnularCut, J.marked → J.outer = I.outer → J.modulus = s → J.separated →
         ∀ A₁ T₁, J₁.lineBefore p (restrictField J₁.window h) false A₁ → GrownAt J₁ A₁ T₁ J →
           ∀ Φ₁, Reads J₁ (A₁.part 0 T₁) J Φ₁ → Lands p J₁ (restrictField J₁.window h) false →
             Lands p J (restrictField J.window (restrictField J₁.window h)) false →
@@ -60,12 +60,16 @@ def SampleAtCut (p : PairParameters) : Prop :=
                   LineSample p U J (restrictField J.window (restrictField J₁.window h)) C c ε
 
 /-- **The root.** -/
-theorem selfSampleB_of (p : PairParameters) (H1 : RestartCut p) (H2 : SampleAtCut p) : SelfSampleB p := by
+theorem selfSampleB_of (p : PairParameters) (hf : Fiber p) (hg : GrowSome p) (H1 : RestartCut p) (H2 : SampleAtCut p) :
+    SelfSampleB p := by
   intro U hU hUw I good s hs K hKg
-  have Q1 := H1 I good s hs
-  have Q2 : ∀ᵐ h ∂I.gaussian p, ∀ s₁ : ℚ, (s₁:ℝ) ∈ Ioo s I.modulus →
-      ∀ J₁ : AnnularCut, J₁ = I.unselectedGrowth p (s₁:ℝ) h → Good p J₁ → J₁.modulus = s₁ →
-      ∀ J : AnnularCut, J.marked → J.modulus = s → J.separated →
+  have grows : I.grows p s (I.unselectedGrowth p s) := by
+    letI : Nonempty AnnularCut := ⟨I⟩
+    exact Classical.epsilon_spec (hg I good.1 good.2.1 s hs)
+  obtain ⟨S, hS, Q1⟩ := H1 I good s hs
+  have Q2 : ∀ᵐ h ∂I.gaussian p, ∀ s₁ ∈ S, s₁ ∈ Ioo s I.modulus →
+      ∀ J₁ : AnnularCut, J₁ = I.unselectedGrowth p s₁ h → Good p J₁ → J₁.modulus = s₁ →
+      ∀ J : AnnularCut, J.marked → J.outer = I.outer → J.modulus = s → J.separated →
         ∀ A₁ T₁, J₁.lineBefore p (restrictField J₁.window h) false A₁ → GrownAt J₁ A₁ T₁ J →
           ∀ Φ₁, Reads J₁ (A₁.part 0 T₁) J Φ₁ → Lands p J₁ (restrictField J₁.window h) false →
             Lands p J (restrictField J.window (restrictField J₁.window h)) false →
@@ -73,20 +77,24 @@ theorem selfSampleB_of (p : PairParameters) (H1 : RestartCut p) (H2 : SampleAtCu
               ∀ B₁, J₁.lineBefore p (restrictField J₁.window h) true B₁ → ∀ C, IsStoppedTail J₁ J Φ₁c B₁ C →
                 ∀ c ε : ℚ, EdgeOk p J true (c,ε,J.force) →
                   LineSample p U J (restrictField J.window (restrictField J₁.window h)) C c ε := by
-    refine ae_all_iff.2 fun s₁ => ?_
-    by_cases h1 : (s₁:ℝ) ∈ Ioo s I.modulus
+    refine (ae_ball_iff hS).2 fun s₁ _ => ?_
+    by_cases h1 : s₁ ∈ Ioo s I.modulus
     · filter_upwards [H2 U hU hUw I good s hs s₁ h1] with h hh
       exact fun _ => hh
     · exact ae_of_all _ fun _ h => absurd h h1
-  filter_upwards [ae_given hKg (Q1.and Q2)] with J hJ
-  intro hm hs' _ hsep
+  filter_upwards [ae_given hKg (Q1.and Q2), hf I good s hs K hKg grows, hKg.2.2.2.1] with J hJ hJf hprob
+  intro hm hs' hlaw hsep
+  have ho : J.outer = I.outer := by
+    have := hprob
+    obtain ⟨h, A, -, hc⟩ := hJf.exists
+    exact hc.1
   filter_upwards [hJ] with h hh
   intro A T hA hG Φ hΦ hl hlJ Φc hΦc hself B hB C hC c ε hc
-  obtain ⟨s₁, h1, hdata⟩ := hh.1 J hm hs' hsep A T hA hG Φ hΦ hl hlJ Φc hΦc hself B hB C hC
+  obtain ⟨s₁, hs₁, h1, hdata⟩ := hh.1 J hm ho hs' hsep A T hA hG Φ hΦ hl hlJ Φc hΦc hself B hB C hC
   obtain ⟨g1, m1, hres, A₁, T₁, Φ₁, Φ₁c, B₁, hA₁, hG₁, hR₁, hL₁, hC₁, hF₁, hB₁, hT₁⟩ := hdata _ rfl
   have hlJ₁ := hlJ
   rw [← hres] at hlJ₁
-  have key := hh.2 s₁ h1 _ rfl g1 m1 J hm hs' hsep A₁ T₁ hA₁ hG₁ Φ₁ hR₁ hL₁ hlJ₁ Φ₁c hC₁ hF₁ B₁ hB₁ C hT₁ c ε hc
+  have key := hh.2 s₁ hs₁ h1 _ rfl g1 m1 J hm ho hs' hsep A₁ T₁ hA₁ hG₁ Φ₁ hR₁ hL₁ hlJ₁ Φ₁c hC₁ hF₁ B₁ hB₁ C hT₁ c ε hc
   rwa [hres] at key
 
 end IGBlueprint.Root79Line2
