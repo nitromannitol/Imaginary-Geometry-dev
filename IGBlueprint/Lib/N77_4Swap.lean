@@ -369,4 +369,106 @@ theorem ordered_swap {a1 a2 b c1 c2 : Passage} (h1 : a1.line) (h2 : a2.line) (hb
     exact q2 x2 y2 h2' (e' ▸ image_subset_range _ _)
   · exact logPartition_of A1 B e1 ⟨S1.1, S1.2.1⟩ ⟨S2.1, S2.2.1⟩ p1' p2
 
+/-- An arc of `f1` in `g` leaves the common ends, so only the middle stretch has to be checked. -/
+theorem noRun_swap_touch {f1 f2 g : ℝ → ℂ} (h1 : ProperLine f1) (h2 : ProperLine f2) {s t : ℝ}
+    (hl : ∀ u ≤ s, f1 u ∈ range f2) (hr : ∀ u, t ≤ u → f1 u ∈ range f2)
+    (hmid : ∀ x y, x < y → s ≤ x → y ≤ t → ¬ f1 '' Icc x y ⊆ range g)
+    (hn : NoRun f2 g) : NoRun f1 g := by
+  intro x y hxy hsub
+  have key : ∀ x' y', x' < y' → x ≤ x' → y' ≤ y → (∀ u ∈ Icc x' y', f1 u ∈ range f2) → False := by
+    intro x' y' h' hx hy hout
+    obtain ⟨p, q, hpq, e⟩ := arc_transfer h1 h2 h' hout
+    refine hn p q hpq (e ▸ ?_)
+    exact (image_mono (Icc_subset_Icc hx hy)).trans hsub
+  rcases lt_or_ge x s with h | h
+  · exact key x (min y s) (lt_min hxy h) le_rfl (min_le_left _ _)
+      fun u hu => hl u (hu.2.trans (min_le_right _ _))
+  rcases lt_or_ge t y with h' | h'
+  · exact key (max x t) y (max_lt hxy h') (le_max_left _ _) le_rfl
+      fun u hu => hr u ((le_max_right _ _).trans hu.1)
+  exact hmid x y hxy h h' hsub
+
+/-- **The exchange with contact.** The middle arc may touch the line `b`: it is enough that it
+stays weakly on its side and runs along no arc of it. -/
+theorem ordered_swap_touch {a1 a2 b c1 c2 : Passage} (h1 : a1.line) (h2 : a2.line) (hb : b.line)
+    (k1 : c1.line) (k2 : c2.line) (e1 : c1.pos = deck 1 ∘ a1.pos) (e2 : c2.pos = deck 1 ∘ a2.pos)
+    {s t : ℝ} (hl : ∀ u ≤ s, a1.pos u ∈ range a2.pos)
+    (hr : ∀ u, t ≤ u → a1.pos u ∈ range a2.pos)
+    (m0 : ∀ u ∈ Icc s t, a1.pos u ∈ downSet b.pos ∪ range b.pos)
+    (m1 : ∀ u ∈ Icc s t, c1.pos u ∈ upSet b.pos ∪ range b.pos)
+    (d0 : ∀ x y, x < y → s ≤ x → y ≤ t → ¬ a1.pos '' Icc x y ⊆ range b.pos)
+    (d1 : ∀ x y, x < y → s ≤ x → y ≤ t → ¬ c1.pos '' Icc x y ⊆ range b.pos)
+    (low1 : Low a2 b) (low2 : Low b c2) (n1 : ¬ a2.sharedAny b) (n2 : ¬ b.sharedAny c2) :
+    Low a1 b ∧ Low b c1 ∧ ¬ a1.sharedAny b ∧ ¬ b.sharedAny c1 ∧ logPartition a1 b c1 := by
+  have A1 := N29_5.properLine_of_line h1
+  have A2 := N29_5.properLine_of_line h2
+  have B := N29_5.properLine_of_line hb
+  have C1 := N29_5.properLine_of_line k1
+  have C2 := N29_5.properLine_of_line k2
+  obtain ⟨-, -, hUD, hcov, -⟩ := B.sides
+  have hUo := B.sides.1
+  have hDo := B.sides.2.1
+  have hl1 : ∀ u ≤ s, c1.pos u ∈ range c2.pos := by
+    intro u hu
+    obtain ⟨v, hv⟩ := hl u hu
+    exact ⟨v, by simp [e1, e2, hv]⟩
+  have hr1 : ∀ u, t ≤ u → c1.pos u ∈ range c2.pos := by
+    intro u hu
+    obtain ⟨v, hv⟩ := hr u hu
+    exact ⟨v, by simp [e1, e2, hv]⟩
+  have closure_down : closure (downSet b.pos) ⊆ downSet b.pos ∪ range b.pos := by
+    intro z hz
+    by_contra hc
+    have hzU : z ∈ upSet b.pos := by
+      have : z ∈ upSet b.pos ∪ downSet b.pos := by
+        rw [hcov]; exact fun h => hc (Or.inr h)
+      exact this.resolve_right fun h => hc (Or.inl h)
+    exact (hUD.symm.closure_left hUo).le_bot ⟨hz, hzU⟩
+  have closure_up : closure (upSet b.pos) ⊆ upSet b.pos ∪ range b.pos := by
+    intro z hz
+    by_contra hc
+    have hzD : z ∈ downSet b.pos := by
+      have : z ∈ upSet b.pos ∪ downSet b.pos := by
+        rw [hcov]; exact fun h => hc (Or.inr h)
+      exact this.resolve_left fun h => hc (Or.inl h)
+    exact (hUD.closure_left hDo).le_bot ⟨hz, hzD⟩
+  have r1 : range a1.pos ⊆ downSet b.pos ∪ range b.pos := by
+    rintro z ⟨u, rfl⟩
+    rcases le_total u s with h | h
+    · exact closure_down (low1.2.2.1 (hl u h))
+    rcases le_total t u with h' | h'
+    · exact closure_down (low1.2.2.1 (hr u h'))
+    exact m0 u ⟨h, h'⟩
+  have r2 : range c1.pos ⊆ upSet b.pos ∪ range b.pos := by
+    rintro z ⟨u, rfl⟩
+    rcases le_total u s with h | h
+    · exact closure_up (low2.2.2.2 (hl1 u h))
+    rcases le_total t u with h' | h'
+    · exact closure_up (low2.2.2.2 (hr1 u h'))
+    exact m1 u ⟨h, h'⟩
+  have S1 := sides_of_left A1 B r1
+  have S2 := sides_of_right B C1 r2
+  have q1 : NoRun a2.pos b.pos := noRun_of_no_sharedAny A2 B h2.1 hb.1 n1
+  have q2 : NoRun b.pos c2.pos := noRun_of_no_sharedAny B C2 hb.1 k2.1 n2
+  have q2' : NoRun c2.pos b.pos := by
+    intro x y hxy hs
+    obtain ⟨x2, y2, h2', e'⟩ := arc_transfer C2 B hxy fun w hw => hs (mem_image_of_mem _ hw)
+    exact q2 x2 y2 h2' (e' ▸ image_subset_range _ _)
+  have p1 : NoRun a1.pos b.pos := noRun_swap_touch A1 A2 hl hr d0 q1
+  have p2 : NoRun c1.pos b.pos := noRun_swap_touch C1 C2 hl1 hr1 d1 q2'
+  have p1' : NoShare a1.pos b.pos := by
+    intro x y x' y' hxy _ he
+    exact p1 x y hxy (he ▸ image_subset_range _ _)
+  have p2' : NoShare c1.pos b.pos := by
+    intro x y x' y' hxy _ he
+    exact p2 x y hxy (he ▸ image_subset_range _ _)
+  refine ⟨⟨S1.1, S1.2.1, S1.2.2.1, S1.2.2.2⟩, ⟨S2.1, S2.2.1, S2.2.2.1, S2.2.2.2⟩, ?_, ?_, ?_⟩
+  · rintro ⟨x, -, y, -, x', -, y', -, hxy, hxy', he⟩
+    exact p1 x y hxy (arc_of_piece_eq A1 B hxy he)
+  · rintro ⟨x, -, y, -, x', -, y', -, hxy, hxy', he⟩
+    have := arc_of_piece_eq B C1 hxy he
+    obtain ⟨u, v, huv, e⟩ := arc_transfer B C1 hxy fun w hw => this (mem_image_of_mem _ hw)
+    exact p2 u v huv (e ▸ image_subset_range _ _)
+  · exact logPartition_of A1 B e1 ⟨S1.1, S1.2.1⟩ ⟨S2.1, S2.2.1⟩ p1' p2'
+
 end IGBlueprint.Lib.N77_4Swap
