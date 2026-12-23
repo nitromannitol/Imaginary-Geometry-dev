@@ -88,9 +88,13 @@ def Routed (e : End) (δ s t : ℝ) (X : ArcLabel) (FX : BoxData) (Y : Side → 
 /-- The central part of a chord which uses `A`: from its hit of `v` to the other end. -/
 def centralPart (A : ArcLabel) (e : End) (c : Curve) : Curve := A.B.fromV (e.outward c)
 
-/-- `c`, until it has left the levels within `n` of the center for good, lies in `K`. -/
-def startIn (K : Set Curve) (e : End) (n : ℝ) (c : Curve) : Prop :=
-  ∃ t ∈ unitInterval, c.part 0 t ∈ K ∧ ∀ u ∈ Icc t 1, c.run u ∉ e.near (-n)
+/-- An initial part of `c` lies in `K`: one which ends beyond the levels within `n` of the center,
+towards the other end, and after which `c` does not come back within `m`.  (Cutting after the last
+visit of the levels within `n` would be too much to ask: before it `c` may zigzag at will far away,
+where the tests of a label do not look.) -/
+def startIn (K : Set Curve) (e : End) (n m : ℝ) (c : Curve) : Prop :=
+  ∃ t ∈ unitInterval, c.part 0 t ∈ K ∧ c.run t ∉ e.near (-n) ∧
+    ∀ u ∈ Icc t 1, c.run u ∉ e.near (-m)
 
 /-- The curve `c` misses the closed patches of `T` moved by `s`, except the first `k₀` and the last. -/
 def OffTube (e : End) (s : ℝ) (T : Tube) (k₀ : ℕ) (c : Curve) : Prop :=
@@ -133,9 +137,9 @@ families, so that the margins are uniform. -/
 structure Central (A : Labels) (p : Profile) (e : End) (L σ : ℝ)
     (midK : Fin A.m → Set Curve) (edgeK : Fin A.w → Side → Set Curve) : Prop where
   pos : 0 < σ
-  midArc : ∀ i c, Uses (A.mid i) e c → startIn (midK i) e (20 * L) (centralPart (A.mid i) e c)
+  midArc : ∀ i c, Uses (A.mid i) e c → startIn (midK i) e (20 * L) (15 * L) (centralPart (A.mid i) e c)
   edgeArc : ∀ j s, e.wallValue (p.wall s) ≠ 0 → ∀ c, Uses (A.edge j s) e c →
-    startIn (edgeK j s) e (20 * L) (centralPart (A.edge j s) e c)
+    startIn (edgeK j s) e (20 * L) (15 * L) (centralPart (A.edge j s) e c)
   midCompact : ∀ i, compactCurves (midK i) ∧ ∀ c ∈ midK i, c.Simple ∧ c.trace ⊆ half ∧
     OffTube e 0 (A.mid i).broad 1 c ∧ OffTube e 0 (A.mid i).longer 1 c ∧ Staged e L c ∧ Straight (A.mid i).B c
   edgeCompact : ∀ j s, e.wallValue (p.wall s) ≠ 0 → compactCurves (edgeK j s) ∧
