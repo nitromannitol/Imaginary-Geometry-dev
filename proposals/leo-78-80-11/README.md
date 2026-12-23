@@ -50,6 +50,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `smallAt_first`, `smallAt_second`: the edge clause in half discs of every radius, for both lines, without hypotheses | `N79_1DkfSma` |
 | **`remainderStep`, `remainderFull_first`: your `Remainder` and `RemainderFull` for the first line**, from `roots/79.1/Line1CutRef.lean` (`d5767ffc`), cut into 43 modules of at most 740 lines; names and texts are yours, what stands in the tree already is imported | `N79_1DkrEnd`, `N79_1Dkr01` to `N79_1Dkr43` |
 | **`edgeSmall`** in the words of `79.1/EdgeSmall.lean` | `N79_1DkmEdg` |
+| **`followsInside`** in the words of `79.1/FollowsInside.lean`; `second_line_with` carries a property of the second line from the reference to the field of the cut | `N79_1DkwIns` |
 | **`markov : QRoot.Markov p`, without hypotheses**, over your `79.1/DiscMarkov.lean` (`disc_markov`, `markov_of`; `cutMean` with the variance between two Green values) | `N79_1DkmDsc`, `N79_1DkmMea` |
 | **`n79_1_of_two`: the frozen text of the node** from `RemainderFull` for the second line and 78.2 | `N79_1DkmTop` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
@@ -81,7 +82,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `redrawPiecesC`, `open_trace` | `N11_4RdmTop` |
 | steps of the redrawn chord: `nearStep` (close laws from the piece of the band seen from the gate), `okStepS`, `facFull`, `okPart_used`, `agreeStep` | `N11_4RnrTop`, `N11_4RokStep`, `N11_4RfcFin`, `N11_4Rdm2Okp`, `N11_4RdpAgr` |
 | `roomStmt`: the room of the arrival, for labels with `Kept` | `N11_4RrdRoot` |
-| `redrawForK_last`: `RedrawFor AdmUsedK` from exactly five open statements: `RearStep`, `NearOrd`, `TwinPartB`, `GoodStepS`, `MiddleTrimAt .redraw`, the first four in work here | `N11_4RdzLast` |
+| **`redrawForK_two`: `RedrawFor AdmUsedK`** from `MiddleTrimAt .redraw` and two statements about the middle in work here, `NearOrd` and `TwinPartB`. **The departure (`depPartS`) and the arrival (`goodStepS`, `arrPartS_of_good`) are proved** | `N11_4RdzTwo`, `N11_4RdpFin`, `N11_4RgdTop`, `N11_4RmtRoot` |
 | **a wish, statement only:** `MiddleTrimAt`, the middle comparison with an alternative chord which sees only the record of the flanks | `N11_4Rdm2Wish` |
 | `densityRecord` (also proved by you) | `N11_4DnsTop` |
 
