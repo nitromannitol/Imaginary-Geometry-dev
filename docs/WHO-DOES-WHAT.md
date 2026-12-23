@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 23:22 US Eastern, by group L.
+Last change: 2026-12-22, 23:23 US Eastern, by group L.
 
 ## Rules
 
@@ -92,7 +92,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 68.3 | finished in Lean except for its inputs: 51.3 with the new `rooted`, 64.7, one step of 65.4, a part of 66.3, and 67.1 |
 | 48.5 | finished in Lean except for its inputs: 34.4, 68.3, and 51.3 with the new `rooted` |
 | 63.8 | finished in Lean except for its input 63.7; true as written |
-| 53.1 | corrected form (clause freshDomain); assembly and eight steps proved; three steps in work (the two arms of a label, visits, their order) |
+| 53.1 | proved in Lean from 34.4 in the corrected form (`freshDomain` as agreed for 46.2; to be compared with the text of the coming round) |
 | 77.1 | proved in Lean from 77.0 and 81.1 (with the agreed definitions of 77.2); without open inputs: the canonical pairs of 74.0 and all their mixtures satisfy the new `OrderedResampling`; 77.5 not needed |
 | 53.2 | finished in Lean except for its input 53.1 (last clause) |
 | 53.3 | since 20:10; from 46.2, 46.3, 50.2, 53.1, 53.2 as hypotheses |
