@@ -3,6 +3,10 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
+Eight statements are not proved, not needed for Imaginary Geometry II to IV: 69.2, 69.3, 69.4, 70.1,
+76.2, 76.3, 76.4 and 76.5. No other statement needs them, and both groups took them out of the goals
+on 23 December 2026.
+
 - **REPAIR** (20): the statement as written has to be changed.
 - **CHECK_SCOPE** (4): the statement asks for more than the source seems to give; its scope has to be checked.
 
