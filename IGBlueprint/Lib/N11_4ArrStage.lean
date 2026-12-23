@@ -127,7 +127,10 @@ theorem arr_ok_of_stroke {J : Junction} (hJ : J.OK) (he : J.e = .top) {κ : Shap
       (φ (realPt y)) ∈ J.e.near (-(20 * J.L)) → u.val |y| = r s + 2)
     (hopp : r s.opp = avoid k)
     (hpath : ∀ q ∈ c.past.trace, dilation (Real.exp (-(J.e.sign * (D + (J.box κ).off)))) (φ q) ∉
-      J.e.near (-(20 * J.L))) :
+      J.e.near (-(20 * J.L)))
+    (hPs : (strokePath φ c).Simple) (hP0 : (strokePath φ c).start ∉ half)
+    (hPtip : ∀ t, (strokePath φ c).finish ∉ (cf t).trace)
+    (hPfar : (tidyData φ c).f pole ∉ (strokePath φ c).trace) :
     ArrChord.OK J κ ⟨D, tidyData φ c, cf, strokePath φ c⟩ r N₀ B₀ := by
   obtain ⟨hL, hI, hcen⟩ := box_data hJ hκ
   obtain ⟨hgood, -, hlaunch, hgoal, hreg, hbk, -⟩ := tidy_chord hk hc hr hφ hV hpole hA
@@ -170,7 +173,11 @@ theorem arr_ok_of_stroke {J : Junction} (hJ : J.OK) (he : J.e = .top) {κ : Shap
       banks := fun t => (hbk t).trans (union_subset_union_left _ (hbank t))
       meets := hmeet
       readings := tidy_zoom_readings hk hc hφ.2 J H hwall hopp hF hF'
-      clean := tidy_clean hk hc hφ.2 J H hwall hpath }
+      clean := tidy_clean hk hc hφ.2 J H hwall hpath
+      path_simple := hPs
+      path_base := hP0
+      tip_off := hPtip
+      far_off := hPfar }
   change dilation a ((tidyData φ c).goal) = J.e.turn (pt 0)
   rw [hgoal, he, Lib.PocketExist.dilation_pole]
   exact N17_2Ends.exchange_pt_zero.symm

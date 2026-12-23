@@ -307,6 +307,12 @@ structure OK (r : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) : Prop where
     (x.d.f (realPt u) ∉ x.P.trace → x.d.w.cum s |u| = r s) ∧
     (x.d.f (realPt u) ∉ ⋃ t, (x.c t).trace → x.d.w.cum s |u| = 0)
   clean : J.Clean (x.zoomed J κ)
+  -- the path so far is an arc from a point of a ray which has not reached a flank at its tip, and the
+  -- far end of the region is not on it
+  path_simple : x.P.Simple
+  path_base : x.P.start ∉ half
+  tip_off : ∀ t, x.P.finish ∉ (x.c t).trace
+  far_off : x.d.f pole ∉ x.P.trace
 
 end ArrChord
 
@@ -409,10 +415,12 @@ structure OK (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ)
   off_path : ∀ s, ∀ u ∈ s.ray, x.d.f (realPt u) ∉ x.P.trace →
     x.d.w.cum s |u| = ρ s (x.d.f (realPt u))
   off_flanks : ∀ s, ∀ u ∈ s.ray, x.d.f (realPt u) ∉ ⋃ t, (x.c t).trace → x.d.w.cum s |u| = 0
-  -- as `Clean`, but the path has left the end: the two marks of its base are there, at the end point
+  -- as `Clean`, but the path has left the end: the two marks of its base are there, at the end point,
+  -- and the path may have touched a ray, where the mark of that side then sits
   clean₀ : ∀ u ∈ x.d.w.marks, u ≠ 0 →
     (zoomData J₀.e (x.height₀ J₀ κ) x.d).f (realPt u) ∈ J₀.e.near (-(20 * J₀.L)) →
-      (zoomData J₀.e (x.height₀ J₀ κ) x.d).f (realPt u) = J₀.e.turn (pt 0)
+      (zoomData J₀.e (x.height₀ J₀ κ) x.d).f (realPt u) = J₀.e.turn (pt 0) ∨
+        (x.d.f (realPt u) ∈ x.P.trace ∧ x.d.f (realPt u) ∉ half)
   clean₁ : J₁.Clean (zoomData J₁.e (x.height₁ J₁ κ) x.d)
 
 /-- The arcs which the middle stroke records: from the tip to the first `v` of the other box, with
