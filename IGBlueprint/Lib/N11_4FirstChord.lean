@@ -6,6 +6,9 @@ import IGBlueprint.Lib.N7_4WallAlgebra
 import IGBlueprint.Lib.N4_5E
 import IGBlueprint.Lib.N14_2Slit
 import IGBlueprint.Lib.N7_3FinPiece
+import IGBlueprint.Lib.N7_4OppFactor
+import IGBlueprint.Lib.N7_4PocketCursor
+import IGBlueprint.Lib.N7_4PocketConj
 
 /-!
 # 11.4: the departure chord of the first walk
@@ -21,6 +24,15 @@ ray), and its length and weights are bounded by the wall alone, uniformly in the
 
 `first_chord_ok`: at the bottom end the chord, with the ray and the middle as flanks, satisfies
 `DepChord.OK` as soon as it satisfies the four clauses about the labels.
+
+`first_chord_readings` and `first_chord_clean`: two of the four follow from `p.clearEnds (D - 40L)`.
+The listed marks of the word are the chart preimages of the wall steps, and those lie beyond the window.
+The weights read in the window are `-2` plus the wall at the bottom on the side of the walk, and
+`avoid k` on the side of the middle.
+
+`first_chord_ok_of_clear` puts these together: with `p.clearEnds (D - 40L)` the departure chord is
+`DepChord.OK` as soon as the middle passes its flank test (`hmid`) and the pocket meets the box
+(`hmeets`).
 -/
 
 noncomputable section
@@ -287,5 +299,162 @@ theorem first_chord_ok {J : Junction} (he : J.e = .bottom) {M : Curve} (hM : Mid
   · change IsComp _ x.d.region
     rw [show x.d.region = pt '' points (incident M s.sign).dom from hreg]
     exact first_region s hcomp
+
+/-! ### The window of the end -/
+
+theorem freeChord_of_middle {M : Curve} (hM : Middle M) (s : Side) : Lib.N7_4.FreeChord s M := by
+  refine ⟨hM.2.1, hM.1, Set.disjoint_left.2 fun x hx hxr => ?_⟩
+  have hx0 : x ≠ 0 := by rintro rfl; simp [Side.ray] at hxr
+  exact Lib.PocketExist.realPt_not_trace hM.1.1 hM.1.2.1 hM.2.2 hx0 hx
+
+/-- A point of the line which the window of the bottom holds, after the zoom by `exp h`, lies closer
+to `0` than any step of a wall with clear ends at `D - 40L`, when `D ≤ h`. -/
+theorem near_abs_lt {D L h x m : ℝ} (hL : 0 < L) (hDh : D ≤ h) (hm : 0 < m)
+    (hc : |Real.log m| < D - 40 * L)
+    (hn : dilation (Real.exp h) (realPt x) ∈ End.near .bottom (-(20 * L))) : |x| < m := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · simpa using hm
+  have e : dilation (Real.exp h) (realPt x) = pt (((Real.exp h * x : ℝ)) : ℂ) := by
+    change dilation (Real.exp h) (pt (x : ℂ)) = _
+    rw [Lib.PocketExist.dilation_pt]
+    push_cast
+    rfl
+  rw [e] at hn
+  have hlow : low (20 * L) (pt (((Real.exp h * x : ℝ)) : ℂ)) := by
+    have : -(-(20 * L)) = 20 * L := neg_neg _
+    simpa [End.near, End.turn, this] using hn
+  rcases hlow with h0 | ⟨-, hl⟩
+  · have : ((Real.exp h * x : ℝ) : ℂ) = 0 := OnePoint.coe_injective h0
+    exact absurd (Complex.ofReal_eq_zero.1 this) (mul_ne_zero (Real.exp_pos _).ne' hx)
+  · have hlv : level (pt (((Real.exp h * x : ℝ)) : ℂ)) = h + Real.log |x| := by
+      change Real.log ‖((Real.exp h * x : ℝ) : ℂ)‖ = _
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _),
+        Real.log_mul (Real.exp_pos _).ne' (abs_ne_zero.2 hx), Real.log_exp]
+    rw [hlv] at hl
+    have h1 := (abs_lt.1 hc).1
+    have h2 : Real.log |x| < Real.log m := by linarith
+    exact (Real.log_lt_log_iff (abs_pos.2 hx) hm).1 h2
+
+/-- **No listed mark of the departure chord sits in the window**, and the weights read there are
+constant. -/
+theorem first_chord_readings {J : Junction} (he : J.e = .bottom) (hL : 0 < J.L) {p : Profile}
+    {s : Side} (hu : (p.wall s).valid) {D : ℝ} (hc : p.clearEnds (D - 40 * J.L)) {M : Curve}
+    (hM : Middle M) (k : ℝ) (h : HField) :
+    let x : DepChord := ⟨D, strokeData (incident M s.sign).chart
+      (Cursor.beginPass k s ((p.wall s).inSide (incident M s.sign)) h),
+      fun t => if t = s then alongRay s else M⟩
+    (∀ t, ∀ v ∈ t.ray, (x.zoomed J (.walk s)).f (realPt v) ∈ J.e.near (-(20 * J.L)) →
+      x.d.w.cum t |v| = if t = s then -2 + (p.wall s).bottom else avoid k) ∧
+    J.Clean (x.zoomed J (.walk s)) := by
+  intro x
+  set u := p.wall s with huu
+  set q := incident M s.sign with hq
+  have hF := freeChord_of_middle hM s
+  have hw : x.d.w = passWord k s (u.inSide q) := rfl
+  have hD : D ≤ x.height J (.walk s) := by
+    change D ≤ D + ((max J.a J.b : ℕ) : ℝ) * J.L
+    have : 0 ≤ ((max J.a J.b : ℕ) : ℝ) * J.L := mul_nonneg (Nat.cast_nonneg _) hL.le
+    linarith
+  have ha : Real.exp (-(J.e.sign * x.height J (.walk s))) = Real.exp (x.height J (.walk s)) := by
+    rw [he]
+    simp [End.sign]
+  have hzf : ∀ z, (x.zoomed J (.walk s)).f z =
+      dilation (Real.exp (x.height J (.walk s))) (q.chart z) := fun z => by
+    rw [← ha]
+    rfl
+  have hstep : ∀ m ∈ u.steps, 0 < m.1 ∧ |Real.log m.1| < D - 40 * J.L := fun m hm => by
+    obtain ⟨i, hi⟩ := List.get_of_mem hm
+    have e : u.pos i = m.1 := by rw [Wall.pos, hi]
+    exact ⟨e ▸ hu.2 i, e ▸ hc.2 s i⟩
+  -- no step of the wall is reached by a point of the line shown in the window
+  have hfar : ∀ y : ℝ, dilation (Real.exp (x.height J (.walk s))) (realPt y) ∈
+      J.e.near (-(20 * J.L)) → ∀ m ∈ u.steps, |y| < m.1 := fun y hy m hm => by
+    rw [he] at hy
+    exact near_abs_lt hL hD (hstep m hm).1 (hstep m hm).2 hy
+  refine ⟨fun t v hv hn => ?_, fun v hv hv0 hn => ?_⟩
+  · rw [hw]
+    by_cases ht : t = s
+    · subst ht
+      rw [ite_eq_left rfl]
+      have hvv : (u.inSide q).valid := N7_3.valid_inSide_of_middle hu hM
+      rw [N7_4.passWord_cum_side hvv (abs_nonneg v),
+        (Lib.N7_4.inSide_valid_and_val_of_free hu hF.1 hF.2.1 hF.2.2).2 v hv]
+      have hsp : q.side = t :=
+        (Lib.PocketExist.incident_spec_middle hM t).1.2.2.2.2.2.1
+          (Lib.PocketExist.incident_spec_middle hM t).2.1 |> fun ⟨y, hy, e⟩ => by
+            have : y = t.sign := Complex.ofReal_injective (OnePoint.coe_injective e)
+            subst this
+            change t.sign ∈ q.side.ray at hy
+            revert hy
+            cases q.side <;> cases t <;> simp [Side.ray, Side.sign] <;> norm_num
+      have hat : q.chart (realPt v) = realPt (q.atReal v) := by
+        obtain ⟨y, -, e⟩ : q.chart (realPt v) ∈ q.side.physicalRay :=
+          (Lib.PocketExist.incident_spec_middle hM t).1.2.2.2.2.2.1
+            ⟨realPt v, ⟨v, by rw [hsp]; exact hv, rfl⟩, rfl⟩
+        have : q.atReal v = y := by
+          unfold Pocket.atReal
+          rw [← e]
+          rfl
+        rw [this, e]
+      have hfar' : ∀ m ∈ u.steps, |q.atReal v| < m.1 := hfar _ (by
+        have := hn
+        rwa [hzf, hat] at this)
+      congr 1
+      unfold Wall.val
+      rw [Finset.sum_eq_zero fun i _ => ite_eq_right (not_le.2 ?_), add_zero]
+      exact hfar' _ (List.get_mem u.steps i)
+    · rw [ite_eq_right ht]
+      have ht' : t = s.opp := by cases t <;> cases s <;> simp_all [Side.opp]
+      rw [ht', N7_4.passWord_cum_opp k s _ (abs_nonneg v)]
+  · change v ∈ x.d.w.marks at hv
+    rw [hw, N7_4.passWord_mem_marks_iff k s _ hv0] at hv
+    obtain ⟨m', hm', e⟩ := hv
+    obtain ⟨m, hm, rfl⟩ := List.mem_map.1 (show m' ∈ u.steps.map fun m =>
+      (|q.realInv (q.side.sign * m.1)|, m.2) from hm')
+    have hsp : q.side = s := by
+      obtain ⟨y, hy, e'⟩ := (Lib.PocketExist.incident_spec_middle hM s).1.2.2.2.2.2.1
+        (Lib.PocketExist.incident_spec_middle hM s).2.1
+      have : y = s.sign := Complex.ofReal_injective (OnePoint.coe_injective e')
+      subst this
+      change s.sign ∈ q.side.ray at hy
+      revert hy
+      cases q.side <;> cases s <;> simp [Side.ray, Side.sign] <;> norm_num
+    have hm0 := (hstep m hm).1
+    have hxr : s.sign * m.1 ∈ s.ray := by
+      cases s <;> simp [Side.ray, Side.sign, hm0]
+    obtain ⟨hr, hch, -⟩ := Lib.N7_4.incident_realInv_spec hF hxr
+    have hv' : v = q.realInv (s.sign * m.1) := by
+      rw [← e, hsp]
+      change s.sign * |q.realInv (s.sign * m.1)| = _
+      generalize hz : q.realInv (s.sign * m.1) = z
+      rw [show (incident M s.sign).realInv (s.sign * m.1) = z from hz] at hr
+      cases s <;> simp [Side.ray, Side.sign] at hr ⊢
+      · rw [abs_of_neg hr, neg_neg]
+      · exact hr.le
+    rw [hzf, hv', show q.chart (realPt (q.realInv (s.sign * m.1))) = realPt (s.sign * m.1) from hch]
+      at hn
+    have := hfar _ hn m hm
+    have habs : |s.sign * m.1| = m.1 := by
+      cases s <;> simp [Side.sign, abs_of_pos hm0]
+    rw [habs] at this
+    exact lt_irrefl _ this
+
+/-- **The departure chord of the first walk at the bottom**: beyond the clear ends only the test of
+the middle and the meeting with the box are left of `DepChord.OK`. -/
+theorem first_chord_ok_of_clear {J : Junction} (he : J.e = .bottom) (hL : 0 < J.L) {p : Profile}
+    {s : Side} (hu : (p.wall s).valid) (hb : 0 < (p.wall s).bottom) {k : ℝ} (hk : ordinary k) :
+    ∃ (N₀ : ℕ) (B₀ : ℝ), ∀ D : ℝ, p.clearEnds (D - 40 * J.L) → ∀ M : Curve, Middle M →
+      ∀ h : HField,
+      let x : DepChord := ⟨D, strokeData (incident M s.sign).chart
+        (Cursor.beginPass k s ((p.wall s).inSide (incident M s.sign)) h),
+        fun t => if t = s then alongRay s else M⟩
+      J.flankOK (some J.midPiece) s.opp x.D (x.height J (.walk s)) M →
+      ((x.zoomed J (.walk s)).region ∩ (J.box (.walk s)).F.box.area).Nonempty →
+      x.OK J (.walk s) (fun t => if t = s then -2 + (p.wall s).bottom else avoid k) N₀ B₀ := by
+  obtain ⟨N₀, B₀, hbd⟩ := first_chord_bounded k s (p.wall s) hu
+  refine ⟨N₀, B₀, fun D hc M hM h => ?_⟩
+  intro x hmid hmeets
+  obtain ⟨hread, hclean⟩ := first_chord_readings he hL hu hc hM k h
+  exact first_chord_ok he hM s hk hu h hb D _ N₀ B₀ (hbd M hM _ h) hmid hmeets hread hclean
 
 end IGBlueprint.Lib.N11_4
