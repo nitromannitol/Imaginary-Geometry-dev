@@ -1,4 +1,6 @@
-import IGBlueprint.S77OrderedData
+import IGBlueprint.S76LimitData
+import IGBlueprint.S29ConesData
+import IGBlueprint.S29BanksData
 import IGBlueprint.Lib.N29_1W
 import IGBlueprint.Lib.N4_3Rep
 
@@ -28,8 +30,16 @@ def oneEdge (m : ℝ) : Set Sph := pt '' {z : ℂ | z.re = m}
 def strip (m : ℝ) : Set Sph := pt '' {z : ℂ | z.re ∈ Ioo 0 m}
 def start (a b : ℝ) (s : Bool) : Sph := pt (((if s then b else a : ℝ) : ℂ) * Complex.I)
 
+/-- A lift moved by `i` turns (the words of `Passage.translate`, without its module). -/
+def tr (a : Passage) (i : ℤ) : Passage := {a with pos := deck i ∘ a.pos}
+
+/-- One lift below another (the words of `Passage.lower`). -/
+def low (a b : Passage) : Prop :=
+  a.below ⊆ b.below ∧ b.above ⊆ a.above ∧
+    range a.pos ⊆ closure b.below ∧ range b.pos ⊆ closure a.above
+
 /-- The conditions of a crossing pair except the places of landing. -/
-def Ordered (m a b : ℝ) (A : DirectedPair) : Prop :=
+def Ordered (m a b : ℝ) (A : (Curve × Curve)) : Prop :=
   let p := xline m A.1
   let q := xline m A.2
   (∀ s : Bool, let B := if s then A.2 else A.1
@@ -38,10 +48,10 @@ def Ordered (m a b : ℝ) (A : DirectedPair) : Prop :=
       ∀ j : ℤ, ∀ e : Bool, pt (deck j (value (start a b e))) ∉ B.openTrace) ∧
   Disjoint (A.1.trace \ {A.1.start})
     (pt '' (fun y : ℝ => (y : ℂ)*Complex.I) '' Icc (b-fullTurn) b) ∧
-  (∀ j : ℤ, let C := p.translate j
-             let D := q.translate j
-             C.lower D ∧ D.lower (p.translate (j+1)) ∧
-               ¬ C.sharedAny D ∧ ¬ D.sharedAny (p.translate (j+1)))
+  (∀ j : ℤ, let C := tr p j
+             let D := tr q j
+             low C D ∧ low D (tr p (j+1)) ∧
+               ¬ C.sharedAny D ∧ ¬ D.sharedAny (tr p (j+1)))
 
 /-- A crossing pair with open traces in the open strip and off all translates of each other. -/
 def Good (m a b : ℝ) (E : Bool → Set Sph) (A : Curve × Curve) : Prop :=
@@ -858,19 +868,19 @@ theorem good_of_lines {m a b : ℝ} (hm : 0 < m) {E : Bool → Set Sph} {P R : C
       linarith
     · exact FP.2.2.2 _ hre (he ▸ ⟨t, ⟨h0, h3⟩, rfl⟩)
   · intro j
-    change ((xline m P).translate j).lower ((xline m R).translate j) ∧
-      ((xline m R).translate j).lower ((xline m P).translate (j+1)) ∧
-      ¬ ((xline m P).translate j).sharedAny ((xline m R).translate j) ∧
-      ¬ ((xline m R).translate j).sharedAny ((xline m P).translate (j+1))
-    have low : ∀ (p q : Passage) (hp hq hp' hq' : ℝ), Line m p.pos hp hp' → Line m q.pos hq hq' →
-        Lt p.pos q.pos → p.lower q ∧ ¬ p.sharedAny q := by
+    change low (tr (xline m P) j) (tr (xline m R) j) ∧
+      low (tr (xline m R) j) (tr (xline m P) (j+1)) ∧
+      ¬ (tr (xline m P) j).sharedAny (tr (xline m R) j) ∧
+      ¬ (tr (xline m R) j).sharedAny (tr (xline m P) (j+1))
+    have lowAll : ∀ (p q : Passage) (hp hq hp' hq' : ℝ), Line m p.pos hp hp' → Line m q.pos hq hq' →
+        Lt p.pos q.pos → low p q ∧ ¬ p.sharedAny q := by
       intro p q _ _ _ _ lp lq hl
       have H := Lt.all lp lq hm hl
       refine ⟨⟨H.2.1, H.2.2.1, Subset.trans hl subset_closure, Subset.trans H.2.2.2 subset_closure⟩, ?_⟩
       exact not_shared p q lp.proper.cont lq.proper.cont (hl.disj lq.proper)
-    have A1 := low ((xline m P).translate j) ((xline m R).translate j) _ _ _ _
+    have A1 := lowAll (tr (xline m P) j) (tr (xline m R) j) _ _ _ _
       (lP.translate j) (lR.translate j) (Lt.shift lR h2 j)
-    have A2 := low ((xline m R).translate j) ((xline m P).translate (j+1)) _ _ _ _
+    have A2 := lowAll (tr (xline m R) j) (tr (xline m P) (j+1)) _ _ _ _
       (lR.translate j) (lP.translate (j+1)) (by
         have h0 : Lt (D (-1) (L m R)) (D 0 (L m P)) := by rwa [D_zero]
         exact Lt.shift' lP h0 (j+1) j (j+1) (by ring) (by ring))
@@ -929,10 +939,10 @@ theorem lines_of_good {m a b : ℝ} (hm : 0 < m) (hab : b - a ∈ Ioo 0 fullTurn
     exact disjoint_left.1 lq.proper.sides.2.2.1 hy hy'
   have C0 := hC 0
   have C1 := hC (-1)
-  have E0 : ((xline m A.1).translate 0).pos = L m A.1 := D_zero (L m A.1)
-  have E1 : ((xline m A.1).translate (-1+1)).pos = L m A.1 := D_zero (L m A.1)
-  have F0 : ((xline m A.2).translate 0).pos = L m A.2 := D_zero (L m A.2)
-  have F1 : ((xline m A.2).translate (-1)).pos = D (-1) (L m A.2) := rfl
+  have E0 : (tr (xline m A.1) 0).pos = L m A.1 := D_zero (L m A.1)
+  have E1 : (tr (xline m A.1) (-1+1)).pos = L m A.1 := D_zero (L m A.1)
+  have F0 : (tr (xline m A.2) 0).pos = L m A.2 := D_zero (L m A.2)
+  have F1 : (tr (xline m A.2) (-1)).pos = D (-1) (L m A.2) := rfl
   constructor
   · refine notL _ _ _ _ _ _ (lR.translate (-1)) lP ?_ ?_
     · refine (lR.translate (-1)).disj lP hm ?_ ?_ (mid (-1)).symm
@@ -940,13 +950,13 @@ theorem lines_of_good {m a b : ℝ} (hm : 0 < m) (hab : b - a ∈ Ioo 0 fullTurn
       · push_cast
         intro h3
         refine C1.2.2.2 (shared_of_right _ _ (fun t ht => ?_) rfl rfl)
-        change D (-1) (L m A.2) t = ((xline m A.1).translate (-1+1)).pos t
+        change D (-1) (L m A.2) t = (tr (xline m A.1) (-1+1)).pos t
         rw [E1, (lR.translate (-1)).right t ht, lP.right t ht]
         rw [← h3]
         push_cast
         ring
     · have h3 := C1.2.1.2.2.1
-      change range (D (-1) (L m A.2)) ⊆ closure (downSet (((xline m A.1).translate (-1+1)).pos)) at h3
+      change range (D (-1) (L m A.2)) ⊆ closure (downSet ((tr (xline m A.1) (-1+1)).pos)) at h3
       rwa [E1] at h3
   · refine notL _ _ _ _ _ _ lP lR ?_ ?_
     · have h0 := mid 0
@@ -956,8 +966,8 @@ theorem lines_of_good {m a b : ℝ} (hm : 0 < m) (hab : b - a ∈ Ioo 0 fullTurn
       refine C0.2.2.1 (shared_of_right _ _ (fun t ht => ?_) rfl rfl)
       rw [E0, F0, lP.right t ht, lR.right t ht, h3]
     · have h3 := C0.1.2.2.1
-      change range (((xline m A.1).translate 0).pos) ⊆
-        closure (downSet (((xline m A.2).translate 0).pos)) at h3
+      change range ((tr (xline m A.1) 0).pos) ⊆
+        closure (downSet ((tr (xline m A.2) 0).pos)) at h3
       rwa [E0, F0] at h3
 
 /-! ## The chain -/
