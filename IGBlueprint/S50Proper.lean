@@ -1,6 +1,11 @@
 import IGBlueprint.S50ProperData
 import IGBlueprint.Lib.N49_5Fin
 import IGBlueprint.S35Targets
+import IGBlueprint.Lib.N50_1Fin
+import IGBlueprint.Lib.N50_2Fin
+import IGBlueprint.S34Inward
+import IGBlueprint.S34Cells
+import IGBlueprint.S66Proper
 
 set_option autoImplicit false
 noncomputable section
@@ -13,14 +18,14 @@ namespace IGBlueprint
 that carry an interval of the original boundary. -/
 theorem n50_1 (K : ℝ) (u : ℂ) (hK : narrow K) (hu : u ∈ H) :
     lowerProper K (criticalPair K) u ∧ criticalProduct K (criticalPair K) u := by
-  sorry
+  exact (Lib.N50_1Fin.n50_1_of n66_3) K u hK hu
 
 /-- 50.2. The initial intersection is a host for its chord,
 with its own two original intervals on each bank. -/
 theorem n50_2 (K : ℝ) (u : ℂ) (hK : narrow K) (hu : u ∈ H) :
     earlyBanks K .bare u ∧ sampledHosts K ∧
     (∀ᵐ g ∂Word.bare.field K, ∃ B : IntersectionHost, B.actual K u g) := by
-  sorry
+  exact (Lib.N50_2Fin.n50_2_of n34_2 n34_3 n34_4 n35_3) K u hK hu
 
 /-- 49.5. Both completions have the same marked continuation
 after a merger, in arbitrarily small neighborhoods of the target. -/
