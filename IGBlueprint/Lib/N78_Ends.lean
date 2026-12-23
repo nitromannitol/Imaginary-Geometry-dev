@@ -21,10 +21,12 @@ theorem capTime_lt_outerAt {A : Curve} (hA : A ∈ properCurves) (hg : stubGeome
   set w := (coordinateRay (invertedReverse A)).η t with hw
   have hτ : N77_5RayMeas.outerAt A t ∈ Ioo (0 : ℝ) 1 := N77_5RayMeas.outerAt_mem hA hgi t
   have hrun : A.run (N77_5RayMeas.outerAt A t) = invert (pt w) := by
-    have hcl : IsClosed (insert (1 : ℝ) {u ∈ unitInterval | A.run u ∈ ({invert (pt w)} : Set Sph)}) :=
+    have hcl : IsClosed (insert (1 : ℝ) {u ∈ unitInterval | A.run u ∈ ({invert (pt w)} : Set Sph)})
+        :=
       isClosed_singleton.union
         (isClosed_Icc.inter (isClosed_singleton.preimage (N17_2Window.continuous_run A)))
-    have hbd : BddBelow (insert (1 : ℝ) {u ∈ unitInterval | A.run u ∈ ({invert (pt w)} : Set Sph)}) :=
+    have hbd : BddBelow (insert (1 : ℝ) {u ∈ unitInterval | A.run u ∈ ({invert (pt w)} : Set Sph)})
+        :=
       ⟨0, by
         rintro x (rfl | hx)
         exacts [zero_le_one, hx.1.1]⟩

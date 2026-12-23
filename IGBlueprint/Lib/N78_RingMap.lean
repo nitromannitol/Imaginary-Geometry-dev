@@ -37,11 +37,13 @@ theorem norm_mob_lt_iff (ha : ‖a‖ < 1) (hz : ‖z‖ ≤ 1) : ‖mob a z‖ 
   have h1 : normSq a < 1 := by
     rw [normSq_eq_norm_sq]; exact pow_lt_one₀ (norm_nonneg a) ha two_ne_zero
   have key : ∀ x y : ℂ, ‖x‖ < ‖y‖ ↔ normSq x < normSq y := fun x y => by
-    rw [normSq_eq_norm_sq, normSq_eq_norm_sq, pow_lt_pow_iff_left₀ (norm_nonneg x) (norm_nonneg y) two_ne_zero]
+    rw [normSq_eq_norm_sq, normSq_eq_norm_sq, pow_lt_pow_iff_left₀ (norm_nonneg x) (norm_nonneg y)
+        two_ne_zero]
   have h2 : ‖z‖ < 1 ↔ normSq z < 1 := by
     have := key z 1
     rwa [norm_one, map_one] at this
-  rw [mob, norm_div, div_lt_one hd, key, h2, ← sub_pos, mob_gap, mul_pos_iff_of_pos_left (sub_pos.2 h1), sub_pos]
+  rw [mob, norm_div, div_lt_one hd, key, h2, ← sub_pos, mob_gap,
+      mul_pos_iff_of_pos_left (sub_pos.2 h1), sub_pos]
 
 theorem norm_mob_eq (ha : ‖a‖ < 1) (hz : ‖z‖ = 1) : ‖mob a z‖ = 1 := by
   have hd := mob_den ha hz.le
@@ -68,7 +70,8 @@ theorem mob_mapsTo_ball (ha : ‖a‖ < 1) : MapsTo (mob a) (ball 0 1) (ball 0 1
   rw [mem_ball_zero_iff] at hz ⊢
   exact (norm_mob_lt_iff ha hz.le).2 hz
 
-theorem mob_mapsTo_sphere (ha : ‖a‖ < 1) : MapsTo (mob a) (sphere 0 1) (sphere 0 1) := fun z hz => by
+theorem mob_mapsTo_sphere (ha : ‖a‖ < 1) : MapsTo (mob a) (sphere 0 1) (sphere 0 1) := fun z hz =>
+    by
   rw [mem_sphere_zero_iff_norm] at hz ⊢
   exact norm_mob_eq ha hz
 
@@ -139,9 +142,11 @@ theorem isPreconnected_compl {K : Set ℂ} (hK : Hull K) : IsPreconnected (pt ''
 theorem exists_chart {K : Set ℂ} (hK : Hull K) (hl : LocallyConnectedSpace (pt '' K)) :
     ∃ G : SphereMap, Extended G disc (pt '' K)ᶜ := by
   refine IGBlueprint.Lib.SphereRiemann.exists_extended (isCompact_pt hK.compact)
-    (hK.conn.image _ OnePoint.continuous_coe.continuousOn) (hK.nt.image OnePoint.coe_injective) hl ?_
+    (hK.conn.image _ OnePoint.continuous_coe.continuousOn) (hK.nt.image OnePoint.coe_injective) hl
+        ?_
   have h : pole ∈ (pt '' K)ᶜ := pole_notMem _
-  exact ⟨pole, h, Subset.antisymm ((isPreconnected_compl hK).subset_connectedComponentIn h subset_rfl)
+  exact ⟨pole, h, Subset.antisymm ((isPreconnected_compl hK).subset_connectedComponentIn h
+      subset_rfl)
     (connectedComponentIn_subset _ _)⟩
 
 /-- A holomorphic injective function takes open sets to open sets. -/
@@ -174,7 +179,8 @@ theorem continuousOn_invFunOn {g : ℂ → ℂ} {O : Set ℂ} (hO : IsOpen O) (h
     exact hzt
 
 /-- The inverse of a holomorphic injective function is holomorphic. -/
-theorem differentiableOn_invFunOn {g : ℂ → ℂ} {O : Set ℂ} (hO : IsOpen O) (hg : DifferentiableOn ℂ g O)
+theorem differentiableOn_invFunOn {g : ℂ → ℂ} {O : Set ℂ} (hO : IsOpen O)
+    (hg : DifferentiableOn ℂ g O)
     (hi : InjOn g O) : DifferentiableOn ℂ (Function.invFunOn g O) (g '' O) := by
   intro w hw
   have hopen := isOpen_image hO hg hi hO Subset.rfl
@@ -183,7 +189,8 @@ theorem differentiableOn_invFunOn {g : ℂ → ℂ} {O : Set ℂ} (hO : IsOpen O
     (hg.differentiableAt (hO.mem_nhds hz)).hasDerivAt
   refine (HasDerivAt.of_local_left_inverse
     ((continuousOn_invFunOn hO hg hi).continuousAt (hopen.mem_nhds hw)) hd
-    (QuantumZipper.CA.deriv_ne_zero_of_injOn hO hg hi hz) ?_).differentiableAt.differentiableWithinAt
+    (QuantumZipper.CA.deriv_ne_zero_of_injOn hO hg hi hz)
+        ?_).differentiableAt.differentiableWithinAt
   filter_upwards [hopen.mem_nhds hw] with y hy
   exact Function.invFunOn_eq hy
 
@@ -204,7 +211,8 @@ theorem inner_mapsTo {K : Set ℂ} (hK : IsCompact K) (hsub : K ⊆ ball 0 1) {r
   have hOc : O ⊆ cAnn r := fun z hz => ⟨hz.1.le, hz.2.le⟩
   have hyc : y ∈ cAnn r := ⟨hyn.ge, hyn.le.trans hr1.le⟩
   have htend : ∀ x ∈ cAnn r, Tendsto g (𝓝[O] x) (𝓝 (g x)) := fun x hx => (hgc x hx).mono hOc
-  have hNe : ∀ x ∈ cAnn r, NeBot (𝓝[O] x) := fun x hx => mem_closure_iff_nhdsWithin_neBot.1 (hsubc hx)
+  have hNe : ∀ x ∈ cAnn r, NeBot (𝓝[O] x) := fun x hx =>
+      mem_closure_iff_nhdsWithin_neBot.1 (hsubc hx)
   set h := Function.invFunOn g O with hh
   have hhc : ContinuousOn h (g '' O) := continuousOn_invFunOn hOo hgd hgb.injOn
   have hhg : ∀ z ∈ O, h (g z) = z := fun z hz => hgb.injOn.leftInvOn_invFunOn hz
@@ -240,7 +248,8 @@ theorem inner_mapsTo {K : Set ℂ} (hK : IsCompact K) (hsub : K ⊆ ball 0 1) {r
     have hmO : sphere (0 : ℂ) m ⊆ O := fun z hz => by
       rw [mem_sphere_zero_iff_norm] at hz
       exact ⟨hz.symm ▸ hrm, hz.symm ▸ hm1⟩
-    have hCc : IsCompact C := (isCompact_sphere 0 m).image_of_continuousOn (hgd.continuousOn.mono hmO)
+    have hCc : IsCompact C := (isCompact_sphere 0 m).image_of_continuousOn
+        (hgd.continuousOn.mono hmO)
     have hsC : g y ∉ K ∪ C := by
       rintro (h | ⟨z, hz, e⟩)
       · exact hgK h
@@ -274,8 +283,10 @@ theorem inner_mapsTo {K : Set ℂ} (hK : IsCompact K) (hsub : K ⊆ ball 0 1) {r
     exact hWm c hcW hcm
 
 /-- **E0.** -/
-theorem ring_uniformization (K : Set ℂ) (hK : IsCompact K) (hKc : IsConnected K) (hsub : K ⊆ ball 0 1)
-    (hnt : K.Nontrivial) (hD : IsConnected (ball 0 1 \ K)) (hl : LocallyConnectedSpace (frontier K)) :
+theorem ring_uniformization (K : Set ℂ) (hK : IsCompact K) (hKc : IsConnected K)
+    (hsub : K ⊆ ball 0 1)
+    (hnt : K.Nontrivial) (hD : IsConnected (ball 0 1 \ K)) (hl : LocallyConnectedSpace (frontier K))
+        :
     ∃ L, 0 < L ∧ ∃ f : ℂ → ℂ, DifferentiableOn ℂ f (Ann (Real.exp (-L)) 1) ∧
       BijOn f (Ann (Real.exp (-L)) 1) (ball 0 1 \ K) ∧ ContinuousOn f (cAnn (Real.exp (-L))) ∧
       BijOn f (sphere 0 1) (sphere 0 1) ∧ f 1 = 1 ∧ MapsTo f (sphere 0 (Real.exp (-L))) K := by
@@ -302,7 +313,8 @@ theorem ring_uniformization (K : Set ℂ) (hK : IsCompact K) (hKc : IsConnected 
   -- local connectivity goes from the frontier to `K` and on to the image in the sphere
   have hLK : LocallyConnectedSpace K := by
     refine IGBlueprint.Lib.SphereRiemann.locallyConnectedSpace_of_locConn
-      (IGBlueprint.Lib.N30_1FinKoebe.locConn_of_frontier isClosed_frontier ?_ hK.isClosed.frontier_subset
+      (IGBlueprint.Lib.N30_1FinKoebe.locConn_of_frontier isClosed_frontier ?_
+          hK.isClosed.frontier_subset
         subset_rfl)
     exact IGBlueprint.Lib.SphereRiemann.locConn_of_locallyConnectedSpace (frontier K)
   have hLK' : LocallyConnectedSpace (pt '' K') := by
@@ -320,7 +332,8 @@ theorem ring_uniformization (K : Set ℂ) (hK : IsCompact K) (hKc : IsConnected 
   have hw1 : ‖w‖ = 1 := mem_sphere_zero_iff_norm.1 hw
   have hw0 : w ≠ 0 := norm_ne_zero_iff.1 (by rw [hw1]; exact one_ne_zero)
   have hrot : ∀ z : ℂ, ‖w * z‖ = ‖z‖ := fun z => by rw [norm_mul, hw1, one_mul]
-  have hbrot : ∀ S : Set ℂ, (∀ z z' : ℂ, ‖z‖ = ‖z'‖ → z ∈ S → z' ∈ S) → BijOn (fun z => w * z) S S := by
+  have hbrot : ∀ S : Set ℂ, (∀ z z' : ℂ, ‖z‖ = ‖z'‖ → z ∈ S → z' ∈ S) →
+      BijOn (fun z => w * z) S S := by
     intro S hS
     refine ⟨fun z hz => hS z _ (hrot z).symm hz, (mul_right_injective₀ hw0).injOn, fun y hy => ?_⟩
     refine ⟨w⁻¹ * y, hS y _ ?_ hy, mul_inv_cancel_left₀ hw0 y⟩
@@ -352,16 +365,19 @@ theorem ring_uniformization (K : Set ℂ) (hK : IsCompact K) (hKc : IsConnected 
     have hmem : g z ∈ closure (g '' Ann r 1) :=
       (hgc z hz).mono (fun y (hy : y ∈ Ann r 1) => ⟨hy.1.le, hy.2.le⟩) |>.mem_closure_image (hcl hz)
     have : closure (g '' Ann r 1) ⊆ closedBall (0 : ℂ) 1 :=
-      closure_minimal (by rw [hgb.image_eq]; exact sdiff_subset.trans ball_subset_closedBall) isClosed_closedBall
+      closure_minimal (by rw [hgb.image_eq]; exact sdiff_subset.trans ball_subset_closedBall)
+          isClosed_closedBall
     exact mem_closedBall_zero_iff.1 (this hmem)
   set f : ℂ → ℂ := fun z => mob (-a) (g (w * z)) with hfdef
-  have key : DifferentiableOn ℂ f (Ann r 1) ∧ BijOn f (Ann r 1) (ball 0 1 \ K) ∧ ContinuousOn f (cAnn r) ∧
+  have key : DifferentiableOn ℂ f (Ann r 1) ∧ BijOn f (Ann r 1) (ball 0 1 \ K) ∧
+      ContinuousOn f (cAnn r) ∧
       BijOn f (sphere 0 1) (sphere 0 1) := by
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro z hz
       have hwz := hrA.mapsTo hz
       have hop : IsOpen (Ann r 1) :=
-        (isOpen_lt continuous_const continuous_norm).inter (isOpen_lt continuous_norm continuous_const)
+        (isOpen_lt continuous_const continuous_norm).inter
+            (isOpen_lt continuous_norm continuous_const)
       refine DifferentiableAt.differentiableWithinAt ?_
       exact (mob_differentiableAt ha' (mem_ball_zero_iff.1 (hgb.mapsTo hwz).1).le).comp z
         ((hgd.differentiableAt (hop.mem_nhds hwz)).comp z (differentiableAt_id.const_mul w))
@@ -369,7 +385,8 @@ theorem ring_uniformization (K : Set ℂ) (hK : IsCompact K) (hKc : IsConnected 
     · refine ContinuousOn.comp (g := mob (-a)) (t := closedBall 0 1) (fun y hy => ?_)
         (hgc.comp (continuousOn_const.mul continuousOn_id) hrC) fun z hz =>
           mem_closedBall_zero_iff.2 (hg1 _ (hrC hz))
-      exact (mob_differentiableAt ha' (mem_closedBall_zero_iff.1 hy)).continuousAt.continuousWithinAt
+      exact (mob_differentiableAt ha' (mem_closedBall_zero_iff.1
+          hy)).continuousAt.continuousWithinAt
     · exact (mob_bijOn_sphere ha').comp (hgs.comp hrS)
   refine ⟨L, hf.pos, f, key.1, key.2.1, key.2.2.1, key.2.2.2, ?_, ?_⟩
   · show mob (-a) (g (w * 1)) = 1

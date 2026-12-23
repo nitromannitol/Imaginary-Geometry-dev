@@ -6,9 +6,12 @@ import IGBlueprint.Lib.CurvePartClock
 import IGBlueprint.Lib.N14_2Traversal
 import IGBlueprint.Lib.N1_1Lift
 
-/-! Node 78.1, the marked cut of a stub (lem:annobserver). If the two banks of the stub are read at time
-`s` (`banksAt`) and the tip is new, then the ring map of the disc minus the stub gives an annular cut
-which is `marked`, `separated` and has `stubMark`: the driver is read at the tip, the force at the point
+/-! Node 78.1, the marked cut of a stub (lem:annobserver). If the two banks of the stub are read at
+    time
+`s` (`banksAt`) and the tip is new, then the ring map of the disc minus the stub gives an annular
+    cut
+which is `marked`, `separated` and has `stubMark`: the driver is read at the tip,
+    the force at the point
 where the two banks meet, and along the inner circle each bank is read monotonically. -/
 
 noncomputable section
@@ -244,7 +247,8 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
     split_ifs <;> rfl
   have hF0 : F 0 = pt 0 := by simp [hFdef, N24_5Ray.arcFun]
   have hF1 : F 1 = pt (e.η s) := by norm_num [hFdef, N24_5Ray.arcFun]
-  have hF01 : F 0 ≠ F 1 := fun e' => h0 (OnePoint.coe_injective (hF0.symm.trans (e'.trans hF1) |>.symm))
+  have hF01 : F 0 ≠ F 1 := fun e' => h0 (OnePoint.coe_injective (hF0.symm.trans (e'.trans hF1)
+      |>.symm))
   set G : Side → ℝ → Sph := fun side x => e.inv s (cpt (e.v s + x * (X - side.select 0 fullTurn)))
     with hG
   have hGc : ∀ side, ContinuousOn (G side) unitInterval := fun side => side_read he side
@@ -426,7 +430,8 @@ theorem exists_cut {M : OuterObservation} (hM : M.good) {e : PlaneRay} (he : e.g
     ⟨by linarith, show c - d < 2 * Real.pi by linarith⟩
   refine ⟨d, c, ⟨hM, hF, (isClosed_stubFill _).isCompact, h.pos, hext, htip,
     Ioo_subset_Icc_self hturn,
-    ⟨e, he, rfl, N78_Member.readsTip_of_once C he rfl h.pos hext htip h0 h1⟩, hfits⟩, hturn, ?_, hd01⟩
+    ⟨e, he, rfl, N78_Member.readsTip_of_once C he rfl h.pos hext htip h0 h1⟩, hfits⟩, hturn, ?_,
+        hd01⟩
   -- the two banks on the inner edge
   have h2X : 0 < 2 * Real.pi - X := by linarith
   set x1 : ℝ → ℝ := fun y => (θ y - (w - X)) / X with hx1

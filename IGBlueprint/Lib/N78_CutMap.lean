@@ -2,7 +2,8 @@ import IGBlueprint.S78AnnulusData
 import IGBlueprint.Lib.N78_RingMap
 import IGBlueprint.Lib.N17_2Window
 
-/-! Node 78.1, the map of an annular cut: if the stub lies in the outer region and the disc minus its
+/-! Node 78.1, the map of an annular cut: if the stub lies in the outer region and the disc minus
+    its
 chart image is a round ring, then `AnnularCut.map` is the outer disk chart composed with the ring
 map which fixes `1`, and `fits` holds. -/
 
@@ -28,7 +29,8 @@ theorem pt_value {x : Sph} (hx : x ≠ pole) : pt (value x) = x := by
   | coe z => rfl
 
 theorem isClosed_stubFill (S : Curve) : IsClosed (stubFill S) := by
-  have h : IsClosed S.trace := (isCompact_Icc.image (IGBlueprint.Lib.N17_2Window.continuous_run S)).isClosed
+  have h : IsClosed S.trace := (isCompact_Icc.image (IGBlueprint.Lib.N17_2Window.continuous_run
+      S)).isClosed
   exact (h.isOpen_compl.connectedComponentIn).isClosed_compl
 
 variable {M : OuterObservation} {S : Curve}
@@ -46,7 +48,8 @@ theorem chart_mem (hM : M.good) {u : ℂ} (hu : u ∈ ball (0 : ℂ) 1) : M.disk
 theorem chart_ne (hM : M.good) {u : ℂ} (hu : u ∈ ball (0 : ℂ) 1) : M.diskChart (pt u) ≠ pole :=
   fun h => pole_notMem_region hM (h ▸ chart_mem hM hu)
 
-theorem chart_inj (hM : M.good) : InjOn (fun u => M.diskChart (pt u)) (ball 0 1) := fun x hx y hy h =>
+theorem chart_inj (hM : M.good) : InjOn (fun u => M.diskChart (pt u)) (ball 0 1) :=
+    fun x hx y hy h =>
   OnePoint.coe_injective ((chart_extended hM).1.2.2.1.injOn (mem_image_of_mem _ hx)
     (mem_image_of_mem _ hy) h)
 
@@ -65,10 +68,12 @@ theorem image_chart (hM : M.good) (hF : stubFill S ⊆ M.region) :
     obtain ⟨_, ⟨u, hu, rfl⟩, rfl⟩ := (chart_extended hM).1.2.2.1.surjOn hx
     exact ⟨u, ⟨hu, fun h => hxF h.2⟩, rfl⟩
 
-theorem closure_ring {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) : closure (pt '' Ann r 1) = pt '' cAnn r := by
+theorem closure_ring {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) : closure (pt '' Ann r 1) = pt '' cAnn r :=
+    by
   have hc : IsCompact (cAnn r) := by
     refine (isCompact_closedBall (0 : ℂ) 1).of_isClosed_subset
-      ((isClosed_le continuous_const continuous_norm).inter (isClosed_le continuous_norm continuous_const)) ?_
+      ((isClosed_le continuous_const continuous_norm).inter
+          (isClosed_le continuous_norm continuous_const)) ?_
     exact fun z hz => mem_closedBall_zero_iff.2 hz.2
   refine Subset.antisymm (closure_minimal (image_mono fun z hz => ⟨hz.1.le, hz.2.le⟩)
     (hc.image OnePoint.continuous_coe).isClosed) ?_
@@ -95,10 +100,12 @@ def cutMap (M : OuterObservation) (L : ℝ) (f : ℂ → ℂ) : SphereMap := fun
   open Classical in
   if x ∈ closure (pt '' AnnularCut.ring L) then M.diskChart (pt (f (value x))) else pole
 
-theorem cutMap_pt {z : ℂ} (hz : z ∈ Ann (Real.exp (-L)) 1) : cutMap M L f (pt z) = M.diskChart (pt (f z)) :=
+theorem cutMap_pt {z : ℂ} (hz : z ∈ Ann (Real.exp (-L)) 1) : cutMap M L f (pt z) = M.diskChart
+    (pt (f z)) :=
   if_pos (subset_closure (mem_image_of_mem _ hz))
 
-theorem cutMap_extended (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData (chartSet M S) L f) :
+theorem cutMap_extended (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData (chartSet M S) L f)
+    :
     Extended (cutMap M L f) (pt '' Ann (Real.exp (-L)) 1) (M.region \ stubFill S) := by
   set r := Real.exp (-L) with hr
   have hr0 : 0 < r := Real.exp_pos _
@@ -128,15 +135,18 @@ theorem cutMap_extended (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingDa
     rw [hfc']
     have hc : IsCompact (cAnn r) := by
       refine (isCompact_closedBall (0 : ℂ) 1).of_isClosed_subset
-        ((isClosed_le continuous_const continuous_norm).inter (isClosed_le continuous_norm continuous_const)) ?_
+        ((isClosed_le continuous_const continuous_norm).inter
+            (isClosed_le continuous_norm continuous_const)) ?_
       exact fun z hz => mem_closedBall_zero_iff.2 hz.2
     intro x hx
     obtain ⟨z, hz, rfl⟩ := hx
     have hval : ContinuousOn (fun y : Sph => value y) (pt '' cAnn r) := by
       rintro _ ⟨w, -, rfl⟩
       exact (OnePoint.isOpenEmbedding_coe.continuousAt_iff.1
-        (show ContinuousAt ((fun y : Sph => value y) ∘ pt) w from continuousAt_id)).continuousWithinAt
-    have h3 : ContinuousOn ((fun z => cutMap M L f (pt z)) ∘ fun y : Sph => value y) (pt '' cAnn r) :=
+        (show ContinuousAt ((fun y : Sph => value y) ∘ pt) w from
+            continuousAt_id)).continuousWithinAt
+    have h3 : ContinuousOn ((fun z => cutMap M L f (pt z)) ∘ fun y : Sph =>
+        value y) (pt '' cAnn r) :=
       h1.comp hval fun y hy => by obtain ⟨w, hw, rfl⟩ := hy; exact hw
     refine (h3.congr fun y hy => ?_) _ (mem_image_of_mem _ hz)
     obtain ⟨w, -, rfl⟩ := hy
@@ -150,7 +160,8 @@ theorem cutMap_extended (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingDa
     have hm : ‖((((r + 1) / 2 : ℝ)) : ℂ)‖ = (r + 1) / 2 := by
       rw [norm_real, Real.norm_of_nonneg (by linarith)]
     exact ⟨(((r + 1) / 2 : ℝ) : ℂ), hm.symm ▸ by linarith, hm.symm ▸ by linarith⟩
-  refine ⟨⟨⟨isOpen_pt (isOpen_ring r), hconn⟩, ⟨?_, ?_⟩, ⟨?_, ?_, ?_⟩, hcont.mono subset_closure, ?_⟩, hcont⟩
+  refine ⟨⟨⟨isOpen_pt (isOpen_ring r), hconn⟩, ⟨?_, ?_⟩, ⟨?_, ?_, ?_⟩, hcont.mono subset_closure,
+      ?_⟩, hcont⟩
   · exact (chart_extended hM).1.2.1.1.sdiff (isClosed_stubFill S)
   · exact himg ▸ hconn.image _ (hcont.mono subset_closure)
   · rw [mapsTo_iff_image_subset, himg]
@@ -168,16 +179,19 @@ theorem cutMap_extended (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingDa
     have hfw := h.bij.mapsTo hw
     have h2 : DifferentiableAt ℂ (localCoord M.diskChart) (f w) :=
       (chart_extended hM).1.2.2.2.2 (f w) (mem_image_of_mem _ hfw.1) (chart_ne hM hfw.1)
-    exact (h2.comp w (h.diff.differentiableAt ((isOpen_ring r).mem_nhds hw))).congr_of_eventuallyEq h1
+    exact (h2.comp w (h.diff.differentiableAt ((isOpen_ring r).mem_nhds hw))).congr_of_eventuallyEq
+        h1
 
 /-- A point of the strip goes into the ring. -/
-theorem exp_mem {w : ℂ} (hw : w.re ∈ Ioo 0 L) : Complex.exp (w - (L : ℂ)) ∈ Ann (Real.exp (-L)) 1 := by
+theorem exp_mem {w : ℂ} (hw : w.re ∈ Ioo 0 L) : Complex.exp (w - (L : ℂ)) ∈ Ann (Real.exp (-L)) 1 :=
+    by
   have h : ‖Complex.exp (w - (L : ℂ))‖ = Real.exp (w.re - L) := by
     rw [Complex.norm_exp]; simp
   refine ⟨h.symm ▸ Real.exp_lt_exp.2 (by linarith [hw.1]), h.symm ▸ ?_⟩
   rw [Real.exp_lt_one_iff]; linarith [hw.2]
 
-theorem strip_neBot (hL : 0 < L) (y : ℝ) : NeBot (𝓝[{w : ℂ | w.re ∈ Ioo 0 L}] ((L : ℂ) + y * I)) := by
+theorem strip_neBot (hL : 0 < L) (y : ℝ) : NeBot (𝓝[{w : ℂ | w.re ∈ Ioo 0 L}] ((L : ℂ) + y * I)) :=
+    by
   rw [← mem_closure_iff_nhdsWithin_neBot]
   have h : L ∈ closure (Ioo 0 L) := by
     rw [closure_Ioo hL.ne]; exact right_mem_Icc.2 hL.le
@@ -192,7 +206,8 @@ theorem edge_tendsto {K : Set ℂ} (h : RingData K L f) (y : ℝ) :
   have hc : cis y ∈ cAnn (Real.exp (-L)) := by
     have : ‖cis y‖ = 1 := norm_exp_ofReal_mul_I y
     exact ⟨this.symm ▸ h.lt_one.le, this.le⟩
-  have h1 : Tendsto (fun w => Complex.exp (w - (L : ℂ))) (𝓝[{w : ℂ | w.re ∈ Ioo 0 L}] ((L : ℂ) + y * I))
+  have h1 : Tendsto (fun w => Complex.exp (w - (L : ℂ)))
+      (𝓝[{w : ℂ | w.re ∈ Ioo 0 L}] ((L : ℂ) + y * I))
       (𝓝[cAnn (Real.exp (-L))] (cis y)) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, eventually_nhdsWithin_of_forall fun w hw =>
       ⟨(exp_mem hw).1.le, (exp_mem hw).2.le⟩⟩
@@ -232,7 +247,8 @@ theorem cutMap_unique (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData
     exact this ▸ ⟨hu, e⟩
   have hinj : InjOn f' A := by
     intro x hx y hy e
-    refine OnePoint.coe_injective (h1.1.2.2.1.injOn (mem_image_of_mem _ hx) (mem_image_of_mem _ hy) ?_)
+    refine OnePoint.coe_injective (h1.1.2.2.1.injOn (mem_image_of_mem _ hx) (mem_image_of_mem _ hy)
+        ?_)
     have := congrArg (fun u => M.diskChart (pt u)) e
     exact (hspec x hx).2.symm.trans (this.trans (hspec y hy).2)
   have hsurj : SurjOn f' A (ball 0 1 \ chartSet M S) := by
@@ -243,7 +259,8 @@ theorem cutMap_unique (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData
   -- the same map is holomorphic
   set k : ℂ → ℂ := fun u => value (M.diskChart (pt u)) with hk
   have hkd : DifferentiableOn ℂ k (ball 0 1) := fun u hu =>
-    ((chart_extended hM).1.2.2.2.2 u (mem_image_of_mem _ hu) (chart_ne hM hu)).differentiableWithinAt
+    ((chart_extended hM).1.2.2.2.2 u (mem_image_of_mem _ hu)
+        (chart_ne hM hu)).differentiableWithinAt
   have hki : InjOn k (ball 0 1) := fun x hx y hy e => by
     refine chart_inj hM hx hy ?_
     have := congrArg pt e
@@ -300,10 +317,12 @@ theorem cutMap_unique (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData
     have he : Complex.exp ((L : ℂ) + Complex.log z - L) = z := by
       rw [add_sub_cancel_left, Complex.exp_log hz0]
     have hne : Φ (pt z) ≠ pole := (hspec z hz).2 ▸ chart_ne hM (hspec z hz).1.1
-    show localCoord (InverseOn M.diskChart disc) (value (Φ (pt (Complex.exp ((L : ℂ) + Complex.log z - L)))))
+    show localCoord (InverseOn M.diskChart disc) (value
+        (Φ (pt (Complex.exp ((L : ℂ) + Complex.log z - L)))))
       = f' z
     rw [he, value_inverse _ _ hne]
-  have h1A : (1 : ℂ) ∈ closure A := subset_closure_ann hr0 hr1 ⟨by rw [norm_one]; exact hr1.le, norm_one.le⟩
+  have h1A : (1 : ℂ) ∈ closure A := subset_closure_ann hr0 hr1 ⟨by rw [norm_one]; exact hr1.le,
+      norm_one.le⟩
   have hNe : NeBot (𝓝[A] (1 : ℂ)) := mem_closure_iff_nhdsWithin_neBot.1 h1A
   -- the outer edge is kept
   have hout : ∀ ε > 0, ∃ ρ < 1, ∀ z ∈ A, ρ < ‖z‖ → 1 - ε < ‖g z‖ := by
@@ -329,13 +348,15 @@ theorem cutMap_unique (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData
       intro z hz e
       have hgz : g z ∈ sphere (0 : ℂ) b := mem_sphere_zero_iff_norm.2 e
       have : z ∈ C := ⟨g z, hgz, hgi.leftInvOn_invFunOn (hsub hz)⟩
-      exact absurd (mem_closedBall_zero_iff.1 (hρ0 this)) (not_le.2 (lt_of_le_of_lt (le_max_left _ _) hz.1))
+      exact absurd (mem_closedBall_zero_iff.1 (hρ0 this))
+          (not_le.2 (lt_of_le_of_lt (le_max_left _ _) hz.1))
     -- some points of the collar go far out
     have hfar : ∃ z ∈ Ann ρ 1, b < ‖g z‖ := by
       set B : Set ℂ := {z | r ≤ ‖z‖ ∧ ‖z‖ ≤ b} with hB
       have hBc : IsCompact B := by
         refine (isCompact_closedBall (0 : ℂ) 1).of_isClosed_subset
-          ((isClosed_le continuous_const continuous_norm).inter (isClosed_le continuous_norm continuous_const)) ?_
+          ((isClosed_le continuous_const continuous_norm).inter
+              (isClosed_le continuous_norm continuous_const)) ?_
         exact fun z hz => mem_closedBall_zero_iff.2 (hz.2.trans hb1.le)
       have hfB : IsClosed (f '' B) :=
         (hBc.image_of_continuousOn (h.cont.mono fun z hz => ⟨hz.1, hz.2.trans hb1.le⟩)).isClosed
@@ -348,9 +369,11 @@ theorem cutMap_unique (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData
             exact this.1
         rw [e, mem_ball_zero_iff, norm_one] at this
         exact lt_irrefl _ this
-      have hev : ∀ᶠ z in 𝓝[A] (1 : ℂ), f' z ∉ f '' B := hlim.eventually (hfB.isOpen_compl.mem_nhds h1B)
+      have hev : ∀ᶠ z in 𝓝[A] (1 : ℂ), f' z ∉ f '' B :=
+          hlim.eventually (hfB.isOpen_compl.mem_nhds h1B)
       have hnorm : ∀ᶠ z in 𝓝[A] (1 : ℂ), ρ < ‖z‖ := nhdsWithin_le_nhds
-        (continuous_norm.continuousAt.eventually (lt_mem_nhds (show ρ < ‖(1 : ℂ)‖ by rw [norm_one]; exact hρ1)))
+        (continuous_norm.continuousAt.eventually (lt_mem_nhds (show ρ < ‖(1 : ℂ)‖ by
+            rw [norm_one]; exact hρ1)))
       obtain ⟨z, ⟨hz1, hz2⟩, hzA⟩ := ((hev.and hnorm).and self_mem_nhdsWithin).exists
       refine ⟨z, ⟨hz2, hzA.2⟩, lt_of_not_ge fun hle => hz1 ?_⟩
       exact ⟨g z, ⟨(hgspec z hzA).1.1.le, hle⟩, (hgspec z hzA).2⟩
@@ -379,9 +402,11 @@ theorem cutMap_unique (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData
       · have : ‖c * z‖ = ‖z‖ := by rw [norm_mul, hc, one_mul]
         exact ⟨this.symm ▸ hz.1.le, this.symm ▸ hz.2.le⟩
     have h4 : Tendsto f' (𝓝[A] 1) (𝓝 (f c)) :=
-      ((h.cont c hcn).tendsto.comp hm).congr' (eventually_nhdsWithin_of_forall fun z hz => (hfc z hz).symm)
+      ((h.cont c hcn).tendsto.comp hm).congr' (eventually_nhdsWithin_of_forall fun z hz =>
+          (hfc z hz).symm)
     exact tendsto_nhds_unique h4 hlim
-  have hc1 : c = 1 := h.circle.injOn (mem_sphere_zero_iff_norm.2 hc) (by simp) (hfc1.trans h.one.symm)
+  have hc1 : c = 1 := h.circle.injOn (mem_sphere_zero_iff_norm.2 hc) (by simp)
+      (hfc1.trans h.one.symm)
   have heq : EqOn Φ (cutMap M L f) (pt '' A) := by
     rintro _ ⟨z, hz, rfl⟩
     rw [cutMap_pt hz, ← (hspec z hz).2, hfc z hz, hc1, one_mul]
@@ -395,7 +420,8 @@ theorem cutMap_unique (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData
     exact (if_neg hx).symm
 
 /-- The logarithmic disk coordinate of a map with the three properties. -/
-theorem diskLog_cutMap (hM : M.good) (h : RingData (chartSet M S) L f) {w : ℂ} (hw : w.re ∈ Ioo 0 L) :
+theorem diskLog_cutMap (hM : M.good) (h : RingData (chartSet M S) L f) {w : ℂ} (hw : w.re ∈ Ioo 0 L)
+    :
     localCoord (InverseOn M.diskChart disc) (value (cutMap M L f (pt (Complex.exp (w - (L : ℂ))))))
       = f (Complex.exp (w - (L : ℂ))) := by
   have hz := exp_mem hw
@@ -412,7 +438,8 @@ theorem cut_map (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData (char
   obtain rfl : S' = S := hIs
   obtain rfl : L' = L := hIm
   set I : AnnularCut := ⟨M', S', t, L', d, φ⟩ with hI
-  have hext : Extended (cutMap M' L' f) (pt '' AnnularCut.ring L') I.region := cutMap_extended hM hF h
+  have hext : Extended (cutMap M' L' f) (pt '' AnnularCut.ring L') I.region :=
+      cutMap_extended hM hF h
   have htend : Tendsto (fun w : ℂ => localCoord (InverseOn M'.diskChart disc)
       (value (cutMap M' L' f (pt (Complex.exp (w - (L' : ℂ)))))))
       (𝓝[{w : ℂ | w.re ∈ Ioo 0 L'}] (L' : ℂ)) (𝓝 1) := by
@@ -420,21 +447,26 @@ theorem cut_map (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData (char
     have e : cis 0 = 1 := by simp [cis]
     rw [e, h.one, ofReal_zero, zero_mul, add_zero] at h0
     exact h0.congr' (eventually_nhdsWithin_of_forall fun w hw => (diskLog_cutMap hM h hw).symm)
-  have hpole : ∀ z ∉ closure (pt '' AnnularCut.ring L'), cutMap M' L' f z = pole := fun z hz => if_neg hz
+  have hpole : ∀ z ∉ closure (pt '' AnnularCut.ring L'), cutMap M' L' f z = pole := fun z hz =>
+      if_neg hz
   have hspec := Classical.epsilon_spec (p := fun g : SphereMap =>
     Extended g (pt '' AnnularCut.ring I.modulus) I.region ∧
       Tendsto (fun w : ℂ => localCoord (InverseOn I.outer.diskChart disc)
           (value (g (pt (Complex.exp (w - (I.modulus : ℂ)))))))
         (𝓝[I.openStrip] (I.modulus : ℂ)) (𝓝 1) ∧
-      ∀ z ∉ closure (pt '' AnnularCut.ring I.modulus), g z = pole) ⟨cutMap M' L' f, hext, htend, hpole⟩
+      ∀ z ∉ closure (pt '' AnnularCut.ring I.modulus), g z = pole) ⟨cutMap M' L' f, hext, htend,
+          hpole⟩
   have hmap : I.map = cutMap M' L' f := cutMap_unique hM hF h hspec.1 hspec.2.1 hspec.2.2
   have hlog : ∀ w ∈ I.openStrip, I.diskLog w = f (Complex.exp (w - (L' : ℂ))) := by
     intro w hw
-    show localCoord (InverseOn M'.diskChart disc) (value (I.map (pt (Complex.exp (w - (L' : ℂ)))))) = _
+    show localCoord (InverseOn M'.diskChart disc) (value (I.map (pt (Complex.exp (w - (L' : ℂ))))))
+        = _
     rw [hmap]
     exact diskLog_cutMap hM h hw
-  have hedge : ∀ y : ℝ, Tendsto I.diskLog (𝓝[I.openStrip] ((L' : ℂ) + y * Complex.I)) (𝓝 (f (cis y))) :=
-    fun y => (edge_tendsto h y).congr' (eventually_nhdsWithin_of_forall fun w hw => (hlog w hw).symm)
+  have hedge : ∀ y : ℝ, Tendsto I.diskLog (𝓝[I.openStrip] ((L' : ℂ) + y * Complex.I))
+      (𝓝 (f (cis y))) :=
+    fun y => (edge_tendsto h y).congr' (eventually_nhdsWithin_of_forall fun w hw =>
+        (hlog w hw).symm)
   refine ⟨hmap, hmap ▸ hext, hlog, ?_, hmap ▸ hpole, fun y hy => ?_⟩
   · have h0 := hedge 0
     have e : cis 0 = 1 := by simp [cis]
