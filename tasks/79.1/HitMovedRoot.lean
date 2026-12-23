@@ -19,7 +19,8 @@ so the mark it cuts off is a limit of earlier contacts. In the same range it can
 and the hypotheses of `ArcTouch`, `PocketSample`, `SelfSample` are null. Near weight `-2` (small `r`) the contacts are
 dense; nothing changes. Lines touch the boundary only at new records, which `SimpleStage` allows.
 
-Proof hints. `EdgeSample`: `Steps.line` is by definition the translate of the graph path of
+Proof hints. `EdgeSample`: the word is legal (`eword_legal`), so `N79_1Usual.ae_usual_steps` (igx-s3) gives the usual
+sample with `b.line = a.path.map (translate x)`; `Steps.line` is by definition the translate of the graph path of
 `pullAdd hWin (z ↦ z + x) (θ χ)` of the field; `edgeLine` is that line up to its first exit from the half disc; `edge_ae`
 moves any predicate from `b.law` to `J.gaussian`. `SelfSample`: cut line 1 at an earlier time, the point is then on the
 old edge of the intermediate piece.
@@ -50,6 +51,118 @@ def chartE (J : AnnularCut) : ℂ → ℂ := fun z => -Complex.I*(z - (J.force:�
 /-- The word of the edge line of line 2 from the force mark. -/
 def eword (p : PairParameters) (J : AnnularCut) (c ε : ℝ) : Word :=
   (J.edgeSteps p c ε).word p.q (-J.force) (pathAngle p true)
+
+/-- The word of the edge line from the force mark is legal, not only ready: the window reaches less than `3π/2` from the
+mark, where the boundary heights are at least `-λ` below it and at most `λ - r` above it. (The non-legal edge words
+occur only for roots one turn up.) -/
+theorem eword_legal (p : PairParameters) (hp : p.good) (J : AnnularCut) (hm : J.marked) (c ε : ℚ)
+    (ok : EdgeOk p J true (c,ε,J.force)) : (eword p J c ε).legal := by
+  have hk : 0 < p.q := hp.1.1
+  have hd : 0 < p.d := hp.2.1
+  have hdr : p.d < p.r := hp.2.2
+  obtain ⟨hε, hsmall, hnear, -, hready⟩ := ok
+  have hε' : (0:ℝ) < ε := by exact_mod_cast hε
+  have h2ε : 2*(ε:ℝ) < π := lt_of_lt_of_le hsmall (min_le_left _ _)
+  obtain ⟨hn1, hn2⟩ := abs_lt.1 hnear
+  have hfd := hm.2.2.2.2.2.2.1
+  have hχ : chi p.q ≠ 0 := by
+    have hs : 0 < Real.sqrt p.q := Real.sqrt_pos.2 hk
+    have hs2 : Real.sqrt p.q * Real.sqrt p.q = p.q := Real.mul_self_sqrt hk.le
+    have : 0 < 2/Real.sqrt p.q - Real.sqrt p.q/2 := by
+      rw [sub_pos, div_lt_div_iff₀ two_pos hs]
+      nlinarith [hp.1.2]
+    exact ne_of_gt this
+  have hθ : pathAngle p true * chi p.q = p.d := by
+    unfold pathAngle
+    rw [if_pos rfl, div_mul_cancel₀ _ hχ]
+  have hl : 0 < lam p.q := by
+    change 0 < InteractingSLE.sleLambda p.q
+    unfold InteractingSLE.sleLambda
+    exact div_pos Real.pi_pos (Real.sqrt_pos.2 hk)
+  obtain ⟨hb, hval⟩ := edgeSteps_spec p J c hε'
+  set b := J.edgeSteps p c ε with hbdef
+  have hlo : ∀ z, -J.force < z → z ∉ b.changes → -lam p.q ≤ b.value z := by
+    intro z hz hzc
+    rw [hval z hzc]
+    set y := max ((c:ℝ)-2*ε) (min ((c:ℝ)+2*ε) (-z)) with hy
+    have y1 : y < J.force := max_lt (by linarith) (lt_of_le_of_lt (min_le_right _ _) (by linarith))
+    have y2 : J.force - 3*ε < y := lt_of_lt_of_le (by linarith) (le_max_left _ _)
+    unfold leftHeight fullTurn
+    simp only [fullTurn, mem_Icc] at hfd
+    dsimp only
+    have hπ := Real.pi_pos
+    by_cases hyd : J.driver ≤ y
+    · have n0 : ⌊(y - J.driver)/(2*π)⌋ = 0 := by
+        rw [Int.floor_eq_zero_iff]
+        exact ⟨div_nonneg (by linarith) (by positivity), (div_lt_one (by positivity)).2 (by linarith [hfd.2])⟩
+      rw [n0]
+      simp only [Int.cast_zero, mul_zero, zero_mul, sub_zero, if_pos y1]
+      linarith
+    · have n1 : ⌊(y - J.driver)/(2*π)⌋ = -1 := by
+        rw [Int.floor_eq_iff]
+        push_cast
+        rw [le_div_iff₀ (by positivity), div_lt_iff₀ (by positivity)]
+        constructor <;> linarith [hfd.1]
+      rw [n1]
+      push_cast
+      rw [if_neg (by linarith)]
+      linarith
+  have hhi : ∀ z, z < -J.force → z ∉ b.changes → b.value z ≤ lam p.q - p.r := by
+    intro z hz hzc
+    rw [hval z hzc]
+    set y := max ((c:ℝ)-2*ε) (min ((c:ℝ)+2*ε) (-z)) with hy
+    have y1 : J.force < y := lt_of_lt_of_le (lt_min (by linarith) (by linarith)) (le_max_right _ _)
+    have y2 : y < J.force + 3*ε :=
+      lt_of_le_of_lt (max_le (by linarith) (min_le_left _ _)) (show (c:ℝ)+2*ε < J.force + 3*ε by linarith)
+    unfold leftHeight fullTurn
+    simp only [fullTurn, mem_Icc] at hfd
+    dsimp only
+    have hπ := Real.pi_pos
+    have hr : 0 < p.r := hd.trans hdr
+    by_cases hyd : y < J.driver + 2*π
+    · have n0 : ⌊(y - J.driver)/(2*π)⌋ = 0 := by
+        rw [Int.floor_eq_zero_iff]
+        exact ⟨div_nonneg (by linarith [hfd.1]) (by positivity), (div_lt_one (by positivity)).2 (by linarith)⟩
+      rw [n0]
+      simp only [Int.cast_zero, mul_zero, zero_mul, sub_zero, if_neg (not_lt.2 y1.le)]
+      linarith
+    · have n1 : ⌊(y - J.driver)/(2*π)⌋ = 1 := by
+        rw [Int.floor_eq_iff]
+        push_cast
+        rw [le_div_iff₀ (by positivity), div_lt_iff₀ (by positivity)]
+        constructor <;> linarith [hfd.2]
+      rw [n1]
+      push_cast
+      rw [if_pos (by linarith)]
+      linarith
+  refine ⟨hready.1, fun s r hr => ?_⟩
+  cases s
+  · have h := IGBlueprint.Lib.N5_2Fin.cum_left_lim hk hb (-J.force) (pathAngle p true) hr
+    rw [hθ] at h
+    have hle : IGBlueprint.Lib.N5_2Fin.limL b.value (-r + -J.force) ≤ lam p.q - p.r := by
+      obtain ⟨z, h1, h2⟩ := ((IGBlueprint.Lib.N5_2Fin.eventually_limL hb (-r + -J.force)).and self_mem_nhdsWithin).exists
+      have hz : z < -r + -J.force := h2
+      rw [← h1.2]
+      exact hhi z (by linarith) h1.1
+    change -2 < (b.word p.q (-J.force) (pathAngle p true)).cum .left r
+    by_contra hc
+    have : lam p.q * (1 + (b.word p.q (-J.force) (pathAngle p true)).cum .left r) ≤ -lam p.q := by
+      nlinarith [mul_nonneg hl.le
+        (show (0:ℝ) ≤ -2 - (b.word p.q (-J.force) (pathAngle p true)).cum .left r by linarith)]
+    linarith
+  · have h := IGBlueprint.Lib.N5_2Fin.cum_right_lim hk hb (-J.force) (pathAngle p true) hr
+    rw [hθ] at h
+    have hge : -lam p.q ≤ IGBlueprint.Lib.N5_2Fin.limR b.value (r + -J.force) := by
+      obtain ⟨z, h1, h2⟩ := ((IGBlueprint.Lib.N5_2Fin.eventually_limR hb (r + -J.force)).and self_mem_nhdsWithin).exists
+      have hz : r + -J.force < z := h2
+      rw [← h1.2]
+      exact hlo z (by linarith) h1.1
+    change -2 < (b.word p.q (-J.force) (pathAngle p true)).cum .right r
+    by_contra hc
+    have : lam p.q * (1 + (b.word p.q (-J.force) (pathAngle p true)).cum .right r) ≤ -lam p.q := by
+      nlinarith [mul_nonneg hl.le
+        (show (0:ℝ) ≤ -2 - (b.word p.q (-J.force) (pathAngle p true)).cum .right r by linarith)]
+    linarith
 
 /-- The edge field of `J` near its force mark, moved to the origin and turned to the angle of line 2. -/
 def eField (p : PairParameters) (J : AnnularCut) (h : Fld J.window) (c ε ρ : ℝ) : Fld (VW ρ) :=
@@ -221,4 +334,5 @@ theorem hitMoved_of_samples (p : PairParameters) (hp : p.good)
 
 end IGBlueprint.Root79Line2
 
+#print axioms IGBlueprint.Root79Line2.eword_legal
 #print axioms IGBlueprint.Root79Line2.hitMoved_of_samples
