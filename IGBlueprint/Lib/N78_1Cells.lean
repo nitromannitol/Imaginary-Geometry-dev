@@ -1,4 +1,6 @@
 import IGBlueprint.Lib.N78_1GreenSum
+import SupercriticalConformalCovariance.Markov.SignedEnergy
+import SupercriticalConformalCovariance.Markov.DensityBound
 import QuantumZipper.Proofs.GFF.K3.KernelForm4
 
 set_option autoImplicit false
@@ -104,6 +106,55 @@ theorem N_lt_top {V : Set ℂ} (hV : IsOpen V) (hb : Bornology.IsBounded V) (φ 
     rw [e1, e2]
   exact h1.trans_lt (N_lt_top_H hV'o hV'H ψ hψc hψs)
 
+theorem N_mono {U V : Set ℂ} (h : U ⊆ V) (μ : Measure ℂ) : N U μ ≤ N V μ :=
+  iSup₂_le fun f hf => le_iSup₂_of_le f ⟨hf.1, hf.2.1, hf.2.2.trans h⟩ le_rfl
+
+/-- Finiteness on any admissible domain, bounded or not. -/
+theorem N_lt_top_adm {V : Set ℂ} (hV : IsOpen V) (ha : LQGMetric.ZBAdmissible ⟨V, hV⟩) (ρ : ℂ → ℝ)
+    (hρ : Continuous ρ) (hs : HasCompactSupport ρ) : N V (testMeasPos ρ) < ⊤ := by
+  rcases V.eq_empty_or_nonempty with he | hne
+  · have : N V (testMeasPos ρ) ≤ 0 := iSup₂_le fun f hf => by
+      have hf0 : f = 0 := funext fun x =>
+        image_eq_zero_of_notMem_tsupport fun hx => by simpa [he] using hf.2.2 hx
+      simp [val, hf0]
+    exact this.trans_lt ENNReal.zero_lt_top
+  obtain ⟨Ω, _, P, h, hP, hh⟩ := LQGMetric.GFFExist.exists_wholePlaneGFF
+  letI := hP
+  obtain ⟨β, hβV, hβ1⟩ := LQGMetric.HarmLoc.exists_unit_test hV hne
+  let βV : LQGMetric.TestOn ⟨V, hV⟩ := ⟨β, β.contDiff, β.hasCompactSupport, hβV⟩
+  have hβ1' : ∫ x, βV x = 1 := hβ1
+  obtain ⟨C, hC⟩ := hs.exists_bound_of_continuous hρ
+  obtain ⟨R, hR⟩ := hs.isCompact.isBounded.subset_closedBall 0
+  have hρ' : LQGMetric.GFFExist.BddSupp (V.indicator ρ) C R :=
+    ⟨hρ.measurable.indicator hV.measurableSet, fun x => by
+      by_cases hx : x ∈ V
+      · rw [indicator_of_mem hx]; exact hC x
+      · rw [indicator_of_notMem hx, abs_zero]; exact (norm_nonneg _).trans (hC x), fun x hx => by
+      by_cases hxV : x ∈ V
+      · rw [indicator_of_mem hxV]
+        exact image_eq_zero_of_notMem_tsupport fun h => by
+          have := hR h; rw [mem_closedBall_zero_iff] at this; linarith
+      · exact indicator_of_notMem hxV _⟩
+  have hfin := (SupercriticalConformalCovariance.Markov.admissible_bddSupp hh ha
+    (QuantumZipper.K3.exists_pos_energy_zeroSpace_m7d hV hne) βV hβ1' hρ'
+    (fun x hx => indicator_of_notMem hx _)).1.2.2
+  rw [dualNormSq_eq] at hfin
+  have hint : ∀ (g σ : ℂ → ℝ), Measurable σ →
+      ∫ x, g x ∂testMeasPos σ = ∫ x, (ENNReal.ofReal (σ x)).toReal * g x := by
+    intro g σ hσ
+    rw [testMeasPos, integral_withDensity_eq_integral_toReal_smul
+      hσ.ennreal_ofReal (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+    rfl
+  refine lt_of_le_of_lt (iSup₂_le fun f hf => le_iSup₂_of_le f hf (le_of_eq ?_)) hfin
+  unfold val
+  congr 3
+  rw [hint f ρ hρ.measurable, hint f _ (hρ.measurable.indicator hV.measurableSet)]
+  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  by_cases hx : x ∈ V
+  · simp only [indicator_of_mem hx]
+  · have : f x = 0 := image_eq_zero_of_notMem_tsupport fun h => hx (hf.2.2 h)
+    simp [this]
+
 theorem finite_pos (φ : ℂ → ℝ) (hφ : Continuous φ) (hs : HasCompactSupport φ) :
     IsFiniteMeasure (testMeasPos φ) := by
   have h : Integrable φ := hφ.integrable_of_hasCompactSupport hs
@@ -177,7 +228,8 @@ theorem hasProd_charGaussian {ι : Type} {a v : ι → ℝ} {A V : ℝ} (ha : Ha
 
 /-- Gluing of countably many cells with independent moving pieces. -/
 theorem glue_cells {Ω ι : Type} [MeasurableSpace Ω] [Countable ι] (ν : Measure Ω) [IsProbabilityMeasure ν]
-    (V : Set ℂ) (hVb : Bornology.IsBounded V) (U : ι → Set ℂ) (hU : ∀ i, IsOpen (U i))
+    (V : Set ℂ)
+    (hfinV : ∀ ρ : ℂ → ℝ, Continuous ρ → HasCompactSupport ρ → N V (testMeasPos ρ) < ⊤) (U : ι → Set ℂ) (hU : ∀ i, IsOpen (U i))
     (hd : Pairwise (Function.onFun Disjoint U)) (hUV : ⋃ i, U i = V)
     {E : ι → Type} [∀ i, MeasurableSpace (E i)] (X : ∀ i, Ω → E i) (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X ν) (K : ∀ i, E i → Set ℂ) (hK : ∀ i x, IsClosed (K i x))
@@ -194,8 +246,8 @@ theorem glue_cells {Ω ι : Type} [MeasurableSpace Ω] [Countable ι] (ν : Meas
   have := finite_pos φ hφ hs
   have := finite_neg φ hφ hs
   have hfin : ∀ G : Set ℂ, IsOpen G → G ⊆ V → N G (testMeasPos φ) < ⊤ ∧ N G (testMeasNeg φ) < ⊤ :=
-    fun G hG h => ⟨N_lt_top hG (hVb.subset h) φ hφ hs,
-      testMeasNeg_eq φ ▸ N_lt_top hG (hVb.subset h) _ hφ.neg hs.neg⟩
+    fun G _ h => ⟨(N_mono h _).trans_lt (hfinV φ hφ hs),
+      testMeasNeg_eq φ ▸ (N_mono h _).trans_lt (hfinV _ hφ.neg hs.neg)⟩
   have hUsub : ∀ i, U i ⊆ V := fun i => hUV ▸ subset_iUnion U i
   have hcut : ∀ i x, IsOpen (U i \ K i x) := fun i x => (hU i).sdiff (hK i x)
   have hcsub : ∀ i x, U i \ K i x ⊆ V := fun i x => sdiff_subset.trans (hUsub i)

@@ -361,7 +361,8 @@ field with mean `m`, then the same holds in `U = f(QuantumZipper.H)` for every p
 subtracting the same function `a` from both means. -/
 theorem chart_identity {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν]
     (hf : K3.IsConformalOnto f QuantumZipper.H U) (hg : K3.IsConformalOnto g U QuantumZipper.H) (hgf : ∀ w ∈ QuantumZipper.H, g (f w) = w)
-    (hfg : ∀ z ∈ U, f (g z) = z) (hUb : Bornology.IsBounded U) (K : Ω → Set ℂ) (hK : ∀ ω, IsClosed (K ω))
+    (hfg : ∀ z ∈ U, f (g z) = z) (hfinU : ∀ ρ : ℂ → ℝ, Continuous ρ → HasCompactSupport ρ → N U (testMeasPos ρ) < ⊤)
+    (K : Ω → Set ℂ) (hK : ∀ ω, IsClosed (K ω))
     (M : Ω → ℂ → ℝ) (m a : ℂ → ℝ)
     (hid : ∀ ψ ∈ zeroSpace QuantumZipper.H, ∫ ω, charGaussian (∫ w, M ω w * ψ w) (zeroGFFTestCov (QuantumZipper.H \ K ω) ψ ψ) ∂ν =
       charGaussian (∫ w, m w * ψ w) (zeroGFFTestCov QuantumZipper.H ψ ψ))
@@ -395,8 +396,7 @@ theorem chart_identity {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω) [IsPr
     rw [N_chart hf hg hgf hfg hG hGH hρ h0 hρs]
     refine N_cut hGH (measurable_push hf hρ) (push_nonneg h0 f) hint ?_
     rw [← N_chart hf hg hgf hfg hG hGH hρ h0 hρs]
-    exact N_lt_top (hg.diffOn.continuousOn.isOpen_inter_preimage hg.isOpen hG) (hUb.subset inter_subset_left)
-      ρ hρ hρs
+    exact (IGBlueprint.E3Cells.N_mono inter_subset_left _).trans_lt (hfinU ρ hρ hρs)
   have hmax : ∀ (σ : ℂ → ℝ) (w : ℂ), max (push f σ w) 0 = push f (fun z => max (σ z) 0) w := by
     intro σ w
     by_cases hw : w ∈ QuantumZipper.H
