@@ -1,6 +1,7 @@
 import IGBlueprint.S35FusionData
 import IGBlueprint.Lib.N35_2FusionGiven
 import IGBlueprint.Lib.N35_2ClusterConvergence
+import IGBlueprint.Lib.N35_1Final
 
 set_option autoImplicit false
 noncomputable section
@@ -15,7 +16,7 @@ theorem n35_1 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (a : ℂ) (R m �
     (hr : 0 < R) (z : ℕ → ℂ) (h : Ω → Fld (win {v | R < ‖v-a‖}))
     (γ : Ω → ℕ → Ray) (hd : denseRays P (fun _ => m) 2 θ z h γ) :
     Recovers P (fun x => geometries (win {v | R < ‖v-a‖}) z (γ x)) h := by
-  sorry
+  exact IGBlueprint.Lib.N35_1.root_of @n34_5 P a R m θ hr z h γ hd
 
 /-- 35.2. b is arbitrary. The angular drift is √K b. -/
 theorem n35_2 (K b C : ℝ) (a : CircleWord) (hK : 0 < K)

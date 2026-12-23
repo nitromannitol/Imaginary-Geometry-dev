@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N46_1CarriedDefs
 import IGBlueprint.Lib.N46_1BandOrder
+import IGBlueprint.Lib.N46_1ArmSimple
 import IGBlueprint.Lib.N46_1Visit
 import IGBlueprint.Lib.N34_3_LensShift
 import IGBlueprint.Lib.N34_3_SepTools
@@ -72,7 +73,9 @@ of `L` is the arm up to its first exit from the gap of the lens, and that exit i
 private theorem exit_of_lens (l : Lens) (hl : l.valid) (hone : l.exit = pt 1)
     (hinj : InjOn Complex.exp (points l.dom))
     (W : ℕ → Window × Window) (hW : Basis univ W) (a : ℝ → ℂ) (hac : Continuous a)
-    (hre : Tendsto (Complex.re ∘ a) atTop atTop) (h0 : a 0 ∈ points l.dom)
+    (hinja : ArmEscapes a → InjOn a (Ici 0))
+    (hnolim : ∀ z : ℂ, z ≠ 0 → ¬Tendsto (fun t => Complex.exp (a t)) atTop (𝓝 z))
+    (h0 : a 0 ∈ points l.dom)
     (L : Curve) (hstart : (l.chart ∘ exchange) L.start = packed (a 0))
     (hsimple : L.Simple) (hsub : L.trace ⊆ closure half)
     (honly : ∀ y ∈ L.trace, y ∉ half → y = L.finish)
@@ -133,8 +136,11 @@ private theorem exit_of_lens (l : Lens) (hl : l.valid) (hone : l.exit = pt 1)
     rw [hq, ← hroom']
     exact hFc.image_closure (mem_image_of_mem F (hsub hfinmem))
   have hqG : q ∉ G := fun h => hwd.le_bot ⟨hqw, h⟩
-  -- while the arm is in the gap it lies on the image of `L`
-  have hkey : ∀ t : ℝ, 0 ≤ t → (∀ s ∈ Icc (0 : ℝ) t, a s ∈ G) → packed (a t) ∈ F '' L.trace := by
+  -- while the arm is in the gap a window holds it and it leaves that window
+  have hwin : ∀ t : ℝ, 0 ≤ t → (∀ s ∈ Icc (0 : ℝ) t, a s ∈ G) → ∃ m,
+      (∀ s ∈ Icc (0 : ℝ) t, Complex.exp (a s) ∈ points (W m).1) ∧ ∃ T : ℝ, t < T ∧
+        Complex.exp (a T) ∉ points (W m).1 ∧
+        (fun s => pt (Complex.exp (a s))) '' Icc 0 T ⊆ atInfinity (fun v => l.project (-v⁻¹)) '' L.trace := by
     intro t ht hin
     have hKD : Complex.exp '' (a '' Icc 0 t) ⊆ Complex.exp '' G :=
       image_mono (image_subset_iff.2 hin)
@@ -147,10 +153,14 @@ private theorem exit_of_lens (l : Lens) (hl : l.valid) (hone : l.exit = pt 1)
       hm1 (mem_image_of_mem _ (mem_image_of_mem a hs))
     obtain ⟨T, hTpos, -, hfr, himg⟩ := hexit m hP (hmemK 0 ⟨le_rfl, ht⟩)
     rw [(show IsOpen (points (W m).1) from (W m).1.isOpen).frontier_eq] at hfr
-    have htT : t ≤ T := by
-      by_contra h
-      exact hfr.2 (hmemK T ⟨hTpos.le, (not_le.1 h).le⟩)
-    obtain ⟨y, hy, he⟩ := himg (mem_image_of_mem _ (show t ∈ Icc 0 T from ⟨ht, htT⟩))
+    refine ⟨m, hmemK, T, ?_, hfr.2, himg⟩
+    by_contra h
+    exact hfr.2 (hmemK T ⟨hTpos.le, not_lt.1 h⟩)
+  -- while the arm is in the gap it lies on the image of `L`
+  have hkey : ∀ t : ℝ, 0 ≤ t → (∀ s ∈ Icc (0 : ℝ) t, a s ∈ G) → packed (a t) ∈ F '' L.trace := by
+    intro t ht hin
+    obtain ⟨m, -, T, htT, -, himg⟩ := hwin t ht hin
+    obtain ⟨y, hy, he⟩ := himg (mem_image_of_mem _ (show t ∈ Icc 0 T from ⟨ht, htT.le⟩))
     have hexp : Complex.exp (a t) ∈ Complex.exp '' G := mem_image_of_mem _ (hin t ⟨ht, le_rfl⟩)
     by_cases hyh : y ∈ half
     · obtain ⟨v, hv, rfl⟩ := hyh
@@ -180,25 +190,94 @@ private theorem exit_of_lens (l : Lens) (hl : l.valid) (hone : l.exit = pt 1)
       intro t ht
       by_contra h
       exact hemp ⟨t, ht, h⟩
-    have hlim : Tendsto (fun t => packed (a t)) atTop (𝓝 (pt 1)) := by
-      have h := N34_3.tendsto_packed (w := a) (l := atTop) (L := atTop) (s := 1) (by norm_num)
-        tendsto_squeeze_atTop' hre
-      simpa using h
-    have h1 : (pt 1 : Sph) ∈ F '' L.trace := by
-      refine hC.isClosed.mem_of_tendsto hlim ?_
-      filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-      exact hkey t ht fun s hs => hall s hs.1
-    obtain ⟨y, hy, he⟩ := h1
-    have h0mem : F (pt 0) = pt 1 := by
-      rw [hF, Function.comp_apply, N6_3.exchange_zero]
-      exact hone
-    have hy0 : y = pt 0 := hFi (hsub hy) zero_mem_closure (he.trans h0mem.symm)
-    have h0h : (pt 0 : Sph) ∉ half := by
-      rintro ⟨v, hv, h⟩
-      exact hne v hv (OnePoint.coe_injective h)
-    have h2 := honly y hy (hy0 ▸ h0h)
-    rw [hy0, hfin] at h2
-    exact hf (Complex.ofReal_eq_zero.1 (OnePoint.coe_injective h2).symm)
+    have hesc : ArmEscapes a := by
+      intro s t hs hst
+      obtain ⟨m, hm, T, htT, hout, -⟩ := hwin t (hs.trans hst.le) fun r hr => hall r hr.1
+      refine ⟨T, htT.le, ?_⟩
+      rintro ⟨r, hr, he⟩
+      exact hout (he ▸ hm r ⟨hs.trans hr.1, hr.2⟩)
+    have hai := hinja hesc
+    -- the arm moves along the image of `L` one way, so it has a limit there
+    set g : Icc (0 : ℝ) 1 → Sph := fun s => F (L.run s) with hg
+    have hgc : Continuous g := by
+      have h1 : ContinuousOn (fun s => F (L.run s)) (Icc (0 : ℝ) 1) :=
+        hFc.comp (N1_2.continuousOn_run L) fun s hs => hsub (mem_image_of_mem _ hs)
+      exact h1.restrict
+    have hgi : Function.Injective g := fun s t h => Subtype.ext
+      (hsimple s.2 t.2 (hFi (hsub (mem_image_of_mem _ s.2)) (hsub (mem_image_of_mem _ t.2)) h))
+    have hge := (hgc.isClosedEmbedding hgi).isEmbedding
+    have hex : ∀ x : ℝ, ∃ s : Icc (0 : ℝ) 1, g s = packed (a (Real.exp x)) := by
+      intro x
+      obtain ⟨y, ⟨r, hr, rfl⟩, he⟩ := hkey (Real.exp x) (Real.exp_pos x).le fun s hs => hall s hs.1
+      exact ⟨⟨r, hr⟩, he⟩
+    choose σ hσ using hex
+    have hσc : Continuous σ := by
+      rw [hge.continuous_iff, show g ∘ σ = fun x => packed (a (Real.exp x)) from funext hσ]
+      exact N34_3.continuous_packed.comp (hac.comp Real.continuous_exp)
+    have hσi : Function.Injective σ := by
+      intro x y h
+      have h1 : packed (a (Real.exp x)) = packed (a (Real.exp y)) := by rw [← hσ, ← hσ, h]
+      exact Real.exp_injective (hai (Real.exp_pos x).le (Real.exp_pos y).le (N34_3.packed_injective h1))
+    have hτ : StrictMono (fun x => (σ x : ℝ)) ∨ StrictAnti (fun x => (σ x : ℝ)) :=
+      (continuous_subtype_val.comp hσc).strictMono_of_inj (Subtype.val_injective.comp hσi)
+    obtain ⟨s1, hs1⟩ : ∃ s1 : ℝ, Tendsto (fun x => (σ x : ℝ)) atTop (𝓝 s1) := by
+      rcases hτ with h | h
+      · exact ⟨_, tendsto_atTop_ciSup h.monotone ⟨1, by rintro _ ⟨x, rfl⟩; exact (σ x).2.2⟩⟩
+      · exact ⟨_, tendsto_atTop_ciInf h.antitone ⟨0, by rintro _ ⟨x, rfl⟩; exact (σ x).2.1⟩⟩
+    have hs1m : s1 ∈ Icc (0 : ℝ) 1 :=
+      isClosed_Icc.mem_of_tendsto hs1 (Eventually.of_forall fun x => (σ x).2)
+    have hlim : Tendsto (fun t => packed (a t)) atTop (𝓝 (g ⟨s1, hs1m⟩)) := by
+      have h1 : Tendsto σ atTop (𝓝 ⟨s1, hs1m⟩) := tendsto_subtype_rng.2 hs1
+      have h2 : Tendsto (fun x => packed (a (Real.exp x))) atTop (𝓝 (g ⟨s1, hs1m⟩)) :=
+        ((hgc.tendsto _).comp h1).congr hσ
+      refine (h2.comp Real.tendsto_log_atTop).congr' ?_
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+      simp only [Function.comp_apply, Real.exp_log ht]
+    have hfinite : ∀ w : ℂ, packed w = g ⟨s1, hs1m⟩ → Tendsto a atTop (𝓝 w) := by
+      intro w hw
+      rw [← hw, N34_3.packed_eq] at hlim
+      have h1 : Tendsto (fun t => N34_3.packedC (a t)) atTop (𝓝 (N34_3.packedC w)) := by
+        refine OnePoint.isOpenEmbedding_coe.isInducing.tendsto_nhds_iff.2 (hlim.congr fun t => ?_)
+        exact N34_3.packed_eq (a t)
+      have h2 := (N34_3.continuousAt_unpackC w).tendsto.comp h1
+      rw [N34_3.unpackC_packedC] at h2
+      exact h2.congr fun t => N34_3.unpackC_packedC (a t)
+    have hmem : L.run s1 ∈ L.trace := mem_image_of_mem _ hs1m
+    by_cases hyh : L.run s1 ∈ half
+    · -- an inner point of the gap: the arm would stay in one window
+      obtain ⟨g0, hg0, hFg⟩ : F (L.run s1) ∈ packed '' G := hroom' ▸ mem_image_of_mem F hyh
+      have hto := hfinite g0 hFg
+      have hcomp : IsCompact (insert g0 (range fun t : ℝ => a (t ^ 2))) := by
+        refine Tendsto.isCompact_insert_range_of_cocompact ?_ (hac.comp (continuous_pow 2))
+        refine hto.comp ?_
+        rw [cocompact_eq_atBot_atTop, tendsto_sup]
+        exact ⟨(((tendsto_pow_atTop two_ne_zero).comp (tendsto_neg_atBot_atTop (G := ℝ))).congr fun t => neg_sq t :
+          Tendsto (fun t : ℝ => t ^ 2) atBot atTop),
+          tendsto_pow_atTop two_ne_zero⟩
+      have hrange : (range fun t : ℝ => a (t ^ 2)) = a '' Ici 0 := by
+        refine Subset.antisymm ?_ ?_
+        · rintro _ ⟨t, rfl⟩
+          exact mem_image_of_mem a (sq_nonneg t)
+        · rintro _ ⟨t, ht, rfl⟩
+          exact ⟨Real.sqrt t, by simp only [Real.sq_sqrt (mem_Ici.1 ht)]⟩
+      rw [hrange] at hcomp
+      have hKG : insert g0 (a '' Ici 0) ⊆ G := insert_subset hg0 (image_subset_iff.2 hall)
+      have hKc : IsConnected (insert g0 (a '' Ici 0)) := by
+        have h1 : IsConnected (a '' Ici 0) := (isConnected_Ici).image a hac.continuousOn
+        refine h1.subset_closure (subset_insert _ _) (insert_subset ?_ subset_closure)
+        exact mem_closure_of_tendsto hto ((eventually_ge_atTop (0 : ℝ)).mono fun t ht => mem_image_of_mem a ht)
+      obtain ⟨m, hm1, hm2⟩ := hW.ex (Complex.exp '' insert g0 (a '' Ici 0)) (Complex.exp '' G)
+        (hcomp.image Complex.continuous_exp) (hKc.image _ Complex.continuous_exp.continuousOn)
+        (Complex.isOpenMap_exp _ hGo) (image_mono hKG) (subset_univ _)
+      have hin : ∀ t : ℝ, 0 ≤ t → Complex.exp (a t) ∈ points (W m).1 := fun t ht =>
+        hm1 (mem_image_of_mem _ (mem_insert_of_mem _ (mem_image_of_mem a ht)))
+      obtain ⟨T, hTpos, -, hfr, -⟩ := hexit m ((hW.pair m).mono (hN ▸ hm2)) (hin 0 le_rfl)
+      rw [(show IsOpen (points (W m).1) from (W m).1.isOpen).frontier_eq] at hfr
+      exact hfr.2 (hin T hTpos.le)
+    · -- the end of `L`: the arm would have a finite limit
+      have hfe : L.run s1 = L.finish := honly _ hmem hyh
+      have hto := hfinite q (by rw [hq, hg, ← hfe])
+      exact hnolim _ (Complex.exp_ne_zero q) ((Complex.continuous_exp.tendsto q).comp hto)
   have hBc : IsClosed B := isClosed_Ici.inter (hGo.isClosed_compl.preimage hac)
   have hBb : BddBelow B := ⟨0, fun t ht => ht.1⟩
   set T := sInf B with hT
@@ -307,11 +386,7 @@ private theorem picture_ends {z : ℂ} {c L R : Curve} (hz : z ∈ H) (h : Chart
 theorem side_exit_of (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : ℂ)
     (W : ℕ → Window × Window) (hW : Basis univ W)
     (hshape : ∀ᵐ x ∂wpField p.r, sectorShape K p (sectorWalls p x.rep))
-    (harm : ∀ᵐ x ∂wpField p.r, stripInside p u x.rep →
-      (regularArms p x.rep u).1.toInfinity ∧ (regularArms p x.rep u).2.toInfinity ∧
-        (regularArms p x.rep u).1.u 0 = u ∧ (regularArms p x.rep u).2.u 0 = u)
-    (hcont : ∀ᵐ x ∂wpField p.r, stripInside p u x.rep →
-      Continuous (regularArms p x.rep u).1.u ∧ Continuous (regularArms p x.rep u).2.u) :
+    (h29 : type_of% @IGBlueprint.n29_12) :
     ∀ᵐ x ∂wpField p.r, stripInside p u x.rep → ∀ z ∈ H,
       ((stripLens p x.rep).chart ∘ exchange) (pt z) = packed u →
       ∀ L R : Curve, ChartPicture z (chartChord K p x.rep) L R → ∀ s : Side,
@@ -323,12 +398,21 @@ theorem side_exit_of (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : 
         ∃ T : ℝ, ChartSide ((stripLens p x.rep).chart ∘ exchange) p (sectorWalls p x.rep) a
           (s.select (wallLines p (sectorWalls p x.rep)).1 (wallLines p (sectorWalls p x.rep)).2)
           (s.select L R) T := by
-  filter_upwards [hshape, harm, hcont] with x hs ha hc hin z hz hzu L R hpic s
+  have hq4 : p.q < 4 := by
+    rw [hp.2.1]
+    unfold dual
+    rw [div_lt_iff₀ (by linarith)]
+    linarith
+  filter_upwards [hshape, ae_arms_simple_escape K p hK hp u, ae_arms_continuation p hp.2.2.1 hq4 u h29]
+    with x hs ha hc hin z hz hzu L R hpic s
   intro a hexit
   obtain ⟨hocc, hval, hdom⟩ := lens_of_shape K p hK _ hs
   obtain ⟨hl1, hl2, -, hinj, -, h8, -⟩ := hs
-  obtain ⟨hi1, hi2, h01, h02⟩ := ha hin
-  obtain ⟨hc1, hc2⟩ := hc hin
+  obtain ⟨⟨hc1, h01, hi1⟩, ⟨hc2, h02, hi2⟩⟩ := ha
+  have hn1 : ∀ z : ℂ, z ≠ 0 → ¬Tendsto (fun t => Complex.exp ((regularArms p x.rep u).1.u t)) atTop (𝓝 z) :=
+    fun z hz => hc.1.1.2.2.2.2 z ⟨mem_univ z, hz⟩
+  have hn2 : ∀ z : ℂ, z ≠ 0 → ¬Tendsto (fun t => Complex.exp ((regularArms p x.rep u).2.u t)) atTop (𝓝 z) :=
+    fun z hz => hc.2.1.2.2.2.2 z ⟨mem_univ z, hz⟩
   set d := sectorWalls p x.rep with hd
   set l : Lens := stripLens p x.rep with hl
   have hval' : l.valid := hval
@@ -386,7 +470,7 @@ theorem side_exit_of (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : 
       rw [one_mul, neg_pos]
       exact inv_lt_zero.2 hf0
     obtain ⟨T, hT, himg, hend, hlt, haw⟩ := exit_of_lens l hval' hends.2 hinj' W hW
-      (regularArms p x.rep u).1.u hc1 hi1 (h01.symm ▸ hu) L (by rw [hLs, h01]; exact hzu) hLsim hLc hLe
+      (regularArms p x.rep u).1.u hc1 hi1 hn1 (h01.symm ▸ hu) L (by rw [hLs, h01]; exact hzu) hLsim hLc hLe
       f hf0.ne hfe.symm _ hda hwall (by rw [h01]; exact hexit)
     refine ⟨T, hT, himg, hend, fun t ht => hdom' ▸ hlt t ht, ?_⟩
     show (regularArms p x.rep u).1.u T ∈ (wallLines p d).1.pos '' (wallLines p d).1.I
@@ -402,7 +486,7 @@ theorem side_exit_of (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K) (u : 
       rw [neg_one_mul, neg_neg]
       exact inv_pos.2 hf0
     obtain ⟨T, hT, himg, hend, hlt, haw⟩ := exit_of_lens l hval' hends.2 hinj' W hW
-      (regularArms p x.rep u).2.u hc2 hi2 (h02.symm ▸ hu) R (by rw [hRs, h02]; exact hzu) hRsim hRc hRe
+      (regularArms p x.rep u).2.u hc2 hi2 hn2 (h02.symm ▸ hu) R (by rw [hRs, h02]; exact hzu) hRsim hRc hRe
       f hf0.ne' hfe.symm _ hdb hwall (by rw [h02]; exact hexit)
     refine ⟨T, hT, himg, hend, fun t ht => hdom' ▸ hlt t ht, ?_⟩
     show (regularArms p x.rep u).2.u T ∈ (wallLines p d).2.pos '' (wallLines p d).2.I

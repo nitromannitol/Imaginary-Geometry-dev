@@ -14,6 +14,9 @@ import IGBlueprint.Lib.N46_1Project
 import IGBlueprint.Lib.N15_6
 import IGBlueprint.Lib.N17_2Close
 import IGBlueprint.Lib.N19_2
+import IGBlueprint.Lib.N46_1ArmSheet
+import IGBlueprint.Lib.N46_1PairMeas
+import IGBlueprint.Lib.N46_1Trace
 
 /-! # The assembly of node 46.1 -/
 
@@ -116,7 +119,7 @@ private theorem expPacked_packed (w : ℂ) : expPacked (packed w) = pt (Complex.
   have h2 : packed w ≠ pt 1 := by simpa using packed_ne w 1 (by simp)
   rw [expPacked, if_neg h1, if_neg h2, unpack_packed46]
 
-private theorem clause2 (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K)
+theorem clause2 (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K)
     (h19 : type_of% @IGBlueprint.n19_2)
     (hshape' : ∀ᵐ x ∂wpField p.r, sectorShape K p (sectorWalls p (sectorField p x)))
     (hcond : Conditional (wpField p.r) (sectorWalls p ∘ sectorField p) (sectorField p) (gapGraphs p ∅)) :
@@ -302,5 +305,46 @@ theorem n46_1_of (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K)
   obtain ⟨a1, a2, a3, a4⟩ := ha hx
   exact ⟨hv hx, prefix_project p (sectorWalls p x.rep) (highStrip K p x.rep) u hs hx hm
     ht.1.2.2.2.1, a1, a2, a3, a4, hb hx, hl hx⟩
+
+/-- **Node 46.1**, with the three arm pieces still open: the second arm goes to infinity (`arm_far`), whether the
+first arm joins lift `0` of the lower wall is read from its mark (`arm_zero`), and the order of the arms is read from
+the pair of marks (`arm_order`). -/
+theorem n46_1_of_arms (K : ℝ) (p : Seed) (hK : 8 ≤ K) (hp : p.sector K)
+    (h19 : type_of% @IGBlueprint.n19_2) (h29 : type_of% @IGBlueprint.n29_12)
+    (h27 : type_of% @IGBlueprint.n27_3) (h275 : type_of% @IGBlueprint.n27_5)
+    (h432 : type_of% @IGBlueprint.n43_2) (h434 : type_of% @IGBlueprint.n43_4)
+    (h44 : type_of% @IGBlueprint.n44_3) (h40 : type_of% @IGBlueprint.n40_4)
+    (hfar : ∀ u : ℂ, ∀ᵐ x ∂wpField p.r, (regularArms p x.rep u).2.toInfinity)
+    (hzero : ∀ u : ℂ, ∃ Z : RegularMark → Bool, Measurable Z ∧ ∀ᵐ x ∂wpField p.r,
+      Z (regularPair p x.rep u).1 = decide (RunsOn p (sectorWalls p x.rep) (regularArms p x.rep u).1 0))
+    (horder : ∀ u : ℂ, ∃ O : RegularPair → Bool, Measurable O ∧ ∀ᵐ x ∂wpField p.r,
+      O (regularPair p x.rep u) = decide (ArmsUp (regularArms p x.rep u).1 (regularArms p x.rep u).2)) :
+    let P := wpField p.r
+    let F := sectorField p
+    let Z := sectorWalls p ∘ F
+    (∀ᵐ h ∂P, sectorShape K p (Z h)) ∧
+    Conditional P Z F (highChordKernel K p) ∧
+    ∀ z : ℂ, z ≠ 0 →
+      (∀ u : ℂ, Complex.exp u = z → stripFromPair K p u) ∧
+      ∀ᵐ h ∂P, pt z ∈ (highProjection K p h.rep).trace →
+        ∃! j : ℤ, stripInside p (deck j z.log) h.rep := by
+  have htrace := grounded_trace K p hK hp h40 h19
+  have h404 := h40 K p ∅ hp countable_empty (fun u hu => absurd hu (notMem_empty u))
+  have hshape' : ∀ᵐ x ∂wpField p.r, sectorShape K p (sectorWalls p (sectorField p x)) :=
+    h404.2.1.mono fun x hx => hx.1
+  have hc2 := clause2 K p hK hp h19 hshape' h404.2.2
+  have hchart := fun u => chart_arms_carried K p hK hp u (htrace.mono fun _ h => h.1)
+    h19 h29 h27 h275 h432 h434 h44 h40 hc2
+  refine n46_1_of K p hK hp h29 h40 h19 htrace (strip_inside K p hK hp h40 h19) (fun u => ?_) hchart
+  obtain ⟨Z, hZ, hz⟩ := hzero u
+  obtain ⟨O, hO, ho⟩ := horder u
+  refine ⟨pair_meas K p hK hp u h29, fun q => Z q.1 && O q, ?_, ?_⟩
+  · exact (measurable_of_countable (fun b : Bool × Bool => b.1 && b.2)).comp
+      ((hZ.comp measurable_fst).prodMk hO)
+  filter_upwards [hz, ho, arm_sheet_of K p hK hp u h19 h29 h27 h275 h432 h434 h44 h40 (hfar u) hc2 htrace]
+    with x hz ho hs
+  show (Z (regularPair p x.rep u).1 && O (regularPair p x.rep u)) = decide (stripInside p u x.rep)
+  rw [hz, ho, ← Bool.decide_and]
+  exact decide_eq_decide.2 hs.symm
 
 end IGBlueprint.Lib.N46_1
