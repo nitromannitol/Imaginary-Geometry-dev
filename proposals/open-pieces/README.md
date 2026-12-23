@@ -27,12 +27,12 @@ This branch is `group-a/next-main` (3eb050e2, block Q with the repaired 77.4), t
 | `78.1` | 78.1 | `PairAtRealLevels-STATEMENT.lean` | 77.5 at real levels: `retained_measurable`, `stubs_ae`, `pair_support_ae` |
 | `79.1` | 79.1 | `PartFollow.lean`, `partFollow_all` | nothing: proved, for reading |
 | `79.1` | 79.1 | `SecondLine.lean`, `line_reference_second` | `fore_followed`, `fore_edge` (yours if you want them); the other open statements in the file are proved elsewhere or in work, see the fifth answer |
-| `78.1` | 78.1 | `KernelMean.lean`, `hmean_of_pieces`, `hmean_stopped` | `thin_trace` (ours, in work); `thin_through`, `off_mean`, `off_mean_stopped`, `mean_integrable`, `mean_identity` |
-| `78.1` | 78.1 | `BaseMeasurable.lean` | `base_measurable`, `trial_measurable`; `TrialProofs.lean.txt` proves both over earlier words; ten errors over the present ones, listed in its first lines |
-| `78.1` | 78.1 | `MovingLaw.lean`, `moving_law` | `trial_factor`, `crossing_select`; `cross_law`, `decor_exists`, `goodOn_of_trueData`, `chamber_glue` are ours, in work |
+| `78.1` | 78.1 | `KernelMean.lean`, `hmean_of_pieces`, `hmean_stopped` | `thin_trace` proved on `team/w3`, commit 917dd10ee0ae506c976c725f418f8053a080f09f; the other five reported proved by the other group |
+| `78.1` | 78.1 | `BaseMeasurable.lean` | `base_measurable`, `trial_measurable`: reported proved by the other group |
+| `78.1` | 78.1 | `MovingLaw.lean`, `moving_law` | `trial_factor`, `crossing_select`: reported proved by the other group; `cross_law` and `chamber_glue` are ours, in work; for `decor_exists` and `goodOn_of_trueData` see the fourth round |
 | `78.1` | 78.1 | `NOTES-MarkovStep.md` | the Markov step under `cross_law`: paper statement, no Lean words yet |
 | `11.4` | 11.4 | `FreeModel-STATEMENT.lean` (older form, see the answer) | `FreeModel`; its modules are on `team/w3` |
-| `11.4` | 11.4 | `WallChange-STATEMENT.lean`, `compare_of_parts` | `past_ok`, `wall_change`, `crossing_lift`; compiled over `team/s2`, commit 9b2a2af64ec37872313c8672d1b26e40a8da2b2f, not over this branch |
+| `11.4` | 11.4 | `WallChange-STATEMENT.lean`, `compare_of_parts` | `past_ok`, `wall_change`: reported proved by the other group; `crossing_lift` is not needed; compiled over `team/s2`, commit 9b2a2af64ec37872313c8672d1b26e40a8da2b2f, not over this branch |
 | `11.4` | 11.4 | `RedrawRoot.lean` | `RedrawDensity`; compiled over the same commit of `team/s2` |
 | `11.4` | 11.4 | `NOTES-ReadingsDown.md` | `ReadingsDown`, stated on `team/s2` |
 
@@ -64,6 +64,6 @@ These files compile over the modules of this branch. `sorry` marks the statement
 | `78.1` | 78.1 | `KernelProof.lean`, `lens_meas`, `kernel_exists`, `source_exists_all` | nothing: proved, standard axioms |
 | `78.1` | 78.1 | `CutLevelMeas.lean`, `measurable_cutLevel` | nothing: proved, standard axioms |
 | `78.1` | 78.1 | `TrueMarks.lean`, `decor_of_measurable` (proves `decor_exists`) | `trueDec_measurable` |
-| `78.1` | 78.1 | `Receivers.lean`, `goodOn_of_pieces` (proves `goodOn_of_trueData`) | `boundary_steps`; `receiver_arc` and `heights_of_stepped` are ours, in work |
+| `78.1` | 78.1 | `Receivers.lean`, `goodOn_of_pieces` (proves `goodOn_of_trueData`) | `boundary_steps`; `receiver_arc` and `heights_of_stepped` are ours, in work; imports `IGBlueprint/Lib/N78_ObsChart.lean`, new on this branch |
 | `78.1` | 78.1 | `MarkovStep.lean`, statements only | `seedLine_spec`, `one_field`, `line_local`, `cut_local` |
 | `79.1` | 79.1 | `PLAN-ForeFollowed.md`, notes on `fore_followed` | a paper plan, nothing in Lean |
