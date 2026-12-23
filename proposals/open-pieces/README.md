@@ -36,3 +36,14 @@ In the files of the second round `sorry` also marks the parts of 78.1 that stand
 (`geometry_ae`, `retained_measurable`, `ends_ae` and others) and are not used as proved. The words of `Succeeds` and `trialMap` there are being
 corrected by us; none of the statements above names them. Files ending in `.lean.txt` are for reading only: they do not
 compile here.
+
+## Third round (23 December 2026, 18:00 UTC)
+
+All five files compile over the modules of this branch, without `sorry` and with the three standard axioms.
+
+| Folder | Node | File and theorem | What is left |
+|---|---|---|---|
+| `81.2` | 81.2 | `GrownMark.lean`, `IGBlueprint.GrownStub.grownMark` | nothing: `GrownMark` word for word, no hypothesis (`grown_cut_stubMark` is the same with named arguments) |
+| `79.1` | 79.1 | `GrowthAnalytic.lean`, `IGBlueprint.Piece.growthAnalytic : RayAnalytic → GrowthAnalytic` | the join with `rayAnalytic : RayAnalytic` in `80.5/P31_rayAnalytic.lean` |
+| `79.1` | 79.1 | `EdgeBorelRoot.lean`, `IGBlueprint.QEdge.edgeBorel_of` | `EdgeBorel p` from three inputs, each proved here: `LineReader` by `exists_stopped_line_reader` (`IGBlueprint/Lib/N79HalfDiscLine.lean`), `EdgeAC p` by `edgeAC` (`EdgeAC.lean`), `TurnSpec p` by `cut_lift` (`EdgeAC.lean`); the join is not made |
+| `81.1` | 81.1 | `GoodNull.lean`, `IGBlueprint.QGood.goodBorelAE : RayAnalytic → MapAnalytic → ∀ p, GoodBorelAE p` | the join with `rayAnalytic` and with `mapAnalytic` (`IGBlueprint/Lib/N80_4MapAnalytic.lean`) |
