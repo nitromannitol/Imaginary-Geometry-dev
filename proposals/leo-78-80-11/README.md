@@ -14,6 +14,11 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `off_mean`, `off_mean_stopped` | `N78_KmnOff` |
 | `mean_integrable`, `mean_identity` | `N78_KmiInt`, `N78_KmiId` |
 | `N78_Xone.step` | `N78_XoneTop` |
+| `access_once` | `N78_Acw` |
+| `geometry_ae`, `ends_ae`, `retained_measurable` (words of `MovingLaw.lean`) | `N78_1FinGeo` |
+| `stubs_ae`, `pair_support_ae`; `retained_measurable` in the words of `PairAtRealLevels-STATEMENT.lean` under another name space | `N78_1FinPsa`, `N78_1FinRlv` |
+| `cuts` in the words of `MovingLaw.lean` | `N78_1FinOnc` |
+| `HeldRules` from the coupling clause of `Observed.local_obs`; `HeldDetermines` | `N78_1FinHru`, `N78_1FinHdt` |
 
 ## 79.1
 
@@ -23,6 +28,8 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `followsEdgeAt_of`: the same for either line, from nine named parts | `N79_1FedSndAsm`, texts in `N79_1FedSndPts` |
 | `fore_followed_of`: `fore_followed` from two named parts (in work) | `N79_1FofTop`, `N79_1FofTxt` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
+| `fore_edge_of_parts`: `fore_edge` in your words from three statements (two parts of `fore_followed`, the stay at a repeated contact) | `N79_1FedSnfEnd` |
+| the start and all fresh contacts of `fore_edge`; `fore_edge` when `avoid p.q ≤ p.ρ` | `N79_1FedSnfTop` |
 
 ## Section 80
 
@@ -41,6 +48,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `pastOk`, `wallChange`, `readingsDown` | `N11_4PokFin`, `N11_4Wch`, `N11_4RdnFinal` |
 | `n11_4_of`: the text of 11.4 from nine open statements, for any clause on the labels | `N11_4JnTop` |
 | the structure `Guarded` | `N11_4AdmFix` |
+| `densityRecord` (also proved by you) | `N11_4DnsTop` |
 
 ## What changes in your files of 11.4 with `beyondU`
 
