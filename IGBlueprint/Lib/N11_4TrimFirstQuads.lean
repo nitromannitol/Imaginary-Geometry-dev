@@ -76,11 +76,24 @@ def TrimFirstQuads (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ 
     GateLevels J₀ J₁ phys (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
     ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimQuadAt J₀ J₁ κ alt phys W x N B
 
-theorem trimFirstGates_of_quads {κ : Shape} (h : TrimFirstQuads κ) : TrimFirstGates κ := by
+/-- The gates of both chords read from the physical pictures, at one setting. -/
+theorem gates_of_pictures {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side → ℝ}
+    {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ} {N : ℕ} {B : ℝ} {alt : (ℝ × ℝ) × Key → ChordData}
+    {phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph} {W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph}
+    (haltf : Measurable fun p : ((ℝ × ℝ) × Key) × Sph => (alt p.1).f p.2)
+    (hW : ∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => W p.1 i p.2)
+    {R : Set ((ℝ × ℝ) × Key)} (hR : MeasurableSet R)
+    (hOKR : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ R)
+    (hRa : ∀ z ∈ R, (alt z).good ∧ ∀ i, ClearPic (alt z) (W z i))
+    (hat : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x →
+      TrimQuadAt J₀ J₁ κ alt phys W x N B) :
+    ∃ (g₀ : MidChord → Fin 2 → Gate) (g₁ : (ℝ × ℝ) × Key → Fin 2 → Gate),
+      (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => g₁ p.1 i p.2) ∧
+      (∀ z ∈ R, ContinuousOn (alt z).f (closure half) ∧ InjOn (alt z).f half ∧
+        ∀ i, ContinuousOn (g₁ z i) withRails) ∧
+      ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x →
+        TrimFirstAt J₀ J₁ κ alt phys g₀ g₁ x N B := by
   classical
-  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
-  obtain ⟨N, B, hB, alt, phys, W, halt, haltf, hW, ⟨R, hR, hOKR, hRa⟩, hloc,
-    hord, hgb, hgl, hat⟩ := h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   have hex : ∀ z ∈ R, ∀ i, ∃ g : Gate, Rails g (alt z) ∧ EqOn ((alt z).f ∘ g) (W z i) withRails :=
     fun z hz i => exists_rails (hRa z hz).1 ((hRa z hz).2 i).cont ((hRa z hz).2 i).inj
       ((hRa z hz).2 i).maps ((hRa z hz).2 i).off
@@ -150,8 +163,7 @@ theorem trimFirstGates_of_quads {κ : Shape} (h : TrimFirstQuads κ) : TrimFirst
       rw [hF]
       dsimp only
       rw [if_neg hp]
-  refine ⟨N, B, hB, alt, phys, g₀, g₁, halt, haltf, hm₁, ⟨R, hR, hOKR, fun z hz => ?_⟩, hloc,
-    hord, hgb, hgl, fun x ok hsim => ?_⟩
+  refine ⟨g₀, g₁, hm₁, fun z hz => ?_, fun x ok hsim => ?_⟩
   · exact ⟨(hRa z hz).1.2.1.2, (hRa z hz).1.2.1.1.2.2.1.injOn, fun i => (hr₁' z hz i).cont⟩
   have hx := hat x ok hsim
   have hz := hOKR x ok hsim
@@ -176,6 +188,14 @@ theorem trimFirstGates_of_quads {κ : Shape} (h : TrimFirstQuads κ) : TrimFirst
   refine hx.rails i w hw _ _ ?_ ?_
   · exact tendsto_gate_inverse ok.good (hr₀ i) (heq₀ i) hw.1
   · exact tendsto_gate_inverse (hRa _ hz).1 (hr₁' _ hz i) (heq i) hw.1
+
+theorem trimFirstGates_of_quads {κ : Shape} (h : TrimFirstQuads κ) : TrimFirstGates κ := by
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
+  obtain ⟨N, B, hB, alt, phys, W, halt, haltf, hW, ⟨R, hR, hOKR, hRa⟩, hloc,
+    hord, hgb, hgl, hat⟩ := h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
+  obtain ⟨g₀, g₁, hm₁, hc, hfirst⟩ := gates_of_pictures haltf hW hR hOKR hRa hat
+  exact ⟨N, B, hB, alt, phys, g₀, g₁, halt, haltf, hm₁, ⟨R, hR, hOKR, hc⟩, hloc, hord, hgb, hgl,
+    hfirst⟩
 
 /-- As `TrimFirstQuads`, with clearness for the alternative chord only at the records of the chords. -/
 def TrimAltPictures (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
