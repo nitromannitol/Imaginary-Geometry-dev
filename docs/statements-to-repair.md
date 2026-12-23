@@ -7,20 +7,12 @@ Eight statements are not proved, not needed for Imaginary Geometry II to IV: 69.
 76.2, 76.3, 76.4 and 76.5. No other statement needs them, and both groups took them out of the goals
 on 23 December 2026.
 
-- **REPAIR** (4): the statement as written has to be changed.
+- **REPAIR** (3): the statement as written has to be changed.
 - **CHECK_SCOPE** (0): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
 
 ## REPAIR
-
-### 71.1 Proper and plane duality, filling and reversal
-
-`IGBlueprint.n71_1` in `IGBlueprint/S71Summary.lean`
-
-The two faults named here earlier (`lowerProper`, the stopped order) were repaired on 22 December. The statement has not been read again since. 68.4, which it uses, is proved.
-
-Resting on it: 71.2, 72.1, 72.9.
 
 ### 77.1 Ordered classification for IV 5.1
 

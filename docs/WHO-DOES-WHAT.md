@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 08:19 US Eastern, by group A.
+Last change: 2026-12-23, 08:39 US Eastern, by group A.
 
 ## Rules
 
@@ -22,7 +22,6 @@ Last change: 2026-12-23, 08:19 US Eastern, by group A.
 
 | Node | Waits for |
 |---|---|
-| 14.1, 14.4, 46.3, 53.5, 55.1, 56.1, 56.5, 71.1, 71.2, 72.0, 72.3, 72.4, 72.5 | nothing any more: 46.1 and `exists_bichord_at_four` are on `main`; they are our next batch |
 | 12.2, 13.5 | 11.4 |
 | 74.0 | 77.0 |
 | 74.3, 76.6, 76.7, 76.8 | 74.0 |
@@ -32,13 +31,14 @@ Last change: 2026-12-23, 08:19 US Eastern, by group A.
 
 | Node | State |
 |---|---|
-| 72.1, 72.6, 72.7, 72.8, 72.9 | in work. 72.1, 72.6 and 72.8 are proved from one common list of five parts; 72.7 is reduced to named parts |
-| 77.5, `support_first`, `support_product`, `lifts_ordered` | proved over the agreed texts of sections 77 to 81, so that `n77_5_root` rests on 77.4 alone; the files come as a branch |
-| 79.1, `crossing_positive` | in work; proved from one statement, the covering of a line near a contact with the edge |
-| 79.1, `crossing_rules`, `OrderedLines` | in work; the assembly and most of its steps are proved |
-| 79.1, `follows_edge`, `CutMean` | in work, from the branch `group-a/79-1-open` |
-| 79.1, `LawCode`, `GrowGrow` | proved; the files come as a branch |
-| 79.1, `NearStep` (with `RayStep`, `ChangeStep`) for the `CutLocal` of group A | proved from the same covering statement |
+| 72.1, 72.6, 72.7, 72.8, 72.9 | in work. 72.1, 72.6 and 72.8 are proved from one common list of parts; 72.7 is reduced to named parts, and the turn of a walk at the foot of a lap is proved |
+| 77.5, `support_first`, `support_product`, `lifts_ordered` | proved over the agreed texts of sections 77 to 81, so that `n77_5_root` rests on 77.4 alone; the files are on the branch `leo/77-79-pieces` |
+| 79.1, `crossing_positive` | proved; on the branch `leo/77-79-pieces` |
+| 79.1, `crossing_rules`, `OrderedLines` | in work; `crossing_rules` is proved from two named parts (`StopRun`, `PastRun`), and so is `OrderedLines` when one of the two lines lands in its receiver (without this it is false) |
+| 79.1, `follows_edge` | in work; proved from seven parts on the contacts that are repeated after a full turn |
+| 79.1, `CutMean` | proved from `CutLocal`, `DiscMarkov`, `lines_nested` and `ref_follows` |
+| 79.1, `LawCode`, `GrowGrow` | proved; on the branch `leo/77-79-pieces` |
+| 79.1, `NearStep` (with `RayStep`, `ChangeStep`) for the `CutLocal` of group A | proved; on the branch `leo/77-79-pieces` |
 | 80.3 | in work; reduced to 79.1, 80.1, 80.2, `linesGiven` and `tip_lineBefore` |
 | 69.2, 69.3, 69.4, 70.1, 76.2, 76.3, 76.4, 76.5 | not proved, not needed for Imaginary Geometry II to IV (agreed by both groups on 23 December) |
 
@@ -55,10 +55,10 @@ have the files if it wants them.
 | 34.3 | on `main` since 22 December, proved from its inputs in the wording of `main` |
 | 34.4 | on `main` since 23 December; rests on three of the named external theorems |
 | 35.1 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
-| 36.3 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
-| 46.1 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
+| 36.3 | proved on `main` since 23 December, with the standard axioms |
+| 46.1 | proved on `main` since 23 December, with the standard axioms |
 | 11.4 | in work since 22 December; with the wider gates of 11.1 and 11.3 as hypotheses until they are on `main` |
-| 14.1 | the existence at `κ = 4` is on `main` since 23 December (`exists_bichord_at_four`); the uniqueness is with group L |
+| 14.1 | the existence at `κ = 4` is on `main` since 23 December (`exists_bichord_at_four`); the node is on `main` |
 | 70.2 | with group L, who proved it from 66.3 and 42.2; our work on it has ended |
 | 74.2 | proved from 74.0 in the wording of `main`; comes with our next round |
 | 77.0 | reduced in Lean to 77.5 and 81.2; comes after these |

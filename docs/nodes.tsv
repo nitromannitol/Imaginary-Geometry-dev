@@ -68,10 +68,10 @@ node	declaration	title	file	state	external_theorems
 13.3	IGBlueprint.n13_3	Conditional law under a competing pair of conditionals	IGBlueprint/S13.lean	strict	
 13.4	IGBlueprint.n13_4	Uniform control on removal of the stubs	IGBlueprint/S13.lean	strict	
 13.5	IGBlueprint.n13_5	Uniqueness under the two-sided update	IGBlueprint/S13.lean	open	
-14.1	IGBlueprint.n14_1	A disjoint pair with prescribed conditional laws	IGBlueprint/S14.lean	open	
+14.1	IGBlueprint.n14_1	A disjoint pair with prescribed conditional laws	IGBlueprint/S14.lean	strict	
 14.2	IGBlueprint.n14_2	Consequences of adjacent reversal	IGBlueprint/S14.lean	strict	
 14.3	IGBlueprint.n14_3	A force position cannot be suppressed	IGBlueprint/S14.lean	strict	
-14.4	IGBlueprint.n14_4	An ordered disjoint family	IGBlueprint/S14.lean	open	
+14.4	IGBlueprint.n14_4	An ordered disjoint family	IGBlueprint/S14.lean	strict	
 15.1	IGBlueprint.n15_1	Order and uniqueness at frontier contacts	IGBlueprint/S15Shore.lean	strict	
 15.2	IGBlueprint.n15_2	Filled shore or polar point	IGBlueprint/S15Shore.lean	strict	
 15.3	IGBlueprint.n15_3	Unique visit on a filled interval	IGBlueprint/S15Shore.lean	strict	
@@ -209,7 +209,7 @@ node	declaration	title	file	state	external_theorems
 45.1	IGBlueprint.n45_1	Radial driver and lifted separator	IGBlueprint/S45Driver.lean	strict	
 46.1	IGBlueprint.n46_1	Occupied strip and survivor at a marked visit	IGBlueprint/S46Strip.lean	strict	
 46.2	IGBlueprint.n46_2	Conditional field at visits selected by two marked rays	IGBlueprint/S46Visits.lean	strict	
-46.3	IGBlueprint.n46_3	Whole-plane counterflow in the occupied strip	IGBlueprint/S46Dual.lean	open	
+46.3	IGBlueprint.n46_3	Whole-plane counterflow in the occupied strip	IGBlueprint/S46Dual.lean	strict	
 47.1	IGBlueprint.n47_1	Dense first-hit stopping rules in successive slits	IGBlueprint/S47Hits.lean	strict	
 47.2	IGBlueprint.n47_2	Radial comparisons before fusion	IGBlueprint/S47Radial.lean	strict	
 47.3	IGBlueprint.n47_3	Continuations from late comparison tips	IGBlueprint/S47Tips.lean	strict	
@@ -236,16 +236,16 @@ node	declaration	title	file	state	external_theorems
 53.2	IGBlueprint.n53_2	Remaining intervals between successive tips	IGBlueprint/S53Readings.lean	strict	
 53.3	IGBlueprint.n53_3	Real target readings below eight	IGBlueprint/S53Readings.lean	strict	
 53.4	IGBlueprint.n53_4	Conical entrance below eight	IGBlueprint/S53Dual.lean	strict	
-53.5	IGBlueprint.n53_5	Whole conical duality and range	IGBlueprint/S53Dual.lean	open	
+53.5	IGBlueprint.n53_5	Whole conical duality and range	IGBlueprint/S53Dual.lean	strict	
 54.1	IGBlueprint.n54_1	Hitting the further intersection on the outer side	IGBlueprint/S54Outer.lean	strict	
 54.2	IGBlueprint.n54_2	Maximal folds of an ordinary conical source	IGBlueprint/S54Source.lean	strict	
 54.3	IGBlueprint.n54_3	Additional incidence of the opposite bank	IGBlueprint/S54Source.lean	strict	
-55.1	IGBlueprint.n55_1	Exact whole-plane levels on the two counterflow banks	IGBlueprint/S55Levels.lean	open	
-56.1	IGBlueprint.n56_1	High-variance original-circle spectrum	IGBlueprint/S56Circle.lean	open	
+55.1	IGBlueprint.n55_1	Exact whole-plane levels on the two counterflow banks	IGBlueprint/S55Levels.lean	strict	
+56.1	IGBlueprint.n56_1	High-variance original-circle spectrum	IGBlueprint/S56Circle.lean	strict	
 56.2	IGBlueprint.n56_2	Chronological order at a mixed contact	IGBlueprint/S56Order.lean	strict	
 56.3	IGBlueprint.n56_3	Contact dimension on a uniformized bank	IGBlueprint/S56Banks.lean	strict	
 56.4	IGBlueprint.n56_4	Low-variance original-circle levels in the collision window	IGBlueprint/S56Circle.lean	strict	
-56.5	IGBlueprint.n56_5	Signed determination and counterflow spectra	IGBlueprint/S56Circle.lean	open	
+56.5	IGBlueprint.n56_5	Signed determination and counterflow spectra	IGBlueprint/S56Circle.lean	strict	
 56.6	IGBlueprint.n56_6	Ordinary plane and original-circle spectra	IGBlueprint/S56Ordinary.lean	strict	
 56.7	IGBlueprint.n56_7	Positive probability of no original double	IGBlueprint/S56Ordinary.lean	strict	
 56.8	IGBlueprint.n56_8	Intersection dimension hypothesis at variance two	IGBlueprint/S56Examples.lean	strict	
@@ -312,19 +312,19 @@ node	declaration	title	file	state	external_theorems
 69.4	IGBlueprint.n69_4	Seed to slit seam	IGBlueprint/S69Copies.lean	open	
 70.1	IGBlueprint.n70_1	Marked physical walks assembled across copies	IGBlueprint/S70Range.lean	open	
 70.2	IGBlueprint.n70_2	Full proper range below eight	IGBlueprint/S70Range.lean	strict	
-71.1	IGBlueprint.n71_1	Proper and plane duality, filling and reversal	IGBlueprint/S71Summary.lean	open	
-71.2	IGBlueprint.n71_2	Singularity of the projection clock	IGBlueprint/S71Summary.lean	open	
+71.1	IGBlueprint.n71_1	Proper and plane duality, filling and reversal	IGBlueprint/S71Summary.lean	strict	
+71.2	IGBlueprint.n71_2	Singularity of the projection clock	IGBlueprint/S71Summary.lean	strict	
 71.3	IGBlueprint.n71_3	Opposite side and zero letter at six	IGBlueprint/S71Summary.lean	strict	
 71.4	IGBlueprint.n71_4	Incorrect conical angles at eight	IGBlueprint/S71Summary.lean	strict	
 71.5	IGBlueprint.n71_5	Unweighted order and disjoint stops at eight	IGBlueprint/S71Summary.lean	strict	
 71.6	IGBlueprint.n71_6	Exchange of shores at twelve	IGBlueprint/S71Summary.lean	strict	
 71.7	IGBlueprint.n71_7	Failure of the enlarged window at eight	IGBlueprint/S71Summary.lean	strict	
-72.0	IGBlueprint.n72_0	Conical bank germs without fusion	IGBlueprint/S72Cone.lean	open	
+72.0	IGBlueprint.n72_0	Conical bank germs without fusion	IGBlueprint/S72Cone.lean	strict	
 72.1	IGBlueprint.n72_1	Proper conical duality	IGBlueprint/S72Cone.lean	open	
 72.2	IGBlueprint.n72_2	Local comparison of the conical radial path	IGBlueprint/S72Cone.lean	strict	
-72.3	IGBlueprint.n72_3	Current disk at first increasing collision	IGBlueprint/S72Collision.lean	open	
-72.4	IGBlueprint.n72_4	Records in the collision disk	IGBlueprint/S72Collision.lean	open	
-72.5	IGBlueprint.n72_5	Geometry and restart on the old conical lap	IGBlueprint/S72Collision.lean	open	
+72.3	IGBlueprint.n72_3	Current disk at first increasing collision	IGBlueprint/S72Collision.lean	strict	
+72.4	IGBlueprint.n72_4	Records in the collision disk	IGBlueprint/S72Collision.lean	strict	
+72.5	IGBlueprint.n72_5	Geometry and restart on the old conical lap	IGBlueprint/S72Collision.lean	strict	
 72.6	IGBlueprint.n72_6	Conical gluing across the fresh interval	IGBlueprint/S72Collision.lean	open	
 72.7	IGBlueprint.n72_7	The closing point in the two force regimes	IGBlueprint/S72Collision.lean	open	
 72.8	IGBlueprint.n72_8	Locality of the full proper conical banks	IGBlueprint/S72Collision.lean	open	
