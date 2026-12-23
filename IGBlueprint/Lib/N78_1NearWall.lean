@@ -669,9 +669,9 @@ theorem near_limit {u : ℂ} {γ : Ray} {y s : ℝ} (hu : u ∈ H)
 from `i` lands within distance one of the origin with positive probability, stays in the half
 disk of radius two and a half, and is simple after a time which it never revisits. -/
 theorem wall_near (q : ℝ) (hq : q ∈ Ioo (0:ℝ) 4) (c : ℝ) (hc : c = lam q ∨ c = -lam q) :
-    0 < ((maximal (Seed.flow q 0 0) (around hWin Complex.I) (fun _ => c)).map Prod.fst)
-      {γ | ∃ y : ℝ, |y - Complex.I.re| < Complex.I.im ∧ Ray.lands hWin Complex.I γ (realPt y) ∧
-        let α := Ray.limitPath hWin Complex.I γ
+    0 < maximal (Seed.flow q 0 0) (around hWin Complex.I) (fun _ => c)
+      {x | ∃ y : ℝ, |y - Complex.I.re| < Complex.I.im ∧ Ray.lands hWin Complex.I x.1 (realPt y) ∧
+        let α := Ray.limitPath hWin Complex.I x.1
         α.start = pt Complex.I ∧ α.finish = pt (y : ℂ) ∧
           α.openTrace ⊆ pt '' (H ∩ Metric.ball (Complex.I.re : ℂ) (5 / 2 * Complex.I.im)) ∧
           ∃ σ ∈ Ioo (0:ℝ) 1, InjOn α.run (Icc σ 1) ∧
@@ -695,8 +695,7 @@ theorem wall_near (q : ℝ) (hq : q ∈ Ioo (0:ℝ) 4) (c : ℝ) (hc : c = lam q
     N27_1.exitJoint_spec N30_2Fin.h22 hp hU (hex.1 i).1
   have hsl := N27_1.FreshLift.ae_simpleLift_stages N30_2Fin.h22 h23 hp
     (show (Seed.flow q 0 0).q < 4 from hk.2) hU
-  refine lt_of_lt_of_le hBpos ((measure_mono_ae ?_).trans
-    (Measure.le_map_apply measurable_fst.aemeasurable _))
+  refine lt_of_lt_of_le hBpos (measure_mono_ae ?_)
   filter_upwards [hcons, hgeo, hsl] with y hc' hg hs hyB
   obtain ⟨hR, ⟨s, hf⟩, x, hx, -, hl, -⟩ := hB hyB
   have hin : ∀ t, Ray.live (around hWin Complex.I) y.1 t →
