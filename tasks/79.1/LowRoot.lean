@@ -114,6 +114,7 @@ def AtPointLow (p : PairParameters) (I J : AnnularCut) (h : Fld I.window) (Φc :
 def LemmaOB (p : PairParameters) : Prop :=
   AtGrownL p fun I J h Φ A T => ∀ Φc, IGBlueprint.Root79Tail.Closes I J Φ Φc →
     Φc ((J.force:ℂ)*Complex.I) ≠ (I.force:ℂ)*Complex.I → (Φc ((J.force:ℂ)*Complex.I)).re = 0 →
+    (Φc ((J.force:ℂ)*Complex.I)).im ∈ Ioo I.driver (I.driver+fullTurn) →
     (∃ t ∈ Ioc (0 : ℝ) T, ∃ k : ℤ, A.run t = pt (Φc ((J.force:ℂ)*Complex.I) + k*(fullTurn*Complex.I)) ∧
       ∀ t' < t, ∃ t'' ∈ Ioo t' t, A.run t'' ∈ I.base) →
     ∀ B, I.lineBefore p h true B → ∀ C, IsStoppedTail I J Φc B C →
@@ -450,8 +451,8 @@ theorem lemmaOB_of (p : PairParameters) (hp : p.good) (h1 : OneCut p) (h3 : OneC
   filter_upwards [h2 I hI s hs K hK, e1, e3] with J g2 g1 g3
   intro hm hs' hlaw hsep
   filter_upwards [g2 hm hs' hlaw hsep, g1, g3] with h k2 k1 k3
-  intro A T hA hG Φ hR hL1 hL2 Φc hc hne hre hct B hB C hC
-  obtain ⟨hr2, t, T₀, tp, hΦ, G | G⟩ := k2 A T hA hG Φ hR hL1 hL2 Φc hc hne hre hct B hB C hC
+  intro A T hA hG Φ hR hL1 hL2 Φc hc hne hre hfirst hct B hB C hC
+  obtain ⟨hr2, t, T₀, tp, hΦ, G | G⟩ := k2 A T hA hG Φ hR hL1 hL2 Φc hc hne hre hfirst hct B hB C hC
   · have G' := G
     obtain ⟨htp, ht, hAt, hcA, hT₀, hBt, hcB, -⟩ := G'
     obtain ⟨c, ε, x, hx⟩ := atPoint_of p hp hr2 I J hI.1 h Φc A B C hA.1 hB.1 t T₀ tp hΦ G
@@ -587,9 +588,52 @@ theorem ae_pocketAtLow (p : PairParameters) (hp : p.good) (h2 : PocketUsualLow) 
     change (Classical.epsilon (EdgeVersionAt p I (pathAngle p true) c ε x) (I.edgeField p h c ε)).map _ = _
     rw [e1]
 
+/-- The image of the force mark is on the first turn of the edge. -/
+def FirstTurn (I J : AnnularCut) (Φc : ℂ → ℂ) : Prop :=
+  (Φc ((J.force:ℂ)*Complex.I)).im ∈ Ioo I.driver (I.driver+fullTurn)
+
+/-- `PocketSample` for an image of the force mark on the first turn. -/
+def PocketSampleFirst (p : PairParameters) : Prop :=
+  ∀ U : Set (Word × (Curve × HField)), MeasurableSet U → (∀ w : Word, w.ready → ∀ᵐ z ∂paired p.q w, (w,z) ∈ U) →
+  AtGrownL p fun I J h Φ A T => ∀ Φc, IGBlueprint.Root79Tail.Closes I J Φ Φc →
+    Φc ((J.force:ℂ)*Complex.I) ≠ (I.force:ℂ)*Complex.I → (Φc ((J.force:ℂ)*Complex.I)).re = 0 → FirstTurn I J Φc →
+    (∃ t ∈ Ioc (0 : ℝ) T, ∃ k : ℤ, A.run t = pt (Φc ((J.force:ℂ)*Complex.I) + k*(fullTurn*Complex.I)) ∧
+      ∀ t' < t, ∃ t'' ∈ Ioo t' t, A.run t'' ∈ I.base) →
+    ∀ B, I.lineBefore p h true B → ∀ C, IsStoppedTail I J Φc B C → ∀ c ε : ℚ, EdgeOk p J true (c,ε,J.force) →
+      LineSample p U J (restrictField J.window h) C c ε
+
+/-- **Stated lemma** (only `r < q λ/2`): line 1 closed the force mark by touching itself, in the interior or at a point of
+the edge reached on a later turn (intermediate cuts). -/
+def SelfSampleB (p : PairParameters) : Prop :=
+  ∀ U : Set (Word × (Curve × HField)), MeasurableSet U → (∀ w : Word, w.ready → ∀ᵐ z ∂paired p.q w, (w,z) ∈ U) →
+  AtGrown p fun I J h Φ => ∀ Φc, IGBlueprint.Root79Tail.Closes I J Φ Φc →
+    ((Φc ((J.force:ℂ)*Complex.I)).re ≠ 0 ∨ ¬ FirstTurn I J Φc) →
+    ∀ B, I.lineBefore p h true B → ∀ C, IsStoppedTail I J Φc B C → ∀ c ε : ℚ, EdgeOk p J true (c,ε,J.force) →
+      LineSample p U J (restrictField J.window h) C c ε
+
+/-- The two stated lemmas of `HitMoved` from their parts. -/
+theorem selfSample_of (p : PairParameters) (h : SelfSampleB p) : SelfSample p := by
+  intro U hUm hFull I good s hs K hKg
+  filter_upwards [h U hUm hFull I good s hs K hKg] with J e
+  intro hm hs' hlaw hsep
+  filter_upwards [e hm hs' hlaw hsep] with h f
+  intro A T hA hG Φ hΦ hL1 hL2 Φc hC hre
+  exact f A T hA hG Φ hΦ hL1 hL2 Φc hC (Or.inl hre)
+
+theorem pocketSample_of_turns (p : PairParameters) (h1 : PocketSampleFirst p) (h2 : SelfSampleB p) :
+    PocketSample p := by
+  intro U hUm hFull I good s hs K hKg
+  filter_upwards [h1 U hUm hFull I good s hs K hKg, h2 U hUm hFull I good s hs K hKg] with J e1 e2
+  intro hm hs' hlaw hsep
+  filter_upwards [e1 hm hs' hlaw hsep, e2 hm hs' hlaw hsep] with h f1 f2
+  intro A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hlim B hB C hC' c ε hok
+  by_cases hf : FirstTurn I J Φc
+  · exact f1 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hf hlim B hB C hC' c ε hok
+  · exact f2 A T hA hG Φ hΦ hL1 hL2 Φc hC (Or.inr hf) B hB C hC' c ε hok
+
 /-- **`PocketSample`** from the stated lemmas, both cases. -/
 theorem pocketSample_of2 (p : PairParameters) (hp : p.good) (h1 : LemmaOB p) (h2 : PocketUsual)
-    (h3 : PocketTransfer p) (h4 : PocketUsualLow) (h5 : PocketTransferLow p) : PocketSample p := by
+    (h3 : PocketTransfer p) (h4 : PocketUsualLow) (h5 : PocketTransferLow p) : PocketSampleFirst p := by
   intro U hUm hFull I good s hs K hKg
   have hfield := ae_ae_of_given hKg (ae_pocketAt p hp h2 I good.1 U hUm hFull)
   have hlow := ae_ae_of_given hKg (ae_pocketAtLow p hp h4 I good.1 U hUm hFull)
@@ -597,8 +641,8 @@ theorem pocketSample_of2 (p : PairParameters) (hp : p.good) (h1 : LemmaOB p) (h2
     h5 U hUm hFull I good s hs K hKg] with J e0 e2 e1 e3 e4
   intro hm hs' hlaw hsep
   filter_upwards [e0, e2, e1 hm hs' hlaw hsep, e3 hm hs' hlaw hsep, e4 hm hs' hlaw hsep] with h f0 f2 f1 f3 f4
-  intro A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hlim B hB C hC' c ε hok
-  obtain ⟨c', ε', x, tp, hat | hat⟩ := f1 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hlim B hB C hC'
+  intro A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hfirst hlim B hB C hC' c ε hok
+  obtain ⟨c', ε', x, tp, hat | hat⟩ := f1 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hfirst hlim B hB C hC'
   · obtain ⟨g, hres, hlines, hpocket⟩ := f0 c' ε' x hat.1
     exact f3 A T hA hG Φ hΦ hL1 hL2 Φc hC hne hre hlim B hB C hC' c ε hok c' ε' x tp hat g hres hlines hpocket
   · obtain ⟨g, hres, hlines, hpocket⟩ := f2 c' ε' x hat.1
@@ -606,4 +650,6 @@ theorem pocketSample_of2 (p : PairParameters) (hp : p.good) (h1 : LemmaOB p) (h2
 
 #print axioms lemmaOB_of
 #print axioms pocketSample_of2
+#print axioms pocketSample_of_turns
+#print axioms selfSample_of
 end IGBlueprint.Root79Line2

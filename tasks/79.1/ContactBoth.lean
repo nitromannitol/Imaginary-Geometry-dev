@@ -1,15 +1,12 @@
 import ForceImage
 
-/-! # Node 79.1: the contacts of line 1 with both arcs of the old edge (igx-s4)
+/-! # Node 79.1: the contacts of line 1 with the old edge, on every turn (igx-s4)
 
 `LineOneArc`, `ContactGeom` and `LemmaO` of `ContactRoot`, `CutRoot`, `PocketRoot` see only the contacts of line 1
-with the arc beyond the force mark. They are false: line 1 can wind once round the hole and touch the old edge on
-the arc `(driver, force)`, one turn down, and the force mark of `J` can close there (igx-s1's reading). The restated
-forms are `LineOneArcB`, `TouchOrderB`, `ContactGeomB`, `LemmaOB`; `ForceImageB` is proved.
-
-In the lower case the two lines through `i tp`, `tp ∈ (driver, force)`, are line 2 (angle `d/χ`) and line 1 moved up
-one turn (angle `r/χ`, since the edge heights drop by `r` per turn). Line 2 is now the line of smaller angle, the root
-`x` is above `tp`, and the pocket is on the right: `PocketUsualLow` is the first conjunct of `n5_3`. -/
+with the arc beyond the force mark. They are false (igx-s1's reading): line 1 can wind round the hole and touch the old
+edge again, on either arc. `ForceImageB` is proved with no restriction on the turns: the contacts lie above the force
+mark of `I` or more than one turn below it, and the image of the force mark of `J` is then the highest contact, or the
+lowest one turn up. `LemmaOBoth` uses it for an image on the first turn; later turns go to `SelfSample`. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -31,14 +28,13 @@ theorem highest_contact {Φc : ℂ → ℂ} {a : ℝ → ℂ} {m M D F Jd Jf T s
     (hsI : F - D ∈ Ioo 0 fullTurn) (hsJ : Jf - Jd ∈ Ioo 0 fullTurn) (hTI : T ∈ Ioo (0:ℝ) 1)
     (are : ∀ u ∈ Icc (0:ℝ) 1, 0 ≤ (a u).re) (ainj : ∀ u ∈ Icc (0:ℝ) 1, ∀ v ∈ Icc (0:ℝ) 1, a u = a v → u = v)
     (acont : ContinuousOn a (Icc 0 1)) (a0 : a 0 = (D:ℂ)*Complex.I)
-    (hct : ∀ u ∈ Ioo (0:ℝ) 1, (a u).re = 0 →
-      (a u).im ∈ Ioo F (D+fullTurn) ∨ (a u).im ∈ Ioo (D-fullTurn) (F-fullTurn))
+    (hct : ∀ u ∈ Ioo (0:ℝ) 1, (a u).re = 0 → F < (a u).im ∨ (a u).im < D)
     (val1 : ∀ y ∈ Icc Jd Jf, Φc ((y:ℂ)*Complex.I) ∈ {z : ℂ | z.re = 0 ∧ z.im ∈ Icc D F} ∨
       ∃ u ∈ Icc (0:ℝ) T, Φc ((y:ℂ)*Complex.I) = a u)
     (hdrv : Φc ((Jd:ℂ)*Complex.I) = a T)
     (avoid : ∀ w : ℂ, w.re ∈ Ioo 0 m → ∀ u ∈ Icc (0:ℝ) T, Φc w ≠ a u)
     (notconst : (∀ y ∈ Ioo Jd Jf, Φc ((y:ℂ)*Complex.I) = a T) → False)
-    (ew : Φc ((Jf:ℂ)*Complex.I) = (tp:ℂ)*Complex.I) (htpI : tp ∈ Ioo F (D+fullTurn))
+    (ew : Φc ((Jf:ℂ)*Complex.I) = (tp:ℂ)*Complex.I) (htpI : F < tp)
     (hs : s ∈ Ioc 0 T) (es : a s = Φc ((Jf:ℂ)*Complex.I)) :
     s < T ∧ ∀ u ∈ Icc (0:ℝ) T, ∀ y : ℝ, a u = (y:ℂ)*Complex.I → y ≤ tp := by
   have hJdf : Jd < Jf := by linarith [hsJ.1]
@@ -50,8 +46,7 @@ theorem highest_contact {Φc : ℂ → ℂ} {a : ℝ → ℂ} {m M D F Jd Jf T s
   have hT1 : ∀ u ∈ Icc (0:ℝ) T, u ∈ Icc (0:ℝ) 1 := fun u hu => ⟨hu.1, hu.2.trans hTI.2.le⟩
   have hrun : ∀ u ∈ Icc (0:ℝ) 1, True ∧ 0 ≤ (a u).re ∧ True := fun u hu => ⟨trivial, are u hu, trivial⟩
   have actc : ∀ u ∈ Icc (0:ℝ) T, (a u).re = 0 → a u = ((a u).im:ℂ)*Complex.I ∧
-      ((u = 0 ∧ (a u).im = D) ∨ (0 < u ∧
-        ((a u).im ∈ Ioo F (D+fullTurn) ∨ (a u).im ∈ Ioo (D-fullTurn) (F-fullTurn)))) := by
+      ((u = 0 ∧ (a u).im = D) ∨ (0 < u ∧ (F < (a u).im ∨ (a u).im < D))) := by
     intro u hu h0
     have e : a u = ((a u).im:ℂ)*Complex.I := by apply Complex.ext <;> simp [h0]
     refine ⟨e, ?_⟩
@@ -85,11 +80,6 @@ theorem highest_contact {Φc : ℂ → ℂ} {a : ℝ → ℂ} {m M D F Jd Jf T s
     rw [not_le] at hy
     have h0 : (a u).re = 0 := by rw [eu]; simp
     have him : (a u).im = y := by rw [eu]; simp
-    have yI : y ∈ Ioo F (D+fullTurn) := by
-      rcases (actc u hu h0).2 with ⟨_, h⟩ | ⟨_, h | h⟩
-      · exfalso; linarith [htpI.1]
-      · exact him ▸ h
-      · exfalso; linarith [htpI.1, h.2, hsI.1, hsI.2]
     rcases lt_trichotomy u s with hus | hus | hus
     · set B : ℝ := |Jf| + |M| + R + 1 with hB
       obtain ⟨U, H, Uc, Up, Ure, Ub, UH, hH, Uch⟩ := access hm hc' hre' hM' 1 (Or.inl rfl) Jf B
@@ -99,7 +89,7 @@ theorem highest_contact {Φc : ℂ → ℂ} {a : ℝ → ℂ} {m M D F Jd Jf T s
       have := abs_nonneg Jf
       have := abs_nonneg M
       obtain ⟨z, hzC, hzU⟩ := chords_right' Cc Cp Cre Uc Up Ure (α := D) (β := y) (s := tp) (e := H)
-        ⟨0, ⟨le_rfl, hu.1⟩, a0⟩ ⟨u, ⟨hu.1, le_rfl⟩, eu⟩ Ub UH (by linarith [htpI.1]) hy
+        ⟨0, ⟨le_rfl, hu.1⟩, a0⟩ ⟨u, ⟨hu.1, le_rfl⟩, eu⟩ Ub UH (by linarith [htpI]) hy
         (Or.inr (by linarith))
       obtain ⟨v, hv, ev⟩ := hzC
       have hvT : v ∈ Icc (0:ℝ) T := ⟨hv.1, hv.2.trans hu.2⟩
@@ -145,8 +135,8 @@ theorem highest_contact {Φc : ℂ → ℂ} {a : ℝ → ℂ} {m M D F Jd Jf T s
           · exact absurd (g ▸ hv.1) (not_le.2 (lt_of_le_of_lt hs.1.le hus))
           · rw [ev] at g
             rcases g with g | g
-            · linarith [g.1, h.2.2]
-            · linarith [g.2, h.2.1, hsI.2]
+            · linarith [h.2.2]
+            · linarith [h.2.1]
         · have := ainj v' ⟨hv'.1, hv'.2.trans (hT1 u hu).2⟩ v (hT1 v hvT) (ev'.trans ev.symm)
           exact le_antisymm (this ▸ hv'.2) hv.1
       have hyu : Φc ((y0:ℂ)*Complex.I) = (y:ℂ)*Complex.I := by
@@ -170,7 +160,7 @@ theorem highest_contact {Φc : ℂ → ℂ} {a : ℝ → ℂ} {m M D F Jd Jf T s
       · exfalso
         have e : Φc ((y0:ℂ)*Complex.I) = ((Φc ((y0:ℂ)*Complex.I)).im:ℂ)*Complex.I := by
           apply Complex.ext <;> simp [h.1]
-        linarith [onI _ e, h.2.2, htpI.1]
+        linarith [onI _ e, h.2.2, htpI]
       rcases (hrun v (hT1 v hv)).2.1.lt_or_eq with hpv | h0
       swap
       · have e := (actc v hv h0.symm).1
@@ -197,7 +187,7 @@ theorem highest_contact {Φc : ℂ → ℂ} {a : ℝ → ℂ} {m M D F Jd Jf T s
         IsPreconnected.union (a v) ⟨v, ⟨hv.1, le_rfl⟩, rfl⟩ (ev ▸ Ub) Cp Up
       obtain ⟨z, hzC, hzD⟩ := chords_right' (C := a '' Icc 0 v ∪ U) (N := N0) (Cc.union Uc) Cp'
         (fun z hz => hz.elim (Cre z) (Ure z)) Dc Dp Dre (α := D) (β := H) (s := tp) (e := L)
-        (Or.inl ⟨0, ⟨le_rfl, hv.1⟩, a0⟩) (Or.inr UH) Db DL (by linarith [htpI.1])
+        (Or.inl ⟨0, ⟨le_rfl, hv.1⟩, a0⟩) (Or.inr UH) Db DL (by linarith [htpI])
         (by linarith [le_abs_self tp]) (Or.inl (by linarith [neg_abs_le D]))
       rcases hzC with ⟨v', hv', ev'⟩ | hzU
       · have hv'T : v' ∈ Icc (0:ℝ) T := ⟨hv'.1, hv'.2.trans hv.2⟩
@@ -313,21 +303,20 @@ theorem reads_period {I J : AnnularCut} (hI : I.marked) (hJ : J.marked) {Φ Φc 
     rw [all w0 hw0, hnk]
   exact per
 
-/-- **The boundary of the grown cut, both arcs.** -/
+/-- **The boundary of the grown cut, all turns.** The line meets the edge only above the force mark or more than one
+turn below it; the image of the force mark of `J` is then the highest contact, or the lowest one turn up. -/
 def ForceImageB (p : PairParameters) : Prop :=
   ∀ I J : AnnularCut, Good p I → J.marked → J.separated → ∀ (A : Curve) (T : ℝ), A.Simple → A.start = I.start false →
     A.trace ⊆ I.strip ∪ I.base →
     (∀ t ∈ Ioo (0:ℝ) 1, A.run t ∈ I.base → ∃ y : ℝ,
-      (y ∈ Ioo I.force (I.driver+fullTurn) ∨ y ∈ Ioo (I.driver-fullTurn) (I.force-fullTurn)) ∧
-        A.run t = pt ((y:ℂ)*Complex.I)) →
+      (I.force < y ∨ y < I.force - fullTurn) ∧ A.run t = pt ((y:ℂ)*Complex.I)) →
     GrownAt I A T J → ∀ Φ, Reads I (A.part 0 T) J Φ → ∀ Φc, Closes I J Φ Φc →
       Φc ((J.force:ℂ)*Complex.I) ≠ (I.force:ℂ)*Complex.I → (Φc ((J.force:ℂ)*Complex.I)).re = 0 →
-        (∃ tp ∈ Ioo I.force (I.driver+fullTurn), Φc ((J.force:ℂ)*Complex.I) = (tp:ℂ)*Complex.I ∧
-          (∃ s ∈ Ioo 0 T, A.run s = pt ((tp:ℂ)*Complex.I)) ∧
-          ∀ u ∈ Icc 0 T, ∀ y : ℝ, A.run u = pt ((y:ℂ)*Complex.I) → y ≤ tp) ∨
-        ∃ tp ∈ Ioo I.driver I.force, Φc ((J.force:ℂ)*Complex.I) = (tp:ℂ)*Complex.I ∧
-          (∃ s ∈ Ioo 0 T, A.run s = pt (((tp - fullTurn : ℝ):ℂ)*Complex.I)) ∧
-          ∀ u ∈ Icc 0 T, ∀ y : ℝ, A.run u = pt ((y:ℂ)*Complex.I) → tp - fullTurn ≤ y
+        ∃ tp : ℝ, Φc ((J.force:ℂ)*Complex.I) = (tp:ℂ)*Complex.I ∧
+          ((I.force < tp ∧ (∃ s ∈ Ioo 0 T, A.run s = pt ((tp:ℂ)*Complex.I)) ∧
+              ∀ u ∈ Icc 0 T, ∀ y : ℝ, A.run u = pt ((y:ℂ)*Complex.I) → y ≤ tp) ∨
+            (tp < I.force ∧ (∃ s ∈ Ioo 0 T, A.run s = pt (((tp - fullTurn : ℝ):ℂ)*Complex.I)) ∧
+              ∀ u ∈ Icc 0 T, ∀ y : ℝ, A.run u = pt ((y:ℂ)*Complex.I) → tp - fullTurn ≤ y))
 
 theorem forceImageB (p : PairParameters) : ForceImageB p := by
   intro I J hI hJ hJs A T hAs hA0 hAt hct hG Φ hR Φc hcl hne hre
@@ -517,8 +506,7 @@ theorem forceImageB (p : PairParameters) : ForceImageB p := by
     rw [e] at this
     simp at this
   have are : ∀ u ∈ Icc (0:ℝ) 1, 0 ≤ (a u).re := fun u hu => (hrun u hu).2.1
-  have ct : ∀ u ∈ Ioo (0:ℝ) 1, (a u).re = 0 →
-      (a u).im ∈ Ioo I.force (I.driver+fullTurn) ∨ (a u).im ∈ Ioo (I.driver-fullTurn) (I.force-fullTurn) := by
+  have ct : ∀ u ∈ Ioo (0:ℝ) 1, (a u).re = 0 → I.force < (a u).im ∨ (a u).im < I.force - fullTurn := by
     intro u hu h0
     have hu' : u ∈ Icc (0:ℝ) 1 := ⟨hu.1.le, hu.2.le⟩
     have hb : A.run u ∈ I.base := by
@@ -542,63 +530,35 @@ theorem forceImageB (p : PairParameters) : ForceImageB p := by
   have mJ1 : J.force ∈ Icc J.driver J.force := ⟨hJdf.le, le_rfl⟩
   have mJ2 : J.force ∈ Icc J.force (J.driver+fullTurn) := ⟨le_rfl, by linarith [hsJ.2]⟩
   have hf : (0:ℝ) < fullTurn := by linarith [hsI.1, hsI.2]
-  have contact : ∀ u ∈ Icc (0:ℝ) T, (a u).re = 0 → (u = 0 ∧ (a u).im = I.driver) ∨
-      (0 < u ∧ ((a u).im ∈ Ioo I.force (I.driver+fullTurn) ∨
-        (a u).im ∈ Ioo (I.driver-fullTurn) (I.force-fullTurn))) := by
-    intro u hu h0
-    rcases hu.1.lt_or_eq with h1 | h1
-    · exact Or.inr ⟨h1, ct u ⟨h1, hu.2.trans_lt hTI.2⟩ h0⟩
-    · refine Or.inl ⟨h1.symm, ?_⟩
-      rw [← h1, a0]; simp
-  have two : (tp ∈ Ioo I.force (I.driver+fullTurn) ∧ ∃ s ∈ Ioc 0 T, a s = w0) ∨
-      (tp ∈ Ioo I.driver I.force ∧ ∃ s ∈ Ioc 0 T, a s = w0 - (fullTurn:ℂ)*Complex.I) := by
-    have h1 := val1 J.force mJ1
-    rw [← hw0] at h1
-    have h2 := val2 J.force mJ2
-    rw [← hw0] at h2
-    have lower : ∀ v ∈ Icc (0:ℝ) T, w0 = a v + (fullTurn:ℂ)*Complex.I →
-        (a v).re = 0 ∧ (a v).im = tp - fullTurn := by
-      intro v _ e
-      have h3 := congrArg Complex.re e
-      have h4 := congrArg Complex.im e
-      rw [hre] at h3
-      simp at h3 h4
-      exact ⟨by linarith, by rw [htp]; linarith⟩
-    have same : ∀ s : ℝ, w0 = a s → (a s).re = 0 ∧ (a s).im = tp := fun s e => by
-      rw [← e]; exact ⟨hre, htp.symm⟩
-    rcases h1 with h1 | ⟨s, hs, es⟩
-    · have h1' : tp ∈ Icc I.driver I.force := h1.2
-      have htpl : tp < I.force := lt_of_le_of_ne h1'.2 htpf
+  have two : (I.force < tp ∧ ∃ s ∈ Ioc 0 T, a s = w0) ∨
+      (tp < I.force ∧ ∃ s ∈ Ioc 0 T, a s = w0 - (fullTurn:ℂ)*Complex.I) := by
+    have pos : ∀ v ∈ Icc (0:ℝ) T, a v ≠ (I.driver:ℂ)*Complex.I → v ∈ Ioc 0 T := fun v hv h =>
+      ⟨hv.1.lt_of_ne fun e => h (by rw [← e, a0]), hv.2⟩
+    have im0 : ∀ x : ℝ, w0 = (x:ℂ)*Complex.I → tp = x := fun x e => by rw [htp, e]; simp
+    rcases lt_or_gt_of_ne htpf with h | h
+    · have h2 := val2 J.force mJ2
+      rw [← hw0] at h2
       rcases h2 with ⟨t, ht, e⟩ | ⟨v, hv, e⟩
-      · exfalso
-        have : tp = t := by rw [htp, e]; simp
-        linarith [ht.1]
-      · obtain ⟨h0, him⟩ := lower v hv e
-        rcases contact v hv h0 with ⟨_, g⟩ | ⟨g, g' | g'⟩
-        · exfalso; linarith [hsI.2]
-        · exfalso; linarith [g'.1]
-        · refine Or.inr ⟨⟨by linarith [g'.1], htpl⟩, v, ⟨g, hv.2⟩, ?_⟩
-          rw [e]; ring
-    · obtain ⟨s0, sim⟩ := same s es
-      rcases h2 with ⟨t, ht, e⟩ | ⟨v, hv, e⟩
-      · have et : tp = t := by rw [htp, e]; simp
-        rcases contact s hs s0 with ⟨_, g⟩ | ⟨g, g' | g'⟩
-        · exfalso; linarith [ht.1, hsI.1]
-        · exact Or.inl ⟨sim ▸ g', s, ⟨g, hs.2⟩, es.symm⟩
-        · exfalso; linarith [ht.1, g'.2]
-      · exfalso
-        obtain ⟨v0, vim⟩ := lower v hv e
-        rcases contact s hs s0 with ⟨_, g⟩ | ⟨_, g | g⟩ <;>
-          rcases contact v hv v0 with ⟨_, g'⟩ | ⟨_, g' | g'⟩ <;>
-          (try have := g.1) <;> (try have := g.2) <;> (try have := g'.1) <;> (try have := g'.2) <;>
-          linarith [hsI.1, hsI.2]
+      · exfalso; linarith [ht.1, im0 t e]
+      · refine Or.inr ⟨h, v, pos v hv fun g => ?_, by rw [e]; ring⟩
+        have := im0 (I.driver + fullTurn) (by rw [e, g]; push_cast; ring)
+        linarith [hsI.2]
+    · have h1 := val1 J.force mJ1
+      rw [← hw0] at h1
+      rcases h1 with h1 | ⟨v, hv, e⟩
+      · exfalso; linarith [h1.2.2]
+      · refine Or.inl ⟨h, v, pos v hv fun g => ?_, e.symm⟩
+        have := im0 I.driver (e.trans g)
+        linarith [hsI.1]
   rcases two with ⟨htpI, s, hs, es⟩ | ⟨htpI, s, hs, es⟩
   · have notconst : (∀ y ∈ Ioo J.driver J.force, Φc ((y:ℂ)*Complex.I) = a T) → False := fun h =>
       noK h J.driver J.force hJdf h
-    obtain ⟨hsT, maxi⟩ := highest_contact (M := M) hm hc' hre' hM' hinj hpos hsI hsJ hTI are ainj acont a0 ct val1
+    have ct1 : ∀ u ∈ Ioo (0:ℝ) 1, (a u).re = 0 → I.force < (a u).im ∨ (a u).im < I.driver := fun u hu h0 =>
+      (ct u hu h0).imp id fun g => by linarith [hsI.2]
+    obtain ⟨hsT, maxi⟩ := highest_contact (M := M) hm hc' hre' hM' hinj hpos hsI hsJ hTI are ainj acont a0 ct1 val1
       hdrv avoid notconst ew htpI hs es
     have hsT1 : s ∈ Icc (0:ℝ) 1 := hT1 s ⟨hs.1.le, hs.2⟩
-    refine Or.inl ⟨tp, htpI, ew, ⟨s, ⟨hs.1, hsT⟩, ?_⟩, fun u hu y e => ?_⟩
+    refine ⟨tp, ew, Or.inl ⟨htpI, ⟨s, ⟨hs.1, hsT⟩, ?_⟩, fun u hu y e => ?_⟩⟩
     · rw [(hrun s hsT1).1, es, ew]
     · refine maxi u hu y ?_
       show value (A.run u) = _
@@ -666,9 +626,7 @@ theorem forceImageB (p : PairParameters) : ForceImageB p := by
     have a02 : b 0 = ((-I.driver : ℝ):ℂ)*Complex.I := by
       show conj (a 0) = _
       rw [a0, map_mul, Complex.conj_ofReal, Complex.conj_I]; push_cast; ring
-    have ct2 : ∀ u ∈ Ioo (0:ℝ) 1, (b u).re = 0 →
-        (b u).im ∈ Ioo (fullTurn - I.force) (-I.driver+fullTurn) ∨
-          (b u).im ∈ Ioo (-I.driver-fullTurn) (fullTurn - I.force-fullTurn) := by
+    have ct2 : ∀ u ∈ Ioo (0:ℝ) 1, (b u).re = 0 → fullTurn - I.force < (b u).im ∨ (b u).im < -I.driver := by
       intro u hu h0
       have h0' : (a u).re = 0 := by
         have : (conj (a u)).re = 0 := h0
@@ -676,8 +634,8 @@ theorem forceImageB (p : PairParameters) : ForceImageB p := by
       have e : (b u).im = -(a u).im := Complex.conj_im _
       rw [e]
       rcases ct u hu h0' with g | g
-      · exact Or.inr ⟨by linarith [g.2], by linarith [g.1]⟩
-      · exact Or.inl ⟨by linarith [g.2], by linarith [g.1]⟩
+      · exact Or.inr (by linarith [hsI.1])
+      · exact Or.inl (by linarith)
     have val12 : ∀ y ∈ Icc (-J.driver) (fullTurn - J.force),
         Ψ ((y:ℂ)*Complex.I) ∈ {z : ℂ | z.re = 0 ∧ z.im ∈ Icc (-I.driver) (fullTurn - I.force)} ∨
           ∃ u ∈ Icc (0:ℝ) T, Ψ ((y:ℂ)*Complex.I) = b u := by
@@ -710,15 +668,14 @@ theorem forceImageB (p : PairParameters) : ForceImageB p := by
       ring
     have ew2 : Ψ (((fullTurn - J.force : ℝ):ℂ)*Complex.I) = ((fullTurn - tp : ℝ):ℂ)*Complex.I := by
       rw [w2, ew, map_mul, Complex.conj_ofReal, Complex.conj_I]; push_cast; ring
-    have htpI2 : fullTurn - tp ∈ Ioo (fullTurn - I.force) (-I.driver+fullTurn) :=
-      ⟨by linarith [htpI.2], by linarith [htpI.1]⟩
+    have htpI2 : fullTurn - I.force < fullTurn - tp := by linarith
     have es2 : b s = Ψ (((fullTurn - J.force : ℝ):ℂ)*Complex.I) := by
       show conj (a s) = _
       rw [w2, es, map_sub, map_mul, Complex.conj_ofReal, Complex.conj_I]; ring
     obtain ⟨hsT, maxi⟩ := highest_contact (M := M) hm hc2 hre2 hM2 hinj2 hpos2 hsI2 hsJ2 hTI are2 ainj2 acont2 a02
       ct2 val12 hdrv2 avoid2 notconst2 ew2 htpI2 hs es2
     have hsT1 : s ∈ Icc (0:ℝ) 1 := hT1 s ⟨hs.1.le, hs.2⟩
-    refine Or.inr ⟨tp, htpI, ew, ⟨s, ⟨hs.1, hsT⟩, ?_⟩, fun u hu y e => ?_⟩
+    refine ⟨tp, ew, Or.inr ⟨htpI, ⟨s, ⟨hs.1, hsT⟩, ?_⟩, fun u hu y e => ?_⟩⟩
     · rw [(hrun s hsT1).1, es, ew]; congr 1; push_cast; ring
     · have h3 := maxi u hu (-y) (by
         show conj (value (A.run u)) = _
