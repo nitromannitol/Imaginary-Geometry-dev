@@ -132,11 +132,11 @@ theorem complete_narrow {k : ℝ} (hk : ordinary k) {d : ChordData} (hd : d.good
     exact ⟨fun ⟨a, b, _⟩ => ⟨b, a⟩, fun ⟨a, b⟩ => ⟨b, a, h _ b⟩⟩
   · exact (hfm.mono_measure Measure.restrict_le_self).nullMeasurableSet_preimage hQ
 
-theorem validW_narrow {n : ℕ} {T : Stroke n} {F G : BoxData} {X Y : Tube} {k : ℝ} {r : Side → ℝ} {N : ℕ}
-    {B δ H : ℝ} (hk : ordinary k) (h : T.ValidW F G k r N B δ H) (hF : N11_4R.boxValid F N H)
+theorem validW_narrow {n : ℕ} {T : Stroke n} {F G : BoxData} {X Y : Tube} {k : ℝ} {r r' : Side → ℝ} {N : ℕ}
+    {B δ H : ℝ} (hk : ordinary k) (h : T.ValidW F G k r r' N B δ H) (hF : N11_4R.boxValid F N H)
     (hX : Narrower F X N)
     (hY : Narrower G Y N) :
-    (narrowStroke T Y).ValidW (narrowBox F X) (narrowBox G Y) k r N B δ H := by
+    (narrowStroke T Y).ValidW (narrowBox F X) (narrowBox G Y) k r r' N B δ H := by
   have hE : F.box.valid := hF.1
   have hF' := valid_narrow hF hX
   set A' : Set Curve := {c | (narrowBox F X).front c} with hA'
@@ -185,47 +185,47 @@ theorem validW_narrow {n : ℕ} {T : Stroke n} {F G : BoxData} {X Y : Tube} {k :
 /-- What the protected chord has to supply, for one chord event pair. `Pc` is the protected chord law, `R` the record
 between the cuts, `E` the broad and `E'` the longer chord test, `X` and `Y` the longer tubes at the two ends. -/
 def Carried (Pc : Measure Curve) (R : Curve → Curve) (E E' : Set Curve) (F G : BoxData) (X Y : Tube) (k : ℝ)
-    (r : Side → ℝ) (N n : ℕ) (B δ H : ℝ) : Prop :=
-  ∃ T : Stroke n, T.ValidW F G k r N B δ H ∧
+    (r r' : Side → ℝ) (N n : ℕ) (B δ H : ℝ) : Prop :=
+  ∃ T : Stroke n, T.ValidW F G k r r' N B δ H ∧
     ∀ S : Set Curve, MeasurableSet S → ∃ Z : Set (Curve × Curve), MeasurableSet Z ∧
-      Z ⊆ (narrowStroke T Y).room (narrowBox F X) (narrowBox G Y) r δ ∧
+      Z ⊆ (narrowStroke T Y).roomW (narrowBox F X) (narrowBox G Y) r r' δ ∧
       Pc (E ∩ R ⁻¹' S) ≤ T.law F k Z ∧ (narrowStroke T Y).law (narrowBox F X) k Z ≤ Pc (E' ∩ R ⁻¹' S)
 
 /-- NAMED STATEMENT (open).  Finitely many boxes (one for each choice of labels and end), chosen before the copy and
 the level, so that the constant does not depend on them. -/
 def ProtectedStrokeStmt (k : ℝ) (p : Profile) : Prop :=
   ∀ᶠ L : ℝ in atTop, ∀ A : Scheme, Admissible p L A →
-    ∃ (ι : Type) (_ : Finite ι) (F G : ι → BoxData) (X Y : ι → Tube) (N n : ℕ) (B δ H D₀ : ℝ) (r : Side → ℝ),
-      0 < B ∧ 0 < δ ∧ 0 < H ∧ 40*L < D₀ ∧ (∀ s, -2 < r s) ∧
+    ∃ (ι : Type) (_ : Finite ι) (F G : ι → BoxData) (X Y : ι → Tube) (N n : ℕ) (B δ H D₀ : ℝ) (r r' : Side → ℝ),
+      0 < B ∧ 0 < δ ∧ 0 < H ∧ 40*L < D₀ ∧ (∀ s, -2 < r s) ∧ (∀ s, -2 < r' s) ∧
       (∀ x, BoxOK (F x) N H ∧ BoxOK (G x) N H ∧ Narrower (F x) (X x) N ∧ Narrower (G x) (Y x) N) ∧
       ∀ C : Copy A, C.compatible → ∀ D : ℝ, D₀ ≤ D → p.clearEnds (D-40*L) → ∀ out,
         (C.mTest L D out false).Nonempty →
           ∃ x : ι, Carried (p.reference k) (C.middle L D out) (C.mTest L D out false) (C.mTest L D out true)
-            (F x) (G x) (X x) (Y x) k r N n B δ H
+            (F x) (G x) (X x) (Y x) k r r' N n B δ H
 
 /-- NAMED STATEMENT.  `single_transitionW` with the closed crossing clause in the box data. -/
 def SingleW : Prop :=
   ∀ (k δ B H : ℝ), ordinary k → 0 < δ → 0 < B → 0 < H →
-    ∀ (N n : ℕ) (r : Side → ℝ), (∀ s, -2 < r s) → ∀ (F G : BoxData), N11_4R.boxValid F N H →
+    ∀ (N n : ℕ) (r r' : Side → ℝ), (∀ s, -2 < r s) → (∀ s, -2 < r' s) → ∀ (F G : BoxData), N11_4R.boxValid F N H →
       N11_4R.boxValid G N H → F.fixed.launch ∈ F.box.F '' {z ∈ EndBox.frame | 2 < z.re} →
       G.fixed.launch ∈ G.box.F '' {z ∈ EndBox.frame | 2 < z.re} →
-      ∃ M : ℝ, 0 < M ∧ ∀ T : Stroke n, T.ValidW F G k r N B δ H →
+      ∃ M : ℝ, 0 < M ∧ ∀ T : Stroke n, T.ValidW F G k r r' N B δ H →
         IsFiniteMeasure (T.reference F k) ∧
         T.law F k ≤ ENNReal.ofReal M • T.reference F k ∧
-        ∀ Z : Set (Curve × Curve), MeasurableSet Z → Z ⊆ T.room F G r δ →
+        ∀ Z : Set (Curve × Curve), MeasurableSet Z → Z ⊆ T.roomW F G r r' δ →
           (T.reference F k).restrict Z ≤ ENNReal.ofReal M • T.law F k
 
 /-- One member of the family: the constant depends on the boxes, the tubes and the bounds only. -/
 theorem one_box (hS : SingleW) (k δ B H : ℝ) (hk : ordinary k) (hd : 0 < δ) (hB : 0 < B)
-    (hH : 0 < H) (N n : ℕ) (r : Side → ℝ) (hr : ∀ s, -2 < r s) (F G : BoxData) (X Y : Tube) (hF : BoxOK F N H)
+    (hH : 0 < H) (N n : ℕ) (r r' : Side → ℝ) (hr : ∀ s, -2 < r s) (hr' : ∀ s, -2 < r' s) (F G : BoxData) (X Y : Tube) (hF : BoxOK F N H)
     (hG : BoxOK G N H) (hX : Narrower F X N) (hY : Narrower G Y N) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ (Pc : Measure Curve) (R : Curve → Curve) (E E' : Set Curve),
-      Carried Pc R E E' F G X Y k r N n B δ H → ∀ S : Set Curve, MeasurableSet S →
+      Carried Pc R E E' F G X Y k r r' N n B δ H → ∀ S : Set Curve, MeasurableSet S →
         Pc (E ∩ R ⁻¹' S) ≤ ENNReal.ofReal M * Pc (E' ∩ R ⁻¹' S) := by
   have hF' := boxOK_narrow hF hX
   have hG' := boxOK_narrow hG hY
-  obtain ⟨M, hM, h⟩ := hS k δ B H hk hd hB hH N n r hr F G hF.1 hG.1 hF.2 hG.2
-  obtain ⟨M', hM', h'⟩ := hS k δ B H hk hd hB hH N n r hr _ _ hF'.1 hG'.1 hF'.2 hG'.2
+  obtain ⟨M, hM, h⟩ := hS k δ B H hk hd hB hH N n r r' hr hr' F G hF.1 hG.1 hF.2 hG.2
+  obtain ⟨M', hM', h'⟩ := hS k δ B H hk hd hB hH N n r r' hr hr' _ _ hF'.1 hG'.1 hF'.2 hG'.2
   refine ⟨M * M', (mul_pos hM hM').le, fun Pc R E E' ⟨T, hT, hZ⟩ S hS => ?_⟩
   obtain ⟨Z, Zm, Zr, up, low⟩ := hZ S hS
   have hT' := validW_narrow hk hT hF.1 hX hY
@@ -254,8 +254,8 @@ theorem protected_longer (hS : SingleW) (k : ℝ) (hk : ordinary k) (p : Profile
             p.reference k (C.mTest L D out false ∩ C.middle L D out ⁻¹' S) ≤
               ENNReal.ofReal M * p.reference k (C.mTest L D out true ∩ C.middle L D out ⁻¹' S) := by
   filter_upwards [hstroke] with L hL A hA
-  obtain ⟨ι, hι, F, G, X, Y, N, n, B, δ, H, D₀, r, hB, hd, hH, hD, hr, hbox, hC⟩ := hL A hA
-  have one := fun x => one_box hS k δ B H hk hd hB hH N n r hr (F x) (G x) (X x) (Y x)
+  obtain ⟨ι, hι, F, G, X, Y, N, n, B, δ, H, D₀, r, r', hB, hd, hH, hD, hr, hr', hbox, hC⟩ := hL A hA
+  have one := fun x => one_box hS k δ B H hk hd hB hH N n r r' hr hr' (F x) (G x) (X x) (Y x)
     (hbox x).1 (hbox x).2.1 (hbox x).2.2.1 (hbox x).2.2.2
   choose M hM0 hM using one
   have := Fintype.ofFinite ι

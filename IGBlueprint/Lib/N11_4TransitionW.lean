@@ -23,7 +23,7 @@ variable {n : ℕ} (T : Stroke n) (F G : BoxData) (k : ℝ)
 
 /-- What the labels have to supply. The last two clauses are the domain Markov property at the
 first hit of `w` and at the cut near `G`. -/
-structure ValidW (r : Side → ℝ) (N : ℕ) (B δ H : ℝ) : Prop where
+structure ValidW (r r' : Side → ℝ) (N : ℕ) (B δ H : ℝ) : Prop where
   dep : departureW F T.dep r N B δ H
   dom : T.dep.before.d = T.d
   sfin_d : SFinite (T.d.law k)
@@ -34,13 +34,17 @@ structure ValidW (r : Side → ℝ) (N : ℕ) (B δ H : ℝ) : Prop where
   meas_E : MeasurableSet {q : (Curve × Curve) × Curve | q.2 ∈ T.E q.1}
   mid : ∀ᵐ u ∂T.front F k, Comparison.validW (T.cmp u) N B δ ∧ (T.cmp u).law k true = T.R (F.box.crossing u)
   far : ∀ᵐ u ∂T.front F k, ∀ᵐ m ∂(T.cmp u).law k false,
-    arrivalW G (T.far u m) r N B δ H ∧ (T.far u m).alt.d = T.Dref (F.box.crossing u) m ∧
+    arrivalW G (T.far u m) r' N B δ H ∧ (T.far u m).alt.d = T.Dref (F.box.crossing u) m ∧
     (T.L₂ (u, m)).restrict (T.E (u, m)) = G.outer.complete (T.far u m).before.d k
   markov₁ : (((T.d.law k).restrict F.startEvent).map fun c => (F.box.toW c, F.box.fromW c)) =
     T.front F k ⊗ₘ T.L₁
   markov₂ : ∀ᵐ u ∂T.front F k,
     ((T.L₁ u).restrict {c | (u, c) ∈ T.keep}).map (fun c => (T.mrec u c, T.rest u c)) =
       (T.cmp u).law k false ⊗ₘ T.L₂.comap (Prod.mk u) measurable_prodMk_left
+
+/-- `Stroke.room` with the two end readings: `r` at the departure, `r'` at the arrival. -/
+def roomW (r r' : Side → ℝ) (δ : ℝ) : Set (Curve × Curve) :=
+  {p | F.openRoute T.dep r δ p.1 ∧ G.outer.room (T.Dref p.1 p.2) r' δ}
 
 end Stroke
 
@@ -143,7 +147,7 @@ theorem front_boundsW {n : ℕ} (T : Stroke n) (F : BoxData) (k : ℝ) (hF : F.b
 
 /-- The law of the record as an iterated integral: front, middle, and the mass of the tail. -/
 theorem lintegral_lawW {n : ℕ} (T : Stroke n) (F G : BoxData) (k : ℝ) (hF : F.box.valid)
-    {r : Side → ℝ} {N : ℕ} {B δ H : ℝ} (hT : T.ValidW F G k r N B δ H)
+    {r r' : Side → ℝ} {N : ℕ} {B δ H : ℝ} (hT : T.ValidW F G k r r' N B δ H)
     (h : Curve × Curve → ℝ≥0∞) (hh : Measurable h) :
     ∫⁻ z, h z ∂T.law F k = ∫⁻ u, ∫⁻ m, h (F.box.crossing u, m) * T.L₂ (u, m) (T.E (u, m))
       ∂(T.cmp u).law k false ∂T.front F k := by
@@ -205,18 +209,18 @@ theorem lintegral_lawW {n : ℕ} (T : Stroke n) (F G : BoxData) (k : ℝ) (hF : 
 /-- **The single transition.** The constant depends on the two boxes and the bounds, not on the
 data of the stroke, hence not on the strip level or the unobserved ends. -/
 theorem single_transitionW (h11_1 : N11_1W) (h11_3 : N11_3W) (k δ B H : ℝ) (hk : ordinary k) (hd : 0 < δ) (hB : 0 < B) (hH : 0 < H)
-    (N n : ℕ) (r : Side → ℝ) (hr : ∀ s, -2 < r s) (F G : BoxData) (hF : F.valid N H)
+    (N n : ℕ) (r r' : Side → ℝ) (hr : ∀ s, -2 < r s) (hr' : ∀ s, -2 < r' s) (F G : BoxData) (hF : F.valid N H)
     (hG : G.valid N H) (hq : F.fixed.launch ∈ F.box.F '' {z ∈ EndBox.frame | 2 < z.re})
     (hqG : G.fixed.launch ∈ G.box.F '' {z ∈ EndBox.frame | 2 < z.re}) :
-    ∃ M : ℝ, 0 < M ∧ ∀ T : Stroke n, T.ValidW F G k r N B δ H →
+    ∃ M : ℝ, 0 < M ∧ ∀ T : Stroke n, T.ValidW F G k r r' N B δ H →
       IsFiniteMeasure (T.reference F k) ∧
       T.law F k ≤ ENNReal.ofReal M • T.reference F k ∧
-      ∀ Z : Set (Curve × Curve), MeasurableSet Z → Z ⊆ T.room F G r δ →
+      ∀ Z : Set (Curve × Curve), MeasurableSet Z → Z ⊆ T.roomW F G r r' δ →
         (T.reference F k).restrict Z ≤ ENNReal.ofReal M • T.law F k := by
   obtain ⟨p₁, M₁, hp₁, hM₁, _, hdep⟩ :=
     h11_3 k δ B H hk hd hB hH N r hr F hF (launch_notMem_w hF.1 hq)
   obtain ⟨p₃, M₃, hp₃, hM₃, harr, _⟩ :=
-    h11_3 k δ B H hk hd hB hH N r hr G hG (launch_notMem_w hG.1 hqG)
+    h11_3 k δ B H hk hd hB hH N r' hr' G hG (launch_notMem_w hG.1 hqG)
   obtain ⟨g₃, ok₃, harr₁, _⟩ := harr
   obtain ⟨M₂, g₂, ok₂, _, hM₂, hcmp, _⟩ := h11_1 k δ B hk hd hB n N
   set c : ℝ := Real.exp M₁ * Real.exp M₂ * Real.exp M₃ with hc
@@ -242,7 +246,7 @@ theorem single_transitionW (h11_1 : N11_1W) (h11_3 : N11_3W) (k δ B H : ℝ) (h
       Real.exp_zero, ENNReal.ofReal_one, one_mul] at this
   have tail : ∀ᵐ u ∂T.front F k, ∀ᵐ m ∂(T.cmp u).law k false,
       T.L₂ (u, m) (T.E (u, m)) ≤ ENNReal.ofReal (Real.exp M₃) ∧
-      (G.outer.room (T.Dref (F.box.crossing u) m) r δ →
+      (G.outer.room (T.Dref (F.box.crossing u) m) r' δ →
         ENNReal.ofReal (Real.exp (-M₃) * p₃) ≤ T.L₂ (u, m) (T.E (u, m))) := by
     filter_upwards [hT.far] with u hu
     filter_upwards [hu] with m hm
@@ -267,7 +271,7 @@ theorem single_transitionW (h11_1 : N11_1W) (h11_3 : N11_3W) (k δ B H : ℝ) (h
       _ = _ := ENNReal.ofReal_toReal hne
   have key : ∀ h : Curve × Curve → ℝ≥0∞, Measurable h →
       ∫⁻ z, h z ∂T.law F k ≤ ENNReal.ofReal c * ∫⁻ z, h z ∂T.reference F k ∧
-      ((∀ z, h z ≠ 0 → z ∈ T.room F G r δ) →
+      ((∀ z, h z ≠ 0 → z ∈ T.roomW F G r r' δ) →
         ∫⁻ z, h z ∂T.reference F k ≤ ENNReal.ofReal (c / (p₁ * p₃)) * ∫⁻ z, h z ∂T.law F k) := by
     intro h hh
     set Φ : Curve → ℝ≥0∞ := fun s => ∫⁻ m, h (s, m) ∂T.R s with hΦ

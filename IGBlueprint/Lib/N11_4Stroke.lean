@@ -27,7 +27,7 @@ def splitW (F : BoxData) (d : ChordData) (k : ℝ) : Measure (Curve × Curve) :=
 /-- The stroke of the given comparisons. `sd u` is the chord of the slit domain after the crossing
 `u`, `ι` takes the continuation into its coordinates, `rd` reads the middle record, `Kp` is the test
 on the middle, `tail` is what is left after the record, and `E` the test on it. -/
-theorem stroke_of_data {n : ℕ} (F G : BoxData) (k : ℝ) (r : Side → ℝ) (N : ℕ) (B δ H : ℝ)
+theorem stroke_of_data {n : ℕ} (F G : BoxData) (k : ℝ) (r r' : Side → ℝ) (N : ℕ) (B δ H : ℝ)
     (hF : F.box.valid)
     (dep : Comparison 1) (hdep : departureW F dep r N B δ H)
     [IsFiniteMeasure (dep.before.d.law k)]
@@ -51,9 +51,9 @@ theorem stroke_of_data {n : ℕ} (F G : BoxData) (k : ℝ) (r : Side → ℝ) (N
         (((sd u).law k).restrict {c | (u, c) ∈ Kp}).map (fun c => (rd (u, c), tail (u, c))) =
           (cmp u).law k false ⊗ₘ L →
         ∀ᵐ m ∂(cmp u).law k false,
-          arrivalW G (far u m) r N B δ H ∧ (far u m).alt.d = Dref (F.box.crossing u) m ∧
+          arrivalW G (far u m) r' N B δ H ∧ (far u m).alt.d = Dref (F.box.crossing u) m ∧
           (L m).restrict E = G.outer.complete (far u m).before.d k) :
-    ∃ T : Stroke n, T.ValidW F G k r N B δ H ∧ T.d = dep.before.d ∧ T.dep = dep ∧
+    ∃ T : Stroke n, T.ValidW F G k r r' N B δ H ∧ T.d = dep.before.d ∧ T.dep = dep ∧
       T.Dref = Dref ∧ T.mrec = (fun u c => rd (u, ι c)) ∧ T.rest = (fun u c => tail (u, ι c)) ∧
       T.keep = {p | (p.1, ι p.2) ∈ Kp} ∧ T.E = fun _ => E := by
   have mW : Measurable F.box.toW := N11_3Fin.meas_toW hF
