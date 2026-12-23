@@ -3,8 +3,8 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
-- **REPAIR** (17): the statement as written has to be changed.
-- **CHECK_SCOPE** (5): the statement asks for more than the source seems to give; its scope has to be checked.
+- **REPAIR** (18): the statement as written has to be changed.
+- **CHECK_SCOPE** (4): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
 
@@ -78,7 +78,7 @@ Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7
 
 `IGBlueprint.n78_1` in `IGBlueprint/S78Annulus.lean`
 
-`OrderedResampling` is impossible by 77.2, and even with that repaired the chosen version of the disintegration may depend on the very datum tested.
+`gaussianAfter`, on which `observationKernel` rests, takes the derivative of the chart at a boundary point, where it need not exist, and the chosen version of the disintegration may depend on the very datum tested.
 
 Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 78.2, 79.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
 
@@ -97,6 +97,14 @@ Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7
 `AnnularCut.physicalMean` in S79GaussianData has the term γ·(height modulo 2π) where the paper has γ·height without a jump, so `twoGraphs` and `grows` have no witness and `experiment`, `successProbability` and `growthLaw` are arbitrary. Also `Marked` permits receiver offsets that no ordered crossing meets.
 
 Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
+
+### 80.1 Annular clock and regular cuts
+
+`IGBlueprint.n80_1` in `IGBlueprint/S80Clock.lean`
+
+For a boundary value whose mean does not jump at the force mark (radius twice the critical height), `growthCut` and `grows` leave the place of the new force mark free, so the third clause, that the marks are separated, cannot be proved.
+
+Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.
 
 ### 80.2 A Gaussian slope
 
@@ -179,11 +187,3 @@ Resting on it: none.
 Besides the conditional seam equality, the statement requires existence of resolutions and positive finite strip readings for every pullback before assuming diffuse length limits.
 
 Resting on it: none.
-
-### 80.1 Annular clock and regular cuts
-
-`IGBlueprint.n80_1` in `IGBlueprint/S80Clock.lean`
-
-The modulus estimates are recognizable, but the regular-cut claim uses `unselectedGrowth` for arbitrary marked right-bank data without an experiment witness.
-
-Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 77.0, 77.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2.

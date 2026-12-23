@@ -1084,7 +1084,7 @@ lemma swap_out {a p : Passage} {k u w : ℝ} (h : p.matchedOut a k w u) : a.same
 
 /-- A line from inside a room that reaches one of its ends, and obeys the meeting rule with both
 walls as receivers, is at the exit and leaves along the wall of its own offset class. -/
-theorem pinch_walls (k : ℝ) (hk : 8/3 < k) (hu : k < 4) (l : Lens) (a b c : Passage)
+theorem pinch_walls (k : ℝ) (hk : 2 < k) (hu : k < 4) (l : Lens) (a b c : Passage)
     (ha : Tame a) (hb : Tame b) (hc : Tame c) (hbl : b.line) (hcl : c.line)
     (hinc : l.incident b c) (hcal : l.calibrated b c)
     (hoff : c.offset = b.offset - π * chi k)
