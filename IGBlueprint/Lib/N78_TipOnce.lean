@@ -9,11 +9,12 @@ import IGBlueprint.Lib.N1_1Cond
 /-!
 # Node 78.1: at a fixed capacity the tip is visited once
 
-For a fixed capacity `s`, almost surely the point `η s` is visited at the time `s` only. No node states
-this. For a rational `t > s` the point `η s` has finitely many preimages in `(-∞,t]` (node 23.1: the
-path has a simple lift), hence finitely many accesses from the unbounded component at the capacity `t`.
-The path after `t` is the image of a radial path (restart of the plane law), and a radial path misses
-each fixed boundary point other than its start (node 23.1).
+For a fixed capacity `s`, almost surely the point `η s` is visited at the time `s` only. No node
+states this. For a rational `t > s` the point `η s` has finitely many preimages in `(-∞,t]`
+(node 23.1: the path has a simple lift), hence finitely many accesses from the unbounded component
+at
+the capacity `t`. The path after `t` is the image of a radial path (restart of the plane law), and a
+radial path misses each fixed boundary point other than its start (node 23.1).
 -/
 
 set_option autoImplicit false
