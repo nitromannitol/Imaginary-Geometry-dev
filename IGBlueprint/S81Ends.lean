@@ -1,4 +1,5 @@
 import IGBlueprint.S81EndsData
+import IGBlueprint.Lib.N81_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -47,7 +48,7 @@ theorem n81_3 (p : PairParameters) (hp : p.good) (j : ℝ × ℝ) :
         ∀ V, commonTailValue P circleTails V → ∃ c, ∀ᵐ X ∂P, V X = c) ∧
     ∀ Q : Measure ((PlaneRay × PlaneRay) × ℤ), Q ≪ R → IsProbabilityMeasure Q →
       ∀ V, commonTailValue Q (stubWithInteger p) V → ∃ c, ∀ᵐ x ∂Q, V x = c := by
-  sorry
+  exact Lib.N81_3Fin.corrected p hp j
 
 /-- The uniqueness statement is on a fiber with both winding
 statistics held fixed. Dilation acts on the pair in the same chart. -/

@@ -1,4 +1,6 @@
 import IGBlueprint.S64CellData
+import IGBlueprint.Lib.N64_2Fin
+import IGBlueprint.S35Targets
 
 set_option autoImplicit false
 noncomputable section
@@ -19,6 +21,6 @@ theorem n64_2 (K : ℝ) (w : Word) (u : ℂ) (hK : narrow K)
       ∃ i, let d := TargetFrame.mk K w (E i) g
            (fusedAt K w g u).witness (E i) ∧ d.reduction u ∧
            ∃ C, d.surrounds C u := by
-  sorry
+  exact (Lib.N64_2Fin.n64_2_of n35_3) K w u hK hw hu
 
 end IGBlueprint
