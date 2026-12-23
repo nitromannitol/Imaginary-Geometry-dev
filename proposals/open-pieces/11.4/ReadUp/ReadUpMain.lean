@@ -145,12 +145,30 @@ def testE_up (J₀ J₁ : Junction) (D₀ D₁ : ℝ) : Set Curve :=
   {x | Middle x ∧ (J₀.A.mid J₀.i).fits J₀.e (h₀ J₀ D₀) false x ∧
     (J₁.A.mid J₁.i).fits J₁.e (h₁ J₁ D₁) false x}
 
-theorem read_up_gen {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} (ok₀ : J₀.OK) (ok₁ : J₁.OK)
+/-- `ReadUpR` with the outer test at the second box: what follows the first `v` of that box follows its outer
+tube. -/
+def ReadUpF (k : ℝ) (J₀ J₁ : Junction) (d₀ : ChordData) (c : Side → Curve) (D₀ D₁ : ℝ) (Pc : Measure Curve)
+    (E : Set Curve) (R : Curve → Curve) : Prop :=
+  ∀ᵐ x ∂Pc, x ∈ E →
+    let w := zoomEnd J₀.e (h₀ J₀ D₀) x
+    let u := (box₀ J₀).box.toW w
+    let μ := zoomEnd J₀.e (-(h₀ J₀ D₀)) ((box₀ J₀).box.fromW w)
+    let z := zoomEnd J₁.e (h₁ J₁ D₁) μ
+    (w ∈ (box₀ J₀).startEvent ∧ ∃ m, (xm k J₀ d₀ c D₀ D₁ u).Arc J₀ J₁ .redraw m ∧ m.Prefix μ ∧
+      R x = (zoomEnd J₀.e (-(h₀ J₀ D₀)) ((box₀ J₀).box.crossing u)).join m) ∧
+    (box₁ J₁).outer.follows (z.after (z.through (box₁ J₁).box.v))
+
+theorem ReadUpF.toR {k : ℝ} {J₀ J₁ : Junction} {d₀ : ChordData} {c : Side → Curve} {D₀ D₁ : ℝ} {Pc : Measure Curve}
+    {E : Set Curve} {R : Curve → Curve} (h : ReadUpF k J₀ J₁ d₀ c D₀ D₁ Pc E R) :
+    ReadUpR k J₀ J₁ d₀ c D₀ D₁ Pc E R := by
+  filter_upwards [h] with x hx hxE using (hx hxE).1
+
+theorem read_up_full {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} (ok₀ : J₀.OK) (ok₁ : J₁.OK)
     (hbot : J₀.e = .bottom) (htop : J₁.e = .top) {d₀ : ChordData} (hd₀ : d₀.good) (hl₀ : d₀.w.legal)
     (hla : d₀.launch = pt 0) (hgo : d₀.goal = pole) :
     ∃ Dmin : ℝ, ∀ D₀ D₁ : ℝ, Dmin ≤ D₀ → Dmin ≤ D₁ → ∀ c : Side → Curve,
       (∀ᵐ x ∂d₀.law k, x ∈ testE_up J₀ J₁ D₀ D₁ → x.openTrace ⊆ d₀.region) →
-      ReadUpR k J₀ J₁ d₀ c D₀ D₁ (d₀.law k) (testE_up J₀ J₁ D₀ D₁)
+      ReadUpF k J₀ J₁ d₀ c D₀ D₁ (d₀.law k) (testE_up J₀ J₁ D₀ D₁)
         (fun x => x.betweenCuts (gates_up J₀ J₁ D₀ D₁)) := by
   have I0 : (0:ℝ) ∈ I := N11_3Fin.I0
   have I1 : (1:ℝ) ∈ I := N11_3Fin.I1
@@ -453,7 +471,32 @@ theorem read_up_gen {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} (ok₀ : 
   rw [ue] at Qu
   have hfromW : F₀.box.fromW z₀ = seg G₀ τ 1 := by rw [box₀e, z₀e]; exact fW₀
   have hcross : F₀.box.crossing (seg G₀ 0 τ) = seg G₀ α τ := by rw [box₀e]; exact crW₀
-  refine ⟨hwst, seg G τ b, ?_⟩
+  refine ⟨⟨hwst, seg G τ b, ?_⟩, ?hfollow⟩
+  case hfollow =>
+    change F₁.outer.follows ((zoomEnd J₁.e t₁ (zoomEnd J₀.e (-t₀) (F₀.box.fromW z₀))).after
+      ((zoomEnd J₁.e t₁ (zoomEnd J₀.e (-t₀) (F₀.box.fromW z₀))).through F₁.box.v))
+    rw [hfromW, Zi τ τI 1 I1, Z₁ τ τI 1 I1]
+    have xI : (b - τ) / (1 - τ) ∈ I :=
+      ⟨div_nonneg (by linarith) (by linarith), (div_le_one (by linarith)).2 (by linarith)⟩
+    have e : τ + (1 - τ) * ((b - τ) / (1 - τ)) = b := by
+      have : 1 - τ ≠ 0 := by linarith
+      field_simp
+      ring
+    have th : (seg G₁ τ 1).through F₁.box.v = seg G₁ τ b := by
+      have h := N11_3Fin.seg_through_eq (A := F₁.box.v) G₁c τI I1 (box₁e ▸ (isCompact_line hB₁ 0).isClosed) xI
+        (fun r hr h => by
+          have h1 : r * (1 - τ) < b - τ := (lt_div_iff₀ (by linarith)).1 h
+          rw [box₁e]
+          refine offb _ (N11_3Fin.mid_mem τI I1 hr) ?_
+          nlinarith) (by rw [e, box₁e]; exact hbv)
+      rw [e] at h
+      exact h
+    have af := N11_3Fin.seg_after G₁c τI I1 xI
+    rw [e] at af
+    rw [th, af, lab₁.outer]
+    have h : A₁.broad.follows (A₁.B.toV (J₁.e.outward z₁)).rev := u₁.2.2
+    rw [out₁, tV₁, hH₁, seg_flip_up, sub_zero, ← hb] at h
+    rwa [show (seg G₁ 1 b).rev = seg G₁ b 1 from N11_3Fin.seg_rev G₁c I1 bI] at h
   change (xm k J₀ d₀ c D₀ D₁ (F₀.box.toW z₀)).Arc J₀ J₁ .redraw (seg G τ b) ∧
     (seg G τ b).Prefix (zoomEnd J₀.e (-t₀) (F₀.box.fromW z₀)) ∧
     x.betweenCuts (gates_up J₀ J₁ D₀ D₁) =
@@ -851,6 +894,16 @@ theorem read_up_gen {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} (ok₀ : 
     show x.part (x.firstTime {G α}) (x.firstTime {G b}) = _
     rw [fα, fb, xo]
     exact N11_3Fin.part_seg hmono hcont hmaps hr αI bI
+
+theorem read_up_gen {k : ℝ} (hk : ordinary k) {J₀ J₁ : Junction} (ok₀ : J₀.OK) (ok₁ : J₁.OK)
+    (hbot : J₀.e = .bottom) (htop : J₁.e = .top) {d₀ : ChordData} (hd₀ : d₀.good) (hl₀ : d₀.w.legal)
+    (hla : d₀.launch = pt 0) (hgo : d₀.goal = pole) :
+    ∃ Dmin : ℝ, ∀ D₀ D₁ : ℝ, Dmin ≤ D₀ → Dmin ≤ D₁ → ∀ c : Side → Curve,
+      (∀ᵐ x ∂d₀.law k, x ∈ testE_up J₀ J₁ D₀ D₁ → x.openTrace ⊆ d₀.region) →
+      ReadUpR k J₀ J₁ d₀ c D₀ D₁ (d₀.law k) (testE_up J₀ J₁ D₀ D₁)
+        (fun x => x.betweenCuts (gates_up J₀ J₁ D₀ D₁)) := by
+  obtain ⟨Dmin, h⟩ := read_up_full hk ok₀ ok₁ hbot htop hd₀ hl₀ hla hgo
+  exact ⟨Dmin, fun D₀ D₁ h0 h1 c hop => (h D₀ D₁ h0 h1 c hop).toR⟩
 
 /-- `ReadUp` for the base chord of the protected word: its region is the half plane, so nothing is left to
 assume on the chords. -/
