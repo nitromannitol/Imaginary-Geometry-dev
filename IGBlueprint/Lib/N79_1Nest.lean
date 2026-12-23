@@ -258,6 +258,56 @@ theorem piece_change {A R : Curve} (hA : A.Simple) (hR : R.Simple) {a b : ℝ} (
     exact hab.ne' (hA ⟨ha.trans hab.le, hb⟩ ⟨ha, hab.le.trans hb⟩ h1)
   exact ⟨p, q, hp.1, hpq, hq1, hst, arc_change hA hR ha hab.le hb hp.1 hq.1 hq1 htr hst.symm⟩
 
+/-- Two curves whose first arcs are pieces of two members which begin together, also begin together. -/
+theorem beg_of_pieces {A B R S : Curve} (hA : A.Simple) (hB : B.Simple) (hR : R.Simple) (hS : S.Simple)
+    {a b : ℝ} (ha : a ∈ Ioc (0 : ℝ) 1) (hb : b ∈ Ioc (0 : ℝ) 1) (hpA : (A.part 0 a).subarc R)
+    (hpB : (B.part 0 b).subarc S) (hR0 : R.run 0 = A.run 0) (hS0 : S.run 0 = B.run 0) (h0 : A.run 0 = B.run 0)
+    (hbeg : ∃ u ∈ Ioc (0 : ℝ) 1, ∃ v ∈ Ioc (0 : ℝ) 1, R.run '' Icc 0 u = S.run '' Icc 0 v) :
+    ∃ u ∈ Ioc (0 : ℝ) 1, ∃ v ∈ Ioc (0 : ℝ) 1, A.run '' Icc 0 u = B.run '' Icc 0 v := by
+  obtain ⟨p, q, hp, hpq, hq, hst, g, hg0, hgb, hgc, hgm, hgmap, _, hgim⟩ :=
+    piece_change hA hR le_rfl ha.1 ha.2 hpA
+  obtain ⟨p', q', hp', hpq', hq', hst', g', hg0', hgb', hgc', hgm', hgmap', _, hgim'⟩ :=
+    piece_change hB hS le_rfl hb.1 hb.2 hpB
+  have h01 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have hp0 : p = 0 := hR ⟨hp, hpq.le.trans hq⟩ h01 (hst.trans hR0.symm)
+  have hp0' : p' = 0 := hS ⟨hp', hpq'.le.trans hq'⟩ h01 (hst'.trans hS0.symm)
+  subst hp0 hp0'
+  obtain ⟨u, hu, v, hv, huv⟩ := hbeg
+  obtain ⟨τ, hτ0, _, hτc, hτm, hτmap, _, hτim⟩ :=
+    arc_change hR hS le_rfl hu.1.le hu.2 le_rfl hv.1.le hv.2 huv (hR0.trans (h0.trans hS0.symm))
+  set w := min u q with hw
+  have hw0 : 0 < w := lt_min hu.1 hpq
+  have hwI : w ∈ Icc (0 : ℝ) u := ⟨hw0.le, min_le_left _ _⟩
+  have h0I : (0 : ℝ) ∈ Icc (0 : ℝ) u := ⟨le_rfl, hu.1.le⟩
+  have hτw : 0 < τ w := hτ0 ▸ hτm h0I hwI hw0
+  set m := min (τ w) q' with hm
+  have hm0 : 0 < m := lt_min hτw hpq'
+  have himg : τ '' Icc 0 w = Icc 0 (τ w) := by
+    have hsub : Icc (0 : ℝ) w ⊆ Icc 0 u := Icc_subset_Icc_right hwI.2
+    have h := (hτc.mono hsub).image_Icc_of_monotoneOn hw0.le (hτm.monotoneOn.mono hsub)
+    rwa [hτ0] at h
+  have hmem : m ∈ τ '' Icc 0 w := himg ▸ ⟨hm0.le, min_le_left _ _⟩
+  obtain ⟨x, hx, ex⟩ := hmem
+  have hx0 : 0 < x := by
+    refine hx.1.lt_of_ne fun h => ?_
+    rw [← h, hτ0] at ex
+    exact hm0.ne ex
+  have hfin : R.run '' Icc 0 x = S.run '' Icc 0 m := ex ▸ hτim x ⟨hx.1, hx.2.trans hwI.2⟩
+  have hgimg : g '' Icc 0 a = Icc 0 q := by
+    have h := hgc.image_Icc_of_monotoneOn ha.1.le hgm.monotoneOn
+    rwa [hg0, hgb] at h
+  have hgimg' : g' '' Icc 0 b = Icc 0 q' := by
+    have h := hgc'.image_Icc_of_monotoneOn hb.1.le hgm'.monotoneOn
+    rwa [hg0', hgb'] at h
+  have hxq : x ∈ g '' Icc 0 a := hgimg ▸ ⟨hx.1, hx.2.trans (min_le_right _ _)⟩
+  have hmq : m ∈ g' '' Icc 0 b := hgimg' ▸ ⟨hm0.le, min_le_right _ _⟩
+  obtain ⟨x1, hx1, ex1⟩ := hxq
+  obtain ⟨y1, hy1, ey1⟩ := hmq
+  have hx10 : 0 < x1 := hx1.1.lt_of_ne fun h => by rw [← h, hg0] at ex1; exact hx0.ne ex1
+  have hy10 : 0 < y1 := hy1.1.lt_of_ne fun h => by rw [← h, hg0'] at ey1; exact hm0.ne ey1
+  refine ⟨x1, ⟨hx10, hx1.2.trans ha.2⟩, y1, ⟨hy10, hy1.2.trans hb.2⟩, ?_⟩
+  rw [hgim x1 hx1, hgim' y1 hy1, ex1, ey1, hfin]
+
 /-- **Nesting from pieces.** `A` and `B` run along arcs of the family `R`. The predicate `Q` says which members may be
 used at a point, and two members usable at one point do not branch. -/
 theorem nested_of_pieces {ι : Type*} (R : ι → Curve) (Q : Sph → ι → Prop) {A B : Curve} (hA : A.Simple)
