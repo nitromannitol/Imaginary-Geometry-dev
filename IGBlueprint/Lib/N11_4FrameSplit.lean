@@ -27,6 +27,8 @@ structure Changes {n : ℕ} (d : ChordData) (Q : Partition n) (φ : SphereMap) :
   inj : InjOn φ (fitDom Q)
   maps : MapsTo φ (fitDom Q) (closure half)
   boundary : ∀ w ∈ closure Q.common, w ∉ half → φ w ∉ half
+  int : MapsTo φ (fitInt Q) half
+  diff : ∀ z, pt z ∈ fitInt Q → DifferentiableAt ℂ (localCoord φ) z
 
 /-- The values on the line: the clauses of `Fit` about rails and readings. -/
 structure LineValues {n : ℕ} (d : ChordData) (Q : Partition n) (φ : SphereMap) : Prop where
@@ -56,7 +58,103 @@ theorem exists_fit {n N : ℕ} {B δ : ℝ} {d : ChordData} {Q : Partition n}
     rwa [e] at h
   have h0 : φ (pt 0) = pt 0 :=
     change_fixes hd he hcl zero_mem_closure_half (Or.inl h0c) hl R.launch
-  exact ⟨φ, ⟨he, hc, hi, hcl, hb⟩, fun L hp =>
+  exact ⟨φ, ⟨he, hc, hi, hcl, hb, hm, hdf⟩, fun L hp =>
+    ⟨he, hc, hi, hm, hdf, hb, h0, L.rail, L.reading, L.railReading, hp⟩⟩
+
+/-- The regions of the two chords at an arrival. The path drawn so far is two-sided, so neither chart
+is injective on its boundary. In place of that, a boundary point of the chord's chart which the
+alternative chart also reaches is approached inside the alternative region; the change of charts is
+then built in both directions. -/
+structure SlitRegions {n : ℕ} (d : ChordData) (Q : Partition n) : Prop where
+  near : ∀ q ∈ fitDom Q, ∀ᶠ z in 𝓝[half] q, Q.d.f z ∈ d.region
+  back : ∀ q ∈ fitDom Q, ∀ p ∈ closure half, d.f p = Q.d.f q →
+    ∀ᶠ z in 𝓝[half] p, d.f z ∈ Q.d.region
+  outside : ∀ w ∈ closure Q.common, w ∉ half → Q.d.f w ∉ d.region
+  launch : LocalAt d.region d.launch
+
+theorem good_differentiable {d : ChordData} (hd : d.good) {U : Region} :
+    ∀ z, pt z ∈ half ∩ d.f ⁻¹' U → DifferentiableAt ℂ (localCoord d.f) z := by
+  intro z hz
+  refine hd.2.1.1.2.2.2.2 z hz.1 fun h => ?_
+  exact N17_2Comp.pole_not_mem_half (h ▸ hd.2.2 (hd.2.1.1.2.2.1.mapsTo hz.1))
+
+/-- The change of charts of an arrival. -/
+theorem exists_change_two {n N : ℕ} {B δ : ℝ} {d : ChordData} {Q : Partition n}
+    (hQ : Partition.validW Q N B δ) (hd : d.good) (R : SlitRegions d Q) :
+    ∃ φ : SphereMap, EqOn (d.f ∘ φ) Q.d.f (fitDom Q) ∧ ContinuousOn φ (fitDom Q) ∧
+      InjOn φ (fitDom Q) ∧ MapsTo φ (fitInt Q) half ∧
+      (∀ z, pt z ∈ fitInt Q → DifferentiableAt ℂ (localCoord φ) z) ∧
+      (∀ w ∈ closure Q.common, w ∉ half → φ w ∉ half) ∧
+      MapsTo φ (fitDom Q) (closure half) := by
+  have ha : Q.d.good := hQ.1
+  have hhalf : IsOpen half := OnePoint.isOpenEmbedding_coe.isOpenMap _ N1_1.isOpen_H
+  have hEc : fitDom Q ⊆ closure half := fitDom_subset_closure hQ
+  obtain ⟨φ, hc, he, hm, hmS, hdf⟩ := chart_change hd.2.1 hd.2.2
+    (ha.2.1.2 : ContinuousOn Q.d.f (closure half)) (good_differentiable ha) hEc R.near
+  have he' : EqOn (d.f ∘ φ) Q.d.f (fitDom Q) := he.mono subset_union_left
+  have hback : ∀ p ∈ φ '' fitDom Q, ∀ᶠ z in 𝓝[half] p, d.f z ∈ Q.d.region := by
+    rintro _ ⟨q, hq, rfl⟩
+    exact R.back q hq _ (hmS hq) (he' hq)
+  obtain ⟨ψ, hc', he'', hm', -, -⟩ := chart_change ha.2.1 ha.2.2
+    (hd.2.1.2 : ContinuousOn d.f (closure half)) (good_differentiable hd)
+    (show φ '' fitDom Q ⊆ closure half from hmS.image_subset) hback
+  have hint : fitInt Q ⊆ half ∩ Q.d.f ⁻¹' d.region := by
+    intro q hq
+    have hqh := fitInt_subset_half hQ hq
+    refine ⟨hqh, ?_⟩
+    have h := R.near q (fitInt_subset_fitDom Q hq)
+    rw [hhalf.nhdsWithin_eq hqh] at h
+    exact h.self_of_nhds
+  have hleft : ∀ q ∈ fitDom Q, ψ (φ q) = q := by
+    intro q hq
+    set V : Set Sph := half ∩ Q.d.f ⁻¹' d.region with hV
+    have hid : ∀ z ∈ V, φ z ∈ half ∩ d.f ⁻¹' Q.d.region ∧ ψ (φ z) = z := by
+      intro z hz
+      have h1 : d.f (φ z) = Q.d.f z := he (Or.inr hz)
+      have h2 : φ z ∈ half ∩ d.f ⁻¹' Q.d.region := by
+        refine ⟨hm hz, ?_⟩
+        show d.f (φ z) ∈ Q.d.region
+        rw [h1]
+        exact ha.2.1.1.2.2.1.mapsTo hz.1
+      refine ⟨h2, ha.2.1.1.2.2.1.injOn (hm' h2) hz.1 ?_⟩
+      exact (he'' (Or.inr h2)).trans h1
+    have hne : (𝓝[V] q).NeBot := by
+      have : (𝓝[half] q).NeBot := mem_closure_iff_nhdsWithin_neBot.1 (hEc hq)
+      refine this.mono (le_inf nhdsWithin_le_nhds (le_principal_iff.2 ?_))
+      filter_upwards [R.near q hq, self_mem_nhdsWithin] with z hz hzh using ⟨hzh, hz⟩
+    have t1 : Tendsto φ (𝓝[V] q) (𝓝[φ '' fitDom Q ∪ (half ∩ d.f ⁻¹' Q.d.region)] (φ q)) :=
+      tendsto_nhdsWithin_iff.2 ⟨(hc q (Or.inl hq)).mono subset_union_right,
+        eventually_nhdsWithin_of_forall fun z hz => Or.inr (hid z hz).1⟩
+    have t2 : Tendsto (fun z => ψ (φ z)) (𝓝[V] q) (𝓝 (ψ (φ q))) :=
+      (hc' (φ q) (Or.inl (mem_image_of_mem _ hq))).tendsto.comp t1
+    have t3 : Tendsto (fun z => ψ (φ z)) (𝓝[V] q) (𝓝 q) :=
+      (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).congr'
+        (eventually_nhdsWithin_of_forall fun z hz => (hid z hz).2.symm)
+    exact tendsto_nhds_unique t2 t3
+  refine ⟨φ, he', hc.mono subset_union_left, ?_, hm.mono_left hint,
+    fun z hz => hdf z (hint hz), ?_, hmS⟩
+  · intro x hx y hy h
+    rw [← hleft x hx, ← hleft y hy, h]
+  · intro w hw hwh h
+    have hwd : w ∈ fitDom Q := Or.inl hw
+    refine R.outside w hw hwh ?_
+    rw [← he' hwd]
+    exact hd.2.1.1.2.2.1.mapsTo h
+
+theorem exists_fit_two {n N : ℕ} {B δ : ℝ} {d : ChordData} {Q : Partition n}
+    (hQ : Partition.validW Q N B δ) (hd : d.good) (R : SlitRegions d Q)
+    (hl : Q.d.launch = d.launch) :
+    ∃ φ : SphereMap, Changes d Q φ ∧ (LineValues d Q φ →
+      ((pole ∈ closure Q.common ∧ φ pole = pole) ∨
+        ∃ i, Q.inCap i pole ∧ (pull d Q φ).inCap i pole) → Fit d Q φ) := by
+  obtain ⟨φ, he, hc, hi, hm, hdf, hb, hcl⟩ := exists_change_two hQ hd R
+  have h0c : pt 0 ∈ closure Q.common := by
+    have h := core_mapsTo_closure hQ zero_mem_closure_half
+    have e : Q.core (pt 0) = pt 0 := hQ.2.2.2.2.1.1.2.1
+    rwa [e] at h
+  have h0 : φ (pt 0) = pt 0 :=
+    change_fixes hd he hcl zero_mem_closure_half (Or.inl h0c) hl R.launch
+  exact ⟨φ, ⟨he, hc, hi, hcl, hb, hm, hdf⟩, fun L hp =>
     ⟨he, hc, hi, hm, hdf, hb, h0, L.rail, L.reading, L.railReading, hp⟩⟩
 
 /-- **The pieces of the arrival geometry.** -/
@@ -81,7 +179,7 @@ def ArrivalPieces : Prop :=
             (∀ i, |level ((alt k).f (gate k i rCenter))| ≤ H)) ∧
           -- the chord
           (alt k).launch = (x.zoomed J κ).launch ∧
-          Regions (x.zoomed J κ) Q ∧
+          SlitRegions (x.zoomed J κ) Q ∧
           LocalAt (x.zoomed J κ).region (x.zoomed J κ).goal ∧
           pole ∈ closure Q.common ∧
           ∀ φ : SphereMap, Changes (x.zoomed J κ) Q φ →
@@ -102,7 +200,7 @@ theorem arrivalGeometry_of_pieces (h : ArrivalPieces) : ArrivalGeometry := by
     exact ok.goal
   have huniq : ∀ u ∈ closure half, (x.zoomed J κ).f u = (J.box κ).F.point → u = pole :=
     fun u hu e => chord_unique ok.good hg pole_mem_closure_half hu (e.trans hzg.symm)
-  obtain ⟨φ, hc, hfit⟩ := exists_fit hQ ok.good R hl
+  obtain ⟨φ, hc, hfit⟩ := exists_fit_two hQ ok.good R hl
   obtain ⟨hL, hsh⟩ := hφ φ hc
   have hfix : φ pole = pole :=
     change_fixes ok.good hc.agree hc.maps pole_mem_closure_half (Or.inl hpc)
