@@ -53,6 +53,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **`followsInside`** in the words of `79.1/FollowsInside.lean`; `second_line_with` carries a property of the second line from the reference to the field of the cut | `N79_1DkwIns` |
 | **`markov : QRoot.Markov p`, without hypotheses**, over your `79.1/DiscMarkov.lean` (`disc_markov`, `markov_of`; `cutMean` with the variance between two Green values) | `N79_1DkmDsc`, `N79_1DkmMea` |
 | **`n79_1_of_two`: the frozen text of the node** from `RemainderFull` for the second line and 78.2 | `N79_1DkmTop` |
+| **the contacts of the second line with the first: `lineOneArcT`, `touchOrderB`, `pocketUsual`, `pocketUsualLow`** in the words of `79.1/Line2Contacts.lean` | `N79_1DkxEnd` |
 | `tip_ne_mark`, `second_fresh_window`, `second_fresh_of_total` | `N79_1MkfFin`, `N79_1MkfFinSnd` |
 
 ## Section 80
@@ -86,10 +87,16 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **`node80_1`: 80.1 without hypotheses**; `allNodes`: 79.1, 80.1 to 80.5, 81.1, 81.2, 77.0, 77.1, 78.1 from `RemainderFullStep true` and `ExperimentsEndWell` | `N80_1ZEnd`, `N81_2Zjo` |
 | **`successMerged`: `success_merged` in its words of `E4Cross.lean`, without hypotheses** (its three definitions are repeated in `N78_MsmTxt` and give way to yours) | `N78_MsmArc` |
 | **`cell_positive`** in the words of `78.1/CellPositive.lean`, without other open statements | `N78_McpCel` |
+| **`pocket_reach`, `pocket_before`** in the words of `78.1/Pockets.lean` | `N78_MpqTop` |
+| **`lands_measurable`** in the words of `E4OneCut.lean` (`11819dae`); `flow_kernel_of_parts` (not needed any more) | `N78_MokLnd` |
+| `raySidesStep`, `contSidesStep`, `pathSidesStep`: three of the four steps under `linesValued_four`; `mergeTieStep_three`: the last one from three parts, in work here | `N78_Mvr`, `N78_MvcFin`, `N78_MvpFin`, `N78_MvmEnd` |
 | `linesValued_four`: `LinesValuedBank` from four steps (one seed line alone, the continuation, the line stopped at a cut, the point where the lines merge), each in work here; `followStep`, `cutSidesStep_of` | `N78_MvaAll`, `N78_MvkFin` |
 | **`nearOrd`: matching records near the gates with the same order of accesses give close laws, without hypotheses** | `N11_4RnfTop` |
 | **`redrawForK_one`: `RedrawFor AdmUsedK` from `MiddleTrimAtS .redraw` alone** | `N11_4RtmOne` |
 | **`FirstGatesF`: `TrimFirstGates` with the missing clauses on the alternative chord**; `trimFrames_of`, `middleTrimAtS_ofF`: the frames and `MiddleTrimAtS` from it, from five parts in work here and from `TrimChoice` | `N11_4TfgDefs`, `N11_4TfgRoot` |
+| **`trimChoice`: `TrimChoice κ` for every shape, without hypotheses**; `middleTrimAtS_of_gates` | `N11_4TchFin` |
+| two of the five parts of the frames: `liftStep`, `coreStep`; `middleTrimAtS_rest` | `N11_4Tfb` |
+| **the start and the end of a side, both walks, without hypotheses (`depPart`, `arrPart`); `walkFor_of_mid`: `WalkFor AdmUsedK` from the middle of a side alone** | `N11_4ScaFin`, `N11_4SdvAll` |
 | for the sides, their end: `envStep`, `offStep`, `seeStepR`, `detStep`, `codeStepB`; `okStepV`, `arrPart_of_good`; `goodStepW_last` leaves one step (the law after the gate) | `N11_4SdoOkv`, `N11_4SgeRoot`, `N11_4SgsTop`, `N11_4SgdTop`, `N11_4SgcAll` |
 | for the sides, their start: `frontStep`, `lineStep`, `compareStep`; `depPart_of_carry` leaves one step | `N11_4SpfFin`, `N11_4SdpOne` |
 | for the sides, their middle: `pairStep` | `N11_4SprTop` |
