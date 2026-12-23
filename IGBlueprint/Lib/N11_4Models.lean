@@ -14,7 +14,12 @@ S1 to S3 and, beyond `Labels.valid`:
 * `Clear`: below the level where the first of them opens out, the closed patches of a middle tube and
   of a shield tube, and of the two shield tubes, are apart;
 * `Routed`: whatever crossings are recorded, the middle and the two shields of a declared triple have
-  buffered simple routes to the end, apart from one another and from the other crossings.
+  buffered simple routes to the end, apart from one another and from the other crossings;
+* `Central`: the central arcs of the chords which use a label, out to `20L` towards the center, lie in
+  a compact family of simple arcs off the tube of the label; the families of a declared triple are
+  apart from one another and from one another's tubes. These are the inputs of the paper's paragraph
+  on the common Lebesgue number. The uniform rectangles of 11.1 and 11.3 are NOT clauses here: they have to be
+  built from these clauses, inside the factor statements, and that is not proved.
 
 Offsets are measured towards the exterior: a middle at `aL`, the shields at `max a b · L`.
 Not here, because the frozen definitions have it: boxes within `L/2` (`ArcLabel.valid`), the chords
@@ -80,7 +85,46 @@ def Routed (e : End) (δ s t : ℝ) (X : ArcLabel) (FX : BoxData) (Y : Side → 
         meetAtEnd e (movedTo e t (q i)) (movedTo e t (q j)) ∧
         Disjoint (movedTo e t (q i)).trace (movedTo e t (y j)).trace
 
-/-- What the labels of one end give the factor statements. -/
+/-- The central part of a chord which uses `A`: from its hit of `v` to the other end. -/
+def centralPart (A : ArcLabel) (e : End) (c : Curve) : Curve := A.B.fromV (e.outward c)
+
+/-- `c`, until it has left the levels within `n` of the center for good, lies in `K`. -/
+def startIn (K : Set Curve) (e : End) (n : ℝ) (c : Curve) : Prop :=
+  ∃ t ∈ unitInterval, c.part 0 t ∈ K ∧ ∀ u ∈ Icc t 1, c.run u ∉ e.near (-n)
+
+/-- The curve `c` misses the closed patches of `T` moved by `s`, except the first `k₀` and the last. -/
+def OffTube (e : End) (s : ℝ) (T : Tube) (k₀ : ℕ) (c : Curve) : Prop :=
+  ∀ k, k₀ ≤ k → k + 1 < T.n → Disjoint (closure (patchAt e s T k)) c.trace
+
+/-- The chord `c` can use the label `A`. -/
+def Uses (A : ArcLabel) (e : End) (c : Curve) : Prop :=
+  halfChord c ∧ c.Simple ∧ A.uses e false c
+
+/-- The central arcs: compactness and separation. Everything is asked of ALL members of the compact
+families, so that the margins are uniform. -/
+structure Central (A : Labels) (p : Profile) (e : End) (L σ : ℝ)
+    (midK : Fin A.m → Set Curve) (edgeK : Fin A.w → Side → Set Curve) : Prop where
+  pos : 0 < σ
+  midArc : ∀ i c, Uses (A.mid i) e c → startIn (midK i) e (20 * L) (centralPart (A.mid i) e c)
+  edgeArc : ∀ j s, e.wallValue (p.wall s) ≠ 0 → ∀ c, Uses (A.edge j s) e c →
+    startIn (edgeK j s) e (20 * L) (centralPart (A.edge j s) e c)
+  midCompact : ∀ i, compactCurves (midK i) ∧ ∀ c ∈ midK i, c.Simple ∧ c.trace ⊆ half ∧
+    OffTube e 0 (A.mid i).broad 1 c ∧ OffTube e 0 (A.mid i).longer 1 c
+  edgeCompact : ∀ j s, e.wallValue (p.wall s) ≠ 0 → compactCurves (edgeK j s) ∧
+    ∀ c ∈ edgeK j s, c.Simple ∧ WallShape p e s c ∧ OffTube e 0 (A.edge j s).broad 1 c
+  -- in the frame of the shields: the middle is moved by `a * L - max a b * L`
+  mixed : ∀ i h j a b, A.fits i h j a b → ∀ s, e.wallValue (p.wall s) ≠ 0 →
+    ∀ x ∈ midK i, ∀ y ∈ edgeK h s,
+    let m := (a : ℝ) * L - ((max a b : ℕ) : ℝ) * L
+    separation (inBand (20 * L) (movedTo e m x)) (inBand (20 * L) y) σ ∧
+    OffTube e 0 (A.edge h s).broad 0 (movedTo e m x) ∧
+    OffTube e m (A.mid i).broad 0 y ∧ OffTube e m (A.mid i).longer 0 y
+  shields : ∀ i h j a b, A.fits i h j a b → ∀ s s', s ≠ s' →
+    e.wallValue (p.wall s) ≠ 0 → e.wallValue (p.wall s') ≠ 0 →
+    ∀ y ∈ edgeK h s, ∀ y' ∈ edgeK h s',
+    separation (inBand (20 * L) y) (inBand (20 * L) y') σ ∧ OffTube e 0 (A.edge h s').broad 0 y
+
+/-- What the labels of one end give the factor statements, besides `Central`. -/
 structure Models (A : Labels) (p : Profile) (e : End) (L : ℝ) (N : ℕ) (H δ : ℝ)
     (mid : Fin A.m → BoxData) (edge : Fin A.w → Side → BoxData) : Prop where
   pos : 0 < δ
@@ -103,12 +147,13 @@ structure Models (A : Labels) (p : Profile) (e : End) (L : ℝ) (N : ℕ) (H δ 
 
 /-- The labels of one end have such models. -/
 def Modelled (A : Labels) (p : Profile) (e : End) (L : ℝ) : Prop :=
-  ∃ (N : ℕ) (H δ : ℝ) (mid : Fin A.m → BoxData) (edge : Fin A.w → Side → BoxData),
-    Models A p e L N H δ mid edge
+  ∃ (N : ℕ) (H δ σ : ℝ) (mid : Fin A.m → BoxData) (edge : Fin A.w → Side → BoxData)
+    (midK : Fin A.m → Set Curve) (edgeK : Fin A.w → Side → Set Curve),
+    Models A p e L N H δ mid edge ∧ Central A p e L σ midK edgeK
 
 theorem Modelled.boxed {A : Labels} {p : Profile} {e : End} {L : ℝ} (h : Modelled A p e L) :
     ∃ N H, Boxed A p e L N H := by
-  obtain ⟨N, H, δ, mid, edge, m⟩ := h
+  obtain ⟨N, H, δ, _, mid, edge, _, _, m, _⟩ := h
   exact ⟨N, H, fun i => ⟨_, m.midBox i⟩, fun j s hs => ⟨_, m.edgeBox j s hs⟩, m.apart⟩
 
 /-! ### The clause `Through` can be supplied -/
