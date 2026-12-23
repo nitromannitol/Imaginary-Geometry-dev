@@ -3,6 +3,7 @@ import IGBlueprint.QScratch.HeldRoot
 import IGBlueprint.QScratch.MeansMeas
 import IGBlueprint.Lib.N11_1RepConvWord
 import IGBlueprint.Lib.N4_1CorrA
+import IGBlueprint.Lib.N42_1JoinGeometry
 import IGBlueprint.Lib.N79_1Standard
 import InteractingSLE.Spec.Exist.Param12LimitGiry
 import InteractingSLE.Foundations.Measure.AnalyticUniversal
@@ -111,12 +112,12 @@ theorem flowPart_unique (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curv
   sorry
 
 /-- The moving crossing passes through a fixed point of the strip only where the held crossing and its shift
-meet, and it misses a fixed point outside the region. -/
+meet, and it misses a fixed point off the closed region. -/
 theorem flowPart_misses (hp : p.good) (I : AnnularCut) (hI : I.marked) (second : Bool) (A : Curve)
     (hA : HeldPath I A second) (ν : Measure Curve) [IsProbabilityMeasure ν] (h : FlowPart I p A second ν) :
     (∀ ζ ∈ I.openStrip, ∀ᵐ B ∂ν, pt ζ ∈ B.trace → pt ζ ∈ A.trace ∧
       pt (ζ - (if second then 1 else -1) * (fullTurn * Complex.I)) ∈ A.trace) ∧
-    (∀ x ∉ I.region, x ∉ I.fill → ∀ᵐ B ∂ν, x ∉ inRegion I B) := by
+    (∀ x ∉ closure I.region, x ∉ I.fill → ∀ᵐ B ∂ν, x ∉ inRegion I B) := by
   sorry
 
 theorem pair_harmonic (hp : p.good) (I : AnnularCut) (hI : I.marked) (X : DirectedPair) (hX : I.ordered X)
@@ -268,6 +269,80 @@ theorem held_through (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : 
       ((pr x.full j).through {A.start}).trace ∩ x.data.region ⊆ A.trace := by
   sorry
 
+/-- Either path leaves the region of the observation where it joins its observed line. -/
+theorem line_exit {e : Exp} {δ : Decor} {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ)
+    (hM : (obs e δ x γ).good) (j : Bool) :
+    (pr x j).run ((pr x j).firstTime (frontier (obs e δ x γ).region)) ∈ (line e x γ j).trace := by
+  obtain ⟨hp1, hp2, -, -, -, -, hj⟩ := hB
+  obtain ⟨-, -, -, -, -, -, -, htr, -, -, -, hU, -⟩ := hj j
+  have h0 : (pr x j).run 0 = pt 0 := by
+    cases j
+    exacts [hp1.1, hp2.1]
+  set a := aux e x γ j with ha
+  set z := a.finish with hz
+  set τ := (pr x j).firstTime {z} with hτ
+  have harr : arrive e x γ j = τ := rfl
+  rw [harr] at hU
+  have hline : line e x γ j = a.join ((pr x j).part τ 1) := rfl
+  set U : Set Sph := (obs e δ x γ).region with hUdef
+  have hU' : (pr x j).run '' Ico 0 τ ⊆ U := hU
+  have hcont := IGBlueprint.Lib.N17_2Window.continuous_run (pr x j)
+  have hS : IsClosed {t : ℝ | t ∈ unitInterval ∧ (pr x j).run t ∈ ({z} : Set Sph)} :=
+    isClosed_Icc.inter (isClosed_singleton.preimage hcont)
+  have hSne : {t : ℝ | t ∈ unitInterval ∧ (pr x j).run t ∈ ({z} : Set Sph)}.Nonempty := by
+    obtain ⟨t, ht, h⟩ := htr
+    exact ⟨t, ht, h⟩
+  have hbdd : BddBelow {t : ℝ | t ∈ unitInterval ∧ (pr x j).run t ∈ ({z} : Set Sph)} :=
+    ⟨0, fun t ht => ht.1.1⟩
+  have hτS : τ ∈ {t : ℝ | t ∈ unitInterval ∧ (pr x j).run t ∈ ({z} : Set Sph)} := by
+    have h := hS.csInf_mem hSne hbdd
+    have : τ = sInf {t : ℝ | t ∈ unitInterval ∧ (pr x j).run t ∈ ({z} : Set Sph)} := by
+      refine (csInf_insert hbdd hSne).trans ?_
+      exact inf_eq_right.2 h.1.2
+    rwa [this]
+  have hrτ : (pr x j).run τ = z := hτS.2
+  have hpaths : z ∈ (line e x γ j).trace := by
+    rw [hline, IGBlueprint.Lib.N42_1JoinGeometry.trace_join]
+    · exact Or.inl ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩
+    · rw [IGBlueprint.Lib.N1_1J.part_start, hrτ]
+  have hzU : z ∉ U := fun h => by
+    refine connectedComponentIn_subset _ _ h ?_
+    cases j
+    exacts [Or.inl hpaths, Or.inr hpaths]
+  have h0U : pt 0 ∈ U := by
+    have hu := hM.2.2.2.1.1
+    have h0 : pt 0 ∈ disc := ⟨0, Metric.mem_ball_self one_pos, rfl⟩
+    have := hu.2.2.1.mapsTo h0
+    rwa [hM.2.2.1] at this
+  have hUo : IsOpen U := by
+    have : LocallyConnectedSpace Sph := inferInstance
+    have hc : IsClosed ((obs e δ x γ).paths.1.trace ∪ (obs e δ x γ).paths.2.trace) :=
+      ((isCompact_Icc.image (IGBlueprint.Lib.N17_2Window.continuous_run _)).union
+        (isCompact_Icc.image (IGBlueprint.Lib.N17_2Window.continuous_run _))).isClosed
+    exact hc.isOpen_compl.connectedComponentIn
+  have hτ0 : 0 < τ := by
+    refine lt_of_le_of_ne hτS.1.1 fun h => hzU ?_
+    rw [← hrτ, ← h, h0]
+    exact h0U
+  have hcl : z ∈ closure U := by
+    rw [← hrτ]
+    have hm : τ ∈ closure (Ico 0 τ) := by
+      rw [closure_Ico hτ0.ne]
+      exact ⟨hτ0.le, le_rfl⟩
+    exact closure_mono hU' (image_closure_subset_closure_image hcont ⟨τ, hm, rfl⟩)
+  have hzf : z ∈ frontier U := by
+    rw [hUo.frontier_eq]
+    exact ⟨hcl, hzU⟩
+  have hF : (pr x j).firstTime (frontier U) = τ := by
+    refine IsLeast.csInf_eq ⟨Or.inr ⟨hτS.1, hrτ ▸ hzf⟩, ?_⟩
+    rintro t (rfl | ⟨ht, hf⟩)
+    · exact hτS.1.2
+    · by_contra hlt
+      rw [hUo.frontier_eq] at hf
+      exact hf.2 (hU' ⟨t, ⟨ht.1, not_le.1 hlt⟩, rfl⟩)
+  rw [hF, hrτ]
+  exact hpaths
+
 /-- The second path leaves the region of the observation on its own outer line (for the first path this is a clause of
 the good cut). -/
 theorem held_exit_snd (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
@@ -276,7 +351,24 @@ theorem held_exit_snd (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu :
     ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true →
       let x := S.trial δ u D ω
       x.full.2.run (x.full.2.firstTime (frontier x.data.outer.region)) ∈ x.data.outer.paths.2.trace := by
-  sorry
+  filter_upwards [goodOn_of_trueData p P hp hP δ ht J hJ e S] with ω hG htst
+  have hS : Succeeds e δ u D (S.X ω) (S.Γ ω) := (trial_test _ _ _ _ _ _).1 htst
+  have h := line_exit hS.1 (hG hS.1).1 true
+  set x := S.X ω with hx
+  set γ := S.Γ ω with hγ
+  set k := cutLevel u D (obs e δ x γ) with hk
+  have hT : S.trial δ u D ω = goodTrial e δ (cut (obs e δ x γ) x (u - (k : ℝ))) x γ (S.U ω) := by
+    change trialMap e δ u D x γ (S.U ω) = _
+    unfold trialMap; rw [dif_pos hS]
+  obtain ⟨-, ⟨-, -, hex, -⟩, -⟩ := (hS.2 : DeepCut u D (obs e δ x γ) x k)
+  set I := cut (obs e δ x γ) x (u - (k : ℝ)) with hI
+  obtain ⟨hIo, -⟩ : cutProp (obs e δ x γ) x (u - (k : ℝ)) I := Classical.epsilon_spec hex
+  change (S.trial δ u D ω).full.2.run ((S.trial δ u D ω).full.2.firstTime
+    (frontier (S.trial δ u D ω).data.outer.region)) ∈ (S.trial δ u D ω).data.outer.paths.2.trace
+  rw [hT]
+  change x.2.run (x.2.firstTime (frontier I.outer.region)) ∈ I.outer.paths.2.trace
+  rw [hIo]
+  exact h
 
 /-- The crossing of the first path of a success ends on the first outer line. -/
 theorem trial_exit_fst (e : Exp) (δ : Decor) (u D : ℝ) (x : DirectedPair) (γ : Ray × Ray) (v : ℝ)
@@ -386,6 +478,15 @@ theorem held_diff (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Sin
       LocallyIntegrable (fun x =>
         heldValue p (S.trial δ u D ω).data (pr (S.trial δ u D ω).crossing j) (!j) x -
         heldValue p (S.trial δ u D ω).data (pr (S.trial δ u D ω).crossing (!j)) j x) := by
+  sorry
+
+/-- The two crossings of a success end at different points: the receivers lie on different observed lines. -/
+theorem held_ends (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) :
+    ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true →
+      let x := S.trial δ u D ω
+      x.data.logPoint (value x.crossing.1.finish) ≠ x.data.logPoint (value x.crossing.2.finish) := by
   sorry
 
 /-- The held mean of a success is integrable near the stub. -/
