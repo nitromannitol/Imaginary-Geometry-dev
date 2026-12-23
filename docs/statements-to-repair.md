@@ -3,7 +3,7 @@
 These statements were found defective by a statement audit. They are not proved, and they
 should not be read as theorems of the paper until they are repaired.
 
-- **REPAIR** (24): the statement as written has to be changed.
+- **REPAIR** (28): the statement as written has to be changed.
 - **CHECK_SCOPE** (7): the statement asks for more than the source seems to give; its scope has to be checked.
 
 "Resting on it" lists the nodes that use the statement, directly or through other nodes not yet proved.
@@ -15,14 +15,6 @@ should not be read as theorems of the paper until they are repaired.
 `IGBlueprint.n10_10` in `IGBlueprint/S10Cuts.lean`
 
 In the fourth clause, for `full = false`, the mask of the visible tests is asked to be almost everywhere equal to a measurable map, but nothing says that `T.accept` is a Borel set. The counterexample is an argument on paper.
-
-Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
-
-### 11.3 Cutting an active terminal arc in either direction
-
-`IGBlueprint.n11_3` in `IGBlueprint/S11Box.lean`
-
-In the departures half, `BoxData.valid` asks only that the auxiliary point lies in the area of the box, so it may lie on the crosscut `F.box.w` itself; then no record is admitted and the conclusion fails. The counterexample is an argument on paper; the arrivals half is proved as written.
 
 Resting on it: 11.4, 12.2, 13.5, 14.1, 14.4.
 
@@ -42,6 +34,30 @@ The raw remainder can split an inseparable null pair, and changing `chosen` alon
 
 Resting on it: 29.10, 46.3, 53.1, 53.2, 53.3, 53.4, 53.5, 55.1, 56.1, 56.2, 56.4, 56.5, 56.6, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.0, 72.1, 72.3, 72.4, 72.5, 72.6, 72.7, 72.8, 72.9, 74.3, 76.6, 76.7, 76.8.
 
+### 47.3 Continuations from late comparison tips
+
+`IGBlueprint.n47_3` in `IGBlueprint/S47Tips.lean`
+
+`HitProgram.retains` asks that the curve `Z` be simple, but a program with one test and no last angle can end at time zero; then `Z` is a single point and `Z.Simple` is false. The main step of the counterexample is checked in Lean; that the event has positive probability is an argument on paper.
+
+Resting on it: 29.10, 47.4, 48.5, 50.1, 53.1, 53.2, 53.3, 53.4, 53.5, 55.1, 56.1, 56.2, 56.4, 56.5, 56.6, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 59.1, 60.3, 60.4, 63.5, 64.2, 64.4, 64.5, 64.6, 64.7, 64.8, 65.1, 65.2, 65.3, 65.4, 66.1, 66.2, 66.3, 67.1, 67.2, 68.1, 68.2, 68.3, 68.4, 69.1, 69.2, 69.3, 69.4, 70.1, 70.2, 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.0, 72.1, 72.2, 72.3, 72.4, 72.5, 72.6, 72.7, 72.8, 72.9, 72.11, 74.3, 76.6, 76.7, 76.8.
+
+### 51.4 Germ of the target for branchable profiles
+
+`IGBlueprint.n51_4` in `IGBlueprint/S57Rooted.lean`
+
+`Fusion.targetGerm` compares the two banks outside a ball of radius `r`, but takes one ball in the physical half-plane and the other in the chart of the cut, so the first exits differ. This is an argument on paper.
+
+Resting on it: 29.10, 48.5, 50.1, 53.1, 53.2, 53.3, 53.4, 53.5, 55.1, 56.1, 56.2, 56.4, 56.5, 56.6, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 57.2, 62.1, 62.2, 62.3, 62.5, 62.6, 62.7, 63.3, 63.4, 63.5, 63.6, 63.7, 63.8, 63.9, 64.3, 64.4, 64.5, 64.6, 64.7, 64.8, 65.1, 65.2, 65.3, 65.4, 66.1, 66.2, 66.3, 67.1, 67.2, 68.1, 68.2, 68.3, 68.4, 69.1, 69.2, 69.3, 69.4, 70.1, 70.2, 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.0, 72.1, 72.2, 72.3, 72.4, 72.5, 72.6, 72.7, 72.8, 72.9, 72.11, 74.3, 76.6, 76.7, 76.8.
+
+### 70.1 Marked physical walks assembled across copies
+
+`IGBlueprint.n70_1` in `IGBlueprint/S70Range.lean`
+
+`HitProgram.limitAlong` asks for a simple curve in the disk, but for 4 < κ < 6 a program can return to the same point of the circle, and only its lift is simple. This is an argument on paper.
+
+Resting on it: 70.2, 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.1, 72.9.
+
 ### 71.1 Proper and plane duality, filling and reversal
 
 `IGBlueprint.n71_1` in `IGBlueprint/S71Summary.lean`
@@ -49,6 +65,14 @@ Resting on it: 29.10, 46.3, 53.1, 53.2, 53.3, 53.4, 53.5, 55.1, 56.1, 56.2, 56.4
 The combined statement includes both the impossible `lowerProper` source identity and the reversed stopped order.
 
 Resting on it: 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.1, 72.9.
+
+### 71.3 Opposite side and zero letter at six
+
+`IGBlueprint.n71_3` in `IGBlueprint/S71Summary.lean`
+
+`oppositeBank` takes the right bank and the left bank shifted by one turn, which are more than a full turn apart; the opposite band lies between the left bank and the right bank shifted by one turn. This is checked in Lean, except that a line does not meet its own translate near the target.
+
+Resting on it: none.
 
 ### 72.0 Conical bank germs without fusion
 
@@ -81,6 +105,14 @@ Resting on it: 72.0, 72.1, 72.5, 72.6, 72.7, 72.8, 72.9, 72.11.
 No law on the full space of evaluation functions makes the coordinate process a Brownian motion with almost surely continuous paths.
 
 Resting on it: 29.10, 74.0, 74.2, 74.3, 75.1, 76.2, 76.3, 76.4, 76.5, 76.6, 76.7, 76.8, 76.9, 76.10, 77.0, 77.1, 81.1, 81.2, 81.3.
+
+### 76.8 Failure of whole-plane reversal above eight
+
+`IGBlueprint.n76_8` in `IGBlueprint/S76Limit.lean`
+
+The third clause compares the two walls in the logarithmic plane, where reversal changes the sign of the sum of their heights at the unit circle, while the normalization of the field chooses the sheet; the means then differ. This is an argument on paper.
+
+Resting on it: none.
 
 ### 76.9 Sign of the logarithmic singularity
 
