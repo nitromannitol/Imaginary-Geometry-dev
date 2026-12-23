@@ -19,11 +19,13 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped unitInterval
 open IGBlueprint IGBlueprint.Lib
 
-/-- The comparison of a record `z` with the chord `d` of the path. -/
+/-- The comparison of a record `z` with the chord `d` of the path, whose own core and gates are
+`core₀` and `gate₀`: the two charts agree only on the common region, in different coordinates. -/
 def midCmp (alt : (ℝ × ℝ) × Key → ChordData) (core : (ℝ × ℝ) × Key → SphereMap)
     (gate : (ℝ × ℝ) × Key → Fin 3 → Gate) (S : (ℝ × ℝ) × Key → PrefixStop)
-    (keep : (ℝ × ℝ) × Key → Set Curve) (z : (ℝ × ℝ) × Key) (d : ChordData) : Comparison 3 :=
-  ⟨fun t => ⟨bif t then alt z else d, core z, gate z⟩, S z, keep z⟩
+    (keep : (ℝ × ℝ) × Key → Set Curve) (z : (ℝ × ℝ) × Key) (d : ChordData)
+    (core₀ : SphereMap) (gate₀ : Fin 3 → Gate) : Comparison 3 :=
+  ⟨fun t => bif t then ⟨alt z, core z, gate z⟩ else ⟨d, core₀, gate₀⟩, S z, keep z⟩
 
 /-- The chords kept: the stopped arc passes the test of the statement and the one of the design. -/
 def midKept (J₀ J₁ : Junction) (κ : Shape) (E : Set (((ℝ × ℝ) × Key) × Curve)) :
@@ -39,13 +41,14 @@ def MiddleDesign : Prop :=
         ∃ (alt : (ℝ × ℝ) × Key → ChordData) (core : (ℝ × ℝ) × Key → SphereMap)
           (gate : (ℝ × ℝ) × Key → Fin 3 → Gate) (S : (ℝ × ℝ) × Key → PrefixStop)
           (keep : (ℝ × ℝ) × Key → Set Curve) (place : (ℝ × ℝ) × Key × Key → Fin 3 → ℂ → Sph)
+          (core₀ : MidChord → SphereMap) (gate₀ : MidChord → Fin 3 → Gate)
           (into out g : ((ℝ × ℝ) × Key) × Curve → Curve)
           (E T : Set (((ℝ × ℝ) × Key) × Curve)),
           Measurable alt ∧ Measurable into ∧ Measurable out ∧ Measurable g ∧
           MeasurableSet E ∧ MeasurableSet T ∧
           (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
             let z := x.record J₀ κ
-            let C := midCmp alt core gate S keep z x.d
+            let C := midCmp alt core gate S keep z x.d (core₀ x) (gate₀ x)
             (∀ c, g (z, c) = (C.A true).read C.S c ∧
               ((z, c) ∈ T ↔ (C.A true).confined C.S c ∧ (C.A true).read C.S c ∈ C.keep)) ∧
             Comparison.validW C N B δ ∧
@@ -55,21 +58,25 @@ def MiddleDesign : Prop :=
               let c := m.map (InverseOn P.d.f (closure half))
               P.confined C.S c ∧ P.read C.S c ∈ C.keep ∧ P.physical (P.read C.S c) = m) ∧
             (∀ a, (z, a) ∈ E → out (z, into (z, a)) = a) ∧
+            Measurable ((C.A false).read C.S) ∧
+            MeasurableSet {c | (C.A false).confined C.S c} ∧
             ∀ k, ordinary k → ∀ᵐ c ∂chordal k x.d.w,
-              ((z, c) ∈ T ↔ (z, c.map x.d.f) ∈ midKept J₀ J₁ κ E) ∧
-              ((z, c) ∈ T → g (z, c) = into (z, midRead J₁ κ (z, c.map x.d.f)))) ∧
+              ((C.A false).confined C.S c ∧ (C.A false).read C.S c ∈ C.keep ↔
+                (z, c.map x.d.f) ∈ midKept J₀ J₁ κ E) ∧
+              ((C.A false).confined C.S c → (C.A false).read C.S c ∈ C.keep →
+                (C.A false).read C.S c = into (z, midRead J₁ κ (z, c.map x.d.f)))) ∧
           ∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
             x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, x.d.agrees y.d Z →
               (alt (x.record J₀ κ)).agrees (alt (y.record J₀ κ)) Z
 
 theorem middleStmt_of_design (h : MiddleDesign) : MiddleStmt := by
   intro J₀ J₁ hE κ hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
-  obtain ⟨N, B, δ, hB, hδ, alt, core, gate, S, keep, place, into, out, g, E, T, halt, hinto, hout,
-    hgm, hEm, hTm, hx, hloc⟩ := h J₀ J₁ hE κ hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
+  obtain ⟨N, B, δ, hB, hδ, alt, core, gate, S, keep, place, core₀, gate₀, into, out, g, E, T,
+    halt, hinto, hout, hgm, hEm, hTm, hx, hloc⟩ := h J₀ J₁ hE κ hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   have hJ₀ := hE.ok₀
   have hJ₁ := hE.ok₁
   have hF := (box_valid hJ₁ hκ₁).1
-  refine ⟨N, B, δ, hB, hδ, fun x => midCmp alt core gate S keep (x.record J₀ κ) x.d, alt, place,
+  refine ⟨N, B, δ, hB, hδ, fun x => midCmp alt core gate S keep (x.record J₀ κ) x.d (core₀ x) (gate₀ x), alt, place,
     halt, fun k hk => ?_, fun x ok => ?_, fun x y hx' hy' hk Z hZ => hloc x y hx' hy' hk Z hZ⟩
   · have hs := N7_3Base.sampler_sampleStage
     have hw : Measurable fun z => (alt z).w :=
@@ -84,29 +91,35 @@ theorem middleStmt_of_design (h : MiddleDesign) : MiddleStmt := by
       midKept J₀ J₁ κ E, inferInstance, hinto.comp hrd, hout,
       (measurableSet_midTest hJ₀ hJ₁ hκ₀ hκ₁).inter (hrd hEm), fun x ok => ?_⟩
     intro z
-    obtain ⟨hgT, hv, hplace, harc, hback, hae⟩ := hx x ok
-    set C := midCmp alt core gate S keep z x.d with hC
+    obtain ⟨hgT, hv, hplace, harc, hback, hRm, hcm, hae⟩ := hx x ok
+    set C := midCmp alt core gate S keep z x.d (core₀ x) (gate₀ x) with hC
     have hgz : Measurable fun c => g (z, c) := hgm.comp measurable_prodMk_left
     have hBm : MeasurableSet {c | (z, c) ∈ T} := measurable_prodMk_left hTm
-    have hready : ∀ t, (C.A t).d.w.ready := fun t => (hv.2.2.2.1 t).1.1
-    have law : ∀ t, C.law k t =
-        ((chordal k (C.A t).d.w).restrict {c | (z, c) ∈ T}).map (fun c => g (z, c)) := by
-      intro t
-      have e1 : (C.A t).read C.S = fun c => g (z, c) := funext fun c => (hgT c).1.symm
-      have hkm : MeasurableSet C.keep := hv.2.1
-      have e2 : (fun c => g (z, c)) ⁻¹' C.keep ∩ {c | (C.A t).confined C.S c} =
+    have hready : (C.A true).d.w.ready := (hv.2.2.2.1 true).1.1
+    have hkm : MeasurableSet C.keep := hv.2.1
+    have law : C.law k true =
+        ((chordal k (C.A true).d.w).restrict {c | (z, c) ∈ T}).map (fun c => g (z, c)) := by
+      have e1 : (C.A true).read C.S = fun c => g (z, c) := funext fun c => (hgT c).1.symm
+      have e2 : (fun c => g (z, c)) ⁻¹' C.keep ∩ {c | (C.A true).confined C.S c} =
           {c | (z, c) ∈ T} := by
         ext c
         show g (z, c) ∈ C.keep ∧ (C.A true).confined C.S c ↔ (z, c) ∈ T
         rw [(hgT c).1, (hgT c).2, and_comm]
       unfold Comparison.law Partition.records
       rw [e1, Measure.restrict_map hgz hkm, Measure.restrict_restrict (hgz hkm), e2]
+    set R := (C.A false).read C.S with hR
+    set B₀' : Set Curve := R ⁻¹' C.keep ∩ {c | (C.A false).confined C.S c} with hB₀
+    have hB₀m : MeasurableSet B₀' := (hRm hkm).inter hcm
+    have law₀ : C.law k false = ((chordal k x.d.w).restrict B₀').map R := by
+      unfold Comparison.law Partition.records
+      rw [Measure.restrict_map hRm hkm, Measure.restrict_restrict (hRm hkm)]
+      rfl
     refine ⟨?_, ?_, fun m hm => ?_, fun m hm => ?_, ?_, fun m c hm hpre => ?_⟩
-    · rw [law true, Kernel.map_apply _ hgm, Kernel.restrict_apply, Kernel.prod_apply,
+    · rw [law, Kernel.map_apply _ hgm, Kernel.restrict_apply, Kernel.prod_apply,
         Kernel.id_apply, Measure.dirac_prod, Measure.restrict_map measurable_prodMk_left hTm,
         Measure.map_map hgm measurable_prodMk_left]
       have e3 : K z = chordal k (C.A true).d.w :=
-        N7_4.chordalCode_eq hk hs (hready true)
+        N7_4.chordalCode_eq hk hs hready
       rw [e3]
       rfl
     · have hcont : ContinuousOn x.d.f (closure half) := ok.good.2.1.2
@@ -119,21 +132,21 @@ theorem middleStmt_of_design (h : MiddleDesign) : MiddleStmt := by
         measurable_prodMk_left ((measurableSet_midTest hJ₀ hJ₁ hκ₀ hκ₁).inter (hrd hEm))
       have hlaw : x.d.law k = (chordal k x.d.w).map (hφ.mk _) :=
         Measure.map_congr hφ.ae_eq_mk
-      have hset : {c | (z, c) ∈ T} =ᵐ[chordal k x.d.w]
+      have hset : B₀' =ᵐ[chordal k x.d.w]
           (hφ.mk _ ⁻¹' {m | (z, m) ∈ midKept J₀ J₁ κ E} : Set Curve) := by
         refine eventuallyEq_set.2 ?_
         filter_upwards [hae k hk, hφ.ae_eq_mk] with c hc he
-        show (z, c) ∈ T ↔ (z, hφ.mk _ c) ∈ midKept J₀ J₁ κ E
-        rw [← he]
+        show R c ∈ C.keep ∧ (C.A false).confined C.S c ↔ (z, hφ.mk _ c) ∈ midKept J₀ J₁ κ E
+        rw [← he, and_comm]
         exact hc.1
-      rw [law false, hlaw, Measure.restrict_map hφ.measurable_mk hAm,
+      rw [law₀, hlaw, Measure.restrict_map hφ.measurable_mk hAm,
         Measure.map_map hψ hφ.measurable_mk, ← Measure.restrict_congr_set hset]
       refine Measure.map_congr ?_
-      filter_upwards [ae_restrict_mem hBm, ae_restrict_of_ae (hae k hk),
+      filter_upwards [ae_restrict_mem hB₀m, ae_restrict_of_ae (hae k hk),
         ae_restrict_of_ae hφ.ae_eq_mk] with c hc h1 h2
-      show g (z, c) = into (z, midRead J₁ κ (z, hφ.mk _ c))
+      show R c = into (z, midRead J₁ κ (z, hφ.mk _ c))
       rw [← h2]
-      exact h1.2 hc
+      exact h1.2 hc.2 hc.1
     · have h1 : midRead J₁ κ (z, m) = m := midRead_arc hF hm
       have h2 : (z, m) ∈ E := (harc m hm).1
       refine ⟨⟨midTest_of_arc hF ok.region hm, ?_⟩, ?_⟩
@@ -163,7 +176,7 @@ theorem middleStmt_of_design (h : MiddleDesign) : MiddleStmt := by
         exact (harc m hm).1
       · show into (z, midRead J₁ κ (z, c)) = into (z, midRead J₁ κ (z, m))
         rw [h1, h2]
-  · obtain ⟨-, hv, hplace, harc, -, -⟩ := hx x ok
+  · obtain ⟨-, hv, hplace, harc, -, -, -, -⟩ := hx x ok
     exact ⟨hv, rfl, rfl, hplace, fun m hm t => (harc m hm).2 t⟩
 
 end IGBlueprint.Lib.N11_4
