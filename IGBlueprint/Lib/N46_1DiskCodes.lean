@@ -38,7 +38,7 @@ def preCode (K : ℝ) (s : Side) (z : ℂ) (W O : Window) (g : HField) : Curve :
     (restrictField O (pullAdd hWin (affH z) (fun _ => 0) (-g)))
 
 /-- The pairs of codes of a family of windows. -/
-def codes (K : ℝ) (U : ℕ → Window × Window) (z : ℂ) (g : HField) : ℕ → Curve × Curve :=
+def chartCodeSeq (K : ℝ) (U : ℕ → Window × Window) (z : ℂ) (g : HField) : ℕ → Curve × Curve :=
   fun j => (preCode K .left z (U j).1 (U j).2 g, preCode K .right z (U j).1 (U j).2 g)
 
 private def baseH (z : ℂ) : ℂ := if z ∈ H then z else Complex.I
@@ -98,7 +98,7 @@ private theorem measurable_preCode (K : ℝ) (hK : 8 ≤ K) (s : Side) (W O : Wi
 
 private theorem measurable_codes (K : ℝ) (hK : 8 ≤ K) (U : ℕ → Window × Window)
     (hU : ∀ j, Pair H (U j) ∧ Complex.I ∈ points (U j).1) :
-    Measurable fun q : ℂ × HField => codes K U (baseH q.1) q.2 :=
+    Measurable fun q : ℂ × HField => chartCodeSeq K U (baseH q.1) q.2 :=
   measurable_pi_iff.2 fun j =>
     (measurable_preCode K hK .left _ _ (hU j).1 (hU j).2).prodMk
       (measurable_preCode K hK .right _ _ (hU j).1 (hU j).2)
@@ -203,7 +203,7 @@ private theorem map_subset_iff {z : ℂ} (hz : z ∈ H) (c L : Curve) :
   exact closure_minimal hsub hcl (denseRange_denseSeq unitInterval t)
 
 private theorem coded_iff (K : ℝ) (U : ℕ → Window × Window) {z : ℂ} (hz : z ∈ H) (g : HField) (c : Curve) :
-    CodedPicture K U z g c ↔ (z, c, codes K U z g) ∈ CodedSet := by
+    CodedPicture K U z g c ↔ (z, c, chartCodeSeq K U z g) ∈ CodedSet := by
   refine exists_congr fun L => exists_congr fun R => and_congr_right fun _ => ?_
   have h : ∀ (s : Side) (j : ℕ) (M : Curve),
       (chartCode K s z (U j).1 (U j).2 g).trace ⊆ M.trace ↔ ∀ n : ℕ,
@@ -275,7 +275,7 @@ private theorem coded_law (K : ℝ) (hK : 8 ≤ K)
   set S : Set (ℂ × HField) := {p | p.1 ∈ H → Coded K U p.1 p.2} with hS
   have hSm : NullMeasurableSet S ((P.map z).prod F) := by
     set Φ : ℂ × HField → ℂ × Curve × (ℕ → Curve × Curve) :=
-      fun p => (p.1, c p.2, codes K U (baseH p.1) p.2) with hΦ
+      fun p => (p.1, c p.2, chartCodeSeq K U (baseH p.1) p.2) with hΦ
     have hΦm : Measurable Φ :=
       measurable_fst.prodMk ((hc.comp measurable_snd).prodMk (measurable_codes K hK U hU))
     have h1 : NullMeasurableSet (Φ ⁻¹' CodedSet) ((P.map z).prod F) :=
@@ -294,7 +294,7 @@ private theorem coded_law (K : ℝ) (hK : 8 ≤ K)
     refine or_congr_right' fun hn => ?_
     have hw : p.1 ∈ H := not_not.1 hn
     have hb' : baseH p.1 = p.1 := if_pos hw
-    change (p.1, c p.2, codes K U (baseH p.1) p.2) ∈ CodedSet ↔ Coded K U p.1 p.2
+    change (p.1, c p.2, chartCodeSeq K U (baseH p.1) p.2) ∈ CodedSet ↔ Coded K U p.1 p.2
     rw [hb', hp.2, ← coded_iff K U hw]
     exact ⟨fun h => ⟨hp.1, h⟩, fun h => h.2⟩
   have h := ae_of_indep P z g hz hg hind S (hlaw.symm ▸ hSm) (fun w => by
