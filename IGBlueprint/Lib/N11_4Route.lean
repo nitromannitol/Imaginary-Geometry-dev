@@ -8,7 +8,7 @@ import IGBlueprint.Lib.N31_6
 
 In a box whose chart is an open embedding of the plane, let `α` run from the end to the box without
 meeting the exterior side.  Every point of `v` with `|im| ≤ 1/2` is joined to the first entry of `α` into
-the square `re ∈ [-1,2]`, `|im| ≤ 1` by a path inside the square which meets a crossing in the middle half
+the square `re ∈ [-1,1]`, `|im| ≤ 1` by a path inside the square which meets a crossing in the middle half
 only at its start.  The path followed by `α` backwards is a route; it follows every tube which `α` follows,
 with a margin which does not depend on the starting point.
 -/
@@ -27,7 +27,7 @@ attribute [local instance] IGBlueprint.Lib.CurveBorel.sphMetric
 local notation "I" => unitInterval
 
 /-- The part of the box in which the connectors run. -/
-def square : Set ℂ := {z | z.re ∈ Icc (-1) 2 ∧ |z.im| ≤ 1}
+def square : Set ℂ := {z | z.re ∈ Icc (-1) 1 ∧ |z.im| ≤ 1}
 
 theorem square_compact : IsCompact square := by
   refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
@@ -35,7 +35,7 @@ theorem square_compact : IsCompact square := by
       (isClosed_le (continuous_abs.comp Complex.continuous_im) continuous_const)
   · refine (Metric.isBounded_closedBall (x := (0 : ℂ)) (r := 3)).subset fun z hz => ?_
     rw [Metric.mem_closedBall, dist_zero_right]
-    have h1 : |z.re| ≤ 2 := abs_le.2 ⟨by linarith [hz.1.1], hz.1.2⟩
+    have h1 : |z.re| ≤ 1 := abs_le.2 ⟨hz.1.1, hz.1.2⟩
     linarith [Complex.norm_le_abs_re_add_abs_im z, hz.2]
 
 theorem square_frame : square ⊆ EndBox.frame := by
@@ -205,7 +205,7 @@ theorem exists_connector {y₀ : ℝ} (hy : |y₀| ≤ 1 / 2) {p : ℂ} (hp : p 
         rw [(h3 1 (by norm_num)).1]; ring
       · exact (h3 1 (by norm_num)).2
     · have := hpos x hx
-      exact ⟨⟨this.1, by change X x ≤ 2; linarith [this.2.1]⟩, this.2.2.1⟩
+      exact ⟨⟨this.1, by change X x ≤ 1; linarith [this.2.1]⟩, this.2.2.1⟩
 
 /-- The route through the square and back along `α`. -/
 theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.valid)
@@ -304,12 +304,12 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
     rw [not_or] at h
     apply hpbd
     rcases hp with ⟨⟨a1, a2⟩, a3⟩
-    have hp2 : p.re ≠ 2 := by
+    have hp2 : p.re ≠ 1 := by
       intro h2
       refine hext.ne_of_mem (show α.run τ ∈ α.trace from ⟨τ, hτI, rfl⟩) ⟨p, ⟨square_frame ⟨⟨a1, a2⟩, a3⟩, ?_,
         a3.trans (by norm_num)⟩, rfl⟩ hpτ.symm
       rw [h2]; norm_num
-    have hU : IsOpen {z : ℂ | z.re ∈ Ioo (-1) 2 ∧ |z.im| < 1} :=
+    have hU : IsOpen {z : ℂ | z.re ∈ Ioo (-1) 1 ∧ |z.im| < 1} :=
       (isOpen_Ioo.preimage Complex.continuous_re).inter
         (isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const)
     refine interior_maximal (s := square) ?_ hU
@@ -430,7 +430,7 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
       exact hin _ ⟨mul_pos hτ0 (by linarith), (hmB' u hu h'.le).2⟩
   · rintro z ⟨hz, hzx⟩
     obtain ⟨u, hu, rfl⟩ := htr z hz
-    obtain ⟨w, ⟨_, hw⟩, hwe⟩ := hxt hzx
+    obtain ⟨w, ⟨hwf, hw⟩, hwe⟩ := hxt hzx
     rw [mem_singleton_iff, ← hstart]
     rcases le_or_gt u (1 / 2) with h | h
     · rw [hfa u h] at hwe ⊢
@@ -441,8 +441,12 @@ theorem exists_route (B : EndBox) (hF : IsOpenEmbedding B.F) (T : Tube) (hT : T.
       congr 1
       apply Complex.ext <;> simp [hz0r]
     · rw [hfb u h.le] at hwe
+      have hwr : w.re < 1 / 2 := by
+        by_contra h'
+        exact hext.ne_of_mem (show α.run (τ * (2 - 2 * u)) ∈ α.trace from ⟨_, hmB' u hu h.le, rfl⟩)
+          ⟨w, ⟨hwf, not_lt.1 h', hw.2.trans (by norm_num)⟩, rfl⟩ hwe.symm
       have hwQ : w ∈ square :=
-        ⟨⟨by linarith [hw.1.1], hw.1.2⟩, hw.2.trans (by norm_num)⟩
+        ⟨⟨by linarith [hw.1.1], by linarith⟩, hw.2.trans (by norm_num)⟩
       have h2 := hfirst _ (hmB' u hu h.le) (hwe ▸ mem_image_of_mem _ hwQ)
       have h3 : τ * (2 - 2 * u) < τ := mul_lt_of_lt_one_right hτ0 (by linarith)
       exact (h2.not_gt h3).elim
