@@ -581,5 +581,74 @@ theorem chart_change {f g : SphereMap} {U : Region} (hf : Extended f half U) (hU
       rfl
     exact (hGd z hz).congr_of_eventuallyEq e
 
+/-- **A boundary point at which the region is locally connected has one preimage.** -/
+theorem fibre_unique_of_local {f : SphereMap} {U : Region} (hf : Extended f half U)
+    (hU : U ⊆ half) {p : Sph} (hloc : ∀ s ∈ 𝓝[U] p, ∃ W ⊆ s, W ∈ 𝓝[U] p ∧ IsPreconnected W)
+    {u v : Sph} (hu : u ∈ closure half) (hv : v ∈ closure half) (hfu : f u = p)
+    (hfv : f v = p) : u = v := by
+  have hbij := hf.1.2.2.1
+  obtain ⟨φ, hc, he, hm, -, -⟩ := chart_change hf hU (g := id) continuousOn_id
+    (fun z _ => (differentiableAt_id : DifferentiableAt ℂ (fun y : ℂ => y) z)) (S := ∅)
+    (empty_subset _) (fun q hq => hq.elim)
+  have hV : half ∩ id ⁻¹' U = U := by
+    rw [preimage_id, inter_eq_right.2 hU]
+  rw [empty_union, hV] at hc he
+  rw [hV] at hm
+  have himg : ∀ W ⊆ U, φ '' W = half ∩ f ⁻¹' W := by
+    intro W hW
+    refine Subset.antisymm ?_ ?_
+    · rintro x ⟨w, hw, rfl⟩
+      refine ⟨hm (hW hw), ?_⟩
+      show f (φ w) ∈ W
+      rw [show f (φ w) = w from he (hW hw)]
+      exact hw
+    · rintro x ⟨hx, hxW⟩
+      refine ⟨f x, hxW, ?_⟩
+      have h : f x ∈ U := hW hxW
+      exact hbij.injOn (hm h) hx (he h)
+  let I : Type := {W : Set Sph // W ∈ 𝓝[U] p ∧ IsPreconnected W ∧ W ⊆ U}
+  have hbasis : ∀ s ∈ 𝓝[U] p, ∃ W : I, W.1 ⊆ s := by
+    intro s hs
+    obtain ⟨W, hWs, hW, hWc⟩ := hloc _ (inter_mem hs self_mem_nhdsWithin)
+    exact ⟨⟨W, hW, hWc, hWs.trans inter_subset_right⟩, hWs.trans inter_subset_left⟩
+  haveI : Nonempty I := let ⟨W, _⟩ := hbasis _ univ_mem; ⟨W⟩
+  set C : I → Set Sph := fun W => closure (half ∩ f ⁻¹' W.1) with hC
+  have hdir : Directed (· ⊇ ·) C := by
+    intro W1 W2
+    obtain ⟨W, hW⟩ := hbasis _ (inter_mem W1.2.1 W2.2.1)
+    exact ⟨W, closure_mono (inter_subset_inter_right _ (preimage_mono
+        (hW.trans inter_subset_left))),
+      closure_mono (inter_subset_inter_right _ (preimage_mono (hW.trans inter_subset_right)))⟩
+  have hKp : IsPreconnected (⋂ W, C W) :=
+    isPreconnected_iInter_directed C hdir (fun _ => isClosed_closure) fun W => by
+      show IsPreconnected (closure (half ∩ f ⁻¹' W.1))
+      rw [← himg _ W.2.2.2]
+      exact (W.2.2.1.image _ (hc.mono W.2.2.2)).closure
+  have hKsub : (⋂ W, C W) ⊆ closure half := by
+    intro x hx
+    obtain ⟨W⟩ := (inferInstance : Nonempty I)
+    exact closure_mono inter_subset_left (mem_iInter.1 hx W)
+  have hmem : ∀ x ∈ closure half, f x = p → x ∈ ⋂ W, C W := by
+    intro x hx hfx
+    refine mem_iInter.2 fun W => ?_
+    have hne : (𝓝[half] x).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hx
+    have ht : Tendsto f (𝓝[half] x) (𝓝[U] p) := by
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+      · exact hfx ▸ (hf.2 x hx).mono_left (nhdsWithin_mono x subset_closure)
+      · filter_upwards [self_mem_nhdsWithin] with z hz using hbij.mapsTo hz
+    exact mem_closure_of_tendsto (f := fun z : Sph => z) (b := 𝓝[half] x)
+      (show 𝓝[half] x ≤ 𝓝 x from nhdsWithin_le_nhds)
+      (Eventually.and self_mem_nhdsWithin (ht W.2.1))
+  have hKfib : ∀ x ∈ ⋂ W, C W, f x = p := by
+    intro x hx
+    by_contra h
+    obtain ⟨O1, O2, hO1, hO2, hx1, hp2, h12⟩ := t2_separation h
+    obtain ⟨W, hW⟩ := hbasis _ (mem_nhdsWithin_of_mem_nhds (hO2.mem_nhds hp2))
+    have h1 : f ⁻¹' O1 ∈ 𝓝[closure half] x := hf.2 x (hKsub hx) (hO1.mem_nhds hx1)
+    obtain ⟨N, hN, hNs⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1 h1
+    obtain ⟨z, hzN, hz, hzW⟩ := mem_closure_iff_nhds.1 (mem_iInter.1 hx W) N hN
+    exact disjoint_left.1 h12 (hNs ⟨hzN, subset_closure hz⟩) (hW hzW)
+  exact fibre_subsingleton hf hU hKp hKsub hKfib (hmem u hu hfu) (hmem v hv hfv)
+
 end Lib.N11_4
 end IGBlueprint
