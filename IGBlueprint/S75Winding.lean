@@ -9,10 +9,8 @@ open scoped NNReal ENNReal Real Classical
 namespace IGBlueprint
 theorem n75_0 (q ρ μ : ℝ) (hq : 0 < q) (hρ : -2 < ρ) :
     let P := wpLaw q ρ μ
-    (∀ s : ℝ, ∃ N : Measure (ℝ≥0 → ℝ),
-      IsBrownianReal (fun t B => B t) N ∧
-      HasLawOn N (fun B t => -2*(Real.sqrt q*B t+q*μ*t)/(ρ+2))
-        (P.map (fun x t => x.reciprocalCenter ρ (s+t)-x.reciprocalCenter ρ s))) ∧
+    (∀ s : ℝ, IsBrownianReal (fun (t : ℝ≥0) (x : PlaneRay) =>
+      -((ρ+2)*(x.reciprocalCenter ρ (s+t)-x.reciprocalCenter ρ s)/2+q*μ*t)/Real.sqrt q) P) ∧
     ∃ C > (0 : ℝ), ∀ᵐ e ∂P,
       (∀ t, |e.reciprocalCenter ρ t-e.reciprocalU t| ≤ fullTurn*|ρ|/(ρ+2)) ∧
       ∀ θ, negativeAngle e θ → ∃ b₀,

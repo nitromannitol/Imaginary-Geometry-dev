@@ -1,4 +1,4 @@
-import IGBlueprint.S40Gaps
+import IGBlueprint.SectorGaps
 import IGBlueprint.BoundaryTips
 
 set_option autoImplicit false

@@ -1,5 +1,6 @@
 import IGBlueprint.S76LimitData
 import IGBlueprint.Lib.N76_11
+import IGBlueprint.Lib.N76_10Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -64,7 +65,8 @@ theorem n76_8 (K ρ μ : ℝ) (hK : 8 < K) (hρ : K/2-4 ≤ ρ) :
     let Z := fun x : WPField p.r => wallLines p (sectorWalls p x.rep)
     let B := fun x => ((Z x).1.packedLine,(Z x).2.packedLine)
     let T := fun x => (logReverse (B x).2,logReverse (B x).1)
-    (P.map T = P.map B) ∧
+    let pr := fun c : Curve × Curve => (c.1.map expPacked,c.2.map expPacked)
+    (P.map (pr ∘ T) = P.map (pr ∘ B)) ∧
     Conditional P T (fun x => logReverse (highStrip K p x.rep))
       (fun z J => ∃ f, occupiedBetween f z.1 z.2 ∧ J = inChart f (chordal K .bare)) := by
   sorry
@@ -76,7 +78,7 @@ theorem n76_9 (p : Seed) (hp : p.good) (hq : p.q < 4) :
       -(2*Real.sqrt p.q*p.b)/(p.ρ+2) = -p.b/(chi p.q+p.A)) ∧
     (p.b ≠ 0 → wpTrace p.q p.ρ p.μ ≠ wpTrace p.q p.ρ (-p.μ)) ∧
     ∀ (a : CircleWord) (z : ℝ≥0),
-      a.total = 2-p.q → 0 < z →
+      a.ordered → a.data.length = 1 → a.total = 2-p.q → 0 < z →
       let R := radial p.q 0 a
       let m := fun (X : Radial) (t : ℝ≥0) =>
         -(X.W t-X.V 0 t)/Real.sqrt p.q - chi p.q*X.V 0 t
@@ -94,7 +96,7 @@ theorem n76_10 :
         (∀ t, ContinuousOn (X.inv t) (closure D)) ∧
         ∀ r ∈ Ioo (0 : ℝ) 1, let T := X.firstRadius r
           |(⌊(θ T-θ 0)/fullTurn⌋ : ℝ) - (X.W T-X.W 0)/fullTurn| ≤ C := by
-  sorry
+  exact Lib.N76_10Fin.n76_10
 
 theorem n76_11 (d : ℝ) (hd : d ∈ Ioo 0 (1/3)) :
     let b := slitConstant d

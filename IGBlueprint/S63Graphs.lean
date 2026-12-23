@@ -1,4 +1,6 @@
 import IGBlueprint.S63GraphsData
+import IGBlueprint.Lib.N63_4Fin
+import IGBlueprint.S35Targets
 
 set_option autoImplicit false
 noncomputable section
@@ -19,7 +21,7 @@ theorem n63_3 (K : ℝ) (u : ℂ) (hK : narrow K) (hu : u ∈ H) :
 theorem n63_4 :
     0 < Word.bare.field 5 {g | noDirectCorner (π/2) g} ∧
     0 < Word.bare.field 5 {g | noDirectCorner 2 g} := by
-  sorry
+  exact (Lib.N63_4Fin.n63_4_of n35_3)
 
 /-- 63.7. The first representative in 62.3 and the native
 one here differ by a period on every interval simultaneously. -/
