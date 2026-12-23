@@ -4,6 +4,8 @@ import IGBlueprint.QScratch.MeansMeas
 import IGBlueprint.Lib.N11_1RepConvWord
 import IGBlueprint.Lib.N4_1CorrA
 import IGBlueprint.Lib.N42_1JoinGeometry
+import IGBlueprint.Lib.N27_1PrefixState
+import IGBlueprint.Lib.N30_2Trace
 import IGBlueprint.Lib.N79_1Standard
 import IGBlueprint.Lib.N15_3Up
 import InteractingSLE.Spec.Exist.Param12LimitGiry
@@ -271,6 +273,119 @@ theorem trial_pole (e : Exp) (δ : Decor) (u D : ℝ) (x : DirectedPair) (γ : R
   rw [hT]
   exact ⟨hB.2.1, hB.2.2.1⟩
 
+/-- Every level has a time of the curve where the initial piece of the ray ends (as in `N77_5RayMeas`, which is
+not imported here). -/
+theorem prefix_nonemptyQ {A : Curve} (h : stubGeometry A) (s : ℝ) :
+    {t ∈ unitInterval | A.part 0 t = (coordinateRay A).prefixTo s}.Nonempty := by
+  have hm : StrictMono ((coordinateRay A).capTime A) := h.2.2.2.1
+  have h0 : ∀ u, 0 ≤ (coordinateRay A).capTime A u := fun u =>
+    Real.sInf_nonneg fun t ht => ht.1.1
+  have hpos : 0 < (coordinateRay A).capTime A s := (h0 (s - 1)).trans_lt (hm (by linarith))
+  rcases Set.eq_empty_or_nonempty
+    {t ∈ unitInterval | A.part 0 t = (coordinateRay A).prefixTo s} with he | hne
+  · rw [PlaneRay.capTime, he, Real.sInf_empty] at hpos
+    exact absurd hpos (lt_irrefl 0)
+  · exact hne
+
+/-- With a single tip, the path up to its first visit of the tip is the stub. -/
+theorem through_tip {A : Curve} (h : stubGeometry A) {s : ℝ} (hs : singleTip A s) :
+    A.through {(orderedPrefix A s).finish} = orderedPrefix A s := by
+  have hg : (coordinateRay A).generated := h.2.1
+  obtain ⟨t, ht⟩ := prefix_nonemptyQ h s
+  have hfin : (orderedPrefix A s).finish = pt ((coordinateRay A).η s) :=
+    IGBlueprint.Lib.N27_1.PrefixState.finish_prefixTo hg s
+  have hrun : A.run t = (orderedPrefix A s).finish := by
+    rw [← IGBlueprint.Lib.N1_1J.part_finish A 0 t, ht.2]
+    rfl
+  have hone : ∀ v ∈ unitInterval, A.run v = (orderedPrefix A s).finish → v = (coordinateRay A).capTime A s := by
+    intro v hv he
+    have h1 : v ∈ A.times (pt ((coordinateRay A).η s)) := ⟨hv, he.trans hfin⟩
+    have h2 : A.times (pt ((coordinateRay A).η s)) = {(coordinateRay A).capTime A s} := hs
+    rw [h2] at h1
+    exact h1
+  have hmem : (orderedPrefix A s).finish ∈ A.trace := ⟨t, ht.1, hrun⟩
+  have hf : A.firstTime {(orderedPrefix A s).finish} ∈ unitInterval := by
+    refine ⟨le_csInf (insert_nonempty _ _) ?_, csInf_le ⟨0, ?_⟩ (mem_insert _ _)⟩
+    · rintro v (rfl | hv)
+      exacts [zero_le_one, hv.1.1]
+    · rintro v (rfl | hv)
+      exacts [zero_le_one, hv.1.1]
+  have h3 : A.firstTime {(orderedPrefix A s).finish} = t :=
+    (hone _ hf (run_firstTime_point _ _ hmem)).trans (hone t ht.1 hrun).symm
+  change A.part 0 (A.firstTime {(orderedPrefix A s).finish}) = orderedPrefix A s
+  rw [h3]
+  exact ht.2
+
+/-- A path read up to a visit of its start is that point. -/
+theorem through_start (c : Curve) : (c.through {c.run 0}).trace ⊆ {c.run 0} := by
+  have h0 : c.firstTime {c.run 0} = 0 := by
+    refine IsLeast.csInf_eq ⟨mem_insert_of_mem _ ⟨⟨le_rfl, zero_le_one⟩, rfl⟩, ?_⟩
+    rintro v (rfl | hv)
+    exacts [zero_le_one, hv.1.1]
+  have hc : ContinuousOn (fun s : ℝ => c.run (0 + (0 - 0) * s)) unitInterval := by
+    simp only [sub_zero, zero_mul, add_zero]
+    exact continuousOn_const
+  have e : (c.part 0 0).trace = (fun s : ℝ => c.run (0 + (0 - 0) * s)) '' unitInterval :=
+    IGBlueprint.Lib.N30_2Trace.trace_ofFun hc
+  change (c.part 0 (c.firstTime {c.run 0})).trace ⊆ _
+  rw [h0, e]
+  rintro _ ⟨s, -, rfl⟩
+  simp
+
+/-- A path read through the logarithmic chart is read continuously. -/
+theorem continuousOn_map_logPoint (J : AnnularCut) (hJ : J.marked) (c : Curve) (h1 : pole ∉ c.trace)
+    (h2 : c.trace ⊆ closure J.strip) : ContinuousOn (fun s => (J.logPoint ∘ value) (c.run s)) unitInterval := by
+  have hoe : IsOpenEmbedding pt := OnePoint.isOpenEmbedding_coe
+  set t : ℝ → ℂ := fun s => value (c.run s) with ht
+  have hmem : ∀ s ∈ unitInterval, c.run s ∈ c.trace := fun s hs => mem_image_of_mem _ hs
+  have hpt : ∀ s ∈ unitInterval, pt (t s) = c.run s := fun s hs => by
+    have h : c.run s ≠ pole := fun h => h1 (h ▸ hmem s hs)
+    obtain ⟨z, hz⟩ := OnePoint.ne_infty_iff_exists.1 h
+    change pt (value (c.run s)) = c.run s
+    rw [← hz]
+    rfl
+  have hcl : ∀ s ∈ unitInterval, t s ∈ closure J.openStrip := by
+    have e : pt ⁻¹' closure J.strip = closure J.openStrip := by
+      rw [hoe.isOpenMap.preimage_closure_eq_closure_preimage OnePoint.continuous_coe]
+      change closure (pt ⁻¹' (pt '' J.openStrip)) = _
+      rw [preimage_image_eq _ hoe.injective]
+    intro s hs
+    rw [← e]
+    change pt (t s) ∈ closure J.strip
+    rw [hpt s hs]
+    exact h2 (hmem s hs)
+  have htc : ContinuousOn t unitInterval := by
+    rw [hoe.isInducing.continuousOn_iff]
+    refine (IGBlueprint.Lib.N1_2.continuousOn_run c).congr fun s hs => ?_
+    exact hpt s hs
+  have hFc : ContinuousOn (fun s => J.logPoint (t s)) unitInterval :=
+    (continuousOn_logPoint J hJ).comp htc hcl
+  exact hFc
+
+/-- The start of a path read through the logarithmic chart. -/
+theorem start_map_logPoint (J : AnnularCut) (hJ : J.marked) (c : Curve) (h1 : pole ∉ c.trace)
+    (h2 : c.trace ⊆ closure J.strip) : (c.map (J.logPoint ∘ value)).start = J.logPoint (value c.start) :=
+  IGBlueprint.Lib.N4_3Rep.start_ofFun (continuousOn_map_logPoint J hJ c h1 h2)
+
+/-- The end of a path read through the logarithmic chart. -/
+theorem finish_map_logPoint (J : AnnularCut) (hJ : J.marked) (c : Curve) (h1 : pole ∉ c.trace)
+    (h2 : c.trace ⊆ closure J.strip) : (c.map (J.logPoint ∘ value)).finish = J.logPoint (value c.finish) := by
+  change (Curve.ofRaw _).finish = _
+  rw [IGBlueprint.Lib.N4_3Rep.finish_ofRaw]
+  exact IGBlueprint.Lib.N1_2.ofFun_spec (continuousOn_map_logPoint J hJ c h1 h2) 1
+
+/-- A self-touching stub (force point off the base): up to its first visit of the force point the second path enters the
+region only along the held crossing. Topological: the path does not cross the first one. Empty if the stub is simple. -/
+theorem held_pinch (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+    (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
+    (S : Source p J e) (D : ℝ) :
+    ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true →
+      let x := S.trial δ u D ω
+      x.data.logPoint (x.data.force * Complex.I) ≠ pt 0 →
+        (x.full.2.through {x.data.logPoint (x.data.force * Complex.I)}).trace ∩ x.data.region ⊆
+          (x.crossing.2.map (x.data.logPoint ∘ value)).trace := by
+  sorry
+
 /-- Before the crossing the full path does not enter the region (for the first path this is the stub, for the second
 the crossing starts at the base of the stub). -/
 theorem held_through (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
@@ -280,12 +395,95 @@ theorem held_through (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : 
       let x := S.trial δ u D ω
       let A := (pr x.crossing j).map (x.data.logPoint ∘ value)
       ((pr x.full j).through {A.start}).trace ∩ x.data.region ⊆ A.trace := by
-  sorry
+  have hgeo : ∀ᵐ ω ∂S.μ, stubGeometry (S.X ω).1 := by
+    refine ae_of_ae_map (p := fun x : DirectedPair => stubGeometry x.1) S.hX ?_
+    rw [S.law, hJ]
+    exact (geometry_ae p P hp hP u hu).mono fun x hx => hx.2.1
+  filter_upwards [goodOn_of_trueData p P hp hP δ ht J hJ e S, hgeo, held_pinch p P hp hP u hu δ hm ht J hJ e S D]
+    with ω hG hsg hpin htst
+  have hS : Succeeds e δ u D (S.X ω) (S.Γ ω) := (trial_test _ _ _ _ _ _).1 htst
+  have hsucc : (S.trial δ u D ω).success :=
+    (trial_success_spec δ u D _ _ (S.U ω) (hG hS.1).1 hS).1
+  have hpin := hpin htst
+  have hpole := trial_pole e δ u D _ _ (S.U ω) hS
+  obtain ⟨-, -, -, -, -, -, hcr, hl1, hl2, -, -⟩ := hsucc
+  have hc : pole ∉ (S.trial δ u D ω).crossing.2.trace ∧
+      (S.trial δ u D ω).crossing.2.trace ⊆ closure (S.trial δ u D ω).data.strip :=
+    ⟨hpole.2, (hcr.1.1 true).2.2.2.1⟩
+  set x := S.X ω with hx
+  set γ := S.Γ ω with hγ
+  set k := cutLevel u D (obs e δ x γ) with hk
+  have hT : S.trial δ u D ω = goodTrial e δ (cut (obs e δ x γ) x (u - (k : ℝ))) x γ (S.U ω) := by
+    change trialMap e δ u D x γ (S.U ω) = _
+    unfold trialMap; rw [dif_pos hS]
+  obtain ⟨-, ⟨hs, -, hex, -⟩, -⟩ := (hS.2 : DeepCut u D (obs e δ x γ) x k)
+  set I := cut (obs e δ x γ) x (u - (k : ℝ)) with hI
+  obtain ⟨-, hIs, -, hmk, -⟩ : cutProp (obs e δ x γ) x (u - (k : ℝ)) I := Classical.epsilon_spec hex
+  have hfull : (S.trial δ u D ω).full = x := by rw [hT]; rfl
+  have hdata : (S.trial δ u D ω).data = I := by rw [hT]; rfl
+  have hg : (coordinateRay x.1).generated := hsg.2.1
+  have hfill : I.stub.trace ⊆ I.fill := fun y hy h => connectedComponentIn_subset _ _ h hy
+  have htip := through_tip hsg hs
+  rw [← hIs] at htip
+  have hmem : I.stub.finish ∈ x.1.trace := by
+    have h1 : (x.1.through {I.stub.finish}).trace ⊆ x.1.trace := by
+      refine part_trace_le x.1 ⟨le_rfl, zero_le_one⟩ ⟨le_csInf (insert_nonempty _ _) ?_, csInf_le ⟨0, ?_⟩ (mem_insert _ _)⟩
+      · rintro v (rfl | hv)
+        exacts [zero_le_one, hv.1.1]
+      · rintro v (rfl | hv)
+        exacts [zero_le_one, hv.1.1]
+    rw [htip] at h1
+    exact h1 ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩
+  cases j
+  · have h1 := hl1.1
+    change (S.trial δ u D ω).crossing.1.map ((S.trial δ u D ω).data.logPoint ∘ value) =
+      (S.trial δ u D ω).full.1.part
+        ((S.trial δ u D ω).full.1.firstTime {(S.trial δ u D ω).data.stub.finish})
+        ((S.trial δ u D ω).full.1.firstTime (frontier (S.trial δ u D ω).data.outer.region)) at h1
+    change (((S.trial δ u D ω).full.1.through
+        {((S.trial δ u D ω).crossing.1.map ((S.trial δ u D ω).data.logPoint ∘ value)).start}).trace ∩
+      (S.trial δ u D ω).data.region ⊆ _)
+    have hst : ((S.trial δ u D ω).crossing.1.map ((S.trial δ u D ω).data.logPoint ∘ value)).start =
+        I.stub.finish := by
+      rw [h1, IGBlueprint.Lib.N1_1J.part_start, hfull, hdata]
+      exact run_firstTime_point _ _ hmem
+    rw [hst, hfull, hdata, htip]
+    exact fun y hy => (hy.2.2 (hfill hy.1)).elim
+  · have h1 := hl2.1
+    change (S.trial δ u D ω).crossing.2.map ((S.trial δ u D ω).data.logPoint ∘ value) =
+      (S.trial δ u D ω).full.2.part
+        ((S.trial δ u D ω).full.2.firstTime {(S.trial δ u D ω).data.logPoint
+          ((S.trial δ u D ω).data.force * Complex.I)})
+        ((S.trial δ u D ω).full.2.firstTime (frontier (S.trial δ u D ω).data.outer.region)) at h1
+    change (((S.trial δ u D ω).full.2.through
+        {((S.trial δ u D ω).crossing.2.map ((S.trial δ u D ω).data.logPoint ∘ value)).start}).trace ∩
+      (S.trial δ u D ω).data.region ⊆
+        ((S.trial δ u D ω).crossing.2.map ((S.trial δ u D ω).data.logPoint ∘ value)).trace)
+    have hx0 : x.2.run 0 = pt 0 := hS.1.2.1.1
+    by_cases h0 : (S.trial δ u D ω).data.logPoint ((S.trial δ u D ω).data.force * Complex.I) = pt 0
+    · have hst : ((S.trial δ u D ω).crossing.2.map ((S.trial δ u D ω).data.logPoint ∘ value)).start = x.2.run 0 := by
+        rw [h1, IGBlueprint.Lib.N1_1J.part_start, h0, hfull, ← hx0]
+        exact run_firstTime_point _ _ ⟨0, ⟨le_rfl, zero_le_one⟩, rfl⟩
+      rw [hst, hfull, hdata]
+      intro y hy
+      have h2 : y = pt 0 := (through_start x.2 hy.1).trans hx0
+      have h3 : pt 0 ∈ I.stub.trace := by
+        have h4 : I.stub.start = pt 0 := by
+          rw [hIs]
+          exact IGBlueprint.Lib.N27_1.PrefixState.start_prefixTo hg _
+        exact h4 ▸ ⟨0, ⟨le_rfl, zero_le_one⟩, rfl⟩
+      exact (hy.2.2 (hfill (h2 ▸ h3))).elim
+    · have hst : ((S.trial δ u D ω).crossing.2.map ((S.trial δ u D ω).data.logPoint ∘ value)).start =
+          (S.trial δ u D ω).data.logPoint ((S.trial δ u D ω).data.force * Complex.I) := by
+        rw [start_map_logPoint _ (hdata ▸ hmk) _ hc.1 hc.2, hl2.2]
+        rfl
+      rw [hst]
+      exact hpin h0
 
-/-- Either path leaves the region of the observation where it joins its observed line. -/
-theorem line_exit {e : Exp} {δ : Decor} {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ)
+/-- Either path leaves the region at the end of its auxiliary. -/
+theorem exit_eq_aux {e : Exp} {δ : Decor} {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ)
     (hM : (obs e δ x γ).good) (j : Bool) :
-    (pr x j).run ((pr x j).firstTime (frontier (obs e δ x γ).region)) ∈ (line e x γ j).trace := by
+    (pr x j).run ((pr x j).firstTime (frontier (obs e δ x γ).region)) = (aux e x γ j).finish := by
   obtain ⟨hp1, hp2, -, -, -, -, hj⟩ := hB
   obtain ⟨-, -, -, -, -, -, -, htr, -, -, -, hU, -⟩ := hj j
   have h0 : (pr x j).run 0 = pt 0 := by
@@ -354,7 +552,28 @@ theorem line_exit {e : Exp} {δ : Decor} {x : DirectedPair} {γ : Ray × Ray} (h
       rw [hUo.frontier_eq] at hf
       exact hf.2 (hU' ⟨t, ⟨ht.1, not_le.1 hlt⟩, rfl⟩)
   rw [hF, hrτ]
-  exact hpaths
+
+/-- The two auxiliaries end at different points: the first ends on its receiver arc, off the second line. -/
+theorem aux_finish_ne {e : Exp} {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ) :
+    (aux e x γ false).finish ≠ (aux e x γ true).finish := by
+  obtain ⟨-, -, -, -, -, -, hj⟩ := hB
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, harc0, -, -, hdis, -⟩ := hj false
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, harc1, -, hsub, -⟩ := hj true
+  intro h
+  refine disjoint_left.1 hdis harc0 ?_
+  rw [h]
+  obtain ⟨τ, hτa, hτ⟩ := harc1
+  exact ⟨τ, Ioo_subset_Icc_self (hsub (Ioo_subset_Icc_self hτa)), hτ⟩
+
+/-- Either path leaves the region of the observation where it joins its observed line. -/
+theorem line_exit {e : Exp} {δ : Decor} {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ)
+    (hM : (obs e δ x γ).good) (j : Bool) :
+    (pr x j).run ((pr x j).firstTime (frontier (obs e δ x γ).region)) ∈ (line e x γ j).trace := by
+  obtain ⟨-, -, -, -, -, -, hj⟩ := id hB
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, harc, -, hsub, -⟩ := hj j
+  rw [exit_eq_aux hB hM j]
+  obtain ⟨τ, hτa, hτ⟩ := harc
+  exact ⟨τ, Ioo_subset_Icc_self (hsub (Ioo_subset_Icc_self hτa)), hτ⟩
 
 /-- The second path leaves the region of the observation on its own outer line (for the first path this is a clause of
 the good cut). -/
@@ -508,7 +727,45 @@ theorem held_ends (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Sin
     ∀ᵐ ω ∂S.μ, (S.trial δ u D ω).test = true →
       let x := S.trial δ u D ω
       x.data.logPoint (value x.crossing.1.finish) ≠ x.data.logPoint (value x.crossing.2.finish) := by
-  sorry
+  filter_upwards [goodOn_of_trueData p P hp hP δ ht J hJ e S] with ω hG htst
+  have hS : Succeeds e δ u D (S.X ω) (S.Γ ω) := (trial_test _ _ _ _ _ _).1 htst
+  have hsucc : (S.trial δ u D ω).success :=
+    (trial_success_spec δ u D _ _ (S.U ω) (hG hS.1).1 hS).1
+  have hpole := trial_pole e δ u D _ _ (S.U ω) hS
+  have h0 := exit_eq_aux hS.1 (hG hS.1).1 false
+  have h1 := exit_eq_aux hS.1 (hG hS.1).1 true
+  have hne := aux_finish_ne hS.1
+  rw [← h0, ← h1] at hne
+  obtain ⟨-, hmk, -, -, -, -, hcr, hl1, hl2, -, -⟩ := hsucc
+  set x := S.X ω with hx
+  set γ := S.Γ ω with hγ
+  set k := cutLevel u D (obs e δ x γ) with hk
+  have hT : S.trial δ u D ω = goodTrial e δ (cut (obs e δ x γ) x (u - (k : ℝ))) x γ (S.U ω) := by
+    change trialMap e δ u D x γ (S.U ω) = _
+    unfold trialMap; rw [dif_pos hS]
+  obtain ⟨-, ⟨-, -, hex, -⟩, -⟩ := (hS.2 : DeepCut u D (obs e δ x γ) x k)
+  set I := cut (obs e δ x γ) x (u - (k : ℝ)) with hI
+  obtain ⟨hIo, -⟩ : cutProp (obs e δ x γ) x (u - (k : ℝ)) I := Classical.epsilon_spec hex
+  have hfull : (S.trial δ u D ω).full = x := by rw [hT]; rfl
+  have hdata : (S.trial δ u D ω).data = I := by rw [hT]; rfl
+  have e1 := congrArg Curve.finish hl1.1
+  have e2 := congrArg Curve.finish hl2.1
+  rw [IGBlueprint.Lib.N1_1J.part_finish] at e1 e2
+  have m1 := finish_map_logPoint _ hmk (S.trial δ u D ω).crossing.1 hpole.1 (hcr.1.1 false).2.2.2.1
+  have m2 := finish_map_logPoint _ hmk (S.trial δ u D ω).crossing.2 hpole.2 (hcr.1.1 true).2.2.2.1
+  change (S.trial δ u D ω).data.logPoint (value (S.trial δ u D ω).crossing.1.finish) ≠
+    (S.trial δ u D ω).data.logPoint (value (S.trial δ u D ω).crossing.2.finish)
+  rw [← m1, ← m2]
+  change (((S.trial δ u D ω).crossing.1.map ((S.trial δ u D ω).data.logPoint ∘ value)).finish ≠
+    ((S.trial δ u D ω).crossing.2.map ((S.trial δ u D ω).data.logPoint ∘ value)).finish)
+  change ((S.trial δ u D ω).crossing.1.map ((S.trial δ u D ω).data.logPoint ∘ value)).finish =
+    (S.trial δ u D ω).full.1.run ((S.trial δ u D ω).full.1.firstTime
+      (frontier (S.trial δ u D ω).data.outer.region)) at e1
+  change ((S.trial δ u D ω).crossing.2.map ((S.trial δ u D ω).data.logPoint ∘ value)).finish =
+    (S.trial δ u D ω).full.2.run ((S.trial δ u D ω).full.2.firstTime
+      (frontier (S.trial δ u D ω).data.outer.region)) at e2
+  rw [e1, e2, hfull, hdata, hIo]
+  exact hne
 
 set_option synthInstance.maxSize 1000 in
 /-- The cuts form a standard Borel space (as in `N80_4MapAnalytic`, which cannot be imported here). -/
