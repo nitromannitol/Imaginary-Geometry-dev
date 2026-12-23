@@ -2,6 +2,7 @@ import IGBlueprint.S34CellsData
 import IGBlueprint.ContourCells
 import IGBlueprint.Lib.N34_3_Close
 import IGBlueprint.Lib.N34_4PocketChoice
+import IGBlueprint.Lib.N34_4Close
 
 set_option autoImplicit false
 noncomputable section
@@ -36,6 +37,6 @@ theorem n34_4 (k : ℝ) (P : Measure Ω)
     let d := wallData L R
     (∀ᵐ x ∂P, (c x).atMark z ∧ ∀ e, (c x).onDisks k (d x) z e) ∧
     cellLaw P k z d (wallSection k L h) c := by
-  sorry
+  exact Lib.N34_4.n34_4_closed k P z h L R hk hu hp hl hr
 
 end IGBlueprint

@@ -165,7 +165,7 @@ node	declaration	title	file	state	external_theorems
 34.1	IGBlueprint.n34_1	Finite variation of the long-arc endpoint	IGBlueprint/S34Arc.lean	strict	
 34.2	IGBlueprint.n34_2	Inward law from visit records	IGBlueprint/S34Inward.lean	strict	
 34.3	IGBlueprint.n34_3	The plane future at and above eight	IGBlueprint/S34Cells.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
-34.4	IGBlueprint.n34_4	Ordered disks below eight	IGBlueprint/S34Cells.lean	open	
+34.4	IGBlueprint.n34_4	Ordered disks below eight	IGBlueprint/S34Cells.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1 Zhan.reversal_one_force
 34.5	IGBlueprint.n34_5	Projection of the ordinary plane contour	IGBlueprint/S34Projection.lean	open	
 35.1	IGBlueprint.n35_1	Round exterior inverse at two	IGBlueprint/S35Fusion.lean	open	
 35.2	IGBlueprint.n35_2	Global radial word and final fusion	IGBlueprint/S35Fusion.lean	strict	
@@ -204,8 +204,8 @@ node	declaration	title	file	state	external_theorems
 43.5	IGBlueprint.n43_5	Joint field kernel of the two stopped arms	IGBlueprint/S43Kernel.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 43.6	IGBlueprint.n43_6	Density of matching stops	IGBlueprint/S43Kernel.lean	strict	
 44.1	IGBlueprint.n44_1	Ordered area filling for the full two-ended window above eight	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
-44.2	IGBlueprint.n44_2	All prescribed target projections above eight	IGBlueprint/S44Order.lean	open	
-44.3	IGBlueprint.n44_3	Closed past in the complementary band	IGBlueprint/S44Order.lean	open	
+44.2	IGBlueprint.n44_2	All prescribed target projections above eight	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+44.3	IGBlueprint.n44_3	Closed past in the complementary band	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 45.1	IGBlueprint.n45_1	Radial driver and lifted separator	IGBlueprint/S45Driver.lean	strict	
 46.1	IGBlueprint.n46_1	Occupied strip and survivor at a marked visit	IGBlueprint/S46Strip.lean	open	
 46.2	IGBlueprint.n46_2	Conditional field at visits selected by two marked rays	IGBlueprint/S46Visits.lean	open	
@@ -224,7 +224,7 @@ node	declaration	title	file	state	external_theorems
 49.2	IGBlueprint.n49_2	Filling rooted at one boundary access	IGBlueprint/S49Root.lean	open	
 49.3	IGBlueprint.n49_3	Two components at a split	IGBlueprint/S49Split.lean	strict	
 49.4	IGBlueprint.n49_4	Filling disks swallowed by a finite chord	IGBlueprint/S49Fill.lean	open	
-49.5	IGBlueprint.n49_5	Extension from dense labels to a fixed new target	IGBlueprint/S50Proper.lean	open	
+49.5	IGBlueprint.n49_5	Extension from dense labels to a fixed new target	IGBlueprint/S50Proper.lean	strict	
 50.1	IGBlueprint.n50_1	Paired frontiers in a proper domain	IGBlueprint/S50Proper.lean	open	
 50.2	IGBlueprint.n50_2	Initial intersection disk for the unweighted branch	IGBlueprint/S50Proper.lean	open	
 51.1	IGBlueprint.n51_1	Disk decomposition from boundary branches	IGBlueprint/S51Boundary.lean	open	
@@ -270,7 +270,7 @@ node	declaration	title	file	state	external_theorems
 61.4	IGBlueprint.n61_4	Harmonic nullity of internal pinches on both sides	IGBlueprint/S61Jump.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.1	IGBlueprint.n62_1	Western and eastern arriving flanks	IGBlueprint/S62Jumps.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.2	IGBlueprint.n62_2	Positive probability for each allowed landing integer	IGBlueprint/S62Jumps.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
-62.3	IGBlueprint.n62_3	Eastern corner obstruction in revision §57.13	IGBlueprint/S62Corner.lean	open	
+62.3	IGBlueprint.n62_3	Eastern corner obstruction in revision §57.13	IGBlueprint/S62Corner.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.4	IGBlueprint.n62_4	Coincidence of ordinary terminal arcs	IGBlueprint/S62Terminal.lean	strict	
 62.5	IGBlueprint.n62_5	Chords between the two access copies	IGBlueprint/S62Chords.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.6	IGBlueprint.n62_6	A boundary graph through a return	IGBlueprint/S62Witness.lean	open	
@@ -279,9 +279,9 @@ node	declaration	title	file	state	external_theorems
 63.1	IGBlueprint.n63_1	Old and genuine shores in the unweighted comparison	IGBlueprint/S63Host.lean	open	
 63.2	IGBlueprint.n63_2	Real jumps at new genuine records	IGBlueprint/S63Gap.lean	strict	
 63.3	IGBlueprint.n63_3	Unweighted radial banks from physical returns	IGBlueprint/S63Graphs.lean	open	
-63.4	IGBlueprint.n63_4	Neither direct corner suffices at five	IGBlueprint/S63Graphs.lean	open	
+63.4	IGBlueprint.n63_4	Neither direct corner suffices at five	IGBlueprint/S63Graphs.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 63.5	IGBlueprint.n63_5	Correctly marked unweighted stop and exchange	IGBlueprint/LowStops.lean	open	
-63.6	IGBlueprint.n63_6	Stability under an avoided end change	IGBlueprint/S63End.lean	open	
+63.6	IGBlueprint.n63_6	Stability under an avoided end change	IGBlueprint/S63End.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 63.7	IGBlueprint.n63_7	Rooted radial banks from physical returns	IGBlueprint/S63Graphs.lean	open	
 63.8	IGBlueprint.n63_8	Exact probability of the corner error	IGBlueprint/S62Corner.lean	open	
 63.9	IGBlueprint.n63_9	Two common-root tests at five	IGBlueprint/S62Corner.lean	open	
@@ -347,7 +347,7 @@ node	declaration	title	file	state	external_theorems
 76.7	IGBlueprint.n76_7	Corrected winding number	IGBlueprint/S76Limit.lean	open	
 76.8	IGBlueprint.n76_8	Failure of whole-plane reversal above eight	IGBlueprint/S76Limit.lean	open	
 76.9	IGBlueprint.n76_9	Sign of the logarithmic singularity	IGBlueprint/S76Limit.lean	open	
-76.10	IGBlueprint.n76_10	Radial winding with bounded error	IGBlueprint/S76Limit.lean	open	
+76.10	IGBlueprint.n76_10	Radial winding with bounded error	IGBlueprint/S76Limit.lean	strict	
 76.11	IGBlueprint.n76_11	A slit with unequal driver angles	IGBlueprint/S76Limit.lean	strict	
 77.0	IGBlueprint.n77_0	Uniqueness at fixed winding statistics	IGBlueprint/S81Ends.lean	open	
 77.1	IGBlueprint.n77_1	Ordered classification for IV 5.1	IGBlueprint/S77Ordered.lean	open	

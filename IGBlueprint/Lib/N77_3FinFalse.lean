@@ -1,4 +1,3 @@
-import IGBlueprint.S77Support
 import IGBlueprint.Lib.Stm77_3
 import IGBlueprint.Lib.N77_3FinDefs
 import IGBlueprint.Lib.N77_3FinNeg
@@ -106,8 +105,5 @@ theorem n77_3_false : ¬ IGBlueprint.Lib.Stm.n77_3 := fun H => by
   have ha : avoid 2 ≤ 0 := by norm_num [avoid]
   exact second_false (q := 2) (l := 0) (r := 0) (by norm_num) ha ha
     (n77_3_iff.1 H 2 0 0 (by norm_num) (by norm_num) (by norm_num)).2.1
-
-/-- The statement of node 77.3 as written is false. -/
-theorem statement_false : ¬ type_of% @IGBlueprint.n77_3 := n77_3_false
 
 end IGBlueprint.Lib.N77_3Fin

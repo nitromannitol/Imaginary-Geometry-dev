@@ -1,5 +1,5 @@
 import IGBlueprint.S48ConcatData
-import IGBlueprint.S46Strip
+import IGBlueprint.OccupiedStrip
 
 set_option autoImplicit false
 noncomputable section
