@@ -24,7 +24,7 @@ value at `0`, stay in the closures of parts of the preimage of `W` which hang on
 theorem lift_closure {F : ℂ → ℂ} {W : Set ℂ} (hW0 : (0:ℂ) ∉ W)
     (hFh : ContinuousOn F {w : ℂ | 0 < w.im}) (hFW : MapsTo F {w : ℂ | 0 < w.im} W)
     (h0c : ContinuousWithinAt F {w : ℂ | 0 ≤ w.im} 0) {z0 : ℂ} (hz0 : Complex.exp z0 = F 0) :
-    ∃ T : Set ℂ, IsPreconnected T ∧ T ⊆ Complex.exp ⁻¹' W ∧
+    ∃ T : Set ℂ, T.Nonempty ∧ IsPreconnected T ∧ T ⊆ Complex.exp ⁻¹' W ∧
       ∀ (S : Set ℝ), S.OrdConnected → 0 ∈ S → S ⊆ Ici 0 → ∀ p g : ℝ → ℂ, ContinuousOn p S → p 0 = 0 →
         (∀ v ∈ S, 0 ≤ (p v).im) → (∀ v ∈ S, ContinuousWithinAt F {w : ℂ | 0 ≤ w.im} (p v)) →
         ContinuousOn g S → (∀ v ∈ S, Complex.exp (g v) = F (p v)) → g 0 = z0 →
@@ -59,7 +59,14 @@ theorem lift_closure {F : ℂ → ℂ} {W : Set ℂ} (hW0 : (0:ℂ) ∉ W)
     rintro _ ⟨w, hw, rfl⟩
     show Complex.exp (L (F w)) ∈ W
     rw [hLe _ (hW' _ (hFW hw.1))]; exact hFW hw.1
-  refine ⟨T, hTc, hTW, fun S hS h0S hS0 p g hp hp0 hpim hFp hg hge hg0 => ?_⟩
+  have hNne : N.Nonempty := by
+    refine ⟨(r/2 : ℝ) * Complex.I, ?_, ?_⟩
+    · show 0 < (((r/2 : ℝ) : ℂ) * Complex.I).im
+      simp; linarith
+    · rw [mem_ball, dist_zero_right, norm_mul, Complex.norm_I, mul_one, Complex.norm_real,
+        Real.norm_of_nonneg (by positivity)]
+      linarith
+  refine ⟨T, hNne.image _, hTc, hTW, fun S hS h0S hS0 p g hp hp0 hpim hFp hg hge hg0 => ?_⟩
   have : PreconnectedSpace S := Subtype.preconnectedSpace hS.isPreconnected
   have hmim : ∀ x : unitInterval × S, 0 ≤ (p x.2 + ((x.1:ℝ):ℂ) * Complex.I).im := by
     intro x
