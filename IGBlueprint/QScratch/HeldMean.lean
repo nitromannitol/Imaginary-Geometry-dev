@@ -54,12 +54,16 @@ When the first path moves, the second path `A` touches the bank between the driv
 
 /-- A pocket between a lift of the held path and the left bank: a component of the strip off that lift which lies in
 the gap and does not reach the outer edge, entered and left at two points of the bank. `right` says that the pocket is
-on the right of the held path `A`; otherwise it is on the left of `A` moved down by one turn. -/
+on the right of the held path `A`; otherwise it is on the left of `A` moved down by one turn. One side of the chart
+goes to the bank only and the other to the path only (s1: a contact of the pocket arc with the other bank cannot end
+a pocket, the word would change sign there). -/
 def Pocket (I : AnnularCut) (A : Curve) (right : Bool) (D : Chamber) : Prop :=
   let E := if right then A else AnnularCut.liftShift A (-1)
   IsComp (I.strip \ E.trace) D.U ∧ D.marked ∧ D.U ⊆ pt '' I.gap A false ∧
     Disjoint (closure D.U) I.oneEdge ∧ D.enter ∈ E.trace ∩ I.base ∧ D.leave ∈ E.trace ∩ I.base ∧
-    E.firstTime {D.enter} < E.firstTime {D.leave}
+    E.firstTime {D.enter} < E.firstTime {D.leave} ∧
+    ∀ ξ : ℝ, 0 < ξ → D.chart (realPt (if right then ξ else -ξ)) ∈ I.base ∧
+      D.chart (realPt (if right then -ξ else ξ)) ∈ E.trace
 
 /-- One side of a pocket is the held path, the other the bank. -/
 def pocketWord (p : PairParameters) (right : Bool) : Word :=
@@ -109,7 +113,8 @@ theorem pocketTurn_exists (I : AnnularCut) (hI : I.marked) (A : Curve) (hA : Hel
     (right : Bool) (D : Chamber) (hD : Pocket I A right D) : ∃ τ, PocketTurn I D τ := by
   sorry
 
-theorem pocketTurn_unique (I : AnnularCut) (D : Chamber) (hD : D.marked) (τ τ' : ℂ → ℝ)
+theorem pocketTurn_unique (I : AnnularCut) (hI : I.marked) (A : Curve) (hA : HeldPath I A false)
+    (right : Bool) (D : Chamber) (hD : Pocket I A right D) (τ τ' : ℂ → ℝ)
     (h : PocketTurn I D τ) (h' : PocketTurn I D τ') : EqOn τ τ' QuantumZipper.H := by
   sorry
 
