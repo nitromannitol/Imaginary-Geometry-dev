@@ -1,12 +1,13 @@
 import IGBlueprint.QScratch.E4Good1
 import IGBlueprint.QScratch.E4Side
+import IGBlueprint.QScratch.E4Arrive
 import IGBlueprint.Lib.N1_2Mark
 
 /-!
 `goodOn_of_trueData` (PiecesData) from geometric statements, sorried here:
 
-* `arrival_dir`: where path `j` lands, the line runs in the direction of its receiver. From it and `E4Side`,
-  `receiver_arc` is proved: the receiver of line `j` is one open arc of the circle (and its turns), it runs over the middle
+* `arrival_dir` (proved, from `E4Arrive`): where path `j` lands, the line runs in the direction of its receiver. From it
+  and `E4Side`, `receiver_arc` is proved: the receiver of line `j` is one open arc of the circle (and its turns), it runs over the middle
   of the free arc, and path `j`, read in the disk chart, lands in it.
 * `boundary_steps` (almost surely, the ray fact): the outer datum is a finite step function.
 * `heights_of_stepped`: then on the receivers the marks show the height of a line of the right colour.
@@ -34,7 +35,7 @@ theorem side_setting (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e 
   obtain ⟨-, -, hz, hext, -⟩ := chart_of_base e δ0 x γ h
   rw [diskChart_obs] at hz hext
   change Extended (Datum.bare e m).diskChart disc (Datum.bare e m).region at hext
-  obtain ⟨-, -, -, -, -, -, hj⟩ := h
+  obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
   obtain ⟨-, -, -, -, -, -, -, -, -, hF, htimes, -, ⟨t1, ht1, -⟩, -, hIcc, hdis, hfree, -, -⟩ := hj j
   have hab : ((e.2.2.2.2 j).1 : ℝ) < ((e.2.2.2.2 j).2 : ℝ) := ht1.1.trans ht1.2
   have h0 : pt 0 ∈ (Datum.bare e m).region := by
@@ -81,15 +82,6 @@ theorem side_setting (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e 
     rw [htimes] at this
     exact this
 
-/-- **The side of arrival.** At the angle where path `j` lands the line runs in the direction of its receiver. The
-orientation statement of the two lenses; sorried. -/
-theorem arrival_dir (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e x γ) (j : Bool) (θ : ℝ) :
-    let m := (line e x γ false, line e x γ true)
-    Tendsto (fun t => InverseOn (Datum.bare e m).diskChart disc ((pr x j).run t))
-        (𝓝[<] (arrive e x γ j)) (𝓝 (pt (cis θ))) →
-      if e.side false then Datum.RunsDown e m j θ else Datum.RunsUp e m j θ := by
-  sorry
-
 /-- Path `j` lands at an angle of the circle which shows a point of the free arc of line `j`. -/
 theorem arrival_lands (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e x γ) (j : Bool) :
     let m := (line e x γ false, line e x γ true)
@@ -100,7 +92,7 @@ theorem arrival_lands (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e
   intro m
   have hline : Datum.lineOf m j = line e x γ j := by cases j <;> rfl
   have hS := side_setting e x γ h j
-  obtain ⟨hx1, hx2, -, -, -, -, hj⟩ := h
+  obtain ⟨hx1, hx2, -, -, -, -, hj, -⟩ := h
   obtain ⟨-, -, -, -, -, -, -, hfin, -, -, -, hinU, ⟨t1, ht1, ht1e⟩, -⟩ := hj j
   have hstart : (pr x j).run 0 = pt 0 := by
     cases j
@@ -141,6 +133,42 @@ theorem arrival_lands (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e
   refine ⟨hpos, θ, ?_, hlim⟩
   exact ⟨t1, ht1, hθ.symm⟩
 
+/-- **The side of arrival.** At the angle where path `j` lands the line runs in the direction of its receiver. The
+orientation statement of the two lenses, `arrival_wrong` (E4Arrive). -/
+theorem arrival_dir (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e x γ) (j : Bool) (θ : ℝ) :
+    let m := (line e x γ false, line e x γ true)
+    Tendsto (fun t => InverseOn (Datum.bare e m).diskChart disc ((pr x j).run t))
+        (𝓝[<] (arrive e x γ j)) (𝓝 (pt (cis θ))) →
+      if e.side false then Datum.RunsDown e m j θ else Datum.RunsUp e m j θ := by
+  intro m hlim
+  have hline : Datum.lineOf m j = line e x γ j := by cases j <;> rfl
+  have hS := side_setting e x γ h j
+  obtain ⟨hpos, θ', ⟨t1, ht1, ht1e⟩, hlim'⟩ := arrival_lands e x γ h j
+  have : (𝓝[<] (arrive e x γ j)).NeBot := inferInstance
+  have hθ : pt (cis θ) = pt (cis θ') := tendsto_nhds_unique hlim hlim'
+  have h0 : E4Side.cm (Datum.bare e m).diskChart θ = (Datum.lineOf m j).run t1 := by
+    refine Eq.trans ?_ ht1e.symm
+    exact congrArg (Datum.bare e m).diskChart hθ
+  have hinU : ∀ i, (pr x i).run '' Ico 0 (arrive e x γ i) ⊆ (Datum.bare e m).region := by
+    intro i
+    obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
+    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hinU, -⟩ := hj i
+    exact hinU
+  simp only at hS
+  rw [hline] at hS h0
+  have hwrong := arrival_wrong e x γ h j θ hS rfl hinU hlim
+  have hor := E4Side.up_or_down hS ht1 h0
+  change (if e.side false then E4Side.Down (Datum.bare e m).diskChart (Datum.lineOf m j) θ
+    else E4Side.Up (Datum.bare e m).diskChart (Datum.lineOf m j) θ)
+  rw [hline]
+  cases hs : e.side false
+  · rw [hs] at hwrong
+    simp only [Bool.false_eq_true, if_false] at hwrong ⊢
+    exact hor.resolve_right hwrong
+  · rw [hs] at hwrong
+    simp only [if_true] at hwrong ⊢
+    exact hor.resolve_left hwrong
+
 /-- **The receiver is one arc.** On `Base` there is an arc `(a, b)` of angles, shorter than a turn, whose turns are the
 whole `receiverSet` of line `j`; it shows the point of the line at the middle of the free arc; and path `j`, read in the
 disk chart, lands at a point of it. -/
@@ -163,7 +191,7 @@ theorem receiver_arc (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e 
   have hstrict : b - a < 2 * π := by
     refine lt_of_le_of_ne hlen fun hfull => ?_
     have hrange : ((e.2.2.2.2 (!j)).1 : ℝ) < ((e.2.2.2.2 (!j)).2 : ℝ) := by
-      obtain ⟨-, -, -, -, -, -, hj⟩ := h
+      obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
       obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, ⟨t, ht, -⟩, -⟩ := hj (!j)
       exact ht.1.trans ht.2
     set α' := ((e.2.2.2.2 (!j)).1 : ℝ) with hα'
@@ -171,7 +199,7 @@ theorem receiver_arc (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e 
     have hfront : ∀ u ∈ Ioo α' β', (Datum.lineOf m (!j)).run u ∈ frontier (Datum.bare e m).region := by
       intro u hu
       have hline : Datum.lineOf m (!j) = line e x γ (!j) := by cases j <;> rfl
-      obtain ⟨-, -, -, -, -, -, hj⟩ := h
+      obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
       obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hfr, -⟩ := hj (!j)
       rw [hline]
       exact hfr (mem_image_of_mem _ hu)
@@ -484,6 +512,7 @@ theorem goodOn_of_pieces (p : PairParameters) (P : Measure DirectedPair) (hp : p
 #print axioms receiverEnds_of_arc
 #print axioms receivers_order
 #print axioms side_setting
+#print axioms arrival_dir
 #print axioms arrival_lands
 #print axioms receiver_arc
 #print axioms goodOn_of_pieces

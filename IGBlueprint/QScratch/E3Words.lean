@@ -620,6 +620,11 @@ def obs (e : Exp) (δ : Decor) (x : DirectedPair) (γ : Ray × Ray) : OuterObser
   let m := (line e x γ false, line e x γ true)
   ⟨m, (δ e m).1, (δ e m).2.1, (δ e m).2.2, e.seed, fun j => (e.seed j, e.radius j)⟩
 
+/-- The clause missing in `Base` for `8/3 < κ`: each auxiliary lands on its line at gap zero. -/
+def GapZero (e : Exp) (x : DirectedPair) (γ : Ray × Ray) : Prop :=
+  ∀ (j : Bool) (y : ℝ), landsAt e x j (rayOf γ j) y →
+    (Passage.ray hWin (chartSeed e x j) (rayOf γ j) 1 0).terminalIndex y (if 0 < y then 0 else 1)
+
 /-- The success conditions which do not concern the cut and do not depend on `δ` (IG.tex 35393-35484). The region of the
 observation depends on the two lines only. The order of the two observed lines is not asked apart: their tails are tails of
 `x.1` and `x.2`, ordered by the third clause. An observed line starts at its seed, so it has no lift in the sense of
@@ -631,7 +636,7 @@ def Base (e : Exp) (x : DirectedPair) (γ : Ray × Ray) : Prop :=
   Disjoint (aux e x γ false).trace (aux e x γ true).trace ∧
   Disjoint (points (win (Metric.ball (e.seed false) (e.radius false))))
     (points (win (Metric.ball (e.seed true) (e.radius true)))) ∧
-  ∀ j : Bool, (∃ l, lensProp e x j l) ∧ (∃ u ∈ H, (lensOf e x j).liftMap u = e.logSeed j) ∧
+  (∀ j : Bool, (∃ l, lensProp e x j l) ∧ (∃ u ∈ H, (lensOf e x j).liftMap u = e.logSeed j) ∧
     (∃ y, landsAt e x j (rayOf γ j) y ∧ (aux e x γ j).finish = pt ((lensOf e x j).project (y : ℂ))) ∧
     simpleEnd (aux e x γ j) ∧ (aux e x γ j).start = pt (e.seed j) ∧
     (aux e x γ j).openTrace ⊆ onSphere (win (Metric.ball (e.seed j) (e.radius j))) ∧
@@ -650,7 +655,8 @@ def Base (e : Exp) (x : DirectedPair) (γ : Ray × Ray) : Prop :=
     (line e x γ j).run '' e.arc j ⊆ frontier U ∧
     -- the whole initial portion of the line, up to the end of the arc, is in the disk of the seed (IG.tex, before
     -- lem:annobserver)
-    (line e x γ j).run '' Icc 0 ((e.2.2.2.2 j).2 : ℝ) ⊆ onSphere (win (Metric.ball (e.seed j) (e.radius j)))
+    (line e x γ j).run '' Icc 0 ((e.2.2.2.2 j).2 : ℝ) ⊆ onSphere (win (Metric.ball (e.seed j) (e.radius j)))) ∧
+  GapZero e x γ
 
 /-! ### The cut -/
 
@@ -1103,7 +1109,7 @@ theorem trial_success_spec (v : ℝ) (hM : (obs e δ x γ).good) (h : Succeeds e
   have hB : crossProp I x (Classical.epsilon (crossProp I x)) := Classical.epsilon_spec hB₀
   obtain ⟨hc, -, -, hl1, hl2, happ⟩ := hB
   have hbase := h.1
-  obtain ⟨-, -, -, -, -, -, hj⟩ := hbase
+  obtain ⟨-, -, -, -, -, -, hj, -⟩ := hbase
   rw [hT]
   refine ⟨?_, hD, ?_⟩
   · refine ⟨hIo.symm, hmk, hsep, hstub, ?_, ?_, hc, hl1, hl2, ?_, ?_⟩

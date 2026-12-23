@@ -18,7 +18,7 @@ namespace IGBlueprint.E3
 theorem base_off (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e x γ) :
     (line e x γ false).start ≠ pole ∧
       pt 0 ∉ (line e x γ false).trace ∪ (line e x γ true).trace := by
-  obtain ⟨-, -, -, -, -, -, hj⟩ := h
+  obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
   obtain ⟨-, -, -, -, -, -, -, -, -, -, htimes, -, hfin, -, -, -, -, hfront, -⟩ := hj false
   constructor
   · intro hs
@@ -42,7 +42,7 @@ theorem chart_of_base (e : Exp) (δ : Decor) (x : DirectedPair) (γ : Ray × Ray
       Disjoint (points (M.auxiliary false)) (points (M.auxiliary true)) := by
   intro M
   obtain ⟨hs, h0⟩ := base_off e x γ h
-  obtain ⟨-, -, -, -, -, hdis, hj⟩ := h
+  obtain ⟨-, -, -, -, -, hdis, hj, -⟩ := h
   have hF : (line e x γ false).finish = pole := by
     obtain ⟨-, -, -, -, -, -, -, -, -, hf, -⟩ := hj false
     exact hf
@@ -151,7 +151,7 @@ theorem receivers_disjoint_of_base (p : PairParameters) (e : Exp) (δ : Decor) (
     show (δ e (line e x γ false, line e x γ true)).1 = _ by rw [hδ]; rfl
   unfold OuterObservation.receivers
   rw [hE]
-  obtain ⟨-, -, -, -, -, -, hj⟩ := h
+  obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
   refine Datum.receivers_disjoint e _ (fun j => ?_) ?_
   · obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, harc, -⟩ := hj j
     exact Ioo_subset_Icc_self.trans (harc.trans Ioo_subset_Icc_self)

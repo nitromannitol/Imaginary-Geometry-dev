@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N79HalfDiscLine
 import IGBlueprint.Lib.N42_1FinMWord
+import IGBlueprint.S73ChangesData
 
 set_option autoImplicit false
 noncomputable section
