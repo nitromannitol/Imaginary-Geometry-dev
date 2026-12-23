@@ -1,5 +1,8 @@
 import IGBlueprint.S61JumpData
 import IGBlueprint.Lib.N61_1After
+import IGBlueprint.Lib.N61_4Fin
+import IGBlueprint.S35Targets
+import IGBlueprint.Lib.N61_2Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -28,13 +31,13 @@ theorem n61_2 (K : ℝ) (w : Word) (u : ℂ) (hK : narrow K)
              Conditional P (fun g => (D g).r.past t) id (fun _ J =>
                ∀ N, circleNull N → ∀ᵐ g ∂J,
                  (D g).lastChart t → ((D g).closingSegment t).finish ∉ N) := by
-  sorry
+  exact (Lib.N61_2Fin.n61_2_of n35_3) K w u hK hw hu
 
 /-- 61.4. Either ordinary bank and either access. -/
 theorem n61_4 (K : ℝ) (w : Word) (L : Set Candidate) (hK : narrow K)
     (hw : w.branching K) (hc : L.Countable) (hl : ∀ c ∈ L, c.valid K w) :
     ∀ᵐ g ∂w.field K, ∀ c ∈ L, c.available K w g →
       nullPinches (c.originalArm K w g) := by
-  sorry
+  exact Lib.N61_4Fin.n61_4 K w L hK hw hc hl
 
 end IGBlueprint

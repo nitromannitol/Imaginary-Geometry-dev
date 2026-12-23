@@ -102,15 +102,14 @@ lemma logit_clock {φ : unitInterval → unitInterval} (hc : Continuous φ) (hm 
     show logit (φ (sig (logit s)) : ℝ) = r
     rw [e, hs, logit_sig]
 
-/-- The chord of a lens along a ray, read through the chart of the lens, is the
-log path of the ray up to a change of clock. -/
-theorem chord_read (p : Seed) (θ : ℝ) (f : Lens) (hv : f.valid) (he : f.entry = pt (-1))
+/-- The same reading, before the chart value is unpacked. -/
+theorem chord_read_packed (p : Seed) (θ : ℝ) (f : Lens) (hv : f.valid) (he : f.entry = pt (-1))
     (hx : f.exit = pt 1) (b : Ray) (hb : ProperLine (sheets p θ b 0))
     (hcl : ∀ t, Ray.logPath ⊤ b t ∈ closure (points f.dom)) (G : SphereMap)
     (hG : EqOn G f.chart (closure half)) :
     ∃ τ : ℝ → ℝ, Continuous τ ∧ StrictMono τ ∧ Function.Surjective τ ∧
       ∀ t, (f.transit p θ b).run (sig t) ∈ closure half ∧
-        unpack (G ((f.transit p θ b).run (sig t))) = Ray.logPath ⊤ b (τ t) := by
+        G ((f.transit p θ b).run (sig t)) = packed (Ray.logPath ⊤ b (τ t)) := by
   set B := sheets p θ b 0 with hB
   have hpos : ∀ t, B.pos t = Ray.logPath ⊤ b t := fun t => by
     rw [hB, sheets_pos, deck_zero]
@@ -160,7 +159,19 @@ theorem chord_read (p : Seed) (θ : ℝ) (f : Lens) (hv : f.valid) (he : f.entry
   rw [hr, hG g1, g2, lineRaw_apply]
   have h01 := (hτ t).2
   unfold lineFun
-  rw [if_neg (not_le.2 h01.1), if_neg (not_le.2 h01.2), unpack_packed, ← (hτ t).1, hpos]
+  rw [if_neg (not_le.2 h01.1), if_neg (not_le.2 h01.2), ← (hτ t).1, hpos]
+
+/-- The chord of a lens along a ray, read through the chart of the lens, is the
+log path of the ray up to a change of clock. -/
+theorem chord_read (p : Seed) (θ : ℝ) (f : Lens) (hv : f.valid) (he : f.entry = pt (-1))
+    (hx : f.exit = pt 1) (b : Ray) (hb : ProperLine (sheets p θ b 0))
+    (hcl : ∀ t, Ray.logPath ⊤ b t ∈ closure (points f.dom)) (G : SphereMap)
+    (hG : EqOn G f.chart (closure half)) :
+    ∃ τ : ℝ → ℝ, Continuous τ ∧ StrictMono τ ∧ Function.Surjective τ ∧
+      ∀ t, (f.transit p θ b).run (sig t) ∈ closure half ∧
+        unpack (G ((f.transit p θ b).run (sig t))) = Ray.logPath ⊤ b (τ t) := by
+  obtain ⟨τ, hτc, hτm, hτs, hτ⟩ := chord_read_packed p θ f hv he hx b hb hcl G hG
+  exact ⟨τ, hτc, hτm, hτs, fun t => ⟨(hτ t).1, by rw [(hτ t).2, unpack_packed]⟩⟩
 
 /-- Exit paths do not depend on the clock of the ray. -/
 theorem exitPath_clock {e R : PlaneRay} {τ : ℝ → ℝ} (hτc : Continuous τ) (hτm : StrictMono τ)

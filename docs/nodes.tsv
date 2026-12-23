@@ -43,30 +43,30 @@ node	declaration	title	file	state	external_theorems
 9.2	IGBlueprint.n9_2	Uniform approach bound at a protected side	IGBlueprint/S09.lean	strict	
 9.3	IGBlueprint.n9_3	Uniform tightness under stationarity	IGBlueprint/S09.lean	strict	
 9.4	IGBlueprint.n9_4	Reversal and the limiting conditioning for finite profiles	IGBlueprint/S09.lean	modulo	WangWuLevel.level_line_reversal WangWuLevel.two_level_lines Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
-9.5	IGBlueprint.n9_5	Centered change of field	IGBlueprint/S09Tilt.lean	open	
-9.6	IGBlueprint.n9_6	Conditioning on one side	IGBlueprint/S09.lean	open	
-9.7	IGBlueprint.n9_7	Why simply retaining weights can fail	IGBlueprint/S09.lean	open	
-9.8	IGBlueprint.n9_8	A critical source detecting the centering term	IGBlueprint/S09Tilt.lean	open	
+9.5	IGBlueprint.n9_5	Centered change of field	IGBlueprint/S09Tilt.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
+9.6	IGBlueprint.n9_6	Conditioning on one side	IGBlueprint/S09.lean	modulo	WangWuLevel.level_line_reversal Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
+9.7	IGBlueprint.n9_7	Why simply retaining weights can fail	IGBlueprint/S09.lean	modulo	WangWuLevel.level_line_reversal Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
+9.8	IGBlueprint.n9_8	A critical source detecting the centering term	IGBlueprint/S09Tilt.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
 10.1	IGBlueprint.n10_1	Cap estimate with remote changes	IGBlueprint/S10Estimates.lean	strict	
 10.2	IGBlueprint.n10_2	From local disk estimates to a strip crossing bound	IGBlueprint/S10Estimates.lean	strict	
-10.3	IGBlueprint.n10_3	Uniform tightness in a fixed strip	IGBlueprint/S10Estimates.lean	open	
-10.4	IGBlueprint.n10_4	Uniform clearance in a physical band	IGBlueprint/S10Estimates.lean	open	
+10.3	IGBlueprint.n10_3	Uniform tightness in a fixed strip	IGBlueprint/S10Estimates.lean	strict	
+10.4	IGBlueprint.n10_4	Uniform clearance in a physical band	IGBlueprint/S10Estimates.lean	strict	
 10.5	IGBlueprint.n10_5	A long excursion before killing	IGBlueprint/S10Estimates.lean	strict	
 10.6	IGBlueprint.n10_6	A last part with two forces	IGBlueprint/S10Last.lean	modulo	WangWuLevel.level_line_reversal Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
-10.7	IGBlueprint.n10_7	Description of a side near a strip end	IGBlueprint/S10End.lean	open	
-10.8	IGBlueprint.n10_8	Repeated crossings	IGBlueprint/S10Cross.lean	open	
-10.9	IGBlueprint.n10_9	Regular bands in space and time	IGBlueprint/S10Test.lean	open	
+10.7	IGBlueprint.n10_7	Description of a side near a strip end	IGBlueprint/S10End.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
+10.8	IGBlueprint.n10_8	Repeated crossings	IGBlueprint/S10Cross.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
+10.9	IGBlueprint.n10_9	Regular bands in space and time	IGBlueprint/S10Test.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
 10.10	IGBlueprint.n10_10	Moving the two cuts	IGBlueprint/S10Cuts.lean	open	
-11.1	IGBlueprint.n11_1	Comparing observations across rectangles	IGBlueprint/S11Compare.lean	open	
-11.2	IGBlueprint.n11_2	Uniform probability of a completion	IGBlueprint/S11Tube.lean	open	
-11.3	IGBlueprint.n11_3	Cutting an active terminal arc in either direction	IGBlueprint/S11Box.lean	open	
+11.1	IGBlueprint.n11_1	Comparing observations across rectangles	IGBlueprint/S11Compare.lean	strict	
+11.2	IGBlueprint.n11_2	Uniform probability of a completion	IGBlueprint/S11Tube.lean	strict	
+11.3	IGBlueprint.n11_3	Cutting an active terminal arc in either direction	IGBlueprint/S11Box.lean	modulo	WangWuLevel.level_line_reversal Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
 11.4	IGBlueprint.n11_4	Factorization of a full transition	IGBlueprint/S11Factor.lean	open	
-12.1	IGBlueprint.n12_1	Triviality of the observed end germ	IGBlueprint/S12.lean	open	
+12.1	IGBlueprint.n12_1	Triviality of the observed end germ	IGBlueprint/S12.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
 12.2	IGBlueprint.n12_2	Exchange symmetry from stationarity	IGBlueprint/S12.lean	open	
-13.1	IGBlueprint.n13_1	Conditional measure between end segments	IGBlueprint/S13.lean	open	
-13.2	IGBlueprint.n13_2	Support and overlap for the stubs	IGBlueprint/S13.lean	open	
-13.3	IGBlueprint.n13_3	Conditional law under a competing pair of conditionals	IGBlueprint/S13.lean	open	
-13.4	IGBlueprint.n13_4	Uniform control on removal of the stubs	IGBlueprint/S13.lean	open	
+13.1	IGBlueprint.n13_1	Conditional measure between end segments	IGBlueprint/S13.lean	modulo	WangWuLevel.level_line_reversal WangWuLevel.two_level_lines Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
+13.2	IGBlueprint.n13_2	Support and overlap for the stubs	IGBlueprint/S13.lean	modulo	WangWuLevel.level_line_reversal WangWuLevel.two_level_lines Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
+13.3	IGBlueprint.n13_3	Conditional law under a competing pair of conditionals	IGBlueprint/S13.lean	modulo	WangWuLevel.level_line_reversal WangWuLevel.two_level_lines Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
+13.4	IGBlueprint.n13_4	Uniform control on removal of the stubs	IGBlueprint/S13.lean	modulo	WangWuLevel.level_line_reversal Yu.one_sided_reversal Yu.prop_2_1 Zhan.reversal_one_force
 13.5	IGBlueprint.n13_5	Uniqueness under the two-sided update	IGBlueprint/S13.lean	open	
 14.1	IGBlueprint.n14_1	A disjoint pair with prescribed conditional laws	IGBlueprint/S14.lean	open	
 14.2	IGBlueprint.n14_2	Consequences of adjacent reversal	IGBlueprint/S14.lean	modulo	WangWuLevel.level_line_reversal Yu.prop_2_1 Zhan.reversal_one_force
@@ -79,18 +79,18 @@ node	declaration	title	file	state	external_theorems
 15.5	IGBlueprint.n15_5	Reflection and exchange in the half-plane	IGBlueprint/S15Arms.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
 15.6	IGBlueprint.n15_6	Landing across the strip	IGBlueprint/S15Arms.lean	strict	
 15.7	IGBlueprint.n15_7	An arc free of incoming contacts	IGBlueprint/S15Arms.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
-15.8	IGBlueprint.n15_8	Exchange of the two directed strip arms	IGBlueprint/S15Arms.lean	open	
-16.1	IGBlueprint.n16_1	Obstruction to deterministic finite reverse data	IGBlueprint/S16.lean	open	
-16.2	IGBlueprint.n16_2	Counterexample to unrestricted III 1.2	IGBlueprint/S16.lean	written	
-17.1	IGBlueprint.n17_1	Critical cut and ordered conditional traversals	IGBlueprint/S17Cut.lean	open	
+15.8	IGBlueprint.n15_8	Exchange of the two directed strip arms	IGBlueprint/S15Arms.lean	strict	
+16.1	IGBlueprint.n16_1	Obstruction to deterministic finite reverse data	IGBlueprint/S16.lean	strict	
+16.2	IGBlueprint.n16_2	Counterexample to unrestricted III 1.2	IGBlueprint/S16.lean	strict	
+17.1	IGBlueprint.n17_1	Critical cut and ordered conditional traversals	IGBlueprint/S17Cut.lean	strict	
 17.2	IGBlueprint.n17_2	Reconstruction by repeated boundary cuts	IGBlueprint/S17Refine.lean	strict	
-17.3	IGBlueprint.n17_3	Corrected III 1.1 and 1.2	IGBlueprint/S17Reversal.lean	open	
-18.1	IGBlueprint.n18_1	Strip side probabilities and coupled field differences	IGBlueprint/S18.lean	open	
-19.1	IGBlueprint.n19_1	Boundary cut for filled profiles	IGBlueprint/S19.lean	open	
-19.2	IGBlueprint.n19_2	Space filling for finite profiles	IGBlueprint/S19.lean	written	
-19.3	IGBlueprint.n19_3	Reversal by complementing the profiles	IGBlueprint/S19.lean	open	
-19.4	IGBlueprint.n19_4	IV 1.18 above eight	IGBlueprint/S19.lean	open	
-19.5	IGBlueprint.n19_5	The variance-eight endpoint	IGBlueprint/S19.lean	open	
+17.3	IGBlueprint.n17_3	Corrected III 1.1 and 1.2	IGBlueprint/S17Reversal.lean	strict	
+18.1	IGBlueprint.n18_1	Strip side probabilities and coupled field differences	IGBlueprint/S18.lean	modulo	Yu.prop_2_1 Zhan.reversal_one_force
+19.1	IGBlueprint.n19_1	Boundary cut for filled profiles	IGBlueprint/S19.lean	strict	
+19.2	IGBlueprint.n19_2	Space filling for finite profiles	IGBlueprint/S19.lean	strict	
+19.3	IGBlueprint.n19_3	Reversal by complementing the profiles	IGBlueprint/S19.lean	strict	
+19.4	IGBlueprint.n19_4	IV 1.18 above eight	IGBlueprint/S19.lean	strict	
+19.5	IGBlueprint.n19_5	The variance-eight endpoint	IGBlueprint/S19.lean	strict	
 20.0	IGBlueprint.n20_0	The one-force radial and stationary construction	IGBlueprint/S20.lean	strict	
 20.1	IGBlueprint.n20_1	IV 1.12, convergence to the target	IGBlueprint/S20.lean	strict	
 20.2	IGBlueprint.n20_2	A neighborhood of the initial force	IGBlueprint/S20.lean	strict	
@@ -107,111 +107,111 @@ node	declaration	title	file	state	external_theorems
 25.1	IGBlueprint.n25_1	Field germ of a labelled union	IGBlueprint/S25Germ.lean	strict	
 25.2	IGBlueprint.n25_2	Local equivalence and growing domains	IGBlueprint/S25Fields.lean	strict	
 25.3	IGBlueprint.n25_3	Containment criterion for local sets	IGBlueprint/S25Fields.lean	strict	
-25.4	IGBlueprint.n25_4	Which extra set must be avoided	IGBlueprint/S25Fields.lean	open	
+25.4	IGBlueprint.n25_4	Which extra set must be avoided	IGBlueprint/S25Fields.lean	strict	
 25.5	IGBlueprint.n25_5	A bank missed by later observations	IGBlueprint/S25Bank.lean	strict	
 25.6	IGBlueprint.n25_6	Local tests at interior restarts	IGBlueprint/S25Interior.lean	strict	
-25.7	IGBlueprint.n25_7	The field at infinity after a compact stop	IGBlueprint/S25Fields.lean	open	
+25.7	IGBlueprint.n25_7	The field at infinity after a compact stop	IGBlueprint/S25Fields.lean	strict	
 26.1	IGBlueprint.n26_1	Posterior distribution of the absolute bank	IGBlueprint/S26Inverse.lean	strict	
 26.2	IGBlueprint.n26_2	Removability of an isolated exceptional access	IGBlueprint/S26Reflection.lean	strict	
 26.3	IGBlueprint.n26_3	Inverse field determination from dense rays	IGBlueprint/S26Inverse.lean	strict	
-26.4	IGBlueprint.n26_4	The deterministic ordinary seed	IGBlueprint/S26Counterexample.lean	open	
-26.5	IGBlueprint.n26_5	The hidden integer at variance six	IGBlueprint/S26Counterexample.lean	open	
+26.4	IGBlueprint.n26_4	The deterministic ordinary seed	IGBlueprint/S26Counterexample.lean	strict	
+26.5	IGBlueprint.n26_5	The hidden integer at variance six	IGBlueprint/S26Counterexample.lean	strict	
 26.6	IGBlueprint.n26_6	Odd reflection for a weak boundary reading	IGBlueprint/S26Reflection.lean	strict	
 27.1	IGBlueprint.n27_1	A first landing of zero height difference	IGBlueprint/S27Arrival.lean	strict	
 27.2	IGBlueprint.n27_2	One-sided secant lift comparison	IGBlueprint/S27Secant.lean	strict	
 27.3	IGBlueprint.n27_3	First contact of fresh ordinary traversals	IGBlueprint/S27Arrival.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 27.4	IGBlueprint.n27_4	Ordered openings and prescribed closed tests	IGBlueprint/S27Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 27.5	IGBlueprint.n27_5	Meetings in one local field	IGBlueprint/S27Common.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
-27.6	IGBlueprint.n27_6	First original wall landing in IV 1.7	IGBlueprint/WallArrival.lean	open	
+27.6	IGBlueprint.n27_6	First original wall landing in IV 1.7	IGBlueprint/WallArrival.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 28.1	IGBlueprint.n28_1	Successive Jordan loops and the remaining original bank	IGBlueprint/S28Loops.lean	strict	
-28.2	IGBlueprint.n28_2	Ordinary representatives through physical returns	IGBlueprint/S28Returns.lean	open	
-28.3	IGBlueprint.n28_3	IV 1.2 and 1.4, field determination	IGBlueprint/S28Graph.lean	written	
-28.4	IGBlueprint.n28_4	Equal angles from distinct seeds	IGBlueprint/S28Graph.lean	open	
-29.1	IGBlueprint.n29_1	Ordering of lifted rays	IGBlueprint/S29Lifts.lean	written	
-29.2	IGBlueprint.n29_2	The selected consecutive sheets	IGBlueprint/S29Lifts.lean	written	
+28.2	IGBlueprint.n28_2	Ordinary representatives through physical returns	IGBlueprint/S28Returns.lean	strict	
+28.3	IGBlueprint.n28_3	IV 1.2 and 1.4, field determination	IGBlueprint/S28Graph.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+28.4	IGBlueprint.n28_4	Equal angles from distinct seeds	IGBlueprint/S28Graph.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+29.1	IGBlueprint.n29_1	Ordering of lifted rays	IGBlueprint/S29Lifts.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+29.2	IGBlueprint.n29_2	The selected consecutive sheets	IGBlueprint/S29Lifts.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 29.3	IGBlueprint.n29_3	Support ends and real marks in capacity	IGBlueprint/S29Support.lean	strict	
 29.4	IGBlueprint.n29_4	Identification of a chordal word through collisions	IGBlueprint/S29Forces.lean	strict	
-29.5	IGBlueprint.n29_5	Components between consecutive lifts	IGBlueprint/S29Banks.lean	written	
+29.5	IGBlueprint.n29_5	Components between consecutive lifts	IGBlueprint/S29Banks.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 29.6	IGBlueprint.n29_6	Exterior time intervals at a free tip	IGBlueprint/S29Banks.lean	strict	
-29.7	IGBlueprint.n29_7	Absolute calibration in a component	IGBlueprint/S29Cones.lean	open	
-29.8	IGBlueprint.n29_8	IV 1.11, conditional second ray	IGBlueprint/S29Cones.lean	open	
-29.9	IGBlueprint.n29_9	Three source angles	IGBlueprint/S29Three.lean	open	
+29.7	IGBlueprint.n29_7	Absolute calibration in a component	IGBlueprint/S29Cones.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+29.8	IGBlueprint.n29_8	IV 1.11, conditional second ray	IGBlueprint/S29Cones.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+29.9	IGBlueprint.n29_9	Three source angles	IGBlueprint/S29Three.lean	strict	
 29.10	IGBlueprint.n29_10	Failure of physical first and last endpoints	IGBlueprint/S29Three.lean	open	
-29.11	IGBlueprint.n29_11	Ordinary crossing bound	IGBlueprint/S29Three.lean	open	
-29.12	IGBlueprint.n29_12	Continuation from a regular seed away from a cone	IGBlueprint/S29Off.lean	open	
-29.13	IGBlueprint.n29_13	Uniform finite self-crossing bound	IGBlueprint/S29Off.lean	open	
-29.14	IGBlueprint.n29_14	An unoccupied component	IGBlueprint/S29Spacing.lean	open	
-29.15	IGBlueprint.n29_15	Equally spaced rays in one period	IGBlueprint/S29Spacing.lean	open	
-29.16	IGBlueprint.n29_16	Randomization at an off-pole seed	IGBlueprint/S29Phase.lean	open	
-30.1	IGBlueprint.n30_1	Exposed banks in a finite observation	IGBlueprint/S30Access.lean	open	
-30.2	IGBlueprint.n30_2	Marked law without the field germ	IGBlueprint/S30Marked.lean	open	
-30.3	IGBlueprint.n30_3	Lattice law and a first join	IGBlueprint/S30Lattice.lean	open	
-30.4	IGBlueprint.n30_4	IV 1.8 for compact observations	IGBlueprint/S30Observation.lean	open	
-30.5	IGBlueprint.n30_5	Successive complete observations	IGBlueprint/S30Observation.lean	open	
-31.1	IGBlueprint.n31_1	Finite nets for joining paths	IGBlueprint/S31Nets.lean	open	
-31.2	IGBlueprint.n31_2	Escape and terminal IV 1.8	IGBlueprint/S31Nets.lean	open	
-31.3	IGBlueprint.n31_3	Additional seeds and local field differences	IGBlueprint/S31Samples.lean	open	
+29.11	IGBlueprint.n29_11	Ordinary crossing bound	IGBlueprint/S29Three.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+29.12	IGBlueprint.n29_12	Continuation from a regular seed away from a cone	IGBlueprint/S29Off.lean	strict	
+29.13	IGBlueprint.n29_13	Uniform finite self-crossing bound	IGBlueprint/S29Off.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+29.14	IGBlueprint.n29_14	An unoccupied component	IGBlueprint/S29Spacing.lean	strict	
+29.15	IGBlueprint.n29_15	Equally spaced rays in one period	IGBlueprint/S29Spacing.lean	strict	
+29.16	IGBlueprint.n29_16	Randomization at an off-pole seed	IGBlueprint/S29Phase.lean	strict	
+30.1	IGBlueprint.n30_1	Exposed banks in a finite observation	IGBlueprint/S30Access.lean	strict	
+30.2	IGBlueprint.n30_2	Marked law without the field germ	IGBlueprint/S30Marked.lean	strict	
+30.3	IGBlueprint.n30_3	Lattice law and a first join	IGBlueprint/S30Lattice.lean	strict	
+30.4	IGBlueprint.n30_4	IV 1.8 for compact observations	IGBlueprint/S30Observation.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+30.5	IGBlueprint.n30_5	Successive complete observations	IGBlueprint/S30Observation.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+31.1	IGBlueprint.n31_1	Finite nets for joining paths	IGBlueprint/S31Nets.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+31.2	IGBlueprint.n31_2	Escape and terminal IV 1.8	IGBlueprint/S31Nets.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+31.3	IGBlueprint.n31_3	Additional seeds and local field differences	IGBlueprint/S31Samples.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 31.4	IGBlueprint.n31_4	Pinning of a spatial constant	IGBlueprint/S31Samples.lean	strict	
-31.5	IGBlueprint.n31_5	The two bank differences of a common arc	IGBlueprint/S31Banks.lean	open	
-31.6	IGBlueprint.n31_6	Winding from two opposite-angle joins	IGBlueprint/S31Winding.lean	open	
-31.7	IGBlueprint.n31_7	Interfaces on finitely many opposite rays	IGBlueprint/S31Inverse.lean	open	
-31.8	IGBlueprint.n31_8	Two-angle inverse in IV 1.10	IGBlueprint/S31Inverse.lean	open	
-31.9	IGBlueprint.n31_9	One-angle inverse away from two	IGBlueprint/S31Inverse.lean	open	
-32.1	IGBlueprint.n32_1	Order, winding and bounded intervals	IGBlueprint/S32Order.lean	open	
-32.2	IGBlueprint.n32_2	Plane contour parametrized by area	IGBlueprint/S32Contour.lean	open	
-32.3	IGBlueprint.n32_3	Recovery of both directed frontiers	IGBlueprint/S32Walls.lean	open	
-33.1	IGBlueprint.n33_1	Ordinary filling, area, inverse field and target projections	IGBlueprint/S33Area.lean	open	
+31.5	IGBlueprint.n31_5	The two bank differences of a common arc	IGBlueprint/S31Banks.lean	strict	
+31.6	IGBlueprint.n31_6	Winding from two opposite-angle joins	IGBlueprint/S31Winding.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+31.7	IGBlueprint.n31_7	Interfaces on finitely many opposite rays	IGBlueprint/S31Inverse.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+31.8	IGBlueprint.n31_8	Two-angle inverse in IV 1.10	IGBlueprint/S31Inverse.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+31.9	IGBlueprint.n31_9	One-angle inverse away from two	IGBlueprint/S31Inverse.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+32.1	IGBlueprint.n32_1	Order, winding and bounded intervals	IGBlueprint/S32Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+32.2	IGBlueprint.n32_2	Plane contour parametrized by area	IGBlueprint/S32Contour.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+32.3	IGBlueprint.n32_3	Recovery of both directed frontiers	IGBlueprint/S32Walls.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+33.1	IGBlueprint.n33_1	Ordinary filling, area, inverse field and target projections	IGBlueprint/S33Area.lean	strict	
 33.2	IGBlueprint.n33_2	Projection locality from dense ordered visits	IGBlueprint/S33Visits.lean	strict	
 34.1	IGBlueprint.n34_1	Finite variation of the long-arc endpoint	IGBlueprint/S34Arc.lean	strict	
 34.2	IGBlueprint.n34_2	Inward law from visit records	IGBlueprint/S34Inward.lean	strict	
-34.3	IGBlueprint.n34_3	The plane future at and above eight	IGBlueprint/S34Cells.lean	open	
-34.4	IGBlueprint.n34_4	Ordered disks below eight	IGBlueprint/S34Cells.lean	open	
+34.3	IGBlueprint.n34_3	The plane future at and above eight	IGBlueprint/S34Cells.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+34.4	IGBlueprint.n34_4	Ordered disks below eight	IGBlueprint/S34Cells.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1 Zhan.reversal_one_force
 34.5	IGBlueprint.n34_5	Projection of the ordinary plane contour	IGBlueprint/S34Projection.lean	open	
 35.1	IGBlueprint.n35_1	Round exterior inverse at two	IGBlueprint/S35Fusion.lean	open	
 35.2	IGBlueprint.n35_2	Global radial word and final fusion	IGBlueprint/S35Fusion.lean	strict	
-35.3	IGBlueprint.n35_3	Interior targets of a finite chordal word	IGBlueprint/S35Targets.lean	open	
-35.4	IGBlueprint.n35_4	Interior polarity below eight	IGBlueprint/S35Targets.lean	open	
-36.1	IGBlueprint.n36_1	Incident graph at an open wall	IGBlueprint/S36Incident.lean	open	
+35.3	IGBlueprint.n35_3	Interior targets of a finite chordal word	IGBlueprint/S35Targets.lean	strict	
+35.4	IGBlueprint.n35_4	Interior polarity below eight	IGBlueprint/S35Targets.lean	strict	
+36.1	IGBlueprint.n36_1	Incident graph at an open wall	IGBlueprint/S36Incident.lean	strict	
 36.2	IGBlueprint.n36_2	Unweighted Jordan filling in IV 1.16	IGBlueprint/S36Jordan.lean	open	
 36.3	IGBlueprint.n36_3	IV 1.17, local finiteness of branching CLE	IGBlueprint/S36CLE.lean	open	
-37.1	IGBlueprint.n37_1	Proper escape of an ordinary conical source	IGBlueprint/S37Two.lean	open	
+37.1	IGBlueprint.n37_1	Proper escape of an ordinary conical source	IGBlueprint/S37Two.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 37.2	IGBlueprint.n37_2	Two marked conical observations	IGBlueprint/S37Two.lean	open	
 37.3	IGBlueprint.n37_3	Boundary graph with inherited harmonic data	IGBlueprint/S37Inherited.lean	strict	
 37.4	IGBlueprint.n37_4	Proper-domain two-angle law in IV 1.11	IGBlueprint/S37Responses.lean	open	
-38.1	IGBlueprint.n38_1	Multiplicity for an ordinary filling chord	IGBlueprint/S38Chord.lean	open	
-38.2	IGBlueprint.n38_2	No doubles on a fixed harmonic-null boundary set	IGBlueprint/S38Chord.lean	open	
-38.3	IGBlueprint.n38_3	First visits to the original circle	IGBlueprint/S38Circle.lean	open	
-38.4	IGBlueprint.n38_4	Repeats on a critical shore	IGBlueprint/S38Chord.lean	open	
-38.5	IGBlueprint.n38_5	Critical multiplicity in prime ends	IGBlueprint/S38Chord.lean	open	
-38.6	IGBlueprint.n38_6	Transfer of a maximal visit bound	IGBlueprint/S38Circle.lean	open	
+38.1	IGBlueprint.n38_1	Multiplicity for an ordinary filling chord	IGBlueprint/S38Chord.lean	strict	
+38.2	IGBlueprint.n38_2	No doubles on a fixed harmonic-null boundary set	IGBlueprint/S38Chord.lean	strict	
+38.3	IGBlueprint.n38_3	First visits to the original circle	IGBlueprint/S38Circle.lean	strict	
+38.4	IGBlueprint.n38_4	Repeats on a critical shore	IGBlueprint/S38Chord.lean	strict	
+38.5	IGBlueprint.n38_5	Critical multiplicity in prime ends	IGBlueprint/S38Chord.lean	strict	
+38.6	IGBlueprint.n38_6	Transfer of a maximal visit bound	IGBlueprint/S38Circle.lean	strict	
 39.1	IGBlueprint.n39_1	Ends accessible at bounded condenser capacity	IGBlueprint/S39Ends.lean	strict	
-39.2	IGBlueprint.n39_2	A blocking pocket at two	IGBlueprint/S39Trial.lean	open	
-39.3	IGBlueprint.n39_3	Stability under a small-capacity obstacle	IGBlueprint/S39Trial.lean	open	
-39.4	IGBlueprint.n39_4	Bounded-domain inverse at two	IGBlueprint/S39Trial.lean	open	
-40.1	IGBlueprint.n40_1	Changing the stopping dictionary at fresh tips	IGBlueprint/S40Dictionary.lean	open	
-40.2	IGBlueprint.n40_2	Lift of a finite strict program	IGBlueprint/S40Programs.lean	open	
-40.3	IGBlueprint.n40_3	Confinement through a switch at contact	IGBlueprint/S40Programs.lean	open	
+39.2	IGBlueprint.n39_2	A blocking pocket at two	IGBlueprint/S39Trial.lean	strict	
+39.3	IGBlueprint.n39_3	Stability under a small-capacity obstacle	IGBlueprint/S39Trial.lean	strict	
+39.4	IGBlueprint.n39_4	Bounded-domain inverse at two	IGBlueprint/S39Trial.lean	strict	
+40.1	IGBlueprint.n40_1	Changing the stopping dictionary at fresh tips	IGBlueprint/S40Dictionary.lean	strict	
+40.2	IGBlueprint.n40_2	Lift of a finite strict program	IGBlueprint/S40Programs.lean	strict	
+40.3	IGBlueprint.n40_3	Confinement through a switch at contact	IGBlueprint/S40Programs.lean	strict	
 40.4	IGBlueprint.n40_4	Switched graph in each occupied component	IGBlueprint/S40Gaps.lean	open	
-41.1	IGBlueprint.n41_1	The circular word at full collision	IGBlueprint/S41Collision.lean	open	
+41.1	IGBlueprint.n41_1	The circular word at full collision	IGBlueprint/S41Collision.lean	strict	
 42.1	IGBlueprint.n42_1	Continuing an ordinary boundary word	IGBlueprint/S42Continuation.lean	strict	
-42.2	IGBlueprint.n42_2	First hit of a stopped boundary word	IGBlueprint/S42First.lean	open	
-42.3	IGBlueprint.n42_3	Exhaustion with the first angle fixed	IGBlueprint/S42First.lean	open	
+42.2	IGBlueprint.n42_2	First hit of a stopped boundary word	IGBlueprint/S42First.lean	strict	
+42.3	IGBlueprint.n42_3	Exhaustion with the first angle fixed	IGBlueprint/S42First.lean	strict	
 42.4	IGBlueprint.n42_4	Strict words through all occupied disks	IGBlueprint/S42Occupied.lean	open	
-43.1	IGBlueprint.n43_1	Interior representative of a crosscut	IGBlueprint/S43Landing.lean	open	
-43.2	IGBlueprint.n43_2	Continuous landing and harmonic measure	IGBlueprint/S43Landing.lean	open	
-43.3	IGBlueprint.n43_3	Correct matching and end exchange above eight	IGBlueprint/S43Matching.lean	open	
-43.4	IGBlueprint.n43_4	Meetings of the full stopped codes	IGBlueprint/S43Matching.lean	open	
-43.5	IGBlueprint.n43_5	Joint field kernel of the two stopped arms	IGBlueprint/S43Kernel.lean	open	
-43.6	IGBlueprint.n43_6	Density of matching stops	IGBlueprint/S43Kernel.lean	open	
-44.1	IGBlueprint.n44_1	Ordered area filling for the full two-ended window above eight	IGBlueprint/S44Order.lean	open	
-44.2	IGBlueprint.n44_2	All prescribed target projections above eight	IGBlueprint/S44Order.lean	open	
-44.3	IGBlueprint.n44_3	Closed past in the complementary band	IGBlueprint/S44Order.lean	open	
-45.1	IGBlueprint.n45_1	Radial driver and lifted separator	IGBlueprint/S45Driver.lean	open	
+43.1	IGBlueprint.n43_1	Interior representative of a crosscut	IGBlueprint/S43Landing.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+43.2	IGBlueprint.n43_2	Continuous landing and harmonic measure	IGBlueprint/S43Landing.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+43.3	IGBlueprint.n43_3	Correct matching and end exchange above eight	IGBlueprint/S43Matching.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+43.4	IGBlueprint.n43_4	Meetings of the full stopped codes	IGBlueprint/S43Matching.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+43.5	IGBlueprint.n43_5	Joint field kernel of the two stopped arms	IGBlueprint/S43Kernel.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+43.6	IGBlueprint.n43_6	Density of matching stops	IGBlueprint/S43Kernel.lean	strict	
+44.1	IGBlueprint.n44_1	Ordered area filling for the full two-ended window above eight	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+44.2	IGBlueprint.n44_2	All prescribed target projections above eight	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+44.3	IGBlueprint.n44_3	Closed past in the complementary band	IGBlueprint/S44Order.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+45.1	IGBlueprint.n45_1	Radial driver and lifted separator	IGBlueprint/S45Driver.lean	strict	
 46.1	IGBlueprint.n46_1	Occupied strip and survivor at a marked visit	IGBlueprint/S46Strip.lean	open	
 46.2	IGBlueprint.n46_2	Conditional field at visits selected by two marked rays	IGBlueprint/S46Visits.lean	open	
 46.3	IGBlueprint.n46_3	Whole-plane counterflow in the occupied strip	IGBlueprint/S46Dual.lean	open	
 47.1	IGBlueprint.n47_1	Dense first-hit stopping rules in successive slits	IGBlueprint/S47Hits.lean	strict	
-47.2	IGBlueprint.n47_2	Radial comparisons before fusion	IGBlueprint/S47Radial.lean	open	
+47.2	IGBlueprint.n47_2	Radial comparisons before fusion	IGBlueprint/S47Radial.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 47.3	IGBlueprint.n47_3	Continuations from late comparison tips	IGBlueprint/S47Tips.lean	open	
 47.4	IGBlueprint.n47_4	Proper radial frontiers, components and strict words above eight	IGBlueprint/S47High.lean	open	
 48.1	IGBlueprint.n48_1	Reversal of a lower block	IGBlueprint/S48Block.lean	open	
@@ -222,32 +222,32 @@ node	declaration	title	file	state	external_theorems
 48.6	IGBlueprint.n48_6	Inward concatenation over conical cells	IGBlueprint/S48Concat.lean	open	
 49.1	IGBlueprint.n49_1	Unweighted block at a separated radial stop	IGBlueprint/S49Separated.lean	open	
 49.2	IGBlueprint.n49_2	Filling rooted at one boundary access	IGBlueprint/S49Root.lean	open	
-49.3	IGBlueprint.n49_3	Two components at a split	IGBlueprint/S49Split.lean	open	
+49.3	IGBlueprint.n49_3	Two components at a split	IGBlueprint/S49Split.lean	strict	
 49.4	IGBlueprint.n49_4	Filling disks swallowed by a finite chord	IGBlueprint/S49Fill.lean	open	
-49.5	IGBlueprint.n49_5	Extension from dense labels to a fixed new target	IGBlueprint/S50Proper.lean	open	
+49.5	IGBlueprint.n49_5	Extension from dense labels to a fixed new target	IGBlueprint/S50Proper.lean	strict	
 50.1	IGBlueprint.n50_1	Paired frontiers in a proper domain	IGBlueprint/S50Proper.lean	open	
 50.2	IGBlueprint.n50_2	Initial intersection disk for the unweighted branch	IGBlueprint/S50Proper.lean	open	
 51.1	IGBlueprint.n51_1	Disk decomposition from boundary branches	IGBlueprint/S51Boundary.lean	open	
-51.2	IGBlueprint.n51_2	Uniform approximation of boundary branches	IGBlueprint/S51Tour.lean	open	
+51.2	IGBlueprint.n51_2	Uniform approximation of boundary branches	IGBlueprint/S51Tour.lean	strict	
 51.3	IGBlueprint.n51_3	Continuous tour and erasures	IGBlueprint/S51Tour.lean	open	
 51.4	IGBlueprint.n51_4	Germ of the target for branchable profiles	IGBlueprint/S57Rooted.lean	open	
-52.1	IGBlueprint.n52_1	Dimension of lifted bank contacts	IGBlueprint/S52Dimension.lean	open	
+52.1	IGBlueprint.n52_1	Dimension of lifted bank contacts	IGBlueprint/S52Dimension.lean	strict	
 53.1	IGBlueprint.n53_1	Target component in a paired conical cell	IGBlueprint/S53Past.lean	open	
 53.2	IGBlueprint.n53_2	Remaining intervals between successive tips	IGBlueprint/S53Readings.lean	open	
 53.3	IGBlueprint.n53_3	Real target readings below eight	IGBlueprint/S53Readings.lean	open	
 53.4	IGBlueprint.n53_4	Conical entrance below eight	IGBlueprint/S53Dual.lean	open	
 53.5	IGBlueprint.n53_5	Whole conical duality and range	IGBlueprint/S53Dual.lean	open	
-54.1	IGBlueprint.n54_1	Hitting the further intersection on the outer side	IGBlueprint/S54Outer.lean	open	
-54.2	IGBlueprint.n54_2	Maximal folds of an ordinary conical source	IGBlueprint/S54Source.lean	open	
-54.3	IGBlueprint.n54_3	Additional incidence of the opposite bank	IGBlueprint/S54Source.lean	open	
+54.1	IGBlueprint.n54_1	Hitting the further intersection on the outer side	IGBlueprint/S54Outer.lean	strict	
+54.2	IGBlueprint.n54_2	Maximal folds of an ordinary conical source	IGBlueprint/S54Source.lean	strict	
+54.3	IGBlueprint.n54_3	Additional incidence of the opposite bank	IGBlueprint/S54Source.lean	strict	
 55.1	IGBlueprint.n55_1	Exact whole-plane levels on the two counterflow banks	IGBlueprint/S55Levels.lean	open	
 56.1	IGBlueprint.n56_1	High-variance original-circle spectrum	IGBlueprint/S56Circle.lean	open	
 56.2	IGBlueprint.n56_2	Chronological order at a mixed contact	IGBlueprint/S56Order.lean	open	
-56.3	IGBlueprint.n56_3	Contact dimension on a uniformized bank	IGBlueprint/S56Banks.lean	open	
+56.3	IGBlueprint.n56_3	Contact dimension on a uniformized bank	IGBlueprint/S56Banks.lean	strict	
 56.4	IGBlueprint.n56_4	Low-variance original-circle levels in the collision window	IGBlueprint/S56Circle.lean	open	
 56.5	IGBlueprint.n56_5	Signed determination and counterflow spectra	IGBlueprint/S56Circle.lean	open	
 56.6	IGBlueprint.n56_6	Ordinary plane and original-circle spectra	IGBlueprint/S56Ordinary.lean	open	
-56.7	IGBlueprint.n56_7	Positive probability of no original double	IGBlueprint/S56Ordinary.lean	open	
+56.7	IGBlueprint.n56_7	Positive probability of no original double	IGBlueprint/S56Ordinary.lean	strict	
 56.8	IGBlueprint.n56_8	Intersection dimension hypothesis at variance two	IGBlueprint/S56Examples.lean	open	
 56.9	IGBlueprint.n56_9	Determination of the boundary tour by stopped colors	IGBlueprint/S48Reverse.lean	open	
 56.10	IGBlueprint.n56_10	Two random circle maxima	IGBlueprint/S56Ordinary.lean	open	
@@ -255,37 +255,37 @@ node	declaration	title	file	state	external_theorems
 56.12	IGBlueprint.n56_12	Ordinary disk argument and the first circle level	IGBlueprint/S56Examples.lean	open	
 56.13	IGBlueprint.n56_13	Impossible angles and two different second levels	IGBlueprint/S56Examples.lean	open	
 56.14	IGBlueprint.n56_14	Counterflow disk superscript and angle formulas	IGBlueprint/S56Banks.lean	open	
-57.1	IGBlueprint.n57_1	Separating cuts at a common root	IGBlueprint/S57Cuts.lean	open	
+57.1	IGBlueprint.n57_1	Separating cuts at a common root	IGBlueprint/S57Cuts.lean	strict	
 57.2	IGBlueprint.n57_2	Banks and components from a common root	IGBlueprint/S57Rooted.lean	open	
-58.1	IGBlueprint.n58_1	A single boundary branch witnessing fusion	IGBlueprint/S57Cuts.lean	open	
-59.1	IGBlueprint.n59_1	Incoming bank and genuine direction	IGBlueprint/S59Side.lean	open	
+58.1	IGBlueprint.n58_1	A single boundary branch witnessing fusion	IGBlueprint/S57Cuts.lean	strict	
+59.1	IGBlueprint.n59_1	Incoming bank and genuine direction	IGBlueprint/S59Side.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 59.2	IGBlueprint.n59_2	Uniqueness of the calibrated deck	IGBlueprint/S59Deck.lean	strict	
-60.1	IGBlueprint.n60_1	Exposed arcs at first fusion	IGBlueprint/S60Shore.lean	open	
-60.2	IGBlueprint.n60_2	One full turn at fusion	IGBlueprint/S60Shore.lean	open	
-60.3	IGBlueprint.n60_3	Jordan perimeter of one color	IGBlueprint/S60Lap.lean	open	
-60.4	IGBlueprint.n60_4	The lifted prefix at birth	IGBlueprint/S60Lap.lean	open	
+60.1	IGBlueprint.n60_1	Exposed arcs at first fusion	IGBlueprint/S60Shore.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+60.2	IGBlueprint.n60_2	One full turn at fusion	IGBlueprint/S60Shore.lean	strict	
+60.3	IGBlueprint.n60_3	Jordan perimeter of one color	IGBlueprint/S60Lap.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+60.4	IGBlueprint.n60_4	The lifted prefix at birth	IGBlueprint/S60Lap.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 61.1	IGBlueprint.n61_1	Absolute continuity at strict record jumps	IGBlueprint/S61Jump.lean	strict	
-61.2	IGBlueprint.n61_2	Interior location of fusion	IGBlueprint/S61Jump.lean	open	
+61.2	IGBlueprint.n61_2	Interior location of fusion	IGBlueprint/S61Jump.lean	strict	
 61.3	IGBlueprint.n61_3	Local comparison through full fusion	IGBlueprint/S61Compare.lean	open	
-61.4	IGBlueprint.n61_4	Harmonic nullity of internal pinches on both sides	IGBlueprint/S61Jump.lean	open	
-62.1	IGBlueprint.n62_1	Western and eastern arriving flanks	IGBlueprint/S62Jumps.lean	open	
-62.2	IGBlueprint.n62_2	Positive probability for each allowed landing integer	IGBlueprint/S62Jumps.lean	open	
-62.3	IGBlueprint.n62_3	Eastern corner obstruction in revision §57.13	IGBlueprint/S62Corner.lean	open	
+61.4	IGBlueprint.n61_4	Harmonic nullity of internal pinches on both sides	IGBlueprint/S61Jump.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+62.1	IGBlueprint.n62_1	Western and eastern arriving flanks	IGBlueprint/S62Jumps.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+62.2	IGBlueprint.n62_2	Positive probability for each allowed landing integer	IGBlueprint/S62Jumps.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+62.3	IGBlueprint.n62_3	Eastern corner obstruction in revision §57.13	IGBlueprint/S62Corner.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.4	IGBlueprint.n62_4	Coincidence of ordinary terminal arcs	IGBlueprint/S62Terminal.lean	strict	
-62.5	IGBlueprint.n62_5	Chords between the two access copies	IGBlueprint/S62Chords.lean	open	
+62.5	IGBlueprint.n62_5	Chords between the two access copies	IGBlueprint/S62Chords.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 62.6	IGBlueprint.n62_6	A boundary graph through a return	IGBlueprint/S62Witness.lean	open	
-62.7	IGBlueprint.n62_7	Injective old banks and forward order	IGBlueprint/S62Old.lean	open	
-62.8	IGBlueprint.n62_8	Continuation along a forward receiving wall	IGBlueprint/S62Receiver.lean	open	
+62.7	IGBlueprint.n62_7	Injective old banks and forward order	IGBlueprint/S62Old.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
+62.8	IGBlueprint.n62_8	Continuation along a forward receiving wall	IGBlueprint/S62Receiver.lean	strict	
 63.1	IGBlueprint.n63_1	Old and genuine shores in the unweighted comparison	IGBlueprint/S63Host.lean	open	
-63.2	IGBlueprint.n63_2	Real jumps at new genuine records	IGBlueprint/S63Gap.lean	open	
+63.2	IGBlueprint.n63_2	Real jumps at new genuine records	IGBlueprint/S63Gap.lean	strict	
 63.3	IGBlueprint.n63_3	Unweighted radial banks from physical returns	IGBlueprint/S63Graphs.lean	open	
-63.4	IGBlueprint.n63_4	Neither direct corner suffices at five	IGBlueprint/S63Graphs.lean	open	
+63.4	IGBlueprint.n63_4	Neither direct corner suffices at five	IGBlueprint/S63Graphs.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 63.5	IGBlueprint.n63_5	Correctly marked unweighted stop and exchange	IGBlueprint/LowStops.lean	open	
-63.6	IGBlueprint.n63_6	Stability under an avoided end change	IGBlueprint/S63End.lean	open	
+63.6	IGBlueprint.n63_6	Stability under an avoided end change	IGBlueprint/S63End.lean	modulo	WangWuLevel.two_level_lines Yu.prop_2_1
 63.7	IGBlueprint.n63_7	Rooted radial banks from physical returns	IGBlueprint/S63Graphs.lean	open	
 63.8	IGBlueprint.n63_8	Exact probability of the corner error	IGBlueprint/S62Corner.lean	open	
 63.9	IGBlueprint.n63_9	Two common-root tests at five	IGBlueprint/S62Corner.lean	open	
-64.1	IGBlueprint.n64_1	Force side from the last turn	IGBlueprint/S64Turn.lean	open	
+64.1	IGBlueprint.n64_1	Force side from the last turn	IGBlueprint/S64Turn.lean	strict	
 64.2	IGBlueprint.n64_2	Reduction to one boundary-filling cell	IGBlueprint/S64Cell.lean	open	
 64.3	IGBlueprint.n64_3	First landing from a fused disk	IGBlueprint/S64Turn.lean	open	
 64.4	IGBlueprint.n64_4	Contact order on the old lap	IGBlueprint/S64Records.lean	open	
@@ -331,14 +331,14 @@ node	declaration	title	file	state	external_theorems
 72.9	IGBlueprint.n72_9	Proper-domain counterexamples at eight	IGBlueprint/S72Threshold.lean	open	
 72.10	IGBlueprint.n72_10	Total half-plane prescription in IV 4.8	IGBlueprint/S72Threshold.lean	strict	
 72.11	IGBlueprint.n72_11	Threshold on an old outer bank	IGBlueprint/S72Threshold.lean	open	
-73.1	IGBlueprint.n73_1	Changing parameters on a finite interval	IGBlueprint/S73Changes.lean	open	
+73.1	IGBlueprint.n73_1	Changing parameters on a finite interval	IGBlueprint/S73Changes.lean	strict	
 74.0	IGBlueprint.n74_0	Inversion and exchange of two ordinary whole-plane rays	IGBlueprint/S77Ordered.lean	open	
 74.1	IGBlueprint.n74_1	Comparing the four accesses with the seed derivative	IGBlueprint/S74Reversal.lean	strict	
 74.2	IGBlueprint.n74_2	Ordinary reversal in the upper range	IGBlueprint/S74Reversal.lean	open	
 74.3	IGBlueprint.n74_3	Reversal from the two source banks	IGBlueprint/S74Reversal.lean	open	
 75.0	IGBlueprint.n75_0	First visits and the reciprocal driver	IGBlueprint/S75Winding.lean	open	
 75.1	IGBlueprint.n75_1	Changing drift in a colliding ordinary law	IGBlueprint/S75Winding.lean	open	
-76.1	IGBlueprint.n76_1	Local quantum area and boundary length	IGBlueprint/S76Quantum.lean	open	
+76.1	IGBlueprint.n76_1	Local quantum area and boundary length	IGBlueprint/S76Quantum.lean	strict	
 76.2	IGBlueprint.n76_2	Equal lengths at repeated visits	IGBlueprint/S76Quantum.lean	open	
 76.3	IGBlueprint.n76_3	Cutting a thin cone	IGBlueprint/S76Welding.lean	open	
 76.4	IGBlueprint.n76_4	Welding a diagonal bridge	IGBlueprint/S76Welding.lean	open	
@@ -347,7 +347,7 @@ node	declaration	title	file	state	external_theorems
 76.7	IGBlueprint.n76_7	Corrected winding number	IGBlueprint/S76Limit.lean	open	
 76.8	IGBlueprint.n76_8	Failure of whole-plane reversal above eight	IGBlueprint/S76Limit.lean	open	
 76.9	IGBlueprint.n76_9	Sign of the logarithmic singularity	IGBlueprint/S76Limit.lean	open	
-76.10	IGBlueprint.n76_10	Radial winding with bounded error	IGBlueprint/S76Limit.lean	open	
+76.10	IGBlueprint.n76_10	Radial winding with bounded error	IGBlueprint/S76Limit.lean	strict	
 76.11	IGBlueprint.n76_11	A slit with unequal driver angles	IGBlueprint/S76Limit.lean	strict	
 77.0	IGBlueprint.n77_0	Uniqueness at fixed winding statistics	IGBlueprint/S81Ends.lean	open	
 77.1	IGBlueprint.n77_1	Ordered classification for IV 5.1	IGBlueprint/S77Ordered.lean	open	

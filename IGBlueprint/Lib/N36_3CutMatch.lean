@@ -337,30 +337,16 @@ theorem turn_shift {r r' : Radial} {i j : ℕ} {s₀ : ℝ≥0}
     rw [hg]
     exact h _ ⟨lt_of_add_lt_add_left hw.1, lt_of_add_lt_add_left hw.2⟩
 
-/-- The excursion starts on a branch which follows probe 0 up to time `c`. -/
-def LateAt (h : HField) (c : ℝ≥0) (a : Excursion) : Prop :=
-  (pieceAt K (cleWord K) z h ⟨0, 0, 0⟩ 0 c).Prefix (stemAt K (cleWord K) z h a)
-
-/-- `CutMatch` at any cut time `c`. -/
-def CutMatchAt (h : HField) (c : ℝ≥0) (h' : HField) (φ : Sph → Sph) (y : SeedList) : Prop :=
-  (∀ (q : ℕ) (s : ℝ≥0),
-      (pieceAt K (cleWord K) z h ⟨0, 0, 0⟩ 0 c).Prefix
-          (pieceAt K (cleWord K) z h ⟨q, 0, 0⟩ 0 s) →
-        ∃ q' s₀, Follows K z h h' φ y q q' s₀ ∧
-          pieceAt K (cleWord K) z h ⟨q, 0, 0⟩ 0 s₀ = pieceAt K (cleWord K) z h ⟨0, 0, 0⟩ 0 c) ∧
-    ∀ q' : ℕ, ∃ q s₀, Follows K z h h' φ y q q' s₀ ∧
-      pieceAt K (cleWord K) z h ⟨q, 0, 0⟩ 0 s₀ = pieceAt K (cleWord K) z h ⟨0, 0, 0⟩ 0 c
-
-/-- The carrying of excursions and completions across a cut at any time. -/
-theorem match_transport_at (hK : narrow K) (hz : inHalf z) (c : ℝ≥0) (h h' : HField) (φ : Sph → Sph)
+theorem match_transport (hK : narrow K) (hz : inHalf z) (n : ℕ) (h h' : HField) (φ : Sph → Sph)
     (y : SeedList) (hy : inHalf y)
     (hr : ∀ q, (radialTarget K (cleWord K) (z q) h).life = ⊤ ∧
       (radialTarget K (cleWord K) (z q) h).valid)
     (hr' : ∀ q, (radialTarget K .bare (y q) h').life = ⊤ ∧ (radialTarget K .bare (y q) h').valid)
     (hφ : ContinuousOn φ (closure half)) (hm : MapsTo φ (closure half) (closure half))
     (hinj : InjOn φ half) (hbd : ∀ x ∈ closure half \ half, φ x ∉ φ '' half)
-    (hM : CutMatchAt K z h c h' φ y) :
-    ∀ a, occursAt K (cleWord K) 2 z h a → LateAt K z h c a →
+    (hgap : gapAt (radialTarget K (cleWord K) (z 0) h) 2 (cutTime K z h n) = 1/((n : ℝ)+1))
+    (hM : CutMatch K z h n h' φ y) :
+    ∀ a, occursAt K (cleWord K) 2 z h a → Late K z h n a →
       ∃ b, occursAt K .bare 1 y h' b ∧
         ∀ l, completesAt K .bare 1 y h' b l → completesAt K (cleWord K) 2 z h a (l.map φ) := by
   set H : ℕ → ℝ → Sph := fun q => path (z q) (radialTarget K (cleWord K) (z q) h) with hHdef
@@ -393,16 +379,16 @@ theorem match_transport_at (hK : narrow K) (hz : inHalf z) (c : ℝ≥0) (h h' :
   -- common initial pieces
   have hβ (q q'' : ℕ) (s₀ s₂ : ℝ≥0)
       (e1 : pieceAt K (cleWord K) z h ⟨q,0,0⟩ 0 s₀ =
-        pieceAt K (cleWord K) z h ⟨0,0,0⟩ 0 (c))
+        pieceAt K (cleWord K) z h ⟨0,0,0⟩ 0 (cutTime K z h n))
       (e2 : pieceAt K (cleWord K) z h ⟨q'',0,0⟩ 0 s₂ =
-        pieceAt K (cleWord K) z h ⟨0,0,0⟩ 0 (c)) :
+        pieceAt K (cleWord K) z h ⟨0,0,0⟩ 0 (cutTime K z h n)) :
       seg (H q) 0 s₀ = seg (H q'') 0 s₂ := by
     have := e1.trans e2.symm
     rwa [pc _ zero_le, pc _ zero_le, NNReal.coe_zero] at this
-  have late (a : Excursion) (hL : LateAt K z h c a) :
+  have late (a : Excursion) (hL : Late K z h n a) :
       ∃ q' s₀, Follows K z h h' φ y a.index q' s₀ ∧
         pieceAt K (cleWord K) z h ⟨a.index,0,0⟩ 0 s₀ =
-          pieceAt K (cleWord K) z h ⟨0,0,0⟩ 0 (c) ∧ s₀ ≤ a.s := by
+          pieceAt K (cleWord K) z h ⟨0,0,0⟩ 0 (cutTime K z h n) ∧ s₀ ≤ a.s := by
     obtain ⟨q', s₀, hF, hc⟩ := hM.1 a.index a.s hL
     refine ⟨q', s₀, hF, hc, ?_⟩
     have h1 : (pieceAt K (cleWord K) z h ⟨a.index,0,0⟩ 0 s₀).Prefix
@@ -573,7 +559,7 @@ theorem match_transport_at (hK : narrow K) (hz : inHalf z) (c : ℝ≥0) (h h' :
     exact h2.mono h1
   · -- every excursion of the same birth is a prefix
     intro a'' ha'' hsame
-    have hL'' : LateAt K z h c a'' := by
+    have hL'' : Late K z h n a'' := by
       change Curve.Prefix _ (stemAt K (cleWord K) z h a'')
       rw [← hsame.1]
       exact hL
@@ -764,20 +750,5 @@ theorem match_transport_at (hK : narrow K) (hz : inHalf z) (c : ℝ≥0) (h h' :
     rw [arcA'', hpe']
     exact seg_prefix (hH q).cont (add_lt_add_right hbm _) (add_le_add_right hmt _)
       ((hH q).noPause (add_nonneg s₃.coe_nonneg b.s.coe_nonneg))
-
-/-- Piece 3 of `cut_transport`: the same at the cut time of level `1/(n+1)`. -/
-theorem match_transport (hK : narrow K) (hz : inHalf z) (n : ℕ) (h h' : HField) (φ : Sph → Sph)
-    (y : SeedList) (hy : inHalf y)
-    (hr : ∀ q, (radialTarget K (cleWord K) (z q) h).life = ⊤ ∧
-      (radialTarget K (cleWord K) (z q) h).valid)
-    (hr' : ∀ q, (radialTarget K .bare (y q) h').life = ⊤ ∧ (radialTarget K .bare (y q) h').valid)
-    (hφ : ContinuousOn φ (closure half)) (hm : MapsTo φ (closure half) (closure half))
-    (hinj : InjOn φ half) (hbd : ∀ x ∈ closure half \ half, φ x ∉ φ '' half)
-    (hgap : gapAt (radialTarget K (cleWord K) (z 0) h) 2 (cutTime K z h n) = 1/((n : ℝ)+1))
-    (hM : CutMatch K z h n h' φ y) :
-    ∀ a, occursAt K (cleWord K) 2 z h a → Late K z h n a →
-      ∃ b, occursAt K .bare 1 y h' b ∧
-        ∀ l, completesAt K .bare 1 y h' b l → completesAt K (cleWord K) 2 z h a (l.map φ) :=
-  match_transport_at K z hK hz (cutTime K z h n) h h' φ y hy hr hr' hφ hm hinj hbd hM
 
 end IGBlueprint.Lib.N36_3
