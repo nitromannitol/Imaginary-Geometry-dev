@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 01:36 US Eastern, by group L.
+Last change: 2026-12-23, 01:38 US Eastern, by group L.
 
 ## Rules
 
@@ -139,7 +139,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 46.1 (piece `arc_noise`) | proved in Lean, word for word, no open inputs; comes as a branch |
 | 72.11 | proved in Lean, no open input, in the corrected agreed text |
 | 72.0 | in work, in the corrected agreed text |
-| 14.1 (uniqueness, `htests`) | in work (from the single transition of 11.4 in the corrected form `Trans11_4In`) |
+| 14.1 (uniqueness, `htests`) | in work: reduced to the transition `Trans11_4In` and the step `Overlap`; the cover is proved in Lean |
 | 71.2 | finished in Lean except for 46.1 (through 71.1); no dimension theorem is used |
 | 14.4 | we take it; begins when 14.1 is reduced to one step of 11.4 |
 | 74.3 | in work, with 46.1, 53.5, 74.0, 74.2 as hypotheses in the text of `main`; true as typed in our test in extreme cases |
