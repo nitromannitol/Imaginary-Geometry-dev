@@ -21,9 +21,18 @@ where the second stroke is active.
 * arrival: `Comparison 2`, chord from a point of `v` to the end (11.3, arrivals);
 * middle: a `Comparison n` between the tip on the first box and the first `v` of the other (11.1).
 
-`clearW` is part of `Comparison.validW`. Locality: the alternative chord and the physical gates are
-functions of `Key` and nothing else: the flanks from the end up to the level `20L` past the box at the
-shield height, and the path near its tip up to the level `20L` past the box which it meets.
+`clearW` is part of `Comparison.validW`: a rail point may not be the image of a listed mark, of
+whatever weight. So each `OK` asks that no mark but the launch point sits in the window of the end
+(`Junction.Clean`). Where the marks of the strokes of a walk sit: at the launch point; at the images
+of the jumps of the wall (`passWord_mem_marks_iff`, excluded by `p.clearEnds (D - 40L)`); after a
+connector only at jumps of the reading (`mem_marks_atNewRoot_iff_jump`); and a strand carries the
+listed points along with their weights (`Stage.reword`). None of this is proved for a walk here.
+
+Locality at a departure and at an arrival: the alternative chord and the gates are functions of `Key`
+and nothing else: the flanks from the end up to the level `20L` past the box at the shield height, and
+the path near its tip up to the level `20L` past the box which it meets. In the middle the corridor
+between the two ends is common to both chords, so the alternative chord sees the whole flanks (never
+the path before the crossing), and the gates see the heights and the two keys.
 -/
 
 set_option autoImplicit false
@@ -155,6 +164,11 @@ height `h`. -/
 def nearArc (h : ℝ) (c : Curve) : Curve :=
   (J.e.outward (zoomEnd J.e h c)).through (extendedLevel J.e (-(20 * J.L)))
 
+/-- No listed mark, of whatever weight, sits in the window of the end, except at the launch point.
+The chord is in the coordinates of a box. -/
+def Clean (d : ChordData) : Prop :=
+  ∀ u ∈ d.w.marks, u ≠ 0 → d.f (realPt u) ∉ J.e.near (-(20 * J.L))
+
 /-- The same for the path drawn so far, read backwards from the tip on the box. -/
 def nearSlit (h : ℝ) (P : Curve) : Curve :=
   (zoomEnd J.e h P.rev).through (extendedLevel J.e (-(20 * J.L)))
@@ -205,6 +219,7 @@ structure OK (r : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) : Prop where
   meets : ((x.zoomed J κ).region ∩ (J.box κ).F.box.area).Nonempty
   readings : ∀ s, ∀ u ∈ s.ray, (x.zoomed J κ).f (realPt u) ∈ J.e.near (-(20 * J.L)) →
     x.d.w.cum s |u| = r s
+  clean : J.Clean (x.zoomed J κ)
 
 end DepChord
 
@@ -277,6 +292,7 @@ structure OK (r : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) : Prop where
   readings : ∀ s, ∀ u ∈ s.ray, (x.zoomed J κ).f (realPt u) ∈ J.e.near (-(20 * J.L)) →
     (x.d.f (realPt u) ∉ x.P.trace → x.d.w.cum s |u| = r s) ∧
     (x.d.f (realPt u) ∉ ⋃ t, (x.c t).trace → x.d.w.cum s |u| = 0)
+  clean : J.Clean (x.zoomed J κ)
 
 end ArrChord
 
@@ -328,9 +344,14 @@ def past : Curve := zoomEnd J₀.e (x.height₀ J₀ κ) x.P
 /-- The crossing of the first box, from `v` to `w`. -/
 def cross : Curve := (J₀.box κ).F.box.crossing (x.past J₀ κ)
 
-def key : Key × Key :=
-  ((fun s => J₀.nearArc (J₀.deep x.D₀) (x.c s), x.cross J₀ κ),
+/-- What the gates may depend on: the two heights, and the keys of the two ends. -/
+def key : (ℝ × ℝ) × Key × Key :=
+  ((x.D₀, x.D₁), (fun s => J₀.nearArc (J₀.deep x.D₀) (x.c s), x.cross J₀ κ),
     (fun s => J₁.nearArc (J₁.deep x.D₁) (x.c s), default))
+
+/-- What the alternative chord may depend on: the two heights, the whole flanks and the crossing of
+the first box.  The path before the crossing does not enter. -/
+def record : (ℝ × ℝ) × Key := ((x.D₀, x.D₁), x.c, x.cross J₀ κ)
 
 /-- The two junctions are the two ends of one copy (the labels of the two ends are different sets). -/
 structure Ends (J₀ J₁ : Junction) : Prop where
@@ -340,7 +361,10 @@ structure Ends (J₀ J₁ : Junction) : Prop where
   scale : J₀.L = J₁.L
   other : J₀.e ≠ J₁.e
 
-structure OK (r₀ r₁ : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) : Prop where
+/-- `ρ s z` is the reading at the point `z` of the boundary of the strip, or of a flank, seen from the
+side `s` of the chord: the walls and the other strokes are the same for every `x`. -/
+structure OK (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ) (B₀ : ℝ) : Prop where
+  apart : 40 * J₀.L ≤ x.height₀ J₀ κ + x.height₁ J₁ κ
   good : x.d.good
   bounded : x.d.bounded N₀ B₀
   tip : x.d.launch = x.P.finish
@@ -359,6 +383,12 @@ structure OK (r₀ r₁ : Side → ℝ) (N₀ : ℕ) (B₀ : ℝ) : Prop where
   readings₁ : ∀ s, ∀ u ∈ s.ray,
     (zoomData J₁.e (x.height₁ J₁ κ) x.d).f (realPt u) ∈ J₁.e.near (-(20 * J₁.L)) →
       x.d.w.cum s |u| = r₁ s
+  -- along the whole corridor
+  off_path : ∀ s, ∀ u ∈ s.ray, x.d.f (realPt u) ∉ x.P.trace →
+    x.d.w.cum s |u| = ρ s (x.d.f (realPt u))
+  off_flanks : ∀ s, ∀ u ∈ s.ray, x.d.f (realPt u) ∉ ⋃ t, (x.c t).trace → x.d.w.cum s |u| = 0
+  clean₀ : J₀.Clean (zoomData J₀.e (x.height₀ J₀ κ) x.d)
+  clean₁ : J₁.Clean (zoomData J₁.e (x.height₁ J₁ κ) x.d)
 
 /-- The arcs which the middle stroke records: from the tip to the first `v` of the other box, with
 both central parts begun in the compact sets. -/
@@ -377,22 +407,28 @@ structure Arc (m : Curve) : Prop where
 
 end MidChord
 
-/-- The middle comparison: every arc of the stroke is recorded, identically, under both chords, and
-the gates and the alternative chord near a region depend only on the key and on the chord there. -/
+/-- The middle comparison, with three gates: one on each flank of the path at the first end, and one
+from flank to flank beyond the first `v` of the other box.  Every arc of the stroke is recorded,
+identically, under both chords; the alternative chord is a function of `record`, the gates are a
+function of `key`, and near a region the alternative chord depends only on `key` and on the chord
+there. -/
 def MiddleStmt : Prop :=
   ∀ (J₀ J₁ : Junction), MidChord.Ends J₀ J₁ → ∀ κ, J₀.allows κ → J₁.allows κ →
-    ∀ (r₀ r₁ : Side → ℝ), (∀ s, -2 < r₀ s) → (∀ s, -2 < r₁ s) → ∀ (N₀ : ℕ) (B₀ : ℝ),
-      ∃ (n N : ℕ) (B δ : ℝ), 0 < B ∧ 0 < δ ∧
-        ∃ (C : MidChord → Comparison n) (place : Key × Key → Fin n → ℂ → Sph),
-          (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ N₀ B₀ →
+    ∀ (r₀ r₁ : Side → ℝ), (∀ s, -2 < r₀ s) → (∀ s, -2 < r₁ s) → ∀ (ρ : Side → Sph → ℝ)
+      (N₀ : ℕ) (B₀ : ℝ),
+      ∃ (N : ℕ) (B δ : ℝ), 0 < B ∧ 0 < δ ∧
+        ∃ (C : MidChord → Comparison 3) (alt : (ℝ × ℝ) × Key → ChordData)
+          (place : (ℝ × ℝ) × Key × Key → Fin 3 → ℂ → Sph), Measurable alt ∧
+          (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
             Comparison.validW (C x) N B δ ∧ (C x).before.d = x.d ∧
+            (C x).alt.d = alt (x.record J₀ κ) ∧
             (∀ i, EqOn ((C x).before.place i) (place (x.key J₀ J₁ κ) i) withRails) ∧
             ∀ m, x.Arc J₀ J₁ κ m → ∀ t,
               let P := (C x).A t
               let c := m.map (InverseOn P.d.f (closure half))
               P.confined (C x).S c ∧ P.read (C x).S c ∈ (C x).keep ∧
                 P.physical (P.read (C x).S c) = m) ∧
-          ∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ N₀ B₀ →
+          ∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
             x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, x.d.agrees y.d Z →
               (C x).alt.d.agrees (C y).alt.d Z
 
