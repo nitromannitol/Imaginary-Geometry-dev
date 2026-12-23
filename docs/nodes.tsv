@@ -353,7 +353,7 @@ node	declaration	title	file	state	external_theorems
 77.1	IGBlueprint.n77_1	Ordered classification for IV 5.1	IGBlueprint/S77Ordered.lean	open	
 77.2	IGBlueprint.n77_2	Exterior of a singly visited cut	IGBlueprint/S77Ordered.lean	strict	
 77.3	IGBlueprint.n77_3	Support and equivalence of chordal traversals	IGBlueprint/S77Support.lean	strict	
-77.4	IGBlueprint.n77_4	Constancy with fixed stubs and sector	IGBlueprint/S77Support.lean	open	
+77.4	IGBlueprint.n77_4	Constancy with fixed stubs and sector	IGBlueprint/S77Support.lean	strict	
 77.5	IGBlueprint.n77_5	Two retained ends suffice for common functions	IGBlueprint/S77Ordered.lean	open	
 78.1	IGBlueprint.n78_1	Two observed outer continuations	IGBlueprint/S78Annulus.lean	open	
 78.2	IGBlueprint.n78_2	Uniqueness of the annular crossing law	IGBlueprint/S78Annulus.lean	open	
