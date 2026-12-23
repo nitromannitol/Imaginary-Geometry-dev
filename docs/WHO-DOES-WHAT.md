@@ -96,7 +96,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.5 | since 19:28; truth test and steps; the open inputs as hypotheses |
 | 63.8 | finished in Lean except for its input 63.7; true as written |
 | 53.1 | since 19:37; truth test and steps; the open inputs as hypotheses |
-| 77.1 | since 19:57; first the easy direction (canonical pairs satisfy the corrected resampling property), with the agreed definitions of 77.2 |
+| 77.1 | we start it next; first the easy direction (canonical pairs satisfy the corrected resampling property), with the agreed definitions of 77.2 |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
