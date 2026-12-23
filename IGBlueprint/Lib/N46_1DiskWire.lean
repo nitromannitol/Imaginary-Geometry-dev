@@ -342,18 +342,21 @@ theorem exists_chartReader (K : ℝ) (hK : 8 ≤ K) (p : Seed)
 
 /-! ### The disk picture at the point over `u` -/
 
-/-- 44.3 at the point of the lens chart over `u`, for the field of the sector. The wall rays are read on a
-measurable set `G` of rays by the measurable reader `Λ`. -/
-theorem disk_at_walls (K : ℝ) (hK : 8 ≤ K) (p : Seed) (hpg : p.good) (u : ℂ)
-    (h434 : type_of% @IGBlueprint.n43_4)
-    (h44 : type_of% @IGBlueprint.n44_3)
+/-- A property of the disk field that holds at every independent point holds at the point of the chart over `u`. -/
+theorem at_walls (K : ℝ) (hK : 8 ≤ K) (p : Seed) (hpg : p.good) (u : ℂ)
     (G : Set Ray) (Λ : ℝ → Ray → ℂ) (hΛ : ∀ t, Measurable (Λ t))
     (hΛG : ∀ a ∈ G, ∀ t, Λ t a = Ray.logPath ⊤ a t)
     (hmem : ∀ᵐ d ∂(wpField p.r).map (sectorWalls p ∘ sectorField p), d.1 ∈ G ∧ d.2 ∈ G)
     (hshape : ∀ᵐ d ∂(wpField p.r).map (sectorWalls p ∘ sectorField p), sectorShape K p d)
     (hc2 : Conditional (wpField p.r) (sectorWalls p ∘ sectorField p) (sectorField p)
-      (highChordKernel K p)) :
-    ∀ᵐ x ∂wpField p.r, DiskAt K p u (sectorField p x) := by
+      (highChordKernel K p))
+    (Φ : ℂ → HField → Prop)
+    (hΦ : ∀ (g : WPField p.r → HField) (z : WPField p.r → ℂ), Measurable g → Measurable z →
+      (wpField p.r).map g = (criticalPair K).field K → IndepFun z g (wpField p.r) →
+      ∀ᵐ x ∂wpField p.r, z x ∈ H → Φ (z x) (g x)) :
+    ∀ᵐ x ∂wpField p.r, ∃ z0 ∈ H,
+      Φ z0 (sectorDisk K p (sectorWalls p (sectorField p x)) (sectorField p x)) ∧
+      ∀ z ∈ H, ((stripLens p (sectorField p x)).chart ∘ exchange) (pt z) = packed u → z = z0 := by
   obtain ⟨κ, hgiv, hκ⟩ := hc2
   set P := wpField p.r with hP
   have hPp : IsProbabilityMeasure P := hP ▸ (N21_2.wpField_isWP p hpg).1
@@ -530,7 +533,7 @@ theorem disk_at_walls (K : ℝ) (hK : 8 ≤ K) (p : Seed) (hpg : p.good) (u : �
     rw [indepFun_iff_measure_inter_preimage_eq_mul]
     intro A C hA hC
     rw [hjoint A C hA hC, ← hlaw, Measure.map_apply hgx hC]
-  have hdisk := disk_at_law K hK h434 h44 P gx zx hgx hzx hlaw hind
+  have hdisk := hΦ gx zx hgx hzx hlaw hind
   filter_upwards [hdisk, hae] with x hx h
   obtain ⟨h1, h2, h3⟩ := h
   obtain ⟨e1, e2⟩ := hvals x h1 h2 h3
@@ -538,12 +541,10 @@ theorem disk_at_walls (K : ℝ) (hK : 8 ≤ K) (p : Seed) (hpg : p.good) (u : �
   have hzxH : zx x ∈ H := by
     rw [e1]
     exact hzH d
-  have hch : chartChord K p (Gf x) = graphPath K (criticalPair K) (gx x) := by
+  have hg' : gx x = sectorDisk K p (sectorWalls p (sectorField p x)) (sectorField p x) := by
     rw [e2]
-    unfold Gt sectorDisk
     rfl
-  obtain ⟨htr, hpic⟩ := hx hzxH
-  refine ⟨by rw [hch]; exact htr, fun z hz he => ?_⟩
+  refine ⟨zx x, hzxH, hg' ▸ hx hzxH, fun z hz he => ?_⟩
   have hz0 : z ≠ 0 := by
     intro h
     rw [h] at hz
@@ -556,12 +557,9 @@ theorem disk_at_walls (K : ℝ) (hK : 8 ≤ K) (p : Seed) (hpg : p.good) (u : �
     change (l d).chart (exchange (pt z)) = packed u at he
     rw [exchange_pt hz0, (hfacts d).2.2.1 _ hzH'] at he
     exact N34_3.packed_injective he
-  have hzz : zx x = z := by
-    rw [e1]
-    change -(w d)⁻¹ = z
-    rw [hwu d _ hzH' hlu, inv_neg, neg_neg, inv_inv]
-  obtain ⟨L, R, hLR⟩ := hpic
-  rw [hzz, ← hch] at hLR
-  exact ⟨L, R, hLR⟩
+  symm
+  rw [e1]
+  change -(w d)⁻¹ = z
+  rw [hwu d _ hzH' hlu, inv_neg, neg_neg, inv_inv]
 
 end IGBlueprint.Lib.N46_1
