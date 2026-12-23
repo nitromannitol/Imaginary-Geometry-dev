@@ -1,6 +1,7 @@
 import IGBlueprint.Tubes
 import IGBlueprint.Lib.N11_3FinGeo
 import IGBlueprint.Lib.N43_4FinClk
+import IGBlueprint.Lib.N17_2
 import IGBlueprint.Lib.N15_1Screen
 import IGBlueprint.Lib.CurveBorel
 
@@ -21,6 +22,7 @@ namespace IGBlueprint.Lib.N11_4D
 open IGBlueprint IGBlueprint.Lib
 attribute [local irreducible] sdist
 attribute [-instance] IGBlueprint.curveTopology
+attribute [local instance] IGBlueprint.Lib.CurveBorel.sphMetric
 
 local notation "I" => unitInterval
 
@@ -111,7 +113,7 @@ theorem chain_near {γ F : ℝ → Sph} {K : ℕ} {p : ℕ → ℝ} {ρ : ℝ} {
   have h2 := hsm i hi x hx
   have h3 := hF x hxI
   change sdist (γ (p i)) (F x) < ρ
-  linarith [N17_2.sdist_nonneg (γ (p i)) (γ x)]
+  linarith [IGBlueprint.Lib.sdist_nonneg (γ (p i)) (γ x)]
 
 /-- A simple curve, cut at the parameters `t 0 = σ ≥ t 1 ≥ ... ≥ t n = 0` with the pieces in the patches,
 follows the tube once it is turned around. -/
@@ -193,18 +195,18 @@ theorem follows_shorter {T1 T2 : Tube} (h1 : 0 < T1.n) (hn : T1.n ≤ T2.n)
   have h0 : ∀ i ≤ T2.n, 0 ≤ a i := fun i hi => a0 ▸ hmono 0 i (Nat.zero_le _) hi
   have h1' : ∀ i ≤ T2.n, a i ≤ 1 := fun i hi => a1 ▸ hmono i T2.n hi le_rfl
   set a' : ℕ → ℝ := fun i => if i < T1.n then a i else 1 with ha'
-  have hlt : ∀ i < T1.n, a' i = a i := fun i hi => if_pos hi
-  have hend : a' T1.n = 1 := if_neg (lt_irrefl _)
+  have hlt : ∀ i < T1.n, a' i = a i := fun i hi => ite_eq_left hi
+  have hend : a' T1.n = 1 := ite_eq_right (lt_irrefl _)
   refine ⟨a', ⟨by rw [hlt 0 h1, a0], hend, fun i hi => ?_⟩, fun i hi => ?_⟩
   · rw [hlt i hi]
-    rcases (Nat.succ_le_of_lt hi).eq_or_lt with h | h
+    rcases (show i + 1 = T1.n ∨ i + 1 < T1.n by omega) with h | h
     · rw [show a' (i + 1) = 1 from h ▸ hend]
       exact h1' i (by omega)
     · rw [hlt _ h]
       exact am i (by omega)
-  · rcases (Nat.succ_le_of_lt hi).eq_or_lt with h | h
+  · rcases (show i + 1 = T1.n ∨ i + 1 < T1.n by omega) with h | h
     swap
-    · rw [hlt i hi, hlt _ h, ← heq i h]
+    · rw [hlt i hi, hlt _ h, heq i h]
       exact hc i (by omega)
     · have hi1 : i = T1.n - 1 := by omega
       rw [hlt i hi, show a' (i + 1) = 1 from h ▸ hend,
