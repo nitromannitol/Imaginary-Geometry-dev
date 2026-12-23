@@ -90,12 +90,14 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **`pocket_reach`, `pocket_before`** in the words of `78.1/Pockets.lean` | `N78_MpqTop` |
 | **`lands_measurable`** in the words of `E4OneCut.lean` (`11819dae`); `flow_kernel_of_parts` (not needed any more) | `N78_MokLnd` |
 | `raySidesStep`, `contSidesStep`, `pathSidesStep`: three of the four steps under `linesValued_four`; `mergeTieStep_three`: the last one from three parts, in work here | `N78_Mvr`, `N78_MvcFin`, `N78_MvpFin`, `N78_MvmEnd` |
+| **`flowPart_misses`** in the words of `MeansFlowRoot.lean`; `held_off_self_of` (from `heldValue_unique` alone); `held_diff_of` (from the leaves named in the file) | `N78_MhdMis`, `N78_MhdSlf`, `N78_MhdDif` |
+| `tipStep`: one of the three parts of the merge point | `N78_MvoFin` |
 | `linesValued_four`: `LinesValuedBank` from four steps (one seed line alone, the continuation, the line stopped at a cut, the point where the lines merge), each in work here; `followStep`, `cutSidesStep_of` | `N78_MvaAll`, `N78_MvkFin` |
 | **`nearOrd`: matching records near the gates with the same order of accesses give close laws, without hypotheses** | `N11_4RnfTop` |
 | **`redrawForK_one`: `RedrawFor AdmUsedK` from `MiddleTrimAtS .redraw` alone** | `N11_4RtmOne` |
 | **`FirstGatesF`: `TrimFirstGates` with the missing clauses on the alternative chord**; `trimFrames_of`, `middleTrimAtS_ofF`: the frames and `MiddleTrimAtS` from it, from five parts in work here and from `TrimChoice` | `N11_4TfgDefs`, `N11_4TfgRoot` |
 | **`trimChoice`: `TrimChoice κ` for every shape, without hypotheses**; `middleTrimAtS_of_gates` | `N11_4TchFin` |
-| three of the five parts of the frames: `liftStep`, `coreStep`, `railStep` (every shape); `middleTrimAtS_rest` | `N11_4Tfb`, `N11_4TfrRoot` |
+| four of the five parts of the frames: `liftStep`, `coreStep`, `railStep`, `frameStep` (every shape); `middleTrimAtS_rest` | `N11_4Tfb`, `N11_4TfrRoot`, `N11_4TffFin` |
 | **the start and the end of a side, both walks, without hypotheses (`depPart`, `arrPart`); `walkFor_of_mid`: `WalkFor AdmUsedK` from the middle of a side alone** | `N11_4ScaFin`, `N11_4SdvAll` |
 | **`n11_4_ofR`: the frozen text of 11.4 from exactly `WalkFor AdmUsedK` and `MiddleTrimAtS .redraw`.** `MiddleStmt` is not needed any more, and nothing at `.free` | `N11_4Jns` |
 | for the sides, their end: `envStep`, `offStep`, `seeStepR`, `detStep`, `codeStepB`; `okStepV`, `arrPart_of_good`; `goodStepW_last` leaves one step (the law after the gate) | `N11_4SdoOkv`, `N11_4SgeRoot`, `N11_4SgsTop`, `N11_4SgdTop`, `N11_4SgcAll` |

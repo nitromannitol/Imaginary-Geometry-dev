@@ -154,7 +154,7 @@ theorem trial_success_spec (v : ℝ) (hM : (obs e δ x γ).good) (h : Succeeds e
   have hB : crossProp I x (Classical.epsilon (crossProp I x)) := Classical.epsilon_spec hB₀
   obtain ⟨hc, -, -, hl1, hl2, happ⟩ := hB
   have hbase := h.1
-  obtain ⟨-, -, -, -, -, -, hj⟩ := hbase
+  obtain ⟨-, -, -, -, -, -, hj, -⟩ := hbase
   rw [hT]
   refine ⟨?_, hD, ?_⟩
   · refine ⟨hIo.symm, hmk, hsep, hstub, ?_, ?_, hc, hl1, hl2, ?_, ?_⟩
