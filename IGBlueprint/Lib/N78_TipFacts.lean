@@ -61,4 +61,5 @@ theorem tip_facts (A : Curve) (hg : stubGeometry A) (s : ℝ) (hst : singleTip A
     rw [run_capTime hg s] at h
     exact h
 
+#print axioms tip_facts
 end IGBlueprint.Lib.N78_TipFacts
