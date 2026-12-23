@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 19:12 US Eastern, by group L.
+Last change: 2026-12-22, 19:14 US Eastern, by group L.
 
 ## Rules
 
@@ -83,8 +83,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 66.2 | since 18:42; truth test and steps; 64.8 as a hypothesis |
 | 66.3 | since 18:43; truth test and steps; the open inputs as hypotheses |
 | 67.2 | since 18:55; truth test and steps; the open inputs as hypotheses |
-| 63.6 | proved in Lean without open inputs; the test build on top of `main` comes next |
-| 63.9 | since 19:00; truth test and proof; 63.7 as a hypothesis |
 | 75.0 | proved in Lean with the first clause in the direct form (no auxiliary space), the form you want; waits for the corrected text on `main` |
 | 76.10 | proved in Lean, no open inputs, true as written; the test build on top of `main` comes next |
 | 81.3 | since 19:07; corrected text in the style of 75.0, then the proof |
@@ -92,6 +90,10 @@ this is a claim, not a merged proof. The transfer has started.
 | 64.6 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 63.7; true as written |
 | 46.3 | since 19:12; truth test and steps; 46.1 and the others as hypotheses |
 | 68.2 | since 19:12; truth test and steps; the open inputs as hypotheses |
+| 63.6 | proved in Lean, no open inputs; the test build on top of `main` is running |
+| 63.9 | finished in Lean except for its input 63.7; true as written |
+| 62.3 | since 19:14; truth test and proof; 57.2 as a hypothesis |
+| 50.1 | since 19:14; truth test and steps; the open inputs as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
