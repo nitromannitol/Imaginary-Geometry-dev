@@ -1,3 +1,5 @@
+import IGBlueprint.S77Ordered
+import IGBlueprint.S81Ends
 /-
 Root of `Constant` (node 77.0) over the whole of block Q (BlockQ.lean 7f6dd1ec8e95), igc-c1.
 Check file: `bash mk-const.sh OUT` (BlockQ, the text of n77_5 over it, then this file).

@@ -1,0 +1,4 @@
+1. Current root: RootExitCoupled.lean (7b66463b4a28, log beside it: 0 errors, 12 node-text uses, standard axioms). Read `exitField_of_mean`; its premises are named in its statement. `MarkedNull` is proved in RootMarkedNull.lean (38eec42425b4).
+2. Still open under it: nodes 80.1 and 80.2; GrowsSome, GrowthVersion, LevelStubs, LevelApproach, GroundedReading, MeanLimit. MeanBorel (group L) and P40 with LawCode are proved by their authors' reports.
+3. The coupled chain of cuts has only SlopeLimit (slopes converge, limit has law zeta), not gaussianSteps: Gaussian increments are known only from the level n0 of 80.2 on. Keep that premise.
+4. In this folder all files import the real modules of the branch, so they can be used side by side. `ExteriorRayUnique` is proved (`ExteriorRayUnique.lean`), `GroundedReading` is in work with us.
