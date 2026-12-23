@@ -15,6 +15,7 @@ The first half is proved (`Cut.firstHalf`, from 72.1 alone). The second half is 
 set_option autoImplicit false
 noncomputable section
 open MeasureTheory Set
+open scoped Real
 
 namespace IGBlueprint.Lib.N72_9Fin
 open IGBlueprint IGBlueprint.Lib.N72_9Fin.Cut
