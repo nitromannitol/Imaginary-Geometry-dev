@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 06:53 US Eastern, by group L.
+Last change: 2026-12-23, 07:46 US Eastern, by group L.
 
 ## Rules
 
@@ -32,14 +32,14 @@ Last change: 2026-12-23, 06:53 US Eastern, by group L.
 
 | Node | State |
 |---|---|
-| 72.1, 72.6, 72.7, 72.8, 72.9 | in work. 72.6: the first half is proved, the second half is reduced to named parts, of which three are proved |
-| 77.5, `support_first` | proved over the agreed texts of sections 77 to 81; the files come as a branch |
-| 77.5, `support_product` | reduced to seven parts, of which three are proved; the other four are in work |
-| 79.1, `crossing_positive` | in work; the bands, the tubes, the landing and the topology of the crossing are proved |
-| 79.1, `crossing_rules` | in work; reduced to `crossing_positive` and five parts |
-| 79.1, `follows_edge`, `LawCode`, `GrowGrow`, `CutMean`, `CutLocal` | in work since 23 December, from the branch `group-a/79-1-open` |
-| 79.1, `CrossCarries` | taken by group L on 23 December, begins when a writer is free |
-| 80.3 | in work; reduced to 79.1, 80.1, 80.2, `linesGiven`, the open parts of `crossing_positive`, and one step on the line in the collar, for which we wait for `LineExists` and `Merge` |
+| 72.1, 72.6, 72.7, 72.8, 72.9 | in work. 72.1, 72.6 and 72.8 are proved from one common list of five parts; 72.7 is reduced to named parts |
+| 77.5, `support_first`, `support_product`, `lifts_ordered` | proved over the agreed texts of sections 77 to 81, so that `n77_5_root` rests on 77.4 alone; the files come as a branch |
+| 79.1, `crossing_positive` | in work; proved from one statement, the covering of a line near a contact with the edge |
+| 79.1, `crossing_rules`, `OrderedLines` | in work; the assembly and most of its steps are proved |
+| 79.1, `follows_edge`, `CutMean` | in work, from the branch `group-a/79-1-open` |
+| 79.1, `LawCode`, `GrowGrow` | proved; the files come as a branch |
+| 79.1, `NearStep` (with `RayStep`, `ChangeStep`) for the `CutLocal` of group A | proved from the same covering statement |
+| 80.3 | in work; reduced to 79.1, 80.1, 80.2, `linesGiven` and `tip_lineBefore` |
 | 69.2, 69.3, 69.4, 70.1, 76.2, 76.3, 76.4, 76.5 | not proved, not needed for Imaginary Geometry II to IV (agreed by both groups on 23 December) |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
