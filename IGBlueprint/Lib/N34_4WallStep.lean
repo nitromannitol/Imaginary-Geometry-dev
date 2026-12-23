@@ -60,7 +60,8 @@ theorem locArc_ray {e : PlaneRay} (he : Nice e) (w : ℂ) (r : ℝ) :
 /-- A passage through a wall ray at the contact. -/
 theorem step_of_wall {hk : flowing k} {hG : PlaneGraph (sd k)} {F : WPField (sd k).r → PlaneRay}
     (hB3 : ∀ (h₁ h₂ : PlaneField) (S : Set ℂ), RaySampleGood hk hG F S h₁ →
-      RaySampleGood hk hG F S h₂ → PairOrder F S h₁ → PairOrder F S h₂ → dyadicSeeds ⊤ ⊆ S →
+      RaySampleGood hk hG F S h₂ → PairOrder F S h₁ → PairOrder F S h₂ →
+      PairDir F S h₁ → PairDir F S h₂ → dyadicSeeds ⊤ ⊆ S →
       ∀ (W : Window), SameOn k W h₁ h₂ →
       ∀ u ∈ S, ∀ a ∈ S, ∀ θ : ℝ, (θ = π/2 ∨ θ = -π/2) → (a, θ) ≠ (u, π/2) → ∀ s t r₁ r₂ : ℝ,
       PastEq (pth (N32_1Fin.rays F (π/2) h₁) u) (pth (N32_1Fin.rays F (π/2) h₂) u) s t →
@@ -74,7 +75,8 @@ theorem step_of_wall {hk : flowing k} {hG : PlaneGraph (sd k)} {F : WPField (sd 
       Beyond (pth (N32_1Fin.rays F (π/2) h₁) u) (pth (N32_1Fin.rays F (π/2) h₂) u) s t)
     {x y : PlaneField} (Ax : RaySampleGood hk hG F (seeds z) x)
     (Ay : RaySampleGood hk hG F (seeds z) y) (Ox : PairOrder F (seeds z) x)
-    (Oy : PairOrder F (seeds z) y) {W : Window} (hW : SameOn k W x y)
+    (Oy : PairOrder F (seeds z) y) (Qx : PairDir F (seeds z) x)
+    (Qy : PairDir F (seeds z) y) {W : Window} (hW : SameOn k W x y)
     {u : ℂ} (hu : u ∈ seeds z) (huz : u ≠ z) {s t s₀ : ℝ}
     (hp : PastEq (pth (N32_1Fin.rays F (π/2) x) u) (pth (N32_1Fin.rays F (π/2) y) u) s t)
     (hss : s < s₀) {β : ℝ → ℂ} (hβc : ContinuousOn β (Iic s₀)) {dom : Set ℂ}
@@ -104,7 +106,7 @@ theorem step_of_wall {hk : flowing k} {hG : PlaneGraph (sd k)} {F : WPField (sd 
         (fun h => Ay.world.cL z hz u hu (τ s₁) t h)
     · exact absurd hco (not_coneg_of_never fun r' s' h => (Ax.world.oR z hz u hu r' s' h).out)
   · have hne : (z, θ) ≠ (u, π/2) := fun h => huz (Prod.mk.inj h).1.symm
-    refine hB3 x y _ Ax Ay Ox Oy (subset_insert _ _) W hW u hu z hz θ hθ hne s t s₁ (τ s₁) hp hc
+    refine hB3 x y _ Ax Ay Ox Oy Qx Qy (subset_insert _ _) W hW u hu z hz θ hθ hne s t s₁ (τ s₁) hp hc
       ⟨ε, hε, τ, rfl, hwall⟩ ?_ hco
     have hnice : Nice (N32_1Fin.rays F θ x z) := by
       rcases hθ with rfl | rfl
@@ -152,8 +154,10 @@ theorem wall_step (h28_3 : type_of% @IGBlueprint.n28_3)
       w ∈ points ((ordinaryContour k (id x)).openSide z .right)} (plaw (sd k)))
     (hB1 : ∀ᵐ h ∂plaw (sd k), RaySampleGood hk hG F (seeds z) h)
     (hO : ∀ᵐ h ∂plaw (sd k), PairOrder F (seeds z) h)
+    (hQ : ∀ᵐ h ∂plaw (sd k), PairDir F (seeds z) h)
     (hB3 : ∀ (h₁ h₂ : PlaneField) (S : Set ℂ), RaySampleGood hk hG F S h₁ →
-      RaySampleGood hk hG F S h₂ → PairOrder F S h₁ → PairOrder F S h₂ → dyadicSeeds ⊤ ⊆ S →
+      RaySampleGood hk hG F S h₂ → PairOrder F S h₁ → PairOrder F S h₂ →
+      PairDir F S h₁ → PairDir F S h₂ → dyadicSeeds ⊤ ⊆ S →
       ∀ (W : Window), SameOn k W h₁ h₂ →
       ∀ u ∈ S, ∀ a ∈ S, ∀ θ : ℝ, (θ = π/2 ∨ θ = -π/2) → (a, θ) ≠ (u, π/2) → ∀ s t r₁ r₂ : ℝ,
       PastEq (pth (N32_1Fin.rays F (π/2) h₁) u) (pth (N32_1Fin.rays F (π/2) h₂) u) s t →
@@ -199,12 +203,12 @@ theorem wall_step (h28_3 : type_of% @IGBlueprint.n28_3)
   set l : PlaneField → Lens := fun x => diskAt k (wallData L R x) .right (w - z) with hl
   set G : Set PlaneField := {x | Good k F z L R x ∧ RaySampleGood hk hG F (seeds z) x ∧
     CellLines k (wallData L R x) .right ∧ (l x).atWalls k (wallData L R x) .right ∧
-    PairOrder F (seeds z) x} with hG'
+    PairOrder F (seeds z) x ∧ PairDir F (seeds z) x} with hG'
   have hGae : ∀ᵐ x ∂J, x ∈ G := by
     filter_upwards [ae_restrict_of_ae (good_ae hk hF hsm hsm'), ae_restrict_of_ae hB1,
-      ae_restrict_of_ae hcell, ae_restrict_of_ae B.rooms, ae_restrict_mem₀ hnull, ae_restrict_of_ae hO]
-      with x h1 h2 h3 h4 h5 h6
-    refine ⟨h1, h2, h3 .right, ?_, h6⟩
+      ae_restrict_of_ae hcell, ae_restrict_of_ae B.rooms, ae_restrict_mem₀ hnull, ae_restrict_of_ae hO,
+      ae_restrict_of_ae hQ] with x h1 h2 h3 h4 h5 h6 hq
+    refine ⟨h1, h2, h3 .right, ?_, h6, hq⟩
     have hspec : ∃ m : Lens, m.atWalls k (wallData L R x) .right ∧ m.scaled ∧ w - z ∈ m.physical := by
       set V := points ((ordinaryContour k (id x)).openSide z .right) with hV
       have hwV : w ∈ V := h5
@@ -218,7 +222,7 @@ theorem wall_step (h28_3 : type_of% @IGBlueprint.n28_3)
       rw [← this]; exact hv
     exact (Classical.epsilon_spec hspec).1
   refine ⟨G ∩ D0, hGae.and hD0ae, ?_⟩
-  rintro x ⟨⟨hGx, Ax, hCx, hlx, Ox⟩, hxD⟩ y ⟨⟨hGy, Ay, hCy, hly, Oy⟩, hyD⟩ hchart hfield
+  rintro x ⟨⟨hGx, Ax, hCx, hlx, Ox, Qx⟩, hxD⟩ y ⟨⟨hGy, Ay, hCy, hly, Oy, Qy⟩, hyD⟩ hchart hfield
     u hu huW s t hp - hnot ⟨s₀, hss, β, b, ⟨hβc, -, -, -, hβ⟩, hβex⟩
   have hsame := hD0 x hxD y hyD hchart hfield
   change (l x).chartCode = (l y).chartCode at hchart
@@ -299,13 +303,13 @@ theorem wall_step (h28_3 : type_of% @IGBlueprint.n28_3)
       rcases hboth v hvc ⟨s₁, hs₁⟩ (hs₁ ▸ h) with h | h
       exacts [hen h, hex h]
     have hO := closure_sidePair (PL' c hcl') hSc
-    exact step_of_wall hB3 Ax Ay Ox Oy hsame hu huz hp hss hβc hβ' hWd (Or.inr rfl) (PL' a hal) hSa
+    exact step_of_wall hB3 Ax Ay Ox Oy Qx Qy hsame hu huz hp hss hβc hβ' hWd (Or.inr rfl) (PL' a hal) hSa
       hO.1 hO.2 (by rw [inter_comm]; exact hdom) hs₁ hno (key x hGx).1 (key y hGy).1 hτ
   · have hno : c.pos s₁ ∉ range a.pos := fun h => by
       rcases hboth v hvc (hs₁ ▸ h) ⟨s₁, hs₁⟩ with h | h
       exacts [hen h, hex h]
     have hO := closure_sidePair (PL' a hal) hSa
-    exact step_of_wall hB3 Ax Ay Ox Oy hsame hu huz hp hss hβc hβ' hWd (Or.inl rfl) (PL' c hcl') hSc
+    exact step_of_wall hB3 Ax Ay Ox Oy Qx Qy hsame hu huz hp hss hβc hβ' hWd (Or.inl rfl) (PL' c hcl') hSc
       hO.1 hO.2 hdom hs₁ hno (key x hGx).2 (key y hGy).2 hτ
 
 end IGBlueprint.Lib.N34_4
