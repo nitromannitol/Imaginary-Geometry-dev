@@ -1,4 +1,4 @@
-import IGBlueprint.S81Ends
+import IGBlueprint.S81EndsData
 import IGBlueprint.Lib.N10_9FinOcc
 import IGBlueprint.Lib.ExtWangWuLevelEqui
 

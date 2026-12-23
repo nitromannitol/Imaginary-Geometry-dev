@@ -323,9 +323,13 @@ theorem unique (hR : Rigid) (hK : Constant) (p : PairParameters) (hp : p.good) (
   exact (ENNReal.add_right_inj (measure_ne_top P s)).1 h
 
 /-- **Node 77.0**, from the three statements. -/
-theorem n77_0_of (hC : Canon) (hD : Dil) (hK : Constant) :
-    type_of% @IGBlueprint.n77_0 := by
-  intro p hp
+theorem n77_0_of (hC : Canon) (hD : Dil) (hK : Constant) (p : PairParameters) (hp : p.good) :
+    (∀ j P Q, fixedEnds p j P → fixedEnds p j Q → P = Q) ∧
+    (∀ j P, fixedEnds p j P →
+      j.1 = j.2 ∧ P = canonicalPair p j.1 ∧
+      (∀ a > 0, P.map (fun x => (x.1.map (dilation a),x.2.map (dilation a))) = P) ∧
+      ∀ F, commonVariable P F → ∃ c, ∀ᵐ x ∂P, F x = c) ∧
+    (∀ β, fixedEnds p (β,β) (canonicalPair p β)) := by
   have hR : Rigid := rigid
   refine ⟨fun j P Q hP hQ => unique hR hK p hp j P Q hP hQ, fun j P hP => ?_, hC p hp⟩
   have hinv : ∀ a > (0 : ℝ), P.map (dil a) = P := fun a ha =>
