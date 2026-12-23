@@ -1,5 +1,5 @@
 import IGBlueprint.Updates
-import IGBlueprint.S03
+import IGBlueprint.S03Data
 import IGBlueprint.Lib.N3_2
 import IGBlueprint.Lib.StageLaw
 

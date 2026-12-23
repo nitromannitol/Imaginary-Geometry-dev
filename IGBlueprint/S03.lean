@@ -1,6 +1,8 @@
 import IGBlueprint.Chordal
 import IGBlueprint.Lib.N3_1Assembly
 import IGBlueprint.Lib.N3_2Left
+import IGBlueprint.S03Data
+import IGBlueprint.Lib.N3_2Closed
 
 set_option autoImplicit false
 noncomputable section
@@ -28,19 +30,9 @@ theorem n3_1 (μ ν μ' ν' : Measure DiscSelf)
     (μ = μ' → ν = ν') ∧ (ν = ν' → μ = μ') := by
   exact IGBlueprint.Lib.N3_1.cancel μ ν μ' ν' h
 
-def backwards (μ : Measure Curve) := μ.map Curve.rev
-
-/-- The prime-end assertion, its physical form in any closed chart,
-and invariance under reversal and antiholomorphic exchange. -/
-def AdjacentReversal (k a b : ℝ) : Prop :=
-  backwards (adjLaw k a b) = inChart exchange (adjLaw k b a) ∧
-  (∀ U x y f, ChordChart f U x y →
-    backwards (inChart f (adjLaw k a b)) = inChart (f ∘ exchange) (adjLaw k b a)) ∧
-  inChart antiExchange (backwards (adjLaw k a b)) = adjLaw k a b
-
 /-- 3.2. IG II, Theorem 1.1. -/
 theorem n3_2 (k a b : ℝ) (hk : flowing k) (ha : -2 < a) (hb : -2 < b) :
     AdjacentReversal k a b := by
-  exact Lib.N3_2.adjacentReversal_of_invariance hk.1 (Lib.N3_2.reversed_adjacent hk ha hb)
+  exact IGBlueprint.Lib.N3_2.Closed.n3_2 k a b hk ha hb
 
 end IGBlueprint

@@ -1,4 +1,4 @@
-import IGBlueprint.S03
+import IGBlueprint.S03Data
 import IGBlueprint.Bichords
 import IGBlueprint.S01
 
