@@ -12,6 +12,7 @@ noncomputable section
 namespace IGBlueprint.Lib.N78_CrossLift
 open IGBlueprint Set Metric Complex Filter Topology
 open IGBlueprint.Lib.GrownRing IGBlueprint.Lib.N78_RingMap IGBlueprint.Lib.N78_CutMap
+open IGBlueprint.Lib.N30_1FinKoebe (Ann)
 
 /-- A connected part of a circle with two points contains an arc. -/
 theorem sphere_arc {C : Set ℂ} {ρ : ℝ} (hρ : 0 < ρ) (hC : C ⊆ sphere 0 ρ) (hc : IsPreconnected C)
@@ -83,10 +84,10 @@ theorem sphere_arc {C : Set ℂ} {ρ : ℝ} (hρ : 0 < ρ) (hC : C ⊆ sphere 0 
   rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl
   · rw [Int.cast_zero, zero_mul, add_zero] at hk
     have hsq : s = q := le_antisymm hs.2 (hk ▸ ht.1)
-    exact hqC (hsq ▸ hsz.symm ▸ hz)
+    exact hqC (by have h := hz; rw [← hsz, hsq] at h; exact h)
   · rw [Int.cast_one, one_mul] at hk
     have hsp : s = p := le_antisymm (by linarith [ht.2]) hs.1
-    exact hpC (hsp ▸ hsz.symm ▸ hz)
+    exact hpC (by have h := hz; rw [← hsz, hsp] at h; exact h)
 
 /-- The cluster set of a path in a compact set is a continuum; when it is a point, the path tends to
 it. -/
@@ -126,7 +127,7 @@ theorem tendsto_cluster {φ : ℝ → ℂ} {K : Set ℂ} (hK : IsCompact K) (hφ
       (fun n => by
         obtain ⟨x, hx, hxU⟩ := not_subset.1 (hcon n)
         exact ⟨x, hx, hxU⟩)
-      ((hClc 0).sdiff hU) (fun n => isClosed_closure.sdiff hU)
+      ((hClc 0).diff hU) (fun n => isClosed_closure.sdiff hU)
     have hz' := mem_iInter.1 hz
     exact (hz' 0).2 (h (mem_iInter.2 fun n => (hz' n).1))
   refine ⟨⋂ n, Cl n, (iInter_subset _ 0).trans (hClK 0), ?_, ?_, ?_, ?_⟩
@@ -218,7 +219,7 @@ theorem circle_out {M : OuterObservation} (hM : M.good) {v : ℂ} (hv : ‖v‖ 
     refine ⟨k u, mem_image_of_mem _ (mem_ball_self hδ0), ?_⟩
     rw [hk]
     exact (pt_value (chart_ne hM hu)).trans e
-  have hev : ∀ᶠ t in 𝓝[Ioo (0:ℝ) 1] 1, ‖(t:ℂ) * v‖ > ‖u‖ + δ := by
+  have hev : ∀ᶠ t : ℝ in 𝓝[Ioo (0:ℝ) 1] 1, ‖(t:ℂ) * v‖ > ‖u‖ + δ := by
     have : Tendsto (fun t : ℝ => ‖(t:ℂ) * v‖) (𝓝 1) (𝓝 ‖((1:ℝ):ℂ) * v‖) :=
       (by fun_prop : Continuous fun t : ℝ => ‖(t:ℂ) * v‖).tendsto 1
     rw [ofReal_one, one_mul, hv] at this
@@ -413,7 +414,8 @@ theorem lift_path (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData (ch
     have := (h.cont.mono (closure_minimal hAc hcAc.isClosed)).image_closure
       (mem_image_of_mem f hz')
     rw [← closure_ball (0:ℂ) one_ne_zero]
-    exact closure_mono (image_subset_iff.2 fun w hw => (h.bij.mapsTo hw).1) this
+    exact closure_mono (image_subset_iff.2 (show Ann r 1 ⊆ f ⁻¹' ball 0 1 from
+      fun w hw => (h.bij.mapsTo hw).1)) this
   have hcl : ContinuousOn M.diskChart (pt '' closedBall 0 1) := by
     refine (chart_extended hM).2.mono ?_
     rw [← closure_ball (0:ℂ) one_ne_zero]
@@ -558,10 +560,10 @@ theorem lift_path (hM : M.good) (hF : stubFill S ⊆ M.region) (h : RingData (ch
     rw [hψI t ⟨htp, ht1'⟩]; exact hφ' t ⟨htp, ht1'⟩
   have hψ0' : ∀ t : unitInterval, ψ t ≠ 0 := fun t =>
     norm_pos_iff.1 (hr0.trans_le (hψm t t.2).1.1)
-  haveI : LocPathConnectedSpace unitInterval := (convex_Icc (0:ℝ) 1).locPathConnectedSpace
+  haveI : LocallyPathConnectedSpace unitInterval := (convex_Icc (0:ℝ) 1).locallyPathConnectedSpace
   haveI : ContractibleSpace unitInterval :=
     (convex_Icc (0:ℝ) 1).contractibleSpace ⟨0, left_mem_Icc.2 zero_le_one⟩
-  obtain ⟨l, hlc, hle⟩ := IGBlueprint.Lib.N27_5BankOpen.exists_continuous_log
+  obtain ⟨l, hlc, hle⟩ := IGBlueprint.Lib.N27_5.exists_continuous_log
     (fun t : unitInterval => ψ t) hψc.restrict hψ0'
   set β : ℝ → ℂ := fun t => l (projIcc 0 1 zero_le_one t) + (L:ℂ) with hβ
   have hβe : ∀ t ∈ Icc (0:ℝ) 1, exp (β t - (L:ℂ)) = ψ t := fun t ht => by
