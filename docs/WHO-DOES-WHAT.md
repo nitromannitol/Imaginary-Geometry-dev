@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 22:16 US Eastern, by group L.
+Last change: 2026-12-22, 22:21 US Eastern, by group L.
 
 ## Rules
 
@@ -64,7 +64,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.4 | finished in Lean except for its input 34.4; compiled and traced on `main` with 34.4 as a hypothesis; we attach it as soon as 34.4 is there |
 | 64.4 | finished in Lean except for its inputs: it follows from 35.3, 63.7 and the lifted geometry of the root words of 57.2; true as written |
 | 64.2 | proved in Lean from 35.3, also in the stronger form (addition of 12-22); comes after your round |
-| 65.1 | strong form (cuts from a countable set fixed before the sample): proved except for one step (the arms), in work; from 35.3, 47.2, 57.2, 63.7 |
+| 65.1 | proved in Lean from 35.3, 47.2, 57.2, 63.7, all finished: complete with 34.4 |
 | 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
 | 64.5 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 64.4; 34.4 is not needed; true as written |
 | 65.3 | proved in Lean from 35.3, 47.2, 63.7 and the first clause of 50.2, so it follows from 34.4 |
@@ -107,18 +107,18 @@ this is a claim, not a merged proof. The transfer has started.
 | 69.2 | in work; from 65.1, 65.4, 67.1, 69.1 as hypotheses |
 | 69.3 | begun, paused for the moment |
 | 69.4 | in work; from 69.1 and 69.2 as hypotheses; 40.4 is proved |
-| 11.1 | proved on `main`; extension to the wider gates in work (issue, 12-23) |
+| 11.1 | proved in Lean for the wider clause of the gates (`gate ∘ stretch a`), no inputs; comes in one commit with 11.3 for the same clause (in work) |
 | 51.4 | proved in Lean in the agreed text from 35.3 and the first clause of 50.2, so it follows from 34.4; also proved: almost surely exactly one pair encloses the lift (`n51_4_enc`), so the text is not empty; the field after the cut (`n51_4_field`) from 35.3 alone |
 | 56.1 | proved in Lean from the first clause of 46.3 |
-| 72.2 | corrected texts of 72.0, 72.1, 72.2, 72.8, 72.9, 72.11, 76.2 in work here (agreed on the issue, 12-22 22:07 ET); 72.2 first |
 | 56.2 | proved in Lean, no inputs (neither 53.1 nor 55.1 is needed); comes after your round |
 | 74.0 | proved in Lean from 77.0 (its clauses 1 and 3, with the definitions of the new 77.2); 77.1 and 81.1 are not needed; the marginals and the conjugation have no open input |
-| 77.4 | their new text is being tested here by an independent reader; verdict comes on the issue |
+| 77.4 | group A; the proposed text has our yes (12-22) |
 | 56.4 | in work; from 53.4, 55.1, 56.1, 56.2 |
 | 72.3 | in work; from 46.1, 53.1 and finished nodes |
 | 56.6 | in work; from 56.4 as a hypothesis, 56.2 is proved |
 | 56.11 | in work; from 55.1 |
 | 75.1 | in work |
+| 72.2 | in work, in the corrected text of our comment of 12-22 |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
