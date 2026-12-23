@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 21:27 US Eastern, by group L.
+Last change: 2026-12-22, 21:28 US Eastern, by group L.
 
 ## Rules
 
@@ -67,7 +67,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 65.1 | strong form (cuts from a countable set fixed before the sample): three of six steps proved, three in work |
 | 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
 | 64.5 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 57.2 and 64.4; 34.4 is not needed; true as written |
-| 65.3 | proved except for the passage at the birth lift, in work by three workers |
+| 65.3 | proved except for the passage at the birth lift; one of its parts is proved, the others in work |
 | 65.4 | finished in Lean except for its inputs: 47.2, 63.7, 65.3, the first clause of 50.2 and the strong form of 65.1 |
 | 47.4 | assembly proved from ten steps; six are proved, four in work |
 | 65.2 | finished in Lean except for its inputs: it follows from 35.3, 47.2, 59.1, 64.4 and 65.1; 42.2 is not needed; true as written |
@@ -92,7 +92,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 68.3 | finished in Lean except for its inputs: 51.3 with the new `rooted`, 64.7, one step of 65.4, a part of 66.3, and 67.1 |
 | 48.5 | finished in Lean except for its inputs: 34.4, 68.3, and 51.3 with the new `rooted` |
 | 63.8 | finished in Lean except for its input 63.7; true as written |
-| 53.1 | corrected form (clause freshDomain); assembly and six steps proved, five steps in work |
+| 53.1 | corrected form (clause freshDomain); assembly and eight steps proved; three steps in work (the two arms of a label, visits, their order) |
 | 77.1 | in work again since 20:58; first the easy direction (canonical pairs satisfy the corrected resampling property), with the agreed definitions of 77.2 |
 | 53.2 | finished in Lean except for its input 53.1 (last clause) |
 | 53.3 | since 20:10; from 46.2, 46.3, 50.2, 53.1, 53.2 as hypotheses |
@@ -106,7 +106,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 48.6 | proved in Lean from 40.4 and 42.2; comes together with 40.4 |
 | 69.2 | since 21:12; from 65.1, 65.4, 67.1, 69.1 as hypotheses |
 | 69.3 | begun, paused for the moment |
-| 69.4 | begun, paused for the moment |
+| 69.4 | in work; from 69.1 and 69.2 as hypotheses; 40.4 is proved |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
