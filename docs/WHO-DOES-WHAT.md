@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 14:49 US Eastern, by group A.
+Last change: 2026-12-23, 17:17 US Eastern, by group L.
 
 ## Rules
 
@@ -69,9 +69,10 @@ have the files if it wants them.
 | 70.2 | with group L, who proved it from 66.3 and 42.2; our work on it has ended |
 | 74.2 | proved from 74.0 in the wording of `main`; comes with our next round |
 | 77.0 | reduced in Lean to 77.5 and 81.2; comes after these |
-| 78.1, 79.1, 80.1, 80.2, 80.4, 80.5, 81.1, 81.2 | in work since 23 December. The corrected texts of sections 77 to 81 are on `main`, still without proofs; each node is reduced in Lean to named pieces |
+| 78.1, 79.1, 80.2, 80.4, 80.5, 81.1, 81.2 | in work since 23 December. The corrected texts of sections 77 to 81 are on `main`, still without proofs; each node is reduced in Lean to named pieces |
 | 77.4 | proved on `main` since 23 December, with the standard axioms |
 | 78.2 | proved on `main` since 23 December, with the standard axioms |
+| 80.1 | proved on `main` since 23 December, with the standard axioms (`Lib/N80_1ZEnd`) |
 | 77.5 | rests on 77.4 alone; `support_first` and `support_product` are proved by group L |
 | 29.10 | group L since 23 December |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |

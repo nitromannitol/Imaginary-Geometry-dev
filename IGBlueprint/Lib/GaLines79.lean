@@ -1,0 +1,2294 @@
+import IGBlueprint.S76LimitData
+import IGBlueprint.S29ConesData
+import IGBlueprint.S29BanksData
+import IGBlueprint.S30AccessData
+import IGBlueprint.S60ShoreData
+import IGBlueprint.Lib.CurveBorel
+import IGBlueprint.Lib.N22_1MarkovCore
+import IGBlueprint.Lib.N17_2Window
+import IGBlueprint.Lib.N31_6
+import IGBlueprint.S22
+import IGBlueprint.Lib.N22_1AdmissibleBall
+import IGBlueprint.Lib.N27_1_FromFrame
+import IGBlueprint.Lib.PlaneTurn
+import IGBlueprint.Lib.N79_1RayWindow
+import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
+import IGBlueprint.Lib.N27_1PrefixState
+import IGBlueprint.Lib.N4_1Pull
+import IGBlueprint.Lib.N79_2CutMaps
+import IGBlueprint.Lib.N79_2Cover
+import IGBlueprint.Lib.N79_2EdgeArg
+import IGBlueprint.Lib.N79_2DiskTurn
+import IGBlueprint.Lib.N79_2Glue
+import IGBlueprint.Lib.N79_2EdgeLimit
+import IGBlueprint.Lib.N79_2Collar
+import IGBlueprint.Lib.N1_1Prefix
+import IGBlueprint.Lib.N4_1Transfer
+import IGBlueprint.Lib.N21_1Final
+import IGBlueprint.Lib.N27_1CapChart
+import IGBlueprint.Lib.AeFactor
+import IGBlueprint.Lib.RadTransfer
+import IGBlueprint.Lib.N79_1RefTail
+import IGBlueprint.Lib.N79_1DriverGlue
+import IGBlueprint.Lib.N79_1RefCurve
+import IGBlueprint.Lib.N79_1RayTransport
+import IGBlueprint.Lib.N27_5PlainRead
+import IGBlueprint.Lib.CurvePartClock
+import IGBlueprint.Lib.N46_1LoopCurves
+import IGBlueprint.Lib.N21_2FinTurn
+import IGBlueprint.S77OrderedData
+import IGBlueprint.S77SupportData
+import IGBlueprint.S78AnnulusData
+import IGBlueprint.S79GaussianData
+
+
+section File_w2_Cylinder
+set_option autoImplicit false
+noncomputable section
+open MeasureTheory Set Filter Topology Metric Complex IGBlueprint.Lib.N79_2
+open scoped Real
+
+namespace IGBlueprint
+namespace AnnularCut
+
+/-! ### w2: `harmonicCylinder` exists, is unique, and has its left data as a two dimensional limit -/
+
+theorem edgeAngle_props {I : AnnularCut} (hI : I.marked) :
+    Continuous I.edgeAngle ∧ StrictMono I.edgeAngle := by
+  have hm : 0 < I.modulus := hI.2.2.2.1
+  have ho := hI.1
+  have hc : Extended I.outer.diskChart disc I.outer.region := ho.2.2.2.1
+  obtain ⟨e, hg, hs⟩ := hI.2.2.2.2.2.2.2.1
+  have h0 : pt 0 ∈ I.fill := by
+    have h := pt_zero_mem_fill hg I.time
+    rw [← hs.1] at h
+    exact h
+  have h0' : I.outer.diskChart (pt 0) ∉ I.region := by
+    rw [ho.2.2.1]
+    exact fun h => h.2 h0
+  have h := ((stripDisk_edge hm hI.2.2.2.2.1 hc (show I.region ⊆ I.outer.region from sdiff_subset)
+    h0' (pole_not_mem_region ho.1 _) hI.2.2.2.2.2.2.2.2.1 hI.2.2.2.2.2.2.2.2.2.2 _ rfl).2
+    I.edgeAngle rfl)
+  exact ⟨h.1, h.2.1⟩
+
+/-- `harmonicCylinder` is `IsCylinder`. -/
+theorem harmonicCylinder_iff (p : PairParameters) (I : AnnularCut) (u : ℂ → ℝ) :
+    harmonicCylinder p I u ↔ IsCylinder I.modulus p.r I.driver I.force (-π * chi p.q / 2)
+      (-lam p.q) (lam p.q - p.r) I.rightBank u := by
+  have hd (z : ℂ) : deck 1 z = z + (2 * π : ℝ) * Complex.I := by
+    simp [deck, fullTurn]
+  unfold harmonicCylinder IsCylinder Harmonic
+  simp only [hd]
+  rfl
+
+theorem exists_harmonicCylinder (p : PairParameters) {I : AnnularCut} (hI : I.marked) :
+    ∃ u, harmonicCylinder p I u := by
+  obtain ⟨hc, hm⟩ := edgeAngle_props hI
+  obtain ⟨u, hu⟩ := exists_isCylinder hI.2.2.2.1 p.r I.driver I.force (-π * chi p.q / 2)
+    (-lam p.q) (lam p.q - p.r) I.outer.jumps hc hm.injective
+  exact ⟨u, (harmonicCylinder_iff p I u).2 hu⟩
+
+theorem regularMean_spec (p : PairParameters) {I : AnnularCut} (hI : I.marked) :
+    harmonicCylinder p I (I.regularMean p) :=
+  Classical.epsilon_spec (exists_harmonicCylinder p hI)
+
+theorem harmonicCylinder_unique (p : PairParameters) {I : AnnularCut} (hI : I.marked)
+    {u : ℂ → ℝ} (hu : harmonicCylinder p I u) : EqOn u (I.regularMean p) I.openStrip :=
+  isCylinder_unique hI.2.2.2.1 ((harmonicCylinder_iff p I u).1 hu)
+    ((harmonicCylinder_iff p I _).1 (regularMean_spec p hI))
+
+theorem regularMean_bounded (p : PairParameters) {I : AnnularCut} (hI : I.marked) :
+    ∃ C, ∀ w ∈ I.openStrip, |I.regularMean p w| ≤ C :=
+  (regularMean_spec p hI).2.2.1
+
+theorem regularMean_bank (p : PairParameters) {I : AnnularCut} (hI : I.marked) :
+    ∀ y : ℝ, (∀ j : ℤ, y ≠ I.driver + fullTurn * j ∧ y ≠ I.force + fullTurn * j) →
+      Tendsto (I.regularMean p) (𝓝[I.openStrip] ((y : ℂ) * Complex.I))
+        (𝓝 (leftHeight p I y + γ p * y)) := fun _ hy =>
+  tendsto_cylinder_left hI.2.2.2.1 ((harmonicCylinder_iff p I _).1 (regularMean_spec p hI)) hy
+
+end AnnularCut
+end IGBlueprint
+end
+end File_w2_Cylinder
+
+/-! ## Block Q: the lines in the strip -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.QLines
+
+/-- the level `x` of the strip -/
+def level (x : ℝ) : Set Sph := pt '' {z : ℂ | z.re = x}
+
+/-- a line of path `s`, stopped at its first visit of the level `x` -/
+def StoppedLine (p : PairParameters) (I : AnnularCut) (h : Fld I.window) (s : Bool) (x : ℝ) (A : Curve) :=
+  I.lineBefore p h s A ∧ A.finish ∈ level x ∧ A.firstTime (level x) = 1
+
+/-- **The line is a piece of a generated plane ray which continues the stub** (general, 07:59Z). It speaks of the curve
+alone. -/
+def Driven (I : AnnularCut) (A : Curve) : Prop :=
+  ∃ e : PlaneRay, e.generated ∧ I.stub = e.prefixTo I.time ∧
+    ∃ t > I.time, I.stub.join (A.map (I.logPoint ∘ value)) = e.prefixTo t
+
+/-- the part of the window left of the level `x'` -/
+def collar (I : AnnularCut) (x' : ℝ) : Window := win (pt ⁻¹' (I.logPoint '' {z : ℂ | z.re ∈ Ioo 0 x'}))
+
+/-- a point of the strip over the physical point `z` -/
+def stripPoint (I : AnnularCut) (z : ℂ) : ℂ :=
+  Classical.epsilon fun w : ℂ => w.re ∈ Ioo 0 I.modulus ∧ w.im ∈ Ico 0 fullTurn ∧ I.logPoint w = pt z
+
+/-! The reference disk is the EXTERIOR chart of the stub (not the annular chart): there the radial driver of the
+reference continues the driver of the stub's ray. -/
+
+/-- the driver is the height at which the ray's own driver reads the tip -/
+def ReadsTip (I : AnnularCut) (e : PlaneRay) : Prop :=
+  Tendsto (fun w => value (e.j I.time (I.logPoint w))) (𝓝[I.openStrip] ((I.driver : ℂ) * Complex.I))
+    (𝓝 (cis (e.w I.time)))
+
+/-- the clause `marked` gets in Joint6; a named hypothesis until then -/
+def TipRead (I : AnnularCut) : Prop :=
+  ∃ e : PlaneRay, e.generated ∧ I.stub = e.prefixTo I.time ∧ ReadsTip I e
+
+/-- a ray of which the stub is a prefix and which reads the tip at `driver` -/
+def refRay (I : AnnularCut) : PlaneRay :=
+  Classical.epsilon fun e : PlaneRay => e.generated ∧ I.stub = e.prefixTo I.time ∧ ReadsTip I e
+
+/-- from the strip to the exterior disk of the stub -/
+def stubMap (I : AnnularCut) (w : ℂ) : ℂ := value ((refRay I).j I.time (I.logPoint w))
+
+/-- continuous argument of `stubMap`, equal to the driver's angle at the tip -/
+def refArg (I : AnnularCut) : ℂ → ℝ :=
+  Classical.epsilon fun a : ℂ → ℝ => ContinuousOn a I.openStrip ∧ (∀ w ∈ I.openStrip, ArgOf (a w) (stubMap I w)) ∧
+    Tendsto a (𝓝[I.openStrip] ((I.driver : ℂ) * Complex.I)) (𝓝 ((refRay I).w I.time))
+
+/-- continuous argument of its derivative, `π` more than `refArg` on the inner edge -/
+def refTurn (I : AnnularCut) : ℂ → ℝ :=
+  Classical.epsilon fun b : ℂ → ℝ => Lift I.openStrip (stubMap I) b ∧
+    Tendsto (fun w => b w - refArg I w) (𝓝[I.openStrip] ((((I.driver + I.force) / 2 : ℝ) : ℂ) * Complex.I)) (𝓝 π)
+
+/-- the angle of the force point in the exterior disk -/
+def refForce (I : AnnularCut) : ℝ := limUnder (𝓝[I.openStrip] ((I.force : ℂ) * Complex.I)) (refArg I)
+
+/-- the word of the radial reference: the tip and the force point of the cut, read in the exterior disk -/
+def refWord (p : PairParameters) (I : AnnularCut) : CircleWord :=
+  CircleWord.reciprocal ((refRay I).w I.time) (refForce I) p.ρ
+
+/-- the physical point read in the exterior disk -/
+def diskPoint (I : AnnularCut) (z : ℂ) : ℂ := stubMap I (stripPoint I z)
+
+/-- what the change from the disk to the physical coordinate adds to the regular field: the insertion at `0` of the
+disk field, the turning of the chart, and the two terms of `physicalMean` -/
+def diskShift (p : PairParameters) (I : AnnularCut) (z : ℂ) : ℝ :=
+  (refWord p I).strength p.q * refArg I (stripPoint I z) - chi p.q * refTurn I (stripPoint I z) +
+    AnnularCut.γ p * (I.diskLift (stripPoint I z)).im + chi p.q * I.diskTurn (stripPoint I z)
+
+/-- the regular disk field of the radial reference -/
+def refLaw (p : PairParameters) (I : AnnularCut) : Measure DiskField :=
+  gffLaw dWin ((refWord p I).harmonic p.q (π * chi p.q / 2 - p.ρ * lam p.q / 2))
+
+/-- the disk field read on the collar of the window -/
+def toCollar (p : PairParameters) (I : AnnularCut) (x' : ℝ) (h : DiskField) : Fld (collar I x') :=
+  pullAdd (collar I x') (diskPoint I) (diskShift p I) h
+
+/-! ### Pieces -/
+
+/-! ### w2: the exterior chart of the stub and the disk lift of a cut -/
+
+open IGBlueprint.Lib.N79_2 IGBlueprint.Lib.N21_3
+
+theorem cut_fill {I : AnnularCut} {e : PlaneRay} (hg : e.generated)
+    (hs : I.stub = e.prefixTo I.time) : I.fill = (e.domain I.time)ᶜ := by
+  unfold AnnularCut.fill
+  rw [hs, IGBlueprint.Lib.N27_1.PrefixState.trace_prefixTo hg]
+  rfl
+
+/-- What the lemmas of the strip ask of a marked cut. -/
+theorem cut_data {I : AnnularCut} (hI : I.marked) {e : PlaneRay} (hg : e.generated)
+    (hs : I.stub = e.prefixTo I.time) :
+    reciprocalDisk (e.trace I.time) I.time (e.inv I.time) ∧
+      Extended I.map (pt '' ringSet I.modulus) (I.outer.region ∩ e.domain I.time) ∧
+      (e.domain I.time)ᶜ ⊆ I.outer.region ∧ ((e.domain I.time)ᶜ).Nonempty ∧
+      I.region = I.outer.region ∩ e.domain I.time ∧ IsOpen I.outer.region ∧
+      IsPreconnected I.outer.region ∧ pole ∉ I.outer.region ∧
+      Extended I.outer.diskChart disc I.outer.region ∧
+      I.outer.diskChart (pt 0) ∉ I.outer.region ∩ e.domain I.time ∧
+      Tendsto (stripDisk I.modulus I.map I.outer.diskChart)
+        (𝓝[strip I.modulus] (I.modulus : ℂ)) (𝓝 1) := by
+  have hfill := cut_fill hg hs
+  have hreg : I.region = I.outer.region ∩ e.domain I.time := by
+    unfold AnnularCut.region
+    rw [hfill, sdiff_eq, compl_compl]
+  have ho := hI.1
+  have hc : Extended I.outer.diskChart disc I.outer.region := ho.2.2.2.1
+  have h0 : pt 0 ∈ (e.domain I.time)ᶜ := by
+    have h := pt_zero_mem_fill hg I.time
+    rw [← hs] at h
+    exact hfill ▸ h
+  refine ⟨((hg I.time).2.2.2 I.time le_rfl).2.1.1, hreg ▸ hI.2.2.2.2.1, hfill ▸ hI.2.1,
+    ⟨_, h0⟩, hreg, hc.1.2.1.1, hc.1.2.1.2.isPreconnected,
+    pole_not_mem_region ho.1 _, hc, ?_, hI.2.2.2.2.2.2.2.2.1⟩
+  rw [ho.2.2.1]
+  exact fun h => h0 h.2
+
+/-- The exterior chart of the stub read on the strip. -/
+theorem ref_strip {I : AnnularCut} (hI : I.marked) (ht : TipRead I) :
+    DifferentiableOn ℂ (stubMap I) (strip I.modulus) ∧ (∀ w ∈ strip I.modulus, stubMap I w ≠ 0) ∧
+      (∀ w ∈ strip I.modulus, ‖stubMap I w‖ < 1) ∧
+      (∀ w ∈ strip I.modulus, stubMap I (w + (2 * π : ℝ) * Complex.I) = stubMap I w) ∧
+      (∀ w ∈ strip I.modulus, ∀ w' ∈ strip I.modulus, stubMap I w = stubMap I w' →
+        ∃ j : ℤ, w' = w + (j * (2 * π) : ℝ) * Complex.I) ∧
+      (∃ r0 < 1, ∀ ζ : ℂ, r0 < ‖ζ‖ → ‖ζ‖ < 1 → ∃ w ∈ strip I.modulus, stubMap I w = ζ) ∧
+      (∀ ε > 0, ∃ r < 1, ∀ w ∈ strip I.modulus, ε ≤ w.re → ‖stubMap I w‖ ≤ r) ∧
+      (∀ y : ℝ, Tendsto (fun w => ‖stubMap I w‖)
+        (𝓝[strip I.modulus] ((y : ℂ) * Complex.I)) (𝓝 1)) ∧
+      Tendsto (stubMap I) (𝓝[strip I.modulus] ((I.driver : ℂ) * Complex.I))
+        (𝓝 (cis ((refRay I).w I.time))) := by
+  have hm : 0 < I.modulus := hI.2.2.2.1
+  have he : (refRay I).generated ∧ I.stub = (refRay I).prefixTo I.time ∧ ReadsTip I (refRay I) :=
+    Classical.epsilon_spec ht
+  obtain ⟨hf, hF, hK, hKne, hreg, hO, hOc, hpole, hc, -, h1⟩ := cut_data hI he.1 he.2.1
+  obtain ⟨hGd, hG0, hGlt, hGper, hGinj, hGmod, hGann, hGr⟩ := exterior_read hm hf hF hO hOc hpole hK
+    hKne hc h1 (fun w => (refRay I).jCoord I.time (logMap I.modulus I.map w)) rfl
+  have hV : pole ∉ I.outer.region ∩ (refRay I).domain I.time := fun h => hpole h.1
+  obtain ⟨-, hLpt, -, -, -⟩ := logMap_props hF hV
+  have heq : EqOn (stubMap I) (fun w => (refRay I).jCoord I.time (logMap I.modulus I.map w))
+      (strip I.modulus) := fun w hw => by
+    show value ((refRay I).j I.time (I.logPoint w)) =
+      value ((refRay I).j I.time (pt (logMap I.modulus I.map w)))
+    rw [hLpt w hw]
+    rfl
+  have hsh {w : ℂ} (hw : w ∈ strip I.modulus) : w + (2 * π : ℝ) * Complex.I ∈ strip I.modulus := by
+    simpa [strip] using hw
+  refine ⟨hGd.congr heq, fun w hw => by rw [heq hw]; exact hG0 w hw,
+    fun w hw => by rw [heq hw]; exact hGlt w hw,
+    fun w hw => by rw [heq (hsh hw), heq hw]; exact hGper w hw,
+    fun w hw w' hw' h => hGinj w hw w' hw' (by
+      have h' := h
+      rw [heq hw, heq hw'] at h'
+      exact h'), ?_, ?_,
+    fun y => (hGmod y).congr' (eventually_nhdsWithin_of_forall fun w hw => by beta_reduce; rw [heq hw]),
+    he.2.2⟩
+  · obtain ⟨r0, hr0, h⟩ := hGann
+    refine ⟨r0, hr0, fun ζ h1 h2 => ?_⟩
+    obtain ⟨w, hw, hwz⟩ := h ζ h1 h2
+    exact ⟨w, hw, (heq hw).trans hwz⟩
+  · intro ε hε
+    obtain ⟨r, hr, h⟩ := hGr ε hε
+    exact ⟨r, hr, fun w hw hwe => by rw [heq hw]; exact h w hw hwe⟩
+
+/-- The angles of the exterior chart of the stub along the strip. -/
+theorem ref_data {I : AnnularCut} (hI : I.marked) (ht : TipRead I) :
+    ∃ α : ℝ → ℝ, Continuous α ∧ StrictAnti α ∧ (∀ y, α (y + 2 * π) = α y - 2 * π) ∧
+      α I.driver = (refRay I).w I.time ∧ refForce I = α I.force ∧
+      (∀ y : ℝ, Tendsto (stubMap I) (𝓝[strip I.modulus] ((y : ℂ) * Complex.I)) (𝓝 (cis (α y)))) ∧
+      (ContinuousOn (refArg I) (strip I.modulus) ∧
+        (∀ w ∈ strip I.modulus, ArgOf (refArg I w) (stubMap I w)) ∧
+        InnerProductSpace.HarmonicOnNhd (refArg I) (strip I.modulus) ∧
+        (∀ w ∈ strip I.modulus, refArg I (w + (2 * π : ℝ) * Complex.I) = refArg I w - 2 * π) ∧
+        ∀ y : ℝ, Tendsto (refArg I) (𝓝[strip I.modulus] ((y : ℂ) * Complex.I)) (𝓝 (α y))) ∧
+      (Lift (strip I.modulus) (stubMap I) (refTurn I) ∧
+        InnerProductSpace.HarmonicOnNhd (refTurn I) (strip I.modulus) ∧
+        (∀ w ∈ strip I.modulus, refTurn I (w + (2 * π : ℝ) * Complex.I) = refTurn I w - 2 * π) ∧
+        ∀ y : ℝ, Tendsto (fun w => refTurn I w - refArg I w)
+          (𝓝[strip I.modulus] ((y : ℂ) * Complex.I)) (𝓝 π)) := by
+  have hm : 0 < I.modulus := hI.2.2.2.1
+  obtain ⟨hFd, h0, hlt, hper, hinj, -, -, hmod, htip⟩ := ref_strip hI ht
+  obtain ⟨α, hαc, hαa, hαp, hαd, hαF, haex, ha⟩ := arg_data hm (F := stubMap I) hFd h0 hlt hper
+    hinj hmod (driver := I.driver) (wt := (refRay I).w I.time) htip
+  have hasp : ContinuousOn (refArg I) (strip I.modulus) ∧
+      (∀ w ∈ strip I.modulus, ArgOf (refArg I w) (stubMap I w)) ∧
+      Tendsto (refArg I) (𝓝[strip I.modulus] ((I.driver : ℂ) * Complex.I))
+        (𝓝 ((refRay I).w I.time)) := Classical.epsilon_spec haex
+  obtain ⟨hah, hap, hal, hb⟩ := ha (refArg I) hasp.1 hasp.2.1 hasp.2.2
+  obtain ⟨hbex, hbu⟩ := hb ((I.driver + I.force) / 2)
+  have hbsp : Lift (strip I.modulus) (stubMap I) (refTurn I) ∧
+      Tendsto (fun w => refTurn I w - refArg I w)
+        (𝓝[strip I.modulus] ((((I.driver + I.force) / 2 : ℝ) : ℂ) * Complex.I)) (𝓝 π) :=
+    Classical.epsilon_spec hbex
+  obtain ⟨hbh, hbp, hbl⟩ := hbu (refTurn I) hbsp.1 hbsp.2
+  have := neBot_left hm I.force
+  exact ⟨α, hαc, hαa, hαp, hαd, (hal I.force).limUnder_eq, hαF, ⟨hasp.1, hasp.2.1, hah, hap, hal⟩,
+    hbsp.1, hbh, hbp, hbl⟩
+
+/-- The inner edge read in the exterior chart. -/
+theorem ref_edge (I : AnnularCut) (hI : I.marked) (ht : TipRead I) :
+    ∃ α : ℝ → ℝ, Continuous α ∧ StrictAnti α ∧ (∀ y, α (y + 2 * π) = α y - 2 * π) ∧
+      α I.driver = (refRay I).w I.time ∧
+      (∀ y : ℝ, Tendsto (stubMap I) (𝓝[I.openStrip] ((y : ℂ) * Complex.I)) (𝓝 (cis (α y)))) ∧
+      ∀ y : ℝ, Tendsto (refArg I) (𝓝[I.openStrip] ((y : ℂ) * Complex.I)) (𝓝 (α y)) := by
+  obtain ⟨α, hc, ha, hp, hd, -, hF, ⟨-, -, -, -, hal⟩, -⟩ := ref_data hI ht
+  exact ⟨α, hc, ha, hp, hd, hF, hal⟩
+
+/-- The interior clause. -/
+theorem ref_read (I : AnnularCut) (hI : I.marked) (ht : TipRead I) :
+    DifferentiableOn ℂ (stubMap I) I.openStrip ∧ (∀ w ∈ I.openStrip, ‖stubMap I w‖ < 1) ∧
+      (∀ w ∈ I.openStrip, stubMap I (w + (2 * π : ℝ) * Complex.I) = stubMap I w) ∧
+      (∀ w ∈ I.openStrip, ∀ w' ∈ I.openStrip, stubMap I w = stubMap I w' →
+        ∃ j : ℤ, w' = w + (j * (2 * π) : ℝ) * Complex.I) ∧
+      (∃ r0 < 1, ∀ ζ : ℂ, r0 < ‖ζ‖ → ‖ζ‖ < 1 → ∃ w ∈ I.openStrip, stubMap I w = ζ) ∧
+      (∀ ε > 0, ∃ r < 1, ∀ w ∈ I.openStrip, ε ≤ w.re → ‖stubMap I w‖ ≤ r) ∧
+      (∀ y : ℝ, Tendsto (fun w => ‖stubMap I w‖) (𝓝[I.openStrip] ((y : ℂ) * Complex.I)) (𝓝 1)) ∧
+      ContinuousOn (refArg I) I.openStrip ∧ ∀ w ∈ I.openStrip, ArgOf (refArg I w) (stubMap I w) := by
+  obtain ⟨h1, -, h2, h3, h4, h5, h6, h7, -⟩ := ref_strip hI ht
+  obtain ⟨-, -, -, -, -, -, -, ⟨h8, h9, -⟩, -⟩ := ref_data hI ht
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+
+/-- The order of the force point behind the tip. -/
+theorem ref_force_mem {I : AnnularCut} (hI : I.marked) (ht : TipRead I) :
+    refForce I - (refRay I).w I.time ∈ Icc (-(2 * π)) 0 ∧
+      (I.separated → refForce I - (refRay I).w I.time ∈ Ioo (-(2 * π)) 0) := by
+  obtain ⟨α, -, hαa, hαp, hαd, hF, -⟩ := ref_data hI ht
+  have h : I.force - I.driver ∈ Icc 0 (2 * π) := hI.2.2.2.2.2.2.1
+  rw [hF, ← hαd]
+  constructor
+  · have h1 := hαa.antitone (show I.driver ≤ I.force by linarith [h.1])
+    have h2 := hαa.antitone (show I.force ≤ I.driver + 2 * π by linarith [h.2])
+    rw [hαp] at h2
+    exact ⟨by linarith, by linarith⟩
+  · intro hs
+    have hs' : I.force - I.driver ∈ Ioo 0 (2 * π) := hs
+    have h1 := hαa (show I.driver < I.force by linarith [hs'.1])
+    have h2 := hαa (show I.force < I.driver + 2 * π by linarith [hs'.2])
+    rw [hαp] at h2
+    exact ⟨by linarith, by linarith⟩
+
+/-- The logarithm of the disk coordinate of a marked cut and its turning. -/
+theorem cut_lift {I : AnnularCut} (hI : I.marked) :
+    (DifferentiableOn ℂ I.diskLift (strip I.modulus) ∧
+      (∀ w ∈ strip I.modulus, Complex.exp (I.diskLift w) = I.diskLog w) ∧
+      Tendsto I.diskLift (𝓝[strip I.modulus] (I.modulus : ℂ)) (𝓝 0)) ∧
+      (∀ w ∈ strip I.modulus,
+        I.diskLift (w + (2 * π : ℝ) * Complex.I) = I.diskLift w + (2 * π : ℝ) * Complex.I) ∧
+      InnerProductSpace.HarmonicOnNhd (fun w => (I.diskLift w).im) (strip I.modulus) ∧
+      Lift (strip I.modulus) I.diskLift I.diskTurn ∧
+      Tendsto I.diskTurn (𝓝[strip I.modulus] (I.modulus : ℂ)) (𝓝 0) ∧
+      InnerProductSpace.HarmonicOnNhd I.diskTurn (strip I.modulus) ∧
+      (∀ w ∈ strip I.modulus, I.diskTurn (w + (2 * π : ℝ) * Complex.I) = I.diskTurn w) := by
+  have hm : 0 < I.modulus := hI.2.2.2.1
+  obtain ⟨e, hg, hs⟩ := hI.2.2.2.2.2.2.2.1
+  obtain ⟨hf, hF, hK, hKne, hreg, hO, hOc, hpole, hc, h0, h1⟩ := cut_data hI hg hs.1
+  have hdom : IsOpen (e.domain I.time) := hf.1.1.2.1.1
+  have hsp := (stripDisk_edge hm hF hc inter_subset_left h0 hpole h1
+    hI.2.2.2.2.2.2.2.2.2.2 _ rfl).1
+  have hζ : DifferentiableOn ℂ I.diskLift (strip I.modulus) ∧
+      (∀ w ∈ strip I.modulus, Complex.exp (I.diskLift w) =
+        stripDisk I.modulus I.map I.outer.diskChart w) ∧
+      Tendsto I.diskLift (𝓝[strip I.modulus] (I.modulus : ℂ)) (𝓝 0) := hsp
+  obtain ⟨hζp, hζh, τ, hτl, hτ0, hτh, hτp, hτu⟩ := disk_turn hm hF hO hOc hpole hdom hK hKne hc
+    h0 hζ.1 hζ.2.1 hζ.2.2
+  have hasp : Lift (strip I.modulus) I.diskLift I.diskTurn ∧
+      Tendsto I.diskTurn (𝓝[strip I.modulus] (I.modulus : ℂ)) (𝓝 0) :=
+    Classical.epsilon_spec (p := fun a => Lift (strip I.modulus) I.diskLift a ∧
+      Tendsto a (𝓝[strip I.modulus] (I.modulus : ℂ)) (𝓝 0)) ⟨τ, hτl, hτ0⟩
+  have heq : EqOn I.diskTurn τ (strip I.modulus) := hτu _ hasp.1 hasp.2
+  have hsh {w : ℂ} (hw : w ∈ strip I.modulus) : w + (2 * π : ℝ) * Complex.I ∈ strip I.modulus := by
+    simpa [strip] using hw
+  refine ⟨⟨hζ.1, hζ.2.1, hζ.2.2⟩, hζp, hζh, hasp.1, hasp.2, fun w hw => ?_, fun w hw => ?_⟩
+  · refine (InnerProductSpace.harmonicAt_congr_nhds ?_).2 (hτh w hw)
+    exact heq.eventuallyEq_of_mem ((isOpen_strip _).mem_nhds hw)
+  · rw [heq (hsh hw), heq hw]
+    exact hτp w hw
+
+/-- A harmonic function read through a holomorphic map is harmonic. -/
+theorem harmonicAt_comp_of_analyticAt {u : ℂ → ℝ} {g : ℂ → ℂ} {z : ℂ} {S : Set ℂ} (hS : IsOpen S)
+    (hu : InnerProductSpace.HarmonicOnNhd u S) (hg : AnalyticAt ℂ g z) (hz : g z ∈ S) :
+    InnerProductSpace.HarmonicAt (fun w => u (g w)) z := by
+  obtain ⟨t, ht, hsub⟩ := Metric.isOpen_iff.1 hS _ hz
+  have hvt : InnerProductSpace.HarmonicOnNhd u (Metric.ball (g z) t) := fun w hw => hu w (hsub hw)
+  obtain ⟨F, hFa, hFe⟩ := hvt.exists_analyticOnNhd_ball_re_eq
+  have ha : AnalyticAt ℂ (fun w => F (g w)) z :=
+    AnalyticAt.comp (hFa _ (Metric.mem_ball_self ht)) hg
+  refine (InnerProductSpace.harmonicAt_congr_nhds ?_).1 ha.harmonicAt_re
+  filter_upwards [hg.continuousAt.eventually_mem (Metric.ball_mem_nhds _ ht)] with w hw using hFe hw
+
+/-- The mean of the physical field of a marked cut is harmonic on its window. -/
+theorem physicalMean_harmonic (p : PairParameters) {I : AnnularCut} (hI : I.marked) :
+    Harmonic (points I.window) (I.physicalMean p) := by
+  have hm : 0 < I.modulus := hI.2.2.2.1
+  obtain ⟨e, hg, hs⟩ := hI.2.2.2.2.2.2.2.1
+  obtain ⟨-, hF, -, -, hreg, hO, -, hpole, -⟩ := cut_data hI hg hs.1
+  have hV : pole ∉ I.outer.region ∩ e.domain I.time := fun h => hpole h.1
+  obtain ⟨hLd, hLpt, -, hLinj, hLimg⟩ := logMap_props hF hV
+  have hsopen : IsOpen (strip I.modulus) :=
+    (isOpen_Ioo (a := (0 : ℝ)) (b := I.modulus)).preimage Complex.continuous_re
+  have hmemj (j : ℤ) (w : ℂ) (hw : w ∈ strip I.modulus) :
+      w + (j * (2 * π) : ℝ) * Complex.I ∈ strip I.modulus := by
+    simpa [strip] using hw
+  have hlog (w : ℂ) (hw : w ∈ strip I.modulus) : I.logPoint w = pt (logMap I.modulus I.map w) := by
+    rw [hLpt w hw]; rfl
+  have hlper (j : ℤ) (w : ℂ) : I.logPoint (w + (j * (2 * π) : ℝ) * Complex.I) = I.logPoint w := by
+    unfold AnnularCut.logPoint
+    have e1 : w + (j * (2 * π) : ℝ) * Complex.I - (I.modulus : ℂ) =
+        (w - I.modulus) + j * (2 * π * Complex.I) := by push_cast; ring
+    rw [e1, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+  obtain ⟨-, hζper, hζh, -, -, hτh, hτper⟩ := cut_lift hI
+  have hu := (AnnularCut.harmonicCylinder_iff p I _).1 (AnnularCut.regularMean_spec p hI)
+  set v : ℂ → ℝ := fun w =>
+    I.regularMean p w + AnnularCut.γ p * ((I.diskLift w).im - w.im) + chi p.q * I.diskTurn w with hv
+  have hvh : InnerProductSpace.HarmonicOnNhd v (strip I.modulus) := by
+    intro w hw
+    have h1 : InnerProductSpace.HarmonicAt (I.regularMean p) w := hu.1 w hw
+    have h2 : InnerProductSpace.HarmonicAt (fun w => (I.diskLift w).im) w := hζh w hw
+    have h3 : InnerProductSpace.HarmonicAt (fun w : ℂ => w.im) w :=
+      (analyticAt_id (𝕜 := ℂ) (z := w)).harmonicAt_im
+    have h4 : InnerProductSpace.HarmonicAt I.diskTurn w := hτh w hw
+    have h := (h1.add ((h2.sub h3).const_smul (c := AnnularCut.γ p))).add
+      (h4.const_smul (c := chi p.q))
+    refine (InnerProductSpace.harmonicAt_congr_nhds ?_).1 h
+    refine Filter.Eventually.of_forall fun z => ?_
+    simp only [hv, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  have hvper (w : ℂ) (hw : w ∈ strip I.modulus) :
+      v (w + (2 * π : ℝ) * Complex.I) = v w := by
+    have h1 := hu.2.1 w hw
+    have h2 := hζper w hw
+    have h3 := hτper w hw
+    simp only [hv]
+    rw [h1, h2, h3]
+    simp
+  have hvj (j : ℤ) (w : ℂ) (hw : w ∈ strip I.modulus) :
+      v (w + (j * (2 * π) : ℝ) * Complex.I) = v w := by
+    have hstep (k : ℤ) : v (w + ((k + 1 : ℤ) * (2 * π) : ℝ) * Complex.I) =
+        v (w + (k * (2 * π) : ℝ) * Complex.I) := by
+      have e1 : w + ((k + 1 : ℤ) * (2 * π) : ℝ) * Complex.I =
+          (w + (k * (2 * π) : ℝ) * Complex.I) + (2 * π : ℝ) * Complex.I := by push_cast; ring
+      rw [e1, hvper _ (hmemj k w hw)]
+    induction j using Int.induction_on with
+    | zero => simp
+    | succ k ih => rw [hstep k, ih]
+    | pred k ih =>
+      have h := hstep (-(k : ℤ) - 1)
+      rw [sub_add_cancel] at h
+      rw [← h, ih]
+  intro z hz
+  have hzV : pt z ∈ I.outer.region ∩ e.domain I.time := by
+    have h : pt z ∈ I.region := interior_subset (s := pt ⁻¹' I.region) hz
+    rwa [hreg] at h
+  obtain ⟨w0, hw0, hw0z⟩ : z ∈ logMap I.modulus I.map '' strip I.modulus := by
+    rw [hLimg]; exact hzV
+  set B : Set ℂ := strip I.modulus ∩ Metric.ball w0 π with hB
+  have hBo : IsOpen B := hsopen.inter Metric.isOpen_ball
+  have hw0B : w0 ∈ B := ⟨hw0, Metric.mem_ball_self Real.pi_pos⟩
+  set f := logMap I.modulus I.map with hf
+  have hfd : DifferentiableOn ℂ f B := hLd.mono Set.inter_subset_left
+  have hfi : Set.InjOn f B := by
+    intro a ha b hb hab
+    obtain ⟨j, hj⟩ := hLinj a ha.1 b hb.1 hab
+    have hd : dist b a < 2 * π := by
+      have h1 := Metric.mem_ball.1 ha.2
+      have h2 := Metric.mem_ball'.1 hb.2
+      have h3 := dist_triangle b w0 a
+      rw [dist_comm w0 b] at h2
+      rw [dist_comm a w0] at h1
+      linarith
+    have hd' : |(j : ℝ)| * (2 * π) < 2 * π := by
+      have e1 : dist b a = |(j : ℝ)| * (2 * π) := by
+        rw [hj, dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_I, mul_one,
+          Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos Real.two_pi_pos]
+      rwa [e1] at hd
+    have hj1 : |(j : ℝ)| < 1 := by
+      have := Real.two_pi_pos
+      nlinarith
+    have hj0 : j = 0 := Int.abs_lt_one_iff.1 (by exact_mod_cast hj1)
+    rw [hj, hj0]; simp
+  set g := Function.invFunOn f B with hgdef
+  have hgf : ∀ w ∈ B, g (f w) = w := fun w hw => hfi.leftInvOn_invFunOn hw
+  have hfg : ∀ y ∈ f '' B, g y ∈ B ∧ f (g y) = y := fun y hy =>
+    ⟨Function.invFunOn_mem hy, Function.invFunOn_eq hy⟩
+  have himo : IsOpen (f '' B) :=
+    (IGBlueprint.Lib.N4_1.imgWin ⟨B, hBo⟩ f hfd hfi).isOpen
+  have hgd : DifferentiableOn ℂ g (f '' B) := fun y hy =>
+    (SmallGammaGeodesics.CC.hasDerivAt_leftInv hBo hfd hfi hgf hy).differentiableAt
+      |>.differentiableWithinAt
+  have hzim : z ∈ f '' B := ⟨w0, hw0B, hw0z⟩
+  have hga : AnalyticAt ℂ g z := hgd.analyticAt (himo.mem_nhds hzim)
+  have hgz : g z ∈ strip I.modulus := (hfg z hzim).1.1
+  have h := harmonicAt_comp_of_analyticAt hsopen hvh hga hgz
+  refine (InnerProductSpace.harmonicAt_congr_nhds ?_).1 h
+  filter_upwards [himo.mem_nhds hzim] with y hy
+  obtain ⟨hyB, hfy⟩ := hfg y hy
+  have hex : ∃ w : ℂ, w.re ∈ Set.Ioo 0 I.modulus ∧ w.im ∈ Set.Ico 0 fullTurn ∧
+      I.logPoint w = pt y := by
+    set j : ℤ := -⌊(g y).im / (2 * π)⌋ with hj
+    refine ⟨g y + (j * (2 * π) : ℝ) * Complex.I, hmemj j _ hyB.1, ?_, ?_⟩
+    · have h1 := Int.floor_le ((g y).im / (2 * π))
+      have h2 := Int.lt_floor_add_one ((g y).im / (2 * π))
+      rw [le_div_iff₀ Real.two_pi_pos] at h1
+      rw [div_lt_iff₀ Real.two_pi_pos] at h2
+      have e1 : (g y + (j * (2 * π) : ℝ) * Complex.I).im =
+          (g y).im - ⌊(g y).im / (2 * π)⌋ * (2 * π) := by
+        simp [hj]; ring
+      rw [e1]
+      refine ⟨by linarith, ?_⟩
+      show _ < 2 * π
+      linarith
+    · rw [hlper, hlog _ hyB.1]
+      exact congrArg pt hfy
+  obtain ⟨h1, -, h3⟩ := Classical.epsilon_spec hex
+  set w1 := Classical.epsilon fun w : ℂ => w.re ∈ Set.Ioo 0 I.modulus ∧
+    w.im ∈ Set.Ico 0 fullTurn ∧ I.logPoint w = pt y with hw1
+  have hf1 : f (g y) = f w1 := by
+    have h4 : pt (f w1) = pt y := by rw [← hlog w1 h1]; exact h3
+    rw [hfy]
+    exact (OnePoint.coe_injective h4).symm
+  obtain ⟨j, hj⟩ := hLinj (g y) hyB.1 w1 h1 hf1
+  show v (g y) = v w1
+  rw [hj, hvj j _ hyB.1]
+
+/-! ### w2: E4 -/
+
+theorem collar_periodic {m : ℝ} {u : ℂ → ℝ}
+    (h1 : ∀ w ∈ strip m, u (w + (2 * π : ℝ) * Complex.I) = u w) :
+    ∀ (j : ℤ) (w : ℂ), w ∈ strip m → u (w + (j * (2 * π) : ℝ) * Complex.I) = u w := by
+  intro j w hw
+  have hmemj (k : ℤ) : w + (k * (2 * π) : ℝ) * Complex.I ∈ strip m := by
+    simpa [strip] using hw
+  have hstep (k : ℤ) : u (w + ((k + 1 : ℤ) * (2 * π) : ℝ) * Complex.I) =
+      u (w + (k * (2 * π) : ℝ) * Complex.I) := by
+    have e1 : w + ((k + 1 : ℤ) * (2 * π) : ℝ) * Complex.I =
+        (w + (k * (2 * π) : ℝ) * Complex.I) + (2 * π : ℝ) * Complex.I := by push_cast; ring
+    rw [e1, h1 _ (hmemj k)]
+  induction j using Int.induction_on with
+  | zero => simp
+  | succ k ih => rw [hstep k, ih]
+  | pred k ih =>
+    have h := hstep (-(k : ℤ) - 1)
+    rw [sub_add_cancel] at h
+    rw [← h, ih]
+
+theorem collar_ref_harmonic (p : PairParameters) (I : AnnularCut) :
+    InnerProductSpace.HarmonicOnNhd
+      ((refWord p I).harmonic p.q (π * chi p.q / 2 - p.ρ * lam p.q / 2)) (Metric.ball (0 : ℂ) 1) := by
+  intro z hz
+  have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.1 hz
+  have harg (a : ℝ) : InnerProductSpace.HarmonicAt (fun z : ℂ => (1 - z * cis (-a)).arg) z := by
+    have hn : ‖cis (-a)‖ = 1 := Complex.norm_exp_ofReal_mul_I _
+    have hs : 1 - z * cis (-a) ∈ Complex.slitPlane := by
+      refine Or.inl ?_
+      have h := (Complex.re_le_norm (z * cis (-a))).trans_lt
+        (by rwa [norm_mul, hn, mul_one] : ‖z * cis (-a)‖ < 1)
+      rw [Complex.sub_re, Complex.one_re]
+      linarith
+    have han : AnalyticAt ℂ (fun z : ℂ => Complex.log (1 - z * cis (-a))) z :=
+      (analyticAt_const.sub (analyticAt_id.mul analyticAt_const)).clog hs
+    refine (InnerProductSpace.harmonicAt_congr_nhds ?_).1 han.harmonicAt_im
+    exact Filter.Eventually.of_forall fun y => Complex.log_im _
+  have hc (c : ℝ) : InnerProductSpace.HarmonicAt (fun _ : ℂ => c) z :=
+    (analyticAt_const (v := (c : ℂ))).harmonicAt_re
+  set C : ℝ := π * chi p.q / 2 - p.ρ * lam p.q / 2 with hC
+  set w := refWord p I with hw
+  have h := ((hc (C - (w.w + (∑ i, w.ρ i * w.v i) / 2) / Real.sqrt p.q)).sub
+    ((harg w.w).const_smul (c := 2 / Real.sqrt p.q))).sub
+    ((harg (refForce I)).const_smul (c := p.ρ / Real.sqrt p.q))
+  refine (InnerProductSpace.harmonicAt_congr_nhds ?_).1 h
+  refine Filter.Eventually.of_forall fun y => ?_
+  have e1 : ∑ i : w.Idx, w.ρ i / Real.sqrt p.q * (1 - y * cis (-w.v i)).arg =
+      p.ρ / Real.sqrt p.q * (1 - y * cis (-refForce I)).arg := by
+    exact Fin.sum_univ_one (fun i => w.ρ i / Real.sqrt p.q * (1 - y * cis (-w.v i)).arg)
+  simp only [CircleWord.harmonic, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, e1]
+
+theorem collar_ref_eq (p : PairParameters) (I : AnnularCut) (C : ℝ) (z : ℂ) :
+    (refWord p I).harmonic p.q C z =
+      C - ((refRay I).w I.time + p.ρ * refForce I / 2) / Real.sqrt p.q -
+        2 / Real.sqrt p.q * (1 - z * cis (-(refRay I).w I.time)).arg -
+        p.ρ / Real.sqrt p.q * (1 - z * cis (-refForce I)).arg := by
+  have h1 : ∑ i : (refWord p I).Idx, (refWord p I).ρ i * (refWord p I).v i = p.ρ * refForce I :=
+    Fin.sum_univ_one _
+  have h2 : ∑ i : (refWord p I).Idx, (refWord p I).ρ i / Real.sqrt p.q *
+      (1 - z * cis (-(refWord p I).v i)).arg =
+      p.ρ / Real.sqrt p.q * (1 - z * cis (-refForce I)).arg := Fin.sum_univ_one _
+  unfold CircleWord.harmonic
+  rw [h1, h2]
+  rfl
+
+theorem collar_arg_one_sub_cis {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 2 * π) :
+    (1 - cis θ).arg = (θ - π) / 2 := by
+  have hs : 0 < Real.sin (θ / 2) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have e : 1 - cis θ = (2 * Real.sin (θ / 2) : ℝ) *
+      (Complex.cos (((θ - π) / 2 : ℝ) : ℂ) + Complex.sin (((θ - π) / 2 : ℝ) : ℂ) * Complex.I) := by
+    have hc : Real.cos ((θ - π) / 2) = Real.sin (θ / 2) := by
+      rw [show (θ - π) / 2 = θ / 2 - π / 2 by ring, Real.cos_sub_pi_div_two]
+    have hsn : Real.sin ((θ - π) / 2) = -Real.cos (θ / 2) := by
+      rw [show (θ - π) / 2 = θ / 2 - π / 2 by ring, Real.sin_sub_pi_div_two]
+    have h2 : Real.cos θ = 1 - 2 * Real.sin (θ / 2) ^ 2 := by
+      have h := Real.cos_two_mul' (θ / 2)
+      rw [show 2 * (θ / 2) = θ by ring, Real.cos_sq'] at h
+      linarith
+    have h3 : Real.sin θ = 2 * Real.sin (θ / 2) * Real.cos (θ / 2) := by
+      have h := Real.sin_two_mul (θ / 2)
+      rwa [show 2 * (θ / 2) = θ by ring] at h
+    rw [← Complex.ofReal_cos, ← Complex.ofReal_sin, hc, hsn]
+    unfold cis
+    rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, h2, h3]
+    push_cast
+    ring
+  rw [e, Complex.arg_mul_cos_add_sin_mul_I (by linarith)]
+  exact ⟨by linarith, by linarith⟩
+
+/-- The reference mean at the point of the circle which the strip point `y·i` goes to. -/
+theorem collar_edge_value (p : PairParameters) (I : AnnularCut) (hp : p.good) {β : ℝ}
+    (h1 : (refRay I).w I.time - 2 * π < β) (h2 : β < (refRay I).w I.time)
+    (hf : refForce I - (refRay I).w I.time ∈ Ioo (-(2 * π)) 0) (hβ : β ≠ refForce I) :
+    (refWord p I).harmonic p.q (π * chi p.q / 2 - p.ρ * lam p.q / 2) (cis β) =
+      π * chi p.q / 2 - AnnularCut.γ p * β +
+        (if refForce I < β then -lam p.q else lam p.q - p.r) := by
+  set a := (refRay I).w I.time with ha
+  set v := refForce I with hv
+  have hq : 0 < Real.sqrt p.q := Real.sqrt_pos.2 hp.1.1
+  have hcis (x c : ℝ) : cis x * cis (-c) = cis (x - c) := by
+    unfold cis; rw [← Complex.exp_add]; congr 1; push_cast; ring
+  have hturn (x : ℝ) : cis (x + 2 * π) = cis x := by
+    unfold cis
+    rw [show (((x + 2 * π : ℝ)) : ℂ) * Complex.I = (x : ℂ) * Complex.I + 2 * π * Complex.I by
+      push_cast; ring, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
+  have hA : (1 - cis β * cis (-a)).arg = (β - a + π) / 2 := by
+    rw [hcis, ← hturn (β - a), collar_arg_one_sub_cis (by linarith) (by linarith)]
+    ring
+  have hγ : AnnularCut.γ p = (p.ρ + 2) / (2 * Real.sqrt p.q) := by
+    unfold AnnularCut.γ fullTurn PairParameters.ρ PairParameters.left PairParameters.right lam InteractingSLE.sleLambda
+    field_simp
+    ring
+  have hr : p.r = lam p.q * (p.ρ + 2) := by
+    have h : lam p.q ≠ 0 := by
+      unfold lam InteractingSLE.sleLambda; exact (div_pos Real.pi_pos hq).ne'
+    unfold PairParameters.ρ PairParameters.left PairParameters.right
+    field_simp
+    ring
+  rw [collar_ref_eq, ← ha, ← hv, hA, hcis]
+  split_ifs with h
+  · have hB : (1 - cis (β - v)).arg = (β - v - π) / 2 := by
+      rw [collar_arg_one_sub_cis (by linarith) (by linarith [hf.1])]
+    rw [hB, hγ]
+    unfold lam InteractingSLE.sleLambda
+    field_simp
+    ring
+  · have h' : β < v := lt_of_le_of_ne (not_lt.1 h) hβ
+    have hB : (1 - cis (β - v)).arg = (β - v + π) / 2 := by
+      rw [← hturn (β - v), collar_arg_one_sub_cis (by linarith [hf.2]) (by linarith)]
+      ring
+    rw [hB, hγ, hr]
+    unfold lam InteractingSLE.sleLambda
+    field_simp
+    ring
+
+/-- A periodic function of the strip which tends to zero at the left edge does so uniformly. -/
+theorem collar_uniform {m : ℝ} (hm : 0 < m) {u : ℂ → ℝ}
+    (hper : ∀ (j : ℤ) (w : ℂ), w ∈ strip m → u (w + (j * (2 * π) : ℝ) * Complex.I) = u w)
+    (hlim : ∀ y : ℝ, Tendsto u (𝓝[strip m] ((y : ℂ) * Complex.I)) (𝓝 0)) :
+    ∀ ε > 0, ∃ δ > 0, ∀ w ∈ strip m, w.re < δ → |u w| < ε := by
+  intro ε hε
+  by_contra h
+  push Not at h
+  have h' : ∀ n : ℕ, ∃ w ∈ strip m, w.im ∈ Icc 0 (2 * π) ∧ w.re < 1 / (n + 1) ∧ ε ≤ |u w| := by
+    intro n
+    obtain ⟨w, hw, hwr, hwu⟩ := h (1 / (n + 1)) (by positivity)
+    set j : ℤ := -⌊w.im / (2 * π)⌋ with hj
+    have hre : (w + (j * (2 * π) : ℝ) * Complex.I).re = w.re := by simp
+    have him : (w + (j * (2 * π) : ℝ) * Complex.I).im = w.im - ⌊w.im / (2 * π)⌋ * (2 * π) := by
+      simp [hj]; ring
+    refine ⟨w + (j * (2 * π) : ℝ) * Complex.I, ?_, ?_, hre ▸ hwr, (hper j w hw).symm ▸ hwu⟩
+    · show (w + (j * (2 * π) : ℝ) * Complex.I).re ∈ Ioo 0 m
+      rw [hre]; exact hw
+    · have h1 := Int.floor_le (w.im / (2 * π))
+      have h2 := Int.lt_floor_add_one (w.im / (2 * π))
+      rw [le_div_iff₀ Real.two_pi_pos] at h1
+      rw [div_lt_iff₀ Real.two_pi_pos] at h2
+      rw [him]
+      exact ⟨by linarith, by linarith⟩
+  choose w hws hwi hwr hwu using h'
+  have hK : IsCompact ((Icc 0 m) ×ℂ (Icc 0 (2 * π))) := isCompact_Icc.reProdIm isCompact_Icc
+  have hmem : ∀ n, w n ∈ (Icc 0 m) ×ℂ (Icc 0 (2 * π)) := fun n =>
+    ⟨Ioo_subset_Icc_self (hws n), hwi n⟩
+  obtain ⟨a, -, φ, hφ, ha⟩ := hK.tendsto_subseq hmem
+  have hare : a.re = 0 := by
+    have h1 : Tendsto (fun n => (w (φ n)).re) atTop (𝓝 a.re) :=
+      (Complex.continuous_re.tendsto a).comp ha
+    have h2 : Tendsto (fun n => (w (φ n)).re) atTop (𝓝 0) := by
+      refine squeeze_zero (fun n => (hws (φ n)).1.le) (fun n => (hwr (φ n)).le) ?_
+      exact (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp hφ.tendsto_atTop
+    exact tendsto_nhds_unique h1 h2
+  have haI : a = (a.im : ℂ) * Complex.I := by
+    apply Complex.ext <;> simp [hare]
+  have h1 : Tendsto (fun n => w (φ n)) atTop (𝓝[strip m] ((a.im : ℂ) * Complex.I)) :=
+    tendsto_nhdsWithin_iff.2 ⟨haI ▸ ha, Eventually.of_forall fun n => hws (φ n)⟩
+  have h2 := ((hlim a.im).comp h1).abs
+  rw [abs_zero] at h2
+  have h3 := ge_of_tendsto' h2 fun n => hwu (φ n)
+  linarith
+
+/-- Zero horizontal limits at all but countably many heights give a two dimensional limit at every height. -/
+theorem collar_zero {m : ℝ} (hm : 0 < m) {u : ℂ → ℝ}
+    (hu : InnerProductSpace.HarmonicOnNhd u (strip m)) {y0 r M : ℝ} (hr : 0 < r) (hrm : r ≤ m)
+    (hM : ∀ w ∈ strip m, ‖w - (y0 : ℂ) * Complex.I‖ < r → |u w| ≤ M) {E : Set ℝ} (hE : E.Countable)
+    (hlim : ∀ y ∉ E, Tendsto (fun x : ℝ => u (x + y * Complex.I)) (𝓝[>] 0) (𝓝 0)) :
+    Tendsto u (𝓝[strip m] ((y0 : ℂ) * Complex.I)) (𝓝 0) := by
+  set a : ℂ := (y0 : ℂ) * Complex.I with ha
+  set v : ℂ → ℝ := fun w => u (a + w) with hv
+  have hmem (w : ℂ) (h0 : 0 < w.re) (hw : ‖w‖ < r) : a + w ∈ strip m := by
+    have h1 : (a + w).re = w.re := by simp [ha]
+    show (a + w).re ∈ Ioo 0 m
+    rw [h1]
+    exact ⟨h0, (Complex.re_le_norm w).trans_lt (hw.trans_le hrm)⟩
+  have hvh : InnerProductSpace.HarmonicOnNhd v {w | 0 < w.re ∧ ‖w‖ < r} := fun w hw => by
+    have hsopen : IsOpen (strip m) :=
+      (isOpen_Ioo (a := (0 : ℝ)) (b := m)).preimage Complex.continuous_re
+    exact harmonicAt_comp_of_analyticAt hsopen hu (analyticAt_const.add analyticAt_id)
+      (hmem w hw.1 hw.2)
+  have hvM : ∀ w : ℂ, 0 < w.re → ‖w‖ < r → |v w| ≤ M := fun w h0 hw =>
+    hM _ (hmem w h0 hw) (by rwa [add_sub_cancel_left])
+  have hE' : ((fun y => y + y0) ⁻¹' E).Countable := hE.preimage (add_left_injective y0)
+  have h := tendsto_zero_of_horizontal hr hvh hvM hE' fun y hy _ => by
+    refine (hlim (y + y0) hy).congr fun x => ?_
+    show u _ = u (a + (x + y * Complex.I))
+    congr 1
+    rw [ha]; push_cast; ring
+  have hsub : Tendsto (fun w => w - a) (𝓝[strip m] a) (𝓝[{w | 0 < w.re}] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+    · have h1 : Tendsto (fun w : ℂ => w - a) (𝓝 a) (𝓝 (a - a)) :=
+        (continuous_id.sub continuous_const).tendsto a
+      rw [sub_self] at h1
+      exact h1.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with w hw
+      have h1 : (w - a).re = w.re := by simp [ha]
+      show 0 < (w - a).re
+      rw [h1]; exact hw.1
+  refine (h.comp hsub).congr fun w => ?_
+  show u (a + (w - a)) = u w
+  rw [add_sub_cancel]
+
+/-- E4: on a collar of the inner edge the annular field is absolutely continuous with respect to the disk field of
+the reference (Markov property and Cameron-Martin; the two means agree on the inner edge). -/
+theorem collar_equivalent (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I) (x' : ℝ) (hx : x' ∈ Ioo 0 I.modulus) :
+    IsProbabilityMeasure (I.gaussian p) ∧ collar I x' ≤ I.window ∧
+      (I.gaussian p).map (restrictField (collar I x')) ≪ (refLaw p I).map (toCollar p I x') := by
+  have hm : 0 < I.modulus := hI.2.2.2.1
+  have he : (refRay I).generated ∧ I.stub = (refRay I).prefixTo I.time ∧ ReadsTip I (refRay I) :=
+    Classical.epsilon_spec ht
+  obtain ⟨hf, hF, -, -, hreg, hO, -, hpole, -⟩ := cut_data hI he.1 he.2.1
+  have hV : pole ∉ I.outer.region ∩ (refRay I).domain I.time := fun h => hpole h.1
+  obtain ⟨hLd, hLpt, hLV, hLinj, hLim⟩ := logMap_props hF hV
+  set L := logMap I.modulus I.map with hL
+  have hsopen : IsOpen (strip I.modulus) :=
+    (isOpen_Ioo (a := (0 : ℝ)) (b := I.modulus)).preimage Complex.continuous_re
+  have hspre : IsPreconnected (strip I.modulus) :=
+    ((convex_Ioo (0 : ℝ) I.modulus).linear_preimage Complex.reLm).isPreconnected
+  have hmemj (j : ℤ) (w : ℂ) (hw : w ∈ strip I.modulus) :
+      w + (j * (2 * π) : ℝ) * Complex.I ∈ strip I.modulus := by
+    simpa [strip] using hw
+  have hlog (w : ℂ) (hw : w ∈ strip I.modulus) : I.logPoint w = pt (L w) := by
+    rw [hLpt w hw]; rfl
+  -- open sets of the strip have open images
+  have hopen : ∀ s ⊆ strip I.modulus, IsOpen s → IsOpen (L '' s) := by
+    have han : AnalyticOnNhd ℂ L (strip I.modulus) := hLd.analyticOnNhd hsopen
+    rcases han.is_constant_or_isOpen hspre with ⟨c, hc⟩ | h
+    · exfalso
+      have hw1 : ((I.modulus / 2 : ℝ) : ℂ) ∈ strip I.modulus := by
+        show (((I.modulus / 2 : ℝ) : ℂ)).re ∈ Ioo 0 I.modulus
+        rw [Complex.ofReal_re]; exact ⟨by linarith, by linarith⟩
+      have hw2 : ((I.modulus / 4 : ℝ) : ℂ) ∈ strip I.modulus := by
+        show (((I.modulus / 4 : ℝ) : ℂ)).re ∈ Ioo 0 I.modulus
+        rw [Complex.ofReal_re]; exact ⟨by linarith, by linarith⟩
+      obtain ⟨j, hj⟩ := hLinj _ hw1 _ hw2 ((hc _ hw1).trans (hc _ hw2).symm)
+      have h := congrArg Complex.re hj
+      simp at h
+      linarith
+    · exact h
+  -- the window is the image of the strip
+  have hpts : points I.window = L '' strip I.modulus := by
+    show interior (pt ⁻¹' I.region) = _
+    rw [hLim, hreg]
+    exact ((hO.inter hf.1.1.2.1.1).preimage OnePoint.continuous_coe).interior_eq
+  have hcol : points (collar I x') = L '' {w | w.re ∈ Ioo 0 x'} := by
+    have hsub : {w : ℂ | w.re ∈ Ioo 0 x'} ⊆ strip I.modulus := fun w hw => ⟨hw.1, hw.2.trans hx.2⟩
+    have e : pt ⁻¹' (I.logPoint '' {w : ℂ | w.re ∈ Ioo 0 x'}) = L '' {w | w.re ∈ Ioo 0 x'} := by
+      ext z
+      constructor
+      · rintro ⟨w, hw, hwz⟩
+        refine ⟨w, hw, OnePoint.coe_injective ?_⟩
+        show pt (L w) = pt z
+        rw [← hlog w (hsub hw), hwz]
+      · rintro ⟨w, hw, rfl⟩
+        exact ⟨w, hw, hlog w (hsub hw)⟩
+    show interior (pt ⁻¹' (I.logPoint '' {w : ℂ | w.re ∈ Ioo 0 x'})) = _
+    rw [e]
+    exact (hopen _ hsub ((isOpen_Ioo (a := (0 : ℝ)) (b := x')).preimage
+      Complex.continuous_re)).interior_eq
+  have hVA : collar I x' ≤ I.window := by
+    show points (collar I x') ⊆ points I.window
+    rw [hcol, hpts]
+    exact image_mono fun w hw => ⟨hw.1, hw.2.trans hx.2⟩
+  -- the reference chart on the window
+  obtain ⟨hr1, hr2, -, hr3, hr4, hr5, hr6, -, -⟩ := ref_read I hI ht
+  have hstrip : I.openStrip = strip I.modulus := rfl
+  rw [hstrip] at hr1 hr2 hr3 hr4 hr5 hr6
+  obtain ⟨α, -, hαa, hαp, hαd, hFα, hFt, ⟨hac, -, hah, hap, haα⟩, hbl, hbh, hbp, hbπ⟩ := ref_data hI ht
+  obtain ⟨⟨hζd, -, -⟩, hζp, hζh, hτl, -, hτh, hτp⟩ := cut_lift hI
+  -- the stub map is periodic
+  have hSj (j : ℤ) (w : ℂ) (hw : w ∈ strip I.modulus) :
+      stubMap I (w + (j * (2 * π) : ℝ) * Complex.I) = stubMap I w := by
+    have e : I.logPoint (w + (j * (2 * π) : ℝ) * Complex.I) = I.logPoint w := by
+      unfold AnnularCut.logPoint
+      have e1 : w + (j * (2 * π) : ℝ) * Complex.I - (I.modulus : ℂ) =
+          (w - I.modulus) + j * (2 * π * Complex.I) := by push_cast; ring
+      rw [e1, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+    show value ((refRay I).j I.time (I.logPoint _)) = value ((refRay I).j I.time (I.logPoint _))
+    rw [e]
+  -- the point of the strip over a point of the window
+  have hsp : ∀ w ∈ strip I.modulus, ∃ j : ℤ,
+      stripPoint I (L w) = w + (j * (2 * π) : ℝ) * Complex.I := by
+    intro w hw
+    have hex : ∃ w' : ℂ, w'.re ∈ Ioo 0 I.modulus ∧ w'.im ∈ Ico 0 fullTurn ∧
+        I.logPoint w' = pt (L w) := by
+      set j : ℤ := -⌊w.im / (2 * π)⌋ with hj
+      refine ⟨w + (j * (2 * π) : ℝ) * Complex.I, hmemj j _ hw, ?_, ?_⟩
+      · have h1 := Int.floor_le (w.im / (2 * π))
+        have h2 := Int.lt_floor_add_one (w.im / (2 * π))
+        rw [le_div_iff₀ Real.two_pi_pos] at h1
+        rw [div_lt_iff₀ Real.two_pi_pos] at h2
+        have e1 : (w + (j * (2 * π) : ℝ) * Complex.I).im =
+            w.im - ⌊w.im / (2 * π)⌋ * (2 * π) := by
+          simp [hj]; ring
+        rw [e1]
+        refine ⟨by linarith, ?_⟩
+        show _ < 2 * π
+        linarith
+      · rw [← hlog w hw]
+        unfold AnnularCut.logPoint
+        have e1 : w + (j * (2 * π) : ℝ) * Complex.I - (I.modulus : ℂ) =
+            (w - I.modulus) + j * (2 * π * Complex.I) := by push_cast; ring
+        rw [e1, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+    have h : (stripPoint I (L w)).re ∈ Ioo 0 I.modulus ∧ (stripPoint I (L w)).im ∈ Ico 0 fullTurn ∧
+        I.logPoint (stripPoint I (L w)) = pt (L w) := Classical.epsilon_spec hex
+    have h' : pt (L w) = pt (L (stripPoint I (L w))) := by
+      rw [← hlog _ h.1]; exact h.2.2.symm
+    exact hLinj w hw _ h.1 (OnePoint.coe_injective h')
+  have hdp : ∀ w ∈ strip I.modulus, diskPoint I (L w) = stubMap I w := by
+    intro w hw
+    obtain ⟨j, hj⟩ := hsp w hw
+    show stubMap I (stripPoint I (L w)) = stubMap I w
+    rw [hj, hSj j w hw]
+  have himg : diskPoint I '' points I.window = stubMap I '' strip I.modulus := by
+    rw [hpts, image_image]
+    exact image_congr hdp
+  -- local inverses of the maps of the strip
+  have hinv : ∀ (g : ℂ → ℂ), DifferentiableOn ℂ g (strip I.modulus) →
+      (∀ w ∈ strip I.modulus, ∀ w' ∈ strip I.modulus, g w = g w' →
+        ∃ j : ℤ, w' = w + (j * (2 * π) : ℝ) * Complex.I) →
+      ∀ w0 ∈ strip I.modulus, ∃ σ : ℂ → ℂ, AnalyticAt ℂ σ (g w0) ∧ σ (g w0) = w0 ∧
+        ∀ᶠ z in 𝓝 (g w0), σ z ∈ strip I.modulus ∧ g (σ z) = z := by
+    intro g hg hginj w0 hw0
+    set B : Set ℂ := strip I.modulus ∩ Metric.ball w0 π with hB
+    have hBo : IsOpen B := hsopen.inter Metric.isOpen_ball
+    have hw0B : w0 ∈ B := ⟨hw0, Metric.mem_ball_self Real.pi_pos⟩
+    have hgd : DifferentiableOn ℂ g B := hg.mono inter_subset_left
+    have hgi : InjOn g B := by
+      intro a ha b hb hab
+      obtain ⟨j, hj⟩ := hginj a ha.1 b hb.1 hab
+      have hd : dist b a < 2 * π := by
+        have h1 := Metric.mem_ball.1 ha.2
+        have h2 := Metric.mem_ball'.1 hb.2
+        have h3 := dist_triangle b w0 a
+        rw [dist_comm w0 b] at h2
+        rw [dist_comm a w0] at h1
+        linarith
+      have hd' : |(j : ℝ)| * (2 * π) < 2 * π := by
+        have e1 : dist b a = |(j : ℝ)| * (2 * π) := by
+          rw [hj, dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_I, mul_one,
+            Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos Real.two_pi_pos]
+        rwa [e1] at hd
+      have hj1 : |(j : ℝ)| < 1 := by
+        have := Real.two_pi_pos
+        nlinarith
+      have hj0 : j = 0 := Int.abs_lt_one_iff.1 (by exact_mod_cast hj1)
+      rw [hj, hj0]; simp
+    set σ := Function.invFunOn g B with hσ
+    have hσg : ∀ w ∈ B, σ (g w) = w := fun w hw => hgi.leftInvOn_invFunOn hw
+    have hgσ : ∀ y ∈ g '' B, σ y ∈ B ∧ g (σ y) = y := fun y hy =>
+      ⟨Function.invFunOn_mem hy, Function.invFunOn_eq hy⟩
+    have himo : IsOpen (g '' B) :=
+      (IGBlueprint.Lib.N4_1.imgWin ⟨B, hBo⟩ g hgd hgi).isOpen
+    have hσd : DifferentiableOn ℂ σ (g '' B) := fun y hy =>
+      (SmallGammaGeodesics.CC.hasDerivAt_leftInv hBo hgd hgi hσg hy).differentiableAt
+        |>.differentiableWithinAt
+    have hz : g w0 ∈ g '' B := ⟨w0, hw0B, rfl⟩
+    refine ⟨σ, hσd.analyticAt (himo.mem_nhds hz), hσg w0 hw0B, ?_⟩
+    filter_upwards [himo.mem_nhds hz] with y hy
+    exact ⟨(hgσ y hy).1.1, (hgσ y hy).2⟩
+  -- the reference chart is conformal
+  have hlper (j : ℤ) (w : ℂ) (hw : w ∈ strip I.modulus) :
+      L (w + (j * (2 * π) : ℝ) * Complex.I) = L w := by
+    have e : I.logPoint (w + (j * (2 * π) : ℝ) * Complex.I) = I.logPoint w := by
+      unfold AnnularCut.logPoint
+      have e1 : w + (j * (2 * π) : ℝ) * Complex.I - (I.modulus : ℂ) =
+          (w - I.modulus) + j * (2 * π * Complex.I) := by push_cast; ring
+      rw [e1, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+    refine OnePoint.coe_injective ?_
+    show pt (L _) = pt (L w)
+    rw [← hlog _ (hmemj j w hw), ← hlog w hw, e]
+  have hfd : DifferentiableOn ℂ (diskPoint I) (points I.window) := by
+    intro z hz
+    rw [hpts] at hz
+    obtain ⟨w0, hw0, rfl⟩ := hz
+    obtain ⟨σ, hσa, hσ0, hσ⟩ := hinv L hLd hLinj w0 hw0
+    have h : DifferentiableAt ℂ (fun z => stubMap I (σ z)) (L w0) := by
+      have h0 : DifferentiableAt ℂ (stubMap I) (σ (L w0)) := by
+        rw [hσ0]
+        exact hr1.differentiableAt (hsopen.mem_nhds hw0)
+      exact h0.comp (L w0) hσa.differentiableAt
+    refine (h.congr_of_eventuallyEq ?_).differentiableWithinAt
+    filter_upwards [hσ] with z hz
+    rw [← hdp _ hz.1, hz.2]
+  have hfi : InjOn (diskPoint I) (points I.window) := by
+    intro a ha b hb h
+    rw [hpts] at ha hb
+    obtain ⟨w, hw, rfl⟩ := ha
+    obtain ⟨w', hw', rfl⟩ := hb
+    rw [hdp w hw, hdp w' hw'] at h
+    obtain ⟨j, hj⟩ := hr3 w hw w' hw' h
+    rw [hj, hlper j w hw]
+  have hfD : MapsTo (diskPoint I) (points I.window) (Metric.ball 0 1) := by
+    intro z hz
+    rw [hpts] at hz
+    obtain ⟨w, hw, rfl⟩ := hz
+    rw [hdp w hw, mem_ball_zero_iff]
+    exact hr2 w hw
+  have himgV : diskPoint I '' points (collar I x') = stubMap I '' {w | w.re ∈ Ioo 0 x'} := by
+    rw [hcol, image_image]
+    exact image_congr fun w hw => hdp w ⟨hw.1, hw.2.trans hx.2⟩
+  have hne : (points (collar I x')).Nonempty := by
+    rw [hcol]
+    refine Set.Nonempty.image _ ⟨((x' / 2 : ℝ) : ℂ), ?_⟩
+    show (((x' / 2 : ℝ) : ℂ)).re ∈ Ioo 0 x'
+    rw [Complex.ofReal_re]; exact ⟨by linarith [hx.1], by linarith [hx.1]⟩
+  have hclO : closure (diskPoint I '' points (collar I x')) ∩ Metric.ball 0 1 ⊆
+      diskPoint I '' points I.window := by
+    rintro ζ ⟨hζ, hζ1⟩
+    rw [himg]
+    rw [himgV, mem_closure_iff_seq_limit] at hζ
+    obtain ⟨z, hz, hzl⟩ := hζ
+    have h' : ∀ n, ∃ w : ℂ, w.re ∈ Ioo 0 x' ∧ w.im ∈ Icc 0 (2 * π) ∧ stubMap I w = z n := by
+      intro n
+      obtain ⟨w, hw, hwz⟩ := hz n
+      set j : ℤ := -⌊w.im / (2 * π)⌋ with hj
+      have hre : (w + (j * (2 * π) : ℝ) * Complex.I).re = w.re := by simp
+      have him : (w + (j * (2 * π) : ℝ) * Complex.I).im = w.im - ⌊w.im / (2 * π)⌋ * (2 * π) := by
+        simp [hj]; ring
+      refine ⟨w + (j * (2 * π) : ℝ) * Complex.I, ?_, ?_,
+        (hSj j w ⟨hw.1, hw.2.trans hx.2⟩).trans hwz⟩
+      · rw [hre]; exact hw
+      · have h1 := Int.floor_le (w.im / (2 * π))
+        have h2 := Int.lt_floor_add_one (w.im / (2 * π))
+        rw [le_div_iff₀ Real.two_pi_pos] at h1
+        rw [div_lt_iff₀ Real.two_pi_pos] at h2
+        rw [him]
+        exact ⟨by linarith, by linarith⟩
+    choose w hwr hwi hwz using h'
+    have hK : IsCompact ((Icc 0 x') ×ℂ (Icc 0 (2 * π))) := isCompact_Icc.reProdIm isCompact_Icc
+    have hmem : ∀ n, w n ∈ (Icc 0 x') ×ℂ (Icc 0 (2 * π)) := fun n =>
+      ⟨Ioo_subset_Icc_self (hwr n), hwi n⟩
+    obtain ⟨a, ha, φ, hφ, hlim⟩ := hK.tendsto_subseq hmem
+    have hzφ : Tendsto (fun n => stubMap I (w (φ n))) atTop (𝓝 ζ) := by
+      simp only [hwz]
+      exact hzl.comp hφ.tendsto_atTop
+    have hws : ∀ n, w (φ n) ∈ strip I.modulus := fun n => ⟨(hwr _).1, (hwr _).2.trans hx.2⟩
+    rcases ha.1.1.eq_or_lt with h0 | h0
+    · exfalso
+      have haI : a = (a.im : ℂ) * Complex.I := by
+        apply Complex.ext <;> simp [← h0]
+      have h1 : Tendsto (fun n => w (φ n)) atTop (𝓝[strip I.modulus] ((a.im : ℂ) * Complex.I)) :=
+        tendsto_nhdsWithin_iff.2 ⟨haI ▸ hlim, Eventually.of_forall hws⟩
+      have h2 : ‖ζ‖ = 1 := tendsto_nhds_unique hzφ.norm ((hr6 a.im).comp h1)
+      have h3 : ‖ζ‖ < 1 := mem_ball_zero_iff.1 hζ1
+      linarith
+    · have has : a ∈ strip I.modulus := ⟨h0, ha.1.2.trans_lt hx.2⟩
+      refine ⟨a, has, ?_⟩
+      exact tendsto_nhds_unique
+        ((hr1.continuousOn.continuousAt (hsopen.mem_nhds has)).tendsto.comp hlim) hzφ
+  obtain ⟨r0, hr0, hann⟩ := hr4
+  have hann' : ∀ z : ℂ, r0 < ‖z‖ → ‖z‖ < 1 → z ∈ diskPoint I '' points I.window := by
+    intro z h1 h2
+    rw [himg]
+    exact hann z h1 h2
+  -- the two means
+  set M := (refWord p I).harmonic p.q (π * chi p.q / 2 - p.ρ * lam p.q / 2) with hMdef
+  have hMh : InnerProductSpace.HarmonicOnNhd M (Metric.ball 0 1) := collar_ref_harmonic p I
+  have hMc : ContinuousOn M (Metric.ball 0 1) := fun z hz =>
+    (hMh z hz).1.continuousAt.continuousWithinAt
+  have hMl : LocallyIntegrableOn M (points dWin) := by
+    rw [IGBlueprint.Lib.N21_1Pair.points_diskWin]
+    exact hMc.locallyIntegrableOn Metric.isOpen_ball.measurableSet
+  have hu := (AnnularCut.harmonicCylinder_iff p I _).1 (AnnularCut.regularMean_spec p hI)
+  have hs' : (refWord p I).strength p.q = chi p.q + AnnularCut.γ p := by
+    have htot : (refWord p I).total = p.ρ := by
+      change ∑ _i : Fin 1, p.ρ = p.ρ
+      exact Fin.sum_univ_one _
+    have hq : 0 < Real.sqrt p.q := Real.sqrt_pos.2 hp.1.1
+    unfold CircleWord.strength AnnularCut.γ fullTurn
+    rw [htot]
+    congr 1
+    unfold PairParameters.ρ PairParameters.left PairParameters.right lam InteractingSLE.sleLambda
+    field_simp
+    ring
+  set u0 : ℂ → ℝ := fun w => I.regularMean p w - AnnularCut.γ p * w.im -
+    (refWord p I).strength p.q * refArg I w + chi p.q * refTurn I w with hu0
+  have hu0p : ∀ (j : ℤ) (w : ℂ), w ∈ strip I.modulus →
+      u0 (w + (j * (2 * π) : ℝ) * Complex.I) = u0 w := by
+    refine collar_periodic fun w hw => ?_
+    have h1 : I.regularMean p (w + (2 * π : ℝ) * Complex.I) = I.regularMean p w := hu.2.1 w hw
+    simp only [hu0]
+    rw [h1, hap w hw, hbp w hw, hs']
+    simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.I_im, mul_one,
+      Complex.ofReal_im, Complex.I_re, mul_zero, add_zero]
+    ring
+  set u : ℂ → ℝ := fun w => u0 w - M (stubMap I w) with hudef
+  have hup : ∀ (j : ℤ) (w : ℂ), w ∈ strip I.modulus →
+      u (w + (j * (2 * π) : ℝ) * Complex.I) = u w := fun j w hw => by
+    simp only [hudef]
+    rw [hu0p j w hw, hSj j w hw]
+  have huh : InnerProductSpace.HarmonicOnNhd u (strip I.modulus) := by
+    intro w hw
+    have h1 : InnerProductSpace.HarmonicAt (I.regularMean p) w := hu.1 w hw
+    have h2 : InnerProductSpace.HarmonicAt (fun w : ℂ => w.im) w :=
+      (analyticAt_id (𝕜 := ℂ) (z := w)).harmonicAt_im
+    have h3 : InnerProductSpace.HarmonicAt (refArg I) w := hah w hw
+    have h4 : InnerProductSpace.HarmonicAt (refTurn I) w := hbh w hw
+    have h5 : InnerProductSpace.HarmonicAt (fun w => M (stubMap I w)) w :=
+      harmonicAt_comp_of_analyticAt Metric.isOpen_ball hMh
+        (hr1.analyticAt (hsopen.mem_nhds hw)) (mem_ball_zero_iff.2 (hr2 w hw))
+    have h := (((h1.sub (h2.const_smul (c := AnnularCut.γ p))).sub
+      (h3.const_smul (c := (refWord p I).strength p.q))).add
+      (h4.const_smul (c := chi p.q))).sub h5
+    refine (InnerProductSpace.harmonicAt_congr_nhds ?_).1 h
+    refine Filter.Eventually.of_forall fun z => ?_
+    simp only [hudef, hu0, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  set E : Set ℝ := range (fun j : ℤ => I.driver + fullTurn * j) ∪
+    range (fun j : ℤ => I.force + fullTurn * j) with hE
+  have hEc : E.Countable := (countable_range _).union (countable_range _)
+  have hfm := (ref_force_mem hI ht).2 hs
+  have hbank : ∀ y ∉ E, Tendsto u (𝓝[strip I.modulus] ((y : ℂ) * Complex.I)) (𝓝 0) := by
+    intro y hy
+    set n : ℤ := ⌊(y - I.driver) / (2 * π)⌋ with hn
+    set t := y - n * (2 * π) with htd
+    have hy' : ∀ j : ℤ, t ≠ I.driver + fullTurn * j ∧ t ≠ I.force + fullTurn * j := by
+      intro j
+      constructor
+      · intro h
+        refine hy (Or.inl ⟨j + n, ?_⟩)
+        have e : fullTurn = 2 * π := rfl
+        simp only [e] at h ⊢
+        push_cast; linarith
+      · intro h
+        refine hy (Or.inr ⟨j + n, ?_⟩)
+        have e : fullTurn = 2 * π := rfl
+        simp only [e] at h ⊢
+        push_cast; linarith
+    have h1 := Int.floor_le ((y - I.driver) / (2 * π))
+    have h2 := Int.lt_floor_add_one ((y - I.driver) / (2 * π))
+    rw [← hn, le_div_iff₀ Real.two_pi_pos] at h1
+    rw [← hn, div_lt_iff₀ Real.two_pi_pos] at h2
+    have htl : I.driver < t := by
+      refine lt_of_le_of_ne (by linarith) fun h => (hy' 0).1 ?_
+      simp [← h]
+    have htr : t < I.driver + 2 * π := by linarith
+    have htf : t ≠ I.force := fun h => (hy' 0).2 (by simp [h])
+    have hsep : I.force - I.driver ∈ Ioo 0 (2 * π) := hs
+    have hfl : I.driver < I.force := by linarith [hsep.1]
+    have hfr : I.force < I.driver + 2 * π := by linarith [hsep.2]
+    have hβ1 : (refRay I).w I.time - 2 * π < α t := by
+      rw [← hαd, ← hαp]; exact hαa htr
+    have hβ2 : α t < (refRay I).w I.time := by
+      rw [← hαd]; exact hαa htl
+    have hβ3 : α t ≠ refForce I := by
+      rw [hFα]; exact fun h => htf (hαa.injective h)
+    have hval := collar_edge_value p I hp hβ1 hβ2 hfm hβ3
+    rw [← hMdef] at hval
+    have hMat : ContinuousAt M (cis (α t)) := by
+      have hsl (c : ℝ) (h0 : α t - c ≠ 0) (hl : -(2 * π) < α t - c) (hr : α t - c < 2 * π) :
+          ContinuousAt (fun z : ℂ => (1 - z * cis (-c)).arg) (cis (α t)) := by
+        have e : cis (α t) * cis (-c) = cis (α t - c) := by
+          unfold cis; rw [← Complex.exp_add]; congr 1; push_cast; ring
+        have hmem : 1 - cis (α t) * cis (-c) ∈ Complex.slitPlane := by
+          refine Or.inl ?_
+          have hc : Real.cos (α t - c) ≠ 1 := fun h =>
+            h0 ((Real.cos_eq_one_iff_of_lt_of_lt hl hr).1 h)
+          have hre : (cis (α t - c)).re = Real.cos (α t - c) := Complex.exp_ofReal_mul_I_re _
+          rw [e, Complex.sub_re, Complex.one_re, hre, sub_pos]
+          exact lt_of_le_of_ne (Real.cos_le_one _) hc
+        exact ContinuousAt.comp (g := Complex.arg) (Complex.continuousAt_arg hmem)
+          (continuousAt_const.sub (continuousAt_id.mul continuousAt_const))
+      have hA := hsl ((refRay I).w I.time) (sub_neg.2 hβ2).ne (by linarith)
+        (by linarith [Real.two_pi_pos])
+      have hB := hsl (refForce I) (sub_ne_zero.2 hβ3) (by linarith [hfm.2]) (by linarith [hfm.1])
+      have e1 : M = fun z => (π * chi p.q / 2 - p.ρ * lam p.q / 2) -
+          ((refRay I).w I.time + p.ρ * refForce I / 2) / Real.sqrt p.q -
+          2 / Real.sqrt p.q * (1 - z * cis (-(refRay I).w I.time)).arg -
+          p.ρ / Real.sqrt p.q * (1 - z * cis (-refForce I)).arg := by
+        funext z
+        rw [hMdef]
+        exact collar_ref_eq p I _ z
+      rw [e1]
+      exact (continuousAt_const.sub (continuousAt_const.mul hA)).sub (continuousAt_const.mul hB)
+    have hR := AnnularCut.regularMean_bank p hI t hy'
+    have hR' : Tendsto (I.regularMean p) (𝓝[strip I.modulus] ((t : ℂ) * Complex.I))
+        (𝓝 (AnnularCut.leftHeight p I t + AnnularCut.γ p * t)) := hR
+    have him : Tendsto (fun w : ℂ => w.im) (𝓝[strip I.modulus] ((t : ℂ) * Complex.I)) (𝓝 t) := by
+      have h := (Complex.continuous_im.tendsto ((t : ℂ) * Complex.I)).mono_left
+        (nhdsWithin_le_nhds (s := strip I.modulus))
+      simpa using h
+    have hA := haα t
+    have hB : Tendsto (refTurn I) (𝓝[strip I.modulus] ((t : ℂ) * Complex.I)) (𝓝 (π + α t)) :=
+      ((hbπ t).add hA).congr fun w => sub_add_cancel _ _
+    have hS := hMat.tendsto.comp (hFt t)
+    have hsum := (((hR'.sub (him.const_mul (AnnularCut.γ p))).sub
+      (hA.const_mul ((refWord p I).strength p.q))).add (hB.const_mul (chi p.q))).sub hS
+    have hlh : AnnularCut.leftHeight p I t = -π * chi p.q / 2 +
+        (if t < I.force then -lam p.q else lam p.q - p.r) := by
+      have h0 : ⌊(t - I.driver) / fullTurn⌋ = 0 := by
+        rw [Int.floor_eq_zero_iff]
+        show (t - I.driver) / (2 * π) ∈ Ico (0 : ℝ) 1
+        exact ⟨div_nonneg (by linarith) Real.two_pi_pos.le,
+          (div_lt_one Real.two_pi_pos).2 (by linarith)⟩
+      unfold AnnularCut.leftHeight
+      simp only [h0, Int.cast_zero, mul_zero, sub_zero, zero_mul]
+    have hiff : refForce I < α t ↔ t < I.force := by
+      rw [hFα]; exact hαa.lt_iff_gt
+    have hzero : AnnularCut.leftHeight p I t + AnnularCut.γ p * t - AnnularCut.γ p * t -
+        (refWord p I).strength p.q * α t + chi p.q * (π + α t) - M (cis (α t)) = 0 := by
+      rw [hval, hlh, hs']
+      simp only [hiff]
+      ring
+    rw [hzero] at hsum
+    have ht0 : Tendsto u (𝓝[strip I.modulus] ((t : ℂ) * Complex.I)) (𝓝 0) := hsum
+    have hshift : Tendsto (fun w => w + ((-n : ℤ) * (2 * π) : ℝ) * Complex.I)
+        (𝓝[strip I.modulus] ((y : ℂ) * Complex.I)) (𝓝[strip I.modulus] ((t : ℂ) * Complex.I)) := by
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+      · have h : Tendsto (fun w : ℂ => w + (((-n : ℤ) * (2 * π) : ℝ) : ℂ) * Complex.I)
+            (𝓝[strip I.modulus] ((y : ℂ) * Complex.I))
+            (𝓝 ((y : ℂ) * Complex.I + (((-n : ℤ) * (2 * π) : ℝ) : ℂ) * Complex.I)) :=
+          ((continuous_id.add (continuous_const
+            (y := (((-n : ℤ) * (2 * π) : ℝ) : ℂ) * Complex.I))).tendsto
+            ((y : ℂ) * Complex.I)).mono_left nhdsWithin_le_nhds
+        have e : (y : ℂ) * Complex.I + ((-n : ℤ) * (2 * π) : ℝ) * Complex.I =
+            (t : ℂ) * Complex.I := by
+          rw [htd]; push_cast; ring
+        rw [e] at h
+        exact h
+      · filter_upwards [self_mem_nhdsWithin] with w hw using hmemj _ w hw
+    refine (ht0.comp hshift).congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with w hw
+    exact hup _ w hw
+  have hall : ∀ y : ℝ, Tendsto u (𝓝[strip I.modulus] ((y : ℂ) * Complex.I)) (𝓝 0) := by
+    intro y0
+    obtain ⟨C, hC⟩ := AnnularCut.regularMean_bounded p hI
+    obtain ⟨d1, hd1, h1⟩ := Metric.tendsto_nhdsWithin_nhds.1 (haα y0) 1 one_pos
+    obtain ⟨d2, hd2, h2⟩ := Metric.tendsto_nhdsWithin_nhds.1 (hbπ y0) 1 one_pos
+    have hMb : ∀ z, |M z| ≤ |π * chi p.q / 2 - p.ρ * lam p.q / 2| +
+        |((refRay I).w I.time + p.ρ * refForce I / 2) / Real.sqrt p.q| +
+        |2 / Real.sqrt p.q| * π + |p.ρ / Real.sqrt p.q| * π := by
+      intro z
+      rw [hMdef, collar_ref_eq]
+      refine (abs_sub _ _).trans (add_le_add ((abs_sub _ _).trans
+        (add_le_add (abs_sub _ _) ?_)) ?_)
+      · rw [abs_mul]
+        exact mul_le_mul_of_nonneg_left (Complex.abs_arg_le_pi _) (abs_nonneg _)
+      · rw [abs_mul]
+        exact mul_le_mul_of_nonneg_left (Complex.abs_arg_le_pi _) (abs_nonneg _)
+    set r := min (min d1 d2) (min 1 I.modulus) with hr
+    have hr0' : 0 < r := lt_min (lt_min hd1 hd2) (lt_min one_pos hm)
+    have hrm : r ≤ I.modulus := (min_le_right _ _).trans (min_le_right _ _)
+    obtain ⟨B, hB⟩ : ∃ B, ∀ w ∈ strip I.modulus, ‖w - (y0 : ℂ) * Complex.I‖ < r → |u w| ≤ B := by
+      refine ⟨C + |AnnularCut.γ p| * (|y0| + 1) +
+        |(refWord p I).strength p.q| * (|α y0| + 1) + |chi p.q| * (|α y0| + 1 + (π + 1)) +
+        (|π * chi p.q / 2 - p.ρ * lam p.q / 2| +
+        |((refRay I).w I.time + p.ρ * refForce I / 2) / Real.sqrt p.q| +
+        |2 / Real.sqrt p.q| * π + |p.ρ / Real.sqrt p.q| * π), fun w hw hwr => ?_⟩
+      have hd : dist w ((y0 : ℂ) * Complex.I) < r := by rwa [dist_eq_norm]
+      have e1 := h1 hw (hd.trans_le ((min_le_left _ _).trans (min_le_left _ _)))
+      have e2 := h2 hw (hd.trans_le ((min_le_left _ _).trans (min_le_right _ _)))
+      rw [Real.dist_eq] at e1 e2
+      have hA : |refArg I w| ≤ |α y0| + 1 := by
+        have h := abs_sub_abs_le_abs_sub (refArg I w) (α y0)
+        linarith
+      have hT : |refTurn I w| ≤ |α y0| + 1 + (π + 1) := by
+        have h := abs_sub_abs_le_abs_sub (refTurn I w - refArg I w) π
+        rw [abs_of_pos Real.pi_pos] at h
+        have h' := abs_add_le (refTurn I w - refArg I w) (refArg I w)
+        rw [sub_add_cancel] at h'
+        linarith
+      have hI' : |w.im| ≤ |y0| + 1 := by
+        have h := (Complex.abs_im_le_norm (w - (y0 : ℂ) * Complex.I)).trans hwr.le
+        have h' : (w - (y0 : ℂ) * Complex.I).im = w.im - y0 := by simp
+        rw [h'] at h
+        have h'' := abs_sub_abs_le_abs_sub w.im y0
+        have : r ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
+        linarith
+      have hR : |I.regularMean p w| ≤ C := hC w hw
+      simp only [hudef, hu0]
+      refine (abs_sub _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add
+        ((abs_sub _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add hR ?_)) ?_)) ?_))
+        (hMb _))
+      · rw [abs_mul]; exact mul_le_mul_of_nonneg_left hI' (abs_nonneg _)
+      · rw [abs_mul]; exact mul_le_mul_of_nonneg_left hA (abs_nonneg _)
+      · rw [abs_mul]; exact mul_le_mul_of_nonneg_left hT (abs_nonneg _)
+    refine collar_zero hm huh hr0' hrm hB hEc fun y hy => ?_
+    refine (hbank y hy).comp (tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩)
+    · have h : Tendsto (fun x : ℝ => (x : ℂ) + y * Complex.I) (𝓝 0)
+          (𝓝 (((0 : ℝ) : ℂ) + y * Complex.I)) :=
+        (Complex.continuous_ofReal.add continuous_const).tendsto 0
+      rw [show ((0 : ℝ) : ℂ) + (y : ℂ) * Complex.I = y * Complex.I by simp] at h
+      exact h.mono_left nhdsWithin_le_nhds
+    · filter_upwards [Ioo_mem_nhdsGT hm] with x hx
+      show ((x : ℂ) + y * Complex.I).re ∈ Ioo 0 I.modulus
+      simpa using hx
+  have huni := collar_uniform hm hup hall
+  -- the mean in the disk
+  set τ := Function.invFunOn (stubMap I) (strip I.modulus) with hτ
+  set m : ℂ → ℝ := fun ζ => u0 (τ ζ) with hmdef
+  have hmS : ∀ w ∈ strip I.modulus, m (stubMap I w) = u0 w := by
+    intro w hw
+    have hex : ∃ a ∈ strip I.modulus, stubMap I a = stubMap I w := ⟨w, hw, rfl⟩
+    have h1 : τ (stubMap I w) ∈ strip I.modulus := Function.invFunOn_mem hex
+    have h2 : stubMap I (τ (stubMap I w)) = stubMap I w := Function.invFunOn_eq hex
+    obtain ⟨j, hj⟩ := hr3 w hw _ h1 h2.symm
+    show u0 (τ (stubMap I w)) = u0 w
+    rw [hj, hu0p j w hw]
+  have hmM : ∀ w ∈ strip I.modulus, m (stubMap I w) - M (stubMap I w) = u w := fun w hw => by
+    rw [hmS w hw]
+  have hd : InnerProductSpace.HarmonicOnNhd (fun z => m z - M z) (diskPoint I '' points I.window) := by
+    rw [himg]
+    rintro ζ ⟨w0, hw0, rfl⟩
+    obtain ⟨σ, hσa, hσ0, hσ⟩ := hinv (stubMap I) hr1 hr3 w0 hw0
+    have h := harmonicAt_comp_of_analyticAt hsopen huh hσa (by rw [hσ0]; exact hw0)
+    refine (InnerProductSpace.harmonicAt_congr_nhds ?_).1 h
+    filter_upwards [hσ] with z hz
+    show u (σ z) = m z - M z
+    rw [← hmM _ hz.1, hz.2]
+  have hd0 : ∀ ζ : ℂ, ‖ζ‖ = 1 → Tendsto (fun z => m z - M z) (𝓝[Metric.ball 0 1] ζ) (𝓝 0) := by
+    intro ζ hζ
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    obtain ⟨δ, hδ, h⟩ := huni ε hε
+    obtain ⟨r, hr1', hr'⟩ := hr5 δ hδ
+    have hn : ∀ᶠ z in 𝓝[Metric.ball 0 1] ζ, max r r0 < ‖z‖ :=
+      (continuous_norm.tendsto ζ).mono_left nhdsWithin_le_nhds
+        |>.eventually (lt_mem_nhds (show max r r0 < ‖ζ‖ by rw [hζ]; exact max_lt hr1' hr0))
+    filter_upwards [hn, self_mem_nhdsWithin] with z hz hz1
+    obtain ⟨w, hw, rfl⟩ := hann z ((le_max_right _ _).trans_lt hz) (mem_ball_zero_iff.1 hz1)
+    rw [hmM w hw, Real.dist_eq, sub_zero]
+    refine h w hw (not_le.1 fun hle => ?_)
+    have h1 := hr' w hw hle
+    have h2 := (le_max_left r r0).trans_lt hz
+    linarith
+  have hmc : ContinuousOn m (diskPoint I '' points I.window) := by
+    have h1 : ContinuousOn (fun z => m z - M z) (diskPoint I '' points I.window) := fun z hz =>
+      (hd z hz).1.continuousAt.continuousWithinAt
+    have h2 : ContinuousOn M (diskPoint I '' points I.window) := hMc.mono hfD.image_subset
+    exact (h1.add h2).congr fun z _ => (sub_add_cancel _ _).symm
+  -- the shift
+  set F : ℂ → ℝ := fun w => (refWord p I).strength p.q * refArg I w - chi p.q * refTurn I w +
+    AnnularCut.γ p * (I.diskLift w).im + chi p.q * I.diskTurn w with hFdef
+  have hFp : ∀ (j : ℤ) (w : ℂ), w ∈ strip I.modulus →
+      F (w + (j * (2 * π) : ℝ) * Complex.I) = F w := by
+    refine collar_periodic fun w hw => ?_
+    simp only [hFdef, hap w hw, hbp w hw, hζp w hw, hτp w hw, Complex.add_im,
+      Complex.mul_im, Complex.ofReal_re, Complex.I_im, mul_one, Complex.ofReal_im,
+      Complex.I_re, mul_zero, add_zero, hs']
+    ring
+  have hgF : ∀ w ∈ strip I.modulus, diskShift p I (L w) = F w := by
+    intro w hw
+    obtain ⟨j, hj⟩ := hsp w hw
+    show F (stripPoint I (L w)) = F w
+    rw [hj, hFp j w hw]
+  have hgc : ContinuousOn (diskShift p I) (points I.window) := by
+    have hFc : ContinuousOn F (strip I.modulus) :=
+      (((continuousOn_const.mul hac).sub (continuousOn_const.mul hbl.1)).add
+        (continuousOn_const.mul (Complex.continuous_im.comp_continuousOn hζd.continuousOn))).add
+        (continuousOn_const.mul hτl.1)
+    intro z hz
+    rw [hpts] at hz
+    obtain ⟨w0, hw0, rfl⟩ := hz
+    obtain ⟨σ, hσa, hσ0, hσ⟩ := hinv L hLd hLinj w0 hw0
+    have h : ContinuousAt (fun z => F (σ z)) (L w0) := by
+      refine ContinuousAt.comp (g := F) ?_ hσa.continuousAt
+      rw [hσ0]
+      exact hFc.continuousAt (hsopen.mem_nhds hw0)
+    refine (h.congr ?_).continuousWithinAt
+    filter_upwards [hσ] with z hz
+    rw [← hgF _ hz.1, hz.2]
+  have hmg : ∀ z ∈ points I.window, m (diskPoint I z) + diskShift p I z = I.physicalMean p z := by
+    intro z hz
+    rw [hpts] at hz
+    obtain ⟨w, hw, rfl⟩ := hz
+    obtain ⟨j, hj⟩ := hsp w hw
+    have hw1 := hmemj j w hw
+    have e : I.physicalMean p (L w) = I.regularMean p (stripPoint I (L w)) +
+        AnnularCut.γ p * ((I.diskLift (stripPoint I (L w))).im - (stripPoint I (L w)).im) +
+        chi p.q * I.diskTurn (stripPoint I (L w)) := rfl
+    rw [hdp w hw, hmS w hw, hgF w hw, e, hj, ← hu0p j w hw, ← hFp j w hw]
+    simp only [hu0, hFdef]
+    ring
+  obtain ⟨hprob, hac'⟩ := IGBlueprint.Lib.N79_2.collar_ac (A := I.window) (V := collar I x')
+    (f := diskPoint I) (g := diskShift p I) (m := m) (M := M) (mphys := I.physicalMean p)
+    hVA hne hfd hfi hfD hclO hr0 hann' hMl (hMc.mono hfD.image_subset) hmc hgc hmg hd hd0
+  exact ⟨hprob, hVA, hac'⟩
+
+/-! ### w2: the Gaussian law of a marked cut is a probability -/
+
+theorem cut_window_admissible {I : AnnularCut} (hI : I.marked) : LQGMetric.ZBAdmissible I.window := by
+  obtain ⟨e, hg, hs⟩ := hI.2.2.2.2.2.2.2.1
+  obtain ⟨-, -, -, -, hreg, -, -, hpole, hc, -, -⟩ := cut_data hI hg hs.1
+  have hc' : Extended I.outer.diskChart (pt '' Metric.ball (0 : ℂ) 1) I.outer.region := hc
+  obtain ⟨-, hpt, hφd, hφi⟩ := IGBlueprint.Lib.N79_2.plane_chart Metric.isOpen_ball hc' hpole
+  set φ : ℂ → ℂ := localCoord I.outer.diskChart with hφ
+  have ho := QuantumZipper.CA.isOpen_image_of_injOn' Metric.isOpen_ball hφd hφi
+  have hsub : points I.window ⊆ φ '' Metric.ball (0 : ℂ) 1 := by
+    intro z hz
+    have h : pt z ∈ I.region := interior_subset (s := pt ⁻¹' I.region) hz
+    rw [hreg] at h
+    obtain ⟨x, ⟨b, hb, rfl⟩, hbz⟩ := hc'.1.2.2.1.surjOn h.1
+    exact ⟨b, hb, OnePoint.coe_injective ((hpt b hb).trans hbz)⟩
+  set g : ℂ → ℂ := Function.invFunOn φ (Metric.ball 0 1) with hgdef
+  have hgd : DifferentiableOn ℂ g (points I.window) := by
+    intro z hz
+    obtain ⟨b, hb, rfl⟩ := hsub hz
+    exact (QuantumZipper.CA.Koebe.hasDerivAt_invFunOn_of_injOn Metric.isOpen_ball hφd hφi
+      hb).differentiableAt.differentiableWithinAt
+  have hgi : InjOn g (points I.window) := by
+    intro a ha b hb h
+    obtain ⟨a', ha', rfl⟩ := hsub ha
+    obtain ⟨b', hb', rfl⟩ := hsub hb
+    have e1 : g (φ a') = a' := hφi.leftInvOn_invFunOn ha'
+    have e2 : g (φ b') = b' := hφi.leftInvOn_invFunOn hb'
+    rw [e1, e2] at h
+    rw [h]
+  have hgD : MapsTo g (points I.window) (Metric.ball 0 1) := fun z hz =>
+    Function.invFunOn_mem (hsub hz)
+  exact SupercriticalConformalCovariance.ZBConformal.zbAdmissible_of_conf
+    (IGBlueprint.Lib.N4_1.bij_imgWin hgd hgi)
+    (IGBlueprint.Lib.N79_2.zbAdmissible_of_subset_disk hgD.image_subset)
+
+/-- `GaussianProb`: the Gaussian law of a marked cut is a probability. -/
+theorem gaussian_prob (p : PairParameters) :
+    ∀ I : AnnularCut, I.marked → IsProbabilityMeasure (I.gaussian p) := by
+  intro I hI
+  have h : ContinuousOn (I.physicalMean p) (points I.window) := fun z hz =>
+    (physicalMean_harmonic p hI z hz).1.continuousAt.continuousWithinAt
+  exact IGBlueprint.Lib.N25_2.isProbabilityMeasure_gffLaw (cut_window_admissible hI)
+    (h.locallyIntegrableOn I.window.isOpen.measurableSet)
+
+/-! ### The first path in the reference, cut into pieces
+
+E1, E3: the radial coupling of 21.1 gives, on the field of the collar, a curve which is a stopped line of every field
+with that restriction, and which is driven (`N79_1DriverGlue`: the driver of the stub up to `I.time`, then the
+radial driver). -/
+
+/-- the driver of the stub's ray up to `I.time`, then the radial driver of the reference -/
+def glued (I : AnnularCut) (r : Radial) : ℝ → ℝ := fun t =>
+  if t ≤ I.time then (refRay I).U t
+  else (refRay I).U I.time - (r.W (t - I.time).toNNReal - r.W 0)
+
+/-- the level read by the collar of the reference -/
+abbrev mid (I : AnnularCut) (x : ℝ) : ℝ := (x + I.modulus) / 2
+
+/-- `A` is the radial tip read back in the strip, with the branches of the two arguments matching -/
+def RefPath (I : AnnularCut) (x : ℝ) (r : Radial) (A : Curve) : Prop :=
+  ∃ τ : ℝ≥0, 0 < τ ∧ ∃ Pt : ℝ≥0 → ℂ, ContinuousOn Pt (Icc 0 τ) ∧ InjOn Pt (Icc 0 τ) ∧
+    (∀ u ≤ τ, (Pt u).re ∈ Icc 0 x ∧ (0 < (Pt u).re → Pt u ∈ I.openStrip ∧ stubMap I (Pt u) = radialTip r.W u ∧
+      refArg I (Pt u) = (IGBlueprint.Lib.N23_1.radialCoverTip r.W u).re)) ∧
+    (∀ u ≤ τ, ‖radialTip r.W u‖ < 1 → 0 < (Pt u).re) ∧
+    Continuous (IGBlueprint.Lib.N23_1.radialCoverTip r.W) ∧ A = Curve.ofFun fun s => pt (Pt (s.toNNReal * τ))
+
+/-- what the curve `A` has to do with the radial path `r`: geometry only, no field -/
+def RefLine (I : AnnularCut) (x : ℝ) (r : Radial) (A : Curve) : Prop :=
+  A.Simple ∧ A.start = I.start false ∧ A.finish ∈ I.strip ∧ A.trace ⊆ I.strip ∪ I.base ∧
+    A.finish ∈ level x ∧ A.firstTime (level x) = 1 ∧
+    (∃ e : PlaneRay, e.U = glued I r ∧ e.generated ∧ I.stub = e.prefixTo I.time ∧
+      ∃ t > I.time, I.stub.join (A.map (I.logPoint ∘ value)) = e.prefixTo t) ∧ RefPath I x r A
+
+def refC (p : PairParameters) : ℝ := π * chi p.q / 2 - p.ρ * lam p.q / 2
+
+
+theorem ref_ordered (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I) : (refWord p I).ordered := by
+  obtain ⟨α, -, ha, hper, hd, -, hlim⟩ := ref_edge I hI ht
+  have hm : 0 < I.modulus := hI.2.2.2.1
+  have hne : (𝓝[I.openStrip] ((I.force : ℂ) * Complex.I)).NeBot := by
+    rw [← mem_closure_iff_nhdsWithin_neBot]
+    change _ ∈ closure (Complex.re ⁻¹' Ioo 0 I.modulus)
+    rw [Complex.closure_preimage_re, closure_Ioo hm.ne]
+    simpa using hm.le
+  have hf : refForce I = α I.force := (hlim I.force).limUnder_eq
+  have hsep : I.force - I.driver ∈ Ioo (0 : ℝ) (2 * π) := hs
+  have h1 : α I.force < α I.driver := ha (by linarith [hsep.1])
+  have h2 : α (I.driver + 2 * π) < α I.force := ha (by linarith [hsep.2])
+  rw [hper] at h2
+  have hgap : ∀ i : (refWord p I).Idx, (refWord p I).gap i = refForce I + 2 * π - (refRay I).w I.time := by
+    intro i
+    have hi : i = (0 : Fin 1) := Subsingleton.elim (α := Fin 1) i 0
+    subst hi
+    change refForce I + 2 * π * (((1 : ℤ)) : ℝ) - (refRay I).w I.time = _
+    push_cast; ring
+  refine ⟨fun i k _ => le_of_eq (by rw [hgap i, hgap k]), fun i => ?_⟩
+  rw [hgap i, hf, ← hd]
+  exact ⟨by linarith, by linarith⟩
+
+/-- the exterior chart read on the collar (the same facts as in E4) -/
+theorem ref_chart (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I) (x' : ℝ) (hx : x' ∈ Ioo 0 I.modulus) :
+    DifferentiableOn ℂ (diskPoint I) (points (collar I x')) ∧ InjOn (diskPoint I) (points (collar I x')) ∧
+      MapsTo (diskPoint I) (points (collar I x')) (points dWin) ∧
+      ContinuousOn (diskShift p I) (points (collar I x')) := by
+  have hm : 0 < I.modulus := hI.2.2.2.1
+  have he : (refRay I).generated ∧ I.stub = (refRay I).prefixTo I.time ∧ ReadsTip I (refRay I) :=
+    Classical.epsilon_spec ht
+  obtain ⟨hf, hF, -, -, hreg, -, -, hpole, -, -, -⟩ := cut_data hI he.1 he.2.1
+  have hV : pole ∉ I.outer.region ∩ (refRay I).domain I.time := fun h => hpole h.1
+  obtain ⟨hLd, hLpt, hLV, hLinj, hLim⟩ := logMap_props hF hV
+  set T : Set ℂ := pt ⁻¹' (I.outer.region ∩ (refRay I).domain I.time) with hT
+  -- the collar lies in the image of the strip
+  have hsubT : points (collar I x') ⊆ T := fun z hz => by
+    obtain ⟨w, hw, hwz⟩ : pt z ∈ I.logPoint '' {z : ℂ | z.re ∈ Ioo 0 x'} := interior_subset (s := pt ⁻¹' (I.logPoint '' {z : ℂ | z.re ∈ Ioo 0 x'})) hz
+    have hws : w ∈ strip I.modulus := ⟨hw.1, hw.2.trans hx.2⟩
+    rw [hT, mem_preimage, ← hwz]
+    show I.map (pt (Complex.exp (w - (I.modulus : ℂ)))) ∈ _
+    rw [← hLpt w hws]
+    exact hLV w hws
+  -- a point of the strip over a point of `T`
+  have hsp : ∀ z ∈ T, stripPoint I z ∈ strip I.modulus ∧
+      logMap I.modulus I.map (stripPoint I z) = z := by
+    intro z hz
+    obtain ⟨w0, hw0, hw0z⟩ : z ∈ logMap I.modulus I.map '' strip I.modulus := by
+      rw [hLim]; exact hz
+    set n := ⌊w0.im / (2 * π)⌋ with hn
+    set w := w0 - n * (2 * π * Complex.I) with hw
+    have hwre : w.re = w0.re := by simp [hw]
+    have hwim : w.im = w0.im - n * (2 * π) := by simp [hw]
+    have hex : ∃ w : ℂ, w.re ∈ Ioo 0 I.modulus ∧ w.im ∈ Ico 0 fullTurn ∧ I.logPoint w = pt z := by
+      refine ⟨w, hwre ▸ hw0, ?_, ?_⟩
+      · rw [hwim]
+        show _ ∈ Ico 0 (2 * π)
+        have h2 := Real.two_pi_pos
+        have h3 := Int.floor_le (w0.im / (2 * π))
+        have h4 := Int.lt_floor_add_one (w0.im / (2 * π))
+        rw [← hn, le_div_iff₀ h2] at h3
+        rw [← hn, div_lt_iff₀ h2] at h4
+        exact ⟨by linarith, by linarith⟩
+      · have hexp : Complex.exp (w - (I.modulus : ℂ)) = Complex.exp (w0 - (I.modulus : ℂ)) := by
+          rw [show w - (I.modulus : ℂ) = w0 - (I.modulus : ℂ) - n * (2 * π * Complex.I) by
+            rw [hw]; ring, Complex.exp_sub, Complex.exp_int_mul_two_pi_mul_I, div_one]
+        show I.map (pt (Complex.exp (w - (I.modulus : ℂ)))) = pt z
+        rw [hexp, ← hLpt w0 hw0, hw0z]
+    have h : (stripPoint I z).re ∈ Ioo 0 I.modulus ∧ (stripPoint I z).im ∈ Ico 0 fullTurn ∧
+        I.logPoint (stripPoint I z) = pt z := Classical.epsilon_spec hex
+    refine ⟨h.1, ?_⟩
+    show value (I.logPoint (stripPoint I z)) = z
+    rw [h.2.2]
+    rfl
+  have hext : T ⊆ (refRay I).exterior I.time := fun z hz => hz.2
+  have hdp : EqOn (diskPoint I) ((refRay I).jCoord I.time) T := fun z hz => by
+    have h : I.logPoint (stripPoint I z) = pt z := by
+      have h1 := hLpt _ (hsp z hz).1
+      rw [(hsp z hz).2] at h1
+      exact h1.symm
+    show value ((refRay I).j I.time (I.logPoint (stripPoint I z))) = _
+    rw [h]
+    rfl
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact (((differentiableOn_jCoord hf).mono hext).congr hdp).mono hsubT
+  · refine InjOn.mono hsubT fun a ha b hb h => ?_
+    rw [hdp ha, hdp hb] at h
+    rw [← chart_jCoord hf (hext ha), ← chart_jCoord hf (hext hb), h]
+  · intro z hz
+    have h := (jCoord_mem hf (hext (hsubT hz))).1
+    rw [← hdp (hsubT hz)] at h
+    show diskPoint I z ∈ interior (Metric.ball (0 : ℂ) 1)
+    rw [Metric.isOpen_ball.interior_eq]
+    exact h
+  · -- the shift is a periodic function of the strip read at `stripPoint`
+    obtain ⟨α, -, -, -, -, -, -, ⟨hac, -, -, hap, -⟩, hbl, -, hbp, -⟩ := ref_data hI ht
+    obtain ⟨⟨hζd, -, -⟩, hζp, -, hτl, -, -, hτp⟩ := cut_lift hI
+    have hs' : (refWord p I).strength p.q = chi p.q + AnnularCut.γ p := by
+      have htot : (refWord p I).total = p.ρ := by
+        change ∑ _i : Fin 1, p.ρ = p.ρ
+        exact Fin.sum_univ_one _
+      have hq : 0 < Real.sqrt p.q := Real.sqrt_pos.2 hp.1.1
+      unfold CircleWord.strength AnnularCut.γ fullTurn
+      rw [htot]
+      congr 1
+      unfold PairParameters.ρ PairParameters.left PairParameters.right lam InteractingSLE.sleLambda
+      field_simp
+      ring
+    set f : ℂ → ℝ := fun w => (refWord p I).strength p.q * refArg I w - chi p.q * refTurn I w +
+      AnnularCut.γ p * (I.diskLift w).im + chi p.q * I.diskTurn w with hfdef
+    have hfc : ContinuousOn f (strip I.modulus) :=
+      (((continuousOn_const.mul hac).sub (continuousOn_const.mul hbl.1)).add
+        (continuousOn_const.mul (Complex.continuous_im.comp_continuousOn hζd.continuousOn))).add
+        (continuousOn_const.mul hτl.1)
+    have hfp : ∀ w ∈ strip I.modulus, f (w + (2 * π : ℝ) * Complex.I) = f w := fun w hw => by
+      simp only [hfdef, hap w hw, hbp w hw, hζp w hw, hτp w hw, Complex.add_im,
+        Complex.mul_im, Complex.ofReal_re, Complex.I_im, mul_one, Complex.ofReal_im,
+        Complex.I_re, mul_zero, add_zero, hs']
+      ring
+    have hE : Cover I.modulus (logMap I.modulus I.map) (stripPoint I) := by
+      refine ⟨hLd, fun w _ => logMap_periodic _ _ w, hLinj, fun z hz => ?_, fun z hz => ?_⟩
+      · exact (hsp z (hLim ▸ hz)).1
+      · exact (hsp z (hLim ▸ hz)).2
+    have h := hE.continuousOn_comp hfc hfp
+    rw [hLim] at h
+    exact (h.mono hsubT : ContinuousOn (fun z => f (stripPoint I z)) (points (collar I x')))
+
+/-- the ray of the glued driver -/
+def gluedRay (I : AnnularCut) (r : Radial) : PlaneRay :=
+  ⟨glued I r, fun _ => 0, IGBlueprint.Lib.N20_0.exteriorTipM (glued I r)⟩
+
+/-- the reference radial path continues the stub's ray -/
+theorem ref_glue (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I) :
+    ∀ᵐ r ∂radial p.q 0 (refWord p I), (gluedRay I r).generated ∧ I.stub = (gluedRay I r).prefixTo I.time := by
+  have hr0 : 0 < p.r := hp.2.1.trans hp.2.2
+  have hl : 0 < lam p.q := by unfold lam; exact div_pos Real.pi_pos (Real.sqrt_pos.2 hp.1.1)
+  have hρ : -2 < p.ρ := by
+    have := div_pos hr0 hl
+    have e : p.ρ = p.r / lam p.q - 2 := by
+      unfold PairParameters.ρ PairParameters.left PairParameters.right; ring
+    rw [e]; linarith
+  have hx : refForce I + 2 * π - (refRay I).w I.time ∈ Icc 0 (2 * π) := by
+    have h := (ref_ordered p I hp hI hs ht).2 (0 : Fin 1)
+    have e : (refWord p I).gap (0 : Fin 1) = refForce I + 2 * π - (refRay I).w I.time := by
+      change refForce I + 2 * π * (((1 : ℤ)) : ℝ) - (refRay I).w I.time = _
+      push_cast; ring
+    rwa [e] at h
+  obtain ⟨hg, hst, -⟩ : (refRay I).generated ∧ I.stub = (refRay I).prefixTo I.time ∧ ReadsTip I (refRay I) :=
+    Classical.epsilon_spec ht
+  have hUa := (IGBlueprint.Lib.N20_0.continuous_of_generated hg).1
+  have h := IGBlueprint.Lib.N79_1RefTail.ae_allGen_reciprocal (μ := 0) (w := (refRay I).w I.time)
+    (v := refForce I) hp.1.1 hρ hx
+  refine h.mono fun r hr => ?_
+  have hU : Continuous (glued I r) := by
+    unfold glued
+    refine Continuous.if_le hUa (continuous_const.sub ((hr.cont.comp (continuous_real_toNNReal.comp
+      (continuous_id.sub continuous_const))).sub continuous_const)) continuous_id continuous_const ?_
+    rintro t rfl
+    simp
+  have heq : EqOn (refRay I).U (glued I r) (Iic I.time) := fun t h => (if_pos (show t ≤ I.time from h)).symm
+  have hform : ∀ t, I.time ≤ t →
+      glued I r t = glued I r I.time - (r.W (t - I.time).toNNReal - r.W 0) := by
+    intro t htt
+    have h0 : glued I r I.time = (refRay I).U I.time := if_pos le_rfl
+    rcases htt.eq_or_lt with rfl | htt
+    · simp
+    · rw [h0]; exact if_neg (not_le.2 htt)
+  obtain ⟨h1, -, h3⟩ := IGBlueprint.Lib.N79_1Glue.generated_glue hU hg heq
+    (IGBlueprint.Lib.N79_1RefTail.glue_tail hr hform) (X := fun _ => 0)
+    (fun _ => ⟨le_rfl, by positivity⟩)
+  exact ⟨h1, hst.trans h3.symm⟩
+
+
+/-- the chart of the cut, on the closed strip -/
+theorem logPoint_cont (I : AnnularCut) (hI : I.marked) :
+    ContinuousOn I.logPoint {w : ℂ | w.re ∈ Icc 0 I.modulus} := by
+  have hm : 0 < I.modulus := hI.2.2.2.1
+  have hcl := hI.2.2.2.2.1.2
+  have hin : MapsTo (fun w : ℂ => pt (Complex.exp (w - (I.modulus : ℂ)))) {w : ℂ | w.re ∈ Ioo 0 I.modulus}
+      (pt '' AnnularCut.ring I.modulus) := by
+    intro w hw
+    refine ⟨_, ?_, rfl⟩
+    have e : ‖Complex.exp (w - (I.modulus : ℂ))‖ = Real.exp (w.re - I.modulus) := by
+      rw [Complex.norm_exp]; simp
+    refine ⟨?_, ?_⟩
+    · rw [e]; exact Real.exp_lt_exp.2 (by linarith [hw.1])
+    · rw [e, Real.exp_lt_one_iff]; linarith [hw.2]
+  have hc : Continuous fun w : ℂ => pt (Complex.exp (w - (I.modulus : ℂ))) :=
+    OnePoint.continuous_coe.comp (by fun_prop)
+  have hclos : closure {w : ℂ | w.re ∈ Ioo 0 I.modulus} = {w : ℂ | w.re ∈ Icc 0 I.modulus} := by
+    change closure (Complex.re ⁻¹' Ioo 0 I.modulus) = Complex.re ⁻¹' Icc 0 I.modulus
+    rw [Complex.closure_preimage_re, closure_Ioo hm.ne]
+  have h2 := hin.closure hc
+  rw [hclos] at h2
+  exact hcl.comp hc.continuousOn h2
+
+/-- the open strip is carried into the exterior domain of the stub -/
+theorem logPoint_domain (I : AnnularCut) (hI : I.marked) {e : PlaneRay} (hg : e.generated)
+    (hst : I.stub = e.prefixTo I.time) : ∀ w ∈ I.openStrip, I.logPoint w ∈ e.domain I.time := by
+  intro w hw
+  have hbij := hI.2.2.2.2.1.1.2.2.1
+  have hmem : I.logPoint w ∈ I.region := by
+    refine hbij.mapsTo ⟨_, ?_, rfl⟩
+    have e1 : ‖Complex.exp (w - (I.modulus : ℂ))‖ = Real.exp (w.re - I.modulus) := by
+      rw [Complex.norm_exp]; simp
+    have hw' : w.re ∈ Ioo 0 I.modulus := hw
+    refine ⟨?_, ?_⟩
+    · rw [e1]; exact Real.exp_lt_exp.2 (by linarith [hw'.1])
+    · rw [e1, Real.exp_lt_one_iff]; linarith [hw'.2]
+  have h2 : I.logPoint w ∈ connectedComponentIn I.stub.traceᶜ pole := not_not.1 hmem.2
+  rw [hst, IGBlueprint.Lib.N23_1.prefix_trace_eq hg] at h2
+  exact h2
+
+/-- the glued ray, read back in the strip and stopped at the level `x` -/
+theorem ref_curve (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I) (x : ℝ) (hx : x ∈ Ioo 0 I.modulus) :
+    ∃ G : Radial → Curve, Measurable G ∧ ∀ᵐ r ∂radial p.q 0 (refWord p I),
+      (G r).Simple ∧ (G r).start = I.start false ∧ (G r).finish ∈ I.strip ∧ (G r).trace ⊆ I.strip ∪ I.base ∧
+      (G r).finish ∈ level x ∧ (G r).firstTime (level x) = 1 ∧
+      (∃ t > I.time, I.stub.join ((G r).map (I.logPoint ∘ value)) = (gluedRay I r).prefixTo t) ∧
+      RefPath I x r (G r) := by
+  have hr0 : 0 < p.r := hp.2.1.trans hp.2.2
+  have hl : 0 < lam p.q := by unfold lam; exact div_pos Real.pi_pos (Real.sqrt_pos.2 hp.1.1)
+  have hρ : -2 < p.ρ := by
+    have := div_pos hr0 hl
+    have e : p.ρ = p.r / lam p.q - 2 := by
+      unfold PairParameters.ρ PairParameters.left PairParameters.right; ring
+    rw [e]; linarith
+  have hxw : refForce I + 2 * π - (refRay I).w I.time ∈ Icc 0 (2 * π) := by
+    have h := (ref_ordered p I hp hI hs ht).2 (0 : Fin 1)
+    have e : (refWord p I).gap (0 : Fin 1) = refForce I + 2 * π - (refRay I).w I.time := by
+      change refForce I + 2 * π * (((1 : ℤ)) : ℝ) - (refRay I).w I.time = _
+      push_cast; ring
+    rwa [e] at h
+  obtain ⟨hg, hst, -⟩ : (refRay I).generated ∧ I.stub = (refRay I).prefixTo I.time ∧ ReadsTip I (refRay I) :=
+    Classical.epsilon_spec ht
+  obtain ⟨α, hα, hanti, hαper, hαd, -, hlim⟩ := ref_edge I hI ht
+  obtain ⟨hd, h1, hper, hinj, himg, hcpt, hmod, harg, hargOf⟩ := ref_read I hI ht
+  have hUa := (IGBlueprint.Lib.N20_0.continuous_of_generated hg).1
+  have hW0 : ∀ᵐ r ∂radial p.q 0 (refWord p I), r.W 0 = (refRay I).w I.time :=
+    (IGBlueprint.Lib.N21_2Fin.ae_recip (q := p.q) (μ := 0) hρ hxw).mono fun r h => h.2.2.2.2.1
+  have hb : ∀ᵐ r ∂radial p.q 0 (refWord p I), (gluedRay I r).generated ∧
+      (∀ t ≤ I.time, (gluedRay I r).η t = (refRay I).η t) ∧ ((gluedRay I r).inward I.time).W = r.W := by
+    have h := IGBlueprint.Lib.N79_1RefTail.ae_allGen_reciprocal (μ := 0) (w := (refRay I).w I.time)
+      (v := refForce I) hp.1.1 hρ hxw
+    refine (h.and hW0).mono fun r hr => ?_
+    obtain ⟨hr, h0⟩ := hr
+    have hU : Continuous (glued I r) := by
+      unfold glued
+      refine Continuous.if_le hUa (continuous_const.sub ((hr.cont.comp (continuous_real_toNNReal.comp
+        (continuous_id.sub continuous_const))).sub continuous_const)) continuous_id continuous_const ?_
+      rintro t rfl
+      simp
+    have heq : EqOn (refRay I).U (glued I r) (Iic I.time) := fun t h => (if_pos (show t ≤ I.time from h)).symm
+    have hat : glued I r I.time = (refRay I).U I.time := if_pos le_rfl
+    have hform : ∀ t, I.time ≤ t →
+        glued I r t = glued I r I.time - (r.W (t - I.time).toNNReal - r.W 0) := by
+      intro t htt
+      rcases htt.eq_or_lt with rfl | htt
+      · simp
+      · rw [hat]; exact if_neg (not_le.2 htt)
+    obtain ⟨g1, g2, -⟩ := IGBlueprint.Lib.N79_1Glue.generated_glue hU hg heq
+      (IGBlueprint.Lib.N79_1RefTail.glue_tail hr hform) (X := fun _ => 0)
+      (fun _ => ⟨le_rfl, by positivity⟩)
+    refine ⟨g1, g2, funext fun u => ?_⟩
+    have hwT : (gluedRay I r).w I.time = (refRay I).w I.time := by
+      change -fracTurn (glued I r I.time) = -fracTurn ((refRay I).U I.time)
+      rw [hat]
+    have hu : (0 : ℝ) ≤ (u : ℝ) := u.2
+    change (gluedRay I r).w I.time - (glued I r (I.time + u) - glued I r I.time) = r.W u
+    rw [hwT, hform (I.time + u) (by linarith), add_sub_cancel_left, Real.toNNReal_coe, h0]
+    ring
+  have htip : ∀ᵐ r ∂radial p.q 0 (refWord p I), IGBlueprint.Lib.N23_1Fin.AllGen r.W ∧
+      Continuous (IGBlueprint.Lib.N23_1.radialCoverTip r.W) ∧
+      Function.Injective (IGBlueprint.Lib.N23_1.radialCoverTip r.W) ∧
+      (∀ t : ℝ≥0, Complex.exp (Complex.I * IGBlueprint.Lib.N23_1.radialCoverTip r.W t) = radialTip r.W t) ∧
+      Tendsto (radialTip r.W) atTop (𝓝 0) ∧ r.W 0 = α I.driver := by
+    have h := IGBlueprint.Lib.N79_1RefTail.ae_tip_reciprocal (μ := 0) (w := (refRay I).w I.time)
+      (v := refForce I) hp.1 hρ hxw
+    refine (h.and hW0).mono fun r hr => ?_
+    obtain ⟨⟨a1, a2, a3, a4, a5⟩, a6⟩ := hr
+    exact ⟨a1, a2, a3, a4, a5, a6.trans hαd.symm⟩
+  obtain ⟨G, hG, hae⟩ := IGBlueprint.Lib.N79_1RefCurve.ref_curve_of hg hx
+    (rfl : I.openStrip = {w : ℂ | w.re ∈ Ioo 0 I.modulus}) hd h1 hper hinj himg hcpt hα hanti hαper harg hargOf
+    hlim hmod (logPoint_cont I hI) (logPoint_domain I hI hg hst) (fun w _ => rfl) (b := gluedRay I) hb htip
+  refine ⟨G, hG, (hae.and htip).mono fun r hr => ?_⟩
+  obtain ⟨⟨r1, r2, r3, r4, r5, r6, ⟨t, htt, he⟩, τ, hτ, Pt, hPc, hPi, hPu, hGe⟩, -, hcov, -, hexp, -⟩ := hr
+  rw [← hst] at he
+  refine ⟨r1, r2, r3, r4, r5, r6, ⟨t, htt, he⟩, τ, hτ, Pt, hPc, hPi, fun u hu => ⟨(hPu u hu).1, (hPu u hu).2.1⟩, ?_, hcov, hGe⟩
+  intro u hu h1
+  refine lt_of_le_of_ne (hPu u hu).1.1 fun h0 => ?_
+  have h2 := ((hPu u hu).2.2 h0.symm).1
+  rw [← hexp u, Complex.norm_exp] at h1
+  simp [Complex.mul_re, h2] at h1
+
+/-- the radial path, read back in the strip and stopped at the level `x` -/
+theorem ref_line (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I) (x : ℝ) (hx : x ∈ Ioo 0 I.modulus) :
+    ∃ G : Radial → Curve, Measurable G ∧
+      ∀ᵐ r ∂radial p.q 0 (refWord p I), RefLine I x r (G r) := by
+  obtain ⟨G, hG, h⟩ := ref_curve p I hp hI hs ht x hx
+  refine ⟨G, hG, ?_⟩
+  filter_upwards [ref_glue p I hp hI hs ht, h] with r hg hc
+  obtain ⟨h1, h2, h3, h4, h5, h6, hj, hP⟩ := hc
+  exact ⟨h1, h2, h3, h4, h5, h6, ⟨gluedRay I r, rfl, hg.1, hg.2, hj⟩, hP⟩
+
+/-! ### Sub-arcs of simple curves, through representatives -/
+
+theorem affine_mem {α β s : ℝ} (hα : α ∈ unitInterval) (hβ : β ∈ unitInterval) (hs : s ∈ unitInterval) :
+    α + (β - α) * s ∈ unitInterval := by
+  obtain ⟨a0, a1⟩ := hα; obtain ⟨b0, b1⟩ := hβ; obtain ⟨s0, s1⟩ := hs
+  constructor <;> nlinarith
+
+/-- a part of the curve of an injective path is the curve of an affine piece of the path -/
+theorem part_rep {F : ℝ → Sph} (hF : ContinuousOn F unitInterval) (hi : InjOn F unitInterval)
+    (φ : unitInterval ≃o unitInterval) (hφ : ∀ t : unitInterval, (Curve.ofFun F).run t = F (φ t))
+    {r s : unitInterval} (hrs : r < s) :
+    (Curve.ofFun F).part r s = Curve.ofFun fun t => F ((φ r : ℝ) + ((φ s : ℝ) - (φ r : ℝ)) * t) :=
+  IGBlueprint.Lib.N27_5.part_ofFun_param hF hφ hrs
+
+/-- a part of the curve of a path, between the clock times of two times of the path, is the curve of that piece -/
+theorem part_clock {F : ℝ → Sph} (hF : ContinuousOn F unitInterval) {φ : ℝ → ℝ} (hm : MonotoneOn φ unitInterval)
+    (hc : ContinuousOn φ unitInterval) (hI : MapsTo φ unitInterval unitInterval)
+    (hrun : ∀ s ∈ unitInterval, (Curve.ofFun F).run (φ s) = F s) {s1 s2 : ℝ} (h1 : s1 ∈ unitInterval)
+    (h2 : s2 ∈ unitInterval) (h : s1 ≤ s2) :
+    (Curve.ofFun F).part (φ s1) (φ s2) = Curve.ofFun fun u => F (s1 + (s2 - s1) * u) := by
+  set p : ℝ := φ s1 with hp
+  set q : ℝ := φ s2 with hq
+  have haff : ∀ u ∈ unitInterval, s1 + (s2 - s1) * u ∈ unitInterval := fun u hu => affine_mem h1 h2 hu
+  have hmid : ∀ u ∈ unitInterval, p ≤ φ (s1 + (s2 - s1) * u) ∧ φ (s1 + (s2 - s1) * u) ≤ q := by
+    intro u hu
+    have a : s1 ≤ s1 + (s2 - s1) * u := le_add_of_nonneg_right (mul_nonneg (sub_nonneg.2 h) hu.1)
+    have b : s1 + (s2 - s1) * u ≤ s2 := by
+      have := mul_le_of_le_one_right (sub_nonneg.2 h) hu.2
+      linarith only [this]
+    exact ⟨hm h1 (haff u hu) a, hm (haff u hu) h2 b⟩
+  have hpq : p ≤ q := hm h1 h2 h
+  unfold Curve.part
+  rcases hpq.lt_or_eq with hlt | heq
+  swap
+  · refine IGBlueprint.Lib.N46_1.ofFun_congr fun u hu => ?_
+    have e : φ (s1 + (s2 - s1) * u) = p :=
+      le_antisymm (heq ▸ (hmid u hu).2) (hmid u hu).1
+    rw [← heq, sub_self, zero_mul, add_zero, ← e]
+    exact hrun _ (haff u hu)
+  set χ : ℝ → ℝ := fun u => (φ (s1 + (s2 - s1) * u) - p) / (q - p) with hχ
+  have hd : 0 < q - p := sub_pos.2 hlt
+  have hχI : ∀ u ∈ unitInterval, χ u ∈ unitInterval := fun u hu => by
+    refine ⟨div_nonneg (sub_nonneg.2 (hmid u hu).1) hd.le, (div_le_one hd).2 ?_⟩
+    linarith only [(hmid u hu).2]
+  have hχc : ContinuousOn χ unitInterval :=
+    ((hc.comp (continuous_const.add (continuous_const.mul continuous_id)).continuousOn haff).sub
+      continuousOn_const).div_const _
+  have hχm : MonotoneOn χ unitInterval := fun u hu v hv huv => by
+    have a : s1 + (s2 - s1) * u ≤ s1 + (s2 - s1) * v := by
+      have := mul_le_mul_of_nonneg_left huv (sub_nonneg.2 h)
+      linarith only [this]
+    exact div_le_div_of_nonneg_right (sub_le_sub_right (hm (haff u hu) (haff v hv) a) p) hd.le
+  have hG : ContinuousOn (fun v => (Curve.ofFun F).run (p + (q - p) * v)) unitInterval :=
+    ((IGBlueprint.Lib.N1_2.continuousOn_run _).comp
+      (continuous_const.add (continuous_const.mul continuous_id)).continuousOn
+      fun v hv => affine_mem (hI h1) (hI h2) hv)
+  have e0 : χ 0 = 0 := by simp only [hχ, mul_zero, add_zero, ← hp, sub_self, zero_div]
+  have e1 : χ 1 = 1 := by
+    have : s1 + (s2 - s1) * 1 = s2 := by ring
+    simp only [hχ, this, ← hq]
+    exact div_self hd.ne'
+  rw [← IGBlueprint.Lib.N5_2.ofFun_comp hG hχI hχc hχm e0 e1]
+  refine IGBlueprint.Lib.N46_1.ofFun_congr fun u hu => ?_
+  have e : p + (q - p) * χ u = φ (s1 + (s2 - s1) * u) := by
+    simp only [hχ]
+    rw [mul_div_cancel₀ _ hd.ne']; ring
+  show (Curve.ofFun F).run (p + (q - p) * χ u) = F (s1 + (s2 - s1) * u)
+  rw [e]
+  exact hrun _ (haff u hu)
+
+/-- the curve of an injective path is not the curve of a constant path -/
+theorem not_const {H : ℝ → Sph} (hH : ContinuousOn H unitInterval) (hHi : InjOn H unitInterval) (c : Sph)
+    (h : Curve.ofFun H = Curve.ofFun fun _ => c) : False := by
+  obtain ⟨χ, -, -, -, -, -, hχs, hχ⟩ :=
+    IGBlueprint.Lib.N11_1FinFin.clock_exists (F := fun _ : ℝ => c) continuousOn_const
+  obtain ⟨ψ, hψ⟩ := IGBlueprint.Lib.N27_5.run_param hH hHi
+  have hrun : ∀ t : unitInterval, H (ψ t) = c := by
+    intro t
+    rw [← hψ t, h]
+    obtain ⟨s, hs, hst⟩ := hχs t t.2
+    rw [← hst]
+    exact hχ s hs
+  have h01 : (ψ 0 : ℝ) = ψ 1 := hHi (ψ 0).2 (ψ 1).2 ((hrun 0).trans (hrun 1).symm)
+  exact zero_ne_one (α := unitInterval) (ψ.injective (Subtype.ext h01))
+
+/-- a simple arc of the curve of a path which need not be injective is a monotone image of a piece of the path -/
+theorem sub_piece {F H : ℝ → Sph} (hF : ContinuousOn F unitInterval) (hH : ContinuousOn H unitInterval)
+    (hHi : InjOn H unitInterval) (h : (Curve.ofFun H).subarc (Curve.ofFun F)) :
+    ∃ s1 ∈ unitInterval, ∃ s2 ∈ unitInterval, s1 ≤ s2 ∧
+      Curve.ofFun H = Curve.ofFun fun u => F (s1 + (s2 - s1) * u) := by
+  obtain ⟨p, hp, q, hq, e⟩ := h
+  have hq1 : q ∈ unitInterval := ⟨hp.1.trans hq.1, hq.2⟩
+  obtain ⟨φ, hm, hc, hI, -, -, hs, hrun⟩ := IGBlueprint.Lib.N11_1FinFin.clock_exists hF
+  obtain ⟨s1, hs1, e1⟩ := hs p hp
+  obtain ⟨s2, hs2, e2⟩ := hs q hq1
+  rcases hq.1.lt_or_eq with hpq | hpq
+  · have h12 : s1 ≤ s2 := by
+      by_contra hc'
+      have := hm hs2 hs1 (not_le.1 hc').le
+      rw [e1, e2] at this
+      exact absurd this (not_le.2 hpq)
+    refine ⟨s1, hs1, s2, hs2, h12, e.symm.trans ?_⟩
+    rw [← e1, ← e2]
+    exact part_clock hF hm hc hI hrun hs1 hs2 h12
+  · refine (not_const hH hHi ((Curve.ofFun F).run p) (e.symm.trans ?_)).elim
+    subst hpq
+    unfold Curve.part
+    refine IGBlueprint.Lib.N46_1.ofFun_congr fun u _ => ?_
+    rw [sub_self, zero_mul, add_zero]
+
+/-- a simple arc of the image of a piece of a path under an injective map comes from a simple arc of the path -/
+theorem sub_lift {G : ℂ → ℂ} {K : Set ℂ} (hK : IsCompact K) (hG : ContinuousOn G K) (hGi : InjOn G K)
+    {R F : ℝ → ℂ} (hR : ContinuousOn R unitInterval) (hRm : MapsTo R unitInterval K)
+    (hF : ContinuousOn F unitInterval) (hFi : InjOn F unitInterval) (hFm : MapsTo F unitInterval K)
+    {σ : ℝ} (hσ : σ ∈ Ioc (0 : ℝ) 1)
+    (h : (Curve.ofFun fun u => pt (G (F u))).subarc (Curve.ofFun fun u => pt (G (R (σ * u))))) :
+    (Curve.ofFun fun u => pt (F u)).subarc (Curve.ofFun fun u => pt (R u)) := by
+  have hpt : Continuous pt := OnePoint.continuous_coe
+  have hσI : σ ∈ unitInterval := ⟨hσ.1.le, hσ.2⟩
+  have hσm : ∀ u ∈ unitInterval, σ * u ∈ unitInterval := fun u hu =>
+    ⟨mul_nonneg hσ.1.le hu.1, mul_le_one₀ hσ.2 hu.1 hu.2⟩
+  have c1 : ContinuousOn (fun u => pt (G (R (σ * u)))) unitInterval :=
+    hpt.comp_continuousOn (hG.comp (hR.comp (continuous_const.mul continuous_id).continuousOn hσm)
+      fun u hu => hRm (hσm u hu))
+  have c2 : ContinuousOn (fun u => pt (G (F u))) unitInterval := hpt.comp_continuousOn (hG.comp hF hFm)
+  have i2 : InjOn (fun u => pt (G (F u))) unitInterval := fun v hv w hw ee =>
+    hFi hv hw (hGi (hFm hv) (hFm hw) (OnePoint.coe_injective ee))
+  obtain ⟨s1, hs1, s2, hs2, h12, e⟩ := sub_piece c1 c2 i2 h
+  set α : ℝ := σ * s1 with hα
+  set β : ℝ := σ * s2 with hβ
+  have hαI : α ∈ unitInterval := hσm _ hs1
+  have hβI : β ∈ unitInterval := hσm _ hs2
+  have haff : ∀ u ∈ unitInterval, α + (β - α) * u ∈ unitInterval := fun u hu => affine_mem hαI hβI hu
+  have hA : ContinuousOn (fun u => R (α + (β - α) * u)) unitInterval :=
+    hR.comp (continuous_const.add (continuous_const.mul continuous_id)).continuousOn haff
+  have e' : (Curve.ofFun fun u => pt (G (F u))) = Curve.ofFun fun u => pt (G (R (α + (β - α) * u))) := by
+    refine e.trans (IGBlueprint.Lib.N46_1.ofFun_congr fun u _ => ?_)
+    show pt (G (R (σ * (s1 + (s2 - s1) * u)))) = pt (G (R (α + (β - α) * u)))
+    rw [show σ * (s1 + (s2 - s1) * u) = α + (β - α) * u by rw [hα, hβ]; ring]
+  -- undo the map
+  set Ψ : ℂ → ℂ := Function.invFunOn G K with hΨ
+  have hleft : ∀ z ∈ K, Ψ (G z) = z := fun z hz => hGi.leftInvOn_invFunOn hz
+  have hGK : IsCompact (G '' K) := hK.image_of_continuousOn hG
+  have hΨc : ContinuousOn Ψ (G '' K) := by
+    haveI := isCompact_iff_compactSpace.1 hK
+    have hGr : Continuous (K.restrict G) := hG.domRestrict
+    have hcl : ∀ t : Set ℂ, IsClosed t → IsClosed (Ψ ⁻¹' t ∩ G '' K) := by
+      intro t ht
+      have e : Ψ ⁻¹' t ∩ G '' K = G '' (K ∩ t) := by
+        apply Subset.antisymm
+        · rintro y ⟨hy, z, hz, rfl⟩
+          rw [mem_preimage, hleft z hz] at hy
+          exact ⟨z, ⟨hz, hy⟩, rfl⟩
+        · rintro y ⟨z, ⟨hz, hzt⟩, rfl⟩
+          exact ⟨by rw [mem_preimage, hleft z hz]; exact hzt, z, hz, rfl⟩
+      rw [e]
+      exact ((hK.inter_right ht).image_of_continuousOn (hG.mono inter_subset_left)).isClosed
+    exact continuousOn_iff_isClosed.2 fun t ht => ⟨_, hcl t ht, by
+      rw [inter_assoc, inter_self]⟩
+  have hK' : ∀ v ∈ unitInterval, ∀ w : ℝ → ℂ, MapsTo w unitInterval K → (G ∘ w) v ∈ G '' K :=
+    fun v hv w hw => ⟨w v, hw hv, rfl⟩
+  have hAm : MapsTo (fun u => R (α + (β - α) * u)) unitInterval K := fun u hu => hRm (haff u hu)
+  have h1 := IGBlueprint.Lib.N79_1.map_ofFun_pt (ζ := G ∘ F) (f := Ψ) (K := G '' K) (hG.comp hF hFm)
+    (fun v hv => hK' v hv F hFm) hΨc
+  have h2 := IGBlueprint.Lib.N79_1.map_ofFun_pt (ζ := G ∘ fun u => R (α + (β - α) * u)) (f := Ψ) (K := G '' K)
+    (hG.comp hA hAm) (fun v hv => hK' v hv _ hAm) hΨc
+  have e'' : (Curve.ofFun fun u => pt (F u)) = Curve.ofFun fun u => pt (R (α + (β - α) * u)) := by
+    refine (IGBlueprint.Lib.N46_1.ofFun_congr fun u hu => ?_).trans (h1.symm.trans
+      ((congrArg (fun c : Curve => c.map (atInfinity Ψ)) e').trans (h2.trans
+        (IGBlueprint.Lib.N46_1.ofFun_congr fun u hu => ?_))))
+    · exact congrArg pt (hleft _ (hFm hu)).symm
+    · exact congrArg pt (hleft _ (hAm hu))
+  have hRs : ContinuousOn (fun u => pt (R u)) unitInterval := hpt.comp_continuousOn hR
+  obtain ⟨ψ, hm, hc, hI, -, -, -, hrun⟩ := IGBlueprint.Lib.N11_1FinFin.clock_exists hRs
+  have hαβ : α ≤ β := mul_le_mul_of_nonneg_left h12 hσ.1.le
+  refine ⟨ψ α, hI hαI, ψ β, ⟨hm hαI hβI hαβ, (hI hβI).2⟩, ?_⟩
+  exact (part_clock hRs hm hc hI hrun hαI hβI hαβ).trans e''.symm
+
+/-! ### The interior clause (MERGE): a statement about the disk coupling alone, and its move to the strip -/
+
+/-- the disk field with the argument of the insertion, in the branch at the angle `β` -/
+def diskAngular (s β : ℝ) (O : Window) (φ : DiskField) : Fld O :=
+  pullAdd O id (fun ζ => s * (β + Complex.arg (ζ * Complex.exp (-(β : ℂ) * Complex.I)))) φ
+
+/-- the ray of the disk field from `z` up to its first exit from `V`: the function of `RayVersion`, angle `0` -/
+def diskRay (p : PairParameters) (s β : ℝ) (V O U : Window) (z : ℂ) (φ : DiskField) : Curve :=
+  (Classical.epsilon (AnnularCut.RayVersion p V O U z)
+    (moveField (around O z) z 0 (diskAngular s β O φ))).map (translate z)
+
+/-- near each of its points in `Ω` the radial path runs, for an arbitrarily short time, along a ray of the disk
+field from a point of the family `Z` -/
+def DiskFollowed (p : PairParameters) (s : ℝ) (Ω : Set ℂ) (Z : ℕ → ℂ) (r : Radial) (φ : DiskField) : Prop :=
+  ∀ t : ℝ≥0, 0 < t → radialTip r.W t ∈ Ω → ∀ N ∈ 𝓝 (radialTip r.W t), ∀ e : ℝ, 0 < e →
+    ∃ (n : ℕ) (c : ℂ) (δ η ε β : ℚ) (a b : ℝ), ratPoint c ∧ δ < η ∧ η < ε ∧ Metric.ball c ε ⊆ N ∩ Ω ∧
+      Z n ∈ Metric.ball c δ ∧ 0 < a ∧ a < t ∧ (t : ℝ) < b ∧ t - e < a ∧ b < t + e ∧
+      |(β : ℝ) - (IGBlueprint.Lib.N23_1.radialCoverTip r.W a.toNNReal).re| < e ∧
+      (∀ ζ ∈ Metric.ball c ε, 0 < (ζ * Complex.exp (-((β : ℝ) : ℂ) * Complex.I)).re) ∧
+      (Curve.ofFun fun u => pt (radialTip r.W (a + (b - a) * u).toNNReal)).subarc
+        (diskRay p s β (win (Metric.ball c δ)) (win (Metric.ball c η)) (win (Metric.ball c ε)) (Z n) φ)
+
+def DiskFollowedStep : Prop :=
+  ∀ (p : PairParameters) (hp : p.good) (L : CircleWord → Measure DiskPair)
+    (hL : IGBlueprint.Lib.N21_1Parts.DiskKernelsBody p.q 0 (refC p) L) (w v : ℝ)
+    (ho : (CircleWord.reciprocal w v p.ρ).ordered) (Ω : Set ℂ) (hΩ : IsOpen Ω) (hΩD : Ω ⊆ D \ {0})
+    (Z : ℕ → ℂ) (hZ : Ω ⊆ closure (range Z ∩ Ω)),
+    ∀ᵐ y ∂L (CircleWord.reciprocal w v p.ρ),
+      DiskFollowed p ((CircleWord.reciprocal w v p.ρ).strength p.q) Ω Z y.1 y.2
+
+section RayMembers
+
+open Metric LQGMetric InteractingSLE.GFF
+
+/-! ### The members of the rays (22.1), and the move of the chart
+
+The one borrowed fact is the plane graph property of a flow seed (28.3, proved in the tree modulo its external
+results; its module cannot be imported next to Joint3). -/
+
+
+/-- A disc, read in the coordinate centred at `z`. -/
+theorem around_disc (c z : ℂ) (r : ℝ) : around (win (ball c r)) z = win (ball (c-z) r) := by
+  have hp : points (win (ball c r)) = ball c r := isOpen_ball.interior_eq
+  have ht : win (ball c r) ≠ ⊤ := by
+    intro h
+    have h1 : points (win (ball c r)) = univ := by rw [h]; rfl
+    rw [hp] at h1
+    have h2 : Bornology.IsBounded (univ : Set ℂ) := h1 ▸ isBounded_ball
+    exact NormedSpace.unbounded_univ ℝ ℂ h2
+  rw [around, ite_eq_right ht, hp]
+  congr 1
+  ext w
+  simp [mem_ball, dist_eq_norm, sub_sub_eq_add_sub]
+
+theorem points_disc (c : ℂ) (r : ℝ) : points (win (ball c r)) = ball c r := isOpen_ball.interior_eq
+
+/-- Two discs about one point. -/
+theorem disc_compactly (c : ℂ) {d e : ℝ} (hd : 0 < d) (h : d < e) :
+    insideCompactly (win (ball c d)) (win (ball c e)) := by
+  unfold insideCompactly
+  rw [points_disc, points_disc, closure_ball c hd.ne']
+  exact ⟨isCompact_closedBall c d, closedBall_subset_ball h⟩
+
+theorem disc_exitWindow {c : ℂ} {d e : ℝ} (h0 : (0 : ℂ) ∈ ball c d) (h : d < e) :
+    exitWindow (win (ball c d)) (win (ball c e)) := by
+  have hd : 0 < d := pos_of_mem_ball h0
+  refine ⟨by rw [points_disc]; exact h0, ?_, disc_compactly c hd h⟩
+  rw [points_disc]
+  exact (convex_ball c d).isConnected ⟨0,h0⟩
+
+theorem disc_properData {c : ℂ} {r : ℝ} (h0 : (0 : ℂ) ∈ ball c r) :
+    properData (win (ball c r)) (fun _ => 0) := by
+  have hr : 0 < r := pos_of_mem_ball h0
+  have hfar : Disjoint (points (win (ball c r))) (ball (c+((2*r+1 : ℝ) : ℂ)) 1) := by
+    rw [points_disc]
+    refine ball_disjoint_ball ?_
+    rw [dist_self_add_right, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+    linarith
+  refine ⟨⟨⟨0, by rw [points_disc]; exact h0⟩, IGBlueprint.Lib.N22_1.zbAdmissible_of_disjoint_ball one_pos hfar⟩, ?_, ?_, ?_, ?_⟩
+  · rw [points_disc]
+    exact (convex_ball c r).isConnected ⟨0,h0⟩
+  · rw [points_disc]
+    exact h0
+  · intro h
+    have h1 : points (win (ball c r)) = univ := by rw [h]; rfl
+    rw [points_disc] at h1
+    have h2 : Bornology.IsBounded (univ : Set ℂ) := h1 ▸ isBounded_ball
+    exact NormedSpace.unbounded_univ ℝ ℂ h2
+  · exact fun x _ => ⟨contDiffAt_const, Eventually.of_forall fun _ => by simp⟩
+
+/-- **A member, from 22.1.** `V`, `O`, `U` are discs about `c` with radii `d < e < ε`, and `z` lies in the smallest one.
+The one hypothesis is the plane graph property of the flow seed. -/
+theorem ray_member_of_planeGraph (q : ℝ) (hq : flowing q) (hg : PlaneGraph (.flow q 0 0)) (c z : ℂ) {d e ε : ℝ}
+    (hz : z ∈ ball c d) (h1 : d < e) (h2 : e < ε) :
+    let V := win (ball c d)
+    let O := win (ball c e)
+    let U := win (ball c ε)
+    ∃ F : Fld (around O z) → Curve, Measurable F ∧ properData (around U z) (fun _ => 0) ∧
+      ∀ᵐ x ∂exitJoint (.flow q 0 0) (fun _ => 0) (around V z) (around U z),
+        F (restrictField (around O z) x.2) = x.1.exitPath (around V z) := by
+  intro V O U
+  have h0 : (0 : ℂ) ∈ ball (c-z) d := by
+    rw [mem_ball, dist_eq_norm]
+    rw [mem_ball, dist_eq_norm] at hz
+    rwa [zero_sub, neg_sub]
+  have hd : 0 < d := pos_of_mem_ball h0
+  have hV : around V z = win (ball (c-z) d) := around_disc c z d
+  have hO : around O z = win (ball (c-z) e) := around_disc c z e
+  have hU : around U z = win (ball (c-z) ε) := around_disc c z ε
+  have hpr : properData (around U z) (fun _ => 0) := by
+    rw [hU]
+    exact disc_properData (ball_subset_ball (h1.trans h2).le h0)
+  have hVU : exitWindow (around V z) (around U z) := by
+    rw [hV, hU]; exact disc_exitWindow h0 (h1.trans h2)
+  have hOU : exitWindow (around O z) (around U z) := by
+    rw [hO, hU]; exact disc_exitWindow (ball_subset_ball h1.le h0) h2
+  have hVO : insideCompactly (around V z) (around O z) := by
+    rw [hV, hO]; exact disc_compactly _ hd h1
+  obtain ⟨_, f, hf, hae⟩ :=
+    (((n22_1 _ (around U z) (fun _ => 0) (IGBlueprint.Lib.PlaneTurn.flow_good hq) hpr).1 _ hVU).2.2
+      _ hOU hVO).2 hg
+  exact ⟨fun h => f (reduceField _ h), hf.comp (fun _ hs => hs), hpr, hae⟩
+
+/-- the annular map is differentiable, one to one up to the period, and takes the strip into itself -/
+theorem cut_chart (I : AnnularCut) (hI : I.marked) (ht : TipRead I) :
+    DifferentiableOn ℂ (fun w => value (I.logPoint w)) (strip I.modulus) ∧
+      (∀ w ∈ strip I.modulus, pt (value (I.logPoint w)) = I.logPoint w) ∧
+      (∀ w ∈ strip I.modulus, ∀ w' ∈ strip I.modulus, value (I.logPoint w) = value (I.logPoint w') →
+        ∃ j : ℤ, w' = w + (j * (2 * π) : ℝ) * Complex.I) := by
+  have he : (refRay I).generated ∧ I.stub = (refRay I).prefixTo I.time ∧ ReadsTip I (refRay I) :=
+    Classical.epsilon_spec ht
+  obtain ⟨-, hF, -, -, -, -, -, hpole, -, -, -⟩ := cut_data hI he.1 he.2.1
+  have hV : pole ∉ I.outer.region ∩ (refRay I).domain I.time := fun h => hpole h.1
+  obtain ⟨hLd, hLpt, -, hLinj, -⟩ := logMap_props hF hV
+  exact ⟨hLd, hLpt, hLinj⟩
+
+/-- the shift of the disk field, read on the strip, has the period of the strip -/
+theorem shift_periodic (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked) (ht : TipRead I) :
+    ∀ w ∈ strip I.modulus, ∀ j : ℤ,
+      let f : ℂ → ℝ := fun w => (refWord p I).strength p.q * refArg I w - chi p.q * refTurn I w +
+        AnnularCut.γ p * (I.diskLift w).im + chi p.q * I.diskTurn w
+      f (w + (j * (2 * π) : ℝ) * Complex.I) = f w := by
+  intro w hw j f
+  obtain ⟨α, -, -, -, -, -, -, ⟨-, -, -, hap, -⟩, -, -, hbp, -⟩ := ref_data hI ht
+  obtain ⟨-, hζp, -, -, -, -, hτp⟩ := cut_lift hI
+  have hs' : (refWord p I).strength p.q = chi p.q + AnnularCut.γ p := by
+    have htot : (refWord p I).total = p.ρ := by
+      change ∑ _i : Fin 1, p.ρ = p.ρ
+      exact Fin.sum_univ_one _
+    have hq : 0 < Real.sqrt p.q := Real.sqrt_pos.2 hp.1.1
+    unfold CircleWord.strength AnnularCut.γ fullTurn
+    rw [htot]
+    congr 1
+    unfold PairParameters.ρ PairParameters.left PairParameters.right lam InteractingSLE.sleLambda
+    field_simp
+    ring
+  have hmem : ∀ v ∈ strip I.modulus, ∀ k : ℤ, v + (k * (2 * π) : ℝ) * Complex.I ∈ strip I.modulus := by
+    intro v hv k
+    have e : (v + (k * (2 * π) : ℝ) * Complex.I).re = v.re := by simp
+    change _ ∈ Ioo 0 I.modulus
+    rw [e]; exact hv
+  have h1 : ∀ v ∈ strip I.modulus, f (v + (2 * π : ℝ) * Complex.I) = f v := fun v hv => by
+    simp only [f, hap v hv, hbp v hv, hζp v hv, hτp v hv, Complex.add_im,
+      Complex.mul_im, Complex.ofReal_re, Complex.I_im, mul_one, Complex.ofReal_im,
+      Complex.I_re, mul_zero, add_zero, hs']
+    ring
+  have hper : Function.Periodic (fun k : ℤ => f (w + (k * (2 * π) : ℝ) * Complex.I)) 1 := by
+    intro k
+    have e : w + (((k + 1 : ℤ) : ℝ) * (2 * π) : ℝ) * Complex.I =
+        (w + ((k : ℝ) * (2 * π) : ℝ) * Complex.I) + (2 * π : ℝ) * Complex.I := by
+      push_cast; ring
+    change f (w + (((k + 1 : ℤ) : ℝ) * (2 * π) : ℝ) * Complex.I) = _
+    rw [e]
+    exact h1 _ (hmem w hw k)
+  have h := hper.int_mul_eq j
+  simpa using h
+
+/-- an injective holomorphic function is open -/
+theorem isOpen_image_univalent {g : ℂ → ℂ} {s t : Set ℂ} (hs : IsOpen s) (hg : DifferentiableOn ℂ g s)
+    (hi : InjOn g s) (hto : IsOpen t) (hts : t ⊆ s) : IsOpen (g '' t) := by
+  rw [isOpen_iff_mem_nhds]
+  rintro _ ⟨z, hz, rfl⟩
+  have han := hg.analyticAt (hs.mem_nhds (hts hz))
+  rw [← han.hasStrictDerivAt.map_nhds_eq (QuantumZipper.CA.deriv_ne_zero_of_injOn hs hg hi (hts hz))]
+  exact image_mem_map (hto.mem_nhds hz)
+
+theorem differentiableOn_inverse {g : ℂ → ℂ} {s : Set ℂ} (hs : IsOpen s) (hg : DifferentiableOn ℂ g s)
+    (hi : InjOn g s) : DifferentiableOn ℂ (Function.invFunOn g s) (g '' s) := by
+  rintro _ ⟨z, hz, rfl⟩
+  set h := Function.invFunOn g s with hh
+  have hhg : ∀ x ∈ s, h (g x) = x := fun x hx => hi.leftInvOn_invFunOn hx
+  have hW : IsOpen (g '' s) := isOpen_image_univalent hs hg hi hs Subset.rfl
+  have hc : ContinuousAt h (g z) := by
+    rw [ContinuousAt, hhg z hz]
+    intro N hN
+    rw [mem_map]
+    obtain ⟨t, ht, hto, hzt⟩ := _root_.mem_nhds_iff.1 (inter_mem hN (hs.mem_nhds hz))
+    have hts : t ⊆ s := fun x hx => (ht hx).2
+    refine mem_of_superset ((isOpen_image_univalent hs hg hi hto hts).mem_nhds ⟨z, hzt, rfl⟩) ?_
+    rintro _ ⟨x, hx, rfl⟩
+    rw [mem_preimage, hhg x (hts hx)]
+    exact (ht hx).1
+  have hd : HasDerivAt g (deriv g z) (h (g z)) := by
+    rw [hhg z hz]
+    exact (hg.differentiableAt (hs.mem_nhds hz)).hasDerivAt
+  have hev : ∀ᶠ y in 𝓝 (g z), g (h y) = y := by
+    filter_upwards [hW.mem_nhds ⟨z, hz, rfl⟩] with y hy
+    exact Function.invFunOn_eq hy
+  exact (HasDerivAt.of_local_left_inverse hc hd
+    (QuantumZipper.CA.deriv_ne_zero_of_injOn hs hg hi hz) hev).differentiableAt.differentiableWithinAt
+
+
+end RayMembers
+
+set_option maxHeartbeats 1000000 in
+/-- in the coupling of 21.1 the line follows the rays and edge lines of the field -/
+
+def FollowsEdgeStep : Prop :=
+  ∀ (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I) (x : ℝ) (hx : x ∈ Ioo 0 I.modulus)
+    (L : CircleWord → Measure DiskPair) (hL : IGBlueprint.Lib.N21_1Parts.DiskKernelsBody p.q 0 (refC p) L),
+    ∀ᵐ y ∂L (refWord p I), ∀ A : Curve, RefLine I x y.1 A → ∀ h : Fld I.window,
+      restrictField (collar I (mid I x)) h = toCollar p I (mid I x) y.2 → ∀ t ∈ Ico (0 : ℝ) 1, A.run t ∈ I.base →
+      ∃ (c ε : ℚ) (y a b : ℝ), 0 < ε ∧ 2*(ε : ℝ) < min π I.modulus ∧ |y-c| < ε ∧
+        ((t = 0 ∧ a = 0 ∧ y = I.driver) ∨ (0 < a ∧ a < t ∧ ∃ x : ℚ, y = x)) ∧
+        ((I.edgeSteps p c ε).word p.q (-y) (AnnularCut.pathAngle p false)).ready ∧ t < b ∧ b < 1 ∧
+        (A.part a b).subarc (I.edgeLine p false c ε y h)
+
+
+/-- an almost sure statement about an image of a radial-field pair, with no measurability of the statement -/
+theorem ae_map_pair {C : Type} [MeasurableSpace C] [StandardBorelSpace C] {P : Measure DiskPair}
+    [IsFiniteMeasure P] {Ψ : DiskPair → C} (hΨ : Measurable Ψ)
+    (hc : ∀ᵐ y ∂P, Continuous y.1.W ∧ ∀ i, Continuous (y.1.V i)) {q : C → Prop}
+    (h : ∀ᵐ y ∂P, q (Ψ y)) : ∀ᵐ z ∂P.map Ψ, q z := by
+  have : StandardBorelSpace DiskField := LQGMetric.standardBorelSpace_distOn dWin
+  let X : DiskPair → IGBlueprint.Lib.N21_1Pair.RadialCode × DiskField := fun y =>
+    (IGBlueprint.Lib.N21_1Pair.encodeRadial y.1, y.2)
+  let D : IGBlueprint.Lib.N21_1Pair.RadialCode × DiskField → DiskPair := fun c =>
+    (IGBlueprint.Lib.N21_1Pair.decodeRadial c.1, c.2)
+  have hX : Measurable X :=
+    (IGBlueprint.Lib.N21_1Pair.measurable_encodeRadial.comp measurable_fst).prodMk measurable_snd
+  have hD : Measurable D :=
+    (IGBlueprint.Lib.N21_1Pair.measurable_decodeRadial.comp measurable_fst).prodMk measurable_snd
+  have hDX : ∀ᵐ y ∂P, D (X y) = y := by
+    filter_upwards [hc] with y hy
+    exact Prod.ext (IGBlueprint.Lib.N21_1Pair.decodeRadial_encode hy) rfl
+  have h1 : P.map Ψ = (P.map X).map (Ψ ∘ D) := by
+    rw [Measure.map_map (hΨ.comp hD) hX]
+    exact Measure.map_congr (hDX.mono fun y hy => by simp only [Function.comp_apply, hy])
+  have h2 : ∀ᵐ c ∂P.map X, q (Ψ (D c)) := by
+    refine IGBlueprint.Lib.RadTransfer.ae_map_of_leftInverse hX hD (R := {c | X (D c) = c})
+      (measurableSet_eq_fun (hX.comp hD) measurable_id) (fun c hc => hc)
+      (hDX.mono fun y hy => ⟨show X (D (X y)) = X y by rw [hy], hy⟩) (p := fun c => q (Ψ (D c))) ?_
+    filter_upwards [h, hDX] with y hy he
+    rw [he]; exact hy
+  rw [h1]
+  exact IGBlueprint.Lib.AeFactor.ae_map_of_ae (hΨ.comp hD) h2
+
+/-- E1, E3: the first path in the reference. -/
+def LineReferenceFirst : Prop :=
+  ∀ (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I) (x : ℝ) (hx : x ∈ Ioo 0 I.modulus),
+    ∃ ν : Measure (Fld (collar I ((x + I.modulus) / 2)) × Curve), IsProbabilityMeasure ν ∧
+      ν.fst = (refLaw p I).map (toCollar p I ((x + I.modulus) / 2)) ∧
+      ∀ᵐ y ∂ν, ∀ h : Fld I.window, restrictField (collar I ((x + I.modulus) / 2)) h = y.1 →
+        StoppedLine p I h false x y.2 ∧ Driven I y.2
+
+/-- E2, E3: the second path in the reference. -/
+def LineReferenceSecond : Prop :=
+  ∀ (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I) (x : ℝ) (hx : x ∈ Ioo 0 I.modulus),
+    ∃ ν : Measure (Fld (collar I ((x + I.modulus) / 2)) × Curve), IsProbabilityMeasure ν ∧
+      ν.fst = (refLaw p I).map (toCollar p I ((x + I.modulus) / 2)) ∧
+      ∀ᵐ y ∂ν, ∀ h : Fld I.window, restrictField (collar I ((x + I.modulus) / 2)) h = y.1 →
+        StoppedLine p I h true x y.2
+
+/-- Two lines of one path for the same field are nested. -/
+def LinesNestedStep : Prop :=
+  ∀ (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (s : Bool),
+    ∀ᵐ h ∂I.gaussian p, ∀ A B : Curve, I.lineBefore p h s A → I.lineBefore p h s B →
+      A.Prefix B ∨ B.Prefix A
+
+
+/-! ### Assembly -/
+
+/-- A coupling on the values of `r`, with `r` of the field absolutely continuous to its first variable, gives a
+coupling of the field. No measurability of the property is needed. -/
+theorem transfer {H K C : Type*} [MeasurableSpace H] [MeasurableSpace K] [MeasurableSpace C]
+    [StandardBorelSpace C] [Nonempty C] (μ : Measure H) [IsProbabilityMeasure μ] (r : H → K)
+    (hr : Measurable r) (ν' : Measure (K × C)) [IsFiniteMeasure ν'] (hac : μ.map r ≪ ν'.fst)
+    {R : H → C → Prop} (hR : ∀ᵐ y ∂ν', ∀ h, r h = y.1 → R h y.2) :
+    ∃ ν : Measure (H × C), IsProbabilityMeasure ν ∧ ν.fst = μ ∧ ∀ᵐ y ∂ν, R y.1 y.2 := by
+  obtain ⟨N, hsub, hN, hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hR)
+  have h0 : ∀ᵐ k ∂ν'.fst, ν'.condKernel k (Prod.mk k ⁻¹' N) = 0 := by
+    have e1 : (ν'.fst ⊗ₘ ν'.condKernel) N = 0 := by rw [ν'.disintegrate ν'.condKernel]; exact hN0
+    rw [Measure.compProd_apply hN] at e1
+    exact (lintegral_eq_zero_iff (Kernel.measurable_kernel_prodMk_left hN)).1 e1
+  have h1 : ∀ᵐ h ∂μ, ν'.condKernel (r h) (Prod.mk (r h) ⁻¹' N) = 0 :=
+    ae_of_ae_map hr.aemeasurable (hac.ae_le h0)
+  set κ : Kernel H C := ν'.condKernel.comap r hr with hκ
+  refine ⟨μ ⊗ₘ κ, inferInstance, Measure.fst_compProd _ _, ?_⟩
+  have hM : MeasurableSet ((fun y : H × C => (r y.1, y.2)) ⁻¹' N) :=
+    ((hr.comp measurable_fst).prodMk measurable_snd) hN
+  have h2 : (μ ⊗ₘ κ) ((fun y : H × C => (r y.1, y.2)) ⁻¹' N) = 0 := by
+    rw [Measure.compProd_apply hM]
+    refine (lintegral_eq_zero_iff (Kernel.measurable_kernel_prodMk_left hM)).2 ?_
+    filter_upwards [h1] with h hh
+    rw [hκ, Kernel.comap_apply]
+    exact hh
+  rw [ae_iff]
+  refine measure_mono_null (fun y hy => ?_) h2
+  exact hsub (fun hc => hy (hc y.1 rfl))
+
+
+/-- Two nested curves which both end at their first visit of a set are equal. -/
+theorem stopped_unique {L : Set Sph} {A B : Curve} (h : A.Prefix B) (hA : A.finish ∈ L)
+    (hB : B.firstTime L = 1) : A = B := by
+  obtain ⟨t, ht, rfl⟩ := h
+  rw [IGBlueprint.Lib.N31_6.finish_part] at hA
+  have h1 : B.firstTime L ≤ t := by
+    refine csInf_le ⟨0, ?_⟩ (mem_insert_of_mem _ ⟨ht, hA⟩)
+    rintro u (rfl | hu)
+    · exact zero_le_one
+    · exact hu.1.1
+  rw [le_antisymm ht.2 (hB ▸ h1), IGBlueprint.Lib.N1_1.part_zero_one]
+
+/-- A coupling whose second variable is determined by the first gives a measurable function. -/
+theorem point_mass {H C : Type*} [MeasurableSpace H] [MeasurableSpace C] [StandardBorelSpace C]
+    [Nonempty C] (ν : Measure (H × C)) [IsFiniteMeasure ν] {R : H → C → Prop}
+    (hR : ∀ᵐ y ∂ν, R y.1 y.2) (huniq : ∀ᵐ h ∂ν.fst, ∀ a b, R h a → R h b → a = b) :
+    ∃ F : H → C, Measurable F ∧ ∀ᵐ h ∂ν.fst, R h (F h) := by
+  obtain ⟨e, he⟩ := exists_measurableEmbedding_real C
+  refine ⟨fun h => he.invFun (∫ a, e a ∂ν.condKernel h), ?_, ?_⟩
+  · exact he.measurable_invFun.comp
+      (he.measurable.stronglyMeasurable.integral_kernel (κ := ν.condKernel)).measurable
+  obtain ⟨N, hsub, hN, hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hR)
+  have h0 : ∀ᵐ h ∂ν.fst, ν.condKernel h (Prod.mk h ⁻¹' N) = 0 := by
+    have e1 : (ν.fst ⊗ₘ ν.condKernel) N = 0 := by rw [ν.disintegrate ν.condKernel]; exact hN0
+    rw [Measure.compProd_apply hN] at e1
+    exact (lintegral_eq_zero_iff (Kernel.measurable_kernel_prodMk_left hN)).1 e1
+  filter_upwards [h0, huniq] with h hh hu
+  set T : Set C := (Prod.mk h ⁻¹' N)ᶜ with hT
+  have hTm : MeasurableSet T := (measurable_prodMk_left hN).compl
+  have hTR : ∀ a ∈ T, R h a := fun a ha => by
+    by_contra hc
+    exact ha (hsub hc)
+  have h1 : ∀ᵐ a ∂ν.condKernel h, a ∈ T := by
+    rw [ae_iff]
+    have : {a | a ∉ T} = Prod.mk h ⁻¹' N := by ext a; simp [hT]
+    rw [this]; exact hh
+  obtain ⟨a0, ha0⟩ := h1.exists
+  have h2 : (fun a => e a) =ᵐ[ν.condKernel h] fun _ => e a0 := by
+    filter_upwards [h1] with a ha
+    rw [hu a a0 (hTR a ha) (hTR a0 ha0)]
+  have h3 : (∫ a, e a ∂ν.condKernel h) = e a0 := by
+    rw [integral_congr_ae h2]; simp
+  show R h (he.invFun (∫ a, e a ∂ν.condKernel h))
+  rw [h3, he.leftInverse_invFun]
+  exact hTR a0 ha0
+
+
+/-- The trace of a line stays at a positive distance from the outer edge. -/
+theorem trace_bound (I : AnnularCut) (hm : 0 < I.modulus) (A : Curve) (hT : A.trace ⊆ I.strip ∪ I.base) :
+    ∃ M < I.modulus, ∀ w : ℂ, pt w ∈ A.trace → w.re ≤ M := by
+  have he : Topology.IsEmbedding (pt : ℂ → Sph) := OnePoint.isOpenEmbedding_coe.isEmbedding
+  have hc : IsCompact (pt ⁻¹' A.trace) := by
+    refine he.isCompact_iff.2 ?_
+    have : pt '' (pt ⁻¹' A.trace) = A.trace := by
+      refine image_preimage_eq_of_subset fun y hy => ?_
+      rcases hT hy with ⟨w, _, rfl⟩ | ⟨w, _, rfl⟩ <;> exact ⟨w, rfl⟩
+    rw [this]; exact IGBlueprint.Lib.N4_1.isCompact_trace A
+  have hlt : ∀ w : ℂ, pt w ∈ A.trace → w.re < I.modulus := by
+    intro w hw
+    rcases hT hw with ⟨z, hz, e⟩ | ⟨z, hz, e⟩
+    · rw [← he.injective e]; exact hz.2
+    · rw [← he.injective e, show z.re = 0 from hz]; exact hm
+  rcases (pt ⁻¹' A.trace).eq_empty_or_nonempty with h0 | h0
+  · refine ⟨I.modulus - 1, by linarith, fun w hw => ?_⟩
+    have : w ∈ pt ⁻¹' A.trace := hw
+    rw [h0] at this; exact this.elim
+  · obtain ⟨z, hz, hmax⟩ := hc.exists_isMaxOn h0 Complex.continuous_re.continuousOn
+    exact ⟨z.re, hlt z hz, fun w hw => hmax hw⟩
+
+/-- **Every line of the first path is driven**: `J.stub` of a part of it is a prefix of a generated plane ray. -/
+def LinesDrivenStep : Prop :=
+  ∀ (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked)
+    (hs : I.separated) (ht : TipRead I),
+    ∀ᵐ h ∂I.gaussian p, ∀ A : Curve, I.lineBefore p h false A → Driven I A
+
+
+end IGBlueprint.QLines

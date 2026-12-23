@@ -1,10 +1,9 @@
-import IGBlueprint.S79Gaussian
-import IGBlueprint.S80Clock
+import IGBlueprint.S80ClockData
 
 /-!
 # Node 80.3: the inputs and the parts
 
-`Open79_1`, `Open80_1`, `Open80_2` are the exact texts of the nodes which are used (checked by the `example`s below).
+`Open79_1`, `Open80_1`, `Open80_2` are the exact texts of the nodes which are used (checked by the `example`s in `N80_3FinNodChk`).
 The parts of the proof are `EdgeStep`, `RibbonStep`, `CollarStep`, `RadialGapStep`, `ClockStep`. Each stands alone.
 `GapStep` follows from the last three (`N80_3FinGap`), and 80.3 follows from `EdgeStep`, `RibbonStep`, `GapStep` (`N80_3FinAll`).
 -/
@@ -34,8 +33,6 @@ def Open79_1 : Prop := ∀ (p : PairParameters) (I : AnnularCut), p.good → I.m
       AnnularCut.growthMeasurable p ∧
       ∀ s ∈ Ioo 0 I.modulus, I.grows p s (I.unselectedGrowth p s) ∧ I.restarts p s ∧ I.growsAlong p s
 
-example : Open79_1 := @n79_1
-
 /-- The exact text of 80.1. -/
 def Open80_1 : Prop := ∀ (p : PairParameters), p.good → ∀ (M : OuterObservation), M.good → M.matched p →
     (∃ c s₀, 0 < c ∧ ∀ I : AnnularCut, I.marked → I.outer = M → s₀ ≤ I.modulus →
@@ -56,8 +53,6 @@ def Open80_1 : Prop := ∀ (p : PairParameters), p.good → ∀ (M : OuterObserv
           let J := I.unselectedGrowth p s h
           J.separated ∧ J.stub.finish ∉ I.fill ∧
             ∀ A, I.lineBefore p h false A → ((A.map (I.logPoint ∘ value)).times J.stub.finish).encard ≤ 1
-
-example : Open80_1 := @n80_1
 
 /-- The exact text of 80.2. -/
 def Open80_2 : Prop := ∀ (p : PairParameters), p.good → ∀ (M : OuterObservation), M.good → M.matched p →
@@ -80,16 +75,12 @@ def Open80_2 : Prop := ∀ (p : PairParameters), p.good → ∀ (M : OuterObserv
         (∫ h, ((F h).slope p-I.slope p)^2 ∂I.gaussian p) ≤
           (I.modulus-2)⁻¹-I.modulus⁻¹
 
-example : Open80_2 := @n80_2
-
 /-- The exact text of 80.3, the target. -/
 def Target : Prop := ∀ (p : PairParameters), p.good → ∀ (M : OuterObservation), M.good → M.matched p →
     ∃ s₀, ∀ a b C : ℝ, s₀ ≤ a → a ≤ b → 0 ≤ C →
       ∃ ε > (0 : ℝ≥0∞), ∀ I : AnnularCut,
         I.marked → I.separated → I.outer = M → I.modulus ∈ Icc a b →
         |I.slope p| ≤ C → ε ≤ I.successProbability p
-
-example : Target := @n80_3
 
 /-! ### Part 1: the outer edge (deterministic) -/
 
