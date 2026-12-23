@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N7_4FinY2
 import IGBlueprint.Lib.N11_4Frames
 import IGBlueprint.Lib.PocketExist
 import IGBlueprint.Lib.N7_3
@@ -456,5 +457,50 @@ theorem first_chord_ok_of_clear {J : Junction} (he : J.e = .bottom) (hL : 0 < J.
   intro x hmid hmeets
   obtain ⟨hread, hclean⟩ := first_chord_readings he hL hu hc hM k h
   exact first_chord_ok he hM s hk hu h hb D _ N₀ B₀ (hbd M hM _ h) hmid hmeets hread hclean
+
+/-! ### The middle flank from the fit of the middle label -/
+
+theorem half_zoom {c : Curve} (h : halfChord c) (e : End) (d : ℝ) : halfChord (zoomEnd e d c) := by
+  have E := Lib.N7_4Fin.emb_dil (Real.exp_pos (-(e.sign * d)))
+  obtain ⟨h1, h2, h3⟩ := Lib.N7_3Fin.map_facts (c := c) h.2.2 E.cont
+  refine ⟨h1.trans (by
+      rw [h.1]
+      show pt (((Real.exp (-(e.sign * d)) : ℝ) : ℂ) * 0) = pt 0
+      rw [mul_zero]),
+    h2.trans (by rw [h.2.1]; rfl), ?_⟩
+  show (c.map (dilation (Real.exp (-(e.sign * d))))).trace ⊆ _
+  rw [h3]
+  rintro _ ⟨p, hp, rfl⟩
+  exact E.maps (h.2.2 hp)
+
+theorem simple_zoom {c : Curve} (h : halfChord c) (hs : c.Simple) (e : End) (d : ℝ) :
+    (zoomEnd e d c).Simple := by
+  have E := Lib.N7_4Fin.emb_dil (Real.exp_pos (-(e.sign * d)))
+  exact Lib.N7_4.simple_map_of_injOn E.cont h.2.2 (E.inj.mono h.2.2) hs
+
+/-- A middle which fits the middle label of the junction, at the height of its box, is a flank on
+either side. -/
+theorem mid_flank {J : Junction} (hJ : J.OK) {M : Curve} (hM : Middle M) {D : ℝ}
+    (hfit : (J.A.mid J.i).fits J.e (D + J.a * J.L) false M) (t : Side) (h : ℝ) :
+    J.flankOK (some J.midPiece) t D h M := by
+  have hU : Uses (J.A.mid J.i) J.e (zoomEnd J.e (D + J.a * J.L) M) :=
+    ⟨half_zoom hM.1 _ _, simple_zoom hM.1 hM.2.1 _ _, hfit⟩
+  exact ⟨hU, hJ.central.midArc J.i _ hU⟩
+
+/-- Beyond the clear ends the departure chord of the first walk at the bottom is admissible as soon
+as the middle fits its label and the zoomed pocket meets the box. -/
+theorem first_chord_ok_of_fit {J : Junction} (hJ : J.OK) (he : J.e = .bottom) {p : Profile}
+    {s : Side} (hu : (p.wall s).valid) (hb : 0 < (p.wall s).bottom) {k : ℝ} (hk : ordinary k) :
+    ∃ (N₀ : ℕ) (B₀ : ℝ), ∀ D : ℝ, p.clearEnds (D - 40 * J.L) → ∀ M : Curve, Middle M →
+      (J.A.mid J.i).fits J.e (D + J.a * J.L) false M → ∀ h : HField,
+      let x : DepChord := ⟨D, strokeData (incident M s.sign).chart
+        (Cursor.beginPass k s ((p.wall s).inSide (incident M s.sign)) h),
+        fun t => if t = s then alongRay s else M⟩
+      ((x.zoomed J (.walk s)).region ∩ (J.box (.walk s)).F.box.area).Nonempty →
+      x.OK J (.walk s) (fun t => if t = s then -2 + (p.wall s).bottom else avoid k) N₀ B₀ := by
+  obtain ⟨N₀, B₀, hbd⟩ := first_chord_ok_of_clear he hJ.pos hu hb hk
+  refine ⟨N₀, B₀, fun D hc M hM hfit h => ?_⟩
+  intro x hmeets
+  exact hbd D hc M hM h (mid_flank hJ hM hfit _ _) hmeets
 
 end IGBlueprint.Lib.N11_4
