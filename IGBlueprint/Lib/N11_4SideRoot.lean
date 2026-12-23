@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N11_4WalkRoot
+import IGBlueprint.Lib.N11_4SideMatch
 
 /-!
 # Node 11.4, the law of one side from its two walks (IG.tex `lem:stripfactor`, the walk side)
@@ -10,11 +11,14 @@ import IGBlueprint.Lib.N11_4WalkRoot
                     between `1/M` and `M`, which depends little on far ends.
 * `SecondSideStmt`  the second walk given the first.  The reference law `B` of its record reads the
                     middle part and the record of the first walk, NOT the ends of the first walk;
-                    the law of its ends `Ld` may read everything.  Its mass is between `1/M` and `M`
-                    on a set `U` which is charged by the true first walk.
+                    the law of its ends `Ld` may read everything.  Its mass is at most `M` for every
+                    end of the first walk; the lower bound is asked only of the law of the two
+                    records, the ends of the first walk integrated out.  The locality is asked at one
+                    and the same end of the first walk, on a set `U` charged by the true first walk.
 
 Proved here: the two factorizations glue (the record of the second walk and the ends of the first
-are exchanged by Tonelli), the typical records of a side, the mass bounds and the locality.
+are exchanged by Tonelli), the typical records of a side, the mass bounds (the lower one as a
+density of the law of the two records) and the locality.
 -/
 
 set_option autoImplicit false
@@ -158,17 +162,39 @@ theorem tv_compProd_le {α β : Type} [MeasurableSpace α] [MeasurableSpace β] 
 
 variable {A : Scheme}
 
-/-- The part of `SideTest` which reads the first walk only. -/
+/-- What the side test says of the first walk alone.  At an end with wall value at most `0` the walk
+stays on the ray near the end.  At an end with positive wall value it fits the label of the edge at
+the shield height and, after a prefix without wall interval, does not come back to the end
+neighbourhood: both are read off the shield, which shares its visits to that neighbourhood. -/
 def FirstTest (C : Copy A) (p : Profile) (L D : ℝ) (s : Side) : Set Curve :=
-  {c | c.Simple ∧ halfChord c ∧ ∀ e : End, e.wallValue (p.wall s) ≤ 0 →
-    let a := e.outward c
-    let Z := e.near (C.shieldHeight L D e - 40 * L)
-    a.trace ∩ Z ⊆ closure s.physicalRay ∧
-      ∃ d, d.Prefix a ∧ d.trace ⊆ closure s.physicalRay ∧ Disjoint (a.after d).trace Z}
+  {c | c.Simple ∧ halfChord c ∧
+    (∀ e : End, e.wallValue (p.wall s) ≤ 0 →
+      let a := e.outward c
+      let Z := e.near (C.shieldHeight L D e - 40 * L)
+      a.trace ∩ Z ⊆ closure s.physicalRay ∧
+        ∃ d, d.Prefix a ∧ d.trace ⊆ closure s.physicalRay ∧ Disjoint (a.after d).trace Z) ∧
+    ∀ e : End, 0 < e.wallValue (p.wall s) →
+      ((A e).edge (C.h e) s).fits e (C.shieldHeight L D e) false c ∧
+        ∃ d, d.Prefix (e.outward c) ∧ noRealInterval d s ∧
+          Disjoint ((e.outward c).after d).trace (e.near (C.shieldHeight L D e - 40 * L))}
 
 theorem sideTest_first {C : Copy A} {p : Profile} {L D : ℝ} {s : Side} {y : WalkPair}
-    (h : y ∈ SideTest C p L D s) : y.1 ∈ FirstTest C p L D s :=
-  ⟨(h.1 true).1, (h.1 true).2, fun e he => (h.2.1 e).2.1 he⟩
+    (hA : ∀ e, (A e).valid p e L) (h : y ∈ SideTest C p L D s) : y.1 ∈ FirstTest C p L D s := by
+  have s₁ : y.1.Simple := (h.1 true).1
+  have h₁ : halfChord y.1 := (h.1 true).2
+  have s₂ : (shield y).Simple := (h.1 false).1
+  have h₂ : halfChord (shield y) := (h.1 false).2
+  refine ⟨s₁, h₁, fun e he => (h.2.1 e).2.1 he, fun e he => ?_⟩
+  have se : SameEndVisits (e.near (C.shieldHeight L D e - 40 * L)) (e.outward y.1)
+      (e.outward (shield y)) := (h.2.1 e).1 he
+  have os : ∀ c : Curve, c.Simple → (e.outward c).Simple := fun c hc => by
+    cases e
+    · exact hc
+    · exact N14_1.simple_rev hc
+  refine ⟨?_, noReal_of_sameEndVisits (N10_9Fin.isOpen_near _ _) (os _ s₁) (os _ s₂) se
+    ((h.2.1 e).2.2.2 he.ne')⟩
+  have lt := (((hA e).2.1 (C.h e) s he.ne').2.2.2.2).1
+  exact fits_of_sameEndVisits lt s₁ s₂ h₁ h₂ se (h.2.2 e he.ne')
 
 /-- The record and the ends of the first walk, `y.1`. -/
 def read₁ (g : PairOfCuts) (c : Curve) : Curve × Ends :=
@@ -268,9 +294,12 @@ structure SecondFactor (C : Copy A) (p : Profile) (k L D M : ℝ) (s : Side) (G 
         (q, r) ∈ G.U (C.middle L D false x) (C.missing L D false x)
   bound : ∀ x ∈ C.mTest L D false false, ∀ q r,
     (G.Ld (((C.middle L D false x, C.missing L D false x), q), r)).real univ ≤ M
-  mass : ∀ x ∈ C.mTest L D false false,
-    ∀ z ∈ G.U (C.middle L D false x) (C.missing L D false x), x ∈ C.mTest L D false true →
-      1/M ≤ (G.Ld (((C.middle L D false x, C.missing L D false x), z.1), z.2)).real univ
+  -- the lower bound, with the ends of the first walk integrated out
+  lower : ∀ x ∈ C.mTest L D false false, x ∈ C.mTest L D false true →
+    (firstLaw C p k L D s x).map (fun c => (read₁ (C.wCut p L D s true) c).1) ⊗ₘ
+        G.B.comap (fun r => (C.middle L D false x, r)) (by fun_prop) ≤
+      ENNReal.ofReal M • ((p.sideKernel k s x).restrict (SideTest C p L D s)).map
+        (fun y => ((read₁ (C.wCut p L D s true) y.1).1, (read₂ (C.wCut p L D s false) y.2).1))
 
 /-- The first walk of one side. -/
 def FirstSideStmt : Prop :=
@@ -310,13 +339,13 @@ def SecondSideStmt : Prop :=
 
 /-! ### The two walks together -/
 
-/-- The data of a side built from those of its two walks. -/
-def sideData (G₁ : FirstData) (G₂ : SecondData) : SideData where
+/-- The data of a side built from those of its two walks; `R` cuts down the typical records. -/
+def sideData (G₁ : FirstData) (G₂ : SecondData) (R : Curve → Ends → Set WalkPair) : SideData where
   B := G₁.B ⊗ₖ G₂.B
   Ld := ((G₁.Ld.comap (fun p : (Curve × Ends) × WalkPair => (p.1, p.2.1)) (by fun_prop)) ⊗ₖ
     (G₂.Ld.comap (fun z : ((Curve × Ends) × WalkPair) × Ends =>
       ((z.1.1, (z.1.2.1, z.2)), z.1.2.2)) (by fun_prop))).map pairEnds
-  T X a := {S | S.1 ∈ G₁.T X a ∧ ∀ᵐ e ∂G₁.Ld ((X, a), S.1), ((S.1, e), S.2) ∈ G₂.U X a}
+  T X a := {S | S.1 ∈ G₁.T X a ∧ ∀ᵐ e ∂G₁.Ld ((X, a), S.1), ((S.1, e), S.2) ∈ G₂.U X a} ∩ R X a
   finB := inferInstance
   finL := Kernel.IsFiniteKernel.map _ _
 
@@ -329,8 +358,9 @@ instance (G : SecondData) (X : Curve) (a : Ends) (S : WalkPair) :
   unfold secondAt
   infer_instance
 
-theorem sideData_Ld (G₁ : FirstData) (G₂ : SecondData) (X : Curve) (a : Ends) (S : WalkPair) :
-    (sideData G₁ G₂).Ld ((X, a), S) =
+theorem sideData_Ld (G₁ : FirstData) (G₂ : SecondData) (R : Curve → Ends → Set WalkPair)
+    (X : Curve) (a : Ends) (S : WalkPair) :
+    (sideData G₁ G₂ R).Ld ((X, a), S) =
       (G₁.Ld ((X, a), S.1) ⊗ₘ secondAt G₂ X a S).map pairEnds := by
   show (Kernel.map _ pairEnds) ((X, a), S) = _
   rw [Kernel.map_apply _ pairEnds.measurable]
@@ -339,107 +369,252 @@ theorem sideData_Ld (G₁ : FirstData) (G₂ : SecondData) (X : Curve) (a : Ends
   rw [Kernel.compProd_apply hV, Measure.compProd_apply hV]
   rfl
 
-theorem sideData_typ_meas (G₁ : FirstData) (G₂ : SecondData) (X : Curve) (a : Ends)
-    (h₁ : MeasurableSet (G₁.T X a)) (h₂ : MeasurableSet (G₂.U X a)) :
-    MeasurableSet ((sideData G₁ G₂).T X a) := by
-  refine (h₁.preimage measurable_fst).inter ?_
+theorem sideData_B (G₁ : FirstData) (G₂ : SecondData) (R : Curve → Ends → Set WalkPair)
+    (X : Curve) :
+    (sideData G₁ G₂ R).B X = G₁.B X ⊗ₘ G₂.B.comap (fun r => (X, r)) (by fun_prop) := by
+  ext V hV
+  show (G₁.B ⊗ₖ G₂.B) X V = _
+  rw [Kernel.compProd_apply hV, Measure.compProd_apply hV]
+  rfl
+
+theorem sideData_typ_meas (G₁ : FirstData) (G₂ : SecondData) (R : Curve → Ends → Set WalkPair)
+    (X : Curve) (a : Ends) (h₁ : MeasurableSet (G₁.T X a)) (h₂ : MeasurableSet (G₂.U X a))
+    (h₃ : MeasurableSet (R X a)) : MeasurableSet ((sideData G₁ G₂ R).T X a) := by
+  refine ((h₁.preimage measurable_fst).inter ?_).inter h₃
   have m : MeasurableSet {w : WalkPair × Ends | ((w.1.1, w.2), w.1.2) ∈ G₂.U X a}ᶜ :=
     (h₂.preimage (f := fun w : WalkPair × Ends => ((w.1.1, w.2), w.1.2)) (by fun_prop)).compl
   have h := Kernel.measurable_kernel_prodMk_left
     (κ := G₁.Ld.comap (fun S : WalkPair => ((X, a), S.1)) (by fun_prop)) m
   exact h (measurableSet_singleton 0)
 
-theorem side_factor {C : Copy A} {p : Profile} {k L D M₁ M₂ : ℝ} {s : Side} {G₁ : FirstData}
-    {G₂ : SecondData} (hA : ∀ e, (A e).valid p e L) (_ : 1 ≤ M₁) (h2 : 1 ≤ M₂)
+/-- The factorization of the law of a side. -/
+theorem side_law {C : Copy A} {p : Profile} {k L D M₁ M₂ : ℝ} {s : Side} {G₁ : FirstData}
+    {G₂ : SecondData} (R : Curve → Ends → Set WalkPair) (hA : ∀ e, (A e).valid p e L)
     (fin : ∀ x ∈ C.mTest L D false false, IsFiniteMeasure (p.sideKernel k s x))
     (f : FirstFactor C p k L D M₁ s G₁) (g : SecondFactor C p k L D M₂ s G₂) :
-    SideFactor C p k L D (M₁ * M₂) s (sideData G₁ G₂) := by
+    ∀ x ∈ C.mTest L D false false,
+      (((p.sideKernel k s x).restrict (SideTest C p L D s)).map (sideRec C p L D s) =
+        (sideData G₁ G₂ R).B (C.middle L D false x) ⊗ₘ (sideData G₁ G₂ R).Ld.comap
+          (fun S => ((C.middle L D false x, C.missing L D false x), S)) (by fun_prop)) ∧
+      ((((p.sideKernel k s x).restrict (SideTest C p L D s)).map (sideRec C p L D s)).map Prod.fst =
+        ((p.sideKernel k s x).restrict (SideTest C p L D s)).map
+          (fun y => ((read₁ (C.wCut p L D s true) y.1).1,
+            (read₂ (C.wCut p L D s false) y.2).1))) := by
+  intro x hx
   have c1 : ∀ e, IsClosed (C.wCut p L D s true e) := wCut_closed hA C s true
   have c2 : ∀ e, IsClosed (C.wCut p L D s false e) := wCut_closed hA C s false
   have m1 := measurable_read₁ _ c1
   have m2 := measurable_read₂ _ c2
-  refine ⟨fun x hx => ?_, fun x hx => sideData_typ_meas _ _ _ _ (f.typ_meas x hx) (g.typ_meas x hx),
-    fun x hx => ?_, fun x hx S hS => ?_⟩
-  · have := fin x hx
-    set X := C.middle L D false x with hX
-    set a := C.missing L D false x with ha
-    set L₂ : Kernel ((Curve × Ends) × Curve) Ends :=
-      G₂.Ld.comap (fun z : (Curve × Ends) × Curve => (((X, a), z.1), z.2)) (by fun_prop) with hL₂
-    set B₂ : Kernel Curve Curve := G₂.B.comap (fun r => (X, r)) (by fun_prop) with hB₂
-    set Ψ : WalkPair → Curve × (Curve × Ends) :=
-      fun y => (y.1, read₂ (C.wCut p L D s false) y.2) with hΨ
-    set Φ : Curve × (Curve × Ends) → WalkPair × (Ends × Ends) := fun z =>
-      (((read₁ (C.wCut p L D s true) z.1).1, z.2.1), ((read₁ (C.wCut p L D s true) z.1).2, z.2.2))
-      with hΦ
-    have mΨ : Measurable Ψ := measurable_fst.prodMk (m2.comp measurable_snd)
-    have mΦ : Measurable Φ := ((m1.comp measurable_fst).fst.prodMk measurable_snd.fst).prodMk
-      ((m1.comp measurable_fst).snd.prodMk measurable_snd.snd)
-    have mp : Measurable (Prod.map (id : WalkPair → WalkPair) pairEnds) :=
-      measurable_id.prodMap pairEnds.measurable
-    have hS : MeasurableSet {y : WalkPair | (sideArc y true).Simple ∧ (sideArc y false).Simple} :=
-      (N4_5I.measurableSet_simple.preimage (measurable_sideArc true)).inter
-        (N4_5I.measurableSet_simple.preimage (measurable_sideArc false))
-    have hsub : SideTest C p L D s ⊆ {y | (sideArc y true).Simple ∧ (sideArc y false).Simple} :=
-      fun y hy => ⟨(hy.1 true).1, (hy.1 false).1⟩
-    have ae : sideRec C p L D s =ᵐ[(p.sideKernel k s x).restrict (SideTest C p L D s)]
-        Prod.map id pairEnds ∘ Φ ∘ Ψ := by
-      refine ae_mono (Measure.restrict_mono hsub le_rfl) (ae_restrict_of_forall_mem hS fun y hy => ?_)
-      have h1 : y.1.Simple := hy.1
-      have h2 : y.2.rev.Simple := hy.2
-      refine Prod.ext (Prod.ext ?_ (congrArg Curve.rev ?_)) (funext fun i => funext fun e => ?_)
-      · exact (N14_1.centralRecordRead_eq _ h1).symm
-      · exact (N14_1.centralRecordRead_eq _ h2).symm
-      · cases i
-        · exact (N14_1.cutToRead_eq e _ h2).symm
-        · exact (N14_1.cutToRead_eq e _ h1).symm
-    have law2 : ((p.sideKernel k s x).restrict (SideTest C p L D s)).map Ψ =
-        firstLaw C p k L D s x ⊗ₘ ((B₂.comap Prod.fst measurable_fst) ⊗ₖ L₂).comap
-          (read₁ (C.wCut p L D s true)) m1 := g.law x hx m1
-    have law1 : (firstLaw C p k L D s x).map (read₁ (C.wCut p L D s true)) =
-        G₁.B X ⊗ₘ G₁.Ld.comap (fun r => ((X, a), r)) (by fun_prop) := f.law x hx
-    rw [Measure.map_congr ae, ← Measure.map_map mp (mΦ.comp mΨ), ← Measure.map_map mΦ mΨ, law2,
-      glue_law _ _ m1 _ _ law1, ← Measure.compProd_map pairEnds.measurable]
-    have eB : (sideData G₁ G₂).B X = G₁.B X ⊗ₘ B₂ := by
-      ext V hV
-      show (G₁.B ⊗ₖ G₂.B) X V = _
-      rw [Kernel.compProd_apply hV, Measure.compProd_apply hV]
-      rfl
-    rw [eB]
-    congr 1
-    ext1 S
-    show _ = (sideData G₁ G₂).Ld ((X, a), S)
-    rw [sideData_Ld, Kernel.map_apply _ pairEnds.measurable]
-    congr 1
-    ext V hV
-    rw [Kernel.compProd_apply hV, Measure.compProd_apply hV]
+  have := fin x hx
+  set X := C.middle L D false x with hX
+  set a := C.missing L D false x with ha
+  set L₂ : Kernel ((Curve × Ends) × Curve) Ends :=
+    G₂.Ld.comap (fun z : (Curve × Ends) × Curve => (((X, a), z.1), z.2)) (by fun_prop) with hL₂
+  set B₂ : Kernel Curve Curve := G₂.B.comap (fun r => (X, r)) (by fun_prop) with hB₂
+  set Ψ : WalkPair → Curve × (Curve × Ends) :=
+    fun y => (y.1, read₂ (C.wCut p L D s false) y.2) with hΨ
+  set Φ : Curve × (Curve × Ends) → WalkPair × (Ends × Ends) := fun z =>
+    (((read₁ (C.wCut p L D s true) z.1).1, z.2.1), ((read₁ (C.wCut p L D s true) z.1).2, z.2.2))
+    with hΦ
+  have mΨ : Measurable Ψ := measurable_fst.prodMk (m2.comp measurable_snd)
+  have mΦ : Measurable Φ := ((m1.comp measurable_fst).fst.prodMk measurable_snd.fst).prodMk
+    ((m1.comp measurable_fst).snd.prodMk measurable_snd.snd)
+  have mp : Measurable (Prod.map (id : WalkPair → WalkPair) pairEnds) :=
+    measurable_id.prodMap pairEnds.measurable
+  have hS : MeasurableSet {y : WalkPair | (sideArc y true).Simple ∧ (sideArc y false).Simple} :=
+    (N4_5I.measurableSet_simple.preimage (measurable_sideArc true)).inter
+      (N4_5I.measurableSet_simple.preimage (measurable_sideArc false))
+  have hsub : SideTest C p L D s ⊆ {y | (sideArc y true).Simple ∧ (sideArc y false).Simple} :=
+    fun y hy => ⟨(hy.1 true).1, (hy.1 false).1⟩
+  have ae : sideRec C p L D s =ᵐ[(p.sideKernel k s x).restrict (SideTest C p L D s)]
+      Prod.map id pairEnds ∘ Φ ∘ Ψ := by
+    refine ae_mono (Measure.restrict_mono hsub le_rfl) (ae_restrict_of_forall_mem hS fun y hy => ?_)
+    have h1 : y.1.Simple := hy.1
+    have h2 : y.2.rev.Simple := hy.2
+    refine Prod.ext (Prod.ext ?_ (congrArg Curve.rev ?_)) (funext fun i => funext fun e => ?_)
+    · exact (N14_1.centralRecordRead_eq _ h1).symm
+    · exact (N14_1.centralRecordRead_eq _ h2).symm
+    · cases i
+      · exact (N14_1.cutToRead_eq e _ h2).symm
+      · exact (N14_1.cutToRead_eq e _ h1).symm
+  constructor
+  swap
+  · rw [Measure.map_congr ae, Measure.map_map measurable_fst (mp.comp (mΦ.comp mΨ))]
     rfl
+  have law2 : ((p.sideKernel k s x).restrict (SideTest C p L D s)).map Ψ =
+      firstLaw C p k L D s x ⊗ₘ ((B₂.comap Prod.fst measurable_fst) ⊗ₖ L₂).comap
+        (read₁ (C.wCut p L D s true)) m1 := g.law x hx m1
+  have law1 : (firstLaw C p k L D s x).map (read₁ (C.wCut p L D s true)) =
+      G₁.B X ⊗ₘ G₁.Ld.comap (fun r => ((X, a), r)) (by fun_prop) := f.law x hx
+  rw [Measure.map_congr ae, ← Measure.map_map mp (mΦ.comp mΨ), ← Measure.map_map mΦ mΨ, law2,
+    glue_law _ _ m1 _ _ law1, ← Measure.compProd_map pairEnds.measurable, sideData_B]
+  congr 1
+  ext1 S
+  show _ = (sideData G₁ G₂ R).Ld ((X, a), S)
+  rw [sideData_Ld, Kernel.map_apply _ pairEnds.measurable]
+  congr 1
+  ext V hV
+  rw [Kernel.compProd_apply hV, Measure.compProd_apply hV]
+  rfl
+
+/-- The density of the first marginal of a composed measure. -/
+theorem map_fst_compProd_apply {α β : Type} [MeasurableSpace α] [MeasurableSpace β]
+    (μ : Measure α) [SFinite μ] (κ : Kernel α β) [IsSFiniteKernel κ] {V : Set α}
+    (hV : MeasurableSet V) : (μ ⊗ₘ κ).map Prod.fst V = ∫⁻ a in V, κ a univ ∂μ := by
+  rw [Measure.map_apply measurable_fst hV, ← prod_univ, Measure.compProd_apply_prod hV
+    MeasurableSet.univ]
+
+/-- The typical records of a side are cut down, for a middle with room, to those whose ends have
+mass at least `1/M`. -/
+def roomSet (C : Copy A) (L D M : ℝ) (G : SideData) (X : Curve) (a : Ends) : Set WalkPair :=
+  {S | (∃ x, x ∈ C.mTest L D false false ∧ x ∈ C.mTest L D false true ∧
+      C.middle L D false x = X ∧ C.missing L D false x = a) →
+    ENNReal.ofReal (1/M) ≤ G.Ld ((X, a), S) univ}
+
+theorem roomSet_meas (C : Copy A) (L D M : ℝ) (G : SideData) (X : Curve) (a : Ends) :
+    MeasurableSet (roomSet C L D M G X a) := by
+  unfold roomSet
+  by_cases h : ∃ x, x ∈ C.mTest L D false false ∧ x ∈ C.mTest L D false true ∧
+      C.middle L D false x = X ∧ C.missing L D false x = a
+  · simp only [h, true_implies]
+    exact measurableSet_le measurable_const
+      ((Kernel.measurable_coe G.Ld MeasurableSet.univ).comp (by fun_prop))
+  · simp only [h, false_implies, setOf_true, MeasurableSet.univ]
+
+/-- The data of a side with the typical records used below. -/
+def sideData' (C : Copy A) (L D M : ℝ) (G₁ : FirstData) (G₂ : SecondData) : SideData :=
+  sideData G₁ G₂ (roomSet C L D M (sideData G₁ G₂ fun _ _ => univ))
+
+theorem side_factor {C : Copy A} {p : Profile} {k L D M₁ M₂ : ℝ} {s : Side} {G₁ : FirstData}
+    {G₂ : SecondData} (hA : ∀ e, (A e).valid p e L) (h1 : 1 ≤ M₁) (h2 : 1 ≤ M₂)
+    (fin : ∀ x ∈ C.mTest L D false false, IsFiniteMeasure (p.sideKernel k s x))
+    (f : FirstFactor C p k L D M₁ s G₁) (g : SecondFactor C p k L D M₂ s G₂) :
+    SideFactor C p k L D (2 * M₁ * M₂) s (sideData' C L D (2 * M₁ * M₂) G₁ G₂) := by
+  set M := 2 * M₁ * M₂ with hM
+  have M0 : 0 < M := by positivity
+  set R := roomSet (A := A) C L D M (sideData G₁ G₂ fun _ _ => univ) with hR
+  have eq : sideData' C L D M G₁ G₂ = sideData G₁ G₂ R := rfl
+  rw [eq]
+  have law := side_law R hA fin f g
+  have tm : ∀ x ∈ C.mTest L D false false, MeasurableSet ((sideData G₁ G₂ R).T
+      (C.middle L D false x) (C.missing L D false x)) := fun x hx =>
+    sideData_typ_meas _ _ _ _ _ (f.typ_meas x hx) (g.typ_meas x hx) (roomSet_meas _ _ _ _ _ _ _)
+  refine ⟨fun x hx => (law x hx).1, tm, fun x hx => ?_, fun x hx S hS => ?_⟩
   · set X := C.middle L D false x with hX
     set a := C.missing L D false x with ha
-    have eB : (sideData G₁ G₂).B X =
-        G₁.B X ⊗ₘ G₂.B.comap (fun r => (X, r)) (by fun_prop) := by
-      ext V hV
-      show (G₁.B ⊗ₖ G₂.B) X V = _
-      rw [Kernel.compProd_apply hV, Measure.compProd_apply hV]
-      rfl
-    have hT := sideData_typ_meas G₁ G₂ X a (f.typ_meas x hx) (g.typ_meas x hx)
-    rw [eB]
-    refine (Measure.ae_compProd_iff hT).2 ?_
-    have q := g.typ x hx
-    rw [f.law x hx] at q
-    have q' := Measure.ae_ae_of_ae_compProd q
-    filter_upwards [f.typ x hx, q'] with r hr hq
-    have m : MeasurableSet {w : Ends × Curve | ((r, w.1), w.2) ∈ G₂.U X a} :=
-      (g.typ_meas x hx).preimage (f := fun w : Ends × Curve => ((r, w.1), w.2)) (by fun_prop)
-    have sw := (Measure.ae_ae_comm (μ := G₁.Ld ((X, a), r)) (ν := G₂.B (X, r))
-      (p := fun e r₂ => ((r, e), r₂) ∈ G₂.U X a) m).1 hq
-    filter_upwards [sw] with r₂ h₂
-    exact ⟨hr, h₂⟩
+    set B₂ : Kernel Curve Curve := G₂.B.comap (fun r => (X, r)) (by fun_prop) with hB₂
+    have eB : (sideData G₁ G₂ R).B X = G₁.B X ⊗ₘ B₂ := sideData_B _ _ _ _
+    have base : ∀ᵐ S ∂(sideData G₁ G₂ R).B X, S.1 ∈ G₁.T X a ∧
+        ∀ᵐ e ∂G₁.Ld ((X, a), S.1), ((S.1, e), S.2) ∈ G₂.U X a := by
+      have hT := sideData_typ_meas G₁ G₂ (fun _ _ => univ) X a (f.typ_meas x hx)
+        (g.typ_meas x hx) MeasurableSet.univ
+      have h : ∀ᵐ S ∂(sideData G₁ G₂ R).B X,
+          S ∈ (sideData G₁ G₂ fun _ _ => univ).T X a := by
+        rw [eB]
+        refine (Measure.ae_compProd_iff hT).2 ?_
+        have q := g.typ x hx
+        rw [f.law x hx] at q
+        have q' := Measure.ae_ae_of_ae_compProd q
+        filter_upwards [f.typ x hx, q'] with r hr hq
+        have m : MeasurableSet {w : Ends × Curve | ((r, w.1), w.2) ∈ G₂.U X a} :=
+          (g.typ_meas x hx).preimage (f := fun w : Ends × Curve => ((r, w.1), w.2)) (by fun_prop)
+        have sw := (Measure.ae_ae_comm (μ := G₁.Ld ((X, a), r)) (ν := G₂.B (X, r))
+          (p := fun e r₂ => ((r, e), r₂) ∈ G₂.U X a) m).1 hq
+        filter_upwards [sw] with r₂ h₂
+        exact ⟨⟨hr, h₂⟩, mem_univ _⟩
+      exact h.mono fun S hS => hS.1
+    have room : ∀ᵐ S ∂(sideData G₁ G₂ R).B X, S ∈ R X a := by
+      by_cases hP : ∃ x', x' ∈ C.mTest L D false false ∧ x' ∈ C.mTest L D false true ∧
+          C.middle L D false x' = X ∧ C.missing L D false x' = a
+      swap
+      · exact Eventually.of_forall fun S hS => (hP hS).elim
+      obtain ⟨y, hy, hy', eX, ea⟩ := hP
+      have := fin y hy
+      set m : WalkPair → ℝ≥0∞ := fun S => (sideData G₁ G₂ R).Ld ((X, a), S) univ with hm
+      have mm : Measurable m :=
+        (Kernel.measurable_coe _ MeasurableSet.univ).comp (by fun_prop)
+      set V : Set WalkPair := {S | m S < ENNReal.ofReal (1/M)} with hV
+      have mV : MeasurableSet V := measurableSet_lt mm measurable_const
+      -- the law of the two records, as a density of the reference law
+      have rho : ((p.sideKernel k s y).restrict (SideTest C p L D s)).map
+          (fun y => ((read₁ (C.wCut p L D s true) y.1).1,
+            (read₂ (C.wCut p L D s false) y.2).1)) V =
+          ∫⁻ S in V, m S ∂(sideData G₁ G₂ R).B X := by
+        rw [← (law y hy).2, (law y hy).1, eX, ea, map_fst_compProd_apply _ _ mV]
+        rfl
+      have mu : (firstLaw C p k L D s y).map (fun c => (read₁ (C.wCut p L D s true) c).1) =
+          (G₁.B X ⊗ₘ G₁.Ld.comap (fun r => ((X, a), r)) (by fun_prop)).map Prod.fst := by
+        have h := f.law y hy
+        rw [eX, ea] at h
+        rw [← h, Measure.map_map measurable_fst
+          (measurable_read₁ _ (wCut_closed hA C s true))]
+        rfl
+      set n : Curve → ℝ≥0∞ := fun r => G₁.Ld ((X, a), r) univ with hn
+      have mn : Measurable n :=
+        (Kernel.measurable_coe _ MeasurableSet.univ).comp (by fun_prop)
+      have ref : ((firstLaw C p k L D s y).map (fun c => (read₁ (C.wCut p L D s true) c).1) ⊗ₘ
+          B₂) V = ∫⁻ S in V, n S.1 ∂(sideData G₁ G₂ R).B X := by
+        have e1 : (firstLaw C p k L D s y).map (fun c => (read₁ (C.wCut p L D s true) c).1) =
+            (G₁.B X).withDensity n := by
+          rw [mu]
+          ext W hW
+          rw [map_fst_compProd_apply _ _ hW, withDensity_apply _ hW]
+          rfl
+        have hB : Measurable fun r => B₂ r (Prod.mk r ⁻¹' V) :=
+          Kernel.measurable_kernel_prodMk_left mV
+        rw [e1, Measure.compProd_apply mV, lintegral_withDensity_eq_lintegral_mul _ mn hB, eB,
+          ← lintegral_indicator mV, Measure.lintegral_compProd
+            ((show Measurable (fun S : WalkPair => n S.1) from mn.comp measurable_fst).indicator
+              mV)]
+        refine lintegral_congr fun r => ?_
+        have e2 : (fun r₂ => V.indicator (fun S => n S.1) (r, r₂)) =
+            (Prod.mk r ⁻¹' V).indicator (fun _ => n r) := by
+          funext r₂
+          by_cases h : (r, r₂) ∈ V <;> simp [h]
+        rw [Pi.mul_apply, e2, lintegral_indicator_const (measurable_prodMk_left mV)]
+      have low := g.lower y hy hy' V
+      rw [eX, Measure.smul_apply, smul_eq_mul, rho, ref] at low
+      have big : ENNReal.ofReal (1/M₁) * (sideData G₁ G₂ R).B X V ≤
+          ∫⁻ S in V, n S.1 ∂(sideData G₁ G₂ R).B X := by
+        rw [← setLIntegral_const]
+        refine lintegral_mono_ae (ae_restrict_of_ae ?_)
+        have h1a : ∀ᵐ r ∂G₁.B X, ENNReal.ofReal (1/M₁) ≤ n r := by
+          have h := f.typ y hy
+          rw [eX, ea] at h
+          filter_upwards [h] with r hr
+          have h' := f.mass y hy r (by rwa [eX, ea])
+          rw [eX, ea] at h'
+          exact ENNReal.ofReal_le_of_le_toReal (h'.2 hy')
+        rw [eB]
+        exact (Measure.ae_compProd_iff (measurableSet_le measurable_const
+          (mn.comp measurable_fst))).2 (h1a.mono fun r hr => Eventually.of_forall fun _ => hr)
+      have small : ∫⁻ S in V, m S ∂(sideData G₁ G₂ R).B X ≤
+          ENNReal.ofReal (1/M) * (sideData G₁ G₂ R).B X V := by
+        rw [← setLIntegral_const]
+        exact setLIntegral_mono measurable_const fun S hS => le_of_lt hS
+      have chain := big.trans (low.trans (mul_le_mul_right small (ENNReal.ofReal M₂)))
+      have half : ENNReal.ofReal M₂ * ENNReal.ofReal (1/M) = ENNReal.ofReal (1/(2*M₁)) := by
+        rw [← ENNReal.ofReal_mul (by linarith)]
+        congr 1
+        rw [hM]
+        field_simp
+      rw [← mul_assoc, half] at chain
+      have null : (sideData G₁ G₂ R).B X V = 0 := by
+        by_contra h0
+        have lt : ENNReal.ofReal (1/(2*M₁)) < ENNReal.ofReal (1/M₁) :=
+          (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2
+            (one_div_lt_one_div_of_lt (by linarith) (by linarith))
+        exact absurd chain (not_le.2 (ENNReal.mul_lt_mul_left h0 (measure_ne_top _ _) lt))
+      have ae : ∀ᵐ S ∂(sideData G₁ G₂ R).B X, S ∉ V := measure_eq_zero_iff_ae_notMem.1 null
+      filter_upwards [ae] with S hS _
+      exact not_lt.1 hS
+    exact (base.and room).mono fun S h => ⟨h.1, h.2⟩
   · intro μ
     set X := C.middle L D false x with hX
     set a := C.missing L D false x with ha
     have hμ : μ = (G₁.Ld ((X, a), S.1) ⊗ₘ secondAt G₂ X a S).map pairEnds :=
-      sideData_Ld G₁ G₂ X a S
-    have f1 := f.mass x hx S.1 hS.1
+      sideData_Ld G₁ G₂ R X a S
+    have f1 := f.mass x hx S.1 hS.1.1
     have val : μ.real univ = ∫ e, (secondAt G₂ X a S e).real univ ∂G₁.Ld ((X, a), S.1) := by
       rw [hμ, measureReal_def, Measure.map_apply pairEnds.measurable MeasurableSet.univ,
         preimage_univ, Measure.compProd_apply MeasurableSet.univ]
@@ -457,16 +632,17 @@ theorem side_factor {C : Copy A} {p : Profile} {k L D M₁ M₂ : ℝ} {s : Side
     · rw [val]
       refine (integral_mono int (integrable_const M₂) fun e => g.bound x hx _ _).trans ?_
       rw [integral_const, smul_eq_mul]
-      exact mul_le_mul_of_nonneg_right f1.1 (by linarith)
-    · rw [val]
-      have low : ∫ _ : Ends, 1/M₂ ∂G₁.Ld ((X, a), S.1) ≤
-          ∫ e, (secondAt G₂ X a S e).real univ ∂G₁.Ld ((X, a), S.1) := by
-        refine integral_mono_ae (integrable_const _) int ?_
-        filter_upwards [hS.2] with e he
-        exact g.mass x hx _ he hx'
-      refine le_trans ?_ low
-      rw [integral_const, smul_eq_mul, ← one_div_mul_one_div]
-      exact mul_le_mul_of_nonneg_right (f1.2 hx') (by positivity)
+      refine (mul_le_mul_of_nonneg_right f1.1 (by linarith)).trans ?_
+      rw [hM]
+      nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ M₁) (by linarith : (0:ℝ) ≤ M₂)]
+    · have h : ENNReal.ofReal (1/M) ≤ (sideData G₁ G₂ fun _ _ => univ).Ld ((X, a), S) univ :=
+        hS.2 ⟨x, hx, hx', hX.symm, ha.symm⟩
+      have e : (sideData G₁ G₂ fun _ _ => univ).Ld ((X, a), S) = μ := rfl
+      rw [e] at h
+      have : IsFiniteMeasure μ := by
+        rw [hμ]
+        infer_instance
+      exact (ENNReal.ofReal_le_iff_le_toReal (measure_ne_top _ _)).1 h
 
 /-- The law of one side from the laws of its two walks. -/
 theorem side_of (hfirst : FirstSideStmt) (hsecond : SecondSideStmt) : SideStmt := by
@@ -475,11 +651,15 @@ theorem side_of (hfirst : FirstSideStmt) (hsecond : SecondSideStmt) : SideStmt :
     eventually_gt_atTop (0 : ℝ)] with L hF hS hL0 A hA
   obtain ⟨M₁, D₁, G₁, hM₁, hD₁, f, floc⟩ := hF A hA
   obtain ⟨M₂, D₂, G₂, hM₂, -, g, gloc⟩ := hS A hA
-  set M := M₁ * M₂ with hM
-  have M0 : 0 < M := mul_pos (by linarith) (by linarith)
-  have hM1 : M₁ ≤ M := le_mul_of_one_le_right (by linarith) hM₂
-  have hM2 : M₂ ≤ M := le_mul_of_one_le_left (by linarith) hM₁
-  refine ⟨M, max D₁ D₂, fun C D s => sideData (G₁ C D s) (G₂ C D s),
+  set M := 2 * M₁ * M₂ with hM
+  have M0 : 0 < M := by positivity
+  have hM1 : M₁ ≤ M := by
+    rw [hM]
+    nlinarith
+  have hM2 : M₂ ≤ M := by
+    rw [hM]
+    nlinarith
+  refine ⟨M, max D₁ D₂, fun C D s => sideData' C L D M (G₁ C D s) (G₂ C D s),
     le_trans hM₁ hM1, lt_of_lt_of_le hD₁ (le_max_left _ _), ?_, ?_⟩
   · intro C hC D hD hc s
     have fin : ∀ x ∈ C.mTest L D false false, IsFiniteMeasure (p.sideKernel k s x) := by
@@ -505,17 +685,18 @@ theorem side_of (hfirst : FirstSideStmt) (hsecond : SecondSideStmt) : SideStmt :
     set a := C.missing L D false x with ha
     set y := WalkSide s z.1 with hy
     set w := WalkSide s t.1 with hw
+    unfold sideData'
     rw [sideData_Ld, sideData_Ld]
     refine lt_of_le_of_lt (tv_map_le pairEnds _ _) ?_
     have m : MeasurableSet {e : Ends | ((w.1, e), w.2) ∈ (G₂ C D s).U X a} :=
       (gg.typ_meas x hx).preimage (f := fun e : Ends => ((w.1, e), w.2)) (by fun_prop)
     have bound := tv_compProd_le ((G₁ C D s).Ld ((X, a), y.1)) ((G₁ C D s).Ld ((X, a), w.1))
       (secondAt (G₂ C D s) X a y) (secondAt (G₂ C D s) X a w) M0.le δ0.le
-      ((ff.mass x hx _ hz.1).1.trans hM1) (fun e => (gg.bound x hx _ _).trans hM2)
-      (fun e => (gg.bound x hx _ _).trans hM2) m hz.2 ht.2 fun e he he' =>
+      ((ff.mass x hx _ hz.1.1).1.trans hM1) (fun e => (gg.bound x hx _ _).trans hM2)
+      (fun e => (gg.bound x hx _ _).trans hM2) m hz.1.2 ht.1.2 fun e he he' =>
         (hg C hC D ((le_max_right _ _).trans hD) hc x hx z t s e he he' hm).le
     have small : tv ((G₁ C D s).Ld ((X, a), y.1)) ((G₁ C D s).Ld ((X, a), w.1)) < δ :=
-      hf C hC D ((le_max_left _ _).trans hD) hc x hx z t s hz.1 ht.1 hm
+      hf C hC D ((le_max_left _ _).trans hD) hc x hx z t s hz.1.1 ht.1.1 hm
     have key : M * δ + 2 * M * δ < ε := by
       have : M * δ = ε / 4 := by
         rw [hδ]
