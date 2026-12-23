@@ -242,9 +242,9 @@ theorem run_cont (c : Curve) : ContinuousOn c.run I₁ := by
   rw [e]
   exact c.rep.continuous
 
-/-- **The reference line.** `a` is the ray of the stub, `T` its time, `G` the exterior chart of the stub read on the
-strip, `Lp` the chart of the cut, `b r` the ray of the stub continued by the radial path `r`. -/
-theorem ref_curve_of {P : Measure Radial} {a : PlaneRay} (ha : a.generated) {T m x y0 : ℝ} (hx : x ∈ Ioo 0 m)
+/-- The curve of `ref_curve_of`, chosen from the radial path alone: it continues every generated ray of the stub which
+is driven by that path. -/
+theorem ref_curve_path {P : Measure Radial} {a : PlaneRay} (ha : a.generated) {T m x y0 : ℝ} (hx : x ∈ Ioo 0 m)
     {S : Set ℂ} (hS : S = {w : ℂ | w.re ∈ Ioo 0 m}) {G : ℂ → ℂ} {α : ℝ → ℝ} {arg : ℂ → ℝ}
     (hd : DifferentiableOn ℂ G S) (h1 : ∀ w ∈ S, ‖G w‖ < 1) (hper : ∀ w ∈ S, G (w + (2 * π : ℝ) * I) = G w)
     (hinj : ∀ w ∈ S, ∀ w' ∈ S, G w = G w' → ∃ j : ℤ, w' = w + (j * (2 * π) : ℝ) * I)
@@ -256,20 +256,23 @@ theorem ref_curve_of {P : Measure Radial} {a : PlaneRay} (ha : a.generated) {T m
     (hmod : ∀ y : ℝ, Tendsto (fun w => ‖G w‖) (𝓝[S] ((y : ℂ) * I)) (𝓝 1))
     {Lp : ℂ → Sph} (hLc : ContinuousOn Lp {w : ℂ | w.re ∈ Icc 0 m})
     (hLd : ∀ w ∈ S, Lp w ∈ a.domain T) (hLG : ∀ w ∈ S, G w = value (a.j T (Lp w)))
-    {b : Radial → PlaneRay}
-    (hb : ∀ᵐ r ∂P, (b r).generated ∧ (∀ t ≤ T, (b r).η t = a.η t) ∧ ((b r).inward T).W = r.W)
     (htip : ∀ᵐ r ∂P, AllGen r.W ∧ Continuous (radialCoverTip r.W) ∧ Function.Injective (radialCoverTip r.W) ∧
       (∀ t : ℝ≥0, Complex.exp (I * radialCoverTip r.W t) = radialTip r.W t) ∧
       Tendsto (radialTip r.W) atTop (𝓝 0) ∧ r.W 0 = α y0) :
     ∃ Gc : Radial → Curve, Measurable Gc ∧ ∀ᵐ r ∂P, (Gc r).Simple ∧ (Gc r).start = pt (y0 * I) ∧
       (Gc r).finish ∈ pt '' S ∧ (Gc r).trace ⊆ pt '' S ∪ pt '' {z : ℂ | z.re = 0} ∧
       (Gc r).finish ∈ pt '' {z : ℂ | z.re = x} ∧ (Gc r).firstTime (pt '' {z : ℂ | z.re = x}) = 1 ∧
-      (∃ t > T, (a.prefixTo T).join ((Gc r).map (Lp ∘ value)) = (b r).prefixTo t) ∧
+      (∀ b : PlaneRay, b.generated → (∀ t ≤ T, b.η t = a.η t) → (b.inward T).W = r.W →
+        ∃ t > T, (a.prefixTo T).join ((Gc r).map (Lp ∘ value)) = b.prefixTo t) ∧
       ∃ τ : ℝ≥0, 0 < τ ∧ ∃ Pt : ℝ≥0 → ℂ, ContinuousOn Pt (Icc 0 τ) ∧ InjOn Pt (Icc 0 τ) ∧
         (∀ u ≤ τ, (Pt u).re ∈ Icc 0 x ∧
           (0 < (Pt u).re → Pt u ∈ S ∧ G (Pt u) = radialTip r.W u ∧ arg (Pt u) = (radialCoverTip r.W u).re) ∧
           ((Pt u).re = 0 → (radialCoverTip r.W u).im = 0 ∧ α (Pt u).im = (radialCoverTip r.W u).re)) ∧
-        Gc r = Curve.ofFun fun s => pt (Pt (s.toNNReal * τ)) := by
+        Gc r = Curve.ofFun (fun s => pt (Pt (s.toNNReal * τ))) ∧
+        ∀ b : PlaneRay, b.generated → (∀ t ≤ T, b.η t = a.η t) → (b.inward T).W = r.W →
+          ∀ u : ℝ≥0, 0 < u → u ≤ τ →
+            (a.prefixTo T).join ((Curve.ofFun fun s => pt (Pt (s.toNNReal * u))).map (Lp ∘ value)) =
+              b.prefixTo (T + u) := by
   classical
   obtain ⟨N, Φ, C, δ, hNc, hΦc, hΦinj, hδ, hnear, hNp, hNo, hNα, hNi⟩ := N79_1Inverse.strip_inverse hx hS
     hd h1 hper hinj himg hcpt hα hanti hαper harg hargOf hlim hmod
@@ -364,11 +367,10 @@ theorem ref_curve_of {P : Measure Radial} {a : PlaneRay} (ha : a.generated) {T m
     refine (CurveBorel.continuous_ofRaw.measurable.comp_aemeasurable hfm).congr ?_
     exact Eventually.of_forall fun r => rfl
   refine ⟨hHm.mk H, hHm.measurable_mk, ?_⟩
-  filter_upwards [hHm.ae_eq_mk, htip, good, hb] with r hHr hr hg hbr
+  filter_upwards [hHm.ae_eq_mk, htip, good] with r hHr hr hg
   rw [← hHr]
   obtain ⟨hA, hc, hi, he, h0, hw⟩ := hr
   obtain ⟨hτ0, hτN, hτx, hτlt⟩ := hg
-  obtain ⟨hbg, hbη, hbW⟩ := hbr
   have hFcr := hFc r hc ⟨hτ0, hτN, hτx, hτlt⟩
   have hsN : ∀ s ∈ I₁, L r (s.toNNReal * τ r) ∈ N := fun s hs => hτN _ (hmul r s hs)
   have hFi : InjOn (F r) I₁ := by
@@ -389,6 +391,292 @@ theorem ref_curve_of {P : Measure Radial} {a : PlaneRay} (ha : a.generated) {T m
   have hend : Φ (L r (τ r)) ∈ S := by
     rw [hS]
     exact ⟨hτx ▸ hx.1, hτx ▸ hxm⟩
+  have key : ∀ br : PlaneRay, br.generated → (∀ t ≤ T, br.η t = a.η t) → (br.inward T).W = r.W →
+      ∀ u : ℝ≥0, 0 < u → u ≤ τ r →
+        (a.prefixTo T).join ((Curve.ofFun fun s => pt (Φ (L r (s.toNNReal * u)))).map (Lp ∘ value)) =
+          br.prefixTo (T + u) := by
+    -- the continuation: the glued ray reads the radial tip through the chart of the stub
+    intro br hbg hbη hbW u hu0 huτ
+    have huN : ∀ s ∈ I₁, L r (s.toNNReal * u) ∈ N := fun s hs =>
+      hτN _ ((mul_le_of_le_one_left zero_le (Real.toNNReal_le_one.2 hs.2)).trans huτ)
+    set Fu : ℝ → Sph := fun s => pt (Φ (L r (s.toNNReal * u))) with hFu
+    have hFuc : ContinuousOn Fu I₁ := by
+      refine (OnePoint.continuous_coe.comp_continuousOn (hΦc.comp
+        ((hc.comp (continuous_real_toNNReal.mul continuous_const)).continuousOn) fun s hs => huN s hs))
+    have hat := ((ha T).2.2.2 T le_rfl).2.1
+    obtain ⟨⟨-, -, hbij, -, -⟩, hcl⟩ := hat.1.1
+    have hmemI : ∀ z ∈ N, Φ z ∈ {w : ℂ | w.re ∈ Icc 0 m} := fun z hz =>
+      ⟨(hmemS z hz).1, (hmemS z hz).2.trans hxm.le⟩
+    have hdisc : ∀ z : ℂ, 0 < z.im → pt (Complex.exp (I * z)) ∈ disc := by
+      intro z hz
+      refine ⟨_, ?_, rfl⟩
+      have e : ‖Complex.exp (I * z)‖ < 1 := by
+        rw [Complex.norm_exp]
+        simpa using hz
+      simpa [D] using e
+    have phys1 : ∀ z ∈ N, 0 < z.im → a.inv T (pt (Complex.exp (I * z))) = Lp (Φ z) := by
+      intro z hz hz0
+      obtain ⟨hzS, hzG⟩ := hNi z hz hz0
+      have hex : ∃ y, y ∈ disc ∧ a.inv T y = Lp (Φ z) := hbij.surjOn (hLd _ hzS)
+      have hj : a.j T (Lp (Φ z)) ∈ disc ∧ a.inv T (a.j T (Lp (Φ z))) = Lp (Φ z) := Classical.epsilon_spec hex
+      obtain ⟨⟨v, -, hv⟩, h2⟩ := hj
+      have h3 := hLG _ hzS
+      rw [← hv, hzG] at h3
+      have h4 : v = Complex.exp (I * z) := h3.symm
+      rw [← hv, h4] at h2
+      exact h2
+    have phys : ∀ z ∈ N, a.inv T (pt (Complex.exp (I * z))) = Lp (Φ z) := by
+      intro z hz
+      rcases (hNp z hz).1.eq_or_lt with h0 | h0
+      swap
+      · exact phys1 z hz h0
+      set z' : ℕ → ℂ := fun n => z + ((δ / ((n : ℝ) + 2) : ℝ) : ℂ) * I with hz'
+      have him : ∀ n, (z' n).im = δ / ((n : ℝ) + 2) := fun n => by
+        simp only [hz', Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
+          Complex.I_im, ← h0]
+        ring
+      have hpos : ∀ n, 0 < (z' n).im := fun n => by
+        rw [him]
+        positivity
+      have hN' : ∀ n, z' n ∈ N := fun n => by
+        refine hnear _ (hpos n).le ?_
+        rw [him, div_lt_iff₀ (by positivity)]
+        nlinarith [n.cast_nonneg (α := ℝ)]
+      have hz'z : Tendsto z' atTop (𝓝 z) := by
+        have h1 : Tendsto (fun n : ℕ => δ / ((n : ℝ) + 2)) atTop (𝓝 0) :=
+          tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop)
+        have h2 := (tendsto_const_nhds (x := z)).add
+          (((Complex.continuous_ofReal.tendsto _).comp h1).mul_const I)
+        simpa only [Complex.ofReal_zero, zero_mul, add_zero, Function.comp_def] using h2
+      have hexp : Tendsto (fun n => pt (Complex.exp (I * z' n))) atTop (𝓝 (pt (Complex.exp (I * z)))) :=
+        (OnePoint.continuous_coe.tendsto _).comp
+          (((by fun_prop : Continuous fun w => Complex.exp (I * w)).tendsto _).comp hz'z)
+      have hcld : pt (Complex.exp (I * z)) ∈ closure disc :=
+        mem_closure_of_tendsto hexp (Eventually.of_forall fun n => hdisc _ (hpos n))
+      have h3 : Tendsto (fun n => a.inv T (pt (Complex.exp (I * z' n)))) atTop
+          (𝓝 (a.inv T (pt (Complex.exp (I * z))))) :=
+        (hcl _ hcld).tendsto.comp (tendsto_nhdsWithin_iff.2
+          ⟨hexp, Eventually.of_forall fun n => subset_closure (hdisc _ (hpos n))⟩)
+      have h4 : Tendsto (fun n => Lp (Φ (z' n))) atTop (𝓝 (Lp (Φ z))) := by
+        have h5 : Tendsto (fun n => Φ (z' n)) atTop (𝓝[{w : ℂ | w.re ∈ Icc 0 m}] (Φ z)) :=
+          tendsto_nhdsWithin_iff.2 ⟨(hΦc z hz).tendsto.comp (tendsto_nhdsWithin_iff.2
+            ⟨hz'z, Eventually.of_forall hN'⟩), Eventually.of_forall fun n => hmemI _ (hN' n)⟩
+        exact (hLc _ (hmemI z hz)).tendsto.comp h5
+      exact tendsto_nhds_unique h3 (h4.congr fun n => (phys1 _ (hN' n) (hpos n)).symm)
+    -- the tip of the glued ray up to the time of the hit
+    have htr : br.trace T = a.trace T := congrArg (insert 0) (image_congr fun t ht => hbη t ht)
+    have htipb : ∀ u : ℝ≥0, u ≤ τ r → pt (br.η (T + u)) = Lp (Φ (L r u)) := by
+      intro u hu
+      have hstep : br.step T u := ((hbg (T + u)).2.2.2 T (by simp)).2.2.2 u le_rfl
+      have h2 : br.inv T (pt ((br.inward T).tip u)) = pt (br.η (T + u)) := hstep.2.1
+      have e1 : br.inv T = a.inv T := by
+        unfold PlaneRay.inv
+        rw [htr]
+      have e2 : (br.inward T).tip u = Complex.exp (I * L r u) := by
+        change radialTip (br.inward T).W u = _
+        rw [hbW]
+        exact (he u).symm
+      rw [← h2, e1, e2]
+      exact phys _ (hτN u hu)
+    have hstart : Lp (y0 * I) = pt (a.η T) := by
+      have h2 := htipb 0 zero_le
+      rw [hL0 r hA hw, hΦL, NNReal.coe_zero, add_zero, hbη T le_rfl] at h2
+      exact h2.symm
+    -- the paths
+    set f : Sph → Sph := Lp ∘ value with hf
+    set P1 : ℝ → Sph := fun t => if t ≤ 0 then pt 0 else pt (a.η (T + Real.log t)) with hP1
+    set Q1 : ℝ → Sph := fun t => if t ≤ 0 then pt 0 else pt (br.η (T + u + Real.log t)) with hQ1
+    set H1 : ℝ → Sph := fun t => if t ≤ 1 / 2 then P1 (2 * t) else f (Fu (2 * t - 1)) with hH1
+    have hP1c : ContinuousOn P1 I₁ := prefix_cont ha T
+    have hQ1c : ContinuousOn Q1 I₁ := prefix_cont hbg (T + u)
+    have hfF : ∀ s ∈ I₁, f (Fu s) = Lp (Φ (L r (s.toNNReal * u))) := fun s _ => rfl
+    have hfK : ContinuousOn f (pt '' {w : ℂ | w.re ∈ Icc 0 m}) := by
+      have hv : ContinuousOn value (pt '' {w : ℂ | w.re ∈ Icc 0 m}) := by
+        rintro _ ⟨z, -, rfl⟩
+        refine ContinuousAt.continuousWithinAt ?_
+        exact OnePoint.continuousAt_coe.2 continuousAt_id
+      refine hLc.comp hv ?_
+      rintro _ ⟨z, hz, rfl⟩
+      exact hz
+    have hFK : MapsTo (Fu) I₁ (pt '' {w : ℂ | w.re ∈ Icc 0 m}) := fun s hs =>
+      ⟨_, hmemI _ (huN s hs), rfl⟩
+    obtain ⟨φ1, a3, a2, a1, a4, a5, -, a6⟩ := N11_1FinFin.clock_exists hP1c
+    obtain ⟨φ2, b1, b2, b3, b4, b5, b6⟩ := map_ofFun hFuc hfK hFK
+    set c1 : Curve := a.prefixTo T with hc1
+    set c2 : Curve := (Curve.ofFun Fu).map f with hc2
+    have hc1r : ∀ s ∈ I₁, c1.run (φ1 s) = P1 s := a6
+    have hc2r : ∀ s ∈ I₁, c2.run (φ2 s) = f (Fu s) := b6
+    have h0I : (0 : ℝ) ∈ I₁ := ⟨le_rfl, zero_le_one⟩
+    set J : ℝ → Sph := fun t => if t ≤ 1 / 2 then c1.run (2 * t) else c2.run (2 * t - 1) with hJ
+    have hmid : c1.run 1 = c2.run 0 := by
+      have h2 := hc1r 1 h1I
+      have h3 := hc2r 0 h0I
+      rw [a5] at h2
+      rw [b4] at h3
+      rw [h2, h3, hfF 0 h0I, Real.toNNReal_zero, zero_mul, hL0 r hA hw, hΦL, hstart]
+      change (if (1 : ℝ) ≤ 0 then pt 0 else pt (a.η (T + Real.log 1))) = _
+      rw [if_neg (by norm_num), Real.log_one, add_zero]
+    have hJc : ContinuousOn J I₁ := by
+      refine ContinuousOn.if ?_ ?_ ?_
+      · rintro t ⟨-, ht⟩
+        have e : t = 1 / 2 := frontier_le_subset_eq continuous_id continuous_const ht
+        rw [e, show (2 : ℝ) * (1 / 2) = 1 by norm_num, sub_self]
+        exact hmid
+      · refine (run_cont c1).comp (continuous_const.mul continuous_id).continuousOn fun t ht => ?_
+        have e : closure {t : ℝ | t ≤ 1 / 2} = {t : ℝ | t ≤ 1 / 2} := (isClosed_le continuous_id continuous_const).closure_eq
+        have h2 : t ≤ 1 / 2 := by
+          have h3 := ht.2
+          rwa [e] at h3
+        exact ⟨by linarith [ht.1.1], by linarith⟩
+      · refine (run_cont c2).comp ((continuous_const.mul continuous_id).sub continuous_const).continuousOn
+          fun t ht => ?_
+        have e : closure {t : ℝ | ¬t ≤ 1 / 2} ⊆ {t : ℝ | 1 / 2 ≤ t} :=
+          closure_minimal (fun t ht => (not_le.1 ht).le) (isClosed_le continuous_const continuous_id)
+        have h2 : 1 / 2 ≤ t := e ht.2
+        have h3 := ht.1.2
+        refine ⟨?_, ?_⟩
+        · change (0 : ℝ) ≤ 2 * t - 1
+          linarith
+        · change 2 * t - 1 ≤ (1 : ℝ)
+          linarith
+    set χ : ℝ → ℝ := fun t => if t ≤ 1 / 2 then φ1 (2 * t) / 2 else (1 + φ2 (2 * t - 1)) / 2 with hχ
+    have m1 : ∀ t ∈ I₁, t ≤ 1 / 2 → 2 * t ∈ I₁ := fun t ht h => ⟨by linarith [ht.1], by linarith⟩
+    have m2 : ∀ t ∈ I₁, ¬t ≤ 1 / 2 → 2 * t - 1 ∈ I₁ := fun t ht h =>
+      ⟨by linarith [not_le.1 h], by linarith [ht.2]⟩
+    have hχm : MapsTo χ I₁ I₁ := by
+      intro t ht
+      by_cases h : t ≤ 1 / 2
+      · have := a1 (m1 t ht h)
+        simp only [hχ, if_pos h]
+        exact ⟨by linarith [this.1], by linarith [this.2]⟩
+      · have := b1 (m2 t ht h)
+        simp only [hχ, if_neg h]
+        exact ⟨by linarith [this.1], by linarith [this.2]⟩
+    have hχc : ContinuousOn χ I₁ := by
+      refine ContinuousOn.if ?_ ?_ ?_
+      · rintro t ⟨-, ht⟩
+        have e : t = 1 / 2 := frontier_le_subset_eq continuous_id continuous_const ht
+        rw [e, show (2 : ℝ) * (1 / 2) = 1 by norm_num, sub_self, a5, b4, add_zero]
+      · refine (a2.comp (continuous_const.mul continuous_id).continuousOn fun t ht => ?_).div_const 2
+        have e : closure {t : ℝ | t ≤ 1 / 2} = {t : ℝ | t ≤ 1 / 2} := (isClosed_le continuous_id continuous_const).closure_eq
+        have h3 := ht.2
+        rw [e] at h3
+        exact m1 t ht.1 h3
+      · refine (continuousOn_const.add (b2.comp ((continuous_const.mul continuous_id).sub
+          continuous_const).continuousOn fun t ht => ?_)).div_const 2
+        have e : closure {t : ℝ | ¬t ≤ 1 / 2} ⊆ {t : ℝ | 1 / 2 ≤ t} :=
+          closure_minimal (fun t ht => (not_le.1 ht).le) (isClosed_le continuous_const continuous_id)
+        have h2 : 1 / 2 ≤ t := e ht.2
+        have h3 := ht.1.2
+        refine ⟨?_, ?_⟩
+        · change (0 : ℝ) ≤ 2 * t - 1
+          linarith
+        · change 2 * t - 1 ≤ (1 : ℝ)
+          linarith
+    have hχmono : MonotoneOn χ I₁ := by
+      intro s hs t ht hst
+      by_cases h : t ≤ 1 / 2
+      · have h' := hst.trans h
+        simp only [hχ, if_pos h, if_pos h']
+        have := a3 (m1 s hs h') (m1 t ht h) (by linarith)
+        linarith
+      · by_cases h' : s ≤ 1 / 2
+        · simp only [hχ, if_neg h, if_pos h']
+          linarith [(a1 (m1 s hs h')).2, (b1 (m2 t ht h)).1]
+        · simp only [hχ, if_neg h, if_neg h']
+          have := b3 (m2 s hs h') (m2 t ht h) (by linarith)
+          linarith
+    have hJH : ∀ t ∈ I₁, J (χ t) = H1 t := by
+      intro t ht
+      by_cases h : t ≤ 1 / 2
+      · have h2 := a1 (m1 t ht h)
+        have h3 : χ t = φ1 (2 * t) / 2 := if_pos h
+        rw [show H1 t = P1 (2 * t) from if_pos h, ← hc1r _ (m1 t ht h), h3]
+        rw [show J (φ1 (2 * t) / 2) = c1.run (2 * (φ1 (2 * t) / 2)) from if_pos (by linarith [h2.2]),
+          mul_div_cancel₀ _ (two_ne_zero)]
+      · have h2 := b1 (m2 t ht h)
+        have h3 : χ t = (1 + φ2 (2 * t - 1)) / 2 := if_neg h
+        rw [show H1 t = f (Fu (2 * t - 1)) from if_neg h, ← hc2r _ (m2 t ht h), h3]
+        by_cases h4 : (1 + φ2 (2 * t - 1)) / 2 ≤ 1 / 2
+        · have h5 : φ2 (2 * t - 1) = 0 := le_antisymm (by linarith) h2.1
+          rw [h5, add_zero, show J (1 / 2) = c1.run (2 * (1 / 2)) from if_pos le_rfl,
+            show (2 : ℝ) * (1 / 2) = 1 by norm_num]
+          exact hmid
+        · rw [show J ((1 + φ2 (2 * t - 1)) / 2) = c2.run (2 * ((1 + φ2 (2 * t - 1)) / 2) - 1) from if_neg h4,
+            mul_div_cancel₀ _ (two_ne_zero), add_sub_cancel_left]
+    set χ' : ℝ → ℝ := fun t => if t ≤ 1 / 2 then 2 * t * Real.exp (-(u : ℝ))
+      else Real.exp ((u : ℝ) * (2 * t - 2)) with hχ'
+    have hτr : (0 : ℝ) ≤ u := u.2
+    have hex1 : Real.exp (-(u : ℝ)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+    have hχ'm : MapsTo χ' I₁ I₁ := by
+      intro t ht
+      by_cases h : t ≤ 1 / 2
+      · simp only [hχ', if_pos h]
+        exact ⟨mul_nonneg (by linarith [ht.1]) (Real.exp_pos _).le,
+          mul_le_one₀ (by linarith) (Real.exp_pos _).le hex1⟩
+      · simp only [hχ', if_neg h]
+        exact ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.2
+          (mul_nonpos_of_nonneg_of_nonpos hτr (by linarith [ht.2]))⟩
+    have hχ'c : ContinuousOn χ' I₁ := by
+      refine (Continuous.if_le (by fun_prop) (by fun_prop) continuous_id continuous_const ?_).continuousOn
+      intro t ht
+      have e : t = 1 / 2 := ht
+      rw [e, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_mul]
+      congr 1
+      ring
+    have hχ'mono : MonotoneOn χ' I₁ := by
+      intro s hs t ht hst
+      by_cases h : t ≤ 1 / 2
+      · have h' := hst.trans h
+        simp only [hχ', if_pos h, if_pos h']
+        exact mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
+      · by_cases h' : s ≤ 1 / 2
+        · simp only [hχ', if_neg h, if_pos h']
+          refine (mul_le_of_le_one_left (Real.exp_pos _).le (by linarith)).trans (Real.exp_le_exp.2 ?_)
+          nlinarith [not_le.1 h]
+        · simp only [hχ', if_neg h, if_neg h']
+          exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (by linarith) hτr)
+    have hQH : ∀ t ∈ I₁, Q1 (χ' t) = H1 t := by
+      intro t ht
+      by_cases h : t ≤ 1 / 2
+      · have h3 : χ' t = 2 * t * Real.exp (-(u : ℝ)) := if_pos h
+        rw [show H1 t = P1 (2 * t) from if_pos h, h3]
+        rcases ht.1.eq_or_lt with h0 | h0
+        · rw [← h0, mul_zero, zero_mul]
+          change (if (0 : ℝ) ≤ 0 then pt 0 else _) = (if (0 : ℝ) ≤ 0 then pt 0 else _)
+          rw [if_pos le_rfl, if_pos le_rfl]
+        · have h2 : 0 < 2 * t := by linarith
+          have h4 : Real.log (2 * t) ≤ 0 := Real.log_nonpos h2.le (by linarith)
+          rw [show Q1 _ = pt (br.η (T + u + Real.log (2 * t * Real.exp (-(u : ℝ))))) from
+            if_neg (not_le.2 (mul_pos h2 (Real.exp_pos _))),
+            show P1 (2 * t) = pt (a.η (T + Real.log (2 * t))) from if_neg (not_le.2 h2),
+            Real.log_mul h2.ne' (Real.exp_pos _).ne', Real.log_exp,
+            show T + u + (Real.log (2 * t) + -(u : ℝ)) = T + Real.log (2 * t) by ring,
+            hbη _ (by linarith)]
+      · have h3 : χ' t = Real.exp ((u : ℝ) * (2 * t - 2)) := if_neg h
+        have h2 := m2 t ht h
+        rw [show H1 t = f (Fu (2 * t - 1)) from if_neg h, h3,
+          show Q1 _ = pt (br.η (T + u + Real.log (Real.exp ((u : ℝ) * (2 * t - 2))))) from
+            if_neg (not_le.2 (Real.exp_pos _)), Real.log_exp, hfF _ h2,
+          ← htipb _ ((mul_le_of_le_one_left zero_le (Real.toNNReal_le_one.2 h2.2)).trans huτ), NNReal.coe_mul, Real.coe_toNNReal _ h2.1]
+        congr 2
+        ring
+    have e1 : c1.join c2 = Curve.ofFun H1 := by
+      change Curve.ofFun J = _
+      rw [← N5_2.ofFun_comp hJc hχm hχc hχmono (by
+          rw [show χ 0 = φ1 (2 * 0) / 2 from if_pos (by norm_num), mul_zero, a4, zero_div]) (by
+          rw [show χ 1 = (1 + φ2 (2 * 1 - 1)) / 2 from if_neg (by norm_num),
+            show (2 : ℝ) * 1 - 1 = 1 by norm_num, b5]
+          norm_num)]
+      exact N5_2.ofFun_congr hJH
+    have e2 : br.prefixTo (T + u) = Curve.ofFun H1 := by
+      change Curve.ofFun Q1 = _
+      rw [← N5_2.ofFun_comp hQ1c hχ'm hχ'c hχ'mono (by
+          rw [show χ' 0 = 2 * 0 * Real.exp (-(u : ℝ)) from if_pos (by norm_num), mul_zero, zero_mul]) (by
+          rw [show χ' 1 = Real.exp ((u : ℝ) * (2 * 1 - 2)) from if_neg (by norm_num),
+            show (u : ℝ) * (2 * 1 - 2) = 0 by ring, Real.exp_zero])]
+      exact N5_2.ofFun_congr hQH
+    rw [e1, e2]
   refine ⟨hsim, hst.trans e0, ?_, ?_, ?_, ?_, ?_, ?last⟩
   case last =>
     have hsur : ∀ v : ℝ, ∃ y, α y = v := by
@@ -539,7 +827,8 @@ theorem ref_curve_of {P : Measure Radial} {a : PlaneRay} (ha : a.generated) {T m
       simp at hk
       linarith
     refine ⟨τ r, hτ0, fun u => Φ (L r u), hΦc.comp hc.continuousOn hmaps, fun u hu u' hu' h =>
-      hi (hΦinj (hmaps hu) (hmaps hu') h), fun u hu => ?_, rfl⟩
+      hi (hΦinj (hmaps hu) (hmaps hu') h), fun u hu => ?_, rfl,
+      fun br h1 h2 h3 u h4 h5 => key br h1 h2 h3 u h4 h5⟩
     have hz := hτN u hu
     have hp := hNp _ hz
     refine ⟨hp.2.2.1, fun h0 => ?_, fun h0 => ?_⟩
@@ -575,286 +864,49 @@ theorem ref_curve_of {P : Measure Radial} {a : PlaneRay} (ha : a.generated) {T m
     have h2 : s.toNNReal = 1 := mul_right_cancel₀ hτ0.ne' (heq.trans (one_mul _).symm)
     have h3 := congrArg (fun q : ℝ≥0 => (q : ℝ)) h2
     simpa [Real.coe_toNNReal _ hs.1] using h3
-  -- the continuation: the glued ray reads the radial tip through the chart of the stub
-  have hat := ((ha T).2.2.2 T le_rfl).2.1
-  obtain ⟨⟨-, -, hbij, -, -⟩, hcl⟩ := hat.1.1
-  have hmemI : ∀ z ∈ N, Φ z ∈ {w : ℂ | w.re ∈ Icc 0 m} := fun z hz =>
-    ⟨(hmemS z hz).1, (hmemS z hz).2.trans hxm.le⟩
-  have hdisc : ∀ z : ℂ, 0 < z.im → pt (Complex.exp (I * z)) ∈ disc := by
-    intro z hz
-    refine ⟨_, ?_, rfl⟩
-    have e : ‖Complex.exp (I * z)‖ < 1 := by
-      rw [Complex.norm_exp]
-      simpa using hz
-    simpa [D] using e
-  have phys1 : ∀ z ∈ N, 0 < z.im → a.inv T (pt (Complex.exp (I * z))) = Lp (Φ z) := by
-    intro z hz hz0
-    obtain ⟨hzS, hzG⟩ := hNi z hz hz0
-    have hex : ∃ y, y ∈ disc ∧ a.inv T y = Lp (Φ z) := hbij.surjOn (hLd _ hzS)
-    have hj : a.j T (Lp (Φ z)) ∈ disc ∧ a.inv T (a.j T (Lp (Φ z))) = Lp (Φ z) := Classical.epsilon_spec hex
-    obtain ⟨⟨v, -, hv⟩, h2⟩ := hj
-    have h3 := hLG _ hzS
-    rw [← hv, hzG] at h3
-    have h4 : v = Complex.exp (I * z) := h3.symm
-    rw [← hv, h4] at h2
-    exact h2
-  have phys : ∀ z ∈ N, a.inv T (pt (Complex.exp (I * z))) = Lp (Φ z) := by
-    intro z hz
-    rcases (hNp z hz).1.eq_or_lt with h0 | h0
-    swap
-    · exact phys1 z hz h0
-    set z' : ℕ → ℂ := fun n => z + ((δ / ((n : ℝ) + 2) : ℝ) : ℂ) * I with hz'
-    have him : ∀ n, (z' n).im = δ / ((n : ℝ) + 2) := fun n => by
-      simp only [hz', Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
-        Complex.I_im, ← h0]
-      ring
-    have hpos : ∀ n, 0 < (z' n).im := fun n => by
-      rw [him]
-      positivity
-    have hN' : ∀ n, z' n ∈ N := fun n => by
-      refine hnear _ (hpos n).le ?_
-      rw [him, div_lt_iff₀ (by positivity)]
-      nlinarith [n.cast_nonneg (α := ℝ)]
-    have hz'z : Tendsto z' atTop (𝓝 z) := by
-      have h1 : Tendsto (fun n : ℕ => δ / ((n : ℝ) + 2)) atTop (𝓝 0) :=
-        tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop)
-      have h2 := (tendsto_const_nhds (x := z)).add
-        (((Complex.continuous_ofReal.tendsto _).comp h1).mul_const I)
-      simpa only [Complex.ofReal_zero, zero_mul, add_zero, Function.comp_def] using h2
-    have hexp : Tendsto (fun n => pt (Complex.exp (I * z' n))) atTop (𝓝 (pt (Complex.exp (I * z)))) :=
-      (OnePoint.continuous_coe.tendsto _).comp
-        (((by fun_prop : Continuous fun w => Complex.exp (I * w)).tendsto _).comp hz'z)
-    have hcld : pt (Complex.exp (I * z)) ∈ closure disc :=
-      mem_closure_of_tendsto hexp (Eventually.of_forall fun n => hdisc _ (hpos n))
-    have h3 : Tendsto (fun n => a.inv T (pt (Complex.exp (I * z' n)))) atTop
-        (𝓝 (a.inv T (pt (Complex.exp (I * z))))) :=
-      (hcl _ hcld).tendsto.comp (tendsto_nhdsWithin_iff.2
-        ⟨hexp, Eventually.of_forall fun n => subset_closure (hdisc _ (hpos n))⟩)
-    have h4 : Tendsto (fun n => Lp (Φ (z' n))) atTop (𝓝 (Lp (Φ z))) := by
-      have h5 : Tendsto (fun n => Φ (z' n)) atTop (𝓝[{w : ℂ | w.re ∈ Icc 0 m}] (Φ z)) :=
-        tendsto_nhdsWithin_iff.2 ⟨(hΦc z hz).tendsto.comp (tendsto_nhdsWithin_iff.2
-          ⟨hz'z, Eventually.of_forall hN'⟩), Eventually.of_forall fun n => hmemI _ (hN' n)⟩
-      exact (hLc _ (hmemI z hz)).tendsto.comp h5
-    exact tendsto_nhds_unique h3 (h4.congr fun n => (phys1 _ (hN' n) (hpos n)).symm)
-  -- the tip of the glued ray up to the time of the hit
-  have htr : (b r).trace T = a.trace T := congrArg (insert 0) (image_congr fun t ht => hbη t ht)
-  have htipb : ∀ u : ℝ≥0, u ≤ τ r → pt ((b r).η (T + u)) = Lp (Φ (L r u)) := by
-    intro u hu
-    have hstep : (b r).step T u := ((hbg (T + u)).2.2.2 T (by simp)).2.2.2 u le_rfl
-    have h2 : (b r).inv T (pt (((b r).inward T).tip u)) = pt ((b r).η (T + u)) := hstep.2.1
-    have e1 : (b r).inv T = a.inv T := by
-      unfold PlaneRay.inv
-      rw [htr]
-    have e2 : ((b r).inward T).tip u = Complex.exp (I * L r u) := by
-      change radialTip ((b r).inward T).W u = _
-      rw [hbW]
-      exact (he u).symm
-    rw [← h2, e1, e2]
-    exact phys _ (hτN u hu)
-  have hstart : Lp (y0 * I) = pt (a.η T) := by
-    have h2 := htipb 0 zero_le
-    rw [hL0 r hA hw, hΦL, NNReal.coe_zero, add_zero, hbη T le_rfl] at h2
-    exact h2.symm
-  refine ⟨T + τ r, lt_add_of_pos_right T (by exact_mod_cast hτ0), ?_⟩
-  -- the paths
-  set f : Sph → Sph := Lp ∘ value with hf
-  set P1 : ℝ → Sph := fun t => if t ≤ 0 then pt 0 else pt (a.η (T + Real.log t)) with hP1
-  set Q1 : ℝ → Sph := fun t => if t ≤ 0 then pt 0 else pt ((b r).η (T + τ r + Real.log t)) with hQ1
-  set H1 : ℝ → Sph := fun t => if t ≤ 1 / 2 then P1 (2 * t) else f (F r (2 * t - 1)) with hH1
-  have hP1c : ContinuousOn P1 I₁ := prefix_cont ha T
-  have hQ1c : ContinuousOn Q1 I₁ := prefix_cont hbg (T + τ r)
-  have hfF : ∀ s ∈ I₁, f (F r s) = Lp (Φ (L r (s.toNNReal * τ r))) := fun s _ => rfl
-  have hfK : ContinuousOn f (pt '' {w : ℂ | w.re ∈ Icc 0 m}) := by
-    have hv : ContinuousOn value (pt '' {w : ℂ | w.re ∈ Icc 0 m}) := by
-      rintro _ ⟨z, -, rfl⟩
-      refine ContinuousAt.continuousWithinAt ?_
-      exact OnePoint.continuousAt_coe.2 continuousAt_id
-    refine hLc.comp hv ?_
-    rintro _ ⟨z, hz, rfl⟩
-    exact hz
-  have hFK : MapsTo (F r) I₁ (pt '' {w : ℂ | w.re ∈ Icc 0 m}) := fun s hs =>
-    ⟨_, hmemI _ (hsN s hs), rfl⟩
-  obtain ⟨φ1, a3, a2, a1, a4, a5, -, a6⟩ := N11_1FinFin.clock_exists hP1c
-  obtain ⟨φ2, b1, b2, b3, b4, b5, b6⟩ := map_ofFun hFcr hfK hFK
-  set c1 : Curve := a.prefixTo T with hc1
-  set c2 : Curve := (H r).map f with hc2
-  have hc1r : ∀ s ∈ I₁, c1.run (φ1 s) = P1 s := a6
-  have hc2r : ∀ s ∈ I₁, c2.run (φ2 s) = f (F r s) := b6
-  have h0I : (0 : ℝ) ∈ I₁ := ⟨le_rfl, zero_le_one⟩
-  set J : ℝ → Sph := fun t => if t ≤ 1 / 2 then c1.run (2 * t) else c2.run (2 * t - 1) with hJ
-  have hmid : c1.run 1 = c2.run 0 := by
-    have h2 := hc1r 1 h1I
-    have h3 := hc2r 0 h0I
-    rw [a5] at h2
-    rw [b4] at h3
-    rw [h2, h3, hfF 0 h0I, Real.toNNReal_zero, zero_mul, hL0 r hA hw, hΦL, hstart]
-    change (if (1 : ℝ) ≤ 0 then pt 0 else pt (a.η (T + Real.log 1))) = _
-    rw [if_neg (by norm_num), Real.log_one, add_zero]
-  have hJc : ContinuousOn J I₁ := by
-    refine ContinuousOn.if ?_ ?_ ?_
-    · rintro t ⟨-, ht⟩
-      have e : t = 1 / 2 := frontier_le_subset_eq continuous_id continuous_const ht
-      rw [e, show (2 : ℝ) * (1 / 2) = 1 by norm_num, sub_self]
-      exact hmid
-    · refine (run_cont c1).comp (continuous_const.mul continuous_id).continuousOn fun t ht => ?_
-      have e : closure {t : ℝ | t ≤ 1 / 2} = {t : ℝ | t ≤ 1 / 2} := (isClosed_le continuous_id continuous_const).closure_eq
-      have h2 : t ≤ 1 / 2 := by
-        have h3 := ht.2
-        rwa [e] at h3
-      exact ⟨by linarith [ht.1.1], by linarith⟩
-    · refine (run_cont c2).comp ((continuous_const.mul continuous_id).sub continuous_const).continuousOn
-        fun t ht => ?_
-      have e : closure {t : ℝ | ¬t ≤ 1 / 2} ⊆ {t : ℝ | 1 / 2 ≤ t} :=
-        closure_minimal (fun t ht => (not_le.1 ht).le) (isClosed_le continuous_const continuous_id)
-      have h2 : 1 / 2 ≤ t := e ht.2
-      have h3 := ht.1.2
-      refine ⟨?_, ?_⟩
-      · change (0 : ℝ) ≤ 2 * t - 1
-        linarith
-      · change 2 * t - 1 ≤ (1 : ℝ)
-        linarith
-  set χ : ℝ → ℝ := fun t => if t ≤ 1 / 2 then φ1 (2 * t) / 2 else (1 + φ2 (2 * t - 1)) / 2 with hχ
-  have m1 : ∀ t ∈ I₁, t ≤ 1 / 2 → 2 * t ∈ I₁ := fun t ht h => ⟨by linarith [ht.1], by linarith⟩
-  have m2 : ∀ t ∈ I₁, ¬t ≤ 1 / 2 → 2 * t - 1 ∈ I₁ := fun t ht h =>
-    ⟨by linarith [not_le.1 h], by linarith [ht.2]⟩
-  have hχm : MapsTo χ I₁ I₁ := by
-    intro t ht
-    by_cases h : t ≤ 1 / 2
-    · have := a1 (m1 t ht h)
-      simp only [hχ, if_pos h]
-      exact ⟨by linarith [this.1], by linarith [this.2]⟩
-    · have := b1 (m2 t ht h)
-      simp only [hχ, if_neg h]
-      exact ⟨by linarith [this.1], by linarith [this.2]⟩
-  have hχc : ContinuousOn χ I₁ := by
-    refine ContinuousOn.if ?_ ?_ ?_
-    · rintro t ⟨-, ht⟩
-      have e : t = 1 / 2 := frontier_le_subset_eq continuous_id continuous_const ht
-      rw [e, show (2 : ℝ) * (1 / 2) = 1 by norm_num, sub_self, a5, b4, add_zero]
-    · refine (a2.comp (continuous_const.mul continuous_id).continuousOn fun t ht => ?_).div_const 2
-      have e : closure {t : ℝ | t ≤ 1 / 2} = {t : ℝ | t ≤ 1 / 2} := (isClosed_le continuous_id continuous_const).closure_eq
-      have h3 := ht.2
-      rw [e] at h3
-      exact m1 t ht.1 h3
-    · refine (continuousOn_const.add (b2.comp ((continuous_const.mul continuous_id).sub
-        continuous_const).continuousOn fun t ht => ?_)).div_const 2
-      have e : closure {t : ℝ | ¬t ≤ 1 / 2} ⊆ {t : ℝ | 1 / 2 ≤ t} :=
-        closure_minimal (fun t ht => (not_le.1 ht).le) (isClosed_le continuous_const continuous_id)
-      have h2 : 1 / 2 ≤ t := e ht.2
-      have h3 := ht.1.2
-      refine ⟨?_, ?_⟩
-      · change (0 : ℝ) ≤ 2 * t - 1
-        linarith
-      · change 2 * t - 1 ≤ (1 : ℝ)
-        linarith
-  have hχmono : MonotoneOn χ I₁ := by
-    intro s hs t ht hst
-    by_cases h : t ≤ 1 / 2
-    · have h' := hst.trans h
-      simp only [hχ, if_pos h, if_pos h']
-      have := a3 (m1 s hs h') (m1 t ht h) (by linarith)
-      linarith
-    · by_cases h' : s ≤ 1 / 2
-      · simp only [hχ, if_neg h, if_pos h']
-        linarith [(a1 (m1 s hs h')).2, (b1 (m2 t ht h)).1]
-      · simp only [hχ, if_neg h, if_neg h']
-        have := b3 (m2 s hs h') (m2 t ht h) (by linarith)
-        linarith
-  have hJH : ∀ t ∈ I₁, J (χ t) = H1 t := by
-    intro t ht
-    by_cases h : t ≤ 1 / 2
-    · have h2 := a1 (m1 t ht h)
-      have h3 : χ t = φ1 (2 * t) / 2 := if_pos h
-      rw [show H1 t = P1 (2 * t) from if_pos h, ← hc1r _ (m1 t ht h), h3]
-      rw [show J (φ1 (2 * t) / 2) = c1.run (2 * (φ1 (2 * t) / 2)) from if_pos (by linarith [h2.2]),
-        mul_div_cancel₀ _ (two_ne_zero)]
-    · have h2 := b1 (m2 t ht h)
-      have h3 : χ t = (1 + φ2 (2 * t - 1)) / 2 := if_neg h
-      rw [show H1 t = f (F r (2 * t - 1)) from if_neg h, ← hc2r _ (m2 t ht h), h3]
-      by_cases h4 : (1 + φ2 (2 * t - 1)) / 2 ≤ 1 / 2
-      · have h5 : φ2 (2 * t - 1) = 0 := le_antisymm (by linarith) h2.1
-        rw [h5, add_zero, show J (1 / 2) = c1.run (2 * (1 / 2)) from if_pos le_rfl,
-          show (2 : ℝ) * (1 / 2) = 1 by norm_num]
-        exact hmid
-      · rw [show J ((1 + φ2 (2 * t - 1)) / 2) = c2.run (2 * ((1 + φ2 (2 * t - 1)) / 2) - 1) from if_neg h4,
-          mul_div_cancel₀ _ (two_ne_zero), add_sub_cancel_left]
-  set χ' : ℝ → ℝ := fun t => if t ≤ 1 / 2 then 2 * t * Real.exp (-(τ r : ℝ))
-    else Real.exp ((τ r : ℝ) * (2 * t - 2)) with hχ'
-  have hτr : (0 : ℝ) ≤ τ r := (τ r).2
-  have hex1 : Real.exp (-(τ r : ℝ)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
-  have hχ'm : MapsTo χ' I₁ I₁ := by
-    intro t ht
-    by_cases h : t ≤ 1 / 2
-    · simp only [hχ', if_pos h]
-      exact ⟨mul_nonneg (by linarith [ht.1]) (Real.exp_pos _).le,
-        mul_le_one₀ (by linarith) (Real.exp_pos _).le hex1⟩
-    · simp only [hχ', if_neg h]
-      exact ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.2
-        (mul_nonpos_of_nonneg_of_nonpos hτr (by linarith [ht.2]))⟩
-  have hχ'c : ContinuousOn χ' I₁ := by
-    refine (Continuous.if_le (by fun_prop) (by fun_prop) continuous_id continuous_const ?_).continuousOn
-    intro t ht
-    have e : t = 1 / 2 := ht
-    rw [e, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_mul]
-    congr 1
-    ring
-  have hχ'mono : MonotoneOn χ' I₁ := by
-    intro s hs t ht hst
-    by_cases h : t ≤ 1 / 2
-    · have h' := hst.trans h
-      simp only [hχ', if_pos h, if_pos h']
-      exact mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
-    · by_cases h' : s ≤ 1 / 2
-      · simp only [hχ', if_neg h, if_pos h']
-        refine (mul_le_of_le_one_left (Real.exp_pos _).le (by linarith)).trans (Real.exp_le_exp.2 ?_)
-        nlinarith [not_le.1 h]
-      · simp only [hχ', if_neg h, if_neg h']
-        exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (by linarith) hτr)
-  have hQH : ∀ t ∈ I₁, Q1 (χ' t) = H1 t := by
-    intro t ht
-    by_cases h : t ≤ 1 / 2
-    · have h3 : χ' t = 2 * t * Real.exp (-(τ r : ℝ)) := if_pos h
-      rw [show H1 t = P1 (2 * t) from if_pos h, h3]
-      rcases ht.1.eq_or_lt with h0 | h0
-      · rw [← h0, mul_zero, zero_mul]
-        change (if (0 : ℝ) ≤ 0 then pt 0 else _) = (if (0 : ℝ) ≤ 0 then pt 0 else _)
-        rw [if_pos le_rfl, if_pos le_rfl]
-      · have h2 : 0 < 2 * t := by linarith
-        have h4 : Real.log (2 * t) ≤ 0 := Real.log_nonpos h2.le (by linarith)
-        rw [show Q1 _ = pt ((b r).η (T + τ r + Real.log (2 * t * Real.exp (-(τ r : ℝ))))) from
-          if_neg (not_le.2 (mul_pos h2 (Real.exp_pos _))),
-          show P1 (2 * t) = pt (a.η (T + Real.log (2 * t))) from if_neg (not_le.2 h2),
-          Real.log_mul h2.ne' (Real.exp_pos _).ne', Real.log_exp,
-          show T + τ r + (Real.log (2 * t) + -(τ r : ℝ)) = T + Real.log (2 * t) by ring,
-          hbη _ (by linarith)]
-    · have h3 : χ' t = Real.exp ((τ r : ℝ) * (2 * t - 2)) := if_neg h
-      have h2 := m2 t ht h
-      rw [show H1 t = f (F r (2 * t - 1)) from if_neg h, h3,
-        show Q1 _ = pt ((b r).η (T + τ r + Real.log (Real.exp ((τ r : ℝ) * (2 * t - 2))))) from
-          if_neg (not_le.2 (Real.exp_pos _)), Real.log_exp, hfF _ h2,
-        ← htipb _ (hmul r _ h2), NNReal.coe_mul, Real.coe_toNNReal _ h2.1]
-      congr 2
-      ring
-  have e1 : c1.join c2 = Curve.ofFun H1 := by
-    change Curve.ofFun J = _
-    rw [← N5_2.ofFun_comp hJc hχm hχc hχmono (by
-        rw [show χ 0 = φ1 (2 * 0) / 2 from if_pos (by norm_num), mul_zero, a4, zero_div]) (by
-        rw [show χ 1 = (1 + φ2 (2 * 1 - 1)) / 2 from if_neg (by norm_num),
-          show (2 : ℝ) * 1 - 1 = 1 by norm_num, b5]
-        norm_num)]
-    exact N5_2.ofFun_congr hJH
-  have e2 : (b r).prefixTo (T + τ r) = Curve.ofFun H1 := by
-    change Curve.ofFun Q1 = _
-    rw [← N5_2.ofFun_comp hQ1c hχ'm hχ'c hχ'mono (by
-        rw [show χ' 0 = 2 * 0 * Real.exp (-(τ r : ℝ)) from if_pos (by norm_num), mul_zero, zero_mul]) (by
-        rw [show χ' 1 = Real.exp ((τ r : ℝ) * (2 * 1 - 2)) from if_neg (by norm_num),
-          show (τ r : ℝ) * (2 * 1 - 2) = 0 by ring, Real.exp_zero])]
-    exact N5_2.ofFun_congr hQH
-  rw [e1, e2]
+  · intro br hbg hbη hbW
+    exact ⟨T + τ r, lt_add_of_pos_right T (by exact_mod_cast hτ0), key br hbg hbη hbW (τ r) hτ0 le_rfl⟩
+
+/-- **The reference line.** `a` is the ray of the stub, `T` its time, `G` the exterior chart of the stub read on the
+strip, `Lp` the chart of the cut, `b r` the ray of the stub continued by the radial path `r`. -/
+theorem ref_curve_of {P : Measure Radial} {a : PlaneRay} (ha : a.generated) {T m x y0 : ℝ} (hx : x ∈ Ioo 0 m)
+    {S : Set ℂ} (hS : S = {w : ℂ | w.re ∈ Ioo 0 m}) {G : ℂ → ℂ} {α : ℝ → ℝ} {arg : ℂ → ℝ}
+    (hd : DifferentiableOn ℂ G S) (h1 : ∀ w ∈ S, ‖G w‖ < 1) (hper : ∀ w ∈ S, G (w + (2 * π : ℝ) * I) = G w)
+    (hinj : ∀ w ∈ S, ∀ w' ∈ S, G w = G w' → ∃ j : ℤ, w' = w + (j * (2 * π) : ℝ) * I)
+    (himg : ∃ r0 < 1, ∀ ζ : ℂ, r0 < ‖ζ‖ → ‖ζ‖ < 1 → ∃ w ∈ S, G w = ζ)
+    (hcpt : ∀ ε > 0, ∃ r < 1, ∀ w ∈ S, ε ≤ w.re → ‖G w‖ ≤ r)
+    (hα : Continuous α) (hanti : StrictAnti α) (hαper : ∀ y, α (y + 2 * π) = α y - 2 * π)
+    (harg : ContinuousOn arg S) (hargOf : ∀ w ∈ S, ArgOf (arg w) (G w))
+    (hlim : ∀ y : ℝ, Tendsto arg (𝓝[S] ((y : ℂ) * I)) (𝓝 (α y)))
+    (hmod : ∀ y : ℝ, Tendsto (fun w => ‖G w‖) (𝓝[S] ((y : ℂ) * I)) (𝓝 1))
+    {Lp : ℂ → Sph} (hLc : ContinuousOn Lp {w : ℂ | w.re ∈ Icc 0 m})
+    (hLd : ∀ w ∈ S, Lp w ∈ a.domain T) (hLG : ∀ w ∈ S, G w = value (a.j T (Lp w)))
+    {b : Radial → PlaneRay}
+    (hb : ∀ᵐ r ∂P, (b r).generated ∧ (∀ t ≤ T, (b r).η t = a.η t) ∧ ((b r).inward T).W = r.W)
+    (htip : ∀ᵐ r ∂P, AllGen r.W ∧ Continuous (radialCoverTip r.W) ∧ Function.Injective (radialCoverTip r.W) ∧
+      (∀ t : ℝ≥0, Complex.exp (I * radialCoverTip r.W t) = radialTip r.W t) ∧
+      Tendsto (radialTip r.W) atTop (𝓝 0) ∧ r.W 0 = α y0) :
+    ∃ Gc : Radial → Curve, Measurable Gc ∧ ∀ᵐ r ∂P, (Gc r).Simple ∧ (Gc r).start = pt (y0 * I) ∧
+      (Gc r).finish ∈ pt '' S ∧ (Gc r).trace ⊆ pt '' S ∪ pt '' {z : ℂ | z.re = 0} ∧
+      (Gc r).finish ∈ pt '' {z : ℂ | z.re = x} ∧ (Gc r).firstTime (pt '' {z : ℂ | z.re = x}) = 1 ∧
+      (∃ t > T, (a.prefixTo T).join ((Gc r).map (Lp ∘ value)) = (b r).prefixTo t) ∧
+      ∃ τ : ℝ≥0, 0 < τ ∧ ∃ Pt : ℝ≥0 → ℂ, ContinuousOn Pt (Icc 0 τ) ∧ InjOn Pt (Icc 0 τ) ∧
+        (∀ u ≤ τ, (Pt u).re ∈ Icc 0 x ∧
+          (0 < (Pt u).re → Pt u ∈ S ∧ G (Pt u) = radialTip r.W u ∧ arg (Pt u) = (radialCoverTip r.W u).re) ∧
+          ((Pt u).re = 0 → (radialCoverTip r.W u).im = 0 ∧ α (Pt u).im = (radialCoverTip r.W u).re)) ∧
+        Gc r = Curve.ofFun fun s => pt (Pt (s.toNNReal * τ)) := by
+  obtain ⟨Gc, hm, h⟩ := ref_curve_path ha hx hS hd h1 hper hinj himg hcpt hα hanti hαper harg hargOf hlim hmod
+    hLc hLd hLG htip
+  refine ⟨Gc, hm, ?_⟩
+  filter_upwards [h, hb] with r hr hbr
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hr
+  obtain ⟨τ, hτ, Pt, hPc, hPi, hPu, hGe, -⟩ := h8
+  exact ⟨h1, h2, h3, h4, h5, h6, h7 _ hbr.1 hbr.2.1 hbr.2.2, τ, hτ, Pt, hPc, hPi, hPu, hGe⟩
 
 #print axioms aemeasurable_hit
 #print axioms aemeasurable_at
 #print axioms map_ofFun
+#print axioms ref_curve_path
 #print axioms ref_curve_of
 
 end IGBlueprint.Lib.N79_1RefCurve
