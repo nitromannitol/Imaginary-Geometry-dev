@@ -305,14 +305,17 @@ theorem negRays_sub (J₀ : Junction) (κ : Shape) (x₀ : MidChord) (z : MidRec
     dilation (Real.exp (J₀.e.sign * (z.1.1 - x₀.D₀))) '' endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish) t
 
 /-- A path from a point `x` of the real line, on the negative side of the launch, to the chart segment which
-ends on the box side at the height `y`.  It is free of everything, except for at most one segment `s t` in a
+ends on the box side at the height `y`.  The point `x` itself may lie on a closing: only what has positive
+imaginary part is asked to be off them.  The path is free of everything, except for at most one segment `s t` in a
 convex set `D` where the closings are seen on one line through `0`, with `s` off the line. -/
 def RoughPath (J₀ J₁ : Junction) (κ : Shape) (x₀ : MidChord) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph)
     (z : MidRec) : Prop :=
   ∃ y ∈ Icc (-1 : ℝ) 1, SideOK J₀ J₁ κ x₀ z y ∧ ∃ r : ℚ, r ≠ 0 ∧ |(r : ℝ)| ≤ 1 ∧
     (∀ m ∈ uIcc (r : ℝ) 0, (J₀.box κ).F.box.F ⟨m, y⟩ ∈ pt '' openSet J₀ J₁ κ x₀ W z) ∧
     ∃ (x : ℝ) (c b : ℂ), pt x ∈ J₀.e.turn '' (realPt '' Iio 0) ∧ pt b = (J₀.box κ).F.box.F ⟨r, y⟩ ∧
-      segment ℝ (x : ℂ) c ⊆ pathSet J₀ J₁ κ x₀ W z y ∧
+      (x : ℂ) ∈ roomSet J₀ κ W z ∧ pt (x : ℂ) ∉ sidePiece J₀ κ z y ∧
+      (∃ d > 0, Metric.ball (x : ℂ) d ∩ {w | 0 < w.im} ⊆ pathSet J₀ J₁ κ x₀ W z y) ∧
+      segment ℝ (x : ℂ) c ∩ {w | 0 < w.im} ⊆ pathSet J₀ J₁ κ x₀ W z y ∧
       (JoinedIn (pathSet J₀ J₁ κ x₀ W z y ∩ {w | 0 < w.im}) c b ∨
         ∃ (s t u : ℂ) (D : Set ℂ), IsOpen D ∧ Convex ℝ D ∧
           D ⊆ roomSet J₀ κ W z ∩ {w | pt w ∉ sidePiece J₀ κ z y} ∩ {w | 0 < w.im} ∧
@@ -437,7 +440,7 @@ theorem good_of_rough {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J�
     (bv : (J₀.box κ).F.box.valid) {x₀ : MidChord} {W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph} {z : MidRec}
     (h : RoughPath J₀ J₁ κ x₀ W z) :
     ∃ k, Good J₀ J₁ κ x₀ W (famCurve (J₀.box κ).F.box k) z := by
-  obtain ⟨y, hy, side, r, r0, r1, tailU, x, c, b, hx, hb, seg, path⟩ := h
+  obtain ⟨y, hy, side, r, r0, r1, tailU, x, c, b, hx, hb, xR, xV, ⟨d, d0, disc⟩, seg, path⟩ := h
   set B := (J₀.box κ).F.box with hB
   set U := openSet J₀ J₁ κ x₀ W z with hU
   set P := pathSet J₀ J₁ κ x₀ W z y with hP
@@ -446,6 +449,25 @@ theorem good_of_rough {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J�
   have Po : IsOpen P := Uo.inter ((isCompact_vSeg bv _ _).isClosed.isOpen_compl.preimage continuous_pt)
   have upo : IsOpen up := isOpen_lt continuous_const Complex.continuous_im
   have PU : P ⊆ U := inter_subset_left
+  have cup : c ∈ P ∩ up := by
+    rcases path with p | ⟨_, _, _, _, _, _, _, _, _, _, _, p, -⟩
+    exacts [p.source_mem, p.source_mem]
+  have split : ∀ w ∈ segment ℝ (x : ℂ) c, w = x ∨ w ∈ up := by
+    intro w hw
+    rw [segment_eq_image_lineMap] at hw
+    obtain ⟨v, hv, rfl⟩ := hw
+    rcases eq_or_lt_of_le hv.1 with v0 | v0
+    · exact Or.inl (by rw [← v0, AffineMap.lineMap_apply_zero])
+    · refine Or.inr (?_ : 0 < (AffineMap.lineMap (x : ℂ) c v).im)
+      have im : (AffineMap.lineMap (x : ℂ) c v).im = v * c.im := by
+        rw [AffineMap.lineMap_apply_module]
+        simp
+      rw [im]
+      exact mul_pos v0 cup.2
+  have segV : ∀ w ∈ segment ℝ (x : ℂ) c, pt w ∉ sidePiece J₀ κ z y := by
+    intro w hw
+    rcases split w hw with rfl | k
+    exacts [xV, (seg ⟨hw, k⟩).2]
   -- what is crossed, and the compact set of the whole path
   have data : ∃ K : Set ℂ, IsCompact K ∧ segment ℝ (x : ℂ) c ⊆ K ∧ (∀ w ∈ K, pt w ∉ sidePiece J₀ κ z y) ∧
       ∀ O : Set ℂ, IsOpen O → (∀ w ∈ K, w ∈ O) →
@@ -466,7 +488,7 @@ theorem good_of_rough {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J�
     · refine ⟨segment ℝ (x : ℂ) c ∪ range p.somePath, sc.union (isCompact_range p.somePath.continuous),
         subset_union_left, ?_, fun O _ hO => Or.inl (inO O p fun w hw => hO w (Or.inr hw))⟩
       rintro w (hw | hw)
-      exacts [(seg hw).2, rP p w hw]
+      exacts [segV w hw, rP p w hw]
     have stD : segment ℝ s t ⊆ D := Dc.segment_subset sD tD
     have stc : IsCompact (segment ℝ s t) := isCompact_seg _ _
     refine ⟨segment ℝ (x : ℂ) c ∪ range p.somePath ∪ range p'.somePath ∪ segment ℝ s t,
@@ -476,7 +498,7 @@ theorem good_of_rough {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J�
         tD, su, fun w hw => hO w (Or.inr hw), inO O p fun w hw => hO w (Or.inl (Or.inl (Or.inr hw))),
         inO O p' fun w hw => hO w (Or.inl (Or.inr hw))⟩⟩
     rintro w (((hw | hw) | hw) | hw)
-    exacts [(seg hw).2, rP p w hw, rP p' w hw, (Dr (stD hw)).1.2]
+    exacts [segV w hw, rP p w hw, rP p' w hw, (Dr (stD hw)).1.2]
   obtain ⟨K, Kc, segK, KV, joins⟩ := data
   -- the heights near `y`
   have yI : y ∈ Ioo (-4 : ℝ) 4 := ⟨by linarith [hy.1], by linarith [hy.2]⟩
@@ -560,15 +582,20 @@ theorem good_of_rough {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J�
   have V'o : IsOpen (P ∩ up ∩ O) := (Po.inter upo).inter Oo
   have PO : IsOpen (P ∩ O) := Po.inter Oo
   -- the start
-  have startO : segment ℝ (x : ℂ) c ⊆ P ∩ O := fun w hw => ⟨seg hw, KO w (segK hw)⟩
-  have cV : c ∈ P ∩ up ∩ O := by
-    rcases joins O Oo KO with p | ⟨s, t, u, D, -, -, -, -, -, -, -, -, p, -⟩
-    exacts [p.source_mem, p.source_mem]
+  set Nx : Set ℂ := Metric.ball (x : ℂ) d ∩ (roomSet J₀ κ W z ∩ pt ⁻¹' (sidePiece J₀ κ z y)ᶜ ∩ O) with hNx
+  have Nxo : IsOpen Nx := Metric.isOpen_ball.inter (((isOpen_roomSet J₀ κ W z).inter
+    ((isCompact_vSeg bv _ _).isClosed.isOpen_compl.preimage continuous_pt)).inter Oo)
+  have xN : (x : ℂ) ∈ Nx :=
+    ⟨Metric.mem_ball_self d0, ⟨xR, xV⟩, KO _ (segK (left_mem_segment ℝ (x : ℂ) c))⟩
+  have startO : segment ℝ (x : ℂ) c ⊆ Nx ∪ (P ∩ up ∩ O) := fun w hw => by
+    rcases split w hw with rfl | k
+    exacts [Or.inl xN, Or.inr ⟨⟨seg ⟨hw, k⟩, k⟩, KO w (segK hw)⟩]
+  have cV : c ∈ P ∩ up ∩ O := ⟨cup, KO c (segK (right_mem_segment ℝ (x : ℂ) c))⟩
   obtain ⟨p, p', px, pseg, pV, pc⟩ : ∃ (p : ℚ) (p' : ℚ × ℚ),
-      pt (rc (p, 0)) ∈ J₀.e.turn '' (realPt '' Iio 0) ∧ segment ℝ (rc (p, 0)) (rc p') ⊆ P ∩ O ∧
+      pt (rc (p, 0)) ∈ J₀.e.turn '' (realPt '' Iio 0) ∧ segment ℝ (rc (p, 0)) (rc p') ⊆ Nx ∪ (P ∩ up ∩ O) ∧
       rc p' ∈ P ∩ up ∩ O ∧ JoinedIn (P ∩ up ∩ O) (rc p') c := by
     obtain ⟨ε₁, hε₁, ball₁⟩ := Metric.isOpen_iff.1 V'o c cV
-    have ev := eventually_segment PO startO
+    have ev := eventually_segment (Nxo.union V'o) startO
     rw [nhds_prod_eq] at ev
     obtain ⟨A, hA, C, hC, AC⟩ := Filter.mem_prod_iff.1 ev
     have cx : Continuous fun v : ℝ => (v : ℂ) := Complex.continuous_ofReal
@@ -662,6 +689,13 @@ theorem good_of_rough {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J�
     have im : (0 : ℝ) < w.im := hw
     rw [this] at im
     simp [rc] at im
+  have lH : ∀ v : ℚ, lift J₀ κ z (pt (rc (v, 0))) ∉ half := by
+    rintro v ⟨w, hw, e⟩
+    have : w = ((Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off)) : ℝ) : ℂ) * rc (v, 0) :=
+      OnePoint.coe_injective e
+    have im : (0 : ℝ) < w.im := hw
+    rw [this, Complex.im_ofReal_mul, show (rc (v, 0)).im = 0 by simp [rc], mul_zero] at im
+    exact lt_irrefl _ im
   have F0 := inH 0 (by norm_num)
   have ne : pt (rc (p, 0)) ≠ B.F ⟨0, q⟩ := fun e => pH p (e ▸ F0)
   have polyS : sides (rc (p, 0)) (k.2.1.map rc) b' =
@@ -703,7 +737,8 @@ theorem good_of_rough {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J�
     rintro _ ⟨u, -, rfl⟩
     exact ⟨_, ⟨vPoint_mem_frame _ _ _, rfl⟩, rfl⟩
   -- the points of the curve
-  have room : ∀ m ∈ R.trace, ∃ w, pt w = m ∧ w ∈ roomSet J₀ κ W z ∧ (w ∈ U ∨ w ∈ sg) ∧
+  have room : ∀ m ∈ R.trace, ∃ w, pt w = m ∧ w ∈ roomSet J₀ κ W z ∧
+      (w ∈ U ∨ w ∈ sg ∨ lift J₀ κ z (pt w) ∉ half) ∧
       (m ∈ sidePiece J₀ κ z q → m = R.finish) ∧ (m ∉ half → m = pt (rc (p, 0))) := by
     intro m hm
     have offV : ∀ w, pt w ∉ sidePiece J₀ κ z y → pt w ∈ Zᶜ → pt w ∉ sidePiece J₀ κ z q :=
@@ -712,21 +747,42 @@ theorem good_of_rough {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J�
     · rw [show k.2.2.2 = r from rfl, show k.2.2.1 = q from rfl, ← hb', polyS] at hw
       have upH : w ∈ up → pt w ∈ half := fun h => ⟨w, h, rfl⟩
       rcases hw with hw | hw
-      · have m := pseg hw
-        refine ⟨w, rfl, m.1.1.1, Or.inl m.1.1, fun h => absurd h (offV w m.1.2 m.2), fun h => ?_⟩
-        rw [segment_eq_image_lineMap] at hw
-        obtain ⟨v, hv, e⟩ := hw
-        have im : w.im = v * (rc p').im := by
-          rw [← e, AffineMap.lineMap_apply_module]
-          simp [rc]
-        rcases eq_or_lt_of_le hv.1 with v0 | v0
-        · rw [← e, ← v0, AffineMap.lineMap_apply_zero]
-        · exact absurd (upH (show 0 < w.im by rw [im]; exact mul_pos v0 pV.1.2)) h
+      · have im : w.im = 0 → w = rc (p, 0) := fun w0 => by
+          rw [segment_eq_image_lineMap] at hw
+          obtain ⟨v, hv, e⟩ := hw
+          have im : w.im = v * (rc p').im := by
+            rw [← e, AffineMap.lineMap_apply_module]
+            simp [rc]
+          rcases eq_or_lt_of_le hv.1 with v0 | v0
+          · rw [← e, ← v0, AffineMap.lineMap_apply_zero]
+          · rw [w0] at im
+            exact absurd im (mul_pos v0 pV.1.2).ne
+        have inP : w ∈ up → w ∈ P ∩ O := fun wu => by
+          rcases pseg hw with m | m
+          · exact ⟨disc ⟨m.1, wu⟩, m.2.2⟩
+          · exact ⟨m.1.1, m.2⟩
+        by_cases wu : w ∈ up
+        · have m := inP wu
+          exact ⟨w, rfl, m.1.1.1, Or.inl m.1.1, fun h => absurd h (offV w m.1.2 m.2),
+            fun h => absurd (upH wu) h⟩
+        have m : w ∈ Nx := (pseg hw).resolve_right fun m => wu m.1.2
+        have w0 : w = rc (p, 0) := by
+          rcases pseg hw with - | k
+          · rw [segment_eq_image_lineMap] at hw
+            obtain ⟨v, hv, e⟩ := hw
+            refine im ?_
+            have i : w.im = v * (rc p').im := by
+              rw [← e, AffineMap.lineMap_apply_module]
+              simp [rc]
+            exact le_antisymm (not_lt.1 wu) (i ▸ mul_nonneg hv.1 pV.1.2.le)
+          · exact absurd k.1.2 wu
+        exact ⟨w, rfl, m.2.1.1, Or.inr (Or.inr (w0 ▸ lH p)), fun h => absurd h (offV w m.2.1.2 m.2.2),
+          fun _ => by rw [w0]⟩
       · rcases chain hw with m | m
         · exact ⟨w, rfl, m.1.1.1.1, Or.inl m.1.1.1, fun h => absurd h (offV w m.1.1.2 m.2),
             fun h => absurd (upH m.1.2) h⟩
         · have m' := sgr m
-          exact ⟨w, rfl, m'.1.1.1, Or.inr m, fun h => absurd h (offV w m'.2 m'.1.2),
+          exact ⟨w, rfl, m'.1.1.1, Or.inr (Or.inl m), fun h => absurd h (offV w m'.2 m'.1.2),
             fun h => absurd (upH m'.1.1.2) h⟩
     · change s ∈ uIcc (r : ℝ) 0 at hs
       change B.F ⟨s, q⟩ ∈ R.trace at hm
@@ -742,7 +798,8 @@ theorem good_of_rough {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J�
   have ce : compl J₀ κ R z = lift J₀ κ z '' R.trace ∪ lift J₀ κ z '' sidePiece J₀ κ z q := by
     unfold compl sidePiece lift
     rw [← hB, vh, image_union]
-  have cases : ∀ m ∈ compl J₀ κ R z, (∃ w, lift J₀ κ z (pt w) = m ∧ w ∈ roomSet J₀ κ W z ∧ (w ∈ U ∨ w ∈ sg)) ∨
+  have cases : ∀ m ∈ compl J₀ κ R z, (∃ w, lift J₀ κ z (pt w) = m ∧ w ∈ roomSet J₀ κ W z ∧
+      (w ∈ U ∨ w ∈ sg ∨ lift J₀ κ z (pt w) ∉ half)) ∨
       m ∈ lift J₀ κ z '' sidePiece J₀ κ z y := by
     intro m hm
     rw [ce] at hm
@@ -756,9 +813,10 @@ theorem good_of_rough {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J�
   have met : ∀ m ∈ compl J₀ κ R z ∩ closings J₀ J₁ κ x₀ z ∩ half,
       ∃ w ∈ sg, lift J₀ κ z (pt w) = m := by
     rintro m ⟨⟨mc, mk⟩, mh⟩
-    rcases cases m mc with ⟨w, rfl, -, k | k⟩ | k
+    rcases cases m mc with ⟨w, rfl, -, k | k | k⟩ | k
     · exact absurd mk k.2
     · exact ⟨w, k, rfl⟩
+    · exact absurd mh k
     · exact absurd mk (disjoint_left.1 side.closings ⟨k, mh⟩)
   refine
     { near := ?_, first := ?_, joinR := ?_, free := ?_, offFlanks := ?_, once := ?_, onRay := ?_,
