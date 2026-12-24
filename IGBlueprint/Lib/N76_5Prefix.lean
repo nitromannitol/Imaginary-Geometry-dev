@@ -24,7 +24,7 @@ theorem prefixContinuity_of_sigmaFinite
   intro γ W T s hγ hW hT hs P q hP hq b₀ hb1 hb2
   obtain ⟨N, hN, hc⟩ := poisson_of_wedge γ W P hP
   have hw : Wedge γ P N q := ⟨hP.1, hσ γ W hγ hW N hN, hc, hq⟩
-  haveI := hw.prob
+  have := hw.prob
   have hs0 : 0 < s := hs.1
   have hTs : 0 < T - s := sub_pos.2 hs.2
   set A : BeadSequence → ℝ × ℝ := fun D => beadTotals γ D (Ioo 0 s) with hA
