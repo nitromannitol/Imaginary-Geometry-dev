@@ -537,8 +537,8 @@ n	module	sha256_12	where
 536	DL78.CxPath	82caa38c2e9f	HERE DL78/CxPath.lean
 537	DL78.CxSameDef	3afd219130ad	HERE DL78/CxSameDef.lean
 538	DL78.CxModel	9e68118d94a5	HERE DL78/CxModel.lean
-539	DL78.CxEq	fc73884e9b65	HERE DL78/CxEq.lean
-540	DL78.CxEqDef	3fc379fa16ea	HERE DL78/CxEqDef.lean
+539	DL78.CxEq	7057acdbb946	HERE DL78/CxEq.lean
+540	DL78.CxEqDef	0e1df559a1ad	HERE DL78/CxEqDef.lean
 541	IGBlueprint.Lib.N78_MxfTxt	5da7924bb7c4	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MxfTxt.lean
 542	IGBlueprint.Lib.N78_MufTxt	c9b8c8500944	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MufTxt.lean
 543	IGBlueprint.Lib.N78_MufJoi	4bc89f7ee685	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MufJoi.lean

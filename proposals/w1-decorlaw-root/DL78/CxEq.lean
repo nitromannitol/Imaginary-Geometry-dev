@@ -2,8 +2,8 @@ import DL78.CxEqDef
 import IGBlueprint.Lib.N78_Mxf
 import IGBlueprint.Lib.N78_MokLnd
 
-/-! Node 78.1: the equality forms give the `≤` forms `WorldStep`, `ReadStep`; with `StopStep` and `ChordStepB` they give
-`cx_cond` and `cx_mass`. By w1. -/
+/-! Node 78.1: `cx_cond` from the two equality forms `WorldStepEq`, `ReadStepEq`, with `StopStep` and `ChordStepB`.
+`ReadStepEq` gives group L's `ReadStepB`. `cx_mass` is not taken from here: it follows from the `≤` forms of group L. By w1. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -25,12 +25,6 @@ theorem measurable_cxW (j : Bool) : Measurable (cxW j) := by
   · exact ho.snd.snd.snd.fst.fst
   · exact ho.snd.snd.snd.fst.snd
 
-theorem worldStep_of_eq (h : WorldStepEq) : WorldStep := by
-  intro p P hp hP u hu δ hm hf ht e S D htr j G hG φ hφ
-  have h1 := (h p P hp hP u hu δ hm hf ht e S D htr j G hG (fun t => φ t.1) (hφ.comp measurable_fst)).2
-  rw [lintegral_map hφ (measurable_cxW j)]
-  exact le_of_eq h1
-
 theorem chordStepB_of (h : ChordStep) : ChordStepB := by
   intro p hp j σ zm zh hzm hzh Cn hCn S hS g hg E hE
   obtain ⟨hn, Λ, hΛ, hgv, hl⟩ := h p hp j σ zm zh hzm hzh Cn hCn S hS g hg E hE
@@ -40,7 +34,7 @@ theorem chordStepB_of (h : ChordStep) : ChordStepB := by
 
 theorem readStep_of_eq (h : ReadStepEq) : ReadStepB := by
   intro p P hp hP u hu δ hm hf ht e D j
-  obtain ⟨G, hG, hr⟩ := h p P hp hP u hu δ hm hf ht e D j
+  obtain ⟨G, hG, -, hr⟩ := h p P hp hP u hu δ hm hf ht e D j
   refine ⟨G, hG, ?_⟩
   filter_upwards [hr] with x hx hs
   intro zm zh σ ν X Cn hCn
@@ -80,7 +74,7 @@ open IGBlueprint IGBlueprint.AnnularCut IGBlueprint.Lib IGBlueprint.Lib.N78_Mxf
 open IGBlueprint.Lib.N78_Muf (wOf)
 attribute [-instance] IGBlueprint.curveTopology
 
-/-- `cx_cond` and `cx_mass` from the two equality forms, `StopStep` and `ChordStepB`. -/
+/-- The identity of `cx_cond` and the finite weight, from the two equality forms, `StopStep` and `ChordStepB`. -/
 theorem cx_both_of (hW : WorldStepEq) (hSt : StopStep) (hCh : ChordStepB) (hRd : ReadStepEq) (p : PairParameters)
     (P : Measure DirectedPair) (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u)
     (δ : Decor) (hm : ∀ e, Measurable (δ e)) (hf : Measurable δ.field) (ht : TrueData p P δ)
@@ -126,13 +120,14 @@ theorem cx_both_of (hW : WorldStepEq) (hSt : StopStep) (hCh : ChordStepB) (hRd :
     rw [← b]
     exact a.symm
   -- the set of pairs with rays
-  obtain ⟨G0, hG0, hread⟩ := hRd p J hp hP u hu δ hm hf ht e D j
+  obtain ⟨G0, hG0, hI0, hread⟩ := hRd p J hp hP u hu δ hm hf ht e D j
   set G : Set (DirectedPair × (Ray × Ray)) := G0 ∩ {y | Succeeds e δ u D y.1 y.2 →
     TermDraw p j (wOf e δ u D j y.1 y.2) (cxTerm p j (wOf e δ u D j y.1 y.2))} with hGdef
   have hGc : ∀ᵐ ω ∂S.μ, (S.X ω, S.Γ ω) ∈ G := by
     filter_upwards [hG0 S, conull_of htr j (hT2.mono fun w hw => hw.1)] with ω a1 a2
     exact ⟨a1, a2⟩
-  have hWS := fun Φ hΦ => hW p J hp hP u hu δ hm hf ht e S D htr j G hGc Φ hΦ
+  have hIG : IndexOnce e G := fun x γ γ' a b => hI0 x γ γ' a.1 b.1
+  have hWS := fun Φ hΦ => hW p J hp hP u hu δ hm hf ht e S D htr j G hGc hIG Φ hΦ
   -- the null set where the version differs
   have hbad : ρs {w | ¬ r w = (F w).restrict (cxLands j w)} = 0 := ae_iff.1 hre
   set N := toMeasurable ρs {w | ¬ r w = (F w).restrict (cxLands j w)} with hNdef
@@ -543,17 +538,5 @@ theorem cx_cond_of (hW : WorldStepEq) (hSt : StopStep) (hCh : ChordStepB) (hRd :
     Given σ (fun x => (cxW j x, cxPref p j x)) (cxRest p j)
       (fun z => (F z.1 (cxLands j z.1))⁻¹ • (F z.1).restrict (cxLands j z.1)) :=
   (cx_both_of hW hSt hCh hRd p P hp hP u hu δ hm hf ht J hJ e S D htr j hH hT hS).1
-
-/-- **`cx_mass` from the two equality forms, `StopStep` and `ChordStepB`.** -/
-theorem cx_mass_eq (hW : WorldStepEq) (hSt : StopStep) (hCh : ChordStepB) (hRd : ReadStepEq) (p : PairParameters)
-    (P : Measure DirectedPair) (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u)
-    (δ : Decor) (hm : ∀ e, Measurable (δ e)) (hf : Measurable δ.field) (ht : TrueData p P δ)
-    (J : Measure DirectedPair) (hJ : J = P) (e : Exp) (S : Source p J e) (D : ℝ)
-    (htr : AEMeasurable (S.trial δ u D) S.μ) (j : Bool)
-    (hH : CxHeldOK p j (onSuccess (S.R δ u D))) (hT : CxTermOK p j (onSuccess (S.R δ u D)))
-    (hS : CxSplitOK p j (onSuccess (S.R δ u D))) :
-    let ρs := (onSuccess (S.R δ u D)).map (cxW j)
-    ∫⁻ w, ((cxTerm p j w).2 (cxLands j w))⁻¹ ∂ρs ≠ ⊤ :=
-  (cx_both_of hW hSt hCh hRd p P hp hP u hu δ hm hf ht J hJ e S D htr j hH hT hS).2
 
 end IGBlueprint.E3
