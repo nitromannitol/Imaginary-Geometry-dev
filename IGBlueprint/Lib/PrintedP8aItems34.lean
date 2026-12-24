@@ -4,7 +4,7 @@ import InteractingSLE.GFF.LocalSets.Prop38
 import InteractingSLE.GFF.LocalSets.SubdomainLaw
 
 /-!
-# The union mean of two local sets: finite energy away from one of them, and measurability for two lines
+# The union mean of two boundary flow lines is a measurable function of the two lines
 -/
 
 set_option autoImplicit false
@@ -18,26 +18,6 @@ open scoped NNReal ENNReal Real Classical
 namespace IGBlueprint.PrintedIV
 
 variable {Ω : Type} [mΩ : MeasurableSpace Ω]
-
-/-- The mean of the zero-boundary field on two local sets differs from the mean on the second one by a
-function of finite energy, after a cutoff which stays away from the part of the first set which is not in the
-second. Points of the real line may lie in the support of the cutoff. -/
-theorem union_mean_finite_energy (P : Measure Ω) [IsProbabilityMeasure P]
-    (h₀ : Ω → HField) (hh₀ : LQGMetric.IsZeroBoundaryGFF upperHalfPlaneOpens h₀ P)
-    (A₁ A₂ : Ω → Set ℂ)
-    (hA₁ : Measurable[mΩ, hittingSigma] A₁) (hA₂ : Measurable[mΩ, hittingSigma] A₂)
-    (hci : LQGMetric.CondIndepEv (MeasurableSpace.comap h₀ inferInstance)
-      (MeasurableSpace.comap A₁ hittingSigma) (MeasurableSpace.comap A₂ hittingSigma) P)
-    (h₁ : IsLocalSet A₁ h₀ P) (h₂ : IsLocalSet A₂ h₀ P)
-    (hunb : ∀ᵐ ω ∂P, ∀ z ∈ lowerUnion (A₂ ω),
-      ¬ Bornology.IsBounded (connectedComponentIn (lowerUnion (A₂ ω)) z))
-    (g g₂ : Ω → HField)
-    (hg : IsLocalSetMean (fun ω => A₁ ω ∪ A₂ ω) h₀ P g) (hg₂ : IsLocalSetMean A₂ h₀ P g₂) :
-    ∀ᵐ ω ∂P, ∀ χ : ℂ → ℝ, smooth χ → HasCompactSupport χ →
-      Disjoint (tsupport χ) (closure (A₁ ω \ A₂ ω)) →
-        dirichletMember (win (QuantumZipper.H \ (A₁ ω ∪ A₂ ω)))
-          (fun z => χ z * (hvalue (g ω) z - hvalue (g₂ ω) z)) := by
-  sorry
 
 /-- The union mean of two boundary flow lines is, pairing by pairing, a measurable function of the two
 lines. The boundary data is split off: `h = h₀ + F` with `h₀` a zero-boundary field. The two local sets are
