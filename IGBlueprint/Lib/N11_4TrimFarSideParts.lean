@@ -36,6 +36,7 @@ structure FarGate (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Ke
   on : ∀ᶠ r in 𝓝[>] rg, midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ closure (capPart J₀ J₁ κ phys x)
   near : ∀ᶠ r in 𝓝[>] rg, ∀ᶠ w in 𝓝[half] (realPt (s.sign * r)), midF J₁ κ Φ (trim J₀ J₁ κ x) w ∈ capPart J₀ J₁ κ phys x
   offGate : ∀ r, rg < r → midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∉ farCap J₁ x →
+    midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ closure (capPart J₀ J₁ κ phys x) →
     ∀ i, midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∉ phys (x.key J₀ J₁ κ) i '' transverse
 
 variable {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side → ℝ} {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ}
