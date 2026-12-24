@@ -21,22 +21,22 @@ namespace IGBlueprint.Lib.N11_4
 open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4Rdm2 IGBlueprint.Lib.N11_4F
   IGBlueprint.Lib.N11_4BorelChart
 
-variable {J₀ J₁ : Junction} {κ : Shape} {ρ : Side → Sph → ℝ} {r₁ : Side → ℝ} {N : ℕ}
+variable {J₀ J₁ : Junction} {κ : Shape} {ρ : Side → Sph → ℝ} {q₀ r₁ : Side → ℝ} {N : ℕ}
   {Φ : MidRec → SphereMap} {x₀ : MidChord} {R : Curve} {z : MidRec}
 
 theorem farAlt_good
     (h : Normal (trimU J₀ J₁ κ x₀ R z) (midTip J₀ J₁ κ z) (J₀.e.turn (pt 0)) (J₁.e.turn (pt 0))
       (Φ z))
     (hV : IsRegion (dilation (Real.exp (-midS J₁ κ z)) '' trimU J₀ J₁ κ x₀ R z))
-    (hw : (farAlt J₁ κ ρ r₁ N Φ z).w.ready) :
-    (farAlt J₁ κ ρ r₁ N Φ z).good ∧
-      (farAlt J₁ κ ρ r₁ N Φ z).region =
+    (hw : (farAlt J₀ J₁ κ ρ q₀ r₁ N Φ z).w.ready) :
+    (farAlt J₀ J₁ κ ρ q₀ r₁ N Φ z).good ∧
+      (farAlt J₀ J₁ κ ρ q₀ r₁ N Φ z).region =
         dilation (Real.exp (-midS J₁ κ z)) '' trimU J₀ J₁ κ x₀ R z := by
   have hU := trimU_subset J₀ J₁ κ x₀ R z
-  have hE : Extended (farAlt J₁ κ ρ r₁ N Φ z).f half
+  have hE : Extended (farAlt J₀ J₁ κ ρ q₀ r₁ N Φ z).f half
       (dilation (Real.exp (-midS J₁ κ z)) '' trimU J₀ J₁ κ x₀ R z) :=
     extended_dilation (Real.exp_pos _) hU h.1 hV
-  have e : (farAlt J₁ κ ρ r₁ N Φ z).region =
+  have e : (farAlt J₀ J₁ κ ρ q₀ r₁ N Φ z).region =
       dilation (Real.exp (-midS J₁ κ z)) '' trimU J₀ J₁ κ x₀ R z := hE.1.2.2.1.image_eq
   refine ⟨⟨hw, e ▸ hE, ?_⟩, e⟩
   rw [e]
@@ -102,8 +102,8 @@ theorem farAlt_start_goal {x : MidChord} {r₀ r₁' : Side → ℝ} {N₀ : ℕ
     {ρ' : Side → Sph → ℝ} (ok : x.OK J₀ J₁ κ r₀ r₁' ρ' N₀ B₀)
     (h : Normal (trimU J₀ J₁ κ x₀ R (trim J₀ J₁ κ x)) (midTip J₀ J₁ κ (trim J₀ J₁ κ x))
       (J₀.e.turn (pt 0)) (J₁.e.turn (pt 0)) (Φ (trim J₀ J₁ κ x))) :
-    (farAlt J₁ κ ρ r₁ N Φ (trim J₀ J₁ κ x)).launch = x.d.launch ∧
-      (farAlt J₁ κ ρ r₁ N Φ (trim J₀ J₁ κ x)).goal = J₁.e.turn (pt 0) := by
+    (farAlt J₀ J₁ κ ρ q₀ r₁ N Φ (trim J₀ J₁ κ x)).launch = x.d.launch ∧
+      (farAlt J₀ J₁ κ ρ q₀ r₁ N Φ (trim J₀ J₁ κ x)).goal = J₁.e.turn (pt 0) := by
   refine ⟨?_, ?_⟩
   · show dilation _ (Φ (trim J₀ J₁ κ x) (pt 0)) = _
     rw [h.2.1]

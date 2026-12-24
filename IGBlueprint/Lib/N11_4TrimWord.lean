@@ -81,23 +81,29 @@ theorem notMem_marks_stepWord (N : ℕ) (G : Side → ℝ → ℝ) (w : Word)
     have e2 : ((stepWord N G).right.get i).1 = u := hi
     exact key .right _ (List.get_mem (stepWord N G).right i) (by simpa [Side.sign] using e2)
 
-variable (J₁ : Junction) (κ : Shape) (ρ : Side → Sph → ℝ) (r₁ : Side → ℝ) (N : ℕ)
+variable (J₀ J₁ : Junction) (κ : Shape) (ρ : Side → Sph → ℝ) (r₀ r₁ : Side → ℝ) (N : ℕ)
   (Φ : MidRec → SphereMap)
 
 /-- The window of the far end which the first gates do not reach. -/
 def farWin (z : MidRec) : Set Sph := J₁.e.near (z.1.2 - 12 * J₁.L)
 
-/-- The weight at distance `r` from the tip along the side `s`: that of the far end in its window,
-and as in `midG` elsewhere. -/
+/-- The window of the first end, in which the flanks carry the reading of that end.  The past of a chord may hide pieces of the flanks there
+from the chord, and `ρ` says nothing about hidden points. -/
+def nearWin (z : MidRec) : Set Sph := J₀.e.near (z.1.1 + (J₀.box κ).off - 20 * J₀.L)
+
+/-- The weight at distance `r` from the tip along the side `s`: that of the far end in its window; in the window of the first end that end's
+reading on the flanks and nothing off them; and as in `midG` elsewhere. -/
 def farG (z : MidRec) (s : Side) (r : ℝ) : ℝ :=
   open Classical in
-  if midF J₁ κ Φ z (realPt (s.sign * r)) ∈ farWin J₁ z then r₁ s else midG J₁ κ ρ Φ z s r
+  if midF J₁ κ Φ z (realPt (s.sign * r)) ∈ farWin J₁ z then r₁ s
+  else if midF J₁ κ Φ z (realPt (s.sign * r)) ∈ nearWin J₀ κ z then midG J₁ κ (fun s _ => r₀ s) Φ z s r
+  else midG J₁ κ ρ Φ z s r
 
 /-- The alternative chord with these weights. -/
 def farAlt (z : MidRec) : ChordData :=
-  ⟨stepWord N fun s => fromRight (farG J₁ κ ρ r₁ Φ z s), midF J₁ κ Φ z⟩
+  ⟨stepWord N fun s => fromRight (farG J₀ J₁ κ ρ r₀ r₁ Φ z s), midF J₁ κ Φ z⟩
 
-variable {J₁ κ ρ r₁ N Φ}
+variable {J₀ J₁ κ ρ r₀ r₁ N Φ}
 
 theorem isOpen_endNear (e : End) (d : ℝ) : IsOpen (e.near d) := by
   have h : IsOpen {p : Sph | low (-d) p} := Lib.N14_1.isOpen_low (-d)
@@ -128,7 +134,7 @@ attribute [local irreducible] midF midG
 
 theorem measurable_farG (hρ : ∀ s, Measurable (ρ s))
     (hΦ : Measurable fun x : MidRec × Sph => Φ x.1 x.2) (s : Side) :
-    Measurable fun x : MidRec × ℝ => farG J₁ κ ρ r₁ Φ x.1 s x.2 := by
+    Measurable fun x : MidRec × ℝ => farG J₀ J₁ κ ρ r₀ r₁ Φ x.1 s x.2 := by
   classical
   have hr : Measurable fun r : ℝ => realPt (s.sign * r) :=
     (OnePoint.continuous_coe.comp (Complex.continuous_ofReal.comp
@@ -142,14 +148,24 @@ theorem measurable_farG (hρ : ∀ s, Measurable (ρ s))
   have hm : MeasurableSet {x : MidRec × ℝ |
       midF J₁ κ Φ x.1 (realPt (s.sign * x.2)) ∈ farWin J₁ x.1} :=
     (isOpen_nearFam J₁.e (12 * J₁.L)).measurableSet.preimage (hD.prodMk hp)
-  exact Measurable.ite hm measurable_const (measurable_midG (J₁ := J₁) (κ := κ) hρ hΦ s)
+  have hD₀ : Measurable fun x : MidRec × ℝ => x.1.1.1 :=
+    measurable_fst.comp (measurable_fst.comp measurable_fst)
+  have hm₀ : MeasurableSet {x : MidRec × ℝ |
+      midF J₁ κ Φ x.1 (realPt (s.sign * x.2)) ∈ nearWin J₀ κ x.1} := by
+    have h := (isOpen_nearFam J₀.e (20 * J₀.L - (J₀.box κ).off)).measurableSet.preimage (hD₀.prodMk hp)
+    have e : ∀ t : ℝ, t - (20 * J₀.L - (J₀.box κ).off) = t + (J₀.box κ).off - 20 * J₀.L := fun t => by ring
+    unfold nearWin
+    simpa only [preimage_setOf_eq, e] using h
+  exact Measurable.ite hm measurable_const (Measurable.ite hm₀
+    (measurable_midG (J₁ := J₁) (κ := κ) (ρ := fun s _ => r₀ s) (fun _ => measurable_const) hΦ s)
+    (measurable_midG (J₁ := J₁) (κ := κ) hρ hΦ s))
 
 theorem measurable_farAlt (hρ : ∀ s, Measurable (ρ s))
     (hΦ : Measurable fun x : MidRec × Sph => Φ x.1 x.2) :
-    Measurable (farAlt J₁ κ ρ r₁ N Φ) := by
-  have hw : Measurable fun z => stepWord N fun s => fromRight (farG J₁ κ ρ r₁ Φ z s) :=
+    Measurable (farAlt J₀ J₁ κ ρ r₀ r₁ N Φ) := by
+  have hw : Measurable fun z => stepWord N fun s => fromRight (farG J₀ J₁ κ ρ r₀ r₁ Φ z s) :=
     measurable_stepWord N _ fun s =>
-      measurable_fromRight (fun z => farG J₁ κ ρ r₁ Φ z s)
+      measurable_fromRight (fun z => farG J₀ J₁ κ ρ r₀ r₁ Φ z s)
         (measurable_farG (J₁ := J₁) (κ := κ) (ρ := ρ) (r₁ := r₁) hρ hΦ s)
   have hf : Measurable (midF J₁ κ Φ) := measurable_pi_iff.2 fun p =>
     (measurable_midF (J₁ := J₁) (κ := κ) hΦ).comp (measurable_id.prodMk measurable_const)
@@ -158,19 +174,19 @@ theorem measurable_farAlt (hρ : ∀ s, Measurable (ρ s))
 /-- The weights of the chord are those of any word with at most `N` marks on a side which adds up to
 the weight of the boundary outside finitely many points. -/
 theorem farAlt_cum (z : MidRec) (w : Word) (hN : ∀ s, (w.atSide s).length ≤ N) (F : Finset ℝ)
-    (h : ∀ s r, 0 ≤ r → r ∉ F → farG J₁ κ ρ r₁ Φ z s r = w.cum s r) (s : Side) {r : ℝ}
-    (hr : 0 ≤ r) : (farAlt J₁ κ ρ r₁ N Φ z).w.cum s r = w.cum s r :=
+    (h : ∀ s r, 0 ≤ r → r ∉ F → farG J₀ J₁ κ ρ r₀ r₁ Φ z s r = w.cum s r) (s : Side) {r : ℝ}
+    (hr : 0 ≤ r) : (farAlt J₀ J₁ κ ρ r₀ r₁ N Φ z).w.cum s r = w.cum s r :=
   cum_stepWord N _ w hN (fun s _ hx => fromRight_eq w s F (h s) hx) s hr
 
 /-- **No mark in the window of the far end.** -/
 theorem farAlt_clean (z : MidRec) (w : Word) (hN : ∀ s, (w.atSide s).length ≤ N) (F : Finset ℝ)
-    (h : ∀ s r, 0 ≤ r → r ∉ F → farG J₁ κ ρ r₁ Φ z s r = w.cum s r)
+    (h : ∀ s r, 0 ≤ r → r ∉ F → farG J₀ J₁ κ ρ r₀ r₁ Φ z s r = w.cum s r)
     (hf : ContinuousOn (midF J₁ κ Φ z) (closure half)) :
-    ∀ u ∈ (farAlt J₁ κ ρ r₁ N Φ z).w.marks, u ≠ 0 →
-      (farAlt J₁ κ ρ r₁ N Φ z).f (realPt u) ∉ farWin J₁ z := by
+    ∀ u ∈ (farAlt J₀ J₁ κ ρ r₀ r₁ N Φ z).w.marks, u ≠ 0 →
+      (farAlt J₀ J₁ κ ρ r₀ r₁ N Φ z).f (realPt u) ∉ farWin J₁ z := by
   intro u hu hu0 hwin
   change midF J₁ κ Φ z (realPt u) ∈ farWin J₁ z at hwin
-  refine notMem_marks_stepWord N (fun s => fromRight (farG J₁ κ ρ r₁ Φ z s)) w hN
+  refine notMem_marks_stepWord N (fun s => fromRight (farG J₀ J₁ κ ρ r₀ r₁ Φ z s)) w hN
     (fun s r hr => fromRight_eq w s F (h s) hr) hu0 (fun s hs => ?_) hu
   -- near `|u|` the weight of the boundary is `r₁ s`
   have hcont : Continuous fun r : ℝ => midF J₁ κ Φ z (realPt (s.sign * r)) := by
