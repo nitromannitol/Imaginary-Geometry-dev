@@ -1,4 +1,10 @@
 import IGBlueprint.Lib.PrintedP4UnionLaw
+import IGBlueprint.Lib.PrintedP4UnionStops
+import IGBlueprint.Lib.PrintedP4UnionGreen
+import IGBlueprint.Lib.N42_1WordField
+import IGBlueprint.Lib.N25_2FieldBasics
+import IGBlueprint.Lib.N26_1FinBase
+import InteractingSLE.Spec.Supplement.GW4CLocTime
 
 /-!
 # The law of the union of several flow lines stopped one after another
@@ -11,6 +17,11 @@ number of times. Given all the pieces and the mean, `h` is a zero boundary GFF o
 traces plus a mean which is harmonic there.
 
 The case `p = q = 1` with one stop for each line is `union_law_joint`.
+
+Proof. For an open `W` with compact closure in the half plane, an induction over the stops reads all
+the pieces, and the event that no trace meets the closure of `W`, from the field off `W`. Exhausting
+an arbitrary open set shows that the union of the traces is a local set which has the pieces as its
+history.
 -/
 
 set_option autoImplicit false
@@ -58,6 +69,402 @@ def AdaptedStops (P : Measure Ω) (η : Fin p → Ω → ℝ≥0 → ℂ) (ζ : 
     (observed (fun ω => ((fun l : {l : Fin N // l < j} => stopRec η ζ z γ k θ ξ σ ρ l.1 ω),
       rayPast (z i) (γ i) k (θ i) t ω))) {ω | ρ j ω ≤ t}
 
+/-! ### The record and its trace -/
+
+/-- The type of the piece drawn by one stop. -/
+abbrev StopValue := (ℝ≥0∞ × (ℝ≥0∞ × (ℚ≥0 → ℂ))) ⊕ (ℝ × (ℚ → ℂ))
+
+/-- Which indices give a point of the trace. -/
+def recGuard : ℚ≥0 ⊕ ℚ → StopValue → Prop :=
+  Sum.elim (fun _ r => r.isLeft = true)
+    (fun q => Sum.elim (fun _ => False) (fun a => a.2 q ≠ 0))
+
+/-- The points of the trace; `w` is the seed of an interior line. -/
+def recPt (w : ℂ) : ℚ≥0 ⊕ ℚ → StopValue → ℂ :=
+  Sum.elim (fun q => Sum.elim (fun a => a.2.2 q) (fun _ => 0))
+    (fun q => Sum.elim (fun _ => 0) (fun a => Complex.exp (a.2 q) + w))
+
+/-- A dense set of the trace of a piece. -/
+def recTrace (w : ℂ) (r : StopValue) : Set ℂ := {x | ∃ i, recGuard i r ∧ x = recPt w i r}
+
+theorem recTrace_inl (w : ℂ) (a : ℝ≥0∞ × (ℝ≥0∞ × (ℚ≥0 → ℂ))) :
+    recTrace w (.inl a) = range a.2.2 := by
+  ext x
+  constructor
+  · rintro ⟨i | i, hg, rfl⟩
+    · exact ⟨i, rfl⟩
+    · exact hg.elim
+  · rintro ⟨q, rfl⟩
+    exact ⟨.inl q, rfl, rfl⟩
+
+theorem recTrace_inr (w : ℂ) (a : ℝ × (ℚ → ℂ)) :
+    recTrace w (.inr a) = rayPoints w a.2 := by
+  ext x
+  constructor
+  · rintro ⟨i | i, hg, rfl⟩
+    · exact absurd hg Bool.false_ne_true
+    · exact ⟨i, hg, rfl⟩
+  · rintro ⟨q, hq, rfl⟩
+    exact ⟨.inr q, hq, rfl⟩
+
+theorem measurableSet_recGuard (i : ℚ≥0 ⊕ ℚ) : MeasurableSet {r : StopValue | recGuard i r} := by
+  refine measurableSet_setOfPred.2 (measurable_fun_sum ?_ ?_)
+  · cases i with
+    | inl q => exact (measurable_const : Measurable fun _ : ℝ≥0∞ × (ℝ≥0∞ × (ℚ≥0 → ℂ)) => true = true)
+    | inr q => exact (measurable_const : Measurable fun _ : ℝ≥0∞ × (ℝ≥0∞ × (ℚ≥0 → ℂ)) => False)
+  · cases i with
+    | inl q => exact (measurable_const : Measurable fun _ : ℝ × (ℚ → ℂ) => false = true)
+    | inr q =>
+      refine measurableSet_setOfPred.1 ?_
+      exact (((measurable_pi_apply q).comp measurable_snd) (measurableSet_singleton 0)).compl
+
+theorem measurable_recPt (w : ℂ) (i : ℚ≥0 ⊕ ℚ) : Measurable (recPt w i) := by
+  refine measurable_fun_sum ?_ ?_
+  · cases i with
+    | inl q => exact (measurable_pi_apply q).comp (measurable_snd.comp measurable_snd)
+    | inr q => exact measurable_const
+  · cases i with
+    | inl q => exact measurable_const
+    | inr q =>
+      exact (Complex.measurable_exp.comp ((measurable_pi_apply q).comp measurable_snd)).add_const w
+
+theorem measurableSet_clear_rec {X : Type} [MeasurableSpace X] (K : Set ℂ) (w : ℂ)
+    (F : X → StopValue) (hF : Measurable F) : MeasurableSet {x | Clear K (recTrace w (F x))} :=
+  measurableSet_clear K (fun i x => recGuard i (F x)) (fun i x => recPt w i (F x))
+    (fun i => hF (measurableSet_recGuard i)) (fun i => (measurable_recPt w i).comp hF)
+
+/-- The seed of the line of stop `j`, if that is an interior line. -/
+def seedOf (z : Fin q → ℂ) (ξ : Fin N → Fin p ⊕ Fin q) (j : Fin N) : ℂ :=
+  Sum.elim (fun _ => 0) z (ξ j)
+
+/-! ### Reading all the pieces off an open set -/
+
+/-- The events that a factorization holds are stable under null modifications. -/
+theorem fac_congr {P : Measure Ω} {X : Ω → HField} {G : HField → HField} {S T : Set Ω}
+    (e : S =ᵐ[P] T) (h : InteractingSLE.Theorem14.GW4Fix.CLoc.Fac P X G S) :
+    InteractingSLE.Theorem14.GW4Fix.CLoc.Fac P X G T := by
+  obtain ⟨g, hg, hge⟩ := h
+  exact ⟨g, hg, (condExp_congr_ae (indicator_ae_eq_of_ae_eq_set e.symm)).trans hge⟩
+
+theorem records_read (P : Measure Ω) [IsProbabilityMeasure P]
+    (k : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
+    (h : Ω → HField) (hh : InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes)
+    (hlaw : HasLawOn P h b.law)
+    (x φ : Fin p → ℝ) (z : Fin q → ℂ) (θ : Fin q → ℝ)
+    (η : Fin p → Ω → ℝ≥0 → ℂ) (ζ : Fin p → Ω → ℝ≥0∞) (γ : Fin q → Ω → Ray)
+    (hη : ∀ i, InteractingSLE.IsFlowLine k b.value b.changes (x i) (φ i) P h (η i) (ζ i))
+    (hγ : ∀ i, RaySample (.proper hWin b.mean) (.flow k 0 0) P (z i) (θ i) h (γ i))
+    (ξ : Fin N → Fin p ⊕ Fin q) (σ : Fin N → Ω → ℝ≥0∞) (ρ : Fin N → Ω → ℝ)
+    (hσζ : ∀ j i, ξ j = .inl i → ∀ᵐ ω ∂P, σ j ω ≤ ζ i ω)
+    (hord : AdaptedStops P η ζ z γ k θ ξ σ ρ)
+    (hcont : ∀ i, ∀ᵐ ω ∂P, ContinuousOn (η i ω) {t | (t : ℝ≥0∞) ≤ ζ i ω})
+    (hray : ∀ i, ∀ᵐ ω ∂P, RayFacts (around hWin (z i)) (z i) (γ i ω))
+    (W : TopologicalSpace.Opens ℂ) (hWc : IsCompact (closure (W : Set ℂ)))
+    (hWH : closure (W : Set ℂ) ⊆ QuantumZipper.H)
+    (G : HField → HField) (hGm : Measurable G)
+    (hd : InteractingSLE.GFF.IsMarkovDecomposition W InteractingSLE.upperHalfPlaneOpens
+      (InteractingSLE.WholeField.centredField h b.mean)
+      (fun ω => G (InteractingSLE.WholeField.centredField h b.mean ω)) P)
+    (n : ℕ) (hn : n ≤ N) :
+    ∃ (Φ : HField → Fin N → StopValue) (B : Set HField), Measurable Φ ∧ MeasurableSet B ∧
+      ∀ᵐ ω ∂P,
+        ((∀ j : Fin N, (j : ℕ) < n →
+            Disjoint (stopTrace η z γ k θ ξ σ ρ j ω) (closure (W : Set ℂ))) ↔
+          InteractingSLE.LocalSets.markovCompl G
+            (InteractingSLE.WholeField.centredField h b.mean ω) ∈ B) ∧
+        (InteractingSLE.LocalSets.markovCompl G
+            (InteractingSLE.WholeField.centredField h b.mean ω) ∈ B →
+          ∀ j : Fin N, (j : ℕ) < n → Φ (InteractingSLE.LocalSets.markovCompl G
+            (InteractingSLE.WholeField.centredField h b.mean ω)) j
+              = stopRec η ζ z γ k θ ξ σ ρ j ω) := by
+  induction n with
+  | zero =>
+    refine ⟨fun _ _ => .inr (0, fun _ => 0), univ, measurable_const, MeasurableSet.univ,
+      Eventually.of_forall fun ω => ⟨?_, ?_⟩⟩
+    · exact ⟨fun _ => mem_univ _, fun _ j hj => absurd hj (Nat.not_lt_zero _)⟩
+    · exact fun _ j hj => absurd hj (Nat.not_lt_zero _)
+  | succ n ih =>
+    obtain ⟨Φ, B, hΦ, hB, hind⟩ := ih (Nat.le_of_succ_le hn)
+    set Z : Ω → HField := fun ω => InteractingSLE.LocalSets.markovCompl G
+      (InteractingSLE.WholeField.centredField h b.mean ω) with hZ
+    set K : Set ℂ := closure (W : Set ℂ) with hK
+    set j : Fin N := ⟨n, hn⟩ with hj
+    have hlt : ∀ l : Fin N, (l : ℕ) < n + 1 ↔ (l : ℕ) < n ∨ l = j := by
+      intro l
+      rw [Nat.lt_succ_iff_lt_or_eq, hj, Fin.ext_iff]
+    have hR : ∀ᵐ ω ∂P, Z ω ∈ B →
+        (fun l : {l : Fin N // l < j} => stopRec η ζ z γ k θ ξ σ ρ l.1 ω) =
+          (fun (v : HField) (l : {l : Fin N // l < j}) => Φ v l.1) (Z ω) := by
+      filter_upwards [hind] with ω hω hZB
+      funext l
+      exact (hω.2 hZB l.1 l.2).symm
+    have hΦ' : Measurable (fun (v : HField) (l : {l : Fin N // l < j}) => Φ v l.1) :=
+      measurable_pi_iff.2 fun l => (measurable_pi_apply l.1).comp hΦ
+    -- it is enough to read the new piece and the event that it misses `K`
+    have finish : ∀ (F : HField → StopValue) (C : Set HField), Measurable F → MeasurableSet C →
+        (∀ᵐ ω ∂P, Z ω ∈ B →
+          (Disjoint (stopTrace η z γ k θ ξ σ ρ j ω) K ↔ Z ω ∈ C) ∧
+          (Z ω ∈ C → F (Z ω) = stopRec η ζ z γ k θ ξ σ ρ j ω)) →
+        ∃ (Φ : HField → Fin N → StopValue) (B : Set HField), Measurable Φ ∧ MeasurableSet B ∧
+          ∀ᵐ ω ∂P,
+            ((∀ j : Fin N, (j : ℕ) < n + 1 → Disjoint (stopTrace η z γ k θ ξ σ ρ j ω) K) ↔
+              Z ω ∈ B) ∧
+            (Z ω ∈ B → ∀ j : Fin N, (j : ℕ) < n + 1 →
+              Φ (Z ω) j = stopRec η ζ z γ k θ ξ σ ρ j ω) := by
+      intro F C hF hC hstep
+      refine ⟨fun v => Function.update (Φ v) j (F v), B ∩ C,
+        measurable_update'.comp (hΦ.prodMk hF), hB.inter hC, ?_⟩
+      filter_upwards [hind, hstep] with ω hω hs
+      have iff : (∀ l : Fin N, (l : ℕ) < n + 1 →
+          Disjoint (stopTrace η z γ k θ ξ σ ρ l ω) K) ↔ Z ω ∈ B ∩ C := by
+        constructor
+        · intro hdj
+          have hZB : Z ω ∈ B := hω.1.1 fun l hl => hdj l ((hlt l).2 (Or.inl hl))
+          exact ⟨hZB, (hs hZB).1.1 (hdj j ((hlt j).2 (Or.inr rfl)))⟩
+        · rintro ⟨hZB, hZC⟩ l hl
+          rcases (hlt l).1 hl with hl' | rfl
+          · exact hω.1.2 hZB l hl'
+          · exact (hs hZB).1.2 hZC
+      refine ⟨iff, fun hZ' l hl => ?_⟩
+      by_cases hlj : l = j
+      · subst hlj
+        rw [Function.update_self]
+        exact (hs hZ'.1).2 hZ'.2
+      · rw [Function.update_of_ne hlj]
+        exact hω.2 hZ'.1 l (((hlt l).1 hl).resolve_right hlj)
+    rcases hξ : ξ j with i | i
+    · -- a boundary line
+      obtain ⟨T, R, hT, hRm, hline⟩ := line_read P k (x i) (φ i) hk b hb h hh (η i) (ζ i) (hη i)
+        b.mean (IGBlueprint.Lib.N42_1WordField.steps_mean_spec hb) W
+        (subset_closure.trans hWH) G hGm hd
+      obtain ⟨d0, hd0⟩ := exists_surjective_nat ℚ≥0
+      have hdense : ∀ (s : ℝ≥0∞) (y : EReal), (s : EReal) < y →
+          ∃ m, s ≤ ((d0 m : ℝ≥0) : ℝ≥0∞) ∧ (((d0 m : ℝ≥0) : ℝ≥0∞) : EReal) < y := by
+        intro s y hsy
+        have hstop : s ≠ ⊤ := by
+          rintro rfl
+          exact not_top_lt hsy
+        lift s to ℝ≥0 using hstop with a
+        obtain ⟨r, har, hry⟩ := EReal.exists_between_coe_real
+          (show ((a : ℝ) : EReal) < y from hsy)
+        obtain ⟨c, hac, hcr⟩ := exists_rat_btwn (EReal.coe_lt_coe_iff.1 har)
+        have hc0 : (0 : ℚ) ≤ c := by exact_mod_cast (a.2.trans_lt hac).le
+        obtain ⟨m, hm⟩ := hd0 c.toNNRat
+        have e : (((d0 m : ℝ≥0)) : ℝ) = (c : ℝ) := by
+          rw [hm]
+          show (((c.toNNRat : ℚ)) : ℝ) = c
+          rw [Rat.coe_toNNRat c hc0]
+        refine ⟨m, ENNReal.coe_le_coe.2 (NNReal.coe_le_coe.1 (e ▸ hac.le)), ?_⟩
+        refine lt_trans ?_ hry
+        show (((d0 m : ℝ≥0) : ℝ) : EReal) < (r : EReal)
+        rw [e]
+        exact EReal.coe_lt_coe_iff.2 hcr
+      obtain ⟨S, C, hS, hC, hread⟩ := stop_read (Ω := Ω) (β := ℝ≥0∞) P
+        (fun s => (s : EReal))
+        (measurable_coe_ennreal_ereal.measurableEmbedding
+          (fun _ _ hst => EReal.coe_ennreal_eq_coe_ennreal_iff.1 hst))
+        (fun _ _ => EReal.coe_ennreal_le_coe_ennreal_iff)
+        (fun m => ((d0 m : ℝ≥0) : ℝ≥0∞)) hdense (σ j) (fun t ω => linePast (η i) (ζ i) t ω)
+        (fun v t => R (v, t)) (fun m => hRm.comp measurable_prodMk_right) Z
+        (fun ω (l : {l : Fin N // l < j}) => stopRec η ζ z γ k θ ξ σ ρ l.1 ω)
+        (fun v l => Φ v l.1) hΦ' (fun v => (T v : EReal)) (measurable_coe_ennreal_ereal.comp hT)
+        {v | T v = ⊤} (hT (measurableSet_singleton _)) {ω | Z ω ∈ B} hR
+        (fun m => hord.1 j i hξ _)
+        (by
+          filter_upwards [hline] with ω hω _ t ht
+          refine hω.2 t ?_
+          rcases ht with ht | ht
+          · exact (EReal.coe_ennreal_lt_coe_ennreal_iff.1 ht).le
+          · exact le_top.trans (le_of_eq (show T (Z ω) = ⊤ from ht).symm))
+      have hF : Measurable (fun v => (Sum.inl (S v, R (v, S v)) : StopValue)) :=
+        measurable_inl.comp (hS.prodMk (hRm.comp (measurable_id.prodMk hS)))
+      refine finish _ (C ∩ {v | Clear K (recTrace 0
+          (Sum.inl (S v, R (v, S v)) : StopValue))}) hF
+        (hC.inter (measurableSet_clear_rec K 0 _ hF)) ?_
+      filter_upwards [hread, hline, hcont i, hσζ j i hξ] with ω hr hl hc hsz hZB
+      obtain ⟨hiff, hSσ⟩ := hr hZB
+      have htr : stopTrace η z γ k θ ξ σ ρ j ω =
+          closure (η i ω '' {t : ℝ≥0 | (t : ℝ≥0∞) ≤ σ j ω}) := by
+        simp [stopTrace, hξ]
+      have hrec : stopRec η ζ z γ k θ ξ σ ρ j ω =
+          .inl (σ j ω, linePast (η i) (ζ i) (σ j ω) ω) := by
+        simp [stopRec, hξ]
+      have hclear : ∀ s : ℝ≥0∞, s = σ j ω → R (Z ω, s) = linePast (η i) (ζ i) s ω →
+          (Clear K (recTrace 0 (Sum.inl (s, R (Z ω, s)) : StopValue)) ↔
+            Disjoint (stopTrace η z γ k θ ξ σ ρ j ω) K) := by
+        intro s hs hRs
+        rw [recTrace_inl, clear_iff hWc, hRs, hs, closure_linePast (η i) (ζ i) ω _ hsz hc, htr]
+      have hle : ((σ j ω : EReal) < (T (Z ω) : EReal) ∨ T (Z ω) = ⊤) → σ j ω ≤ T (Z ω) := by
+        rintro (h1 | h1)
+        · exact (EReal.coe_ennreal_lt_coe_ennreal_iff.1 h1).le
+        · rw [h1]; exact le_top
+      have key : Z ω ∈ C → S (Z ω) = σ j ω ∧ R (Z ω, S (Z ω)) = linePast (η i) (ζ i) (S (Z ω)) ω := by
+        intro hZC
+        have e := hSσ hZC
+        refine ⟨e, hl.2 _ ?_⟩
+        rw [e]
+        exact hle (hiff.2 hZC)
+      constructor
+      · constructor
+        · intro hdj
+          have hbefore := line_before (η := η i ω) (ζ := ζ i ω) (σ := σ j ω) hsz hc
+            isClosed_closure (subset_closure (s := (W : Set ℂ))) (htr ▸ hdj)
+          have hcond : (σ j ω : EReal) < (T (Z ω) : EReal) ∨ T (Z ω) = ⊤ := by
+            rw [show T (Z ω) = _ from hl.1]
+            exact hbefore.imp (fun h1 => EReal.coe_ennreal_lt_coe_ennreal_iff.2 h1) id
+          have hZC := hiff.1 hcond
+          exact ⟨hZC, (hclear _ (key hZC).1 (key hZC).2).2 hdj⟩
+        · rintro ⟨hZC, hcl⟩
+          exact (hclear _ (key hZC).1 (key hZC).2).1 hcl
+      · rintro ⟨hZC, -⟩
+        show (Sum.inl (S (Z ω), R (Z ω, S (Z ω))) : StopValue) = _
+        rw [hrec, (key hZC).2, (key hZC).1]
+    · -- an interior line
+      have htr : ∀ ω, stopTrace η z γ k θ ξ σ ρ j ω =
+          closure ((Passage.ray hWin (z i) (γ i ω) k (θ i)).pos ''
+            ((Passage.ray hWin (z i) (γ i ω) k (θ i)).I ∩ Iic (ρ j ω))) := by
+        intro ω
+        simp [stopTrace, hξ]
+      have hrec : ∀ ω, stopRec η ζ z γ k θ ξ σ ρ j ω =
+          .inr (ρ j ω, rayPast (z i) (γ i) k (θ i) (ρ j ω) ω) := by
+        intro ω
+        simp [stopRec, hξ]
+      by_cases hzK : z i ∈ K
+      · refine finish (fun _ => .inr (0, fun _ => 0)) ∅ measurable_const MeasurableSet.empty ?_
+        filter_upwards [hray i] with ω hF _
+        refine ⟨⟨fun hdj => ?_, fun h0 => h0.elim⟩, fun h0 => h0.elim⟩
+        refine absurd hzK (Set.disjoint_left.1 hdj ?_)
+        obtain ⟨hI, hpos⟩ := ray_passage (z i) (γ i ω) k (θ i)
+        rw [htr, hI, hpos]
+        exact seed_mem_closure hF _
+      obtain ⟨T, L, hT, hL, hrayread⟩ := ray_read P k (θ i) hk b hb h hlaw b.mean (z i) (γ i)
+        (hγ i) W (hγ i).1 hzK G hd
+      obtain ⟨d1, hd1⟩ := exists_surjective_nat ℚ
+      have hdense : ∀ (s : ℝ) (y : EReal), (s : EReal) < y →
+          ∃ m, s ≤ ((d1 m : ℚ) : ℝ) ∧ ((((d1 m : ℚ) : ℝ)) : EReal) < y := by
+        intro s y hsy
+        obtain ⟨r, hsr, hry⟩ := EReal.exists_between_coe_real hsy
+        obtain ⟨c, hsc, hcr⟩ := exists_rat_btwn (EReal.coe_lt_coe_iff.1 hsr)
+        obtain ⟨m, hm⟩ := hd1 c
+        refine ⟨m, hm ▸ hsc.le, lt_trans ?_ hry⟩
+        rw [hm]
+        exact EReal.coe_lt_coe_iff.2 hcr
+      set πv : HField → ℝ → (ℚ → ℂ) := fun v t q =>
+        if ((min (q : ℝ) t : ℝ) : EReal) < T v then L v (min (q : ℝ) t) else 0 with hπv
+      have hπvm : ∀ F : HField → ℝ, Measurable F → Measurable fun v => πv v (F v) := by
+        intro F hFm
+        refine measurable_pi_iff.2 fun q => ?_
+        have hm : Measurable fun v => min (q : ℝ) (F v) := measurable_const.min hFm
+        exact Measurable.ite (measurableSet_lt (measurable_coe_real_ereal.comp hm) hT)
+          (hL.comp (measurable_id.prodMk hm)) measurable_const
+      set A : Set HField := {v | Clear K {y | ∃ c : ℚ, (((c : ℝ)) : EReal) < T v ∧
+        y = Complex.exp (L v c) + z i}} with hA
+      have hAm : MeasurableSet A :=
+        measurableSet_clear K (fun (c : ℚ) v => (((c : ℝ)) : EReal) < T v)
+          (fun c v => Complex.exp (L v c) + z i)
+          (fun c => measurableSet_lt measurable_const hT)
+          (fun c => (Complex.measurable_exp.comp
+            (hL.comp (measurable_id.prodMk measurable_const))).add_const _)
+      have hreading : ∀ᵐ ω ∂P, Z ω ∈ {v | v ∈ B} → ∀ t : ℝ,
+          ((t : EReal) < T (Z ω) ∨ Z ω ∈ A) → πv (Z ω) t = rayPast (z i) (γ i) k (θ i) t ω := by
+        filter_upwards [hrayread, hray i] with ω hω hF _ t ht
+        set V := around hWin (z i) with hV
+        have hpast : ∀ c : ℚ, rayPast (z i) (γ i) k (θ i) t ω c =
+            if Ray.live V (γ i ω) (min (c : ℝ) t) then
+              Ray.logPath V (γ i ω) (min (c : ℝ) t) else 0 := by
+          intro c
+          show (if min (c : ℝ) t ∈ (Passage.ray hWin (z i) (γ i ω) k (θ i)).I then _ else _) = _
+          rw [(ray_passage (z i) (γ i ω) k (θ i)).1]
+          rfl
+        have same : (∀ s : ℝ, s ≤ t → Ray.live V (γ i ω) s → (s : EReal) < T (Z ω)) →
+            (∀ s : ℝ, s ≤ t → (s : EReal) < T (Z ω) → Ray.live V (γ i ω) s) →
+            πv (Z ω) t = rayPast (z i) (γ i) k (θ i) t ω := by
+          intro h1 h2
+          funext c
+          rw [hpast c]
+          have hm : min (c : ℝ) t ≤ t := min_le_right _ _
+          show (if ((min (c : ℝ) t : ℝ) : EReal) < T (Z ω) then L (Z ω) (min (c : ℝ) t) else 0) = _
+          by_cases hlv : Ray.live V (γ i ω) (min (c : ℝ) t)
+          · have h3 := h1 _ hm hlv
+            rw [if_pos h3, if_pos hlv, (hω.1 _ h3).2]
+          · rw [if_neg (fun h3 => hlv (h2 _ hm h3)), if_neg hlv]
+        by_cases htT : (t : EReal) < T (Z ω)
+        · have h3 : ∀ s : ℝ, s ≤ t → (s : EReal) < T (Z ω) := fun s hs =>
+            (EReal.coe_le_coe_iff.2 hs).trans_lt htT
+          exact same (fun s hs _ => h3 s hs) (fun s hs _ => (hω.1 s (h3 s hs)).1)
+        have hZA : Z ω ∈ A := ht.resolve_left htT
+        refine same (fun s _ hlv => ?_) (fun s _ hs => (hω.1 s hs).1)
+        by_contra hc
+        obtain ⟨τ, hτ, hτl, hτW⟩ := hω.2 s (not_lt.1 hc) hlv
+        refine Set.disjoint_left.1 ((clear_iff hWc _).1 hZA) ?_ hτW
+        have hfc : ContinuousOn (fun u => Complex.exp (Ray.logPath V (γ i ω) u) + z i)
+            {u | Ray.live V (γ i ω) u} :=
+          (Complex.continuous_exp.comp_continuousOn hF.cont).add continuousOn_const
+        refine Metric.mem_closure_iff.2 fun ε hε => ?_
+        obtain ⟨δ, hδ, hball⟩ := Metric.continuousWithinAt_iff.1 (hfc τ hτl) ε hε
+        obtain ⟨c, hc1, hc2⟩ := exists_rat_btwn (show τ - δ < τ by linarith)
+        have hcT : ((c : ℝ) : EReal) < T (Z ω) := by
+          rw [show T (Z ω) = (τ : EReal) from hτ.symm]
+          exact EReal.coe_lt_coe_iff.2 hc2
+        refine ⟨_, ⟨c, hcT, rfl⟩, ?_⟩
+        rw [dist_comm, ← (hω.1 c hcT).2]
+        refine hball (live_mono hc2.le hτl) ?_
+        rw [Real.dist_eq, abs_sub_comm, abs_of_pos (by linarith)]
+        linarith
+      obtain ⟨S, C, hS, hC, hread⟩ := stop_read (Ω := Ω) (β := ℝ) P
+        (fun s => (s : EReal))
+        (measurable_coe_real_ereal.measurableEmbedding
+          (fun _ _ hst => EReal.coe_eq_coe_iff.1 hst))
+        (fun _ _ => EReal.coe_le_coe_iff)
+        (fun m => ((d1 m : ℚ) : ℝ)) hdense (ρ j)
+        (fun t ω => rayPast (z i) (γ i) k (θ i) t ω)
+        πv (fun m => hπvm _ measurable_const) Z
+        (fun ω (l : {l : Fin N // l < j}) => stopRec η ζ z γ k θ ξ σ ρ l.1 ω)
+        (fun v l => Φ v l.1) hΦ' T hT A hAm {ω | Z ω ∈ B} hR
+        (fun m => hord.2 j i hξ _) hreading
+      have hF : Measurable (fun v => (Sum.inr (S v, πv v (S v)) : StopValue)) :=
+        measurable_inr.comp (hS.prodMk (hπvm S hS))
+      refine finish _ (C ∩ {v | Clear K (recTrace (z i)
+          (Sum.inr (S v, πv v (S v)) : StopValue))}) hF
+        (hC.inter (measurableSet_clear_rec K (z i) _ hF)) ?_
+      filter_upwards [hread, hreading, hrayread, hray i] with ω hr hrd hω hF hZB
+      obtain ⟨hiff, hSρ⟩ := hr hZB
+      have hclear : Z ω ∈ C → πv (Z ω) (S (Z ω)) = rayPast (z i) (γ i) k (θ i) (ρ j ω) ω ∧
+          (Clear K (recTrace (z i) (Sum.inr (S (Z ω), πv (Z ω) (S (Z ω))) : StopValue)) ↔
+            Disjoint (stopTrace η z γ k θ ξ σ ρ j ω) K) := by
+        intro hZC
+        have e := hSρ hZC
+        have e2 : πv (Z ω) (S (Z ω)) = rayPast (z i) (γ i) k (θ i) (ρ j ω) ω := by
+          rw [e]
+          exact hrd hZB _ (hiff.2 hZC)
+        refine ⟨e2, ?_⟩
+        rw [recTrace_inr, clear_iff hWc]
+        show Disjoint (closure (rayPoints (z i) (πv (Z ω) (S (Z ω))))) K ↔ _
+        rw [e2, closure_rayPast (z i) (γ i) k (θ i) (ρ j ω) ω hF, htr]
+      constructor
+      · constructor
+        · intro hdj
+          have hcond : ((ρ j ω : ℝ) : EReal) < T (Z ω) ∨ Z ω ∈ A := by
+            by_cases h1 : ((ρ j ω : ℝ) : EReal) < T (Z ω)
+            · exact Or.inl h1
+            refine Or.inr ((clear_iff hWc _).2 (hdj.mono_left ?_))
+            rw [htr]
+            refine closure_mono ?_
+            rintro y ⟨c, hcT, rfl⟩
+            obtain ⟨hl, he⟩ := hω.1 c hcT
+            have hcρ : (c : ℝ) ≤ ρ j ω :=
+              (EReal.coe_lt_coe_iff.1 (hcT.trans_le (not_lt.1 h1))).le
+            obtain ⟨hI, hpos⟩ := ray_passage (z i) (γ i ω) k (θ i)
+            rw [hI, hpos, ← he]
+            exact ⟨c, ⟨hl, hcρ⟩, rfl⟩
+          have hZC := hiff.1 hcond
+          exact ⟨hZC, (hclear hZC).2.2 hdj⟩
+        · rintro ⟨hZC, hcl⟩
+          exact (hclear hZC).2.1 hcl
+      · rintro ⟨hZC, -⟩
+        show (Sum.inr (S (Z ω), πv (Z ω) (S (Z ω))) : StopValue) = _
+        rw [hrec, (hclear hZC).1, hSρ hZC]
+
 /-- **Law of the union of several stopped flow lines**, given the pieces and the mean. -/
 theorem union_law_many (P : Measure Ω) [IsProbabilityMeasure P]
     (k : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
@@ -76,6 +483,267 @@ theorem union_law_many (P : Measure Ω) [IsProbabilityMeasure P]
         (∀ᵐ ω ∂P, HarmonicDist (M ω) (manyRest η z γ k θ ξ σ ρ ω)) ∧
         GreenGiven P (readSigma P (fun ω => (fun j => stopRec η ζ z γ k θ ξ σ ρ j ω, M ω))) h M
           (manyRest η z γ k θ ξ σ ρ) := by
-  sorry
+  have hu := IGBlueprint.Lib.N42_1WordField.steps_mean_spec hb
+  set h₀ : Ω → HField := InteractingSLE.WholeField.centredField h b.mean with hh₀
+  have hz : LQGMetric.IsZeroBoundaryGFF InteractingSLE.upperHalfPlaneOpens h₀ P :=
+    InteractingSLE.Restart.isZeroBoundaryGFF_centredField_of_isGFFWithBoundaryData hh hu
+  have hh₀m : Measurable h₀ := hz.measurable
+  have hcont : ∀ i, ∀ᵐ ω ∂P, ContinuousOn (η i ω) {t | (t : ℝ≥0∞) ≤ ζ i ω} := by
+    intro i
+    obtain ⟨_, _, W, _, _, _, _, _, htr⟩ := hη i
+    filter_upwards [htr] with ω hω
+    have h1 := hω.2.1.add (continuousOn_const (c := (x i : ℂ)))
+    exact h1.congr fun t _ => by simp
+  have hray : ∀ i, ∀ᵐ ω ∂P, RayFacts (around hWin (z i)) (z i) (γ i ω) := fun i =>
+    ae_rayFacts P k (θ i) hk b hb h (z i) (γ i) (hγ i)
+  -- Markov maps of the open subsets of the half plane
+  have hmk : ∀ V : TopologicalSpace.Opens ℂ, (V : Set ℂ) ⊆ QuantumZipper.H →
+      ∃ GV : HField → HField, Measurable GV ∧ InteractingSLE.GFF.IsMarkovDecomposition V
+        InteractingSLE.upperHalfPlaneOpens h₀ (fun ω => GV (h₀ ω)) P := fun V hV => by
+    obtain ⟨GV, hGVm, hGV⟩ := InteractingSLE.GFF.exists_markovMap_upperHalfPlane hV
+    exact ⟨GV, hGVm, hGV hz⟩
+  have read : ∀ (W : TopologicalSpace.Opens ℂ), IsCompact (closure (W : Set ℂ)) →
+      closure (W : Set ℂ) ⊆ QuantumZipper.H → ∀ GW : HField → HField, Measurable GW →
+      InteractingSLE.GFF.IsMarkovDecomposition W InteractingSLE.upperHalfPlaneOpens h₀
+        (fun ω => GW (h₀ ω)) P →
+      ∃ (Φ : HField → Fin N → StopValue) (B : Set HField), Measurable Φ ∧ MeasurableSet B ∧
+        ∀ᵐ ω ∂P,
+          ((∀ j, Disjoint (stopTrace η z γ k θ ξ σ ρ j ω) (closure (W : Set ℂ))) ↔
+            InteractingSLE.LocalSets.markovCompl GW (h₀ ω) ∈ B) ∧
+          (InteractingSLE.LocalSets.markovCompl GW (h₀ ω) ∈ B →
+            Φ (InteractingSLE.LocalSets.markovCompl GW (h₀ ω))
+              = fun j => stopRec η ζ z γ k θ ξ σ ρ j ω) := by
+    intro W hWc hWH GW hGWm hGW
+    obtain ⟨Φ, B, hΦ, hB, hr⟩ := records_read P k hk b hb h hh hlaw x φ z θ η ζ γ hη hγ ξ σ ρ
+      hσζ hord hcont hray W hWc hWH GW hGWm hGW N le_rfl
+    refine ⟨Φ, B, hΦ, hB, hr.mono fun ω hω => ⟨?_, fun hZ => funext fun j => hω.2 hZ j j.2⟩⟩
+    exact ⟨fun hdj => hω.1.1 fun j _ => hdj j, fun hZ j => hω.1.2 hZ j j.2⟩
+  -- the record is a measurable function of the field
+  obtain ⟨R', hR'm, hR'e⟩ : ∃ R' : Ω → Fin N → StopValue,
+      Measurable[MeasurableSpace.comap h₀ inferInstance] R' ∧
+        ∀ᵐ ω ∂P, R' ω = fun j => stopRec η ζ z γ k θ ξ σ ρ j ω := by
+    have h0 : ((⊥ : TopologicalSpace.Opens ℂ) : Set ℂ) ⊆ QuantumZipper.H := by simp
+    have h0c : closure ((⊥ : TopologicalSpace.Opens ℂ) : Set ℂ) = ∅ := by simp
+    obtain ⟨G0, hG0m, hG0⟩ := hmk ⊥ h0
+    obtain ⟨Φ, B, hΦ, -, hr⟩ := read ⊥ (h0c ▸ isCompact_empty) (h0c ▸ empty_subset _) G0 hG0m hG0
+    refine ⟨fun ω => Φ (InteractingSLE.LocalSets.markovCompl G0 (h₀ ω)), ?_, ?_⟩
+    · exact (hΦ.comp (InteractingSLE.LocalSets.measurable_markovCompl hG0m)).comp
+        (comap_measurable h₀)
+    · filter_upwards [hr] with ω hω
+      refine hω.2 (hω.1.1 fun j => ?_)
+      rw [h0c]
+      exact disjoint_empty _
+  have hR'M : Measurable R' := hR'm.mono hh₀m.comap_le le_rfl
+  have hAE : AEMeasurable (fun ω j => stopRec η ζ z γ k θ ξ σ ρ j ω) P :=
+    ⟨R', hR'M, hR'e.mono fun _ h => h.symm⟩
+  refine ⟨hAE, ?_⟩
+  set w : Fin N → ℂ := seedOf z ξ with hw
+  -- the traces are recovered from the record
+  have htrace : ∀ᵐ ω ∂P, ∀ j, stopTrace η z γ k θ ξ σ ρ j ω = closure (recTrace (w j) (R' ω j)) := by
+    have h1 : ∀ j, ∀ᵐ ω ∂P, stopTrace η z γ k θ ξ σ ρ j ω =
+        closure (recTrace (w j) (stopRec η ζ z γ k θ ξ σ ρ j ω)) := by
+      intro j
+      rcases hξ : ξ j with i | i
+      · filter_upwards [hcont i, hσζ j i hξ] with ω hc hsz
+        have e : stopRec η ζ z γ k θ ξ σ ρ j ω =
+            .inl (σ j ω, linePast (η i) (ζ i) (σ j ω) ω) := by simp [stopRec, hξ]
+        rw [e, recTrace_inl, closure_linePast (η i) (ζ i) ω _ hsz hc]
+        simp [stopTrace, hξ]
+      · filter_upwards [hray i] with ω hF
+        have e : stopRec η ζ z γ k θ ξ σ ρ j ω =
+            .inr (ρ j ω, rayPast (z i) (γ i) k (θ i) (ρ j ω) ω) := by simp [stopRec, hξ]
+        have ew : w j = z i := by simp [hw, seedOf, hξ]
+        rw [e, recTrace_inr, ew, closure_rayPast (z i) (γ i) k (θ i) (ρ j ω) ω hF]
+        simp [stopTrace, hξ]
+    filter_upwards [ae_all_iff.2 h1, hR'e] with ω h1 h2 j
+    rw [h1 j, h2]
+  set S : (Fin N → StopValue) → Set ℂ := fun y => ⋃ j, closure (recTrace (w j) (y j)) with hS
+  have hSc : ∀ y, IsClosed (S y) := fun y => isClosed_iUnion_of_finite fun j => isClosed_closure
+  set A : Ω → Set ℂ := fun ω => H ∩ S (R' ω) with hA
+  have hHo : IsOpen H := QuantumZipper.isOpen_H
+  have hsets : ∀ O : Set ℂ, IsOpen O → O ⊆ H → MeasurableSet {y | Disjoint (S y) O} := by
+    intro O hO _
+    have e : {y | Disjoint (S y) O} =
+        ⋂ j, ⋂ i, {y : Fin N → StopValue | recGuard i (y j) → recPt (w j) i (y j) ∉ O} := by
+      ext y
+      simp only [mem_ofPred_eq, mem_iInter, hS, disjoint_iUnion_left]
+      refine forall_congr' fun j => ?_
+      rw [show Disjoint (closure (recTrace (w j) (y j))) O ↔ Disjoint (recTrace (w j) (y j)) O from
+        ⟨fun h => h.mono_left subset_closure, fun h => h.closure_left hO⟩, Set.disjoint_left]
+      constructor
+      · exact fun h i hi => h ⟨i, hi, rfl⟩
+      · rintro h _ ⟨i, hi, rfl⟩
+        exact h i hi
+    rw [e]
+    refine MeasurableSet.iInter fun j => MeasurableSet.iInter fun i => ?_
+    have h1 : MeasurableSet {y : Fin N → StopValue | recGuard i (y j)} :=
+      (measurable_pi_apply j) (measurableSet_recGuard i)
+    have h2 : MeasurableSet {y : Fin N → StopValue | recPt (w j) i (y j) ∈ O} :=
+      ((measurable_recPt (w j) i).comp (measurable_pi_apply j)) hO.measurableSet
+    have e2 : {y : Fin N → StopValue | recGuard i (y j) → recPt (w j) i (y j) ∉ O} =
+        {y | recGuard i (y j)}ᶜ ∪ {y | recPt (w j) i (y j) ∈ O}ᶜ := by
+      ext y
+      exact imp_iff_not_or
+    rw [e2]
+    exact h1.compl.union h2.compl
+  have hAm : @Measurable _ _ _ InteractingSLE.hittingSigma A := by
+    refine measurable_generateFrom ?_
+    rintro _ ⟨O, hO, hOH, rfl⟩
+    have e : A ⁻¹' {B | (B ∩ O).Nonempty} = (R' ⁻¹' {y | Disjoint (S y) O})ᶜ := by
+      ext ω
+      show (H ∩ S (R' ω) ∩ O).Nonempty ↔ ¬ Disjoint (S (R' ω)) O
+      have e2 : H ∩ S (R' ω) ∩ O = S (R' ω) ∩ O := by
+        ext y
+        exact ⟨fun h => ⟨h.1.2, h.2⟩, fun h => ⟨⟨hOH h.2, h.1⟩, h.2⟩⟩
+      rw [Set.not_disjoint_iff_nonempty_inter, e2]
+    rw [e]
+    exact (hR'M (hsets O hO hOH)).compl
+  have hloc : InteractingSLE.WholeField.IsHistoryAvoidanceLocal
+      (IGBlueprint.readSigma P R') A h₀ P := by
+    intro U G hUH hG hd F hF
+    obtain ⟨hFm, Bf, hBf, hFe⟩ := IGBlueprint.Lib.N22_1Fin.mem_readSigma.1 hF
+    have hUc : (U : Set ℂ)ᶜ.Nonempty := ⟨0, fun h0 => by
+      have h1 := hUH h0
+      simp [QuantumZipper.H] at h1⟩
+    set Wm : ℕ → TopologicalSpace.Opens ℂ :=
+      InteractingSLE.Theorem14.GW4Fix.CLoc.exhaustOpen U with hWm
+    have hWc : ∀ m, IsCompact (closure (Wm m : Set ℂ)) :=
+      InteractingSLE.Theorem14.GW4Fix.CLoc.isCompact_closure_exhaustOpen U
+    have hWU : ∀ m, closure (Wm m : Set ℂ) ⊆ U :=
+      InteractingSLE.Theorem14.GW4Fix.CLoc.closure_exhaustOpen_subset_U U
+    have hWH : ∀ m, closure (Wm m : Set ℂ) ⊆ QuantumZipper.H := fun m => (hWU m).trans hUH
+    choose GW hGWm hGW using fun m => hmk (Wm m) (subset_closure.trans (hWH m))
+    choose Φ B hΦ hB hr using fun m => read (Wm m) (hWc m) (hWH m) (GW m) (hGWm m) (hGW m)
+    set Z : ℕ → Ω → HField := fun m ω => InteractingSLE.LocalSets.markovCompl (GW m) (h₀ ω) with hZ
+    set Sm : ℕ → Set Ω := fun m => Z m ⁻¹' (B m ∩ Φ m ⁻¹' Bf) with hSm
+    have hZm : ∀ m, Measurable (Z m) := fun m =>
+      (InteractingSLE.LocalSets.measurable_markovCompl (hGWm m)).comp hh₀m
+    have hSmm : ∀ m, MeasurableSet (Sm m) := fun m => hZm m ((hB m).inter (hΦ m hBf))
+    have hfacm : ∀ m, InteractingSLE.Theorem14.GW4Fix.CLoc.Fac P h₀ (GW m) (Sm m) := by
+      intro m
+      refine ⟨(B m ∩ Φ m ⁻¹' Bf).indicator (fun _ => (1 : ℝ)),
+        measurable_const.indicator ((hB m).inter (hΦ m hBf)), ?_⟩
+      have h1 : StronglyMeasurable[MeasurableSpace.comap h₀ inferInstance]
+          ((Sm m).indicator (fun _ : Ω => (1 : ℝ))) := by
+        refine stronglyMeasurable_const.indicator ?_
+        have h2 : Measurable[MeasurableSpace.comap h₀ inferInstance] (Z m) :=
+          (InteractingSLE.LocalSets.measurable_markovCompl (hGWm m)).comp (comap_measurable h₀)
+        exact h2 ((hB m).inter (hΦ m hBf))
+      rw [condExp_of_stronglyMeasurable hh₀m.comap_le h1
+        ((integrable_const (1 : ℝ)).indicator (hSmm m))]
+      exact Eventually.of_forall fun ω => rfl
+    -- the events given by the exhaustion
+    have hSmE : ∀ m, ∀ᵐ ω ∂P, ω ∈ Sm m ↔
+        (∀ j, Disjoint (stopTrace η z γ k θ ξ σ ρ j ω) (closure (Wm m : Set ℂ))) ∧
+          (fun j => stopRec η ζ z γ k θ ξ σ ρ j ω) ∈ Bf := by
+      intro m
+      filter_upwards [hr m] with ω hω
+      constructor
+      · rintro ⟨h1, h2⟩
+        refine ⟨hω.1.2 h1, ?_⟩
+        have h3 := hω.2 h1
+        rw [← h3]
+        exact h2
+      · rintro ⟨h1, h2⟩
+        have h3 := hω.1.1 h1
+        refine ⟨h3, ?_⟩
+        show Φ m _ ∈ Bf
+        rw [hω.2 h3]
+        exact h2
+    set Sa : ℕ → Set Ω := fun m => ⋂ l ∈ Iic m, Sm l with hSa
+    have hSam : ∀ m, MeasurableSet (Sa m) := fun m =>
+      MeasurableSet.biInter (finite_Iic m).countable fun l _ => hSmm l
+    have hSaanti : Antitone Sa := fun a c hac =>
+      biInter_subset_biInter_left (Iic_subset_Iic.2 hac)
+    have hSaSm : ∀ m, Sm m =ᵐ[P] Sa m := by
+      intro m
+      refine eventuallyEq_set.2 ?_
+      filter_upwards [ae_all_iff.2 hSmE] with ω hω
+      constructor
+      · intro hm
+        refine mem_iInter₂.2 fun l hl => (hω l).2 ⟨fun j => ?_, ((hω m).1 hm).2⟩
+        exact (((hω m).1 hm).1 j).mono_right (closure_mono
+          (InteractingSLE.Theorem14.GW4Fix.CLoc.monotone_exhaustOpen U hl))
+      · exact fun hm => mem_iInter₂.1 hm m self_mem_Iic
+    have hfaca : ∀ m, InteractingSLE.Theorem14.GW4Fix.CLoc.Fac P h₀ (GW m) (Sa m) := fun m =>
+      fac_congr (hSaSm m) (hfacm m)
+    set Sinf : Set Ω := ⋂ m, Sa m with hSinf
+    have hfacinf : ∀ m, InteractingSLE.Theorem14.GW4Fix.CLoc.Fac P h₀ (GW m) Sinf := by
+      intro m
+      have e : Sinf = ⋂ l, Sa (m + l) := by
+        refine Subset.antisymm (subset_iInter fun l => iInter_subset _ _) (subset_iInter fun l => ?_)
+        exact (iInter_subset _ l).trans (hSaanti (Nat.le_add_left l m))
+      rw [e]
+      refine InteractingSLE.Theorem14.GW4Fix.CLoc.Fac.iInter hh₀m (hGWm m) (hGW m)
+        (fun l => hSam _) (fun a c hac => hSaanti (Nat.add_le_add_left hac m)) fun l => ?_
+      exact InteractingSLE.Theorem14.GW4Fix.CLoc.Fac.mono_open hh₀m
+        (InteractingSLE.Theorem14.GW4Fix.CLoc.monotone_exhaustOpen U (Nat.le_add_right m l))
+        (show Wm (m + l) ≤ InteractingSLE.upperHalfPlaneOpens from
+          subset_closure.trans (hWH (m + l)))
+        (hGW m) (hGW (m + l)) (hfaca (m + l))
+    have hfac : InteractingSLE.Theorem14.GW4Fix.CLoc.Fac P h₀ G Sinf :=
+      InteractingSLE.Theorem14.GW4Fix.CLoc.fac_of_exhaust hz
+        (show U ≤ InteractingSLE.upperHalfPlaneOpens from hUH) hG hd
+        (InteractingSLE.Theorem14.GW4Fix.CLoc.monotone_exhaustOpen U) hWc hWH
+        (fun K hK hKU =>
+          InteractingSLE.Theorem14.GW4Fix.CLoc.exists_subset_exhaustOpen U hUc hK hKU)
+        hGW hfacinf
+    refine fac_congr ?_ hfac
+    refine eventuallyEq_set.2 ?_
+    filter_upwards [ae_all_iff.2 hSmE, ae_all_iff.2 (fun m => eventuallyEq_set.1 (hSaSm m)),
+      hFe, hR'e, htrace] with ω h1 h2 h3 h4 h5
+    have hU : (∀ m j, Disjoint (stopTrace η z γ k θ ξ σ ρ j ω) (closure (Wm m : Set ℂ))) ↔
+        Disjoint (A ω) U := by
+      have hAU : Disjoint (A ω) U ↔ ∀ j, Disjoint (stopTrace η z γ k θ ξ σ ρ j ω) U := by
+        have e : A ω = H ∩ ⋃ j, stopTrace η z γ k θ ξ σ ρ j ω := by
+          show H ∩ ⋃ j, closure (recTrace (w j) (R' ω j)) = _
+          exact congrArg _ (iUnion_congr fun j => (h5 j).symm)
+        rw [e, ← disjoint_iUnion_left, Set.disjoint_left, Set.disjoint_left]
+        exact ⟨fun h a ha haU => h ⟨hUH haU, ha⟩ haU, fun h a ha haU => h ha.2 haU⟩
+      rw [hAU]
+      constructor
+      · intro hdj j
+        refine Set.disjoint_right.2 fun y hyU hy => ?_
+        obtain ⟨m, hm⟩ := InteractingSLE.Theorem14.GW4Fix.CLoc.exists_subset_exhaustOpen U hUc
+          (isCompact_singleton (x := y)) (singleton_subset_iff.2 hyU)
+        exact Set.disjoint_left.1 (hdj m j) hy (subset_closure (hm (mem_singleton y)))
+      · exact fun hdj m j => (hdj j).mono_right (hWU m)
+    have hRF : ω ∈ F ↔ (fun j => stopRec η ζ z γ k θ ξ σ ρ j ω) ∈ Bf := by
+      rw [h3, h4]
+    show ω ∈ Sinf ↔ Disjoint (A ω) U ∧ ω ∈ F
+    rw [hRF, ← hU, hSinf, mem_iInter]
+    constructor
+    · intro hm
+      have h6 : ∀ m, _ := fun m => (h1 m).1 ((h2 m).2 (hm m))
+      exact ⟨fun m => (h6 m).1, (h6 0).2⟩
+    · rintro ⟨h6, h7⟩ m
+      exact (h2 m).1 ((h1 m).2 ⟨h6 m, h7⟩)
+  have hreg : (fun ω => h ω - regular hWin b.mean) = h₀ := by
+    funext ω
+    refine DFunLike.ext _ _ fun ψ => ?_
+    have hc : ContinuousOn b.mean (points hWin) := fun y hy =>
+      (hu.1 y hy).1.continuousAt.continuousWithinAt
+    rw [hh₀, InteractingSLE.WholeField.centredField_apply h hu.1, sub_apply,
+      IGBlueprint.Lib.N25_2.regular_apply (hc.locallyIntegrableOn hHo.measurableSet)]
+  have hm : IGBlueprint.Lib.N43_5Fin.Mean b.mean := ⟨hu.1, hu.2.1⟩
+  obtain ⟨M, hMm, hMh, hMg⟩ := green_of_history (Ω := Ω) (P := P) hm h (hreg.symm ▸ hz) R'
+    hR'M.aemeasurable S A (fun ω => inter_subset_left) hsets hAm
+    (Eventually.of_forall fun ω => ⟨by rw [hA]; exact sdiff_self_inter,
+      hHo.sdiff (hSc _)⟩)
+    (hreg.symm ▸ hloc)
+  have hrest : ∀ᵐ ω ∂P, H \ S (R' ω) = manyRest η z γ k θ ξ σ ρ ω := by
+    filter_upwards [htrace] with ω hω
+    show H \ ⋃ j, closure (recTrace (w j) (R' ω j)) = H \ ⋃ j, stopTrace η z γ k θ ξ σ ρ j ω
+    exact congrArg _ (iUnion_congr fun j => (hω j).symm)
+  refine ⟨M, hMm.aemeasurable, ?_, ?_⟩
+  · filter_upwards [hMh, hrest] with ω h1 h2
+    rwa [h2] at h1
+  have hsig : IGBlueprint.readSigma P (fun ω => (R' ω, M ω)) =
+      IGBlueprint.readSigma P
+        (fun ω => (fun j => stopRec η ζ z γ k θ ξ σ ρ j ω, M ω)) :=
+    IGBlueprint.Lib.N22_1Fin.readSigma_congr
+      (hR'e.mono fun ω h => show (R' ω, M ω) = _ by rw [h])
+  rw [hsig] at hMg
+  exact IGBlueprint.Lib.N26_1Fin.greenGiven_congr hMg (Eventually.of_forall fun _ => rfl) hrest
 
 end IGBlueprint.PrintedIV
