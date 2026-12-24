@@ -17,22 +17,11 @@ import IGBlueprint.Lib.N11_4TrimRoomFlanks
 
 /-! # Node 11.4: the choice step for `.redraw`
 
-`trimAltChoice_redraw` gives `TrimAltChoiceStep .redraw` from the two statements which are still open:
+`trimAltChoice_redraw : TrimAltChoiceStep .redraw`, over group L's statements of 9c19ad907a0a (the field
+`path_half` of `MidChord.OK` and the crossing `F.K.Nonempty` in `LabelRoom`).
 
-* `pastHalf`: the path so far stays in the closed half plane (`Choice.PastHalf .redraw`, from group L's field
-  `path_half`);
-* `farK`: some arc is declared for the middle box of the second end (group L's next push).
-
-Everything else is put in.
-
-Sources of the modules below this one which are not in team/c6 d3ac0efadb01 as they are used here:
-team/c1 e5b2b41d7064 (`N11_4TrimChoice` + Sel, Arc, Key, Fields, Poly, Conn, OffA, Path, Far, Deep, Finish),
-team/x2 2c0da371d461 (`ChoiceMeas`) and 0672b35c2 (`OffRay`, `OffRayJoin`), team/s3 de7b52c6d0e0 (`ChoiceGeom`,
-`GeomParts`, `Orient`, `Chart`), team/res-w12 334b3f530eda (`Ends`, `Bridge`, `CutOrder`, `RoomFirst`), team/w2
-dcf270d24752 (`RoomMeas`) and 065a0e18c (`Meets`), team/s2 57a84c949 (`PathJan`, `PathWays`, `PathJoin`,
-`PathOff`), team/c3 bb8f6c604 (`SideOrder`), team/x1 dde03adf7 (`FarSideStmt`, `FarSide`, `TailsOff`,
-`RegionHull`, `Region`), team/s1 9d6a3dbb1 (`FlankNeg`), team/s4 8d18a19c5 (`RoomAtOther`), team/w3 5ceb19a85119
-(`FarStmt`), team/w1 e3fdac3a1487 (`proposals/w1-trimroom` `RoomFlanks`, `proposals/w1-trimfar` `RegionFar`). -/
+Compiled over the common farm of team/w2 for those statements, with `N11_4TrimChoiceStart`, `Deep` and `Finish` of
+team/c1 e5b2b41d7064 and `N11_4TrimChoiceSel` of team/c3 e367e02e2. -/
 
 set_option autoImplicit false
 set_option linter.style.header false
@@ -49,9 +38,10 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4F IGBlueprint.Lib.N11_4Rdm
 
 open Choice
 
-theorem trimAltChoice_redraw (pastHalf : PastHalf .redraw)
-    (farK : Every .redraw fun _ J₁ _ _ _ _ _ _ _ _ _ => (J₁.box .redraw).F.K.Nonempty) :
-    TrimAltChoiceStep .redraw := by
+theorem trimAltChoice_redraw : TrimAltChoiceStep .redraw := by
+  have pastHalf : PastHalf .redraw := fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hx => hx.path_half
+  have farK : Every .redraw fun _ J₁ _ _ _ _ _ _ _ _ _ => (J₁.box .redraw).F.K.Nonempty :=
+    fun _ _ _ _ _ _ _ _ _ _ _ st _ _ _ => st.room₁.2.2
   have sideOrder : SideOrder .redraw := sideOrder_of_farTailOwnSide tw_farTailOwnSide
   have tails : TailsOffWall .redraw := tw_tailsOffWall
   have offB : OffB .redraw := N11_4Path.offB_redraw
