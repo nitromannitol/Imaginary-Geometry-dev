@@ -192,7 +192,7 @@ theorem measurableSet_bad {E : Type} [MeasurableSpace E] {F : ℕ → E × ℂ �
       (MeasurableSet.iInter fun k => MeasurableSet.iUnion fun v => (MeasurableSet.const _).inter
         ((MeasurableSet.const _).inter (MeasurableSet.iUnion fun n₀ => MeasurableSet.iInter fun n => ?_))))
   by_cases h : n₀ ≤ n
-  · simp only [h, forall_const]
+  · simp only [h, iInter_true]
     exact measurableSet_lt ((Complex.measurable_im.comp (hg v)).norm.add (hd n _ (hg v))) measurable_const
   · simp [h]
 
@@ -358,7 +358,8 @@ theorem miss_through (hlaw : PairCondLaw) (κ θ₁ θ₂ : ℝ) (hκ : 0 < κ) 
       by_cases ha : ∃ a : ℝ, ψ x a = Y (stopped (γ₂ x) (U₂ x)) ∧ a ≠ 0
       · obtain ⟨a, haY, ha0⟩ := ha
         have hfix := ae_ne_fixed κ 0 θ₁ a hκ hκ4 hdata ha0 (K (β₀ (stopped (γ₂ x) (U₂ x)))) hgff hfl
-        refine measure_mono_null (fun r hr hall => ?_) (ae_iff.1 hfix)
+        refine measure_mono_null ?_ (ae_iff.1 hfix)
+        intro r hr hall
         obtain ⟨v, hv, a', e, ha', -⟩ := hsub r hr
         have haa : (a' : ℂ) = (a : ℂ) :=
           (hψ x).2 (show (0 : ℝ) ≤ (a' : ℂ).im by simp) (show (0 : ℝ) ≤ (a : ℂ).im by simp) (ha'.trans haY.symm)

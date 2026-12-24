@@ -86,7 +86,7 @@ theorem comp_of_section_value {α β : Type*} [MeasurableSpace α] [MeasurableSp
     obtain ⟨ω⟩ := nonempty_of_isProbabilityMeasure P
     exact ⟨C ω⟩
   set κ := condDistrib C Z P with hκ
-  have hcp : (P.map Z) ⊗ₘ κ = P.map fun ω => (Z ω, C ω) := compProd_map_condDistrib hC
+  have hcp : (P.map Z) ⊗ₘ κ = P.map fun ω => (Z ω, C ω) := compProd_map_condDistrib hZ hC
   have h1 : ∀ᵐ q ∂((P.map Z) ⊗ₘ κ), q ∈ S := by
     rw [hcp]
     exact (ae_map_iff (hZ.prodMk hC) hS).2 hmem
@@ -261,7 +261,7 @@ theorem union_boundaryZero (P : Measure Ω) [IsProbabilityMeasure P]
   have hDo : IsOpen D := by
     have e' : D = (QuantumZipper.H \ AX ω) ∩ (QuantumZipper.H \ AY ω) := by
       ext z; simp only [hD, Set.mem_sdiff, mem_union, mem_inter_iff, not_or]; tauto
-    rw [e']; exact oX.inter oY
+    rw [e']; exact oX.2.inter oY.2
   have hsub : D ⊆ QuantumZipper.H \ AX ω := fun z hz => ⟨hz.1, fun h => hz.2 (Or.inl h)⟩
   have hval : ∀ z ∈ D, v z - vX z = u z := by
     intro z hz
