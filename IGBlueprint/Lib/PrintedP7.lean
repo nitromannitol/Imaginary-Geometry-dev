@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.PrintedP7Energy
 import IGBlueprint.Lib.PrintedP7Const
 import IGBlueprint.Lib.PrintedP7Member
+import IGBlueprint.Lib.PrintedP7Escapes
 
 /-!
 # P7: IG IV, Theorem 1.8 for complete interior lines
@@ -50,14 +51,15 @@ open IGBlueprint
 
 variable {n m : ℕ} {Ω : Type} [MeasurableSpace Ω] {d : Survey n}
 
-/-- **P7.** A legal run whose completed lines escape has one mean which is marked, takes the
+/-- **P7.** A legal run has one mean which is marked, takes the
 flow line values at both banks over the whole length of each line, and gives the mixture.
 In a proper window the clause of `prescriptions` away from the observed set says nothing about
 a sample whose line reaches the boundary of the window: no `plateau` of that set exists. -/
-theorem complete_lines (P : Measure Ω) (r : SurveyRun d m Ω) (hr : r.legal P) (he : r.escapes P) :
+theorem complete_lines (P : Measure Ω) (r : SurveyRun d m Ω) (hr : r.legal P) :
     ∃ M, r.marked P M ∧ r.prescriptions P M ∧ r.mixture P M :=
   IGBlueprint.Lib.PrintedP7.complete_lines_of
-    (fun P r hr hU M B hM hB h0 => plane_constant_zero P r hr hU M B hM hB h0) P r hr he
+    (fun P r hr hU M B hM hB h0 => plane_constant_zero P r hr hU M B hM hB h0) P r hr
+    (escapes_of_legal P r hr)
 
 /-- **A member**: one ordinary line from the origin of the plane, followed to the end. -/
 theorem complete_lines_member :

@@ -460,13 +460,13 @@ variable {n m : ℕ} {Ω : Type} [MeasurableSpace Ω] {d : Survey n}
 
 /-- **P7 with the boundary values of the window**, away from the closure of the observed set, for a proper window.
 The cutoff `χ` lives on the whole plane, so it may reach the boundary of the window. -/
-theorem complete_lines_outer (P : Measure Ω) (r : SurveyRun d m Ω) (hr : r.legal P) (he : r.escapes P)
+theorem complete_lines_outer (P : Measure Ω) (r : SurveyRun d m Ω) (hr : r.legal P)
     (hU : d.b.U ≠ ⊤) :
     ∃ M, r.marked P M ∧ r.prescriptions P M ∧ r.mixture P M ∧
       ∀ᵐ x ∂P.restrict r.positive, ∀ χ : ℂ → ℝ, smooth χ → HasCompactSupport χ →
         Disjoint (tsupport χ) (closure (Schedule.union d.b.U d.z (r.γ x) (r.s x))) →
         dirichletMember (r.complement x) (fun z => χ z * (hvalue (M x) z - d.b.m z)) := by
-  obtain ⟨M, hM, hp, hm⟩ := complete_lines P r hr he
+  obtain ⟨M, hM, hp, hm⟩ := complete_lines P r hr
   exact ⟨M, hM, hp, hm, IGBlueprint.Lib.PrintedP7Outer.outer_of_marked P r hr hU M hM⟩
 
 end IGBlueprint.PrintedIV
