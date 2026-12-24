@@ -17,9 +17,9 @@ open scoped NNReal ENNReal Real
 namespace IGBlueprint.Lib.G19
 open IGBlueprint LQGMetric LQGMetric.CircleAvg LQGMetric.HarmLoc IGBlueprint.Lib.N29_7 IGBlueprint.Lib.N29_7.Growth
 
-variable {Ω : Type} [mΩ : MeasurableSpace Ω]
+variable {Ω : Type} {F : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω]
 
-theorem exists_measurable_of_known {P : Measure Ω} {F : MeasurableSpace Ω} {m : Ω → ℝ}
+theorem exists_measurable_of_known {P : Measure Ω} {m : Ω → ℝ}
     (hm : ∀ B : Set ℝ, MeasurableSet B → Known P F (m ⁻¹' B)) :
     ∃ g : Ω → ℝ, Measurable[F] g ∧ m =ᵐ[P] g := by
   classical
@@ -42,7 +42,7 @@ theorem exists_measurable_of_known {P : Measure Ω} {F : MeasurableSpace Ω} {m 
     rw [h1, EReal.toReal_coe]
 
 /-- **The mean has smaller exponential moments than the field.** -/
-theorem lintegral_exp_abs_le {P : Measure Ω} [IsFiniteMeasure P] {F : MeasurableSpace Ω} (hF : F ≤ mΩ)
+theorem lintegral_exp_abs_le {P : Measure Ω} [IsFiniteMeasure P] (hF : F ≤ mΩ)
     {Y m : Ω → ℝ} {v : ℝ → Ω → ℝ} (hY : Integrable Y P)
     (hm : ∀ B : Set ℝ, MeasurableSet B → Known P F (m ⁻¹' B))
     (hc : ∀ t : ℝ, P[fun ω => cis (t * Y ω)|F] =ᵐ[P] fun ω => charGaussian (t * m ω) (v t ω)) :
@@ -315,7 +315,7 @@ theorem ae_growth {P : Measure Ω} [IsFiniteMeasure P] {M : Ω → PlaneField} (
     filter_upwards [h, hMe] with x hx he S hS m hm hmean
     exact hx S hS m hm fun ψ hψ => he ▸ hmean ψ hψ
   obtain ⟨B, hB0, hB⟩ := exists_logPot_le
-  obtain ⟨M, hM0, hM⟩ := exists_base_le
+  obtain ⟨Mb, hMb0, hMb⟩ := exists_base_le
   have hev : ∀ ψ : PlaneTest, Measurable fun u : PlaneField => u ψ := fun ψ =>
     measurable_distOn_iff.1 measurable_id ψ
   -- one reference bump at a time
@@ -502,7 +502,7 @@ theorem ae_growth {P : Measure Ω} [IsFiniteMeasure P] {M : Ω → PlaneField} (
       refine le_trans ?_ (mul_le_mul' h1 le_rfl)
       rw [mul_assoc, h2, mul_one]
     set c : ℝ := m y1 with hc
-    set C : ℝ := |c| + |Real.log (M * (T + 1))| + 6 with hC
+    set C : ℝ := |c| + |Real.log (Mb * (T + 1))| + 6 with hC
     have hC0' : 0 < C := by positivity
     refine ⟨C, hC0', fun n z hz hzn hzd => ?_⟩
     set r : ℝ := (1 / 2) ^ n with hrn
@@ -563,7 +563,7 @@ theorem ae_growth {P : Measure Ω} [IsFiniteMeasure P] {M : Ω → PlaneField} (
       simp_rw [e]
       rw [integral_sub i1 i2, hv1, hv2]
     have hint : Integrable (fun y => Real.exp |m y - c| * bump r z y) ∧
-        ∫ y, Real.exp |m y - c| * bump r z y ≤ M * (r ^ 2)⁻¹ * (T * Real.exp (4 * n)) := by
+        ∫ y, Real.exp |m y - c| * bump r z y ≤ Mb * (r ^ 2)⁻¹ * (T * Real.exp (4 * n)) := by
       have hmcc : ContinuousOn m (closedBall z r) := fun y hy =>
         (hm y (hzS hy)).1.continuousAt.continuousWithinAt
       have hmc : ContinuousOn (fun y => Real.exp |m y - c|) (closedBall z r) :=
@@ -572,28 +572,28 @@ theorem ae_growth {P : Measure Ω} [IsFiniteMeasure P] {M : Ω → PlaneField} (
         integrable_mul_bump hr0 hmc
       refine ⟨hI, ?_⟩
       have h1 : ENNReal.ofReal (∫ y, Real.exp |m y - c| * bump r z y) ≤
-          ENNReal.ofReal (M * (r ^ 2)⁻¹ * (T * Real.exp (4 * n))) := by
+          ENNReal.ofReal (Mb * (r ^ 2)⁻¹ * (T * Real.exp (4 * n))) := by
         rw [ofReal_integral_eq_lintegral_ofReal hI
           (ae_of_all _ fun y => mul_nonneg (Real.exp_pos _).le (bump_nonneg hr0 _ _))]
         have h2 : ∀ y, ENNReal.ofReal (Real.exp |m y - c| * bump r z y) ≤
             (closedBall z r).indicator
-              (fun y => ENNReal.ofReal (M * (r ^ 2)⁻¹) * W n (M' x) y) y := by
+              (fun y => ENNReal.ofReal (Mb * (r ^ 2)⁻¹) * W n (M' x) y) y := by
           intro y
           by_cases hy : y ∈ closedBall z r
           · rw [indicator_of_mem hy, hWval y (mem_closedBall.1 hy),
               ← ENNReal.ofReal_mul (by positivity)]
             refine ENNReal.ofReal_le_ofReal ?_
-            rw [mul_comm (M * _)]
+            rw [mul_comm (Mb * _)]
             refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
-            rw [bump_apply hr0, mul_comm M]
-            exact mul_le_mul_of_nonneg_left (hM _) (by positivity)
+            rw [bump_apply hr0, mul_comm Mb]
+            exact mul_le_mul_of_nonneg_left (hMb _) (by positivity)
           · rw [indicator_of_notMem hy]
             rw [mem_closedBall, dist_eq_norm, not_le] at hy
             rw [bump_zero_of hr0 hy.le, mul_zero, ENNReal.ofReal_zero]
         refine (lintegral_mono h2).trans ?_
         rw [lintegral_indicator measurableSet_closedBall,
           lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-          ENNReal.ofReal_mul (show (0 : ℝ) ≤ M * (r ^ 2)⁻¹ by positivity)]
+          ENNReal.ofReal_mul (show (0 : ℝ) ≤ Mb * (r ^ 2)⁻¹ by positivity)]
         refine mul_le_mul' le_rfl ?_
         refine le_trans (lintegral_mono_set fun y hy => ?_) (hZle n)
         rw [mem_closedBall, dist_zero_right]
@@ -635,7 +635,7 @@ theorem ae_growth {P : Measure Ω} [IsFiniteMeasure P] {M : Ω → PlaneField} (
         linarith
       have h6 := mul_le_mul_of_nonneg_right h3 (bump_nonneg hr0 z y)
       nlinarith
-    have hfin : Real.exp |m z - c| ≤ M * (T + 1) * Real.exp (6 * n) := by
+    have hfin : Real.exp |m z - c| ≤ Mb * (T + 1) * Real.exp (6 * n) := by
       refine hjen.trans (hint.2.trans ?_)
       have h1 : (r ^ 2)⁻¹ ≤ Real.exp (2 * n) := by
         have h7 : (4 : ℝ) ≤ Real.exp 2 := by
@@ -653,22 +653,22 @@ theorem ae_growth {P : Measure Ω} [IsFiniteMeasure P] {M : Ω → PlaneField} (
         rw [← Real.exp_add]
         congr 1
         ring
-      have h3 : M * (r ^ 2)⁻¹ * (T * Real.exp (4 * n)) ≤
-          M * Real.exp (2 * n) * ((T + 1) * Real.exp (4 * n)) := by
-        refine mul_le_mul (mul_le_mul_of_nonneg_left h1 hM0.le)
+      have h3 : Mb * (r ^ 2)⁻¹ * (T * Real.exp (4 * n)) ≤
+          Mb * Real.exp (2 * n) * ((T + 1) * Real.exp (4 * n)) := by
+        refine mul_le_mul (mul_le_mul_of_nonneg_left h1 hMb0.le)
           (mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le)
           (by positivity) (by positivity)
       refine h3.trans_eq ?_
       rw [← h2]
       ring
-    have h1 : |m z - c| ≤ Real.log (M * (T + 1)) + 6 * n := by
+    have h1 : |m z - c| ≤ Real.log (Mb * (T + 1)) + 6 * n := by
       have h2 := Real.log_le_log (Real.exp_pos _) hfin
       rwa [Real.log_exp, Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp] at h2
     have h3 := abs_sub_abs_le_abs_sub (m z) c
-    have h4 := le_abs_self (Real.log (M * (T + 1)))
+    have h4 := le_abs_self (Real.log (Mb * (T + 1)))
     have h5 : (0 : ℝ) ≤ n := Nat.cast_nonneg _
     have h6 := abs_nonneg c
-    have h7 := abs_nonneg (Real.log (M * (T + 1)))
+    have h7 := abs_nonneg (Real.log (Mb * (T + 1)))
     rw [hC]
     nlinarith
   have hall : ∀ᵐ x ∂P, ∀ (n₀ : ℕ) (y₀ : ℚ × ℚ), ∀ S : Set ℂ, IsOpen S → ∀ m : ℂ → ℝ,

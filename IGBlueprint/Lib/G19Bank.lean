@@ -144,7 +144,7 @@ theorem reflect_unit {G : ℂ → ℂ} {R : ℝ} (hR : 0 < R) (hd : Differentiab
     intro w hw
     have h6 := isOpen_ball.is_const_of_deriv_eq_zero (convex_ball (0 : ℂ) (R / 2)).isPreconnected
       (hΨd.sub hΦd) hderiv hw h00
-    simp only [hΨ0, sub_self] at h6
+    simp only [Pi.sub_apply, hΨ0, sub_self] at h6
     exact sub_eq_zero.1 h6
   -- the extension is injective
   set E : ℂ → ℂ := fun w => l * Complex.exp (Φ w) with hE
@@ -250,7 +250,7 @@ theorem reflect_unit {G : ℂ → ℂ} {R : ℝ} (hR : 0 < R) (hd : Differentiab
   -- the derivative on the diameter
   have hdne : ∀ w ∈ ball (0 : ℂ) (R / 2), deriv Φ w ≠ 0 := by
     intro w hw h
-    have h2 := Lib.N79_1.deriv_ne_zero_of_injOn isOpen_ball hEd hinj hw
+    have h2 := Lib.N79_1Ring.deriv_ne_zero_of_injOn isOpen_ball hEd hinj hw
     have h3 : HasDerivAt E (l * (Complex.exp (Φ w) * deriv Φ w)) w :=
       ((hΦd.differentiableAt (isOpen_ball.mem_nhds hw)).hasDerivAt.cexp).const_mul l
     rw [h3.deriv, h, mul_zero, mul_zero] at h2
@@ -452,7 +452,7 @@ theorem hasDerivAt_arg_one_sub {ζ : ℝ → ℂ} {τ t : ℝ} (h : HasDerivAt �
     Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.sub_re,
     Complex.sub_im, Complex.one_re, Complex.one_im]
   rw [eq_div_iff (by norm_num : (2 : ℝ) ≠ 0), ← sub_div, div_mul_eq_mul_div, div_eq_iff hN0]
-  linear_combination (-2 * τ) * hsq
+  linear_combination (2 * τ) * hsq
 
 /-- **The boundary value of the mean minus `σ arg f'` is constant along a bank.** -/
 theorem bank_value {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (e.inv s))
@@ -510,7 +510,7 @@ theorem bank_value {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
     ball_subset_ball (min_le_right _ _) hw.2
   set β : ℂ → ℂ := fun w => (Real.log ‖deriv f w‖ : ℂ) + a w * I with hβ
   have hf0 : ∀ w ∈ halfDisk R, deriv f w ≠ 0 := fun w hw =>
-    Lib.N79_1.deriv_ne_zero_of_injOn (isOpen_halfDisk R) hfd hfi hw
+    Lib.N79_1Ring.deriv_ne_zero_of_injOn (isOpen_halfDisk R) hfd hfi hw
   have hβe : ∀ w ∈ halfDisk R, Complex.exp (β w) = deriv f w := by
     intro w hw
     have h3 : 0 < ‖deriv f w‖ := norm_pos_iff.2 (hf0 w hw)
@@ -545,13 +545,7 @@ theorem bank_value {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
     have hx := hm w hwR
     have hzw : f w - z ≠ 0 := by
       intro h
-      have h3 := jCoord_mem hf hx
-      rw [← exterior_eq hf] at hx
-      have h4 : f w - z ∈ (pt ⁻¹' (e.trace s))ᶜ := by
-        rw [exterior_eq hf] at hx
-        intro h5
-        exact (connectedComponentIn_subset _ _ (show pt (f w - z) ∈ e.domain s from hm w hwR))
-          ⟨_, h5, rfl⟩ |>.elim
+      have h4 : f w - z ∈ (e.trace s)ᶜ := fun h5 => unboundedComp_subset _ (hm w hwR) ⟨_, h5, rfl⟩
       exact h4 (by rw [h]; exact zero_mem_trace e s)
     have hD : HasDerivAt (fun y => e.jCoord s (f y - z))
         (deriv (e.jCoord s) (f w - z) * deriv f w) w := by
@@ -666,14 +660,16 @@ theorem bank_value {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
         ContinuousAt (fun x => (1 - ζ x).arg) w := by
       intro ζ hc hlt
       have hs : 1 - ζ w ∈ slitPlane := Or.inl (by simp; linarith)
-      exact (Complex.continuousAt_arg hs).comp (continuousAt_const.sub hc)
+      have h : ContinuousAt (fun x => 1 - ζ x) w := continuousAt_const.sub hc
+      exact ContinuousAt.comp (g := Complex.arg) (f := fun x => 1 - ζ x) (Complex.continuousAt_arg hs) h
     have hΦc : ContinuousAt Φ w := (hΦ.differentiableAt (isOpen_ball.mem_nhds e4)).continuousAt
     have hdcw : ContinuousAt (deriv Φ) w := ((hΦ.analyticOnNhd isOpen_ball).deriv _ e4).continuousAt
     have c1 := hnorm ζ₁ ((hΦc.cexp.const_mul l).mul_const _) e1
     have c2 := hnorm ζ₂ ((hΦc.cexp.const_mul l).mul_const _) e2
     have hs : -I * deriv Φ w ∈ slitPlane := Or.inl (by simpa using e3)
     have c3 : ContinuousAt (fun x => (-I * deriv Φ x).arg) w :=
-      (Complex.continuousAt_arg hs).comp (hdcw.const_mul _)
+      ContinuousAt.comp (g := Complex.arg) (f := fun x => -I * deriv Φ x) (Complex.continuousAt_arg hs)
+        (continuousAt_const.mul hdcw)
     exact (((continuousAt_const.sub (continuousAt_const.mul c1)).sub
       (continuousAt_const.mul c2)).add (continuousAt_const.mul
       (Complex.continuous_im.continuousAt.comp hΦc))).sub (continuousAt_const.mul c3)

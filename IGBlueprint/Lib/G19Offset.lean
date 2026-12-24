@@ -14,6 +14,7 @@ open scoped Real
 
 namespace IGBlueprint.Lib.G19
 
+set_option quotPrecheck false in
 local notation "U" => {z : ℂ | 0 < z.im}
 
 /-- `g` continues across the boundary near `x` by `Φ`, with imaginary boundary values. -/

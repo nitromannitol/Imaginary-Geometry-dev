@@ -57,8 +57,8 @@ theorem log_deriv_bound {f β : ℂ → ℂ} (hfd : DifferentiableOn ℂ f IGBlu
       exact h2.const_add _
     refine h1.congr_of_eventuallyEq ?_
     have h3 : ∀ᶠ z in 𝓝 w, ‖β z - β w‖ < 1 := by
-      have := (hβw.sub_const (β w)).norm
-      rw [ContinuousAt, sub_self, norm_zero] at this
+      have : Tendsto (fun z => ‖β z - β w‖) (𝓝 w) (𝓝 ‖β w - β w‖) := (hβw.sub_const (β w)).norm
+      rw [sub_self, norm_zero] at this
       exact this.eventually (gt_mem_nhds one_pos)
     filter_upwards [h3, isOpen_H'.mem_nhds hw] with z hz hzH
     have h4 : deriv f z / deriv f w = Complex.exp (β z - β w) := by
@@ -188,7 +188,7 @@ theorem power_bound {f : ℂ → ℂ} (hfd : DifferentiableOn ℂ f IGBlueprint.
   obtain ⟨Cm, hCm, hmb⟩ := hm
   obtain ⟨R, hR⟩ := hbd.exists_norm_le
   have hne : ∀ w ∈ IGBlueprint.H, deriv f w ≠ 0 := fun w hw =>
-    Lib.N79_1.deriv_ne_zero_of_injOn isOpen_H' hfd hfi hw
+    Lib.N79_1Ring.deriv_ne_zero_of_injOn isOpen_H' hfd hfi hw
   set β : ℂ → ℂ := fun w => (Real.log ‖deriv f w‖ : ℂ) + a w * I with hβ
   have he : ∀ w ∈ IGBlueprint.H, Complex.exp (β w) = deriv f w := by
     intro w hw
