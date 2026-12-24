@@ -3,6 +3,8 @@ import IGBlueprint.Lib.N25_3
 import IGBlueprint.Lib.N30_2FinBank
 import IGBlueprint.Lib.PrintedP5P8dBorel
 import IGBlueprint.Lib.PrintedP5P8dGreen
+import IGBlueprint.Lib.PrintedP5P8dOffLine
+import IGBlueprint.Lib.PrintedP5P8dWalls
 
 /-!
 # IG IV, Theorem 1.7: three lemmas about two lines
@@ -213,7 +215,24 @@ theorem offLine_larger (p : Seed) {Ω : Type} (G₁ G : MeasurableSpace Ω) [mΩ
     ∀ᵐ x ∂P, ∀ (a : OffRay) (J : Set ℝ) (v c : ℝ) (K₂ : Set ℂ),
       (∀ t ∈ J, a.pos t ∈ K x) → K x ⊆ K₂ → points (B x) = points b.U \ K₂ →
       offLine p a J v c (K x) (M₁ x) → offLine p a J v c K₂ (M x) := by
-  sorry
+  filter_upwards [bank_oddAcross_half hg ha hh hs hm₁ hm hKcl hKc hKm hKA] with x hx
+  intro a J v c K₂ hpos hKK hBx hoff s r hsr hIcc hinj
+  obtain ⟨E, T, n, h1, h2, h3, h4⟩ := hoff s r hsr hIcc hinj
+  refine ⟨E, T, n, h1, h2, h3, ?_⟩
+  intro f G' R hR hfc hfi hfd hfm hGc hexp hreal ρ hρ
+  have hfB : MapsTo f (halfDisk R) (points (B x)) := by rw [hBx]; exact hfm
+  have hfmK : MapsTo f (halfDisk R) (points b.U \ K x) := fun z hz =>
+    ⟨(hfm hz).1, fun h => (hfm hz).2 (hKK h)⟩
+  have hbank : ∀ y ∈ Ioo (-R) R, f y ∈ K x := by
+    intro y hy
+    obtain ⟨t, ht, hGy⟩ := hreal y hy
+    rw [← hexp y (real_mem_closure_halfDisk hy), hGy]
+    exact hpos t (hIcc (Ioo_subset_Icc_self ht))
+  obtain ⟨u1, a1, a2, a3⟩ := h4 f G' R hR hfc hfi hfd hfmK hGc hexp hreal ρ hρ
+  obtain ⟨u2, b1, b2, b3⟩ := hx f R hR hfc hfi hfd hfB hbank ρ hρ
+  refine ⟨u1 + u2, fun z hz => (a1 z hz).add (b1 z hz), fun z hz => ?_, fun z hz => ?_⟩
+  · simp only [Pi.add_apply, a2 hz, b2 hz]; ring
+  · simp only [Pi.add_apply, a3 z hz, b3 z hz]; ring
 
 /-! ## The Green covariance -/
 
@@ -225,7 +244,7 @@ theorem greenCov_walls_tendsto {ι : Type} [Finite ι] [Nonempty ι] (D : Window
     (φ : Test D) :
     Tendsto (fun n => greenCov (points D \ ⋃ i, K i n) φ φ) atTop
       (𝓝 (greenCov (points D \ closure (⋃ i, ⋃ n, K i n)) φ φ)) := by
-  sorry
+  exact greenCov_off_walls D hD hcl hco hnt hm φ
 
 /-- Increasing domains. In the plane all of them miss one closed connected set with two points. -/
 theorem greenCov_domains_tendsto (D : Window) (hD : Greenian D ∨ D = ⊤) (V : ℕ → Set ℂ)
