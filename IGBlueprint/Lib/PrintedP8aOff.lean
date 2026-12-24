@@ -96,7 +96,7 @@ theorem condChar_line {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [I
   have hgood : ∀ᵐ ω ∂P, (Y ω).path.Simple ∧ 0 < (Y ω).life ∧ Continuous (Y ω).W ∧ (Y ω).W 0 = 0 ∧
       (Y ω).generated := by
     filter_upwards [ae_of_ae_map hYm.aemeasurable hsimp, hC.2.1.1.2.2.2.2, hfg] with ω hs hp hf
-    have hpos : 0 < (Y ω).life := N6_2.life_pos hp hw.2
+    have hpos : 0 < (Y ω).life := IGBlueprint.Lib.N6_2Runs.life_pos hp hw.2
     exact ⟨N7_4.stage_path_simple_of_sle hw hf.1 hf.2 hpos hs hp, hpos, hf.1.1, hp.1, hf.2⟩
   obtain ⟨-, r, hann, hstop⟩ := IGBlueprint.n2_2 k w hk.1 hw.1 P 𝓕 Y B h' hC
   obtain ⟨R, hR, hRae⟩ := hann hw
@@ -112,7 +112,7 @@ theorem condChar_line {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [I
     rw [he]
     exact hω.2.2
   have hA : ∀ n, ∃ Mn : Ω → HField, GreenGiven P (hS n).measurableSpace h' Mn
-      fun ω => offAt (Y ω) (S n ω) := fun n => by
+      fun ω => IGBlueprint.Lib.N4_5L.offAt (Y ω) (S n ω) := fun n => by
     obtain ⟨-, -, -, Mn, hG, -⟩ := hstop (S n) (hS n) (hSl n)
     exact ⟨Mn, hG⟩
   choose Mn hG using hA
@@ -300,9 +300,10 @@ theorem line_off_readable {Ω : Type} [mΩ : MeasurableSpace Ω] (P : Measure Ω
           (hm0.const_mul t)).mul_const Complex.I)).aestronglyMeasurable 1
           (Eventually.of_forall fun ω => (Complex.norm_exp_ofReal_mul_I _).le)
       have h3 := condExp_comap_ae_eq (P := P) (A := AX) (Z := fun _ : Ω => (0 : ℝ))
-        (φ := fun _ => (∅ : Set ℂ)) (ψ := fun _ => (0 : ℝ)) hAX measurable_const measurable_const
-        measurable_const hem (Eventually.of_forall fun _ => rfl) hci
-      rw [MeasurableSpace.comap_const, condExp_bot] at h3
+        (φ := fun _ => (∅ : Set ℂ)) (ψ := fun _ => (0 : ℝ)) (mα := InteractingSLE.hittingSigma)
+        (mβ := Real.measurableSpace) hAX measurable_const measurable_const measurable_const hem
+        (Eventually.of_forall fun _ => rfl) hci
+      rw [MeasurableSpace.comap_const, condExp_bot, ← hG1] at h3
       filter_upwards [h3, hem] with ω a e
       have hS0 : S ω = QuantumZipper.zeroGFFTestCov QuantumZipper.H ψ ψ := by
         have : relClosureH (∅ : Set ℂ) = ∅ := by simp [relClosureH]
