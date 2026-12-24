@@ -20,9 +20,6 @@ open MeasureTheory Set Filter Topology Metric
 open scoped NNReal ENNReal Real
 open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4Rdm2 IGBlueprint.Lib.N11_4Tfg
 
-/-- The middle of the side `v` of a box.  Every crossing of the box starts here; an arc may come back and cross the rest of `v`. -/
-def vMid (B : EndBox) : Set Sph := B.F '' {z ∈ EndBox.frame | z.re = 0 ∧ |z.im| ≤ 1}
-
 /-- The two gates at one path, as far as the path's chord sees them. -/
 structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
     (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph)
@@ -65,7 +62,10 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
     connectedComponentIn (x.d.region \ ⋃ i, phys (x.key J₀ J₁ κ) i '' transverse)
       (basePt J₀ J₁ κ phys x)
 
-/-- **The gates**: a Borel picture of the trimmed record with uniform bounds. -/
+/-- **The gates**: a Borel picture of the trimmed record with uniform bounds.
+
+For a proof: a gate must not simply follow the curve `γ` of `LabelRoom`; `γ` may cross the broad tube of its own flank, where a second chord with
+the same trimmed record can have a finger. -/
 def TrimGateStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → J₁.LabelRoom κ → J₀.FarArc κ →
   ∃ (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph),

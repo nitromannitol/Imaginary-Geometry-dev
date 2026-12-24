@@ -7,9 +7,9 @@ label fills the whole gap between the middle box and a shield, and then the past
 a gate could end on a flank.
 
 `LabelRoom J κ`: for each side `s` there is a curve in the half plane which starts in the part of the crossed box just beyond its side `v`, leaves that
-part on the side `s`, and goes to the box of the flank on `s` (to the wall, if that flank has no label); after it has left, it meets no patch of the
+part on the side `s`, and goes to the box of the flank on `s` (if that flank has no label, to the wall short of the cut); after it has left, it meets no patch of the
 outer tube of the crossed box, no central arc and no crossing of that box, and nothing of the other flank: box, broad tube, central arcs; and it
-stays between the levels `-14 L` and `8 L`, where the gates may lie. Which of the two faces
+stays between the levels `-14 L` and `8 L`, where the gates may lie, and off the middle of the side `v`. Which of the two faces
 `im = ±2` of the box frame belongs to the left side is not fixed (`τ`). `J.OK` is unchanged. -/
 
 set_option autoImplicit false
@@ -23,6 +23,9 @@ open IGBlueprint IGBlueprint.Lib
 
 /-- The part of the box frame just beyond the side `v`. -/
 def roomStart : Set ℂ := {z | 1 / 2 < z.re ∧ z.re < 3 / 2 ∧ |z.im| ≤ 2}
+
+/-- The middle of the side `v` of a box.  Every crossing of the box starts here; an arc may come back and cross the rest of `v`. -/
+def vMid (B : EndBox) : Set Sph := B.F '' {z ∈ EndBox.frame | z.re = 0 ∧ |z.im| ≤ 1}
 
 /-- The closed patches of a tube, moved by the offset `t` towards the end `e`. -/
 def closedPatches (e : End) (t : ℝ) (T : Tube) : Set Sph := ⋃ k ∈ Iio T.n, closure (patchAt e t T k)
@@ -45,7 +48,7 @@ def roomBlock (κ : Shape) (s : Side) : Set Sph :=
 def roomGoal (κ : Shape) (s : Side) : Set Sph :=
   match J.flank κ s with
   | some P => boxAt J.e P.off P.X.B
-  | none => s.physicalRay
+  | none => s.physicalRay \ closure (J.e.near (J.deep 0))
 
 /-- **The room clause.** -/
 def LabelRoom (κ : Shape) : Prop :=
@@ -55,7 +58,8 @@ def LabelRoom (κ : Shape) : Prop :=
     γ t₀ ∈ dilation (Real.exp (J.e.sign * (J.box κ).off)) ''
       ((J.box κ).X.B.F '' {z | z ∈ roomStart ∧ z.im = τ * s.sign * 2}) ∧
     Disjoint (γ '' Icc t₀ 1) (J.roomBlock κ s) ∧ γ 1 ∈ J.roomGoal κ s ∧
-    γ '' Icc t₀ 1 ⊆ J.e.near (-(14 * J.L)) \ closure (J.e.near (8 * J.L))
+    γ '' Icc t₀ 1 ⊆ J.e.near (-(14 * J.L)) \ closure (J.e.near (8 * J.L)) ∧
+    Disjoint (γ '' Icc t₀ 1) (dilation (Real.exp (J.e.sign * (J.box κ).off)) '' vMid (J.box κ).F.box)
 
 end Junction
 end IGBlueprint.Lib.N11_4
