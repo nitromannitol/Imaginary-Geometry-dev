@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.PrintedP7M0
+import IGBlueprint.Lib.PrintedP7Small
 import IGBlueprint.Lib.N22_1FinIdx
 import IGBlueprint.Lib.N29_7TerminalLimit
 
@@ -19,14 +20,6 @@ namespace IGBlueprint.PrintedIV
 open IGBlueprint IGBlueprint.Lib.N22_1Fin
 
 variable {n m : ℕ} {Ω : Type} [MeasurableSpace Ω] {d : Survey n}
-
-/-- On the whole plane there is one fixed sequence of tests of mass one such that, almost
-surely, some of them have arbitrarily small variance off the explored set. -/
-theorem plane_small_tests (P : Measure Ω) (r : SurveyRun d m Ω) (hr : r.legal P) (hU : d.b.U = ⊤) :
-    ∃ T : ℕ → Test d.b.U, (∀ j, mass (T j) = 1) ∧
-      ∀ᵐ x ∂P.restrict r.positive, ∀ δ : ℝ, 0 < δ →
-        ∃ j, greenCov (points (r.complement x)) (T j) (T j) < δ := by
-  sorry
 
 private theorem meas_eval {U : Window} (φ : Test U) : Measurable fun g : Fld U => g φ :=
   (measurable_pi_apply φ).comp (comap_measurable fun (g : Fld U) (ψ : Test U) => g ψ)
@@ -66,14 +59,14 @@ private theorem pick {Ω : Type} {G : MeasurableSpace Ω} [MeasurableSpace Ω] {
       measurableSet_lt (hvm i) measurable_const
     have h2 : {x | Q x j} = {x | v j x < δ} ∪ ⋂ i, {x | v i x < δ}ᶜ := by
       ext x
-      simp only [Q, mem_setOf_eq, mem_union, mem_iInter, mem_compl_iff]
+      simp only [Q, mem_ofPred_eq, mem_union, mem_iInter, mem_compl_iff]
     rw [h2]
     exact (h1 j).union (MeasurableSet.iInter fun i => (h1 i).compl)
   refine ⟨fun x => Nat.find (hQ x), fun j => ?_, ?_⟩
   · let _ := G
     have h2 : (fun x => Nat.find (hQ x)) ⁻¹' {j} = {x | Q x j} ∩ ⋂ i, ⋂ _ : i < j, {x | Q x i}ᶜ := by
       ext x
-      simp only [mem_preimage, mem_singleton_iff, Nat.find_eq_iff, mem_inter_iff, mem_setOf_eq,
+      simp only [mem_preimage, mem_singleton_iff, Nat.find_eq_iff, mem_inter_iff, mem_ofPred_eq,
         mem_iInter, mem_compl_iff]
     rw [h2]
     exact (hQm j).inter (MeasurableSet.iInter fun i => MeasurableSet.iInter fun _ => (hQm i).compl)
@@ -294,7 +287,7 @@ theorem plane_constant_of_small (P : Measure Ω) (r : SurveyRun d m Ω) (hr : r.
           (t * (r.field x (T (ix x)) - M x (T (ix x))))
         have h6 : t * ((r.field x - B x) (T (ix x)) - (0 : Fld d.b.U) (T (ix x)))
             - t * (r.field x (T (ix x)) - M x (T (ix x))) = t * c x := by
-          rw [← h4, ContinuousLinearMap.sub_apply, ContinuousLinearMap.zero_apply]
+          rw [← h4, _root_.sub_apply, _root_.zero_apply]
           ring
         rw [h6] at h5
         simp only [Pi.add_apply, cis_re]
@@ -340,7 +333,7 @@ theorem plane_constant_zero (P : Measure Ω) (r : SurveyRun d m Ω) (hr : r.lega
     (M B : Ω → Fld d.b.U) (hM : r.marked P M) (hB : BankMean P r B)
     (h0 : ∀ᵐ x ∂P.restrict r.positive, ∀ φ : Test d.b.U, mass φ = 0 → M x φ = B x φ) :
     ∀ᵐ x ∂P.restrict r.positive, M x = B x := by
-  obtain ⟨T, hT, hs⟩ := plane_small_tests P r hr hU
+  obtain ⟨T, hT, hs⟩ := p7_small_tests P r hr hU
   exact plane_constant_of_small P r hr M B hM hB h0 T hT hs
 
 end IGBlueprint.PrintedIV
