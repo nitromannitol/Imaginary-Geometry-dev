@@ -601,7 +601,10 @@ theorem measurable_two_traces :
     exact MeasurableSpace.measurableSet_generateFrom ⟨U, hU, hUH, rfl⟩
   exact h2.comp h1
 
-/-- The tests off the lines, for two lines ordered or with an angle gap below `π`. -/
+/-- The tests off the lines, for two lines ordered or with an angle gap below `π`.
+
+Only `union_mean_of_lines` uses this; no step towards `PairCondLaw` does.  The proof rests, through
+`ends_between_lines`, on the open statement `lines_miss_end_point`. -/
 theorem union_off_readable_narrow (P : Measure Ω) [IsProbabilityMeasure P]
     (k x y θ φ : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
     (h : Ω → HField) (hh : InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes)

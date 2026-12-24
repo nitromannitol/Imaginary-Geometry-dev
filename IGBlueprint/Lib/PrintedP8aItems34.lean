@@ -20,7 +20,11 @@ variable {Ω : Type} [mΩ : MeasurableSpace Ω]
 /-- The union mean of two boundary flow lines is, pairing by pairing, a measurable function of the two
 lines. The boundary data is split off: `h = h₀ + F` with `h₀` a zero-boundary field. The two local sets are
 measurable versions of the parts of the traces in the half plane.  The lines are ordered, or cross with an angle
-gap below `π`; lines in the wrong order with an angle gap of `π` or more are not covered. -/
+gap below `π`; lines in the wrong order with an angle gap of `π` or more are not covered.
+
+The conditional law of one line given the other (`PairCondLaw`) does not use this statement; the law of the
+field given the two lines comes there from `UnionMeanFull`.  The proof below rests, through
+`union_off_readable_narrow` and `ends_between_lines`, on the open statement `lines_miss_end_point`. -/
 theorem union_mean_of_lines (P : Measure Ω) [IsProbabilityMeasure P]
     (k x y θ φ : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
     (h : Ω → HField) (hh : InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes)
