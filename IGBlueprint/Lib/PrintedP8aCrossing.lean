@@ -11,11 +11,19 @@ or equal angle. The statement here is the same for lines which cross: the line o
 smaller angle, and the angles differ by less than `π`, the range of the crossing theorem in
 `InteractingSLE`. The case with the two lines exchanged follows by exchanging them.
 
-The two alternatives speak only of the points of the traces in the closure of the component. With the
-whole traces the statement looks false. The component on the side of the first line where the second
-one starts, beyond the initial piece of the second line, has on its boundary all later points of the
-first line, and the second line may bounce off these from the other side infinitely often. At such a
-point neither trace lies inside the other on a neighbourhood.
+The two alternatives speak only of the points of the traces in the closure of the component.
+
+## Changes of statements
+
+`EndsBetween` with the whole traces (`A ∩ ball p r ⊆ B` or `B ∩ ball p r ⊆ A`) is false for crossing
+lines, as checked by hand: do not type it again. A crossing line may bounce off the other side of the
+component. Only the traces inside `closure C` are to be compared, as below.
+
+Example: `x < y` and `θ < φ < θ + π`, the second line `Y` crosses the first line `X` at
+`X s₀ = Y t₀` and then bounces off `X` from the left. Let `C` be the component on the right of `X`
+beyond `Y` up to time `t₀`. Every later bounce point `X r`, `r > s₀`, is on the frontier of `C`, and
+near it neither trace lies inside the other, since `Y` leaves `X` on the other side. There are
+infinitely many such points.
 -/
 
 set_option autoImplicit false
