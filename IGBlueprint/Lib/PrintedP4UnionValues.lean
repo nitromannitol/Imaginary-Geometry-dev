@@ -1,14 +1,9 @@
-import IGBlueprint.Lib.PrintedP4UnionLaw
-import IGBlueprint.S43Landing
-import IGBlueprint.S27Arrival
-import IGBlueprint.GateLines
-import IGBlueprint.Arrivals
-import IGBlueprint.Lib.N62_8FinDefs
+import IGBlueprint.Lib.PrintedP4UnionValuesAll
 
 /-!
 # The mean of the field given two stopped flow lines: its values away from their contacts
 
-Statement only. The record and the complement of the two stopped lines are those of the law of the union. The mean
+The record and the complement of the two stopped lines are those of the law of the union. The mean
 `M` is any field which is harmonic off the two traces and is the mean of `h`, with zero boundary noise off the
 traces, given a sigma-algebra `G` which contains the record. So `G` may be the record alone, or the record together
 with `M`. No stopping property of `σ` and `τ` is asked here.
@@ -24,14 +19,8 @@ open IGBlueprint.Lib.N28_2Fin IGBlueprint.Lib.N28_4Fin IGBlueprint.Lib.N27_3Fin 
 
 namespace IGBlueprint.PrintedIV
 
-/-- `Banked`, asked only of the side charts whose half disk lies in `V`. -/
-def BankedIn (k : ℝ) {U : Window} (h : Fld U) (c : Passage) (V : Set ℂ) (τ : ℝ) : Prop :=
-  ∀ σ r Φ L α ρ, SideChart c σ τ r Φ L α ρ → MapsTo Φ (halfDisk r) V →
-    ∃ r' ∈ Ioc 0 r, ∀ x ∈ Ioo (-r') r', ∀ y ∈ Ioo (-r') r', x < y →
-      boundaryValue (coordField (hCap r') Φ α (chi k) h) (Ioo (-r') r') (bankHeight k c σ L ρ x y)
-
 /-- **Values of the mean.** At every point of one stopped line in the half plane which is off the other, the mean
-has the flow line values on both sides; on the real line off both stopped lines it has the boundary data of `h`. -/
+has the flow line values on each side where a half disk fits off both lines; on the real line off both stopped lines it has the boundary data of `h`. -/
 theorem union_values {Ω : Type} (G : MeasurableSpace Ω) [mΩ : MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (hGm : G ≤ mΩ)
     (k x φ θ : ℝ) (z : ℂ) (hk : flowing k) (b : Steps) (hb : b.valid)
@@ -59,6 +48,9 @@ theorem union_values {Ω : Type} (G : MeasurableSpace Ω) [mΩ : MeasurableSpace
         BankedIn k (M ω) B V r) ∧
       (∀ y : ℝ, (y : ℂ) ∉ E → (y : ℂ) ∉ F → y ∉ b.changes →
         Tendsto (hvalue (M ω)) (𝓝[V] (y : ℂ)) (𝓝 (b.value y))) := by
-  sorry
+  filter_upwards [union_values_all G P hGm k x φ θ z hk b hb h hh hlaw γ hγ η ζ hη X hXm hX σ τ hσ hτ hσζ
+    hrec hG M hharm hmean] with ω hω
+  obtain ⟨h1, h2, h3⟩ := hω
+  exact ⟨fun r hr hrτ _ _ => h1 r hr hrτ, fun r hr hm _ _ => h2 r hr hm, h3⟩
 
 end IGBlueprint.PrintedIV
