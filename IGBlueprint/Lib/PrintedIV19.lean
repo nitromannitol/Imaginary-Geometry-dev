@@ -10,15 +10,16 @@ import IGBlueprint.Lib.PrintedP11Apex
 import IGBlueprint.Lib.PrintedCrossSwap
 import IGBlueprint.Lib.PrintedIV19Same
 import IGBlueprint.Lib.PrintedP4K5Mixed
+import IGBlueprint.Lib.PrintedR6
 
 /-!
 # Theorem 1.9 of Imaginary Geometry IV: assembly
 
 The clauses for starts inside the domain and for the field with a conical singularity are
-proved.  The clause with one start on the real line is proved from `CoverShared`.  The clause
-with both starts on the real line is the hypothesis `BoundaryCrossOnce` of `theorem_1_9_of`; it
-is stated for (angle at the right start) < (angle at the left start) + π only.  A difference of
-exactly π is a separate statement, and larger differences are not covered.
+proved.  The clause with one start on the real line is proved from `CoverShared`, which is the
+one hypothesis of `theorem_1_9_of`.  The clause with both starts on the real line is proved for
+(angle at the right start) < (angle at the left start) + π only.  A difference of exactly π is a
+separate statement, and larger differences are not covered.
 -/
 
 set_option autoImplicit false
@@ -166,9 +167,14 @@ theorem mixedCrossOnce_of (k : ℝ) (hk : flowing k) (hcov : CoverShared) : Mixe
   intro Ω _ P _ x θ φ z b hb h hh hlaw γ hγ X hX
   exact mixed_cross_once hcov P k x θ φ z hk b hb h hh hlaw γ hγ X hX
 
-/-- **Theorem 1.9**, from `CoverShared` and the clause with both starts on the real line. -/
-theorem theorem_1_9_of (k : ℝ) (hk : flowing k) (hcov : CoverShared)
-    (hboundary : BoundaryCrossOnce k) :
+/-- The clause with both starts on the real line, for an angle gap below π. -/
+theorem boundaryCrossOnce (k : ℝ) (hk : flowing k) : BoundaryCrossOnce k := by
+  intro Ω _ P _ x y θ φ b hb h hh hgap X Y hX hY
+  filter_upwards [two_boundary_lines_near k hk P b hb x y θ φ hgap h hh X Y hX hY] with ω hω
+  exact hω.1
+
+/-- **Theorem 1.9**, from `CoverShared`. -/
+theorem theorem_1_9_of (k : ℝ) (hk : flowing k) (hcov : CoverShared) :
     -- (1) ordinary field, both starts inside D
     (∀ (b : Background) {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
         (z : Fin 2 → ℂ) (θ : Fin 2 → ℝ) (h : Ω → Fld b.U) (γ : Ω → Fin 2 → Ray),
@@ -223,6 +229,6 @@ theorem theorem_1_9_of (k : ℝ) (hk : flowing k) (hcov : CoverShared)
             a.selfCrossings = ∅ ∧ c.selfCrossings = ∅ ∧
             (a.crossPairs c).encard ≤ (C : ℕ∞))) :=
   ⟨fun b {_} _ P z θ h γ hf => theorem_1_9_inside k b P z θ h γ hf,
-    mixedCrossOnce_of k hk hcov, hboundary, theorem_1_9_cone k hk⟩
+    mixedCrossOnce_of k hk hcov, boundaryCrossOnce k hk, theorem_1_9_cone k hk⟩
 
 end IGBlueprint.PrintedIV
