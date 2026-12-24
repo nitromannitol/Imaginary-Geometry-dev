@@ -4,6 +4,7 @@ import IGBlueprint.Lib.PrintedP5S6aTrace
 import IGBlueprint.Lib.N29_7WallsSingle
 import IGBlueprint.Lib.N29_7FinSwal
 import IGBlueprint.Lib.CurveRepMeasurable
+import IGBlueprint.Lib.N11_4PathJan
 import IGBlueprint.Lib.N11_4GeoArcs
 import IGBlueprint.Lib.N17_2Chart
 
@@ -258,5 +259,266 @@ theorem exists_times {A : ℝ → ℂ} {s r : ℝ} (hsr : s < r) (hc : Continuou
     have h1 : y ∈ Icc (ψ w0) (ψ T) := ⟨hw0.le, hψT ▸ hy.2⟩
     obtain ⟨w, hw, hwy⟩ := intermediate_value_Icc hw0T hψc.continuousOn h1
     exact ⟨w, hw.2, hwy⟩
+
+end IGBlueprint.PrintedIV.P8d
+
+namespace IGBlueprint.PrintedIV.P8d
+open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N29_7
+
+/-! ## Both sides of the arc near a once-visited point -/
+
+private theorem isPreconnected_norm_preimage {S : Set ℝ} (hS : IsPreconnected S) (h0 : ∀ x ∈ S, 0 ≤ x) :
+    IsPreconnected {z : ℂ | ‖z‖ ∈ S} := by
+  have h1 : {z : ℂ | ‖z‖ ∈ S}
+      = (fun v : ℝ × ℝ => (v.1 : ℂ) * Complex.exp ((v.2 : ℂ) * I)) '' (S ×ˢ univ) := by
+    ext z
+    constructor
+    · intro hz
+      exact ⟨(‖z‖, z.arg), ⟨hz, mem_univ _⟩, Complex.norm_mul_exp_arg_mul_I z⟩
+    · rintro ⟨⟨x, θ⟩, ⟨hx, -⟩, rfl⟩
+      show ‖(x : ℂ) * Complex.exp ((θ : ℂ) * I)‖ ∈ S
+      rwa [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+        Real.norm_of_nonneg (h0 x hx)]
+  rw [h1]
+  exact (hS.prod isPreconnected_univ).image _ (by fun_prop)
+
+/-- A point of the unbounded component of the complement of a bounded compact set is joined, inside a
+large disk, to every point of the outer ring. -/
+private theorem joined_ring {K : Set ℂ} (hK : IsClosed K) {R : ℝ} (hR : 0 < R) (hKR : K ⊆ ball 0 R)
+    {z : ℂ} (hz : ‖z‖ < R) (hzc : pt z ∈ connectedComponentIn (pt '' K)ᶜ pole) {q : ℂ}
+    (hq : ‖q‖ = 2 * R) : JoinedIn (Kᶜ ∩ ball 0 (3 * R)) z q := by
+  have hW : IsOpen (Kᶜ ∩ ball (0:ℂ) (3 * R)) := hK.isOpen_compl.inter isOpen_ball
+  have hzK : z ∉ K := fun h =>
+    connectedComponentIn_subset _ _ hzc (mem_image_of_mem _ h)
+  have hzW : z ∈ Kᶜ ∩ ball (0:ℂ) (3 * R) := ⟨hzK, mem_ball_zero_iff.2 (by linarith)⟩
+  set C := connectedComponentIn (Kᶜ ∩ ball (0:ℂ) (3 * R)) z with hC
+  have hCo : IsOpen C := hW.connectedComponentIn
+  have hzC : z ∈ C := mem_connectedComponentIn hzW
+  have hCW : C ⊆ Kᶜ ∩ ball 0 (3 * R) := connectedComponentIn_subset _ _
+  have hmeet : ∃ x ∈ C, R ≤ ‖x‖ := by
+    by_contra hcon
+    push Not at hcon
+    set D := connectedComponentIn (pt '' K)ᶜ pole with hD
+    have hDs : D ⊆ (pt '' K)ᶜ := connectedComponentIn_subset _ _
+    have hpole : pole ∈ (pt '' K)ᶜ := by
+      rintro ⟨x, _, hx⟩
+      exact OnePoint.coe_ne_infty x hx
+    have hopen : IsOpen (pt '' C) := OnePoint.isOpen_image_coe.2 hCo
+    have hclos : closure (pt '' C) ∩ D ⊆ pt '' C := by
+      rintro w ⟨hw, hwD⟩
+      have hsub : pt '' C ⊆ pt '' closedBall (0:ℂ) R :=
+        image_mono fun x hx => mem_closedBall_zero_iff.2 (hcon x hx).le
+      have hcl : IsClosed (pt '' closedBall (0:ℂ) R) :=
+        ((isCompact_closedBall _ _).image OnePoint.continuous_coe).isClosed
+      obtain ⟨x, hx, rfl⟩ := closure_minimal hsub hcl hw
+      have hxK : x ∉ K := fun h => hDs hwD (mem_image_of_mem _ h)
+      have hxW : x ∈ Kᶜ ∩ ball (0:ℂ) (3 * R) :=
+        ⟨hxK, mem_ball_zero_iff.2 (by linarith [mem_closedBall_zero_iff.1 hx])⟩
+      have hxcl : x ∈ closure C := by
+        rw [OnePoint.isOpenEmbedding_coe.isInducing.closure_eq_preimage_closure_image]
+        exact hw
+      refine mem_image_of_mem _ ?_
+      have h1 : IsPreconnected (insert x C) :=
+        (isPreconnected_connectedComponentIn).subset_closure (subset_insert _ _)
+          (insert_subset hxcl subset_closure)
+      exact (h1.subset_connectedComponentIn (mem_insert_of_mem _ hzC)
+        (insert_subset hxW hCW)) (mem_insert _ _)
+    have hDC : D ⊆ pt '' C :=
+      isPreconnected_connectedComponentIn.subset_of_closure_inter_subset hopen
+        ⟨pt z, hzc, mem_image_of_mem _ hzC⟩ hclos
+    obtain ⟨x, _, hx⟩ := hDC (mem_connectedComponentIn hpole)
+    exact OnePoint.coe_ne_infty x hx
+  obtain ⟨x, hxC, hxR⟩ := hmeet
+  set N : Set ℂ := {w | ‖w‖ ∈ Ico R (3 * R)} with hN
+  have hNc : IsPreconnected N :=
+    isPreconnected_norm_preimage isPreconnected_Ico fun y hy => hR.le.trans hy.1
+  have hNW : N ⊆ Kᶜ ∩ ball 0 (3 * R) := fun w hw =>
+    ⟨fun h => absurd (mem_ball_zero_iff.1 (hKR h)) (not_lt.2 hw.1), mem_ball_zero_iff.2 hw.2⟩
+  have hxN : x ∈ N := ⟨hxR, mem_ball_zero_iff.1 (hCW hxC).2⟩
+  have hunion : C ∪ N ⊆ C :=
+    (isPreconnected_connectedComponentIn.union x hxC hxN hNc).subset_connectedComponentIn
+      (Or.inl hzC) (union_subset hCW hNW)
+  have hqC : q ∈ C := hunion (Or.inr ⟨by rw [hq]; linarith, by rw [hq]; linarith⟩)
+  have hpc : IsPathConnected C :=
+    hCo.isConnected_iff_isPathConnected.1 ⟨⟨z, hzC⟩, isPreconnected_connectedComponentIn⟩
+  exact (hpc.joinedIn z hzC q hqC).mono hCW
+
+/-- The unbounded component of the complement of a compact set with an arc attached at one point. -/
+theorem mem_unbounded_union {K B : Set ℂ} (hK : IsCompact K) (hB : IsCompact B)
+    (hKB : (K ∩ B).Subsingleton) {z : ℂ} (h1 : pt z ∈ connectedComponentIn (pt '' K)ᶜ pole)
+    (h2 : pt z ∈ connectedComponentIn (pt '' B)ᶜ pole) :
+    pt z ∈ connectedComponentIn (pt '' (K ∪ B))ᶜ pole := by
+  obtain ⟨R, hR, hsub⟩ := ((hK.union hB).isBounded.insert z).subset_ball_lt 0 0
+  have hKR : K ⊆ ball 0 R := fun x hx => hsub (mem_insert_of_mem _ (Or.inl hx))
+  have hBR : B ⊆ ball 0 R := fun x hx => hsub (mem_insert_of_mem _ (Or.inr hx))
+  have hzR : ‖z‖ < R := mem_ball_zero_iff.1 (hsub (mem_insert _ _))
+  set q : ℂ := ((2 * R : ℝ) : ℂ) with hq
+  set w : ℂ := ((4 * R : ℝ) : ℂ) with hw
+  have hnq : ‖q‖ = 2 * R := by rw [hq, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+  have hnw : ‖w‖ = 4 * R := by rw [hw, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+  have hfar : ∀ x : ℂ, R < ‖x‖ → x ∉ K ∪ B := by
+    rintro x hx (h | h)
+    · exact absurd (mem_ball_zero_iff.1 (hKR h)) (not_lt.2 hx.le)
+    · exact absurd (mem_ball_zero_iff.1 (hBR h)) (not_lt.2 hx.le)
+  have hwA : pt w ∉ pt '' K := by
+    rintro ⟨x, hx, h⟩
+    rw [OnePoint.coe_injective h] at hx
+    exact hfar w (by rw [hnw]; linarith) (Or.inl hx)
+  have hwB : pt w ∉ pt '' B := by
+    rintro ⟨x, hx, h⟩
+    rw [OnePoint.coe_injective h] at hx
+    exact hfar w (by rw [hnw]; linarith) (Or.inr hx)
+  have way : ∀ C : Set ℂ, IsClosed C → C ⊆ ball 0 R →
+      pt z ∈ connectedComponentIn (pt '' C)ᶜ pole → JoinedIn (pt '' C ∪ {pt w})ᶜ (pt z) (pt q) := by
+    intro C hC hCR hzC
+    have h := (joined_ring hC hR hCR hzR hzC hnq).map_continuousOn
+      (OnePoint.continuous_coe.continuousOn)
+    refine h.mono ?_
+    rintro _ ⟨x, hx, rfl⟩ (⟨y, hy, hyx⟩ | hxw)
+    · exact hx.1 (OnePoint.coe_injective hyx ▸ hy)
+    · have h2 := OnePoint.coe_injective hxw
+      have h3 := mem_ball_zero_iff.1 hx.2
+      rw [h2, hnw] at h3
+      linarith
+  have hinter : IsPreconnected (pt '' K ∩ pt '' B) := by
+    rw [← image_inter (show Function.Injective pt from OnePoint.coe_injective)]
+    exact (hKB.image _).isPreconnected
+  have hj := N11_4Path.sph_janiszewski (A := pt '' K) (B := pt '' B) (w := w)
+    ((hK.image OnePoint.continuous_coe).isClosed) ((hB.image OnePoint.continuous_coe).isClosed)
+    hwA hwB hinter (way K hK.isClosed hKR h1) (way B hB.isClosed hBR h2)
+  rw [← image_union] at hj
+  set N : Set ℂ := {x | ‖x‖ ∈ Ioi R} with hN
+  have hNc : IsPreconnected (pt '' N) :=
+    (isPreconnected_norm_preimage isPreconnected_Ioi fun y hy => hR.le.trans (le_of_lt hy)).image _
+      OnePoint.continuous_coe.continuousOn
+  have hpcl : pole ∈ closure (pt '' N) := by
+    have h3 : Tendsto (fun n : ℕ => pt ((n : ℝ) : ℂ)) atTop (𝓝 pole) := by
+      refine OnePoint.tendsto_coe_infty.comp ?_
+      rw [coclosedCompact_eq_cocompact, ← Metric.cobounded_eq_cocompact, ← tendsto_norm_atTop_iff_cobounded]
+      simpa only [Complex.norm_real, Real.norm_natCast] using
+        tendsto_natCast_atTop_atTop (R := ℝ)
+    refine mem_closure_of_tendsto h3 ?_
+    filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop R] with n hn
+    refine mem_image_of_mem _ ?_
+    show R < ‖((n : ℝ) : ℂ)‖
+    rwa [Complex.norm_real, Real.norm_of_nonneg (Nat.cast_nonneg n)]
+  have hM : IsPreconnected (insert pole (pt '' N)) :=
+    hNc.subset_closure (subset_insert _ _) (insert_subset hpcl subset_closure)
+  have hMs : insert pole (pt '' N) ⊆ (pt '' (K ∪ B))ᶜ := by
+    rintro x (rfl | ⟨y, hy, rfl⟩) ⟨v, hv, hvx⟩
+    · exact OnePoint.coe_ne_infty v hvx
+    · exact hfar y hy (OnePoint.coe_injective hvx ▸ hv)
+  have hqN : pt q ∈ insert pole (pt '' N) :=
+    mem_insert_of_mem _ (mem_image_of_mem _ (show R < ‖q‖ by rw [hnq]; linarith))
+  have hqp := hM.subset_connectedComponentIn (mem_insert _ _) hMs hqN
+  have hzq : pt z ∈ connectedComponentIn (pt '' (K ∪ B))ᶜ (pt q) := by
+    refine (isPreconnected_range hj.somePath.continuous).subset_connectedComponentIn
+      ⟨1, hj.somePath.target⟩ ?_ ⟨0, hj.somePath.source⟩
+    rintro _ ⟨t, rfl⟩
+    exact hj.somePath_mem t
+  rw [connectedComponentIn_eq hqp]
+  exact hzq
+
+/-- Near a point which the ray visits only once, both sides of the arc through it are in the exterior
+domain of a slightly later time. -/
+theorem near_once {e : PlaneRay} (h : N27_5.GoodRay e) {t a b : ℝ} (hat : a < t) (htb : t < b)
+    (hs : ∀ u ∈ Icc a b, Single e b u) :
+    ∃ ρ > 0, (∀ z ∈ closedBall (e.η t) ρ, z ∈ e.trace b → z ∈ e.η '' Icc a b) ∧
+      (∀ z ∈ ball (e.η t) ρ, z ∉ e.η '' Icc a b → z ∈ e.exterior b) ∧
+      e.η a ∉ closedBall (e.η t) ρ ∧ e.η b ∉ closedBall (e.η t) ρ := by
+  have hηc := continuous_eta h
+  have hab : a ≤ b := (hat.trans htb).le
+  have htI : t ∈ Icc a b := ⟨hat.le, htb.le⟩
+  have haI : a ∈ Icc a b := left_mem_Icc.2 hab
+  have hbI : b ∈ Icc a b := right_mem_Icc.2 hab
+  set K := e.trace a with hK
+  set B := e.η '' Icc a b with hB
+  have hKc : IsCompact K := h.compact_trace a
+  have hBc : IsCompact B := isCompact_Icc.image hηc
+  have hKcase : ∀ u ∈ Icc a b, e.η u ∈ K → u = a := by
+    intro u hu hK'
+    rcases hK' with h0 | ⟨v, hv, hvu⟩
+    · exact absurd h0 (eta_ne h u)
+    · have := hs u hu v ((show v ≤ a from hv).trans hab) hvu
+      exact le_antisymm (this ▸ hv) hu.1
+  have htK : e.η t ∉ K := fun hc => hat.ne' (hKcase t htI hc)
+  have hηab : ∀ u ∈ Icc a b, e.η t = e.η u → t = u := fun u hu htu =>
+    hs u hu t htb.le htu
+  have hfar : ∀ᶠ ρ in 𝓝[>] (0:ℝ), Disjoint (closedBall (e.η t) ρ) K ∧
+      e.η a ∉ closedBall (e.η t) ρ ∧ e.η b ∉ closedBall (e.η t) ρ := by
+    obtain ⟨r, hr, hrK⟩ := Metric.isOpen_iff.1 hKc.isClosed.isOpen_compl (e.η t) htK
+    have h1 : 0 < dist (e.η a) (e.η t) := dist_pos.2 fun hc => hat.ne' (hηab a haI hc.symm)
+    have h2 : 0 < dist (e.η b) (e.η t) := dist_pos.2 fun hc => htb.ne (hηab b hbI hc.symm)
+    filter_upwards [Ioo_mem_nhdsGT (lt_min hr (lt_min h1 h2))] with ρ hρ
+    have h3 := hρ.2
+    rw [lt_min_iff, lt_min_iff] at h3
+    refine ⟨Set.disjoint_left.2 fun z hz hzK => ?_, fun hc => ?_, fun hc => ?_⟩
+    · exact hrK (mem_ball.2 ((mem_closedBall.1 hz).trans_lt h3.1)) hzK
+    · exact absurd (mem_closedBall.1 hc) (not_le.2 h3.2.1)
+    · exact absurd (mem_closedBall.1 hc) (not_le.2 h3.2.2)
+  obtain ⟨ρ, ⟨hdis, hρa, hρb⟩, hρ⟩ :=
+    (hfar.and (self_mem_nhdsWithin : ∀ᶠ ρ in 𝓝[>] (0:ℝ), ρ ∈ Ioi 0)).exists
+  have htrace : e.trace b = K ∪ B := by
+    rw [hK, hB]
+    unfold PlaneRay.trace
+    rw [← Iic_union_Icc_eq_Iic hab, image_union, insert_union]
+  have hsub : ∀ z ∈ closedBall (e.η t) ρ, z ∈ e.trace b → z ∈ B := by
+    intro z hz hzt
+    rw [htrace] at hzt
+    exact hzt.resolve_left (Set.disjoint_left.1 hdis hz)
+  have hKB : (K ∩ B).Subsingleton := by
+    have h1 : K ∩ B ⊆ {e.η a} := by
+      rintro z ⟨hzK, u, hu, rfl⟩
+      rw [hKcase u hu hzK]
+      rfl
+    exact subsingleton_singleton.anti h1
+  have hball : ∀ z ∈ ball (e.η t) ρ, pt z ∈ connectedComponentIn (pt '' K)ᶜ pole := by
+    have htcl := N29_7Fin.later_closure (e := e) (s := a) h.generated (t := t) hat.le
+    have htC : pt (e.η t) ∈ (pt '' K)ᶜ := by
+      rintro ⟨x, hx, hxt⟩
+      exact htK (OnePoint.coe_injective hxt ▸ hx)
+    have hbc : IsPreconnected (pt '' ball (e.η t) ρ) :=
+      (convex_ball _ _).isPreconnected.image _ OnePoint.continuous_coe.continuousOn
+    have hbs : pt '' ball (e.η t) ρ ⊆ (pt '' K)ᶜ := by
+      rintro _ ⟨z, hz, rfl⟩ ⟨x, hx, hxz⟩
+      rw [OnePoint.coe_injective hxz] at hx
+      exact Set.disjoint_left.1 hdis (ball_subset_closedBall hz) hx
+    obtain ⟨y, hyb, hyd⟩ := mem_closure_iff.1 htcl (pt '' ball (e.η t) ρ)
+      (OnePoint.isOpen_image_coe.2 isOpen_ball) (mem_image_of_mem _ (mem_ball_self hρ))
+    have hyd' : y ∈ connectedComponentIn (pt '' K)ᶜ pole := hyd
+    have h2 := hbc.subset_connectedComponentIn hyb hbs
+    rw [← connectedComponentIn_eq hyd'] at h2
+    exact fun z hz => h2 (mem_image_of_mem _ hz)
+  refine ⟨ρ, hρ, hsub, fun z hz hzB => ?_, hρa, hρb⟩
+  have hinj : InjOn e.η (Icc a b) := fun x hx y hy hxy => hs y hy x hx.2 hxy
+  have harc : IsPreconnected (pt '' B)ᶜ :=
+    (N30_1ArcSphereChart.isConnected_sphere_compl_arc (w := fun τ => e.η (a + (b - a) * τ))
+      (by
+        refine hηc.comp_continuousOn ?_
+        fun_prop)
+      (fun x hx y hy hxy => by
+        have m : MapsTo (fun τ : ℝ => a + (b - a) * τ) (Icc 0 1) (Icc a b) := fun τ hτ =>
+          ⟨by nlinarith [hτ.1], by nlinarith [hτ.2]⟩
+        have := hinj (m hx) (m hy) hxy
+        exact mul_left_cancel₀ (sub_ne_zero.2 (hat.trans htb).ne') (add_left_cancel this))).isPreconnected
+      |> (fun h' => by
+        have himg : (fun τ => e.η (a + (b - a) * τ)) '' Icc 0 1 = B := by
+          have h3 : (fun τ : ℝ => a + (b - a) * τ) '' Icc 0 1 = Icc a b := by
+            have hf : (fun τ : ℝ => a + (b - a) * τ) = (fun x => a + x) ∘ fun τ => (b - a) * τ := rfl
+            rw [hf, image_comp, image_mul_left_Icc (by linarith) zero_le_one, image_const_add_Icc]
+            congr 1 <;> ring
+          rw [hB, ← h3, image_image]
+        change IsPreconnected (pt '' ((fun τ => e.η (a + (b - a) * τ)) '' Icc 0 1))ᶜ at h'
+        rwa [himg] at h')
+  have hzB' : pt z ∈ connectedComponentIn (pt '' B)ᶜ pole := by
+    have hp : pole ∈ (pt '' B)ᶜ := by
+      rintro ⟨x, _, hx⟩
+      exact OnePoint.coe_ne_infty x hx
+    refine harc.subset_connectedComponentIn hp subset_rfl ?_
+    rintro ⟨x, hx, hxz⟩
+    exact hzB (OnePoint.coe_injective hxz ▸ hx)
+  have := mem_unbounded_union hKc hBc hKB (hball z hz) hzB'
+  rw [← htrace] at this
+  exact this
 
 end IGBlueprint.PrintedIV.P8d
