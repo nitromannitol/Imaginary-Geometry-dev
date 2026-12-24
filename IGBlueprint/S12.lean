@@ -1,6 +1,7 @@
 import IGBlueprint.S12Data
 import IGBlueprint.StripFactor
 import IGBlueprint.Lib.N12_1Fin
+import IGBlueprint.Lib.N11_4Nodes
 
 set_option autoImplicit false
 noncomputable section
@@ -24,6 +25,6 @@ the first pass, even when it differs from the exposed shield. -/
 theorem n12_2 (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.one = none)
     (ν : Measure Curve) (A : Measure Update) (hA : p.stepLaw k ν A) (hs : A.map Update.new = ν) :
     A.map Update.swap = A ∧ Given A Update.draws Update.old (p.redraw k ∘ shields) := by
-  sorry
+  exact Lib.N11_4.node12_2 k hk p hp hw ν A hA hs
 
 end IGBlueprint

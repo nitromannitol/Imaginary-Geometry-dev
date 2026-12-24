@@ -60,14 +60,14 @@ node	declaration	title	file	state	external_theorems
 11.1	IGBlueprint.n11_1	Comparing observations across rectangles	IGBlueprint/S11Compare.lean	strict	
 11.2	IGBlueprint.n11_2	Uniform probability of a completion	IGBlueprint/S11Tube.lean	strict	
 11.3	IGBlueprint.n11_3	Cutting an active terminal arc in either direction	IGBlueprint/S11Box.lean	strict	
-11.4	IGBlueprint.n11_4	Factorization of a full transition	IGBlueprint/S11Factor.lean	open	
+11.4	IGBlueprint.n11_4	Factorization of a full transition	IGBlueprint/S11Factor.lean	strict	
 12.1	IGBlueprint.n12_1	Triviality of the observed end germ	IGBlueprint/S12.lean	strict	
-12.2	IGBlueprint.n12_2	Exchange symmetry from stationarity	IGBlueprint/S12.lean	open	
+12.2	IGBlueprint.n12_2	Exchange symmetry from stationarity	IGBlueprint/S12.lean	strict	
 13.1	IGBlueprint.n13_1	Conditional measure between end segments	IGBlueprint/S13.lean	strict	
 13.2	IGBlueprint.n13_2	Support and overlap for the stubs	IGBlueprint/S13.lean	strict	
 13.3	IGBlueprint.n13_3	Conditional law under a competing pair of conditionals	IGBlueprint/S13.lean	strict	
 13.4	IGBlueprint.n13_4	Uniform control on removal of the stubs	IGBlueprint/S13.lean	strict	
-13.5	IGBlueprint.n13_5	Uniqueness under the two-sided update	IGBlueprint/S13.lean	open	
+13.5	IGBlueprint.n13_5	Uniqueness under the two-sided update	IGBlueprint/S13.lean	strict	
 14.1	IGBlueprint.n14_1	A disjoint pair with prescribed conditional laws	IGBlueprint/S14.lean	strict	
 14.2	IGBlueprint.n14_2	Consequences of adjacent reversal	IGBlueprint/S14.lean	strict	
 14.3	IGBlueprint.n14_3	A force position cannot be suppressed	IGBlueprint/S14.lean	strict	

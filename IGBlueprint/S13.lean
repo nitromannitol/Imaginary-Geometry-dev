@@ -3,6 +3,7 @@ import IGBlueprint.Lib.N13_1Fin
 import IGBlueprint.Lib.N13_2Fin
 import IGBlueprint.Lib.N13_3Fin
 import IGBlueprint.Lib.N13_4Fin
+import IGBlueprint.Lib.N11_4Nodes
 
 set_option autoImplicit false
 noncomputable section
@@ -66,6 +67,6 @@ theorem n13_4 (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.o
 marginal uniquely specifies Q for arbitrary finite real wall profiles. -/
 theorem n13_5 (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.one = none) :
     ∀ μ, p.stationary k μ ↔ μ = p.Q k := by
-  sorry
+  exact Lib.N11_4.node13_5 k hk p hp hw
 
 end IGBlueprint

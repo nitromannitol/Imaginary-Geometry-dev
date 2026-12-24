@@ -1,5 +1,6 @@
 import IGBlueprint.S11FactorData
 import IGBlueprint.StripFactor
+import IGBlueprint.Lib.N11_4Nodes
 
 set_option autoImplicit false
 noncomputable section
@@ -20,6 +21,6 @@ theorem n11_4 (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.o
         ∃ A : Scheme,
           (∀ e, (A e).valid p e L ∧ (A e).covers p e L (T e)) ∧
           Factorization A p k L := by
-  sorry
+  exact Lib.N11_4.node11_4 k hk p hp hw
 
 end IGBlueprint
