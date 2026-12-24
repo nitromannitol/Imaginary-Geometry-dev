@@ -17,6 +17,9 @@ hull is that word, up to one constant `n r`, which is what a field modulo `r` al
 The values on the sides are read in the disk chart. The formula for the mean is stated on the
 exterior of the hull only: nothing is said here about the values on the boundary of a bounded
 component cut off by the curve.
+
+The coupling is assumed. The conditioning is on the record (the stopped path with its mark), not on
+the curve alone. The formula for the mean is on the unbounded component only.
 -/
 
 set_option autoImplicit false
