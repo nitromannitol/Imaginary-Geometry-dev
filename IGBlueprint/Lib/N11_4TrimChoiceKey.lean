@@ -579,7 +579,7 @@ theorem keyStep (κ : Shape) : KeyStep κ := by
     rw [z1]
   have cn := compl_near (z := z) E.ok₀ a₀ G.near
   have hD : z.1.1 + (J₀.box κ).off = x.height₀ J₀ κ := rfl
-  refine ⟨G.near, G.first, G.joinR, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨G.near, G.first, G.joinR, ?_, ?_, ?_, ?_, ?_, ?_, G.side, G.simple, ?_⟩
   · intro i
     have ex : EqOn (W z i) (phys (x.key J₀ J₁ κ) i) withRails := (St.gates x okx hx).same i
     have ey : EqOn (W z' i) (phys (y.key J₀ J₁ κ) i) withRails := (St.gates y oky hy).same i
@@ -606,6 +606,8 @@ theorem keyStep (κ : Shape) : KeyStep κ := by
     exact G.cross
   · rw [hc, z1]
     exact G.edge
+  · rw [z2]
+    exact G.joint
 
 end Choice
 

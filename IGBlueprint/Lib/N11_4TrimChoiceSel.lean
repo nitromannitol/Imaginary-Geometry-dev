@@ -45,6 +45,12 @@ structure Good (J₀ J₁ : Junction) (κ : Shape) (x₀ : MidChord) (W : (ℝ �
       (vHeight (J₀.box κ).F.box z.2.2.start)) ∩ z.2.2.trace ⊆ {z.2.2.start}
   /-- what reaches the boundary of the half plane does so behind the hull -/
   edge : compl J₀ κ R z ∩ halfᶜ ⊆ closure (J₀.e.near (z.1.1 + 8 * J₀.L))
+  /-- it starts on the negative side of the launch -/
+  side : R.trace ∩ halfᶜ ⊆ J₀.e.turn '' (realPt '' Iio 0)
+  simple : R.Simple
+  /-- it meets the piece of the gate side only where they are joined -/
+  joint : R.trace ∩ vSeg (J₀.box κ).F.box (vHeight (J₀.box κ).F.box R.finish)
+    (vHeight (J₀.box κ).F.box z.2.2.start) ⊆ {R.finish}
 
 /-- The data of `TrimAltChoiceStep`, with a Borel set of records on which the pictures are continuous. -/
 structure Setting (J₀ J₁ : Junction) (κ : Shape) (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ) (B₀ : ℝ)
