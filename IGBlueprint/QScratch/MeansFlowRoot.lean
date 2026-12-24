@@ -1279,6 +1279,13 @@ theorem bad_point (hp : p.good) (T : OuterTrial) (hT : T.success)
     have h5 : w.re = I.modulus := by simpa [deck] using hc
     linarith
 
+/-- The held mean is measurable in the data and the point, for every law of good data (no Borel set is needed). -/
+theorem held_aemeasurable (hp : p.good) (j : Bool) (M : Measure Held) [SFinite M]
+    (h : ∀ᵐ z ∂M, z.2.1.marked ∧ HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2)) :
+    AEMeasurable (fun w : Held × ℂ => heldValue p w.1.2.1 (heldCross w.1.2.1 j w.1.2.2) (!j) w.2)
+      (M.prod volume) := by
+  sorry
+
 /-- The held mean has, for every law of cuts and held crossings, a version measurable in them and the point (this is
 `held_aemeasurable` read over the cut and the held crossing). -/
 theorem held_version (hp : p.good) (second : Bool) (τ : Measure (AnnularCut × Curve)) [SFinite τ] :
@@ -2180,13 +2187,6 @@ theorem means_dom (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Sin
     exact hB1 ⟨subset_toMeasurable _ _ h, hBG⟩
   · filter_upwards [hQ] with z hz hpos
     exact (hz (pos_iff_ne_zero.1 hpos)).2.2
-
-/-- The held mean is measurable in the data and the point, for every law of good data (no Borel set is needed). -/
-theorem held_aemeasurable (hp : p.good) (j : Bool) (M : Measure Held) [SFinite M]
-    (h : ∀ᵐ z ∂M, z.2.1.marked ∧ HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2)) :
-    AEMeasurable (fun w : Held × ℂ => heldValue p w.1.2.1 (heldCross w.1.2.1 j w.1.2.2) (!j) w.2)
-      (M.prod volume) := by
-  sorry
 
 /-- The mean off both paths is measurable in the data and the point, for every law of good data. (The records of the
 terminal chamber must give one value of `flowMean - mean`: `corr_cell`.) -/
