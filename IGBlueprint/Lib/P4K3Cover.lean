@@ -22,12 +22,12 @@ theorem cover_shared (k x θ : ℝ) (b : Steps) (z : ℕ → ℂ) (hk : flowing 
     ∀ᵐ h ∂b.law, let a := sampleStage (k, b.word k x θ, startField k x θ h)
       ∀ r u v : ℝ≥0, r < u → u < v → (v : ℝ≥0∞) < a.life →
       a.η '' Icc r v ⊆ H → ∀ O ∈ 𝓝 (a.η r + (x : ℂ)),
-      ∃ i, ∃ s ∈ Ioo r u, ∃ σ : ℝ → ℝ, ∃ t₁ t₂ : ℝ, t₁ < t₂ ∧
+      ∃ i, ∃ s ∈ Ioo r u, ∃ clk : ℝ → ℝ, ∃ t₁ t₂ : ℝ, t₁ < t₂ ∧
         Iic t₂ ⊆ (Passage.ray hWin (z i) (halfRay k θ b (z i) h) k θ).I ∧
         (∀ t ≤ t₁, (Passage.ray hWin (z i) (halfRay k θ b (z i) h) k θ).pos t ∈ O) ∧
-        StrictMonoOn σ (Icc t₁ t₂) ∧ ContinuousOn σ (Icc t₁ t₂) ∧ σ t₁ = s ∧ σ t₂ = v ∧
+        StrictMonoOn clk (Icc t₁ t₂) ∧ ContinuousOn clk (Icc t₁ t₂) ∧ clk t₁ = s ∧ clk t₂ = v ∧
         ∀ t ∈ Icc t₁ t₂, (Passage.ray hWin (z i) (halfRay k θ b (z i) h) k θ).pos t
-          = a.η (σ t).toNNReal + (x : ℂ) := by
+          = a.η (clk t).toNNReal + (x : ℂ) := by
   sorry
 
 end IGBlueprint.Lib.P4K3
