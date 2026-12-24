@@ -8,6 +8,7 @@ import IGBlueprint.S30Observation
 import IGBlueprint.S31Inverse
 import IGBlueprint.S56Circle
 import IGBlueprint.Lib.PrintedIV1_10Punct
+import IGBlueprint.Lib.P6bTheorem
 import IGBlueprint.Lib.PrintedIV1_1Domain
 import IGBlueprint.Lib.PrintedP7Outer
 import IGBlueprint.Lib.N28_2FinJoint
@@ -507,26 +508,36 @@ theorem tree_determines_plane (b : Background) (hb : b.U = ⊤) (k θ : ℝ) (P 
   have h1 := n28_4 k θ b P z h γ hs
   exact ⟨(h1.2 hb).1, h1.1, (h1.2 hb).2 hd⟩
 
-/-- Theorem 1.10 in a proper domain. For `κ = 2` the print is covered in two cases: every
-component of the complement of the domain in the sphere has more than one point (any harmonic
-mean); or the component of `∞` has more than one point and the mean is bounded. Left open at
-`κ = 2`: the component of `∞` is a single point; or some component is a single point (a puncture)
-and the mean is unbounded. -/
+/-- Theorem 1.10 in a proper domain: the field and the geometric lines determine each other. The
+family of lines is a premise (`denseRays`). For `κ ≠ 2` this holds in every domain and for every
+harmonic mean. For `κ = 2` the field determines the lines in the same generality, and the lines
+determine the field in three cases: no component of the complement of the domain in the sphere is a
+single point (any harmonic mean); the component of `∞` has more than one point and the mean is
+bounded; the complement is compact in the plane, none of its components is a single point, and the
+mean is bounded near `∞`. Not proved: every other case at `κ = 2`; for a bounded mean these are the
+domains whose component of `∞` is the single point `∞` and whose complement either has a component
+which is a single point of the plane or is not compact in the plane. The mean of the print is the
+harmonic extension of the boundary data, so boundary data gives no mean with a logarithmic or polar
+singularity at an isolated puncture, or at `∞` when the complement is compact. -/
 theorem tree_determines_domain (P : Measure Ω) (U : Window) (m : ℂ → ℝ) (k θ : ℝ)
     (z : ℕ → ℂ) (h : Ω → Fld U) (γ : Ω → ℕ → Ray) (hd : denseRays P m k θ z h γ)
     (h2 : k = 2 → thickBoundary U ∨
       ((∀ A, IsComp (onSphere U)ᶜ A → pole ∈ A → A.Nontrivial) ∧
-        ∃ C, ∀ v ∈ points U, |m v| ≤ C)) :
+        ∃ C, ∀ v ∈ points U, |m v| ≤ C) ∨
+      ((∃ R : ℝ, ∀ v : ℂ, R < ‖v‖ → v ∈ points U) ∧
+        (∀ A, IsComp (onSphere U)ᶜ A → pole ∉ A → A.Nontrivial) ∧
+        ∃ R C : ℝ, ∀ v : ℂ, R < ‖v‖ → v ∈ points U → |m v| ≤ C)) :
     let Z := fun x => geometries U z (γ x)
     Recovers P h Z ∧ Recovers P Z h := by
   intro Z
   refine ⟨(n28_4 k θ (Background.proper U m) P z h γ hd.2.2).1, ?_⟩
   by_cases hk : k = 2
   · subst hk
-    rcases h2 rfl with hb | ⟨hi, hm⟩
+    rcases h2 rfl with hb | ⟨hi, hm⟩ | ⟨hK, hc, hm⟩
     · have h26 := n26_3 (Background.proper U m) 2 P z θ h γ hd.2.1 hd.2.2
       exact h26.1 (Or.inr ((h26.2 hd.1.2.1).2 hb))
     · exact (p6a P U m θ h hi hd.1 hm).2 z γ hd
+    · exact IGBlueprint.Lib.P6b.p6b P U m θ h hd.1 hK hc hm z γ hd
   · exact n31_9 P m k θ z h γ hd hk
 
 end IGBlueprint.PrintedIV
