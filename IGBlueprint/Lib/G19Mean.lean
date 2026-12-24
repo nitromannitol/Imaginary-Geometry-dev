@@ -33,20 +33,20 @@ lemma log_diff {g G : ℂ → ℂ} (hg : ContinuousOn g U) (hG : DifferentiableO
     intro w hw
     have hG0 : G w ≠ 0 := he w hw ▸ exp_ne_zero _
     have hGd : HasDerivAt G (deriv G w) w :=
-      (hG.differentiableAt (isOpen_U.mem_nhds hw)).hasDerivAt
+      (hG.differentiableAt (isOpen_upper.mem_nhds hw)).hasDerivAt
     have hq : G w / G w ∈ slitPlane := by rw [div_self hG0]; exact one_mem_slitPlane
     have h1 : HasDerivAt (fun y => g w + log (G y / G w)) (deriv G w / G w) w := by
       have h2 := (hGd.div_const (G w)).clog hq
       rw [div_self hG0, div_one] at h2
       exact h2.const_add (g w)
     refine h1.congr_of_eventuallyEq ?_
-    have hc : ContinuousAt g w := hg.continuousAt (isOpen_U.mem_nhds hw)
+    have hc : ContinuousAt g w := hg.continuousAt (isOpen_upper.mem_nhds hw)
     have hsmall : ∀ᶠ y in 𝓝 w, ‖g y - g w‖ < π := by
       have h3 : Tendsto (fun y => ‖g y - g w‖) (𝓝 w) (𝓝 0) := by
         have := (hc.sub (continuousAt_const (y := g w))).norm.tendsto
         simpa using this
       exact h3.eventually_lt_const Real.pi_pos
-    filter_upwards [hsmall, isOpen_U.mem_nhds hw] with y hy hyU
+    filter_upwards [hsmall, isOpen_upper.mem_nhds hw] with y hy hyU
     have h4 := abs_lt.1 ((abs_im_le_norm (g y - g w)).trans_lt hy)
     rw [← he y hyU, ← he w hw, ← Complex.exp_sub, log_exp h4.1 h4.2.le]
     ring
@@ -72,7 +72,7 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
   have hGd : DifferentiableOn ℂ G U := by
     intro w hw
     have h1 := (hasDerivAt_jCoord hf (hm w hw)).differentiableAt
-    exact (h1.comp w ((hfd.differentiableAt (isOpen_U.mem_nhds hw)).sub_const z)).differentiableWithinAt
+    exact (h1.comp w ((hfd.differentiableAt (isOpen_upper.mem_nhds hw)).sub_const z)).differentiableWithinAt
   have hGm : ∀ w ∈ U, G w ∈ (puncDisc : Set ℂ) := fun w hw => jCoord_mem hf (hm w hw)
   have hGn : ∀ w ∈ U, ‖G w‖ < 1 := fun w hw => by
     have := (hGm w hw).1
@@ -86,13 +86,13 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
     simp only [hGdef] at h1
     rw [chart_jCoord hf (hm x hx), chart_jCoord hf (hm y hy), sub_left_inj] at h1
     exact hfi hx hy h1
-  obtain ⟨g, hgc, hge⟩ := exists_log isOpen_U convex_U ⟨I, hI⟩ hGd.continuousOn hG0
+  obtain ⟨g, hgc, hge⟩ := exists_log isOpen_upper convex_upper ⟨I, hI⟩ hGd.continuousOn hG0
   obtain ⟨hgd, hgder⟩ := log_diff hgc hGd hge
   have hg' : ∀ w ∈ U, deriv g w ≠ 0 := fun w hw => by
     rw [hgder w hw]
-    exact div_ne_zero (Lib.N79_1.deriv_ne_zero_of_injOn isOpen_U hGd hGi hw) (hG0 w hw)
-  obtain ⟨Lg, hLc, hLe⟩ := exists_log isOpen_U convex_U ⟨I, hI⟩
-    (hgd.deriv isOpen_U).continuousOn hg'
+    exact div_ne_zero (Lib.N79_1.deriv_ne_zero_of_injOn isOpen_upper hGd hGi hw) (hG0 w hw)
+  obtain ⟨Lg, hLc, hLe⟩ := exists_log isOpen_upper convex_upper ⟨I, hI⟩
+    (hgd.deriv isOpen_upper).continuousOn hg'
   have hre : ∀ w ∈ U, (g w).re < 0 := fun w hw => by
     have h1 := hGn w hw
     rwa [← hge w hw, Complex.norm_exp, Real.exp_lt_one_iff] at h1
@@ -107,14 +107,14 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
   set Q := e.extLog s (fun x => x * e.jCoord s x / Real.exp s) with hQd
   set L := e.extLog s (fun x => -x ^ 2 * deriv (e.jCoord s) x / Real.exp s) with hLd
   set β : ℂ → ℂ := fun w => (Real.log ‖deriv f w‖ : ℂ) + a w * I with hβ
-  have hf0 : ∀ w ∈ U, deriv f w ≠ 0 := fun w hw => Lib.N79_1.deriv_ne_zero_of_injOn isOpen_U hfd hfi hw
+  have hf0 : ∀ w ∈ U, deriv f w ≠ 0 := fun w hw => Lib.N79_1.deriv_ne_zero_of_injOn isOpen_upper hfd hfi hw
   have hβe : ∀ w ∈ U, Complex.exp (β w) = deriv f w := by
     intro w hw
     have h3 : 0 < ‖deriv f w‖ := norm_pos_iff.2 (hf0 w hw)
     rw [hβ]
     simp only [Complex.exp_add]
     rw [← Complex.ofReal_exp, Real.exp_log h3, ← had w hw]
-  have hderivc : ContinuousOn (deriv f) U := (hfd.deriv isOpen_U).continuousOn
+  have hderivc : ContinuousOn (deriv f) U := (hfd.deriv isOpen_upper).continuousOn
   have hβc : ContinuousOn β U := by
     refine ContinuousOn.add ?_ ((continuous_ofReal.comp_continuousOn hac).mul continuousOn_const)
     exact continuous_ofReal.comp_continuousOn
@@ -131,10 +131,10 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
     have hzw : f w - z ≠ 0 := fun h => zero_notMem_exterior e s (h ▸ hx)
     have hD : HasDerivAt G (deriv (e.jCoord s) (f w - z) * deriv f w) w := by
       have h3 := (hasDerivAt_jCoord hf hx).differentiableAt.hasDerivAt
-      exact h3.comp w ((hfd.differentiableAt (isOpen_U.mem_nhds hw)).hasDerivAt.sub_const z)
+      exact h3.comp w ((hfd.differentiableAt (isOpen_upper.mem_nhds hw)).hasDerivAt.sub_const z)
     have hj : deriv (e.jCoord s) (f w - z) = deriv G w / deriv f w := by
       rw [hD.deriv, mul_div_cancel_right₀ _ (hf0 w hw)]
-    have hGd0 : deriv G w ≠ 0 := Lib.N79_1.deriv_ne_zero_of_injOn isOpen_U hGd hGi hw
+    have hGd0 : deriv G w ≠ 0 := Lib.N79_1.deriv_ne_zero_of_injOn isOpen_upper hGd hGi hw
     have hes : (Real.exp s : ℂ) ≠ 0 := by exact_mod_cast (Real.exp_pos s).ne'
     have hf0w := hf0 w hw
     have hGw := hG0 w hw
@@ -147,7 +147,7 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
     rw [I_sq]
     ring
   have hTconst : ∀ w ∈ U, T w = T I := by
-    obtain ⟨n, hn⟩ := log_unique convex_U.isPreconnected ⟨I, hI⟩ hTc
+    obtain ⟨n, hn⟩ := log_unique convex_upper.isPreconnected ⟨I, hI⟩ hTc
       (continuousOn_const (c := T I)) (fun w hw => (hTe w hw).trans (hTe I hI).symm)
     have h0 : (n:ℂ) * (2 * π * I) = 0 := by
       have := hn I hI
@@ -185,7 +185,7 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
         ∀ l, Tendsto Lg (𝓝[U] (x:ℂ)) (𝓝 l) → Tendsto (fun w => e.mean p s (f w - z) - p.σ * a w)
           (𝓝[U] (x : ℂ)) (𝓝 (K + W (exp (Θ x)) + p.σ * (Θ' x).im - p.σ * l.im)) := by
     intro x Θ ⟨r, hr, h1, h2, h3, h4⟩ k1 k2
-    have hDc : Convex ℝ (ball (x:ℂ) r ∩ U) := (convex_ball _ _).inter convex_U
+    have hDc : Convex ℝ (ball (x:ℂ) r ∩ U) := (convex_ball _ _).inter convex_upper
     have hDne : (ball (x:ℂ) r ∩ U).Nonempty := by
       refine ⟨(x:ℂ) + (r/2 : ℝ) * I, ?_, ?_⟩
       · rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_mul, norm_I, mul_one, norm_real,

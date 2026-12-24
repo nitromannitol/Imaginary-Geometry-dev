@@ -21,11 +21,11 @@ def Arc (g Φ : ℂ → ℂ) (x : ℝ) : Prop :=
   ∃ r > (0:ℝ), DifferentiableOn ℂ Φ (ball (x:ℂ) r) ∧ (∀ w ∈ ball (x:ℂ) r ∩ U, g w = Φ w) ∧
     (∀ t : ℝ, (t:ℂ) ∈ ball (x:ℂ) r → (Φ t).re = 0) ∧ 0 < (deriv Φ x).im
 
-lemma isOpen_U : IsOpen U := isOpen_lt continuous_const continuous_im
+lemma isOpen_upper : IsOpen U := isOpen_lt continuous_const continuous_im
 
-lemma convex_U : Convex ℝ U := convex_halfSpace_im_gt 0
+lemma convex_upper : Convex ℝ U := convex_halfSpace_im_gt 0
 
-lemma neBot_U (x : ℝ) : (𝓝[U] (x:ℂ)).NeBot := by
+lemma neBot_upper (x : ℝ) : (𝓝[U] (x:ℂ)).NeBot := by
   apply mem_closure_iff_nhdsWithin_neBot.1
   rw [Complex.closure_setOf_lt_im]
   simp
@@ -105,7 +105,7 @@ lemma joint_limit {F P : ℂ × ℂ → ℂ} (hF : ContinuousOn F (U ×ˢ U)) (h
     rw [← ball_prod_same]
     exact ⟨hp.1.1, hp.2.1⟩
   have hDc : Convex ℝ D :=
-    ((convex_ball _ _).inter convex_U).prod ((convex_ball _ _).inter convex_U)
+    ((convex_ball _ _).inter convex_upper).prod ((convex_ball _ _).inter convex_upper)
   have hDne : D.Nonempty := by
     have hm : ∀ t : ℝ, (t:ℂ) + (ε/2 : ℝ) * I ∈ ball (t:ℂ) ε ∩ U := by
       intro t
@@ -143,7 +143,7 @@ lemma edge_limit {g : ℂ → ℂ} (hg : ContinuousOn g U) (hre : ∀ w ∈ U, (
       exp (C p) = exp (F p))
     (hlim : ∀ w ∈ U, Tendsto (fun z => C (w, z)) (𝓝[U] (y:ℂ)) (𝓝 (Cb w))) :
     ∃ n : ℤ, ∀ w ∈ U, Tendsto (fun z => F (w, z)) (𝓝[U] (y:ℂ)) (𝓝 (Cb w + n * (2 * π * I))) := by
-  have := neBot_U y
+  have := neBot_upper y
   have loc : ∀ w0 ∈ U, ∃ n : ℤ, ∀ᶠ w in 𝓝 w0, w ∈ U ∧
       Tendsto (fun z => F (w, z)) (𝓝[U] (y:ℂ)) (𝓝 (Cb w + n * (2 * π * I))) := by
     intro w0 hw0
@@ -151,9 +151,9 @@ lemma edge_limit {g : ℂ → ℂ} (hg : ContinuousOn g U) (hre : ∀ w ∈ U, (
     set c := (g w0).re / 2 with hc
     have hc0 : c < 0 := by have := hre w0 hw0; simp only [hc]; linarith
     have h1 : ∀ᶠ w in 𝓝 w0, w ∈ U ∧ (g w).re < c ∧ w0.im / 2 < w.im := by
-      refine (isOpen_U.eventually_mem hw0).and (Filter.Eventually.and ?_ ?_)
+      refine (isOpen_upper.eventually_mem hw0).and (Filter.Eventually.and ?_ ?_)
       · have h2 : ContinuousAt (fun w => (g w).re) w0 :=
-          continuous_re.continuousAt.comp (hg.continuousAt (isOpen_U.mem_nhds hw0))
+          continuous_re.continuousAt.comp (hg.continuousAt (isOpen_upper.mem_nhds hw0))
         exact h2.eventually_lt_const (by have := hre w0 hw0; simp only [hc]; linarith)
       · exact continuous_im.continuousAt.eventually_const_lt (by linarith)
     obtain ⟨ρ, hρ, hρ'⟩ := Metric.eventually_nhds_iff_ball.1 h1
@@ -168,7 +168,7 @@ lemma edge_limit {g : ℂ → ℂ} (hg : ContinuousOn g U) (hre : ∀ w ∈ U, (
       have a := hρ' p.1 hp.1
       have b := hs' hp.2
       exact ⟨a.1, hp.2.2, a.2.1.trans b.1, b.2.trans a.2.2⟩
-    have hDc : Convex ℝ D := (convex_ball _ _).prod ((convex_ball _ _).inter convex_U)
+    have hDc : Convex ℝ D := (convex_ball _ _).prod ((convex_ball _ _).inter convex_upper)
     have hDne : D.Nonempty := by
       refine ⟨(w0, (y:ℂ) + (s/2 : ℝ) * I), mem_ball_self hρ, ?_, ?_⟩
       · rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_mul, norm_I, mul_one,
@@ -202,7 +202,7 @@ lemma edge_limit {g : ℂ → ℂ} (hg : ContinuousOn g U) (hre : ∀ w ∈ U, (
     have e' := add_left_cancel e
     have e'' := mul_right_cancel₀ two_pi_I_ne_zero e'
     exact_mod_cast e''
-  have : PreconnectedSpace U := Subtype.preconnectedSpace convex_U.isPreconnected
+  have : PreconnectedSpace U := Subtype.preconnectedSpace convex_upper.isPreconnected
   have hI : (I:ℂ) ∈ U := by simp
   refine ⟨m ⟨I, hI⟩, fun w hw => ?_⟩
   rw [hlc.apply_eq_of_preconnectedSpace ⟨I, hI⟩ ⟨w, hw⟩]
@@ -213,8 +213,8 @@ lemma joint_eq_iterated {F : ℂ × ℂ → ℂ} {x y : ℝ} {Fs c : ℂ} {G : �
     (hj : Tendsto F (𝓝[U ×ˢ U] ((x:ℂ), (y:ℂ))) (𝓝 Fs))
     (h1 : ∀ w ∈ U, Tendsto (fun z => F (w, z)) (𝓝[U] (y:ℂ)) (𝓝 (G w)))
     (h2 : Tendsto G (𝓝[U] (x:ℂ)) (𝓝 c)) : Fs = c := by
-  have := neBot_U x
-  have := neBot_U y
+  have := neBot_upper x
+  have := neBot_upper y
   have hG : Tendsto G (𝓝[U] (x:ℂ)) (𝓝 Fs) := by
     rw [(closed_nhds_basis Fs).tendsto_right_iff]
     rintro V ⟨hV, hVc⟩
@@ -298,7 +298,7 @@ lemma exp_ne (hinj : InjOn (fun w => exp (g w)) U) (hre : ∀ w ∈ U, (g w).re 
       (eventually_nhdsWithin_of_eventually_nhds ?_)
     exact Filter.Eventually.and (ball_mem_nhds _ hry)
       (Filter.Eventually.and (ball_mem_nhds _ hd) (hcy.eventually_mem himg))
-  have := neBot_U y
+  have := neBot_upper y
   obtain ⟨w2, w2U, w2r, w2d, w1, hw1, hw12⟩ := hev.exists
   have hg2 : g w2 = Φy w2 := y2 w2 ⟨w2r, w2U⟩
   have hre1 : (Φx w1).re < 0 := by
@@ -399,7 +399,7 @@ theorem height_close {g Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : DifferentiableO
       simp only [h1, Complex.exp_add, exp_two_pi_mul_I, mul_one])
     rw [h2] at h1
     exact two_pi_I_ne_zero (by linear_combination -h1)
-  obtain ⟨A, hA, hAe⟩ := exists_log (isOpen_U.prod isOpen_U) (convex_U.prod convex_U)
+  obtain ⟨A, hA, hAe⟩ := exists_log (isOpen_upper.prod isOpen_upper) (convex_upper.prod convex_upper)
     ⟨(I, I), hI, hI⟩ hP hP0
   have hAs : ContinuousOn (fun p : ℂ × ℂ => A (p.2, p.1)) (U ×ˢ U) :=
     hA.comp continuous_swap.continuousOn (fun p hp => ⟨hp.2, hp.1⟩)
@@ -511,7 +511,7 @@ theorem height_close {g Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : DifferentiableO
     by_cases hxy : x = y
     · have e : (Φx x).im = (Φy y).im := by
         subst hxy
-        have := neBot_U x
+        have := neBot_upper x
         have h := tendsto_nhds_unique hx.tendsto hy.tendsto
         simpa using congrArg Complex.im h
       rw [e]; simp; exact hpi.ne
@@ -546,10 +546,10 @@ theorem sheet_close {g L Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : Differentiable
   have hgc := hg.continuousOn
   have hI : (I:ℂ) ∈ U := by simp
   have hpi := Real.pi_pos
-  have hdc : ContinuousOn (deriv g) U := (hg.deriv isOpen_U).continuousOn
+  have hdc : ContinuousOn (deriv g) U := (hg.deriv isOpen_upper).continuousOn
   have hseg : ∀ a ∈ U, ∀ b ∈ U, ∀ t ∈ Icc (0:ℝ) 1, b + (t:ℂ) * (a - b) ∈ U := by
     intro a ha b hb t ht
-    have := convex_U.add_smul_sub_mem hb ha ht
+    have := convex_upper.add_smul_sub_mem hb ha ht
     simpa [real_smul] using this
   set q : ℂ × ℂ → ℂ := fun p => ∫ t in (0:ℝ)..1, deriv g (p.2 + (t:ℂ) * (p.1 - p.2)) with hq
   have hqc : ContinuousOn q (U ×ˢ U) := by
@@ -576,7 +576,7 @@ theorem sheet_close {g L Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : Differentiable
       intro t ht
       rw [uIcc_of_le zero_le_one] at ht
       have h1 : HasDerivAt g (deriv g (b + (t:ℂ) * (a - b))) (b + (t:ℂ) * (a - b)) :=
-        (hg.differentiableAt (isOpen_U.mem_nhds (hseg a ha b hb t ht))).hasDerivAt
+        (hg.differentiableAt (isOpen_upper.mem_nhds (hseg a ha b hb t ht))).hasDerivAt
       have h2 : HasDerivAt (fun t : ℝ => b + (t:ℂ) * (a - b)) (a - b) t := by
         simpa using (((hasDerivAt_id t).ofReal_comp).mul_const (a - b)).const_add b
       simpa [Function.comp_def, mul_comm] using h1.comp t h2
@@ -598,11 +598,11 @@ theorem sheet_close {g L Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : Differentiable
       rw [h, mul_zero] at h1
       have : g a = g b := by linear_combination -h1
       exact hab (hinj ha hb (by simp only [this]))
-  obtain ⟨A, hA, hAe⟩ := exists_log (isOpen_U.prod isOpen_U) (convex_U.prod convex_U)
+  obtain ⟨A, hA, hAe⟩ := exists_log (isOpen_upper.prod isOpen_upper) (convex_upper.prod convex_upper)
     ⟨(I, I), hI, hI⟩ hqc hq0
   have hAs : ContinuousOn (fun p : ℂ × ℂ => A (p.2, p.1)) (U ×ˢ U) :=
     hA.comp continuous_swap.continuousOn (fun p hp => ⟨hp.2, hp.1⟩)
-  obtain ⟨n, hn⟩ := log_unique convex_U.isPreconnected ⟨I, hI⟩ hL
+  obtain ⟨n, hn⟩ := log_unique convex_upper.isPreconnected ⟨I, hI⟩ hL
     (hA.comp (continuous_id.prodMk continuous_id).continuousOn (fun w hw => ⟨hw, hw⟩))
     (fun w hw => by
       rw [hLe w hw]
@@ -739,7 +739,7 @@ theorem sheet_close {g L Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : Differentiable
           ball_subset_ball (min_le_right _ _) hm
         have e : deriv g (p.2 + (t:ℂ) * (p.1 - p.2)) = deriv Φ (p.2 + (t:ℂ) * (p.1 - p.2)) := by
           apply Filter.EventuallyEq.deriv_eq
-          filter_upwards [(isOpen_ball.inter isOpen_U).mem_nhds ⟨hmr, hmU⟩] with w hw
+          filter_upwards [(isOpen_ball.inter isOpen_upper).mem_nhds ⟨hmr, hmU⟩] with w hw
           exact z2 w hw
         rw [e, ← dist_eq_norm]
         exact (hδ' (lt_of_lt_of_le hm (min_le_left _ _))).le
@@ -936,7 +936,7 @@ theorem sheet_close {g L Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : Differentiable
       rw [dx] at this
       omega
     · subst h
-      have := neBot_U x
+      have := neBot_upper x
       have e := tendsto_nhds_unique hlx hly
       have e' := ix.symm.trans (by rw [e]; exact iy)
       have e'' : ((ax + n : ℤ) : ℝ) = ((ay + n : ℤ) : ℝ) :=
