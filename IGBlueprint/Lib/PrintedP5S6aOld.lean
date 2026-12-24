@@ -422,23 +422,27 @@ theorem old_trans {e : PlaneRay} {r s t x y z : ℝ} (hrs : r ≤ s) (hst : s �
   · refine (hd2 ⟨h.le,hu.2⟩).mono_of_mem_nhdsWithin ?_
     refine mem_nhdsWithin.2 ⟨Ioi s,isOpen_Ioi,h,fun v hv => ⟨(mem_Ioi.1 hv.1).le,hv.2.2⟩⟩
 
+/-- The driver is mapped to the tip. -/
+theorem F_driver {e : PlaneRay} {T : ℝ} (hg : e.geometricTo T) {τ : ℝ} (hτ : τ ≤ T) :
+    F (e.trace τ) (cis (-e.U τ)) = e.η τ := by
+  have h1 := (hg.2.2.2 τ hτ).2.1.2
+  have h2 : cis (e.w τ) = cis (-e.U τ) := by
+    have h3 := cis_fracTurn (e.U τ)
+    have h5 (x : ℝ) : cis (-x) = (cis x)⁻¹ := by
+      unfold cis; rw [← Complex.exp_neg]; push_cast; ring_nf
+    unfold PlaneRay.w
+    rw [h5,h5,← h3]
+  have h4 : ‖cis (-e.U τ)‖ = 1 := norm_cis1 _
+  have h0 : cis (-e.U τ) ≠ 0 := fun h => by rw [h,norm_zero] at h4; exact zero_ne_one h4
+  rw [← mapOf_trace hg hτ,cpt,h2,(hull_trace hg hτ).mapOf_eq h4.le h0] at h1
+  exact OnePoint.coe_injective h1
+
 /-- A circle point of the time-`T` chart whose image was not reached after time `s` is an old point. -/
 theorem old_point_of_far {e : PlaneRay} {T : ℝ} (hg : e.geometricTo T) {s : ℝ} (hs : s < T) {a : ℂ}
     (ha : ‖a‖ = 1) (hfar : F (e.trace T) a ∉ e.η '' Icc s T) :
     ∃ x y, e.oldPoint s T x y ∧ cis (y-e.U T) = a := by
   have ha0 : a ≠ 0 := fun h => by rw [h,norm_zero] at ha; exact zero_ne_one ha
-  have hdrive (τ : ℝ) (hτ : τ ≤ T) : F (e.trace τ) (cis (-e.U τ)) = e.η τ := by
-    have h1 := (hg.2.2.2 τ hτ).2.1.2
-    have h2 : cis (e.w τ) = cis (-e.U τ) := by
-      have h3 := cis_fracTurn (e.U τ)
-      have h5 (x : ℝ) : cis (-x) = (cis x)⁻¹ := by
-        unfold cis; rw [← Complex.exp_neg]; push_cast; ring_nf
-      unfold PlaneRay.w
-      rw [h5,h5,← h3]
-    have h4 : ‖cis (-e.U τ)‖ = 1 := norm_cis1 _
-    have h0 : cis (-e.U τ) ≠ 0 := fun h => by rw [h,norm_zero] at h4; exact zero_ne_one h4
-    rw [← mapOf_trace hg hτ,cpt,h2,(hull_trace hg hτ).mapOf_eq h4.le h0] at h1
-    exact OnePoint.coe_injective h1
+  have hdrive (τ : ℝ) (hτ : τ ≤ T) : F (e.trace τ) (cis (-e.U τ)) = e.η τ := F_driver hg hτ
   have hfar' (τ : ℝ) (hτ : s ≤ τ) (hτ' : τ ≤ T) : F (e.trace T) a ∉ e.η '' Icc τ T :=
     fun h => hfar (image_mono (Icc_subset_Icc_left hτ) h)
   have hb (τ : ℝ) (hτ : s ≤ τ) (hτ' : τ ≤ T) :
