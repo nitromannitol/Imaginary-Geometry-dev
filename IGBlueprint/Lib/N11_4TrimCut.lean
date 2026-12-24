@@ -314,15 +314,14 @@ theorem trim_fit_parts {J₀ J₁ : Junction} (hE : MidChord.Ends J₀ J₁) {κ
   have lab : ∀ (J : Junction) (D₀ D : ℝ) (P : Piece), J.flank κ t = some P →
       (closing J κ (x₀.c t) D₀ D t ((trim J₀ J₁ κ x).2.1 t) ∩ halfᶜ).Nonempty := by
     intro J D₀ D P hP
-    set a := (x₀.c t).cutTo J.e (cutOf J κ t D₀) with ha
-    have hs : a.start ∉ half := by
-      rw [ha, start_cutTo]
-      exact start_outward_not_half (hc₀ t) J.e
-    refine ⟨dilation (Real.exp (J.e.sign * (D - D₀))) a.start, ?_,
-      fun h => hs ((dilation_exp_mem_half _ _).1 h)⟩
+    set b := ((x₀.c t).cutTo J.e (cutOf J κ t D₀)).rev.through
+      (extendedLevel J.e (D₀ + P.off + 10 * J.L)) with hb
+    obtain ⟨q, hq, hqh⟩ := endRay_meets_compl J.e b.finish
+    refine ⟨dilation (Real.exp (J.e.sign * (D - D₀))) q, ?_,
+      fun h => hqh ((dilation_exp_mem_half _ _).1 h)⟩
     unfold closing
     rw [hP]
-    exact Or.inl (mem_image_of_mem _ ⟨0, ⟨le_rfl, zero_le_one⟩, rfl⟩)
+    exact Or.inl (mem_image_of_mem _ (Or.inr hq))
   cases e₀ : J₀.flank κ t with
   | some P =>
     obtain ⟨p, hp, hph⟩ := lab J₀ x₀.D₀ (trim J₀ J₁ κ x).1.1 P e₀

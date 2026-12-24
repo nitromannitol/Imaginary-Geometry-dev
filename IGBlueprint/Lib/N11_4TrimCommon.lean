@@ -90,7 +90,8 @@ theorem isClosed_hull {J : Junction} {κ : Shape} (h : FlankBoxes J κ) (D : ℝ
   · exact isClosed_closure.inter isClosed_closure
 
 /-- **The clause `same`.**  `G` is what is cut out for the alternative chord: it contains the trimmed
-flanks and the crossing, and everything else in it is behind a gate or in the hull. -/
+flanks and the crossing, and everything else in it is behind a gate, in the hull, or in a set `T` which
+stays away from the first part (the completion). -/
 theorem trimAlt_same {J₀ J₁ : Junction} {κ : Shape}
     {alt : (ℝ × ℝ) × Key → ChordData} {phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph}
     {W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph} {x : MidChord} (g : TrimGateAt J₀ J₁ κ phys W x)
@@ -99,9 +100,8 @@ theorem trimAlt_same {J₀ J₁ : Junction} {κ : Shape}
     (hfl : FlankBoxes J₁ κ) {G : Set Sph} {b : Sph}
     (hflank : (⋃ t, ((trim J₀ J₁ κ x).2.1 t).trace) ⊆ G)
     (hcross : dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (x.cross J₀ κ).trace ⊆ G)
-    (hrest : G ⊆ halfᶜ ∪ (⋃ t, (x.c t).trace) ∪ x.P.trace ∪
-      (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (J₀.box κ).F.box.v ∪
-        hull J₁ κ x.D₁))
+    {T : Set Sph} (hT : Disjoint (closure (firstPart J₀ J₁ κ phys x)) T)
+    (hrest : G ⊆ halfᶜ ∪ (⋃ t, (x.c t).trace) ∪ x.P.trace ∪ (hull J₀ κ x.D₀ ∪ T ∪ hull J₁ κ x.D₁))
     (halt : (alt (trim J₀ J₁ κ x)).region = connectedComponentIn (half \ G) b)
     (hbase : basePt J₀ J₁ κ phys x ∈ (alt (trim J₀ J₁ κ x)).region) :
     connectedComponentIn ((alt (trim J₀ J₁ κ x)).region \ firstCut J₀ J₁ κ phys x)
@@ -152,7 +152,7 @@ theorem trimAlt_same {J₀ J₁ : Junction} {κ : Shape}
     · exact hqF.2 (Or.inl h)
     · exact hqF.2 (Or.inr h)
     · exact disjoint_left.1 g.behind (subset_closure hq) (Or.inl h)
-    · exact disjoint_left.1 g.behind (subset_closure hq) (Or.inr h)
+    · exact disjoint_left.1 hT (subset_closure hq) h
     · exact hq'.2 (hhull h)
   · rw [← eU]
     rintro q ⟨hqc, hqF, hqG⟩

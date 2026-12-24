@@ -91,12 +91,19 @@ def farWin (z : MidRec) : Set Sph := J₁.e.near (z.1.2 - 12 * J₁.L)
 from the chord, and `ρ` says nothing about hidden points. -/
 def nearWin (z : MidRec) : Set Sph := J₀.e.near (z.1.1 + (J₀.box κ).off - 20 * J₀.L)
 
+/-- The crossing of the first box, in the coordinates of the path. -/
+def movedCross (z : MidRec) : Set Sph :=
+  dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) '' z.2.2.trace
+
 /-- The weight at distance `r` from the tip along the side `s`: that of the far end in its window; in the window of the first end that end's
-reading on the flanks and nothing off them; and as in `midG` elsewhere. -/
+reading in the half plane off the crossing (on the flanks, on the closings and on the completion) and on the flanks, and nothing elsewhere;
+and as in `midG` outside both windows. -/
 def farG (z : MidRec) (s : Side) (r : ℝ) : ℝ :=
   open Classical in
   if midF J₁ κ Φ z (realPt (s.sign * r)) ∈ farWin J₁ z then r₁ s
-  else if midF J₁ κ Φ z (realPt (s.sign * r)) ∈ nearWin J₀ κ z then midG J₁ κ (fun s _ => r₀ s) Φ z s r
+  else if midF J₁ κ Φ z (realPt (s.sign * r)) ∈ nearWin J₀ κ z then
+    if midF J₁ κ Φ z (realPt (s.sign * r)) ∈ half ∧ midF J₁ κ Φ z (realPt (s.sign * r)) ∉ movedCross J₀ κ z
+    then r₀ s else midG J₁ κ (fun s _ => r₀ s) Φ z s r
   else midG J₁ κ ρ Φ z s r
 
 /-- The alternative chord with these weights. -/
@@ -156,8 +163,42 @@ theorem measurable_farG (hρ : ∀ s, Measurable (ρ s))
     have e : ∀ t : ℝ, t - (20 * J₀.L - (J₀.box κ).off) = t + (J₀.box κ).off - 20 * J₀.L := fun t => by ring
     unfold nearWin
     simpa only [preimage_setOf_eq, e] using h
+  have hhalf : MeasurableSet {x : MidRec × ℝ | midF J₁ κ Φ x.1 (realPt (s.sign * x.2)) ∈ half} :=
+    (OnePoint.isOpenEmbedding_coe.isOpenMap _
+      (isOpen_lt continuous_const Complex.continuous_im)).measurableSet.preimage hp
+  have hcross : MeasurableSet {x : MidRec × ℝ |
+      midF J₁ κ Φ x.1 (realPt (s.sign * x.2)) ∈ movedCross J₀ κ x.1} := by
+    set q : MidRec × ℝ → Sph := fun x => dilation (Real.exp (-(J₀.e.sign * (x.1.1.1 + (J₀.box κ).off))))
+      (midF J₁ κ Φ x.1 (realPt (s.sign * x.2))) with hq
+    have hqm : Measurable q :=
+      measurable_dil (((hD₀.add_const _).const_mul _).neg) hp
+    have hc : Measurable fun x : MidRec × ℝ => x.1.2.2 :=
+      measurable_snd.comp (measurable_snd.comp measurable_fst)
+    have e : {x : MidRec × ℝ | midF J₁ κ Φ x.1 (realPt (s.sign * x.2)) ∈ movedCross J₀ κ x.1} =
+        (fun x => (q x, x.1.2.2)) ⁻¹' {c : Sph × Curve | c.1 ∈ c.2.trace} := by
+      ext x
+      have back : ∀ (a : ℝ) (w : Sph), dilation (Real.exp a) (dilation (Real.exp (-a)) w) = w := by
+        intro a w
+        induction w using OnePoint.rec with
+        | infty => rfl
+        | coe v =>
+          show ((((Real.exp a : ℝ) : ℂ) * (((Real.exp (-a) : ℝ) : ℂ) * v) : ℂ) : Sph) = (v : Sph)
+          rw [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
+            Complex.ofReal_one, one_mul]
+      have fore : ∀ (a : ℝ) (w : Sph), dilation (Real.exp (-a)) (dilation (Real.exp a) w) = w := by
+        intro a w
+        simpa only [neg_neg] using back (-a) w
+      simp only [movedCross, mem_preimage, mem_ofPred_eq, hq]
+      constructor
+      · rintro ⟨w, hw, e⟩
+        rw [← e, fore]
+        exact hw
+      · exact fun h => ⟨_, h, back _ _⟩
+    rw [e]
+    exact Lib.N27_4Fin.measurableSet_mem_trace.preimage (hqm.prodMk hc)
   exact Measurable.ite hm measurable_const (Measurable.ite hm₀
-    (measurable_midG (J₁ := J₁) (κ := κ) (ρ := fun s _ => r₀ s) (fun _ => measurable_const) hΦ s)
+    (Measurable.ite (hhalf.inter hcross.compl) measurable_const
+      (measurable_midG (J₁ := J₁) (κ := κ) (ρ := fun s _ => r₀ s) (fun _ => measurable_const) hΦ s))
     (measurable_midG (J₁ := J₁) (κ := κ) hρ hΦ s))
 
 theorem measurable_farAlt (hρ : ∀ s, Measurable (ρ s))

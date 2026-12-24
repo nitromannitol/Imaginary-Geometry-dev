@@ -111,6 +111,7 @@ structure TrimAltAt (J₀ J₁ : Junction) (κ : Shape) (alt : (ℝ × ℝ) × K
 
 /-- **The alternative chord**, for any gates as above with a Borel picture. -/
 def TrimAltStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
+  J₀.LabelRoom κ → J₁.LabelRoom κ →
   ∀ (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph),
     (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => W p.1 i p.2) →
     (∃ R : Set ((ℝ × ℝ) × Key), MeasurableSet R ∧
@@ -149,7 +150,7 @@ theorem trimAltPicturesF_of_parts {κ : Shape} (hG : TrimGateStmt κ) (hA : Trim
   obtain ⟨phys, W, hW, ⟨R₁, hR₁, hOK₁, hc₁⟩, hgb, hgl, hat⟩ :=
     hG J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
   obtain ⟨N, B, hB, alt, halt, haltf, ⟨R₂, hR₂, hOK₂, hc₂⟩, hloc, hord, haa⟩ :=
-    hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ phys W hW ⟨R₁, hR₁, hOK₁, hc₁⟩ hat
+    hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hW ⟨R₁, hR₁, hOK₁, hc₁⟩ hat
   have htip := hT J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   refine ⟨max N N₀, max B B₀, lt_of_lt_of_le hB (le_max_left _ _), alt, phys, W, halt, haltf, hW,
     ⟨R₁ ∩ R₂, hR₁.inter hR₂, fun x ok hs => ⟨hOK₁ x ok hs, hOK₂ x ok hs⟩,

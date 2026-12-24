@@ -6,7 +6,7 @@ import IGBlueprint.Lib.N7_4ActiveFresh
 /-! # Node 11.4: the alternative chord of the trimmed comparison, cut into statements
 
 The alternative chord is `farAlt J₀ J₁ κ ρ r₀ r₁ N Φ`: a normal chart `Φ` of the region cut out by the trimmed flanks, the crossing with a completion `R`
-of it, and the closings taken from one fixed chord `x₀`; the weights (those of the two ends in their windows, the readings of the flanks between) are
+of it, and the closings taken from one fixed chord `x₀` (each flank of it from the gate to the level `10L` beyond its label, and then the ray to the end point); the weights (those of the two ends in their windows, the readings of the flanks between) are
 written as a word of at most `N` marks per side.  The completion `R` is
 chosen from the gate pictures, out of countably many curves.
 
@@ -32,17 +32,41 @@ namespace IGBlueprint.Lib.N11_4
 open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4Rdm2 IGBlueprint.Lib.N11_4Tfg IGBlueprint.Lib.N11_4F
   IGBlueprint.Lib.N11_4BorelChart
 
+/-- The completion with its piece of `v`, in the coordinates of the path. -/
+def completionSet (J₀ J₁ : Junction) (κ : Shape) (R : MidRec → Curve) (x : MidChord) : Set Sph :=
+  dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) ''
+    ((R (trim J₀ J₁ κ x)).trace ∪ vSeg (J₀.box κ).F.box
+      (vHeight (J₀.box κ).F.box (R (trim J₀ J₁ κ x)).finish)
+      (vHeight (J₀.box κ).F.box (x.cross J₀ κ).start))
+
+/-- The rays of the closings of the first end, moved to the height of the record. -/
+def closingRays (J₀ : Junction) (κ : Shape) (x₀ : MidChord) (z : MidRec) : Set Sph :=
+  ⋃ t : Side, ⋃ P ∈ J₀.flank κ t, dilation (Real.exp (J₀.e.sign * (z.1.1 - x₀.D₀))) ''
+    endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish
+
 /-- What the completion does at one chord. -/
 structure TrimCompleted (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph)
     (x₀ : MidChord) (R : MidRec → Curve) (x : MidChord) : Prop where
   fit : TrimFit J₀ J₁ κ x₀ (R (trim J₀ J₁ κ x)) (trim J₀ J₁ κ x)
   geom : TrimGeom J₀ J₁ κ x₀ (R (trim J₀ J₁ κ x)) (trim J₀ J₁ κ x)
   /-- the completion misses the gates -/
-  free : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails)
-    (dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) ''
-      ((R (trim J₀ J₁ κ x)).trace ∪ vSeg (J₀.box κ).F.box
-        (vHeight (J₀.box κ).F.box (R (trim J₀ J₁ κ x)).finish)
-        (vHeight (J₀.box κ).F.box (x.cross J₀ κ).start)))
+  free : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails) (completionSet J₀ J₁ κ R x)
+  /-- and it stays away from the first part, which it would otherwise cut -/
+  off : Disjoint (closure (firstPart J₀ J₁ κ phys x)) (completionSet J₀ J₁ κ R x)
+  /-- in the half plane it lies in the window of the first end -/
+  inWin : completionSet J₀ J₁ κ R x ∩ half ⊆ nearWin J₀ κ (trim J₀ J₁ κ x)
+  /-- and does not meet the trimmed flanks -/
+  offFlanks : Disjoint (completionSet J₀ J₁ κ R x ∩ half) (⋃ t, ((trim J₀ J₁ κ x).2.1 t).trace)
+  /-- it crosses the closings at most once, -/
+  once : (completionSet J₀ J₁ κ R x ∩ closings J₀ J₁ κ x₀ (trim J₀ J₁ κ x) ∩ half).Subsingleton
+  /-- on one of the fixed rays -/
+  onRay : completionSet J₀ J₁ κ R x ∩ closings J₀ J₁ κ x₀ (trim J₀ J₁ κ x) ∩ half ⊆
+    closingRays J₀ κ x₀ (trim J₀ J₁ κ x)
+  /-- and it meets the crossing only at its start -/
+  cross : ((R (trim J₀ J₁ κ x)).trace ∪ vSeg (J₀.box κ).F.box
+      (vHeight (J₀.box κ).F.box (R (trim J₀ J₁ κ x)).finish)
+      (vHeight (J₀.box κ).F.box (x.cross J₀ κ).start)) ∩ (x.cross J₀ κ).trace ⊆
+    {(x.cross J₀ κ).start}
 
 /-- The choices from which the alternative chord is built. -/
 structure TrimAltSetup (J₀ J₁ : Junction) (κ : Shape) (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ) (B₀ : ℝ)
@@ -86,6 +110,7 @@ structure TrimRegionAt (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) 
 the gate pictures, the same for chords with the same key; and a Borel set of records, containing those of the chords, on which the region cut out
 has its three marked points. -/
 def TrimAltChoiceStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
+  J₀.LabelRoom κ → J₁.LabelRoom κ →
   ∀ (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph),
     (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => W p.1 i p.2) →
     (∃ S : Set MidRec, MeasurableSet S ∧
@@ -156,7 +181,7 @@ def TrimAltReadStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁
 theorem trimAltStmt_of_parts {κ : Shape} (hC : TrimAltChoiceStep κ) (hG : TrimAltRegionStep κ)
     (hW : TrimAltWordStep κ) (hA : TrimAltAgreeStep κ) (hO : TrimAltOrderStep κ) (hR : TrimAltReadStep κ) :
     TrimAltStmt κ := by
-  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ phys W hWm hWc hat
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hWm hWc hat
   obtain ⟨N, B, hB, hword⟩ := hW J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   by_cases h0 : ∃ x₀ : MidChord, x₀.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ ∧ HalfFlanks x₀
   swap
@@ -168,7 +193,7 @@ theorem trimAltStmt_of_parts {κ : Shape} (hC : TrimAltChoiceStep κ) (hG : Trim
       fun x ok hs => (no x ok hs).elim⟩
   obtain ⟨x₀, ok₀, hs₀⟩ := h0
   obtain ⟨R, hRm, hRc, hkey, hdone, G₀, hG₀, hmem, hgeom⟩ :=
-    hC J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ phys W hWm hWc hat x₀ ok₀ hs₀
+    hC J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hWm hWc hat x₀ ok₀ hs₀
   have hF₀ := flankBoxes hE.ok₀ κ
   have hF₁ := flankBoxes hE.ok₁ κ
   have hbox : (J₀.box κ).F.box.valid := (box_data hE.ok₀ hκ₀).1.valid.1
