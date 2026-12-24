@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 17:17 US Eastern, by group L.
+Last change: 2026-12-23, 20:14 US Eastern, by group L.
 
 ## Rules
 
@@ -27,11 +27,7 @@ Last change: 2026-12-23, 17:17 US Eastern, by group L.
 | 74.0 | 77.0 |
 | 74.3, 76.6, 76.7, 76.8 | 74.0 |
 | 77.1 | 77.0 and 81.1 |
-| 80.2 | 79.1 and 80.1 |
-| 80.3 | 79.1, 80.1, 80.2 and the statements `lines_nested`, `line_reference_second`, `disk_followed`, `follows_edge` of the proof of 79.1 |
-| 80.4 | 79.1, 80.1, 80.2 and 80.3 |
-| 80.5 | 79.1 and 80.1, with the statements `Nested`, `DrivenLines` of the proof of 79.1 |
-| 81.1, 81.2 | 78.1 at generic levels, 79.1, 80.1, 80.4, 80.5 |
+| 81.1, 81.2 | 78.1 at generic levels |
 
 ## Group L is working on
 
@@ -39,9 +35,7 @@ Statements of group A that it handed over on 23 December (issue 1, the four list
 
 | Node | State |
 |---|---|
-| 79.1, `crossing_positive`, `crossing_rules`, `OrderedReceived`, `CutMean`, `LawCode`, `GrowGrow`, `NearStep` | proved; on the branch `leo/77-79-pieces` |
-| 79.1, `follows_edge` | proved from `disk_followed` of group A |
-| 79.1 (A), second line: `fore_followed`, `fore_edge` | in work; each reduced in Lean to named parts |
+| 79.1, 80.1, 80.2, 80.3, 80.4, 80.5 | proved on `main` since 23 December, with the standard axioms (`Lib/N81_2Zjp`, `Lib/N80_1ZEnd`) |
 | 78.1 (A): `N78_Xone.step`, `LiftShift`, `CutUnique`, `CutCoding`, `OuterSuffix`, `SecondFromStub`, `mark_access`, `first_lift_ae`, `second_exists_ae`, `order_of_lifts`, `crossing_select`, `mean_integrable`, `mean_identity`, `cuts` of the observation, `trial_measurable`, `base_measurable`, `trial_factor`, `thin_through`, `off_mean`, `off_mean_stopped`, `aux_kernel`, `source_exists` | proved |
 | 78.1 (A): the Markov step (on paper), the join | in work |
 | 11.4 (A): `ReadingsDown`, `past_ok`, `wall_change` | proved |

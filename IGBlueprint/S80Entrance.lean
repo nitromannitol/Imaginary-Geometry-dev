@@ -1,4 +1,5 @@
 import IGBlueprint.S80EntranceData
+import IGBlueprint.Lib.N81_2Zjp
 
 set_option autoImplicit false
 noncomputable section
@@ -13,7 +14,7 @@ theorem n80_4 (p : PairParameters) (M : OuterObservation) (hp : p.good) (hM : M.
       ∃ R : Measure (markedHistory M), unselectedEntrance p M s μ R ∧
         ∃! ζ : Measure ℝ, (∀ c : ℝ, ζ (Icc (-c) c) < ⊤) ∧
           gaussianSteps p s ζ (R.map Prod.fst) := by
-  sorry
+  exact Lib.N81_2Zjp.node80_4 p M hp hM hm
 
 /-- The reference on an initial segment includes its whole past
 from minus infinity in physical log-capacity time. -/
@@ -35,6 +36,6 @@ theorem n80_5 (p : PairParameters) (M : OuterObservation) (hp : p.good) (hM : M.
           durableInitial p M c t (normalize ((L c).withDensity
             (fun x => (x.1 0).successProbability p))) ∧
           (∀ᵐ x ∂L c, F x = c) := by
-  sorry
+  exact Lib.N81_2Zjp.node80_5 p M hp hM hm s μ hs R h ζ hζ
 
 end IGBlueprint

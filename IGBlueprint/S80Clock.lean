@@ -1,5 +1,6 @@
 import IGBlueprint.S80ClockData
 import IGBlueprint.Lib.N80_1ZEnd
+import IGBlueprint.Lib.N81_2Zjp
 
 set_option autoImplicit false
 noncomputable section
@@ -48,13 +49,13 @@ theorem n80_2 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.
         2 < I.modulus →
         (∫ h, ((F h).slope p-I.slope p)^2 ∂I.gaussian p) ≤
           (I.modulus-2)⁻¹-I.modulus⁻¹ := by
-  sorry
+  exact Lib.N81_2Zjp.node80_2 p hp M hM hm a ha
 
 theorem n80_3 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) (hm : M.matched p) :
     ∃ s₀, ∀ a b C : ℝ, s₀ ≤ a → a ≤ b → 0 ≤ C →
       ∃ ε > (0 : ℝ≥0∞), ∀ I : AnnularCut,
         I.marked → I.separated → I.outer = M → I.modulus ∈ Icc a b →
         |I.slope p| ≤ C → ε ≤ I.successProbability p := by
-  sorry
+  exact Lib.N81_2Zjp.node80_3 p hp M hM hm
 
 end IGBlueprint

@@ -357,12 +357,12 @@ node	declaration	title	file	state	external_theorems
 77.5	IGBlueprint.n77_5	Two retained ends suffice for common functions	IGBlueprint/S77Ordered.lean	strict	
 78.1	IGBlueprint.n78_1	Two observed outer continuations	IGBlueprint/S78Annulus.lean	open	
 78.2	IGBlueprint.n78_2	Uniqueness of the annular crossing law	IGBlueprint/S78Annulus.lean	strict	
-79.1	IGBlueprint.n79_1	The Gaussian annulus experiment	IGBlueprint/S79Gaussian.lean	open	
+79.1	IGBlueprint.n79_1	The Gaussian annulus experiment	IGBlueprint/S79Gaussian.lean	strict	
 80.1	IGBlueprint.n80_1	Annular clock and regular cuts	IGBlueprint/S80Clock.lean	strict	
-80.2	IGBlueprint.n80_2	A Gaussian slope	IGBlueprint/S80Clock.lean	open	
-80.3	IGBlueprint.n80_3	Uniform probability of matching	IGBlueprint/S80Clock.lean	open	
-80.4	IGBlueprint.n80_4	Removing the matching condition	IGBlueprint/S80Entrance.lean	open	
-80.5	IGBlueprint.n80_5	Initial domination at a fixed outer observation	IGBlueprint/S80Entrance.lean	open	
+80.2	IGBlueprint.n80_2	A Gaussian slope	IGBlueprint/S80Clock.lean	strict	
+80.3	IGBlueprint.n80_3	Uniform probability of matching	IGBlueprint/S80Clock.lean	strict	
+80.4	IGBlueprint.n80_4	Removing the matching condition	IGBlueprint/S80Entrance.lean	strict	
+80.5	IGBlueprint.n80_5	Initial domination at a fixed outer observation	IGBlueprint/S80Entrance.lean	strict	
 81.1	IGBlueprint.n81_1	Two common winding statistics	IGBlueprint/S81Ends.lean	open	
 81.2	IGBlueprint.n81_2	Domination on two ends	IGBlueprint/S81Ends.lean	open	
 81.3	IGBlueprint.n81_3	The completed tail with a winding integer	IGBlueprint/S81Ends.lean	strict	

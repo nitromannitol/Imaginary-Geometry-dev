@@ -1,4 +1,5 @@
 import IGBlueprint.S79GaussianData
+import IGBlueprint.Lib.N81_2Zjp
 
 set_option autoImplicit false
 noncomputable section
@@ -20,6 +21,6 @@ theorem n79_1 (p : PairParameters) (I : AnnularCut) (hp : p.good)
           (fun J => J.selected p)) ∧
       AnnularCut.growthMeasurable p ∧
       ∀ s ∈ Ioo 0 I.modulus, I.grows p s (I.unselectedGrowth p s) ∧ I.restarts p s ∧ I.growsAlong p s := by
-  sorry
+  exact Lib.N81_2Zjp.node79_1 p I hp hI hs hm
 
 end IGBlueprint
