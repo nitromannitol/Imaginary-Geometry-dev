@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.PrintedP8aEndLaw
+import IGBlueprint.Lib.PrintedP8aSide
 import InteractingSLE.Spec.AuditFix.StrongCross
 
 /-!
@@ -825,6 +826,7 @@ theorem pairSide_holds : PairSide := by
     refine near_reflect (near_of_miss r₂ r₁ hT ?_ ?_ hu0 hu (congrArg InteractingSLE.Supp9B.refl heq) ?_)
     · simpa [reflectCurve, InteractingSLE.Supp9B.refl] using hpos
     · exact fun a c ha hc' => InteractingSLE.Supp9B.hasOrderedProperCompletions_reflect (ho c a hc' ha)
+        (by simp [g₂.zero]) (by simp [g₁.zero]) (by simp [g₁.zero, g₂.zero])
     intro a a' haa ha' hsub
     have ha'ζ : (a' : ℝ≥0∞) ≤ U₁ x := (ENNReal.coe_le_coe.2 ha').trans hu.le
     have hsub' : γ₁ x '' Ioo a a' ⊆ γ₂ x '' {t : ℝ≥0 | (t : ℝ≥0∞) ≤ U₂ x} := by
