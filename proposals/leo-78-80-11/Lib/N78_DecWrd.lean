@@ -52,7 +52,7 @@ structure Fine (e : Exp) (m : Curve × Curve) : Prop where
   once : ∀ j, ∀ τ ∈ e.arc j, (lineOf m j).times ((lineOf m j).run τ) = {τ}
 
 theorem fine_of_base {e : Exp} {q : DirectedPair × (Ray × Ray)} (h : Base e q.1 q.2) : Fine e (linesOf e q) := by
-  obtain ⟨-, -, -, -, -, -, hj⟩ := h
+  obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
   have hl : ∀ j, lineOf (linesOf e q) j = line e q.1 q.2 j := by rintro (_ | _) <;> rfl
   have hne : ∀ j, ((e.2.2.2.2 j).1 : ℝ) < ((e.2.2.2.2 j).2 : ℝ) := by
     intro j

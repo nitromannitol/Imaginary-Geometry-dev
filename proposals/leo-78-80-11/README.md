@@ -49,6 +49,10 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `CutLocal`, `CutMeasurable`, `Markov` from `DiscMarkov` (`cutLocal`, `cutMeasurable`, `markov`) | `N79_1DkfMkv` |
 | `smallAt_first`, `smallAt_second`: the edge clause in half discs of every radius, for both lines, without hypotheses | `N79_1DkfSma` |
 | **Nodes 79.1, 80.2, 80.3, 80.4, 80.5, in the words of the node files, without hypotheses**: `N81_2Zjp.node79_1`, `node80_2` to `node80_5`; and `allNodes`: 81.1, 81.2, 77.0, 77.1, 78.1 from `ExperimentsEndWell` alone. 79.1 comes from `secondRemainder` (`N79_1DmfNod`): `sideStep`, `diskStep`, `chordStep`, `towerStep` | `N81_2Zjp` |
+| 11.4: `clearPicBorel` | `N11_4Tbo` |
+| 78.1, `cx_mass`: `E3.cx_mass_of` from four typed steps (the experiment before the landing test) | `N78_MxfTxt`, `N78_Mxf` |
+| 78.1, `cx_flow`: `coverStep`, `pastStep`, `crossStep` proved | `N78_MwcTop`, `N78_MxiTop`, `N78_MxjTop` |
+| 78.1, in your words, nothing assumed: `E3.terminalWord_exists`, `E3.pair_success`, `E3.success_dom`, `E3.chamber_markov` | `N78_MugEx`, `N78_Mxp`, `N78_MxkEnd`, `N78_Mxr` |
 | 78.1, `cx_flow`: `glueStep`, `chordStep` proved; `twinStep_of` from three plane statements; `keptMeas`, `hitMeas` | `N78_MwaTop`, `N78_MwbTop`, `N78_MwdEnd`, `N78_MweKep`, `N78_MweHit` |
 | 78.1, in your words, nothing assumed: `E3.chamberWord_cum_bound`, `E3.held_bounded`, `E3.exists_lowest_bad` | `N78_MxcCum`, `N78_MxcEnd`, `N78_Mxe` |
 | 78.1, nothing assumed: `pair_harmonic_end`, `pair_harmonic_second_end`; `pair_aemeasurable_all` | `N78_MuaEnd`, `N78_MucEnd` |
