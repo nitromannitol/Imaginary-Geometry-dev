@@ -46,12 +46,15 @@ theorem neBot_halfDisk' {R y : ℝ} (hy : y ∈ Ioo (-R) R) : (𝓝[halfDisk R] 
   exact (Complex.ofReal_im y).ge
 
 /-- A map of a half disk into the punctured disk whose modulus tends to one on the real segment
-has boundary values `cis θ` there, with `θ` continuous and increasing. -/
+has boundary values `cis θ` there, with `θ` continuous and increasing; its argument extends
+holomorphically across the segment. -/
 theorem side_lift {g : ℂ → ℂ} {R : ℝ} (hR : 0 < R) (hd : DifferentiableOn ℂ g (halfDisk R))
     (hi : InjOn g (halfDisk R)) (hg : ∀ z ∈ halfDisk R, g z ≠ 0 ∧ ‖g z‖ < 1)
     (hl : ∀ y ∈ Ioo (-R) R, Tendsto (fun z => ‖g z‖) (𝓝[halfDisk R] (y : ℂ)) (𝓝 1)) :
-    ∃ θ : ℝ → ℝ, ContinuousOn θ (Ioo (-R) R) ∧ StrictMonoOn θ (Ioo (-R) R) ∧
-      ∀ y ∈ Ioo (-R) R, Tendsto g (𝓝[halfDisk R] (y : ℂ)) (𝓝 (cis (θ y))) := by
+    ∃ θ : ℝ → ℝ, ∃ A : ℂ → ℂ, ContinuousOn θ (Ioo (-R) R) ∧ StrictMonoOn θ (Ioo (-R) R) ∧
+      (∀ y ∈ Ioo (-R) R, Tendsto g (𝓝[halfDisk R] (y : ℂ)) (𝓝 (cis (θ y)))) ∧
+      DifferentiableOn ℂ A (ball 0 R) ∧ (∀ z ∈ halfDisk R, g z = Complex.exp (Complex.I * A z)) ∧
+      A 0 = (θ 0 : ℂ) ∧ ∃ d : ℝ, 0 < d ∧ deriv A 0 = (d : ℂ) := by
   have hne : (halfDisk R).Nonempty := by
     refine ⟨(R / 2 : ℝ) * Complex.I, mem_halfDisk'.2 ⟨?_, ?_⟩⟩
     · simpa using hR
@@ -141,7 +144,7 @@ theorem side_lift {g : ℂ → ℂ} {R : ℝ} (hR : 0 < R) (hd : DifferentiableO
     refine h2.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with w hw
     exact (him w hw).symm
-  obtain ⟨G, hGd, hGe, hGr, -, hGm, -⟩ := N27_4.flat_reflect hG0d hG0i hG0H hG0l
+  obtain ⟨G, hGd, hGe, hGr, hGp, hGm, -⟩ := N27_4.flat_reflect hG0d hG0i hG0H hG0l
   have h4 : ∀ y ∈ Ioo (-R) R, 4 / R * y ∈ Ioo (-4 : ℝ) 4 := by
     intro y hy
     have h1 : -(4 : ℝ) = 4 / R * -R := by field_simp
@@ -156,7 +159,28 @@ theorem side_lift {g : ℂ → ℂ} {R : ℝ} (hR : 0 < R) (hd : DifferentiableO
     intro x hx
     rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_lt]
     exact hx
-  refine ⟨fun y => (G ((4 / R * y : ℝ) : ℂ)).re, ?_, ?_, ?_⟩
+  have hc0 : c ≠ 0 := Complex.ofReal_ne_zero.2 hR4.ne'
+  have hcn : ‖c‖ = R / 4 := by rw [hc, Complex.norm_real, Real.norm_of_nonneg hR4.le]
+  have hball : MapsTo (fun z => c⁻¹ * z) (ball (0 : ℂ) R) (ball (0 : ℂ) 4) := by
+    intro z hz
+    rw [mem_ball_zero_iff] at hz ⊢
+    rw [norm_mul, norm_inv, hcn, inv_mul_lt_iff₀ hR4]
+    linarith
+  have hhalf : ∀ z ∈ halfDisk R, c⁻¹ * z ∈ halfDisk 4 := by
+    intro z hz
+    obtain ⟨h1, h2⟩ := mem_halfDisk'.1 hz
+    have hci : c⁻¹ = (((R / 4)⁻¹ : ℝ) : ℂ) := by rw [hc, Complex.ofReal_inv]
+    refine mem_halfDisk'.2 ⟨?_, ?_⟩
+    · rw [hci, Complex.im_ofReal_mul]
+      exact mul_pos (inv_pos.2 hR4) h1
+    · rw [hci, norm_mul, Complex.norm_real, Real.norm_of_nonneg (inv_pos.2 hR4).le,
+        inv_mul_lt_iff₀ hR4]
+      linarith
+  have h00 : (0 : ℝ) ∈ Ioo (-4 : ℝ) 4 := ⟨by norm_num, by norm_num⟩
+  have hGm0 : DifferentiableAt ℂ G 0 :=
+    (hGd 0 (mem_ball_self (by norm_num))).differentiableAt (ball_mem_nhds 0 (by norm_num))
+  refine ⟨fun y => (G ((4 / R * y : ℝ) : ℂ)).re, fun z => G (c⁻¹ * z), ?_, ?_, ?_,
+    hGd.comp (differentiableOn_id.const_mul c⁻¹) hball, ?_, ?_, ?_⟩
   · refine Complex.continuous_re.comp_continuousOn (hGd.continuousOn.comp
       (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)).continuousOn ?_)
     exact fun y hy => hmem _ (h4 y hy)
@@ -177,7 +201,6 @@ theorem side_lift {g : ℂ → ℂ} {R : ℝ} (hR : 0 < R) (hd : DifferentiableO
         exact hGr x hx4
     have hcont : Tendsto (fun z => Complex.exp (Complex.I * G (c⁻¹ * z))) (𝓝[halfDisk R] (y : ℂ))
         (𝓝 (Complex.exp (Complex.I * G x))) := by
-      have hc0 : c ≠ 0 := Complex.ofReal_ne_zero.2 hR4.ne'
       have h1 : c⁻¹ * (y : ℂ) = x := by rw [← hcx, inv_mul_cancel_left₀ hc0]
       have h2 : ContinuousAt G (c⁻¹ * (y : ℂ)) :=
         h1.symm ▸ hGd.continuousOn.continuousAt (isOpen_ball.mem_nhds (hmem x hx4))
@@ -194,17 +217,29 @@ theorem side_lift {g : ℂ → ℂ} {R : ℝ} (hR : 0 < R) (hd : DifferentiableO
     rw [hcis] at hcont
     refine hcont.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with z hz
-    have hc0 : c ≠ 0 := Complex.ofReal_ne_zero.2 hR4.ne'
-    have hw : c⁻¹ * z ∈ halfDisk 4 := by
-      obtain ⟨h1, h2⟩ := mem_halfDisk'.1 hz
-      have hci : c⁻¹ = (((R / 4)⁻¹ : ℝ) : ℂ) := by rw [hc, Complex.ofReal_inv]
-      refine mem_halfDisk'.2 ⟨?_, ?_⟩
-      · rw [hci, Complex.im_ofReal_mul]
-        exact mul_pos (inv_pos.2 hR4) h1
-      · rw [hci, norm_mul, Complex.norm_real, Real.norm_of_nonneg (inv_pos.2 hR4).le,
-          inv_mul_lt_iff₀ hR4]
-        linarith
-    rw [hGe hw, hexp _ hw, mul_inv_cancel_left₀ hc0]
+    rw [hGe (hhalf z hz), hexp _ (hhalf z hz), mul_inv_cancel_left₀ hc0]
+  · intro z hz
+    show g z = Complex.exp (Complex.I * G (c⁻¹ * z))
+    rw [hGe (hhalf z hz), hexp _ (hhalf z hz), mul_inv_cancel_left₀ hc0]
+  · show G (c⁻¹ * 0) = ((G ((4 / R * 0 : ℝ) : ℂ)).re : ℂ)
+    rw [mul_zero, mul_zero, Complex.ofReal_zero]
+    have := hGr 0 h00
+    rw [Complex.ofReal_zero] at this
+    apply Complex.ext
+    · simp
+    · rw [Complex.ofReal_im]
+      exact this
+  · obtain ⟨d, hd0, hde⟩ := hGp 0 h00
+    rw [Complex.ofReal_zero] at hde
+    refine ⟨(R / 4)⁻¹ * d, mul_pos (inv_pos.2 hR4) hd0, ?_⟩
+    have h1 : HasDerivAt (fun z => c⁻¹ * z) c⁻¹ 0 := by
+      simpa using (hasDerivAt_id (0 : ℂ)).const_mul c⁻¹
+    have h2 : HasDerivAt G (deriv G 0) (c⁻¹ * 0) := by
+      rw [mul_zero]; exact hGm0.hasDerivAt
+    have h3 : HasDerivAt (fun z => G (c⁻¹ * z)) (deriv G 0 * c⁻¹) 0 := h2.comp 0 h1
+    rw [h3.deriv, hde, hc]
+    push_cast
+    ring
 
 /-! ## Side charts in the exterior of a hull -/
 
@@ -214,10 +249,13 @@ theorem hull_side {K : Set ℂ} (h : Hull K) {f : ℂ → ℂ} {c : ℂ} {R : �
     (hfc : ContinuousOn f (closure (halfDisk R))) (hfi : InjOn f (halfDisk R))
     (hfd : DifferentiableOn ℂ f (halfDisk R)) (hm : ∀ z ∈ halfDisk R, f z - c ∈ ext K)
     (hb : ∀ y ∈ Ioo (-R) R, f y - c ∈ K) :
-    ∃ θ : ℝ → ℝ, ContinuousOn θ (Ioo (-R) R) ∧ StrictMonoOn θ (Ioo (-R) R) ∧
-      ∀ y ∈ Ioo (-R) R,
+    ∃ θ : ℝ → ℝ, ∃ A : ℂ → ℂ, ContinuousOn θ (Ioo (-R) R) ∧ StrictMonoOn θ (Ioo (-R) R) ∧
+      (∀ y ∈ Ioo (-R) R,
         Tendsto (fun z => J K (f z - c)) (𝓝[halfDisk R] (y : ℂ)) (𝓝 (cis (θ y))) ∧
-        F K (cis (θ y)) = f y - c := by
+        F K (cis (θ y)) = f y - c) ∧
+      DifferentiableOn ℂ A (ball 0 R) ∧
+      (∀ z ∈ halfDisk R, J K (f z - c) = Complex.exp (Complex.I * A z)) ∧
+      A 0 = (θ 0 : ℂ) ∧ ∃ d : ℝ, 0 < d ∧ deriv A 0 = (d : ℂ) := by
   have hlim : ∀ y ∈ Ioo (-R) R, Tendsto (fun z => f z - c) (𝓝[halfDisk R] (y : ℂ)) (𝓝 (f y - c)) := by
     intro y hy
     have : (y : ℂ) ∈ closure (halfDisk R) := mem_closure_iff_nhdsWithin_neBot.2 (neBot_halfDisk' hy)
@@ -238,9 +276,9 @@ theorem hull_side {K : Set ℂ} (h : Hull K) {f : ℂ → ℂ} {c : ℂ} {R : �
     have h1 := congrArg (F K) hab
     rw [h.F_J (hm a ha), h.F_J (hm b hb')] at h1
     exact hfi ha hb' (sub_left_injective h1)
-  obtain ⟨θ, hθc, hθm, hθ⟩ := side_lift hR hgd hgi
+  obtain ⟨θ, A, hθc, hθm, hθ, hAd, hAe, hA0, hAp⟩ := side_lift hR hgd hgi
     (fun z hz => ⟨(mem_punc.1 (h.J_mem (hm z hz))).2, (mem_punc.1 (h.J_mem (hm z hz))).1⟩) hnorm
-  refine ⟨θ, hθc, hθm, fun y hy => ⟨hθ y hy, ?_⟩⟩
+  refine ⟨θ, A, hθc, hθm, fun y hy => ⟨hθ y hy, ?_⟩, hAd, hAe, hA0, hAp⟩
   have := neBot_halfDisk' hy
   have hn : ‖cis (θ y)‖ = 1 := by
     unfold cis
