@@ -2,6 +2,7 @@ import IGBlueprint.S29Off
 import IGBlueprint.S27Common
 import IGBlueprint.Lib.PrintedP5LineDefs
 import IGBlueprint.Lib.PrintedP8dHeights
+import IGBlueprint.Lib.PrintedP8dZeroSplit
 
 /-!
 # IG IV, Theorem 1.7 for `h_{αβ}`: the two-line laws, the line from `0` stopped at a stopping time
@@ -75,7 +76,7 @@ theorem zero_stopped_split (b : Background) (p : Seed) (θ : ℝ)
     ∃ M : Curve × ℂ → Fld b.U, Measurable M ∧
       SplitMean b P (readSigma P H) h A (fun x => M (H x)) ∧
       ∀ᵐ x ∂P, offOuter b.U b.m (K x) (M (H x)) := by
-  sorry
+  exact zero_split b p θ hp hk hb hU h₀ P h γ hl hr τ hτ hlive
 
 /-- **The values on the arcs of the stopped line from `0`.** Any measurable mean of the splitting has the
 flow line values on every simple arc run through before `τ`; the constant is `0` modulo the period. -/
