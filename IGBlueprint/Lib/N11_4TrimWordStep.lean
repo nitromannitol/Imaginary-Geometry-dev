@@ -153,6 +153,7 @@ def TrimSideAt (J₀ J₁ : Junction) (κ : Shape) (r₀ : Side → ℝ) (Φ : M
 def TrimAltSidesStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
     ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → CompletionArc J₀ J₁ κ R x →
+      GateFoot J₀ J₁ κ phys x →
       ∀ s, TrimSideAt J₀ J₁ κ r₀ Φ x s
 
 /-- One side of the word. -/
@@ -272,12 +273,13 @@ theorem exists_marks_side {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side 
 theorem trimAltWordStep_of_sides {κ : Shape} (h : TrimAltSidesStep κ) : MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
     J₀.LabelRoom κ → ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
       ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → CompletionArc J₀ J₁ κ R x →
+        GateFoot J₀ J₁ κ phys x →
         TrimWordAt J₀ J₁ κ ρ r₀ r₁ N B Φ (trim J₀ J₁ κ x) := by
   intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hroom
   refine ⟨N₀ + 2, |r₀ .left| + |r₀ .right| + |B₀| + 1, by positivity, ?_⟩
-  intro phys W x₀ R Φ setup x ok hs hg arc
+  intro phys W x₀ R Φ setup x ok hs hg arc foot
   have each := fun s => exists_marks_side (r₁ := r₁) (ρ := ρ) hE.ok₁ ok s
-    (h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hroom phys W x₀ R Φ setup x ok hs hg arc s)
+    (h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hroom phys W x₀ R Φ setup x ok hs hg arc foot s)
   choose m F hlen h00 hm hbd using each
   set w : Word := ⟨m .left, m .right⟩ with hw
   have hside : ∀ s, w.atSide s = m s := fun s => by cases s <;> rfl

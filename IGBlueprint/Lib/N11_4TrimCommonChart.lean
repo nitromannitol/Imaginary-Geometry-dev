@@ -67,6 +67,7 @@ def CommonChartAt (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Ke
 def TrimCommonChartStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
     ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → CompletionArc J₀ J₁ κ R x →
+      GateFoot J₀ J₁ κ phys x →
       ∀ s, CommonChartAt J₀ J₁ κ phys Φ x s
 
 /-! ### The three parts of `CommonChartAt` -/
@@ -117,21 +118,23 @@ def TrimFirstChartStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r
 def TrimNearSideStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
     ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → CompletionArc J₀ J₁ κ R x →
+      GateFoot J₀ J₁ κ phys x →
       ∀ s, ∃ rc rg F, NearSideAt J₀ J₁ κ phys Φ x s rc rg F
 
 def TrimFarSideStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
-    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ s c V, FirstChartAt J₀ J₁ κ phys Φ x s c V →
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → CompletionArc J₀ J₁ κ R x →
+      GateFoot J₀ J₁ κ phys x → ∀ s c V, FirstChartAt J₀ J₁ κ phys Φ x s c V →
       ∀ rc rg F, NearSideAt J₀ J₁ κ phys Φ x s rc rg F → ∃ re U F', FarSideAt J₀ J₁ κ Φ x s c rg re U F'
 
 /-- The chart of the first part and its stretches from its three parts. -/
 theorem trimCommonChart_of_parts {κ : Shape} (hA : TrimFirstChartStep κ) (hB : TrimNearSideStep κ) (hC : TrimFarSideStep κ) :
     TrimCommonChartStep κ := by
-  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs hg arc s
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs hg arc foot s
   obtain ⟨c, V, first⟩ := hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs s
-  obtain ⟨rc, rg, F, near⟩ := hB J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs hg arc s
+  obtain ⟨rc, rg, F, near⟩ := hB J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs hg arc foot s
   obtain ⟨re, U, F', far⟩ :=
-    hC J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs s c V first rc rg F near
+    hC J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs hg arc foot s c V first rc rg F near
   obtain ⟨hc, -, ha, Vh, fV, a0, d0, ref⟩ := first
   obtain ⟨rc0, rcg, hstart, hcross, hnear, hnw, -, -⟩ := near
   obtain ⟨rge, hcom, hfar, U0, hU⟩ := far
@@ -237,8 +240,8 @@ theorem side_order {F : ℂ → ℂ} (hc : ContinuousOn F H) (hi : InjOn F H) (h
 
 /-- **The sides from the chart of the first part.** -/
 theorem trimAltSides_of_commonChart {κ : Shape} (h : TrimCommonChartStep κ) : TrimAltSidesStep κ := by
-  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok half' hg arc s
-  have H1 := h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok half' hg arc s
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok half' hg arc foot s
+  have H1 := h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok half' hg arc foot s
   obtain ⟨c, V, rc, rg, re, U, F, hcV, haV, Vh, fV, rc0, rcg, rge, hstart, hcross, hnear, hnw, hcom, hfar, U0, hU, ha0, hd0,
     t', y', w', t'0, y'0, w'0, ha', hd'⟩ := H1
   classical
