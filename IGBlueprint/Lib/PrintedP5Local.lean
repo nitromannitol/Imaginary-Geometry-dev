@@ -6,13 +6,14 @@ import IGBlueprint.Lib.N25_3
 /-!
 # Theorem 1.7 of Imaginary Geometry IV: the line at a stopping time is a local set
 
-`offStopped_local`: the line of the field, stopped at a positive stopping time which it reaches, is measurable, it
-is a nonempty compact connected subset of the domain, its complement is a local set, and the field splits given
-the record of the line.
+`offStopped_local`: the line of the field, stopped at a positive stopping time which it reaches, is measurable; its
+points form a nonempty compact subset of the domain, whose complement is an allowed window; the line is contained in
+the sense of node 25.3; and the field splits into a mean and a field with zero boundary values off the line, given
+the line as a curve and the mean.
 
-The reason is `seen_eq`: if two fields agree on a window `W` and the stopped line of the first one lies in `W`,
-then the second one has the same stopped line. So the event that the line lies in `W`, together with the line on
-this event, is a function of the field on `W` (`condExp_seen`). For the containment this is all
+The reason is `Nice.stopped_eq`: if two fields agree on a window `W` and the stopped line of the first one lies in
+`W`, then the second one has the same stopped line. So the event that the line lies in `W`, together with the line on
+this event, is a function of the field on `W` (`Nice.seen_eq`, `condExp_seen`). For the containment this is all
 (`contained_line`); for the splitting it gives the locality which node 25.1 asks for (`localOn_line`).
 -/
 
