@@ -92,25 +92,26 @@ theorem mem_closure_off_real {a : Stage} (ha : a.generated) (hW : Continuous a.W
     (hpos : 0 < a.life) {t : ℝ≥0} (ht : (t : ℝ≥0∞) ≤ a.life) :
     t ∈ closure {u : ℝ≥0 | (u : ℝ≥0∞) ≤ a.life ∧ 0 < (a.η u).im} := by
   refine Metric.mem_closure_iff.2 fun ε hε => ?_
-  have hε' : (0 : ℝ≥0) < ⟨ε, hε.le⟩ := hε
+  have hε' : (0 : ℝ≥0) < ε.toNNReal := Real.toNNReal_pos.2 hε
+  have he : (ε.toNNReal : ℝ) = ε := Real.coe_toNNReal ε hε.le
   rcases eq_or_ne t 0 with rfl | ht0
   · obtain ⟨r, hr0, hr⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hpos
     have hr0' : (0 : ℝ≥0) < r := ENNReal.coe_lt_coe.1 hr0
-    have hm : (0 : ℝ≥0) < min r ⟨ε, hε.le⟩ := lt_min hr0' hε'
-    have hmle : ((min r ⟨ε, hε.le⟩ : ℝ≥0) : ℝ≥0∞) ≤ a.life :=
+    have hm : (0 : ℝ≥0) < min r ε.toNNReal := lt_min hr0' hε'
+    have hmle : ((min r ε.toNNReal : ℝ≥0) : ℝ≥0∞) ≤ a.life :=
       (ENNReal.coe_le_coe.2 (min_le_left _ _)).trans hr.le
     obtain ⟨u, hu, him⟩ := off_real_of_le hW hW0 ha.1 hm hmle
     refine ⟨u, ⟨(ENNReal.coe_le_coe.2 hu.2.le).trans hmle, him⟩, ?_⟩
-    have h2 : (u : ℝ) < ε := NNReal.coe_lt_coe.2 (hu.2.trans_le (min_le_right _ _))
-    rw [NNReal.dist_eq, NNReal.coe_zero, zero_sub, abs_neg, abs_of_nonneg u.2]
+    have h2 : (u : ℝ) < ε := he ▸ NNReal.coe_lt_coe.2 (hu.2.trans_le (min_le_right _ _))
+    rw [NNReal.dist_eq, NNReal.coe_zero, zero_sub, abs_neg, NNReal.abs_eq]
     exact h2
-  · have hlt : t - min t ⟨ε, hε.le⟩ < t :=
+  · have hlt : t - min t ε.toNNReal < t :=
       tsub_lt_self (pos_iff_ne_zero.2 ht0) (lt_min (pos_iff_ne_zero.2 ht0) hε')
     obtain ⟨u, hu, him⟩ := off_real_of_le hW hW0 ha.1 hlt ht
     refine ⟨u, ⟨(ENNReal.coe_le_coe.2 hu.2.le).trans ht, him⟩, ?_⟩
     have h1 : (t : ℝ) - min (t : ℝ) ε < u := by
       have h3 := NNReal.coe_lt_coe.2 hu.1
-      rw [NNReal.coe_sub (min_le_left _ _), NNReal.coe_min] at h3
+      rw [NNReal.coe_sub (min_le_left _ _), NNReal.coe_min, he] at h3
       exact h3
     have h2 : (u : ℝ) < t := NNReal.coe_lt_coe.2 hu.2
     have h4 : min (t : ℝ) ε ≤ ε := min_le_right _ _

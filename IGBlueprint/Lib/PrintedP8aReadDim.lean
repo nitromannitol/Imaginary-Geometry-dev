@@ -180,7 +180,7 @@ plane. -/
 theorem condExp_apply_of_condZero {P : Measure Ω} [IsProbabilityMeasure P] {G : MeasurableSpace Ω} (hG : G ≤ mΩ)
     {h₀ g : Ω → HField}
     (hh₀ : letI := mΩ; LQGMetric.IsZeroBoundaryGFF upperHalfPlaneOpens h₀ P) (hg : Measurable[G] g)
-    (U : Ω → Set ℂ) (hU : ∀ ω, U ω ⊆ H) (hc : IsCondZeroBoundaryGFF P G U (fun ω => h₀ ω - g ω)) (φ : HTest) :
+    (U : Ω → Set ℂ) (hU : ∀ ω, U ω ⊆ H) (hc : letI := mΩ; IsCondZeroBoundaryGFF P G U (fun ω => h₀ ω - g ω)) (φ : HTest) :
     (fun ω => g ω φ) =ᵐ[P] condExp G P (fun ω => h₀ ω φ) := by
   letI : MeasurableSpace Ω := mΩ
   set X : Ω → ℝ := fun ω => h₀ ω φ - g ω φ with hXdef
@@ -198,9 +198,10 @@ theorem condExp_apply_of_condZero {P : Measure Ω} [IsProbabilityMeasure P] {G :
       simp only [map_smul, ContinuousLinearMap.sub_apply, smul_eq_mul, hXdef]
     rw [e]
     refine (hc (t • φ)).trans (Eventually.of_forall fun ω => ?_)
-    have e2 : ⇑(t • φ) = t • ⇑φ := rfl
-    show ((Real.exp (-(1 / 2) * zeroGFFTestCov (U ω) ⇑(t • φ) ⇑(t • φ)) : ℝ) : ℂ) = _
-    simp only [e2, zeroGFFTestCov_smul_all, hs]
+    all_goals
+      have e2 : ⇑(t • φ) = t • ⇑φ := rfl
+      show ((Real.exp (-(1 / 2) * zeroGFFTestCov (U ω) ⇑(t • φ) ⇑(t • φ)) : ℝ) : ℂ) = _
+      simp only [e2, zeroGFFTestCov_smul_all, hs]
   have hexp : ∀ t : ℝ, Integrable (fun ω => Complex.exp (Complex.I * ((t * X ω : ℝ) : ℂ))) P := by
     intro t
     refine (integrable_const (1 : ℝ)).mono' ?_ (Eventually.of_forall fun ω => ?_)
