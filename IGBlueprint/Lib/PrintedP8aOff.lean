@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N4_5N
 import IGBlueprint.Lib.N4_5ZR
 import IGBlueprint.Lib.N4_5ZN
 import IGBlueprint.Lib.N4_5EndChord
+import IGBlueprint.Lib.N4_5K
 import IGBlueprint.Lib.N4_5L
 import IGBlueprint.Lib.N5_2Y
 import IGBlueprint.Lib.N6_2Runs
@@ -166,7 +167,7 @@ theorem condChar_line {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [I
     push_cast
     ring
   have e6 := condExp_smul (μ := P) (cis (-(t * K))) (fun ω => cis (h' ω (t • ψ'))) Gi
-  have hcov : ∀ᵐ ω ∂P, QuantumZipper.zeroGFFTestCov (offTr (Y ω).path) ψ' ψ'
+  have hcov : ∀ᵐ ω ∂P, QuantumZipper.zeroGFFTestCov (IGBlueprint.Lib.N4_5K.offTr (Y ω).path) ψ' ψ'
       = QuantumZipper.zeroGFFTestCov (QuantumZipper.H \ AX ω) ψ ψ := by
     filter_upwards [hAXX] with ω h1
     have hset : QuantumZipper.H \ AX ω
@@ -187,8 +188,8 @@ theorem condChar_line {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [I
   have e4 := htr (fun ω => cis (t * h₀ ω ψ)) hci
   rw [e5] at e4
   filter_upwards [e4, e6, c, e2, e3, hcov] with ω a4 a6 ac a2 a3 av
-  have hsmul : QuantumZipper.zeroGFFTestCov (offTr (Y ω).path) ⇑(t • ψ') ⇑(t • ψ')
-      = t ^ 2 * QuantumZipper.zeroGFFTestCov (offTr (Y ω).path) ψ' ψ' :=
+  have hsmul : QuantumZipper.zeroGFFTestCov (IGBlueprint.Lib.N4_5K.offTr (Y ω).path) ⇑(t • ψ') ⇑(t • ψ')
+      = t ^ 2 * QuantumZipper.zeroGFFTestCov (IGBlueprint.Lib.N4_5K.offTr (Y ω).path) ψ' ψ' :=
     zeroGFFTestCov_smul_all _ ψ' t
   rw [e5, ← a4, a6, Pi.smul_apply, ac, a2, Pi.smul_apply, hsmul, av, a3]
   unfold cis charGaussian
