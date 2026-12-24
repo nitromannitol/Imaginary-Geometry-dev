@@ -6,7 +6,9 @@ import IGBlueprint.Lib.N6_3Line
 # IG IV, Theorem 1.8, from the statements about the lines
 
 `commutationInterior` is the case of interior starts, proved. `theorem_1_8_of` gives both cases,
-the second from the statements of `PrintedP4Parts`.
+the second from the statements of `PrintedP4Parts` and only under `BoundaryNarrow`: for two or more
+boundary lines the gap of the angles is less than π for every pair. Nothing is claimed here for
+wider gaps; `CommutationHalfPlane` as typed, for all angles, is not proved.
 -/
 
 set_option autoImplicit false
@@ -34,15 +36,15 @@ theorem commutationInterior : CommutationInterior := by
 /-- The case of starts on the real line and inside. -/
 theorem commutationHalfPlane_of (hLaw : UnionLawMany) (hMean : UnionMeanKnown)
     (hVal : UnionValuesMany) (hTip : UnionTipGermMany)
-    (hRay : UnionRunRayMany) (hLine : UnionRunLineMany) : CommutationHalfPlane := by
-  intro Ω _ P _ k b h hk hb hh hlaw p q x φ z θ η ζ γ hη hγ _ N ξ σ ρ hm hσζ hmono rec₁ before
+    (hRay : UnionRunRayMany) (hLine : UnionRunLineMany) : CommutationHalfPlaneNarrow := by
+  intro Ω _ P _ k b h hk hb hh hlaw p q x φ z θ η ζ γ hη hγ _ hgap N ξ σ ρ hm hσζ hmono rec₁ before
     hσst hρst zs C hzs hC record seen rest others
   have hord : AdaptedStops P η ζ z γ k θ ξ σ ρ := ⟨hσst, hρst⟩
   have hσ : ∀ j, AEMeasurable (σ j) P := fun j => (hm j).1
   have hρ : ∀ j, AEMeasurable (ρ j) P := fun j => (hm j).2
   obtain ⟨hR, M, hM, hharm, hgreen⟩ := hLaw P k hk b hb h hh hlaw x φ z θ η ζ γ hη hγ
     ξ σ ρ hσ hρ hσζ hord
-  have hF := hMean P k hk b hb h hh hlaw x φ z θ η ζ γ hη hγ ξ σ ρ hσ hρ hσζ hord M hM hharm hgreen
+  have hF := hMean P k hk b hb h hh hlaw x φ z θ η ζ γ hη hγ ξ σ ρ hσ hρ hσζ hord M hM hharm hgreen hgap
   rw [readSigma_record_pair P (fun ω j => stopRec η ζ z γ k θ ξ σ ρ j ω) M hF] at hgreen
   have hvals := hVal (readSigma P (fun ω j => stopRec η ζ z γ k θ ξ σ ρ j ω)) P
     (MeasurableSpace.generateFrom_le fun _ hA => hA.1) k hk b hb h hh hlaw x φ z θ η ζ γ hη hγ
@@ -107,10 +109,10 @@ theorem commutationHalfPlane_of (hLaw : UnionLawMany) (hMean : UnionMeanKnown)
   exact ⟨hv.1, hv.2.1, hv.2.2, h1, h2⟩
 
 /-- **IG IV, Theorem 1.8**: interior starts are proved; the case of starts on the real line and
-inside follows from the statements of `PrintedP4Parts`. -/
+inside, with narrow gaps between boundary lines, follows from the statements of `PrintedP4Parts`. -/
 theorem theorem_1_8_of (hLaw : UnionLawMany) (hMean : UnionMeanKnown) (hVal : UnionValuesMany)
     (hTip : UnionTipGermMany) (hRay : UnionRunRayMany) (hLine : UnionRunLineMany) :
-    CommutationInterior ∧ CommutationHalfPlane :=
+    CommutationInterior ∧ CommutationHalfPlaneNarrow :=
   ⟨commutationInterior, commutationHalfPlane_of hLaw hMean hVal hTip hRay hLine⟩
 
 end IGBlueprint.PrintedIV

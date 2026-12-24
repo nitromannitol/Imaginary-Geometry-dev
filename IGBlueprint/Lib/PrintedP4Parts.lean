@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.PrintedP4Commutation
 import IGBlueprint.Lib.PrintedP4UnionValuesMany
+import IGBlueprint.Lib.PrintedP4UnionFreeMany
 
 /-!
 # The statements from which the commutation theorem is assembled
@@ -77,7 +78,9 @@ def UnionValuesMany : Prop :=
       (∀ y : ℝ, (∀ j, (y : ℂ) ∉ stopTrace η z γ k θ ξ σ ρ j ω) → y ∉ b.changes →
         Tendsto (hvalue (M ω)) (𝓝[V] (y : ℂ)) (𝓝 (b.value y)))
 
-/-- The mean is known to the record (`union_mean_known`). -/
+/-- The mean is known to the record (`union_mean_known`), under `BoundaryNarrow`: its proof uses
+that the lines cross finitely often, which is not claimed for two boundary lines with a gap of π or
+more. A proof under more assumptions than these does not give this statement. -/
 def UnionMeanKnown : Prop :=
   ∀ {Ω : Type} [MeasurableSpace Ω] {p q N : ℕ} (P : Measure Ω) [IsProbabilityMeasure P]
     (k : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
@@ -96,6 +99,7 @@ def UnionMeanKnown : Prop :=
     (hgreen : GreenGiven P
       (readSigma P (fun ω => (fun j => stopRec η ζ z γ k θ ξ σ ρ j ω, M ω))) h M
       (manyRest η z γ k θ ξ σ ρ)),
+    BoundaryNarrow x φ →
     ∀ χ : HTest, ∃ F : StopRecord N → ℝ, Measurable F ∧
       ∀ᵐ ω ∂P, M ω χ = F (fun j => stopRec η ζ z γ k θ ξ σ ρ j ω)
 
@@ -133,12 +137,6 @@ theorem readSigma_record_pair {Ω : Type} [MeasurableSpace Ω] {C : Type} [Measu
       exact h1.trans h2⟩
   · rintro A ⟨hA, B, ⟨S, hS, rfl⟩, hAB⟩
     exact ⟨hA, (fun ω => (R ω, M ω)) ⁻¹' (Prod.fst ⁻¹' S), ⟨_, measurable_fst hS, rfl⟩, hAB⟩
-
-/-- The closed traces drawn by the stops of all lines other than the interior line `i`. -/
-def otherSeen {Ω : Type} [MeasurableSpace Ω] {p q N : ℕ} (η : Fin p → Ω → ℝ≥0 → ℂ) (z : Fin q → ℂ) (γ : Fin q → Ω → Ray) (k : ℝ)
-    (θ : Fin q → ℝ) (ξ : Fin N → Fin p ⊕ Fin q) (σ : Fin N → Ω → ℝ≥0∞) (ρ : Fin N → Ω → ℝ)
-    (i : Fin q) (ω : Ω) : Set ℂ :=
-  ⋃ (l : Fin N) (_ : ξ l ≠ .inr i), stopTrace η z γ k θ ξ σ ρ l ω
 
 /-- An interior line at its free tip (`union_free_tip_germ_many`). -/
 def UnionTipGermMany : Prop :=
