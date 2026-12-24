@@ -208,7 +208,7 @@ theorem ae_random_window_shadow {m : Measure (ℝ × ℝ)} [IsProbabilityMeasure
         (wOf r.W s) a ∈ Icc (1/((n : ℝ)+1)) (2*π-1/((n : ℝ)+1))) →
       (∀ a ∈ Icc 0 T, r.V 0 (s+a.toNNReal) - r.W (s+a.toNNReal) ∈ Ioo 0 (2*π)) →
       ∀ t0 : ℝ≥0, 0 < t0 → (t0 : ℝ) ≤ T →
-        ShadowCovered (radialTip (shiftW r.W s) '' Icc t0 T.toNNReal) := by
+        TipCovered (radialTip (shiftW r.W s) '' Icc t0 T.toNNReal) := by
   set Q := m.prod P with hQ
   set 𝓗s : Filtration ℝ≥0 (Prod.instMeasurableSpace : MeasurableSpace ((ℝ × ℝ) × Ω)) :=
     usualAugmentation (LP.LP4HB.shiftFiltration (startFilt hBm) s) Q with h𝓗s

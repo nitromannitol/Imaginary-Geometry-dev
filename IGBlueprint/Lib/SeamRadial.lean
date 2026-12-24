@@ -20,6 +20,16 @@ def ShadowCovered (K : Set ℂ) : Prop :=
   IsCompact K ∧ ∃ (N : ℕ) (R : ℝ) (F : Fin N → ℂ → ℂ), (∀ i, IsChart K R (F i)) ∧
     (∀ i, shadowSum R (F i) < ⊤) ∧ K ⊆ ⋃ i, F i '' (((↑) : ℝ → ℂ) '' Icc (-R) R)
 
+/-- The part of `K` in every smaller disk keeps its shadow covers under every conformal map of
+the unit disk. -/
+def TipCovered (K : Set ℂ) : Prop :=
+  ∀ H : ℂ → ℂ, DifferentiableOn ℂ H (Metric.ball 0 1) → InjOn H (Metric.ball 0 1) →
+    ∀ ρ : ℝ, ρ < 1 → ShadowCovered (H '' (K ∩ Metric.closedBall 0 ρ))
+
+theorem holderArc_mono {A A' : Set ℂ} (h : HolderArc A) (hs : A' ⊆ A) : HolderArc A' := by
+  obtain ⟨f, M, hf, hfi, hH, hcov, hdis⟩ := h
+  exact ⟨f, M, hf, hfi, hH, hs.trans hcov, hdis.mono_left hs⟩
+
 /-- One path: an arc of the radial tip of a window is the Möbius image of a Hölder arc. -/
 theorem shadowCovered_radialTip {Ω : Type} {p : Prm} {w g : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hc : Continuous (w · ω)) (hε : 0 < p.ε) (hεπ : p.ε < π)
@@ -27,7 +37,7 @@ theorem shadowCovered_radialTip {Ω : Type} {p : Prm} {w g : ℝ≥0 → Ω → 
     (hin : ∀ r ∈ Icc 0 T, Yp p.ε (y0 p w ω) (rp w ω) r ∈ Icc (4*p.ε) (2*π-4*p.ε))
     (hg : ∀ r ∈ Icc 0 T, g r.toNNReal ω ∈ Ioo 0 (2*π))
     (hC : CanonWHolder p (a0F p w g) w g ω) {t0 : ℝ≥0} (ht0 : 0 < t0) (ht0T : (t0 : ℝ) ≤ T) :
-    ShadowCovered (radialTip (fun t => w t ω) '' Icc t0 T.toNNReal) := by
+    TipCovered (radialTip (fun t => w t ω) '' Icc t0 T.toNNReal) := by
   let W : Angle := fun t => w t ω
   let f := rp w ω
   let y := y0 p w ω
@@ -116,10 +126,26 @@ theorem shadowCovered_radialTip {Ω : Type} {p : Prm} {w g : ℝ≥0 → Ω → 
     have h : 0 ≤ (η v).im := hw.trace_mem_Hbar h0 hη hηc (hsub hv)
     show -(A 0) < (η v).im
     linarith
-  have h := charts_of_holderArc (harc (u t0) hut0) (isOpen_lt continuous_const Complex.continuous_im)
-    hGd hGi hAc hAO
+  intro H hH hHi ρ hρ1
+  set m : ℂ → ℂ := mobInv (A 0) (C 0) (cis (θ 0)) with hm
+  set A' : Set ℂ := η '' Icc (u t0) (u T) ∩ m ⁻¹' Metric.closedBall 0 ρ with hA'
+  have hA'c : IsCompact A' := hAc.of_isClosed_subset
+    ((hGd.continuousOn.mono hAO).preimage_isClosed_of_isClosed hAc.isClosed Metric.isClosed_closedBall)
+    inter_subset_left
+  have hOo : IsOpen O := isOpen_lt continuous_const Complex.continuous_im
+  set W' : Set ℂ := O ∩ m ⁻¹' Metric.ball 0 1 with hW'
+  have hW'o : IsOpen W' := hGd.continuousOn.isOpen_inter_preimage hOo Metric.isOpen_ball
+  have hcd' : DifferentiableOn ℂ (H ∘ m) W' :=
+    hH.comp (hGd.mono inter_subset_left) fun z hz => hz.2
+  have hci : InjOn (H ∘ m) W' :=
+    hHi.comp (hGi.mono inter_subset_left) fun z hz => hz.2
+  have hAW : A' ⊆ W' := fun z hz => ⟨hAO hz.1, Metric.closedBall_subset_ball hρ1 hz.2⟩
+  have h := charts_of_holderArc (holderArc_mono (harc (u t0) hut0) (inter_subset_left : A' ⊆ _))
+    hW'o hcd' hci hA'c hAW
+  have e : H '' (radialTip W '' Icc t0 T.toNNReal ∩ Metric.closedBall 0 ρ) = (H ∘ m) '' A' := by
+    rw [himg, image_comp, hA', image_inter_preimage]
   unfold ShadowCovered
-  rw [himg]
+  rw [e]
   exact h
 
 /-- **The radial tip after a deterministic time has shadow covers away from collisions.** For every
@@ -137,7 +163,7 @@ theorem ae_cut_window_shadow {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure
         (wOf r.W s) a ∈ Icc (1/((n : ℝ)+1)) (2*π-1/((n : ℝ)+1))) →
       (∀ a ∈ Icc 0 T, r.V 0 (s+a.toNNReal) - r.W (s+a.toNNReal) ∈ Ioo 0 (2*π)) →
       ∀ t0 : ℝ≥0, 0 < t0 → (t0 : ℝ) ≤ T →
-        ShadowCovered (radialTip (shiftW r.W s) '' Icc t0 T.toNNReal) := by
+        TipCovered (radialTip (shiftW r.W s) '' Icc t0 T.toNNReal) := by
   set 𝓗s := ChartRad.𝓗 q ρ μ x hBm hBc hρ P s with h𝓗s
   let p := prmOf pole k n
   let ws := wS q ρ μ w x B s

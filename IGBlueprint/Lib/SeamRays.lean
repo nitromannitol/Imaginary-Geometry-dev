@@ -27,7 +27,7 @@ def WindowGood (W V : ℝ≥0 → ℝ) : Prop :=
     (∀ a ∈ Icc 0 T, Yp (1/((n : ℝ)+1)/4) ((pole : ℝ) - wOf W 0 0 - 2*π*k)
       (wOf W 0) a ∈ Icc (1/((n : ℝ)+1)) (2*π-1/((n : ℝ)+1))) →
     (∀ a ∈ Icc 0 T, V a.toNNReal - W a.toNNReal ∈ Ioo 0 (2*π)) →
-    ∀ t0 : ℝ≥0, 0 < t0 → (t0 : ℝ) ≤ T → ShadowCovered (radialTip W '' Icc t0 T.toNNReal)
+    ∀ t0 : ℝ≥0, 0 < t0 → (t0 : ℝ) ≤ T → TipCovered (radialTip W '' Icc t0 T.toNNReal)
 
 theorem continuous_inn {a : PlaneRay} (hg : a.generated) (hX : Continuous a.X) (s : ℝ) :
     Continuous (inn a s).W ∧ Continuous ((inn a s).V 0) := by
@@ -137,7 +137,7 @@ theorem ae_ray_window_shadow {q ρ μ : ℝ} (hq : flowing q) (hρ : -2 < ρ) {P
           (wOf (Rp p).W 0) a ∈ Icc (1/((n : ℝ)+1)) (2*π-1/((n : ℝ)+1))) →
         (∀ a ∈ Icc 0 T, (Rp p).V 0 (0+a.toNNReal) - (Rp p).W (0+a.toNNReal) ∈ Ioo 0 (2*π)) →
         ∀ t0 : ℝ≥0, 0 < t0 → (t0 : ℝ) ≤ T →
-          ShadowCovered (radialTip (shiftW (Rp p).W 0) '' Icc t0 T.toNNReal) := by
+          TipCovered (radialTip (shiftW (Rp p).W 0) '' Icc t0 T.toNNReal) := by
       refine ae_all_iff.2 fun pole => ae_all_iff.2 fun k => ae_all_iff.2 fun n => ?_
       exact ae_random_window_shadow (μ := -μ) hm hq hρ hB hBm hBc 0 pole k n
     filter_upwards [h1] with p hp
