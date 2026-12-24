@@ -64,6 +64,7 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
 
 /-- **The gates**: a Borel picture of the trimmed record with uniform bounds. -/
 def TrimGateStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
+  J₀.LabelRoom κ → J₁.LabelRoom κ →
   ∃ (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph),
     (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => W p.1 i p.2) ∧
     (∃ R : Set ((ℝ × ℝ) × Key), MeasurableSet R ∧
@@ -137,9 +138,9 @@ theorem trim_bounded_mono {d : ChordData} {N N' : ℕ} {B B' : ℝ} (h : d.bound
 
 theorem trimAltPicturesF_of_parts {κ : Shape} (hG : TrimGateStmt κ) (hA : TrimAltStmt κ)
     (hT : TrimTipStmt κ) : TrimAltPicturesF κ := by
-  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
   obtain ⟨phys, W, hW, ⟨R₁, hR₁, hOK₁, hc₁⟩, hgb, hgl, hat⟩ :=
-    hG J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
+    hG J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
   obtain ⟨N, B, hB, alt, halt, haltf, ⟨R₂, hR₂, hOK₂, hc₂⟩, hloc, hord, haa⟩ :=
     hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ phys W hat
   have htip := hT J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀

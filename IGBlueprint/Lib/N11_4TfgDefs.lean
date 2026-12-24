@@ -1,11 +1,13 @@
 import IGBlueprint.Lib.N11_4TrimRoot
+import IGBlueprint.Lib.N11_4LabelRoom
 
 /-! # Node 11.4, the middle comparison: the third gate and the cores, corrected text
 
 TEXT CHANGE. `TrimFarGate κ : TrimFirstGates κ → TrimFrames κ` (`N11_4TrimRoot`) cannot be used as typed. The frames compare the two chords along the
 whole corridor, but `TrimFirstAt` describes the alternative chord only at the two gates: it does not say that the two domains agree away from the
 other end, nor what the alternative chord reads between the gates, nor where it aims, nor that the first gates keep away from the other end.
-`FirstAtF` is `TrimFirstAt` with these clauses, and `FirstGatesF κ` is `TrimFirstGates κ` with `FirstAtF`; nothing else is changed.
+`FirstAtF` is `TrimFirstAt` with these clauses, and `FirstGatesF κ` is `TrimFirstGates κ` with `FirstAtF`; nothing else is changed, but that `FirstGatesF` asks the room clause `LabelRoom` of the two junctions
+(`N11_4LabelRoom`): without it the statement is false.
 
 `hull J κ D`: what lies behind the cuts at the end `J`: for a flank with a label all ways from its gate `v` through its tube to the end, for a flank along
 the wall the wall from the cut on, and the levels near the end. The alternative chord may be completed there as one likes.
@@ -89,6 +91,7 @@ structure FirstAtF (alt : (ℝ × ℝ) × Key → ChordData) (phys : (ℝ × ℝ
 
 /-- **`TrimFirstGates` with `FirstAtF`.** The other words are those of `TrimFirstGates`. -/
 def FirstGatesF (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
+  J₀.LabelRoom κ → J₁.LabelRoom κ →
   ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∃ (alt : (ℝ × ℝ) × Key → ChordData)
     (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (g₀ : MidChord → Fin 2 → Gate)
     (g₁ : (ℝ × ℝ) × Key → Fin 2 → Gate),
