@@ -205,7 +205,10 @@ theorem glue (d : LineData p V m P γ h τ) (hh : AEMeasurable h P) :
     ∃ M : Curve × ℂ → Fld V, Measurable M ∧
       (∀ᵐ x ∂P, HarmonicDist (M (recordOf V γ τ x)) (points V \ pts (recordOf V γ τ x))) ∧
       GreenGiven P (readSigma P (recordOf V γ τ)) h (fun x => M (recordOf V γ τ x))
-        (fun x => points V \ pts (recordOf V γ τ x)) := by
+        (fun x => points V \ pts (recordOf V γ τ x)) ∧
+      ∀ᵐ x ∂P, τ x < Ray.endTime V (γ x) (levelOf V (recordOf V γ τ x)) ∧
+        (γ x (levelOf V (recordOf V γ τ x))).grounded p m (τ x) (M (recordOf V γ τ x)) ∧
+        pts (recordOf V γ τ x) = (γ x (levelOf V (recordOf V γ τ x))).trace (τ x) := by
   set H := recordOf V γ τ with hH
   have L (n : ℕ) : LevelSplit p V m P γ h τ n := Classical.choice (levelSplit d n)
   have h0V : (0 : ℂ) ∈ points V := d.proper.2.2.1
@@ -396,7 +399,7 @@ theorem glue (d : LineData p V m P γ h τ) (hh : AEMeasurable h P) :
       rw [hRx, hme]
     rw [htime] at hgr
     exact ⟨hlt, hMx, hMx ▸ hgr, pts_past hw hr hlt.le⟩
-  refine ⟨hHae, hfacts, M, hMm, ?_, ?_, ?_, ?_⟩
+  refine ⟨hHae, hfacts, M, hMm, ?_, ⟨?_, ?_, ?_⟩, hat.mono fun x h => ⟨h.1, h.2.2.1, h.2.2.2⟩⟩
   · filter_upwards [hat, hfacts, hall] with x ⟨hlt, _, hgr, htr⟩ hf ⟨_, _, hx⟩
     have hr := (hx (N (H x))).1
     have hKc : IsCompact ((γ x (N (H x))).trace (τ x)) := htr ▸ hf.1

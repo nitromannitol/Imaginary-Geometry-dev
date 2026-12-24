@@ -198,7 +198,10 @@ theorem zero_split (b : Background) (p : Seed) (θ : ℝ)
     Containment b P h A ∧
     ∃ M : Curve × ℂ → Fld b.U, Measurable M ∧
       SplitMean b P (readSigma P H) h A (fun x => M (H x)) ∧
-      ∀ᵐ x ∂P, offOuter b.U b.m (K x) (M (H x)) := by
+      (∀ᵐ x ∂P, offOuter b.U b.m (K x) (M (H x))) ∧
+      ∀ᵐ x ∂P, ∃ (n : ℕ) (N0 : Fld b.U), τ x < Ray.endTime b.U (γ x) n ∧
+        (γ x n).grounded p (fun w => b.m (w + 0) + θ * p.σ) (τ x) N0 ∧ K x = (γ x n).trace (τ x) ∧
+        M (H x) = shift N0 (-(θ * p.σ)) := by
   intro H K A
   have hV : around b.U 0 = b.U := Lib.N25_6Fin.around_zero _
   obtain ⟨hG, -, hm, hga⟩ | ⟨h1, -⟩ := hb.1
@@ -236,9 +239,15 @@ theorem zero_split (b : Background) (p : Seed) (θ : ℝ)
         funext fun x => funext fun s => (hpast x s).symm
       rw [e]; exact hτ
     · rw [hV] at hlive; exact hlive
-  obtain ⟨hHae, hfacts, M, hMm, hHarm, hGreen⟩ := glue d hh'
+  obtain ⟨hHae, hfacts, M, hMm, hHarm, hGreen, hAt⟩ := glue d hh'
   have hHr : H = recordOf b.U γ τ := funext fun x => hpast x (τ x)
   rw [← hHr] at hHae hfacts hHarm hGreen
+  have hAt' : ∀ᵐ x ∂P, ∃ (n : ℕ) (N0 : Fld b.U), τ x < Ray.endTime b.U (γ x) n ∧
+      (γ x n).grounded p m' (τ x) N0 ∧ K x = (γ x n).trace (τ x) ∧ shift (M (H x)) (-c) = shift N0 (-c) := by
+    filter_upwards [hAt] with x h
+    have e : recordOf b.U γ τ x = H x := (congrFun hHr x).symm
+    rw [e] at h
+    exact ⟨_, M (H x), h.1, h.2.1, h.2.2, rfl⟩
   have hApts (x : Ω) : points (A x) = points b.U \ pts (H x) := points_restOf _ _
   have hAle (x : Ω) : A x ≤ b.U := fun z hz => by
     have h1 : z ∈ points (A x) := hz
@@ -320,7 +329,7 @@ theorem zero_split (b : Background) (p : Seed) (θ : ℝ)
     refine ⟨hx.1, hx.2.1, hx.2.2.1, hx.2.2.2.1, hx.2.2.2.2, ⟨hAle x, fun h1 => absurd h1 hU⟩, ?_⟩
     show points b.U \ points (A x) = pts (H x)
     rw [hApts, diff_diff_cancel_left hx.2.2.2.2]
-  refine ⟨hHae, hfactsA, ?_, Mh, hMhm, hsplit, ?_⟩
+  refine ⟨hHae, hfactsA, ?_, Mh, hMhm, hsplit, ?_, hAt'⟩
   · exact (Lib.N25_3.BothDirections b h hb.1 hl A hAae (hfactsA.mono fun x hx => hx.2.2.2.2.2.1)).1 hlocal
   -- the outer boundary values
   choose f hf using fun j => exists_approx (U := b.U) hG.1 hG.2 (distGen b.U j)
