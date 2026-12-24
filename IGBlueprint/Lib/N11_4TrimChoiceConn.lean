@@ -121,6 +121,7 @@ def OffA (κ : Shape) : Prop := Every κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ ph
 /-- `p` and `q` are joined off the closings. -/
 def OffB (κ : Shape) : Prop := Every κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ _ _ _ x₀ =>
   ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → x.P.trace ⊆ closure half →
+    (J₀.box κ).K.Nonempty →
     (∀ t : Side, J₀.flank κ t = none → ∀ P, J₀.flank κ t.opp = some P →
       Disjoint (farTail J₀ κ (x₀.c t.opp) x₀.D₀ t.opp P).trace t.physicalRay) →
     ∀ (b : Bridge J₀ κ x) (p q : Sph),
@@ -155,7 +156,7 @@ theorem pathStep_of (κ : Shape) (o : SideOrder κ) (h : PastHalf κ) (w : Tails
   exact f J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs (m J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ)
     (o J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ)
     (a J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs (h J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok))
-    (b J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs (h J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok) (w J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ))
+    (b J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs (h J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok) (m J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ) (w J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ))
 
 /-- `ExistsStep` for `.redraw` from the seven statements. -/
 theorem existsStep_redraw (o : SideOrder .redraw) (h : PastHalf .redraw) (w : TailsOffWall .redraw)

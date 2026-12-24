@@ -198,6 +198,183 @@ theorem wall_beyond {J : Junction} {κ : Shape} {t : Side} (hP : J.flank κ t = 
     rw [cl] at sub
     exact (open'.closure_left (isOpen_endNear _ _)).mono_left sub
 
+/-! ### A flank with a label -/
+
+theorem undil (x : ℝ) (w : Sph) : dilation (Real.exp x) (dilation (Real.exp (-x)) w) = w := by
+  induction w using OnePoint.rec with
+  | infty => rfl
+  | coe q =>
+    change (((Real.exp x : ℂ) * ((Real.exp (-x) : ℂ) * q) : ℂ) : Sph) = (q : Sph)
+    rw [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, add_neg_cancel, Real.exp_zero, Complex.ofReal_one, one_mul]
+
+/-- **A labelled flank beyond its cut.**  The cut point is on the middle of the `v` side of the label box, and in
+the coordinates of the label the part beyond it is on a declared central arc or stays `15 L` below. -/
+theorem label_beyond {J : Junction} (hJ : J.OK) {κ : Shape} {t : Side} {P : Piece} (hP : J.flank κ t = some P)
+    {D H : ℝ} {c : Curve} (hc : c.Simple) (hh : halfChord c) (hok : J.flankOK (J.flank κ t) t D H c) :
+    ∃ τ ∈ unitInterval, τ ≠ 0 ∧ (c.cutTo J.e (cutOf J κ t D)).finish = (J.e.outward c).rev.run τ ∧
+      closure (c.trace \ (c.cutTo J.e (cutOf J κ t D)).trace) = (J.e.outward c).rev.run '' Icc 0 τ ∧
+      (c.cutTo J.e (cutOf J κ t D)).finish ∈ dilation (Real.exp (J.e.sign * (D + P.off))) '' vMid P.X.B ∧
+      ∃ m ∈ P.K, ∀ u ∈ Icc 0 τ,
+        dilation (Real.exp (-(J.e.sign * (D + P.off)))) ((J.e.outward c).rev.run u) ∈ m.trace ∨
+        dilation (Real.exp (-(J.e.sign * (D + P.off)))) ((J.e.outward c).rev.run u) ∉ J.e.near (-(15 * J.L)) := by
+  have eZ : cutOf J κ t D = P.X.gate J.e (D + P.off) := by
+    unfold cutOf
+    rw [hP]
+  have Zc : IsClosed (cutOf J κ t D) := isClosed_cutOf (flankBoxes hJ κ) t D
+  have meets := meets_cutOf (J := J) (κ := κ) (t := t) hh hok
+  rw [eZ] at Zc meets ⊢
+  obtain ⟨-, hB, hA, -⟩ := flank_facts hJ hP
+  rw [hP] at hok
+  obtain ⟨huses, hstart⟩ := hok
+  obtain ⟨bs, bt, b0⟩ := back_facts (e := J.e) hc hh
+  set d := D + P.off with hd
+  set a := J.e.outward c with ha
+  set b := a.rev with hb
+  set z := zoomEnd J.e d c with hz
+  set b' := J.e.outward z with hb'
+  set g := dilation (Real.exp (-(J.e.sign * d))) with hg
+  set g' := dilation (Real.exp (J.e.sign * d)) with hg'
+  set Z := P.X.gate J.e d with hZ
+  have inv : ∀ w, g' (g w) = w := undil _
+  have inv' : ∀ w, g (g' w) = w := fun w => by
+    have := undil (-(J.e.sign * d)) w
+    rwa [neg_neg] at this
+  have gc : Continuous g := N17_2Rev.continuous_dilation (Real.exp_pos _)
+  have gc' : Continuous g' := N17_2Rev.continuous_dilation (Real.exp_pos _)
+  have gi' : Function.Injective g' := (N14_2.dilationHomeo (Real.exp_pos _)).injective
+  have e : b' = a.map g := outward_zoom J.e d c
+  have bs' : b'.Simple := outward_simple huses.2.1 J.e
+  have bt' : b'.trace = g '' c.trace := by rw [e, N30_2Trace.trace_map a gc, ha, outward_trace]
+  have b0' : b'.start = g a.start := e ▸ N62_6Fin.start_map' gc.continuousOn
+  set τ := b.firstTime Z with hτ
+  have τ01 : τ ∈ unitInterval := N15_3G1Cut.firstTime_mem b Z
+  have on : b.run τ ∈ Z := run_firstTime_closed Zc (bt ▸ meets)
+  have first : ∀ w ∈ unitInterval, b.run w ∈ Z → τ ≤ w := fun w hw k => by
+    rw [hτ]
+    exact csInf_le ⟨0, by
+      rintro v (rfl | hv)
+      exacts [zero_le_one, hv.1.1]⟩ (Or.inr ⟨hw, k⟩)
+  have h0 : τ ≠ 0 := by
+    intro k
+    have e0 : b.run τ = J.e.turn pole := by
+      rw [k]
+      exact b0
+    obtain ⟨y, hy, ey⟩ := e0 ▸ on
+    have ya : y ∈ P.X.B.area := by
+      obtain ⟨q, hq, rfl⟩ := hy
+      exact ⟨q, hq.1, rfl⟩
+    have yn : y ∈ J.e.near (-J.L) := box_near J.e hB hA (by linarith [hJ.pos]) ya
+    apply finish_not_near J.e (d - J.L)
+    rw [← ey, near_up, show d - J.L - d = -J.L by ring]
+    exact yn
+  have fin : (c.cutTo J.e Z).finish = b.run τ := by
+    show (b.after (b.through Z)).rev.finish = _
+    rw [N14_1.after_through_simple bs Z, rev_finish']
+    exact Lib.N1_1J.part_start _ _ _
+  obtain ⟨T, r0, cc, -, hσv⟩ := N11_3Fin.exists_cut hB b'
+  have hz' := N11_3Fin.run_cont b'
+  have r01 : r0 ∈ unitInterval := ⟨cc.σ_mem.1, cc.σ_mem.2.trans cc.T_mem.2⟩
+  have hf : P.X.B.fromV b' = b'.part r0 1 := by
+    change P.X.B.fromV b' = N11_3Fin.seg b'.run r0 1
+    unfold EndBox.fromV
+    rw [cc.toV]
+    have h := N11_3Fin.seg_after (F := b'.run) hz' N11_3Fin.I0 N11_3Fin.I1 r01
+    rw [← N11_3Fin.seg_run b', show (0 : ℝ) + (1 - 0) * r0 = r0 by ring] at h
+    exact h
+  have ft : (P.X.B.fromV b').trace = b'.run '' Icc r0 1 := by
+    rw [hf]
+    exact N11_4F.part_trace_eq b' r01 N11_3Fin.I1 r01.2
+  have main : ∀ u ∈ Icc 0 τ, g (b.run u) ∈ (P.X.B.fromV b').trace := by
+    intro u hu
+    have u01 : u ∈ unitInterval := ⟨hu.1, hu.2.trans τ01.2⟩
+    have bu : b.run u ∈ c.trace := bt ▸ ⟨u, u01, rfl⟩
+    obtain ⟨s', hs', es⟩ : g (b.run u) ∈ b'.trace := bt' ▸ ⟨_, bu, rfl⟩
+    rw [ft]
+    refine ⟨s', ⟨?_, hs'.2⟩, es⟩
+    by_contra k
+    rw [not_le] at k
+    have qv := hσv (hs'.1.trans_lt k)
+    set C := g' '' (b'.run '' Icc 0 s') with hC
+    have pC : IsPreconnected C := (isPreconnected_Icc.image _
+      ((N1_2.continuousOn_run b').mono (Icc_subset_Icc le_rfl hs'.2))).image _ gc'.continuousOn
+    have sC : C ⊆ b.trace := by
+      rintro _ ⟨_, ⟨v, hv, rfl⟩, rfl⟩
+      obtain ⟨y, hy, ey⟩ : b'.run v ∈ g '' c.trace := bt' ▸ ⟨v, ⟨hv.1, hv.2.trans hs'.2⟩, rfl⟩
+      rw [← ey, inv, bt]
+      exact hy
+    have c1 : b.run 1 ∈ C := by
+      refine ⟨b'.run 0, ⟨0, ⟨le_rfl, hs'.1⟩, rfl⟩, ?_⟩
+      show g' b'.start = b.finish
+      rw [b0', inv]
+      exact (rev_finish' a).symm
+    have cu : b.run u ∈ C := ⟨b'.run s', ⟨s', ⟨hs'.1, le_rfl⟩, rfl⟩, by rw [es, inv]⟩
+    have sub := sub_min bs pC sC u01 N11_3Fin.I1 cu c1
+    obtain ⟨w, hw, ew⟩ : g' (b'.run r0) ∈ b.trace := by
+      obtain ⟨y, hy, ey⟩ : b'.run r0 ∈ g '' c.trace := bt' ▸ ⟨r0, r01, rfl⟩
+      rw [← ey, inv, bt]
+      exact hy
+    have τw : τ ≤ w := first w hw (ew ▸ ⟨_, qv, rfl⟩)
+    have wm : w ∈ uIcc u 1 := by
+      rw [uIcc_of_le u01.2]
+      exact ⟨hu.2.trans τw, hw.2⟩
+    obtain ⟨y, ⟨v, hv, rfl⟩, ey⟩ := sub ⟨w, wm, rfl⟩
+    have vr : v = r0 := bs' ⟨hv.1, hv.2.trans hs'.2⟩ r01 (gi' (ey.trans ew))
+    exact absurd (vr ▸ hv.2) (not_le.2 k)
+  have mid : g (b.run τ) ∈ vMid P.X.B := by
+    have qv : g (b.run τ) ∈ P.X.B.v := by
+      obtain ⟨y, hy, ey⟩ := on
+      rw [← ey]
+      change g (g' y) ∈ P.X.B.v
+      rw [inv']
+      exact hy
+    obtain ⟨s, hs, es⟩ := ft ▸ main τ ⟨τ01.1, le_rfl⟩
+    have pas := huses.2.2.1
+    have sI : s ∈ unitInterval := ⟨r01.1.trans hs.1, hs.2⟩
+    rcases le_or_gt s T with k | k
+    · have qc : g (b.run τ) ∈ (P.X.B.crossing b').trace := by
+        rw [cc.cross]
+        change _ ∈ (b'.part r0 T).trace
+        rw [N11_4F.part_trace_eq b' r01 cc.T_mem cc.σ_mem.2]
+        exact ⟨s, ⟨hs.1, k⟩, es⟩
+      obtain ⟨y1, ⟨hy1, -⟩, e1⟩ := pas.2.1.2.2.2.1 qc
+      obtain ⟨y0, ⟨hy0, r0⟩, e0⟩ := qv
+      have : y1 = y0 := hB.2.1 hy1.1 hy0 (e1.trans e0.symm)
+      exact ⟨y0, ⟨hy0, r0, this ▸ hy1.2.le⟩, e0⟩
+    · have qw : g (b.run τ) ∈ (P.X.B.fromW b').trace := by
+        rw [cc.fromW]
+        change _ ∈ (b'.part T 1).trace
+        rw [N11_4F.part_trace_eq b' cc.T_mem N11_3Fin.I1 cc.T_mem.2]
+        exact ⟨s, ⟨k.le, hs.2⟩, es⟩
+      exact absurd qv (disjoint_left.1 pas.2.2.2 qw)
+  refine ⟨τ, τ01, h0, fin, beyond_eq hc τ01 h0 rfl bs bt, ⟨_, mid, by rw [fin, inv]⟩, ?_⟩
+  obtain ⟨t1, ht1, hm, -, haft⟩ := hstart
+  refine ⟨_, hm, fun u hu => ?_⟩
+  change g (b.run u) ∈ ((P.X.B.fromV b').part 0 t1).trace ∨ g (b.run u) ∉ J.e.near (-(15 * J.L))
+  obtain ⟨v, hv, ev⟩ := main u hu
+  change (P.X.B.fromV b').run v = g (b.run u) at ev
+  rcases le_or_gt v t1 with k | k
+  · left
+    rw [N11_4F.part_trace_eq _ N11_3Fin.I0 ht1 ht1.1]
+    exact ⟨v, ⟨hv.1, k⟩, ev⟩
+  · right
+    exact ev ▸ haft v ⟨k.le, hv.2⟩
+
+/-- A labelled flank beyond its cut does not come within `5 L` above the gate. -/
+theorem label_far {J : Junction} (hJ : J.OK) {κ : Shape} {t : Side} {P : Piece} (hP : J.flank κ t = some P)
+    {D H : ℝ} {c : Curve} (hc : c.Simple) (hh : halfChord c) (hok : J.flankOK (J.flank κ t) t D H c) :
+    Disjoint (closure (c.trace \ (c.cutTo J.e (cutOf J κ t D)).trace)) (J.e.near (D + P.off + 5 * J.L)) := by
+  obtain ⟨τ, -, -, -, ebey, -, m, hm, cen⟩ := label_beyond hJ hP hc hh hok
+  obtain ⟨-, -, -, hK⟩ := flank_facts hJ hP
+  rw [ebey, disjoint_left]
+  rintro _ ⟨u, hu, rfl⟩ deep
+  have deep' : dilation (Real.exp (-(J.e.sign * (D + P.off)))) ((J.e.outward c).rev.run u) ∈
+      J.e.near (5 * J.L) := by
+    rw [near_dil, add_comm]
+    exact deep
+  rcases cen u hu with k | k
+  · exact disjoint_left.1 (hK m hm).1 k (subset_closure deep')
+  · exact k (near_mono J.e (by linarith [hJ.pos]) deep')
+
 end Choice
 
 end IGBlueprint.Lib.N11_4
