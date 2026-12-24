@@ -375,6 +375,245 @@ theorem label_far {J : Junction} (hJ : J.OK) {κ : Shape} {t : Side} {P : Piece}
   · exact disjoint_left.1 (hK m hm).1 k (subset_closure deep')
   · exact k (near_mono J.e (by linarith [hJ.pos]) deep')
 
+theorem start_near (e : End) (d : ℝ) : e.turn (pt 0) ∈ e.near d := by
+  cases e
+  · have t : End.turn .bottom (pt 0) = pt 0 := by
+      unfold End.turn
+      rw [if_pos rfl]
+      rfl
+    rw [t, near_zero]
+  · have t : End.turn .top (pt 0) = pole := by
+      unfold End.turn
+      rw [if_neg (by decide)]
+      exact exchange_zero'
+    rw [t, near_pole]
+
+theorem level_near (e : End) {d d' : ℝ} (h : d' < d) {z : Sph} (hz : z ∈ extendedLevel e d) : z ∈ e.near d' := by
+  change z ∈ atLevel (e.sign * d) at hz
+  have s2 : e.sign * e.sign = 1 := by cases e <;> simp [End.sign]
+  induction z using OnePoint.rec with
+  | infty => exact absurd (Or.inl rfl : high (e.sign * d) OnePoint.infty) hz.1
+  | coe w =>
+    have w0 : w ≠ 0 := fun k => hz.2 (Or.inl (by rw [k]; rfl))
+    have hl : Real.log ‖w‖ = e.sign * d := by
+      have ne1 : (w : Sph) ≠ pole := OnePoint.coe_ne_infty w
+      have ne0 : (w : Sph) ≠ pt 0 := fun k => w0 (OnePoint.coe_injective k)
+      have l1 : ¬ e.sign * d < level (w : Sph) := fun k => hz.1 (Or.inr ⟨ne0, k⟩)
+      have l2 : ¬ level (w : Sph) < e.sign * d := fun k => hz.2 (Or.inr ⟨ne1, k⟩)
+      exact le_antisymm (not_lt.1 l1) (not_lt.1 l2)
+    rw [near_coe e d' w0, hl, ← mul_assoc, s2, one_mul]
+    exact h
+
+/-! ### Both kinds of flank -/
+
+theorem beyond_facts {J : Junction} (hJ : J.OK) {κ : Shape} {t : Side} {D H : ℝ} {c : Curve}
+    (hc : c.Simple) (hh : halfChord c) (hok : J.flankOK (J.flank κ t) t D H c) :
+    ∃ τ ∈ unitInterval, τ ≠ 0 ∧ (c.cutTo J.e (cutOf J κ t D)).finish = (J.e.outward c).rev.run τ ∧
+      closure (c.trace \ (c.cutTo J.e (cutOf J κ t D)).trace) = (J.e.outward c).rev.run '' Icc 0 τ := by
+  cases hP : J.flank κ t with
+  | none =>
+    obtain ⟨τ, h1, h2, h3, h4, -⟩ := wall_beyond (D := D) hP hc hh
+    exact ⟨τ, h1, h2, h3, h4⟩
+  | some P =>
+    obtain ⟨τ, h1, h2, h3, h4, -⟩ := label_beyond hJ hP hc hh hok
+    exact ⟨τ, h1, h2, h3, h4⟩
+
+/-! ### The ray of a wall -/
+
+theorem ray_level (s : Side) {h : ℝ} {z : Sph} (hz : z ∈ closure s.physicalRay) (zl : z ∈ atLevel h) :
+    z = (((s.sign * Real.exp h : ℝ) : ℂ) : Sph) := by
+  set A : Set ℂ := {w | w.im = 0 ∧ 0 ≤ s.sign * w.re} with hA
+  have Ac : IsClosed A :=
+    (isClosed_eq Complex.continuous_im continuous_const).inter
+      (isClosed_le continuous_const (continuous_const.mul Complex.continuous_re))
+  have cl : IsClosed (insert (OnePoint.infty : Sph) ((fun w : ℂ => (w : Sph)) '' A)) := by
+    rw [OnePoint.isClosed_iff_of_mem (mem_insert _ _)]
+    have e : ((↑) : ℂ → OnePoint ℂ) ⁻¹' insert OnePoint.infty ((fun w : ℂ => (w : Sph)) '' A) = A := by
+      ext w
+      constructor
+      · rintro (k | ⟨v, hv, k⟩)
+        · exact absurd k (OnePoint.coe_ne_infty w)
+        · exact OnePoint.coe_injective k ▸ hv
+      · exact fun k => Or.inr ⟨w, k, rfl⟩
+    rw [e]
+    exact Ac
+  have sub : s.physicalRay ⊆ insert (OnePoint.infty : Sph) ((fun w : ℂ => (w : Sph)) '' A) := by
+    rintro _ ⟨u, hu, rfl⟩
+    exact Or.inr ⟨(u : ℂ), ⟨Complex.ofReal_im u, by rw [Complex.ofReal_re]; exact le_of_lt hu⟩, rfl⟩
+  rcases closure_minimal sub cl hz with k | ⟨w, ⟨wi, wr⟩, rfl⟩
+  · exact absurd (Or.inl k : high h z) zl.1
+  have w0 : w ≠ 0 := fun k => zl.2 (Or.inl (by rw [k]; rfl))
+  have hl : Real.log ‖w‖ = h := by
+    have ne1 : (w : Sph) ≠ pole := OnePoint.coe_ne_infty w
+    have ne0 : (w : Sph) ≠ pt 0 := fun k => w0 (OnePoint.coe_injective k)
+    have l1 : ¬ h < level (w : Sph) := fun k => zl.1 (Or.inr ⟨ne0, k⟩)
+    have l2 : ¬ level (w : Sph) < h := fun k => zl.2 (Or.inr ⟨ne1, k⟩)
+    exact le_antisymm (not_lt.1 l1) (not_lt.1 l2)
+  have nw : ‖w‖ = Real.exp h := by rw [← hl, Real.exp_log (norm_pos_iff.2 w0)]
+  have we : w = (w.re : ℂ) := Complex.ext (by simp) (by simp [wi])
+  have nr : ‖w‖ = |w.re| := by
+    conv_lhs => rw [we]
+    rw [Complex.norm_real, Real.norm_eq_abs]
+  have ss : s.sign = 1 ∨ s.sign = -1 := by cases s <;> simp [Side.sign]
+  have re : w.re = s.sign * Real.exp h := by
+    rw [← nw, nr]
+    rcases ss with k | k <;> rw [k] at wr ⊢
+    · rw [one_mul, abs_of_nonneg (by linarith)]
+    · rw [abs_of_nonpos (by linarith)]
+      ring
+  show (w : Sph) = _
+  rw [we, re]
+
+/-- A flank without a label stays deep until it meets the level of the cut. -/
+theorem wall_first {J : Junction} (hJ : J.OK) {κ : Shape} {t : Side} (hP : J.flank κ t = none) {D : ℝ}
+    {c : Curve} (hc : c.Simple) (hh : halfChord c)
+    (hok : J.flankOK (J.flank κ t) t D (D + (J.box κ).off) c) {s0 s1 : ℝ} (h0 : s0 ∈ unitInterval)
+    (h1 : s1 ∈ unitInterval) (h : s1 < s0) (on : (J.e.outward c).run s0 ∈ extendedLevel J.e (J.deep D)) :
+    (J.e.outward c).run s1 ∈ J.e.near (J.deep D) := by
+  rw [hP] at hok
+  replace hok : c.trace ∩ J.e.near (D + (J.box κ).off - 20 * J.L) ⊆ closure t.physicalRay := hok
+  set a := J.e.outward c with ha
+  have as' : a.Simple := outward_simple hc J.e
+  have deeper : D + (J.box κ).off - 20 * J.L < J.deep D := by
+    have := ((off_bounds hJ κ).2.1 D).2
+    linarith [hJ.pos]
+  have inray : ∀ s ∈ unitInterval, a.run s ∈ extendedLevel J.e (J.deep D) →
+      a.run s = (((t.sign * Real.exp (J.e.sign * J.deep D) : ℝ) : ℂ) : Sph) := by
+    intro s hs k
+    refine ray_level t (hok ⟨?_, level_near J.e deeper k⟩) k
+    rw [← outward_trace J.e c]
+    exact ⟨s, hs, rfl⟩
+  by_contra k
+  obtain ⟨e', he⟩ : ∃ e' : End, e' ≠ J.e := by
+    cases J.e
+    · exact ⟨.top, by decide⟩
+    · exact ⟨.bottom, by decide⟩
+  obtain ⟨s2, hs2, on2⟩ : ∃ s2 ∈ Icc 0 s1, a.run s2 ∈ extendedLevel J.e (J.deep D) := by
+    by_contra none
+    push Not at none
+    have pre : IsPreconnected (a.run '' Icc 0 s1) :=
+      isPreconnected_Icc.image _ ((N1_2.continuousOn_run a).mono (Icc_subset_Icc le_rfl h1.2))
+    have dj : Disjoint (J.e.near (J.deep D)) (e'.near (-J.deep D)) := (near_opp he (by simp)).symm
+    have sub : a.run '' Icc 0 s1 ⊆ J.e.near (J.deep D) ∪ e'.near (-J.deep D) := by
+      rintro _ ⟨u, hu, rfl⟩
+      exact near_or_near he (none u hu)
+    have start : a.run 0 ∈ J.e.near (J.deep D) := by
+      have e0 : a.run 0 = J.e.turn (pt 0) := (outward_ends J.e hh).1
+      rw [e0]
+      exact start_near J.e _
+    have := pre.subset_left_of_subset_union (isOpen_endNear _ _) (isOpen_endNear _ _) dj sub
+      ⟨_, ⟨0, ⟨le_rfl, h1.1⟩, rfl⟩, start⟩
+    exact k (this ⟨s1, ⟨h1.1, le_rfl⟩, rfl⟩)
+  have s2I : s2 ∈ unitInterval := ⟨hs2.1, hs2.2.trans h1.2⟩
+  have : s2 = s0 := as' s2I h0 ((inray s2 s2I on2).trans (inray s0 h0 on).symm)
+  linarith [hs2.2]
+
+/-! ### The trimmed flanks -/
+
+/-- **A trimmed flank lies on the part of the flank beyond its cut at the first end.** -/
+theorem trim_beyond {J₀ J₁ : Junction} (E : MidChord.Ends J₀ J₁) {κ : Shape} (a₀ : J₀.allows κ) (a₁ : J₁.allows κ)
+    {r₀ r₁ : Side → ℝ} {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ} {x : MidChord} (ok : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀)
+    (hs : HalfFlanks x) (t : Side) : ((trim J₀ J₁ κ x).2.1 t).trace ⊆ beyond J₀ κ x t := by
+  have f0 := flankAt₀ ok hs t
+  have f1 := flankAt₁ ok hs t
+  have c0 := cut_mem E.ok₀ a₀ f0
+  have c1 := cut_mem E.ok₁ a₁ f1
+  obtain ⟨τ, τ01, -, fin, ebey⟩ := beyond_facts E.ok₀ f0.simple f0.chord f0.ok
+  obtain ⟨i, hi, j, hj, ei, ej, tb⟩ := between_trace (x.c t) c0.2 c1.2
+  rw [trim_eq E a₀ a₁ ok hs t, tb]
+  set c := x.c t with hc
+  set a := J₀.e.outward c with ha
+  set b := a.rev with hb
+  have as' : a.Simple := outward_simple f0.simple J₀.e
+  have at' : a.trace = c.trace := outward_trace J₀.e c
+  have eC : beyond J₀ κ x t = b.run '' Icc 0 τ := ebey
+  have pC : IsPreconnected (beyond J₀ κ x t) := by
+    rw [eC]
+    exact isPreconnected_Icc.image _ ((N1_2.continuousOn_run b).mono (Icc_subset_Icc le_rfl τ01.2))
+  have sC : beyond J₀ κ x t ⊆ c.trace := by
+    rw [eC]
+    rintro _ ⟨u, hu, rfl⟩
+    have : b.run u ∈ b.trace := ⟨u, ⟨hu.1, hu.2.trans τ01.2⟩, rfl⟩
+    rwa [hb, N14_1.trace_rev_eq, at'] at this
+  have p0 : (c.cutTo J₀.e (cutOf J₀ κ t x.D₀)).finish ∈ beyond J₀ κ x t := by
+    rw [eC, fin]
+    exact ⟨τ, ⟨τ01.1, le_rfl⟩, rfl⟩
+  have far : a.run 1 ∈ beyond J₀ κ x t := by
+    rw [eC]
+    exact ⟨0, ⟨le_rfl, τ01.1⟩, Lib.N1_1J.part_start _ 1 0⟩
+  have p1 : (c.cutTo J₁.e (cutOf J₁ κ t x.D₁)).finish ∈ beyond J₀ κ x t := by
+    obtain ⟨s0, h0, e0⟩ : (c.cutTo J₀.e (cutOf J₀ κ t x.D₀)).finish ∈ a.trace := at'.symm ▸ c0.2
+    obtain ⟨s1, h1, e1⟩ : (c.cutTo J₁.e (cutOf J₁ κ t x.D₁)).finish ∈ a.trace := at'.symm ▸ c1.2
+    have sub := sub_min as' pC (at'.symm ▸ sC) h0 N11_3Fin.I1 (e0 ▸ p0) far
+    rcases le_or_gt s0 s1 with k | k
+    · exact e1 ▸ sub ⟨s1, by rw [uIcc_of_le h0.2]; exact ⟨k, h1.2⟩, rfl⟩
+    exfalso
+    have ne : J₁.e ≠ J₀.e := E.other.symm
+    have L := E.scale
+    have pos := E.ok₀.pos
+    have ap := ok.apart
+    unfold MidChord.height₀ MidChord.height₁ at ap
+    have o0 := off_bounds E.ok₀ κ
+    have o1 := off_bounds E.ok₁ κ
+    cases hP : J₀.flank κ t with
+    | none =>
+      have on : a.run s0 ∈ extendedLevel J₀.e (J₀.deep x.D₀) := by
+        have h := c0.1
+        have eZ : cutOf J₀ κ t x.D₀ = extendedLevel J₀.e (J₀.deep x.D₀) := by
+          unfold cutOf
+          rw [hP]
+        rw [e0]
+        exact eZ ▸ h
+      have deep := wall_first E.ok₀ hP f0.simple f0.chord f0.ok h0 h1 k on
+      rw [e1] at deep
+      have d0 := (o0.2.1 x.D₀).2
+      have d1 := (o1.2.1 x.D₁).2
+      have b0 := o0.1.2
+      have b1 := o1.1.2
+      cases hQ : J₁.flank κ t with
+      | none =>
+        have mp : (c.cutTo J₁.e (cutOf J₁ κ t x.D₁)).finish ∈ extendedLevel J₁.e (J₁.deep x.D₁) := by
+          have h := c1.1
+          have eZ : cutOf J₁ κ t x.D₁ = extendedLevel J₁.e (J₁.deep x.D₁) := by
+            unfold cutOf
+            rw [hQ]
+          exact eZ ▸ h
+        have opp : J₀.e.sign = -J₁.e.sign := by
+          have := E.other
+          cases h0 : J₀.e <;> cases h1 : J₁.e <;> simp_all [End.sign]
+        refine level_not_near J₀.e mp (d' := -J₁.deep x.D₁) ?_ ?_ deep
+        · have s2 : J₁.e.sign * J₁.e.sign = 1 := by cases J₁.e <;> simp [End.sign]
+          rw [opp, neg_mul, ← mul_assoc, s2, one_mul]
+        · linarith
+      | some Q =>
+        have mp : (c.cutTo J₁.e (cutOf J₁ κ t x.D₁)).finish ∈ Q.X.gate J₁.e (x.D₁ + Q.off) := by
+          have h := c1.1
+          have eZ : cutOf J₁ κ t x.D₁ = Q.X.gate J₁.e (x.D₁ + Q.off) := by
+            unfold cutOf
+            rw [hQ]
+          exact eZ ▸ h
+        have q0 := ((o1.2.2 t Q hQ).1).1
+        have m1 := o1.2.1 x.D₁
+        have near1 := gate_near E.ok₁ hQ _ mp
+        refine disjoint_left.1 (near_opp ne (a := J₀.deep x.D₀) (b := x.D₁ + Q.off - 6 * J₁.L) ?_) near1 deep
+        have m0 := (o0.2.1 x.D₀).1
+        have b0' := o0.1.1
+        have b1' := o1.1.1
+        linarith
+    | some P =>
+      have far1 := other_far E a₀ a₁ ok hs t hP
+      rw [← hc, ← e1] at far1
+      have late := flank_late E.ok₀ hP f0.simple f0.chord f0.ok h1 h0 k.le far1
+      apply late
+      have h := c0.1
+      have eZ : cutOf J₀ κ t x.D₀ = P.X.gate J₀.e (x.D₀ + P.off) := by
+        unfold cutOf
+        rw [hP]
+      change a.run s0 ∈ _
+      rw [e0]
+      exact gate_near E.ok₀ hP _ (eZ ▸ h)
+  exact sub_min f0.simple pC sC hi hj (ei ▸ p0) (ej ▸ p1)
+
 end Choice
 
 end IGBlueprint.Lib.N11_4
