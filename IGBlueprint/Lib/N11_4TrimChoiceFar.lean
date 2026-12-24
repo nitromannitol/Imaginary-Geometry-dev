@@ -614,6 +614,86 @@ theorem trim_beyond {J₀ J₁ : Junction} (E : MidChord.Ends J₀ J₁) {κ : S
       exact gate_near E.ok₀ hP _ (eZ ▸ h)
   exact sub_min f0.simple pC sC hi hj (ei ▸ p0) (ej ▸ p1)
 
+/-! ### The start of the path -/
+
+theorem dil_add (a b : ℝ) (w : Sph) :
+    dilation (Real.exp a) (dilation (Real.exp b) w) = dilation (Real.exp (a + b)) w := by
+  induction w using OnePoint.rec with
+  | infty => rfl
+  | coe q =>
+    change (((Real.exp a : ℂ) * ((Real.exp b : ℂ) * q) : ℂ) : Sph) = (((Real.exp (a + b) : ℂ) * q : ℂ) : Sph)
+    rw [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add]
+
+/-- **The middle of the `v` side of the middle box is off both flanks beyond their cuts.**  A flank along the wall
+is deep nowhere off the wall ray, and a labelled flank is on an arc which keeps off the middle box
+(`Central.mixed`). -/
+theorem start_beyond {J : Junction} (hJ : J.OK) (t : Side) {D : ℝ} {c : Curve} (hc : c.Simple) (hh : halfChord c)
+    (hok : J.flankOK (J.flank .redraw t) t D (D + (J.box .redraw).off) c) (hK : (J.box .redraw).K.Nonempty)
+    {w : Sph} (hw : w ∈ vMid (J.box .redraw).F.box)
+    (hq : dilation (Real.exp (J.e.sign * (D + (J.box .redraw).off))) w ∈ half) :
+    dilation (Real.exp (J.e.sign * (D + (J.box .redraw).off))) w ∉
+      closure (c.trace \ (c.cutTo J.e (cutOf J .redraw t D)).trace) := by
+  obtain ⟨-, -, eB, -, hA, -⟩ := box_facts hJ (κ := .redraw) trivial
+  have hB : (J.box .redraw).X.B.valid := eB ▸ (box_valid hJ (κ := .redraw) trivial).1
+  have wa : w ∈ (J.box .redraw).X.B.area := by
+    rw [eB] at hw
+    obtain ⟨z, hz, rfl⟩ := hw
+    exact ⟨z, hz.1, rfl⟩
+  have pos := hJ.pos
+  have deep : w ∈ J.e.near (-J.L) := box_near J.e hB hA (by linarith) wa
+  set H := D + (J.box .redraw).off with hH
+  set q₀ := dilation (Real.exp (J.e.sign * H)) w with hq₀
+  intro mem
+  cases hP : J.flank .redraw t with
+  | none =>
+    obtain ⟨τ, τ01, -, -, ebey, -⟩ := wall_beyond (D := D) hP hc hh
+    have qc : q₀ ∈ c.trace := by
+      rw [ebey] at mem
+      obtain ⟨u, hu, e⟩ := mem
+      have : (J.e.outward c).rev.run u ∈ (J.e.outward c).rev.trace := ⟨u, ⟨hu.1, hu.2.trans τ01.2⟩, rfl⟩
+      rw [N14_1.trace_rev_eq, outward_trace] at this
+      exact e ▸ this
+    have qn : q₀ ∈ J.e.near (H - 20 * J.L) := by
+      rw [hq₀, near_up]
+      exact near_mono J.e (by linarith) deep
+    rw [hP] at hok
+    exact not_half_closure_ray t hq (hok ⟨qc, qn⟩)
+  | some P =>
+    have wall : J.e.wallValue (J.p.wall t) ≠ 0 ∧ P = J.edgePiece t := by
+      simp only [Junction.flank] at hP
+      split at hP
+      · exact ⟨by assumption, (Option.some.inj hP).symm⟩
+      · exact absurd hP (by simp)
+    obtain ⟨hwall, rfl⟩ := wall
+    obtain ⟨τ, -, -, -, ebey, -, y, hy, far⟩ := label_beyond (D := D) (H := H) hJ hP hc hh hok
+    rw [ebey] at mem
+    obtain ⟨u, hu, e⟩ := mem
+    set m : ℝ := (J.a : ℝ) * J.L - ((max J.a J.b : ℕ) : ℝ) * J.L with hm
+    have eg : dilation (Real.exp (-(J.e.sign * (D + (J.edgePiece t).off)))) q₀
+        = dilation (Real.exp (J.e.sign * m)) w := by
+      rw [hq₀, dil_add]
+      congr 2
+      change -(J.e.sign * (D + ((max J.a J.b : ℕ) : ℝ) * J.L)) + J.e.sign * (D + (J.a : ℝ) * J.L)
+        = J.e.sign * m
+      rw [hm]
+      ring
+    have k := far u hu
+    rw [e, eg] at k
+    rcases k with k | k
+    · obtain ⟨x, hx⟩ := hK
+      have mixed := (hJ.central.mixed J.i J.h J.j J.a J.b hJ.fits t hwall x hx y hy).2.2.2.2.2
+      refine disjoint_left.1 mixed k ⟨w, ?_, rfl⟩
+      exact wa
+    · apply k
+      rw [near_up]
+      refine near_mono J.e ?_ deep
+      have h0 : (0 : ℝ) ≤ (J.a : ℝ) * J.L := mul_nonneg (Nat.cast_nonneg _) pos.le
+      have h1 : ((max J.a J.b : ℕ) : ℝ) * J.L ≤ 1 * J.L := by
+        refine mul_le_mul_of_nonneg_right ?_ pos.le
+        exact_mod_cast max_le hJ.small.1 hJ.small.2.1
+      rw [hm]
+      linarith
+
 end Choice
 
 end IGBlueprint.Lib.N11_4
