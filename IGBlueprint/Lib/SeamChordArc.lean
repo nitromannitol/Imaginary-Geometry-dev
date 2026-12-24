@@ -11,6 +11,8 @@ import QuantumZipper.Proofs.Loewner.CaraR8
 import QuantumZipper.Proofs.Loewner.ReverseHolo
 import QuantumZipper.Proofs.Zipper.UnzipInvariance
 import QuantumZipper.Proofs.Thm14.FromThm13
+import QuantumZipper.Proofs.RS.TraceShift
+import IGBlueprint.Lib.ChartGirs
 
 open Set Filter MeasureTheory ProbabilityTheory QuantumZipper QuantumZipper.JS 
 open scoped NNReal
@@ -20,24 +22,24 @@ namespace IGBlueprint.SeamCharts
 /-- `A` is carried by a boundary interval of a Hölder conformal map of the upper half-plane whose
 image it avoids. -/
 def HolderArc (A : Set ℂ) : Prop :=
-  ∃ (f : ℂ → ℂ) (M : ℝ), DifferentiableOn ℂ f H ∧ InjOn f H ∧
+  ∃ (f : ℂ → ℂ) (M : ℝ), DifferentiableOn ℂ f QuantumZipper.H ∧ InjOn f QuantumZipper.H ∧
     (∀ N : ℝ, 0 < N → IsHolderOn f (Icc (-N) N ×ℂ Icc 0 N)) ∧
-    A ⊆ f '' (((↑) : ℝ → ℂ) '' Icc (-M) M) ∧ Disjoint A (f '' H)
+    A ⊆ f '' (((↑) : ℝ → ℂ) '' Icc (-M) M) ∧ Disjoint A (f '' QuantumZipper.H)
 
 /-- One time of the forward flow: the arcs of the chord up to time `t` are Hölder arcs, as soon as
 the reverse map of the time-reversed driver is Hölder. -/
 theorem holderArc_of_simple {W V : ℝ → ℝ} {η : ℝ → ℂ} {t : ℝ} (ht : 0 < t)
     (hW : Continuous W) (hW0 : W 0 = 0) (hV : Continuous V) (hV0 : V 0 = 0)
     (hη : IsSimpleChord η) (hull : fwdHull W t = η '' Ioc 0 t)
-    (hrev : ∀ w ∈ H, fwdMapInv W t w = revMap V t w)
+    (hrev : ∀ w ∈ QuantumZipper.H, fwdMapInv W t w = revMap V t w)
     (hhol : ∀ F : ℂ → ℂ, Blueprint.IsCaratheodoryRevExt V t F → ∀ R : ℝ, 0 < R →
       IsHolderOn F (Icc (-R) R ×ℂ Icc 0 R))
     {a b : ℝ} (ha : 0 < a) (hb : b ≤ t) : HolderArc (η '' Icc a b) := by
   obtain ⟨hη0, hηc, hηi, hηH, -⟩ := hη
-  have himg : revMap V t '' H = H \ fwdHull W t := by
+  have himg : revMap V t '' QuantumZipper.H = QuantumZipper.H \ fwdHull W t := by
     rw [← RS.image_fwdMapInv_H hW hW0 ht.le]
     exact image_congr fun w hw => (hrev w hw).symm
-  have harcH : η '' Ioc 0 t ⊆ H := by
+  have harcH : η '' Ioc 0 t ⊆ QuantumZipper.H := by
     rintro _ ⟨s, hs, rfl⟩
     exact hηH s hs.1
   have hrh : revHull V t = η '' Ioc 0 t := by
@@ -64,17 +66,17 @@ theorem holderArc_of_simple {W V : ℝ → ℝ} {η : ℝ → ℂ} {t : ℝ} (ht
   obtain ⟨F, hF⟩ := CaraR.revMapCaratheodory V hV hV0 t ht hK
   have hF' := hF
   obtain ⟨hFeq, -, hFsurj, -, -, hFreal, -⟩ := hF'
-  have hFimg : F '' H = H \ fwdHull W t := by rw [← himg]; exact image_congr hFeq
+  have hFimg : F '' QuantumZipper.H = QuantumZipper.H \ fwdHull W t := by rw [← himg]; exact image_congr hFeq
   have hsub : η '' Icc a b ⊆ fwdHull W t := by
     rw [hull]
     exact image_mono fun s hs => ⟨ha.trans_le hs.1, hs.2.trans hb⟩
-  have hdis : Disjoint (η '' Icc a b) (F '' H) := by
+  have hdis : Disjoint (η '' Icc a b) (F '' QuantumZipper.H) := by
     rw [hFimg]
     exact disjoint_sdiff_right.mono_left hsub
   refine ⟨F, max |zeroMinus V t| |zeroPlus V t|, (differentiableOn_revMap V hV ht.le).congr hFeq,
     (injOn_revMap V hV ht.le).congr hFeq.symm, hhol F hF, ?_, hdis⟩
   rintro _ ⟨s, hs, rfl⟩
-  have hsH : η s ∈ H := hηH s (ha.trans_le hs.1)
+  have hsH : η s ∈ QuantumZipper.H := hηH s (ha.trans_le hs.1)
   obtain ⟨x, hx, hFx⟩ := hFsurj (show η s ∈ Hbar from le_of_lt (α := ℝ) hsH)
   have hx0 : x.im = 0 := by
     refine le_antisymm (le_of_not_gt fun h => ?_) hx
@@ -137,12 +139,45 @@ theorem ae_holderArc_sle {κ : ℝ} (hκ : 0 < κ) (hκ4 : κ < 4) {Ω : Type} [
     have h2 : ((m : ℝ) + 1).toNNReal = τ := by rw [← hτr, Real.toNNReal_coe]
     simp only [hVdef, drive, Thm14FromThm13.revBM, h1, h2, min_eq_left hle, max_eq_right hle]
     ring
-  have hrev : ∀ w ∈ H, fwdMapInv (drive κ B ω) ((m : ℝ) + 1) w = revMap V ((m : ℝ) + 1) w := by
+  have hrev : ∀ w ∈ QuantumZipper.H, fwdMapInv (drive κ B ω) ((m : ℝ) + 1) w = revMap V ((m : ℝ) + 1) w := by
     intro w hw
     rw [UnzipInvariance.fwdMapInv_eq_revMap_timeRev _ hW hW0 ht.le hw]
     exact ReverseFlow.revMap_congr_drive w heq
   exact holderArc_of_simple ht hW hW0 hV hV0 hrs.1 (hrs.2 _ ht.le) hrev (hω m) ha
     (by linarith)
+
+/-- **Hölder arcs under a bounded drift.** A Brownian motion with a bounded continuous adapted
+drift has, almost surely, Hölder arcs: for every driver which agrees with it up to the time
+`cap`, the arcs of the trace between two positive times up to `cap` are Hölder arcs. -/
+theorem ae_holderArc_of_drift {κ : ℝ} (hκ : 0 < κ) (hκ4 : κ < 4) {Ω : Type}
+    {mΩ : MeasurableSpace Ω} {𝓗 : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsProbabilityMeasure P]
+    {β : ℝ≥0 → Ω → ℝ} (hβ : InteractingSLE.IsFilteredBrownianReal 𝓗 β P)
+    (hβc : ∀ ω, Continuous (β · ω)) {Y : ℝ≥0 → Ω → ℝ} (hYm : ∀ t, Measurable[𝓗 t] (Y t))
+    (hYc : ∀ ω, Continuous (Y · ω)) {F : ℝ → ℝ} (hF : Continuous F) {M : ℝ} (hFb : ∀ y, |F y| ≤ M)
+    (cap : ℝ≥0) :
+    ∀ᵐ ω ∂P, ∀ W : ℝ → ℝ, Continuous W → W 0 = 0 →
+      EqOn W (fun s => Real.sqrt κ * (β s.toNNReal ω + ∫ r in (0 : ℝ)..s, F (Y r.toNNReal ω)))
+        (Icc 0 cap) →
+      ∀ a b : ℝ, 0 < a → b ≤ cap → HolderArc (trace W '' Icc a b) := by
+  obtain ⟨Q, hQ, βt, hβt, hβtc, heq⟩ :=
+    IGBlueprint.Lib.ChartGirs.exists_girsanov hβ hβc hYm hYc hF hFb cap
+  have := hQ.isProb
+  have h := ae_holderArc_sle hκ hκ4 Q βt hβt.1
+  have h0 : ∀ᵐ ω ∂Q, βt 0 ω = 0 := hβt.1.toIsPreBrownianReal.eval_zero_ae_eq_zero
+  filter_upwards [hQ.ac'.ae_le (h.and h0)] with ω hω
+  intro W hW hW0 hEq a b ha hb
+  have hW' : Continuous (drive κ βt ω) :=
+    continuous_const.mul ((hβtc ω).comp continuous_real_toNNReal)
+  have hW'0 : drive κ βt ω 0 = 0 := by simp [drive, hω.2]
+  have hEq' : EqOn W (drive κ βt ω) (Icc 0 cap) := by
+    intro s hs
+    have hs' : s.toNNReal ≤ cap := Real.toNNReal_le_iff_le_coe.2 hs.2
+    rw [hEq hs, drive, heq ω _ hs', Real.coe_toNNReal _ hs.1]
+  have himg : trace W '' Icc a b = sleTrace κ βt ω '' Icc a b :=
+    image_congr fun s hs => RS.trace_congr_drive hW hW0 hW' hW'0 (ha.le.trans hs.1)
+      (hEq'.mono (Icc_subset_Icc le_rfl (hs.2.trans hb)))
+  rw [himg]
+  exact hω.1 a b ha
 
 /-- A conformal image of a compact Hölder arc is covered by charts with finite shadow sums. -/
 theorem charts_of_holderArc {G : ℂ → ℂ} {W A : Set ℂ} (h : HolderArc A) (hW : IsOpen W)
