@@ -1,0 +1,378 @@
+import IGBlueprint.Lib.PrintedR4AChain1
+import InteractingSLE.Spec.Coupling.ResampleFamily
+
+/-!
+# The coupling for a general driving process, 2: the resampling chain
+
+Copied from `InteractingSLE.Spec.Coupling.ResampleFamily`.
+-/
+
+set_option autoImplicit false
+
+noncomputable section
+
+open scoped Classical NNReal ENNReal RealInnerProductSpace
+
+namespace IGBlueprint.PrintedIV.R4A
+
+open InteractingSLE InteractingSLE.Coupling
+open Set Filter MeasureTheory ProbabilityTheory Topology QuantumZipper
+open LQGMetric GFF Ito
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
+  {κ : ℝ} {W : ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞} {u : Ω → ℝ≥0 → ℂ → ℝ} {u₀ : ℂ → ℝ}
+
+section Main
+
+variable (hF : CfFacts κ P 𝓕 W ζ u u₀) (hκ : 0 < κ)
+include hF hκ
+
+/-- The stage kernels, their σ-algebras and the chain hypotheses (the construction part of
+`exists_finiteFamilyKernel_s`). -/
+theorem exists_stageChain_s {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (U : ι → TopologicalSpace.Opens ℂ) (hUH : ∀ i, U i ≤ upperHalfPlaneOpens) (τ : ι → Ω → ℝ≥0)
+    (hτ : ∀ i, IsStoppingTime (usualAugmentation 𝓕 P) fun ω => (τ i ω : WithTop ℝ≥0))
+    (hτU : ∀ i, ∀ᵐ ω ∂P, (τ i ω : ℝ≥0∞) < ζ ω ∧
+      Disjoint (U i : Set ℂ) (fwdHull (fun r : ℝ => W r.toNNReal ω) (τ i ω))) :
+    ∃ (Q : ℕ → (T : Finset ι) → Kernel Ω (DistOn (unionOpens U T))),
+      (∀ k T, IsMarkovKernel (Q k T)) ∧
+      (∀ k T, ∀ᵐ ω ∂P, ∀ ψ : TestOn (unionOpens U T),
+        ∫ g, Complex.exp (Complex.I * (g ψ : ℂ)) ∂(Q k T ω) = cfAt κ W u ψ 1 (stageStop τ k T) ω) ∧
+      ∃ η : Kernel Ω (DistOn upperHalfPlaneOpens), IsMarkovKernel η ∧
+        (∀ S, MeasurableSet S → ∫⁻ ω, η ω S ∂P = fieldLaw0 u₀ S) ∧
+        ∀ k, 1 ≤ k → k ≤ Fintype.card ι → ∀ T,
+          RectAgree (isStoppingTime_ordStat hτ k).measurableSpace P {ω | stageSet τ k ω = T}
+            (η.map (restrictDist (unionOpens U T))) (Q k T) := by
+  classical
+  have hP : IsProbabilityMeasure P := hF.prob
+  have hσ := isStoppingTime_ordStat (𝓖 := usualAugmentation 𝓕 P) hτ
+  have hρ := isStoppingTime_stageStop (𝓖 := usualAugmentation 𝓕 P) hτ
+  set V := unionOpens U with hVdef
+  have hVH : ∀ T, V T ≤ upperHalfPlaneOpens := unionOpens_le U hUH
+  have hr : ∀ T, Measurable (restrictDist (V T) (D := upperHalfPlaneOpens)) := fun T =>
+    measurable_restrictDist (V T)
+  -- protection at the stage stops
+  have hprot : ∀ k T, ∀ᵐ ω ∂P, (stageStop τ k T ω : ℝ≥0∞) < ζ ω ∧
+      Disjoint (V T : Set ℂ) (fwdHull (fun r : ℝ => W r.toNNReal ω) (stageStop τ k T ω)) := by
+    intro k T
+    filter_upwards [ae_all_iff.2 hτU] with ω hω
+    obtain ⟨i₀, hi₀⟩ := ordStat_le_exists τ k ω
+    refine ⟨lt_of_le_of_lt (by exact_mod_cast (stageStop_le_ordStat k T ω).trans hi₀) (hω i₀).1, ?_⟩
+    rw [hVdef, coe_unionOpens]
+    refine Set.disjoint_left.2 fun z hz hzK => ?_
+    simp only [mem_iUnion] at hz
+    obtain ⟨i, hi, hzU⟩ := hz
+    have hzH : z ∈ H := hUH i hzU
+    have hzi : z ∈ H \ fwdHull (fun r : ℝ => W r.toNNReal ω) (τ i ω) :=
+      ⟨hzH, fun h => (hω i).2.ne_of_mem hzU h rfl⟩
+    exact (mem_diff_fwdHull_of_le hzi (by exact_mod_cast stageStop_le_of_mem k hi ω)).2 hzK
+  choose Q hQM hQcf using fun k T => exists_protectedKernel_s hF hκ (hρ k T)
+    (show (V T : Set ℂ) ⊆ H from hVH T) (hprot k T)
+  refine ⟨Q, hQM, hQcf, ?_⟩
+  -- the stage σ-algebras
+  let 𝒜 : ℕ → MeasurableSpace Ω := fun k => match k with
+    | 0 => ⊥
+    | k + 1 => (hσ (k + 1)).measurableSpace
+  have h𝒜s : ∀ k, 𝒜 (k + 1) = (hσ (k + 1)).measurableSpace := fun k => rfl
+  have h𝒜 : Monotone 𝒜 := by
+    intro a b hab
+    rcases a with _ | a
+    · exact bot_le
+    · rcases b with _ | b
+      · omega
+      · exact (hσ (a + 1)).measurableSpace_mono (hσ (b + 1)) fun ω =>
+          WithTop.coe_le_coe.2 (ordStat_mono hab ω)
+  have h𝒜m : ∀ k, 𝒜 k ≤ mΩ := by
+    intro k
+    rcases k with _ | k
+    · exact bot_le
+    · exact (hσ (k + 1)).measurableSpace_le
+  have hlt : ∀ k j, MeasurableSet[𝒜 (k + 1)] {ω | ordStat τ (k + 1) ω < τ j ω} := by
+    intro k j
+    have h := (hτ j).measurableSet_stopping_time_le (hσ (k + 1))
+    have : {ω | ordStat τ (k + 1) ω < τ j ω} =
+        {ω | (τ j ω : WithTop ℝ≥0) ≤ (ordStat τ (k + 1) ω : WithTop ℝ≥0)}ᶜ := by
+      ext ω
+      simp only [mem_ofPred_eq, mem_compl_iff, WithTop.coe_le_coe, not_le]
+    rw [this]
+    exact h.compl
+  have hconst : ∀ (k : ℕ) (T : Finset ι), MeasurableSet[𝒜 k] {_ω : Ω | (Finset.univ : Finset ι) = T} :=
+    fun k T => by
+      by_cases h : (Finset.univ : Finset ι) = T
+      · simp only [h, ofPred_true]; exact @MeasurableSet.univ Ω (𝒜 k)
+      · simp only [h, ofPred_false]; exact @MeasurableSet.empty Ω (𝒜 k)
+  have hR : ∀ k T, MeasurableSet[𝒜 k] {ω | stageSet τ (k + 1) ω = T} := by
+    intro k T
+    rcases k with _ | k
+    · exact hconst 0 T
+    · have : {ω | stageSet τ (k + 2) ω = T} =
+          ⋂ j, {ω | (ordStat τ (k + 1) ω < τ j ω ↔ j ∈ T)} := by
+        ext ω
+        simp only [stageSet, mem_ofPred_eq, mem_iInter, Finset.ext_iff, Finset.mem_filter,
+          Finset.mem_univ, true_and]
+      rw [this]
+      refine MeasurableSet.iInter fun j => ?_
+      by_cases hj : j ∈ T
+      · simp only [hj, iff_true]; exact hlt k j
+      · simp only [hj, iff_false]; exact (hlt k j).compl
+  have hR0 : ∀ T, MeasurableSet[𝒜 0] {ω | stageSet τ 0 ω = T} := fun T => hconst 0 T
+  have hbot : ∀ {A : Set Ω}, MeasurableSet[𝒜 0] A → A = ∅ ∨ A = univ := fun hA =>
+    MeasurableSpace.measurableSet_bot_iff.1 hA
+  -- (1.8) between consecutive stages
+  have hmart : ∀ k T, RectAgree (𝒜 k) P {ω | stageSet τ (k + 1) ω = T} (Q (k + 1) T) (Q k T) := by
+    intro k T A hA hAE B hB
+    have := hQM k T
+    have := hQM (k + 1) T
+    have hA' : MeasurableSet[(hρ k T).measurableSpace] A := by
+      rcases k with _ | k
+      · rcases hbot hA with rfl | rfl
+        · exact @MeasurableSet.empty Ω (hρ 0 T).measurableSpace
+        · exact @MeasurableSet.univ Ω (hρ 0 T).measurableSpace
+      · have h1 := (hσ (k + 1)).measurableSet_inter_le (hρ (k + 1) T) A hA
+        have hAeq : A ∩ {ω | (ordStat τ (k + 1) ω : WithTop ℝ≥0) ≤ (stageStop τ (k + 1) T ω : WithTop ℝ≥0)}
+            = A := by
+          refine inter_eq_left.2 fun ω hω => ?_
+          have hT := hAE hω
+          simp only [mem_ofPred_eq] at hT
+          rw [mem_ofPred_eq, WithTop.coe_le_coe, stageStop_eq_ordStat fun i hi => ?_]
+          rw [← hT] at hi
+          simp only [stageSet, Finset.mem_filter, Finset.mem_univ, true_and] at hi
+          exact (ordStat_mono (Nat.le_succ _) ω).trans (ordStat_succ_le_of_lt hi)
+        rw [hAeq] at h1
+        refine measurableSet_stopping_congr rfl ?_ _ (hρ (k + 1) T) h1
+        funext ω
+        exact min_eq_right (WithTop.coe_le_coe.2 (stageStop_le_ordStat _ T ω))
+    exact compProd_prod_eq_of_protected_s hF hκ (hρ k T) (hρ (k + 1) T)
+      (fun ω => stageStop_mono (Nat.le_succ k) T ω) (show (V T : Set ℂ) ⊆ H from hVH T)
+      (hprot (k + 1) T) (hQcf k T) (hQcf (k + 1) T) hA' hB
+  -- consistency of the kernels of nested regions at the same stage
+  have hcons : ∀ k T T', T ⊆ T' → RectAgree (𝒜 k) P
+      ({ω | stageSet τ k ω = T'} ∩ {ω | stageSet τ (k + 1) ω = T})
+      ((Q k T').map (restrictDist (V T))) (Q k T) := by
+    intro k T T' hTT'
+    have := hQM k T
+    have := hQM k T'
+    have hrT : Measurable (restrictDist (V T) (D := V T')) := measurable_restrictDist (V T)
+    have := Kernel.IsMarkovKernel.map (Q k T') hrT
+    refine RectAgree.of_ae_eq (h𝒜m k) ?_
+    filter_upwards [hQcf k T', hQcf k T] with ω h1 h2 hω
+    rw [Kernel.map_apply _ hrT]
+    refine eq_of_integral_cexp fun ψ => ?_
+    rw [integral_cexp_map_restrictDist, h1, h2]
+    have hst : stageStop τ k T' ω = stageStop τ k T ω := by
+      rcases Nat.eq_zero_or_pos k with rfl | hk
+      · rw [stageStop_zero, stageStop_zero]
+      · have hle : ∀ i ∈ T', ordStat τ k ω ≤ τ i ω := fun i hi => by
+          rw [← hω.1] at hi
+          exact ordStat_le_of_mem_stageSet hk hi
+        rw [stageStop_eq_ordStat hle, stageStop_eq_ordStat fun i hi => hle i (hTT' hi)]
+    rw [coe_testIncl (unionOpens_mono U hTT') ψ]
+    exact cfAt_congr u 1 hst
+  -- the start
+  set η₀ : Kernel Ω (DistOn upperHalfPlaneOpens) := Kernel.const Ω (fieldLaw0 u₀) with hη₀
+  have hu₀c : ContinuousOn u₀ H := fun z hz => (hF.harm₀ z hz).1.continuousAt.continuousWithinAt
+  have h0 : ∀ T, RectAgree (𝒜 0) P {ω | stageSet τ 0 ω = T}
+      (η₀.map (restrictDist (V T))) (Q 0 T) := by
+    intro T A hA hAE B hB
+    have := hQM 0 T
+    have := Kernel.IsMarkovKernel.map η₀ (hr T)
+    rcases hbot hA with rfl | rfl
+    · simp
+    refine compProd_prod_eq_of_setIntegral_cexp MeasurableSet.univ (fun ψ => ?_) hB
+    rw [setIntegral_univ, setIntegral_univ]
+    have hψ' : (toTestH (V T) ψ : ℂ → ℝ) = ψ := coe_toTestH (hVH T) ψ
+    have hτs : ∀ᵐ ω ∂P, (stageStop τ 0 T ω : ℝ≥0∞) < ζ ω ∧
+        Disjoint (tsupport (toTestH (V T) ψ)) (fwdHull (fun s : ℝ => W s.toNNReal ω) (stageStop τ 0 T ω)) := by
+      filter_upwards [hprot 0 T] with ω h
+      refine ⟨h.1, h.2.mono_left ?_⟩
+      rw [hψ']
+      exact ψ.tsupport_subset
+    have hI := hF.integral_eq (toTestH (V T) ψ) (hρ 0 T) hτs 1
+    rw [hψ'] at hI
+    rw [integral_congr_ae ((hQcf 0 T).mono fun ω h => h ψ), hI]
+    have hconst : ∀ ω, ∫ g, Complex.exp (Complex.I * (g ψ : ℂ)) ∂((η₀.map (restrictDist (V T))) ω) =
+        Complex.exp (Complex.I * ((∫ z, u₀ z * (toTestH (V T) ψ) z : ℝ) : ℂ) -
+          (zeroGFFTestCov (upperHalfPlaneOpens : Set ℂ) (toTestH (V T) ψ) (toTestH (V T) ψ) : ℂ) / 2) :=
+      fun ω => by
+        rw [Kernel.map_apply _ (hr T), hη₀, Kernel.const_apply, integral_cexp_map_restrictDist,
+          integral_cexp_fieldLaw0 hu₀c]
+    simp_rw [hconst]
+    have hg : greenEnergy0 ⇑ψ = zeroGFFTestCov (upperHalfPlaneOpens : Set ℂ) ψ ψ := by
+      rw [← hψ', greenEnergy0_eq_zeroGFFTestCov]
+    rw [integral_const, probReal_univ, one_smul, hψ', hg]
+    congr 1
+    push_cast
+    ring
+  have hη₀m : Measurable[𝒜 0] fun ω => η₀ ω := measurable_const
+  obtain ⟨η, hηM, -, hmarg, hinv⟩ := exists_chain P V hVH (fun T T' h => unionOpens_mono U h) 𝒜
+    h𝒜 h𝒜m (stageSet τ) hR0 hR stageSet_succ_subset Q (hQ := hQM) η₀ hη₀m h0 hmart hcons
+    (Fintype.card ι)
+  refine ⟨η, hηM, fun S hS => ?_, fun k hk hkN T => ?_⟩
+  · have h := hmarg univ (@MeasurableSet.univ Ω (𝒜 0)) subset_rfl S hS
+    rw [Measure.compProd_apply_prod MeasurableSet.univ hS,
+      Measure.compProd_apply_prod MeasurableSet.univ hS] at h
+    simp only [Measure.restrict_univ, hη₀, Kernel.const_apply, lintegral_const, measure_univ,
+      mul_one] at h
+    exact h
+  · obtain ⟨k', rfl⟩ := Nat.exists_eq_add_of_le' hk
+    exact hinv (k' + 1) hkN T
+
+/-- **Finite families of protected pairs: one coupling** (Astra §1, (1.10), the protected-kernel constraint). For
+finitely many open `U i ⊆ ℍ` and stopping times `τ i` of the usual augmentation with `τ i < ζ` and
+`U i ∩ K_{τ i} = ∅` almost surely, there is a Markov kernel `η : Ω → 𝒟'(ℍ)` (the field given the driving history)
+whose field marginal is `fieldLaw0 u₀` (the law of `𝔥₀ + h⁰`) and which satisfies, for every pair, every test
+function `ψ` supported in `U i` and every `A ∈ 𝓖_{τ i}`,
+`∫_A ∫ exp(i h(ψ)) dη dP = ∫_A exp(i (𝔥_{τ i}, ψ) − E_{τ i}(ψ)/2) dP`. -/
+theorem exists_finiteFamilyKernel_s {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (U : ι → TopologicalSpace.Opens ℂ) (hUH : ∀ i, U i ≤ upperHalfPlaneOpens) (τ : ι → Ω → ℝ≥0)
+    (hτ : ∀ i, IsStoppingTime (usualAugmentation 𝓕 P) fun ω => (τ i ω : WithTop ℝ≥0))
+    (hτU : ∀ i, ∀ᵐ ω ∂P, (τ i ω : ℝ≥0∞) < ζ ω ∧
+      Disjoint (U i : Set ℂ) (fwdHull (fun r : ℝ => W r.toNNReal ω) (τ i ω))) :
+    ∃ η : Kernel Ω (DistOn upperHalfPlaneOpens), IsMarkovKernel η ∧
+      (∀ S, MeasurableSet S → ∫⁻ ω, η ω S ∂P = fieldLaw0 u₀ S) ∧
+      ∀ i (ψ : TestOn upperHalfPlaneOpens), tsupport ψ ⊆ U i → ∀ A,
+        MeasurableSet[(hτ i).measurableSpace] A →
+          ∫ ω in A, ∫ g, Complex.exp (Complex.I * (g ψ : ℂ)) ∂(η ω) ∂P =
+            ∫ ω in A, cfAt κ W u ψ 1 (τ i) ω ∂P := by
+  classical
+  have hP : IsProbabilityMeasure P := hF.prob
+  obtain ⟨Q, hQM, hQcf, η, hηM, hmarg, hstage⟩ := exists_stageChain_s hF hκ U hUH τ hτ hτU
+  refine ⟨η, hηM, hmarg, fun i ψ hψU A hA => ?_⟩
+  have hσ := isStoppingTime_ordStat (𝓖 := usualAugmentation 𝓕 P) hτ
+  set N := Fintype.card ι with hN
+  set V := unionOpens U with hVdef
+  have hVH : ∀ T, V T ≤ upperHalfPlaneOpens := unionOpens_le U hUH
+  have hA' : MeasurableSet A := (hτ i).measurableSpace_le A hA
+  -- the stage pieces
+  set G : ℕ → Set Ω := fun m => {ω | ordStat τ (m + 1) ω = τ i ω ∧
+    (m = 0 ∨ ordStat τ m ω < ordStat τ (m + 1) ω)} with hG
+  set D : Fin N × Finset ι → Set Ω := fun j => G j.1 ∩ {ω | stageSet τ (j.1 + 1) ω = j.2} with hD
+  -- measurability of the pieces of `A` in the stage σ-algebra
+  have hpiece : ∀ j : Fin N × Finset ι,
+      MeasurableSet[(hσ (j.1 + 1)).measurableSpace] (A ∩ D j) := by
+    intro j
+    set m := (j.1 : ℕ)
+    have h1 : MeasurableSet[(hσ (m + 1)).measurableSpace]
+        (A ∩ {ω | (τ i ω : WithTop ℝ≥0) ≤ (ordStat τ (m + 1) ω : WithTop ℝ≥0)}) :=
+      ((hτ i).min (hσ (m + 1))).measurableSpace_mono (hσ (m + 1)) (fun ω => min_le_right _ _) _
+        ((hτ i).measurableSet_inter_le (hσ (m + 1)) A hA)
+    have h2 := (hσ (m + 1)).measurableSet_le_stopping_time (hτ i)
+    have h3 : MeasurableSet[(hσ (m + 1)).measurableSpace]
+        {ω | m = 0 ∨ ordStat τ m ω < ordStat τ (m + 1) ω} := by
+      rcases Nat.eq_zero_or_pos m with hm0 | hm0
+      · simp only [hm0, true_or, ofPred_true]; exact @MeasurableSet.univ Ω _
+      · have h4 := (hσ (m + 1)).measurableSet_le_stopping_time (hσ m)
+        have : {ω | m = 0 ∨ ordStat τ m ω < ordStat τ (m + 1) ω} =
+            {ω | (ordStat τ (m + 1) ω : WithTop ℝ≥0) ≤ (ordStat τ m ω : WithTop ℝ≥0)}ᶜ := by
+          ext ω
+          simp only [mem_ofPred_eq, mem_compl_iff, WithTop.coe_le_coe, not_le, Nat.pos_iff_ne_zero.1 hm0,
+            false_or]
+        rw [this]; exact h4.compl
+    have h5 := measurableSet_stageSet_succ hτ m j.2
+    have hset : A ∩ D j = (A ∩ {ω | (τ i ω : WithTop ℝ≥0) ≤ (ordStat τ (m + 1) ω : WithTop ℝ≥0)}) ∩
+        {ω | (ordStat τ (m + 1) ω : WithTop ℝ≥0) ≤ (τ i ω : WithTop ℝ≥0)} ∩
+        {ω | m = 0 ∨ ordStat τ m ω < ordStat τ (m + 1) ω} ∩ {ω | stageSet τ (m + 1) ω = j.2} := by
+      ext ω
+      simp only [hD, hG, mem_inter_iff, mem_ofPred_eq, WithTop.coe_le_coe]
+      constructor
+      · intro h
+        exact ⟨⟨⟨⟨h.1, h.2.1.1.ge⟩, h.2.1.1.le⟩, h.2.1.2⟩, h.2.2⟩
+      · intro h
+        exact ⟨h.1.1.1.1, ⟨le_antisymm h.1.1.2 h.1.1.1.2, h.1.2⟩, h.2⟩
+    rw [hset]
+    exact ((h1.inter h2).inter h3).inter h5
+  have hpiece' : ∀ j : Fin N × Finset ι, MeasurableSet (A ∩ D j) := fun j =>
+    (hσ ((j.1 : ℕ) + 1)).measurableSpace_le _ (hpiece j)
+  -- the pieces are disjoint and cover `A`
+  have hGdisj : ∀ m m', m < m' → ∀ ω, ω ∈ G m → ω ∉ G m' := by
+    intro m m' hmm' ω h h'
+    rcases h'.2 with h0 | hlt
+    · omega
+    · have := ordStat_mono (τ := τ) (show m + 1 ≤ m' by omega) ω
+      rw [h.1, ← h'.1] at this
+      exact absurd hlt (not_lt.2 this)
+  have hdisj : Pairwise (Function.onFun Disjoint fun j : Fin N × Finset ι => A ∩ D j) := by
+    intro j j' hjj'
+    refine Set.disjoint_left.2 fun ω h h' => hjj' ?_
+    have hm : (j.1 : ℕ) = j'.1 := by
+      by_contra hne
+      rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
+      · exact hGdisj _ _ hlt ω h.2.1 h'.2.1
+      · exact hGdisj _ _ hlt ω h'.2.1 h.2.1
+    have hm' : j.1 = j'.1 := Fin.ext hm
+    refine Prod.ext hm' ?_
+    have e1 := h.2.2
+    have e2 := h'.2.2
+    simp only [mem_ofPred_eq] at e1 e2
+    rw [← e1, ← e2, hm]
+  have hcov : A ⊆ ⋃ j : Fin N × Finset ι, A ∩ D j := by
+    intro ω hω
+    obtain ⟨m, hmN, heq, hlt⟩ := exists_ordStat_eq (τ := τ) i ω
+    refine mem_iUnion.2 ⟨(⟨m, by omega⟩, stageSet τ (m + 1) ω), hω, ⟨heq, ?_⟩, rfl⟩
+    rcases hlt with h0 | hlt
+    · exact Or.inl h0
+    · exact Or.inr (heq ▸ hlt)
+  -- membership of `i` in the stage region
+  have hiT : ∀ m ω, ω ∈ G m → i ∈ stageSet τ (m + 1) ω := by
+    intro m ω hω
+    rcases m with _ | m
+    · exact Finset.mem_univ i
+    · simp only [stageSet, Finset.mem_filter, Finset.mem_univ, true_and]
+      rcases hω.2 with h0 | hlt
+      · omega
+      · rw [← hω.1]; exact hlt
+  -- integrability
+  have hfm : Measurable fun g : DistOn upperHalfPlaneOpens => Complex.exp (Complex.I * (g ψ : ℂ)) :=
+    measurable_exp_I_mul (measurable_distOn_apply ψ)
+  have hfint : IntegrableOn (fun ω => ∫ g, Complex.exp (Complex.I * (g ψ : ℂ)) ∂(η ω)) A P := by
+    refine (Integrable.of_bound ?_ 1 (Eventually.of_forall fun ω => ?_)).integrableOn
+    · exact ((hfm.comp measurable_snd).stronglyMeasurable.integral_kernel_prod_right'
+        (κ := η)).aestronglyMeasurable
+    · refine (norm_integral_le_of_norm_le_const (C := 1)
+        (Eventually.of_forall fun g => (Complex.norm_exp_I_mul_ofReal _).le)).trans ?_
+      simp
+  have hτs : ∀ᵐ ω ∂P, (τ i ω : ℝ≥0∞) < ζ ω ∧
+      Disjoint (tsupport ψ) (fwdHull (fun s : ℝ => W s.toNNReal ω) (τ i ω)) := by
+    filter_upwards [hτU i] with ω h
+    exact ⟨h.1, h.2.mono_left hψU⟩
+  have hgint : IntegrableOn (fun ω => cfAt κ W u ψ 1 (τ i) ω) A P := by
+    refine (Integrable.of_bound (hF.meas ψ (hτ i) hτs 1)
+      1 ?_).integrableOn
+    filter_upwards [hτs, hF.path] with ω h hp
+    refine norm_cfAt_le_one u 1 ψ (continuousOn_rpath hp.1 h.1) hp.2 fun z hz => ?_
+    exact exists_isForwardSol_of_mem (τ i ω).coe_nonneg
+      ⟨tsupport_subset_H ψ hz, fun hzK => h.2.ne_of_mem hz hzK rfl⟩
+  refine setIntegral_eq_of_partition hpiece' hdisj hA' hcov hfint hgint fun j => ?_
+  rw [inter_eq_right.2 inter_subset_left]
+  set m := (j.1 : ℕ) with hmdef
+  by_cases hiT' : i ∈ j.2
+  · have hUV : U i ≤ V j.2 := le_biSup U hiT'
+    set ψT : TestOn (V j.2) := testRestrict ψ (hψU.trans hUV) with hψT
+    have := hQM (m + 1) j.2
+    have hrT : Measurable (restrictDist (V j.2) (D := upperHalfPlaneOpens)) := measurable_restrictDist _
+    have := Kernel.IsMarkovKernel.map η hrT
+    have hf : ∀ ω, ∫ g, Complex.exp (Complex.I * (g ψ : ℂ)) ∂(η ω) =
+        ∫ g, Complex.exp (Complex.I * (g ψT : ℂ)) ∂((η.map (restrictDist (V j.2))) ω) := fun ω => by
+      rw [Kernel.map_apply _ hrT, integral_cexp_map_restrictDist, hψT,
+        testIncl_testRestrict (hVH j.2)]
+    simp_rw [hf]
+    rw [RectAgree.setIntegral_cexp_eq (hσ (m + 1)).measurableSpace_le
+      (hstage (m + 1) (by omega) (by omega) j.2) (hpiece j) (fun ω hω => hω.2.2) ψT,
+      setIntegral_congr_ae (hpiece' j) ((hQcf (m + 1) j.2).mono fun ω h _ => h ψT)]
+    refine setIntegral_congr_fun (hpiece' j) fun ω hω => ?_
+    have hT : stageSet τ (m + 1) ω = j.2 := hω.2.2
+    have hst : stageStop τ (m + 1) j.2 ω = τ i ω := by
+      rw [stageStop_eq_ordStat fun i' hi' => ordStat_le_of_mem_stageSet (by omega) (hT ▸ hi')]
+      exact hω.2.1.1
+    rw [cfAt_congr u 1 hst]
+    rfl
+  · have hempty : A ∩ D j = ∅ := by
+      ext ω
+      simp only [mem_inter_iff, mem_empty_iff_false, iff_false, not_and]
+      intro _ hω
+      exact hiT' (hω.2 ▸ hiT m ω hω.1)
+    rw [hempty, Measure.restrict_empty, integral_zero_measure, integral_zero_measure]
+
+end Main
+
+end IGBlueprint.PrintedIV.R4A
