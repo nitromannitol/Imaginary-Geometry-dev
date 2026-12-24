@@ -25,9 +25,14 @@ the earlier ones (`CxHeldOK`, `CxTermOK`, `CxSplitOK`) as hypotheses. Each state
 | `cx_flow` | `DL78/CxFlow.lean:17` | d5280d40532e | Penn P127 |
 | `cx_term` | `DL78/CxTerm.lean:17` | e6aaab8b2744 | Penn P128 |
 | `cx_split` | `DL78/CxSplit.lean:17` | c8834a84401b | Penn P129 |
-| `cx_rest` | `DL78/CxRest.lean:20` | e36de71e906c | w1 |
+| `cx_rest` | `DL78/CxRest.lean:22` | 603e172b535a | **proved from `cx_before`** |
+| `cx_before` | `DL78/CxBefore.lean:20` | 4e800d2dfd55 | w1, open |
 | `TargetChange (def)` | `DL78/CxTargetW.lean:18` | 75e33e5d2fec | group L proves it |
 | `terminal_same` | `DL78/CxTerminalSame.lean:17` | 96a065d68b91 | free; for flowPart_unique only |
+
+`DL78/CxHc.lean:18` `targetChange_of_terminalLaw`: `TargetChange` from the statement of group L's `terminal_law`
+(`N78_MtoFin`, 6816a705), proved; where that module is imported, `targetChange_of_terminalLaw terminal_law` is `hc`.
+`terminal_same` is group L's `Lib.N78_Mto.last_same`.
 
 ## Files
 `MANIFEST.tsv` lists the 515 modules of the root that do not come from the main build, in build order.
