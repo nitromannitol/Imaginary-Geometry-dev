@@ -341,6 +341,7 @@ theorem ae_le_map {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] {μ 
   filter_upwards [h', hf.ae_eq_mk, hg.ae_eq_mk] with y h1 h2 h3
   rwa [h2, h3]
 
+set_option maxHeartbeats 600000 in
 theorem printed_stop : PrintedStopStmt := by
   intro p hp U m hU W hW J hJ σ hσ
   haveI := hJ.1
