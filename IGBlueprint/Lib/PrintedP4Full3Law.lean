@@ -180,7 +180,6 @@ variable {η : Fin p → Ω → ℝ≥0 → ℂ} {ζ : Fin p → Ω → ℝ≥0�
 private theorem rec2_inr {j : Fin N} {i : Fin q} (hξ : ξ j = .inr i) (ω : Ω) :
     rec2 η ζ z γ k θ ξ σ ρ ω j = .inr (ρ j ω, rayRec (z i) (γ i) k (θ i) (ρ j ω) ω) := by
   simp only [rec2, hξ, Sum.elim_inr, rayRec]
-  split_ifs <;> rfl
 
 private theorem seen2_inr {j : Fin N} {i : Fin q} (hξ : ξ j = .inr i) (ω : Ω) :
     seen2 η z γ k θ ξ σ ρ j ω = if ρ j ω = ⊤ then rayAll (z i) (γ i) k (θ i) ω
@@ -573,7 +572,7 @@ private theorem full_records_read2 (P : Measure Ω) [IsProbabilityMeasure P]
             · exact Or.inl h2
             refine Or.inr ((clear_iff hWc _).2 (hdj.mono_left ?_))
             refine closure_minimal ?_ (by
-              rw [← closure_rec_inr hξ ω hF]
+              rw [← closure_rec_inr (ζ := ζ) hξ ω hF]
               exact isClosed_closure)
             rintro y ⟨c, hcT, rfl⟩
             obtain ⟨hl, he⟩ := hω.1 c hcT
