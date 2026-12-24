@@ -19,14 +19,14 @@ open IGBlueprint IGBlueprint.E3
 
 variable {p : PairParameters}
 
-/-- **`held_aemeasurable`** from one value at each point only. -/
+/-- **`held_aemeasurable`** (accepted new text) from one value at each point only. -/
 theorem held_aemeasurable_one (j : Bool) (M : Measure Held) [SFinite M]
     (h : ∀ᵐ z ∂M, (z.2.1.marked ∧ HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2)) ∧ (z.2.1.stubMark ∧ z.2.2 ∈ properCurves) ∧
       OneValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j)) :
     AEMeasurable (fun w : Held × ℂ => heldValue p w.1.2.1 (heldCross w.1.2.1 j w.1.2.2) (!j) w.2) (M.prod volume) :=
   held_aemeasurable_good (chamberAna p) (pocketAna p) j M h
 
-/-- **`held_aemeasurable`** from `SideLowerStep`. -/
+/-- **`held_aemeasurable`** (accepted new text) from `SideLowerStep`. -/
 theorem held_aemeasurable_low (hl : N78_Mua.SideLowerStep) (hp : p.good) (j : Bool) (M : Measure Held) [SFinite M]
     (h : ∀ᵐ z ∂M, (z.2.1.marked ∧ HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2)) ∧ z.2.1.stubMark ∧ z.2.2 ∈ properCurves) :
     AEMeasurable (fun w : Held × ℂ => heldValue p w.1.2.1 (heldCross w.1.2.1 j w.1.2.2) (!j) w.2) (M.prod volume) :=
@@ -42,7 +42,7 @@ theorem pair_aemeasurable_end (hl : N78_Mua.SideLowerStep) (hp : p.good) (M : Me
 
 `SideLowerStep` is a theorem, `N78_Mxs.sideLowerStep`. -/
 
-/-- **`held_aemeasurable`**. -/
+/-- **`held_aemeasurable`** (accepted new text). -/
 theorem held_aemeasurable_all (hp : p.good) (j : Bool) (M : Measure Held) [SFinite M]
     (h : ∀ᵐ z ∂M, (z.2.1.marked ∧ HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2)) ∧ z.2.1.stubMark ∧ z.2.2 ∈ properCurves) :
     AEMeasurable (fun w : Held × ℂ => heldValue p w.1.2.1 (heldCross w.1.2.1 j w.1.2.2) (!j) w.2) (M.prod volume) :=

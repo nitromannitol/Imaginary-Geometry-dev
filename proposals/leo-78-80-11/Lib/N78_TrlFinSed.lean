@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N40_4FinPrt
 import IGBlueprint.Lib.N78_TrlFinGod
+import IGBlueprint.Lib.N78_MxlTrn
 
 /-! Node 78.1. Taken over from `proposals/open-pieces/78.1/TrialProofs.lean.txt` of the other group, l. 7688 to 8635, with text and names unchanged,
 over the common words `N78_1FinWrd`. The seed in the chart of its lens is measurable. -/
@@ -634,21 +635,58 @@ theorem lens_eq {f g : ℝ → ℂ} (h : Core f g) {z : ℂ} {l l' : Lens} (hl :
 
 /-! ### From the passages of the pair to the lines of a witness -/
 
-def lineF (e : Exp) (j : Bool) (w : Wt) : C(ℝ, ℂ) := if e.side j then w.1.1 else w.1.2
-def lineG (e : Exp) (j : Bool) (w : Wt) : C(ℝ, ℂ) := if e.side j then w.1.2 else dk1 w.1.1
+/-- The translate `k` of a line. -/
+def dkk (k : ℤ) (f : C(ℝ, ℂ)) : C(ℝ, ℂ) := ⟨deck k ∘ f, by
+  have h : Continuous (deck k) := by unfold deck; fun_prop
+  exact h.comp f.continuous⟩
 
-theorem core_line {x : DirectedPair} {w : Wt} (hw : Wit x w) (e : Exp) (j : Bool) :
-    Core (lineF e j w) (lineG e j w) := by
+@[simp] theorem coe_dkk (k : ℤ) (f : C(ℝ, ℂ)) : (dkk k f : ℝ → ℂ) = deck k ∘ f := rfl
+
+theorem meas_dkk (k : ℤ) : Measurable (dkk k) := by
+  have h : Continuous (deck k) := by unfold deck; fun_prop
+  have h2 : Continuous fun f : C(ℝ, ℂ) => (⟨deck k, h⟩ : C(ℂ, ℂ)).comp f := ContinuousMap.continuous_postcomp _
+  exact h2.measurable
+
+/-- The two lines at the translate `k`. -/
+def lineF (e : Exp) (j : Bool) (k : ℤ) (w : Wt) : C(ℝ, ℂ) := if e.side j then dkk k w.1.1 else dkk k w.1.2
+def lineG (e : Exp) (j : Bool) (k : ℤ) (w : Wt) : C(ℝ, ℂ) := if e.side j then dkk k w.1.2 else dkk (k + 1) w.1.1
+
+theorem core_line {x : DirectedPair} {w : Wt} (hw : Wit x w) (e : Exp) (j : Bool) (k : ℤ) :
+    Core (lineF e j k w) (lineG e j k w) := by
   have h : Core w.1.1 w.1.2 := hw.2.2.2
   cases hs : e.side j
-  · have a : lineF e j w = w.1.2 := by simp [lineF, hs]
-    have b : lineG e j w = dk1 w.1.1 := by simp [lineG, hs]
-    rw [a, b, coe_dk1]
-    exact ⟨h.lg, proper_deck h.lf 1, h.hi, below_trans h.lf h.lg h.lo 1, h.n2,
+  · have a : lineF e j k w = dkk k w.1.2 := by simp [lineF, hs]
+    have b : lineG e j k w = dkk (k + 1) w.1.1 := by simp [lineG, hs]
+    have h1 : Core w.1.2 (deck 1 ∘ w.1.1) := ⟨h.lg, proper_deck h.lf 1, h.hi, below_trans h.lf h.lg h.lo 1, h.n2,
       fun s t hst hsub => h.n1 s t hst ((sub_trans 1).1 hsub)⟩
-  · have a : lineF e j w = w.1.1 := by simp [lineF, hs]
-    have b : lineG e j w = w.1.2 := by simp [lineG, hs]
-    rw [a, b]; exact h
+    have h2 := h1.trans k
+    rw [deck_comp] at h2
+    rw [a, b]; exact h2
+  · have a : lineF e j k w = dkk k w.1.1 := by simp [lineF, hs]
+    have b : lineG e j k w = dkk k w.1.2 := by simp [lineG, hs]
+    rw [a, b]; exact h.trans k
+
+/-- Only one translate has the point in its gap. -/
+theorem line_one {x : DirectedPair} {w : Wt} (hw : Wit x w) (e : Exp) (j : Bool) {k k' : ℤ} {z : ℂ}
+    (h1 : z ∈ Gap (lineF e j k w) (lineG e j k w)) (h2 : z ∈ Gap (lineF e j k' w) (lineG e j k' w)) : k = k' := by
+  have h : Core w.1.1 w.1.2 := hw.2.2.2
+  have key : ∀ n : ℤ, z ∈ Gap (lineF e j n w) (lineG e j n w) →
+      z ∈ upSet (deck n ∘ w.1.1) ∩ downSet (deck (n + 1) ∘ w.1.1) := by
+    intro n hn
+    cases hs : e.side j
+    · have a : lineF e j n w = dkk n w.1.2 := by simp [lineF, hs]
+      have b : lineG e j n w = dkk (n + 1) w.1.1 := by simp [lineG, hs]
+      rw [a, b] at hn
+      exact (IGBlueprint.Lib.N78_Mxl.gap_strip h n).2 hn
+    · have a : lineF e j n w = dkk n w.1.1 := by simp [lineF, hs]
+      have b : lineG e j n w = dkk n w.1.2 := by simp [lineG, hs]
+      rw [a, b] at hn
+      exact (IGBlueprint.Lib.N78_Mxl.gap_strip h n).1 hn
+  exact IGBlueprint.Lib.N78_Mxl.strip_one h.lf (h.lo.trans h.hi) (key k h1).1 (key k h1).2 (key k' h2).1 (key k' h2).2
+
+theorem dom_gap {l : Lens} {f g : ℝ → ℂ} (hl : l.incident (pas f) (pas g)) : points l.dom ⊆ Gap f g := by
+  obtain ⟨q, -, hq⟩ := hl.2.1
+  rw [hq]; exact connectedComponentIn_subset _ _
 
 theorem incident_congr {a c a' c' : Passage} (ha : ProperLine a'.pos) (hc : ProperLine c'.pos) (o o' : ℝ ≃o ℝ)
     (h : a.pos = a'.pos ∘ o) (h' : c.pos = c'.pos ∘ o') (l : Lens) : l.incident a c ↔ l.incident a' c' := by
@@ -659,43 +697,60 @@ theorem incident_congr {a c a' c' : Passage} (ha : ProperLine a'.pos) (hc : Prop
   rw [e1, packed_time (a := a') (b := a) ha o h, packed_time (a := c') (b := c) hc o' h']
 
 theorem lensProp_iff {x : DirectedPair} {w : Wt} (hw : Wit x w) (e : Exp) (j : Bool) (l : Lens) :
-    lensProp e x j l ↔ l.incident (pas (lineF e j w)) (pas (lineG e j w)) ∧
+    lensProp e x j l ↔ ∃ k : ℤ, l.incident (pas (lineF e j k w)) (pas (lineG e j k w)) ∧
       (∃ u ∈ H, u.im = 1 ∧ l.liftMap u = e.logSeed j) ∧ e.logSeed j ∈ points l.dom := by
   obtain ⟨-, o, o', ha, hb⟩ := good_of_wit hw
-  have hc := core_line hw e j
-  unfold lensProp
+  rw [IGBlueprint.Lib.N78_Mxl.lensProp_iff_at]
+  refine exists_congr fun k => ?_
+  have hc := core_line hw e j k
+  unfold IGBlueprint.Lib.N78_Mxl.LensAt
   refine and_congr_left' ?_
   cases hs : e.side j
-  · have a : lineF e j w = w.1.2 := by simp [lineF, hs]
-    have b : lineG e j w = dk1 w.1.1 := by simp [lineG, hs]
+  · have a : lineF e j k w = dkk k w.1.2 := by simp [lineF, hs]
+    have b : lineG e j k w = dkk (k + 1) w.1.1 := by simp [lineG, hs]
     rw [a, b] at hc ⊢
     simp only [Bool.false_eq_true, if_false]
-    refine incident_congr (a' := pas w.1.2) (c' := pas (dk1 w.1.1)) hc.lf hc.lg o' o hb ?_ l
-    show deck 1 ∘ (liftA x).pos = (deck 1 ∘ w.1.1) ∘ o
-    rw [ha]; rfl
-  · have a : lineF e j w = w.1.1 := by simp [lineF, hs]
-    have b : lineG e j w = w.1.2 := by simp [lineG, hs]
+    refine incident_congr (a' := pas (dkk k w.1.2)) (c' := pas (dkk (k + 1) w.1.1)) hc.lf hc.lg o' o ?_ ?_ l
+    · show deck k ∘ (liftB x).pos = (deck k ∘ w.1.2) ∘ o'
+      rw [hb]; rfl
+    · show deck (k + 1) ∘ (liftA x).pos = (deck (k + 1) ∘ w.1.1) ∘ o
+      rw [ha]; rfl
+  · have a : lineF e j k w = dkk k w.1.1 := by simp [lineF, hs]
+    have b : lineG e j k w = dkk k w.1.2 := by simp [lineG, hs]
     rw [a, b] at hc ⊢
     simp only [if_true]
-    exact incident_congr (a' := pas w.1.1) (c' := pas w.1.2) hc.lf hc.lg o o' ha hb l
+    refine incident_congr (a' := pas (dkk k w.1.1)) (c' := pas (dkk k w.1.2)) hc.lf hc.lg o o' ?_ ?_ l
+    · show deck k ∘ (liftA x).pos = (deck k ∘ w.1.1) ∘ o
+      rw [ha]; rfl
+    · show deck k ∘ (liftB x).pos = (deck k ∘ w.1.2) ∘ o'
+      rw [hb]; rfl
 
 theorem exists_lens_iff {x : DirectedPair} {w : Wt} (hw : Wit x w) (e : Exp) (j : Bool) :
-    (∃ l, lensProp e x j l) ↔ ∃ d : Dt, Data (lineF e j w) (lineG e j w) (e.logSeed j) d := by
+    (∃ l, lensProp e x j l) ↔ ∃ d : Dt, ∃ k : ℤ, Data (lineF e j k w) (lineG e j k w) (e.logSeed j) d := by
   constructor
   · rintro ⟨l, hl⟩
-    obtain ⟨hi, ⟨u, hu, h1, hz⟩, hzd⟩ := (lensProp_iff hw e j l).1 hl
-    exact data_of_lens (core_line hw e j) hi hu h1 hz hzd
-  · rintro ⟨d, hd⟩
-    obtain ⟨l, hi, hlift, hzd⟩ := lens_of_data (core_line hw e j) hd
-    exact ⟨l, (lensProp_iff hw e j l).2 ⟨hi, ⟨d.u.1, d.u.2, hd.seed.1, (hlift d.u).trans hd.seed.2⟩, hzd⟩⟩
+    obtain ⟨k, hi, ⟨u, hu, h1, hz⟩, hzd⟩ := (lensProp_iff hw e j l).1 hl
+    obtain ⟨d, hd⟩ := data_of_lens (core_line hw e j k) hi hu h1 hz hzd
+    exact ⟨d, k, hd⟩
+  · rintro ⟨d, k, hd⟩
+    obtain ⟨l, hi, hlift, hzd⟩ := lens_of_data (core_line hw e j k) hd
+    exact ⟨l, (lensProp_iff hw e j l).2 ⟨k, hi, ⟨d.u.1, d.u.2, hd.seed.1, (hlift d.u).trans hd.seed.2⟩, hzd⟩⟩
 
-theorem chartSeed_eq {x : DirectedPair} {w : Wt} (hw : Wit x w) {e : Exp} {j : Bool} {d : Dt}
-    (hd : Data (lineF e j w) (lineG e j w) (e.logSeed j) d) : chartSeed e x j = d.u.1 := by
-  obtain ⟨l', hi', hlift, hz'⟩ := lens_of_data (core_line hw e j) hd
-  have hex : ∃ l, lensProp e x j l := (exists_lens_iff hw e j).2 ⟨d, hd⟩
-  have hL : lensProp e x j (lensOf e x j) := Classical.epsilon_spec hex
-  obtain ⟨hi, ⟨u, hu, h1, hz⟩, hzd⟩ := (lensProp_iff hw e j _).1 hL
-  have heq := lens_eq (core_line hw e j) hi hi' hzd hz' hu d.u.2 h1 hd.seed.1 hz
+/-- The chosen lens lies at the translate of the data. -/
+theorem lensOf_at {x : DirectedPair} {w : Wt} (hw : Wit x w) {e : Exp} {j : Bool} {d : Dt} {k : ℤ}
+    (hd : Data (lineF e j k w) (lineG e j k w) (e.logSeed j) d) :
+    (lensOf e x j).incident (pas (lineF e j k w)) (pas (lineG e j k w)) ∧
+      (∃ u ∈ H, u.im = 1 ∧ (lensOf e x j).liftMap u = e.logSeed j) ∧ e.logSeed j ∈ points (lensOf e x j).dom := by
+  have hL : lensProp e x j (lensOf e x j) := Classical.epsilon_spec ((exists_lens_iff hw e j).2 ⟨d, k, hd⟩)
+  obtain ⟨k', hi, h2, h3⟩ := (lensProp_iff hw e j _).1 hL
+  obtain rfl := line_one hw e j (dom_gap hi h3) ⟨hd.up, hd.down⟩
+  exact ⟨hi, h2, h3⟩
+
+theorem chartSeed_eq {x : DirectedPair} {w : Wt} (hw : Wit x w) {e : Exp} {j : Bool} {d : Dt} {k : ℤ}
+    (hd : Data (lineF e j k w) (lineG e j k w) (e.logSeed j) d) : chartSeed e x j = d.u.1 := by
+  obtain ⟨l', hi', hlift, hz'⟩ := lens_of_data (core_line hw e j k) hd
+  obtain ⟨hi, ⟨u, hu, h1, hz⟩, hzd⟩ := lensOf_at hw hd
+  have heq := lens_eq (core_line hw e j k) hi hi' hzd hz' hu d.u.2 h1 hd.seed.1 hz
     ((hlift d.u).trans hd.seed.2)
   have hlm : (lensOf e x j).liftMap d.u.1 = e.logSeed j := by
     have : (lensOf e x j).liftMap d.u.1 = l'.liftMap d.u.1 := by
@@ -708,19 +763,19 @@ theorem chartSeed_eq {x : DirectedPair} {w : Wt} (hw : Wit x w) {e : Exp} {j : B
 
 /-! ### The graph of the data is measurable -/
 
-theorem meas_lineF (e : Exp) (j : Bool) : Measurable (lineF e j) := by
+theorem meas_lineF (e : Exp) (j : Bool) (k : ℤ) : Measurable (lineF e j k) := by
   cases hs : e.side j
-  · have a : lineF e j = fun w => w.1.2 := by funext w; simp [lineF, hs]
-    rw [a]; exact measurable_fst.snd
-  · have a : lineF e j = fun w => w.1.1 := by funext w; simp [lineF, hs]
-    rw [a]; exact measurable_fst.fst
+  · have a : lineF e j k = fun w => dkk k w.1.2 := by funext w; simp [lineF, hs]
+    rw [a]; exact (meas_dkk k).comp measurable_fst.snd
+  · have a : lineF e j k = fun w => dkk k w.1.1 := by funext w; simp [lineF, hs]
+    rw [a]; exact (meas_dkk k).comp measurable_fst.fst
 
-theorem meas_lineG (e : Exp) (j : Bool) : Measurable (lineG e j) := by
+theorem meas_lineG (e : Exp) (j : Bool) (k : ℤ) : Measurable (lineG e j k) := by
   cases hs : e.side j
-  · have a : lineG e j = fun w => dk1 w.1.1 := by funext w; simp [lineG, hs]
-    rw [a]; exact meas_dk1.comp measurable_fst.fst
-  · have a : lineG e j = fun w => w.1.2 := by funext w; simp [lineG, hs]
-    rw [a]; exact measurable_fst.snd
+  · have a : lineG e j k = fun w => dkk (k + 1) w.1.1 := by funext w; simp [lineG, hs]
+    rw [a]; exact (meas_dkk (k + 1)).comp measurable_fst.fst
+  · have a : lineG e j k = fun w => dkk k w.1.2 := by funext w; simp [lineG, hs]
+    rw [a]; exact (meas_dkk k).comp measurable_fst.snd
 
 theorem meas_lineArc {Ω : Type} [MeasurableSpace Ω] {F : Ω → C(ℝ, ℂ)} (hF : Measurable F) {s : Ω → ℝ}
     (hs : Measurable s) : Measurable fun ω => lineArc (F ω) (s ω) := by
@@ -791,15 +846,16 @@ theorem meas_off : MeasurableSet {q : C(Hs, ℂ) × C(ℝ, ℂ) × C(ℝ, ℂ) |
   rw [e]
   exact (measurableSet_setOfPred.2 (meas_ex hS)).compl
 
-def Graph (e : Exp) (j : Bool) : Set (DirectedPair × Wt × Dt) :=
-  {p | Wit p.1 p.2.1 ∧ Data (lineF e j p.2.1) (lineG e j p.2.1) (e.logSeed j) p.2.2}
+/-- The graph at the translate `k`. -/
+def GraphAt (e : Exp) (j : Bool) (k : ℤ) : Set (DirectedPair × Wt × Dt) :=
+  {p | Wit p.1 p.2.1 ∧ Data (lineF e j k p.2.1) (lineG e j k p.2.1) (e.logSeed j) p.2.2}
 
-theorem meas_graph (e : Exp) (j : Bool) : MeasurableSet (Graph e j) := by
+theorem meas_graphAt (e : Exp) (j : Bool) (k : ℤ) : MeasurableSet (GraphAt e j k) := by
   set z := e.logSeed j with hzd
   have hw : Measurable fun p : DirectedPair × Wt × Dt => p.2.1 := measurable_snd.fst
   have hd : Measurable fun p : DirectedPair × Wt × Dt => p.2.2 := measurable_snd.snd
-  have hf : Measurable fun p : DirectedPair × Wt × Dt => lineF e j p.2.1 := (meas_lineF e j).comp hw
-  have hg : Measurable fun p : DirectedPair × Wt × Dt => lineG e j p.2.1 := (meas_lineG e j).comp hw
+  have hf : Measurable fun p : DirectedPair × Wt × Dt => lineF e j k p.2.1 := (meas_lineF e j k).comp hw
+  have hg : Measurable fun p : DirectedPair × Wt × Dt => lineG e j k p.2.1 := (meas_lineG e j k).comp hw
   have hF : Measurable fun p : DirectedPair × Wt × Dt => p.2.2.F := hd.fst.fst
   have hc : Measurable fun p : DirectedPair × Wt × Dt => p.2.2.c := hd.fst.snd
   have hs0 : Measurable fun p : DirectedPair × Wt × Dt => p.2.2.s0 := hd.snd.fst.fst
@@ -825,7 +881,7 @@ theorem meas_graph (e : Exp) (j : Bool) : MeasurableSet (Graph e j) := by
     (hF.prodMk hc) isClosed_chart.measurableSet
   have m6 : MeasurableSet {p : DirectedPair × Wt × Dt | Injective p.2.2.c} := hc meas_injective
   have m7 : MeasurableSet {p : DirectedPair × Wt × Dt | ∀ w : Hs, ∀ t : ℝ,
-      p.2.2.F w ≠ lineF e j p.2.1 t ∧ p.2.2.F w ≠ lineG e j p.2.1 t} :=
+      p.2.2.F w ≠ lineF e j k p.2.1 t ∧ p.2.2.F w ≠ lineG e j k p.2.1 t} :=
     (hF.prodMk (hf.prodMk hg)) meas_off
   have m8 : MeasurableSet {p : DirectedPair × Wt × Dt | 0 ≤ p.2.2.s0 ∧ p.2.2.s0 < p.2.2.s1 ∧ p.2.2.s1 ≤ 1} :=
     (measurableSet_le measurable_const hs0).inter ((measurableSet_lt hs0 hs1).inter
@@ -834,15 +890,15 @@ theorem meas_graph (e : Exp) (j : Bool) : MeasurableSet (Graph e j) := by
     (measurableSet_le measurable_const ht0).inter ((measurableSet_lt ht0 ht1).inter
       (measurableSet_le ht1 measurable_const))
   have m10 : MeasurableSet {p : DirectedPair × Wt × Dt |
-      p.2.2.c (kr 0) = pt (lineArc (lineF e j p.2.1) p.2.2.s0) ∧
-      p.2.2.c (kr 0) = pt (lineArc (lineG e j p.2.1) p.2.2.t0)} :=
+      p.2.2.c (kr 0) = pt (lineArc (lineF e j k p.2.1) p.2.2.s0) ∧
+      p.2.2.c (kr 0) = pt (lineArc (lineG e j k p.2.1) p.2.2.t0)} :=
     (meas_eqS (hck 0) (hpt.comp (meas_lineArc hf hs0))).inter (meas_eqS (hck 0) (hpt.comp (meas_lineArc hg ht0)))
   have m11 : MeasurableSet {p : DirectedPair × Wt × Dt |
-      p.2.2.c kp = pt (lineArc (lineF e j p.2.1) p.2.2.s1) ∧
-      p.2.2.c kp = pt (lineArc (lineG e j p.2.1) p.2.2.t1)} :=
+      p.2.2.c kp = pt (lineArc (lineF e j k p.2.1) p.2.2.s1) ∧
+      p.2.2.c kp = pt (lineArc (lineG e j k p.2.1) p.2.2.t1)} :=
     (meas_eqS hckp (hpt.comp (meas_lineArc hf hs1))).inter (meas_eqS hckp (hpt.comp (meas_lineArc hg ht1)))
   have m12 : MeasurableSet {p : DirectedPair × Wt × Dt | ∀ q : ℚ, 0 < q →
-      p.2.2.τ q ∈ Icc p.2.2.s0 p.2.2.s1 ∧ p.2.2.c (kr q) = pt (lineArc (lineF e j p.2.1) (p.2.2.τ q))} := by
+      p.2.2.τ q ∈ Icc p.2.2.s0 p.2.2.s1 ∧ p.2.2.c (kr q) = pt (lineArc (lineF e j k p.2.1) (p.2.2.τ q))} := by
     rw [setOf_forall]
     refine MeasurableSet.iInter fun q => ?_
     by_cases hq : 0 < q
@@ -852,7 +908,7 @@ theorem meas_graph (e : Exp) (j : Bool) : MeasurableSet (Graph e j) := by
         (meas_eqS (hck q) (hpt.comp (meas_lineArc hf hτq)))
     · simp [hq]
   have m13 : MeasurableSet {p : DirectedPair × Wt × Dt | ∀ q : ℚ, q < 0 →
-      p.2.2.σ q ∈ Icc p.2.2.t0 p.2.2.t1 ∧ p.2.2.c (kr q) = pt (lineArc (lineG e j p.2.1) (p.2.2.σ q))} := by
+      p.2.2.σ q ∈ Icc p.2.2.t0 p.2.2.t1 ∧ p.2.2.c (kr q) = pt (lineArc (lineG e j k p.2.1) (p.2.2.σ q))} := by
     rw [setOf_forall]
     refine MeasurableSet.iInter fun q => ?_
     by_cases hq : q < 0
@@ -864,28 +920,28 @@ theorem meas_graph (e : Exp) (j : Bool) : MeasurableSet (Graph e j) := by
   have m14 : MeasurableSet {p : DirectedPair × Wt × Dt | p.2.2.u.1.im = 1 ∧ p.2.2.F p.2.2.u = z} :=
     (measurableSet_eq_fun (Complex.measurable_im.comp (measurable_subtype_coe.comp hu)) measurable_const).inter
       (measurableSet_eq_fun hFu measurable_const)
-  have key : Graph e j = {p : DirectedPair × Wt × Dt | Wit p.1 p.2.1} ∩
-      ({p | ProperLine (lineF e j p.2.1) ∧ z ∈ upSet (lineF e j p.2.1)} ∩
-      ({p | ProperLine (lineG e j p.2.1) ∧ z ∈ downSet (lineG e j p.2.1)} ∩
+  have key : GraphAt e j k = {p : DirectedPair × Wt × Dt | Wit p.1 p.2.1} ∩
+      ({p | ProperLine (lineF e j k p.2.1) ∧ z ∈ upSet (lineF e j k p.2.1)} ∩
+      ({p | ProperLine (lineG e j k p.2.1) ∧ z ∈ downSet (lineG e j k p.2.1)} ∩
       ({p | DifferentiableOn ℂ (ext0 p.2.2.F) H} ∩
       ({p | ∀ w : Hs, p.2.2.c (kh w) = packed (p.2.2.F w)} ∩
       ({p | Injective p.2.2.c} ∩
-      ({p | ∀ w : Hs, ∀ t : ℝ, p.2.2.F w ≠ lineF e j p.2.1 t ∧ p.2.2.F w ≠ lineG e j p.2.1 t} ∩
+      ({p | ∀ w : Hs, ∀ t : ℝ, p.2.2.F w ≠ lineF e j k p.2.1 t ∧ p.2.2.F w ≠ lineG e j k p.2.1 t} ∩
       ({p | 0 ≤ p.2.2.s0 ∧ p.2.2.s0 < p.2.2.s1 ∧ p.2.2.s1 ≤ 1} ∩
       ({p | 0 ≤ p.2.2.t0 ∧ p.2.2.t0 < p.2.2.t1 ∧ p.2.2.t1 ≤ 1} ∩
-      ({p | p.2.2.c (kr 0) = pt (lineArc (lineF e j p.2.1) p.2.2.s0) ∧
-          p.2.2.c (kr 0) = pt (lineArc (lineG e j p.2.1) p.2.2.t0)} ∩
-      ({p | p.2.2.c kp = pt (lineArc (lineF e j p.2.1) p.2.2.s1) ∧
-          p.2.2.c kp = pt (lineArc (lineG e j p.2.1) p.2.2.t1)} ∩
+      ({p | p.2.2.c (kr 0) = pt (lineArc (lineF e j k p.2.1) p.2.2.s0) ∧
+          p.2.2.c (kr 0) = pt (lineArc (lineG e j k p.2.1) p.2.2.t0)} ∩
+      ({p | p.2.2.c kp = pt (lineArc (lineF e j k p.2.1) p.2.2.s1) ∧
+          p.2.2.c kp = pt (lineArc (lineG e j k p.2.1) p.2.2.t1)} ∩
       ({p | ∀ q : ℚ, 0 < q → p.2.2.τ q ∈ Icc p.2.2.s0 p.2.2.s1 ∧
-          p.2.2.c (kr q) = pt (lineArc (lineF e j p.2.1) (p.2.2.τ q))} ∩
+          p.2.2.c (kr q) = pt (lineArc (lineF e j k p.2.1) (p.2.2.τ q))} ∩
       ({p | ∀ q : ℚ, q < 0 → p.2.2.σ q ∈ Icc p.2.2.t0 p.2.2.t1 ∧
-          p.2.2.c (kr q) = pt (lineArc (lineG e j p.2.1) (p.2.2.σ q))} ∩
+          p.2.2.c (kr q) = pt (lineArc (lineG e j k p.2.1) (p.2.2.σ q))} ∩
       {p | p.2.2.u.1.im = 1 ∧ p.2.2.F p.2.2.u = z})))))))))))) := by
     ext p
     constructor
     · rintro ⟨h1, h2⟩
-      have hcl := core_line h1 e j
+      have hcl := core_line h1 e j k
       exact ⟨h1, ⟨hcl.lf, h2.up⟩, ⟨hcl.lg, h2.down⟩, h2.diff, h2.chart, h2.inj, h2.off, h2.s, h2.t, h2.e0,
         h2.e1, h2.right, h2.left, h2.seed⟩
     · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩
@@ -893,6 +949,17 @@ theorem meas_graph (e : Exp) (j : Bool) : MeasurableSet (Graph e j) := by
   rw [key]
   exact m1.inter (m2.inter (m3.inter (m4.inter (m5.inter (m6.inter (m7.inter (m8.inter (m9.inter
     (m10.inter (m11.inter (m12.inter (m13.inter m14))))))))))))
+
+def Graph (e : Exp) (j : Bool) : Set (DirectedPair × Wt × Dt) :=
+  {p | Wit p.1 p.2.1 ∧ ∃ k : ℤ, Data (lineF e j k p.2.1) (lineG e j k p.2.1) (e.logSeed j) p.2.2}
+
+theorem meas_graph (e : Exp) (j : Bool) : MeasurableSet (Graph e j) := by
+  have h : Graph e j = ⋃ k : ℤ, GraphAt e j k := by
+    ext p
+    rw [mem_iUnion]
+    exact ⟨fun ⟨h1, k, h2⟩ => ⟨k, h1, h2⟩, fun ⟨k, h1, h2⟩ => ⟨h1, k, h2⟩⟩
+  rw [h]
+  exact MeasurableSet.iUnion fun k => meas_graphAt e j k
 
 /-! ### The theorem -/
 
@@ -929,10 +996,12 @@ theorem seedMeasurable (p : PairParameters) (P : Measure DirectedPair) (hP : Ord
         obtain ⟨d, hd⟩ := (exists_lens_iff hw e j).1 h
         refine ⟨(x, w, d), ⟨⟨hw, hd⟩, ?_⟩, rfl⟩
         show d.u.1 ∈ U
+        obtain ⟨k, hd⟩ := hd
         rw [← chartSeed_eq hw hd]; exact hU'
       · rintro ⟨⟨y, w', d⟩, ⟨⟨hw', hd⟩, hmem⟩, rfl⟩
         refine ⟨?_, (exists_lens_iff hw' e j).2 ⟨d, hd⟩⟩
         show chartSeed e y j ∈ U
+        obtain ⟨k, hd⟩ := hd
         rw [chartSeed_eq hw' hd]; exact hmem
     have h3 : NullMeasurableSet ((fun x => chartSeed e x j) ⁻¹' U ∩ S) P :=
       (InteractingSLE.analyticSet_nullMeasurableSet hB P).congr e2.symm

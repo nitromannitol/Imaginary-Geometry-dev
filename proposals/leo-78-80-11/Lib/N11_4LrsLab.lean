@@ -1,10 +1,10 @@
 import IGBlueprint.Lib.N11_4LrsSid
-import IGBlueprint.Lib.N11_4LrcDefs
+import IGBlueprint.Lib.N11_4TgaOld
 
 /-!
 # Node 11.4, the room clause for the labels: a declared triple has room
 
-`labelRoom_of`: if the first middle of a realized triple has the clause `Exits`, the junction made of the data of the labels has `LabelRoom`, beside the shields
+`labelRoom_of`: if the first middle of a realized triple has the clause `Exits`, the junction made of the data of the labels has `LabelRoom₀`, beside the shields
 (`redraw`) and beside the walls (`free`).
 -/
 
@@ -63,7 +63,7 @@ theorem labelRoom_of {p : Profile} {e : End} {L ρ δ : ℝ} {T : BandTests} {d 
     (hT : T.valid p e 40 L (fun i => gates i * L)) (hL : 1 ≤ L) (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1 / 16) (hρ2 : ρ ≤ T.margin / 16)
     (hg : Geom d p e L δ) (ht : d.Tight ρ p e L) (hf : d.Realized p e L T i h j a b) (hE : Exits e L (d.mid i) (d.midK i)) (σ : ℝ) :
     let J : Junction := ⟨d.labels (d.Realized p e L T), p, e, L, d.N, d.H, δ, σ, d.midF, d.edgeF, d.midK, d.edgeK, i, h, j, a, b⟩
-    J.LabelRoom .redraw ∧ J.LabelRoom .free := by
+    J.LabelRoom₀ .redraw ∧ J.LabelRoom₀ .free := by
   intro J
   have hL0 : 0 < L := by linarith
   obtain ⟨D, u, v, c, ⟨a0, at', -, -, t1⟩, ⟨Ui, -⟩, -, Uc, -, -, -, Suc, -, Scc⟩ := config hT hL0 hρ0 hρ1 hρ2 hg.narrower hf
@@ -110,7 +110,7 @@ theorem labelRoom_of {p : Profile} {e : End} {L ρ δ : ℝ} {T : BandTests} {d 
     · rw [show Z = Y s.opp from ite_eq_left ho]
       exact beside_of hL (Suc _) ra rt t0 (ht.mid i) Ui (ht.edge h _ ho) (Uc _ ho) isClosed_closure Subset.rfl
     · rw [show Z = ∅ from ite_eq_right ho]; exact beside_empty
-  have block : J.roomBlock .redraw s ⊆ (N ∪ S) ∪ Z := by
+  have block : J.roomBlock₀ .redraw s ⊆ (N ∪ S) ∪ Z := by
     refine union_subset (blockM.trans subset_union_left) (iUnion₂_subset fun s' hs' => iUnion₂_subset fun Q hQ => ?_)
     obtain rfl := opp_of_ne hs'
     have hQ' : Q ∈ (if e.wallValue (p.wall s.opp) ≠ 0 then some (J.edgePiece s.opp) else none) := hQ
@@ -128,15 +128,15 @@ theorem labelRoom_of {p : Profile} {e : End} {L ρ δ : ℝ} {T : BandTests} {d 
       exact absurd hQ' (by simp)
   by_cases hs : e.wallValue (p.wall s) ≠ 0
   swap
-  · have hgoal : J.roomGoal .redraw s = s.physicalRay := by
+  · have hgoal : J.roomGoal₀ .redraw s = s.physicalRay := by
       have h1 : J.flank .redraw s = none := ite_eq_right hs
-      unfold Junction.roomGoal; rw [h1]
+      unfold Junction.roomGoal₀; rw [h1]
     rw [hgoal]
     exact wall s hZ block
   -- to the shield of the side
-  have hgoal : J.roomGoal .redraw s = boxAt e t (d.edge h s).B := by
+  have hgoal : J.roomGoal₀ .redraw s = boxAt e t (d.edge h s).B := by
     have h1 : J.flank .redraw s = some (J.edgePiece s) := ite_eq_left hs
-    unfold Junction.roomGoal; rw [h1]; rfl
+    unfold Junction.roomGoal₀; rw [h1]; rfl
   rw [hgoal]
   have hW : Beside e L D t (d.edge h s) (d.edgeK h s) (c s) (S ∪ Z) := by
     have h1 : Beside e L D t (d.edge h s) (d.edgeK h s) (c s) S :=

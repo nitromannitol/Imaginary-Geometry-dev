@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N11_4LrcDefs
+import IGBlueprint.Lib.N11_4TgaWrd
 import IGBlueprint.Lib.N11_4RdlRoot
 
 /-! # Node 11.4, the redrawn chord with the room clause: the junctions with room, and the middle for them
@@ -20,7 +21,11 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.R11w IGBlueprint.R11w.Redrawn IGBlu
 open IGBlueprint.Lib.N11_4Geo IGBlueprint.Lib.N11_4Rdd2 IGBlueprint.Lib.N11_4Rdl
 
 /-- The junction has room, beside the shields and beside the walls. -/
-def RoomOf (J : Junction) : Prop := J.LabelRoom .redraw ∧ J.LabelRoom .free
+def RoomOf (J : Junction) : Prop := J.Room .redraw ∧ J.Room .free
+
+/-- `RoomOf` from the clause on the labels, where the first middle is used. -/
+theorem roomOf_mk {J : Junction} (_ : J.OK) (_ : ∃ c, Uses (J.A.mid J.i) J.e c) (h : J.LabelRoom .redraw ∧ J.LabelRoom .free) : RoomOf J :=
+  ⟨Junction.room_of h.1, Junction.room_of h.2⟩
 
 /-- The junctions of a scheme: finitely many, all with room, and every copy whose test is not empty is tied to a pair of them. -/
 theorem exists_tiedL {p : Profile} {L : ℝ} (hL : 0 < L) {A : Scheme}
@@ -42,7 +47,7 @@ theorem exists_tiedL {p : Profile} {L : ℝ} (hL : 0 < L) {A : Scheme}
       q.2.1⟩
   refine ⟨Idx .bottom × Idx .top, inferInstance, fun x => J .bottom x.1, fun x => J .top x.2, fun x =>
     ⟨⟨Jok _ _, Jok _ _, rfl, rfl, show End.bottom ≠ End.top by decide⟩, rfl, rfl, rfl, rfl, rfl, rfl, x.1.2.2.2, x.2.2.2.2⟩,
-    fun x => ⟨hroom _ _ _ _ _ _ (Jok _ x.1) x.1.2.2.2, hroom _ _ _ _ _ _ (Jok _ x.2) x.2.2.2.2⟩, fun C hC D hcl hne => ?_⟩
+    fun x => ⟨roomOf_mk (Jok _ x.1) x.1.2.2.2 (hroom _ _ _ _ _ _ (Jok _ x.1) x.1.2.2.2), roomOf_mk (Jok _ x.2) x.2.2.2.2 (hroom _ _ _ _ _ _ (Jok _ x.2) x.2.2.2.2)⟩, fun C hC D hcl hne => ?_⟩
   have rcd : ∀ e, ∃ q : Idx e, C.label true e = (A e).mid q.1.1 ∧ q.1.2.1 = C.h e ∧
       ∃ D' : ℝ, D ≤ D' ∧ C.height L D true e = D' + (q.1.2.2.2.1 : ℕ) * L ∧
         (Crl.midIndex C true e : ℕ) = q.1.1 ∧

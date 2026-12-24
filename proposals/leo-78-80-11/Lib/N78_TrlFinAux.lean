@@ -262,7 +262,7 @@ theorem around_height {u : ℂ} (hu : u.im = 1) : around hWin u = around hWin Co
 theorem seed_height {e : Exp} {x : DirectedPair} {j : Bool} (h : ∃ l, lensProp e x j l) :
     (chartSeed e x j).im = 1 := by
   have hl : lensProp e x j (lensOf e x j) := Classical.epsilon_spec h
-  obtain ⟨hinc, ⟨u0, hu0, him, he0⟩, -⟩ := hl
+  obtain ⟨⟨k, hinc⟩, ⟨u0, hu0, him, he0⟩, -⟩ := hl
   have hv : (lensOf e x j).valid := by
     split_ifs at hinc <;> exact hinc.1
   obtain ⟨-, hmaps, -, hbij, -⟩ := hv
@@ -315,7 +315,7 @@ theorem exists_joint (e : Exp) (j : Bool) (P : Measure DirectedPair)
     by_cases hx : x ∈ M
     · have hl : lensProp e x j (lensOf e x j) := Classical.epsilon_spec (hMgood x hx).1
       have hv : (lensOf e x j).valid := by
-        have := hl.1
+        obtain ⟨k, this⟩ := hl.1
         split_ifs at this <;> exact this.1
       have e1 : (fun w => u w x) = fun w : (closure half : Set Sph) => (lensOf e x j).chart w.1 :=
         funext fun w => if_pos hx

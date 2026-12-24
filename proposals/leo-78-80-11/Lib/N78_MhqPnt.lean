@@ -3,7 +3,7 @@ import IGBlueprint.Lib.N78_MhqGrn
 import IGBlueprint.Lib.N78_KmeEnd
 import IGBlueprint.Lib.N78_MopFin
 import IGBlueprint.Lib.N29_7TerminalLimit
-import IGBlueprint.Lib.N11_4Window
+import IGBlueprint.Lib.N15_3Sole
 import IGBlueprint.Lib.N4_1Loc
 
 /-!
@@ -97,7 +97,8 @@ theorem ae_off (hq : q ∈ Ioo (0 : ℝ) 4) (hw : w.ready) (hz : 0 < z.im) : ∀
   have h := N35_4FinCho.ae_notMem_chordal hq.1 (by linarith [hq.2]) hw.1 hz.ne'
   rw [← N15_6.paired_fst hq.1 hw.1] at h
   filter_upwards [ae_of_ae_map measurable_fst.aemeasurable h] with x hx h'
-  exact hx (N11_4F.Window.through_sub x.1 S h')
+  exact hx (((N15_3G1Cut.trace_through_subset x.1 S).trans
+    (image_mono (Icc_subset_Icc_right (N15_3G1Cut.firstTime_mem x.1 S).2))) h')
 
 /-- **The bound at one point.** -/
 theorem point_le (hq : q ∈ Ioo (0 : ℝ) 4) (hw : w.ready) (hS : IsClosed S) (hz : 0 < z.im) :

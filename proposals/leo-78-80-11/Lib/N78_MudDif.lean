@@ -7,7 +7,7 @@ import IGBlueprint.Lib.N78_MhqFin
 
 `DiffParts`: the open statements of the node which the proof uses, each in the words of `N78_MhdWrd`; `pair_agree_off` and `flowMean_sq` are put in.
 `held_diff_laws`: `held_diff` from them and from the two moving laws of the one trial (with the field 0). It does not ask for `CrossLaw`, which is
-false for `j = true` until `Succeeds` has the clause on the unit disk. `held_diff_parts`: the same from `CrossLaw` and `HeldFree`, for the changed words.
+false for `j = true` until `Succeeds` has the new clause. `held_diff_parts`: the same from `CrossLaw` and `HeldFree`, for the changed words.
 -/
 
 set_option autoImplicit false

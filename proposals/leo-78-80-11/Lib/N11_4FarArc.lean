@@ -1,13 +1,14 @@
 import IGBlueprint.Lib.N11_4LabelRoom
 import IGBlueprint.Lib.N11_4ArcMiss
+import IGBlueprint.Lib.S2_N11_4Stop
 
 /-!
 # A crossing of the box which goes far (11.4)
 
-`FarArc J κ`: the compact set of crossings of the box of `J` has a member which starts on the side `v` of the box and ends beyond the
-level `-20 L`.  Every `Arc` of the middle comparison gives one, its central part (`farArc_of_arc`), so without it there is nothing to record.
-The statements of the gates of 11.4 ask it of the first junction: with the set of crossings empty, or holding only curves which stay near the tip,
-the other pieces of the box may pass between the tip and the far crossings, and there is no gate of bounded size.
+`FarArc J κ` (`N11_4LabelRoom`, part of `LabelRoom`): the compact set of crossings of the box of `J` has a member which starts on the side `v` of the box
+and ends beyond the level `-20 L`.  Without it the gates of 11.4 do not exist: with the set of crossings empty, or holding only curves which stay near the
+tip, the other pieces of the box may pass between the tip and the far crossings.  It holds for every junction with `J.OK` whose first middle is used by a
+chord (`farArc_of_uses`), for the middle box; and wherever there is an `Arc` (`farArc_of_arc`).
 -/
 
 set_option autoImplicit false
@@ -19,13 +20,23 @@ open Set
 namespace IGBlueprint.Lib.N11_4
 open IGBlueprint IGBlueprint.Lib
 
-namespace Junction
-
-/-- Some crossing in the compact set of the box starts on `v` and goes beyond `-20 L`. -/
-def FarArc (J : Junction) (κ : Shape) : Prop :=
-  ∃ c ∈ (J.box κ).K, c.start ∈ (J.box κ).F.box.v ∧ c.finish ∉ J.e.near (-(20 * J.L))
-
-end Junction
+/-- A junction whose first middle is used by a chord has the far crossing, for the middle box. -/
+theorem farArc_of_uses {J : Junction} (hJ : J.OK) (h : ∃ c, Uses (J.A.mid J.i) J.e c) {κ : Shape} (hκ : J.box κ = J.midPiece) :
+    J.FarArc κ := by
+  obtain ⟨c, hc⟩ := h
+  obtain ⟨t, -, hK, hfar, -⟩ := hJ.central.midArc J.i c hc
+  have hbox := (hJ.models.midBox J.i).box
+  have hB : (J.A.mid J.i).B.valid := hbox ▸ (hJ.models.midBox J.i).valid.1
+  have hv := (stop_tip hB hc.2.2.1).1
+  unfold Junction.FarArc
+  rw [hκ]
+  refine ⟨_, hK, ?_, ?_⟩
+  · rw [N1_1J.part_start]
+    show _ ∈ (J.mid J.i).box.v
+    rw [hbox]
+    exact hv
+  · rw [N1_1J.part_finish]
+    exact hfar
 
 open IGBlueprint.Lib.N11_4F
 

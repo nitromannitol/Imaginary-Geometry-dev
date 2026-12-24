@@ -21,13 +21,11 @@ namespace IGBlueprint.SeedM
 open IGBlueprint IGBlueprint.E3 IGBlueprint.Lib IGBlueprint.Lib.N29_1 IGBlueprint.Lib.N29_5Fin
 
 /-- The chart of the chosen lens on the closed half plane is the chart of the data. -/
-theorem lens_chart_data {x : DirectedPair} {w : Wt} (hw : Wit x w) {e : Exp} {j : Bool} {d : Dt}
-    (hd : Data (lineF e j w) (lineG e j w) (e.logSeed j) d) : ∀ z : Kh, (lensOf e x j).chart z.1 = d.c z := by
-  obtain ⟨l', hi', hlift, hz'⟩ := lens_of_data (core_line hw e j) hd
-  have hex : ∃ l, lensProp e x j l := (exists_lens_iff hw e j).2 ⟨d, hd⟩
-  have hL : lensProp e x j (lensOf e x j) := Classical.epsilon_spec hex
-  obtain ⟨hi, ⟨u, hu, h1, hz⟩, hzd⟩ := (lensProp_iff hw e j _).1 hL
-  have heq := lens_eq (core_line hw e j) hi hi' hzd hz' hu d.u.2 h1 hd.seed.1 hz
+theorem lens_chart_data {x : DirectedPair} {w : Wt} (hw : Wit x w) {e : Exp} {j : Bool} {d : Dt} {k : ℤ}
+    (hd : Data (lineF e j k w) (lineG e j k w) (e.logSeed j) d) : ∀ z : Kh, (lensOf e x j).chart z.1 = d.c z := by
+  obtain ⟨l', hi', hlift, hz'⟩ := lens_of_data (core_line hw e j k) hd
+  obtain ⟨hi, ⟨u, hu, h1, hz⟩, hzd⟩ := lensOf_at hw hd
+  have heq := lens_eq (core_line hw e j k) hi hi' hzd hz' hu d.u.2 h1 hd.seed.1 hz
     ((hlift d.u).trans hd.seed.2)
   have key : ∀ v : Hs, (lensOf e x j).chart (kh v).1 = d.c (kh v) := by
     intro v
@@ -73,10 +71,12 @@ theorem chartEval (p : PairParameters) (P : Measure DirectedPair) (hP : OrderedR
       obtain ⟨d, hd⟩ := (exists_lens_iff hw e j).1 h
       refine ⟨(x, w, d), ⟨⟨hw, hd⟩, ?_⟩, rfl⟩
       show d.c ⟨z, hz⟩ ∈ U
+      obtain ⟨k, hd⟩ := hd
       rw [← lens_chart_data hw hd ⟨z, hz⟩]; exact hU'
     · rintro ⟨⟨y, w', d⟩, ⟨⟨hw', hd⟩, hmem⟩, rfl⟩
       refine ⟨?_, (exists_lens_iff hw' e j).2 ⟨d, hd⟩⟩
       show (lensOf e y j).chart z ∈ U
+      obtain ⟨k, hd⟩ := hd
       rw [lens_chart_data hw' hd ⟨z, hz⟩]; exact hmem
   have h3 : NullMeasurableSet ((fun x => (lensOf e x j).chart z) ⁻¹' U ∩ {x | ∃ l, lensProp e x j l}) P :=
     (InteractingSLE.analyticSet_nullMeasurableSet hB P).congr e2.symm

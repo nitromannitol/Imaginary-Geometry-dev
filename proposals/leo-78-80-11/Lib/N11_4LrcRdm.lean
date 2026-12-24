@@ -164,7 +164,7 @@ theorem redrawn_dataL {k : ℝ} (hk : ordinary k) (p : Profile) (hp : p.valid) (
     ok₀ := Jok _ _, ok₁ := Jok _ _, used_mid₀ := x.1.2.2.2, used_mid₁ := x.2.2.2.2,
     used₀ := fun s hs => used .bottom x.1 eb s hs, used₁ := fun s hs => used .top x.2 et s hs,
     narrow₀ := nar₀, narrow₁ := nar₁, Rec := Rec, mRec := mRec, hRec := hRec, hRecN := hRecN },
-    ⟨hroom _ _ _ _ _ _ (Jok _ x.1) x.1.2.2.2, hroom _ _ _ _ _ _ (Jok _ x.2) x.2.2.2.2⟩, hQx⟩
+    ⟨roomOf_mk (Jok _ x.1) x.1.2.2.2 (hroom _ _ _ _ _ _ (Jok _ x.1) x.1.2.2.2), roomOf_mk (Jok _ x.2) x.2.2.2.2 (hroom _ _ _ _ _ _ (Jok _ x.2) x.2.2.2.2)⟩, hQx⟩
 
 /-- `Jnu.redraw_record_of_wallsC` from the middle comparison between the walls. -/
 theorem redraw_record_of_wallsL (hdep : DepartureStmtU) (hmid : MiddleAtUL .free)

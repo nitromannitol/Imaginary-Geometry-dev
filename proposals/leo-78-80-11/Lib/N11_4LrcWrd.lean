@@ -1,10 +1,10 @@
 import IGBlueprint.Lib.N11_4TrimRoot
-import IGBlueprint.Lib.N11_4LabelRoom
+import IGBlueprint.Lib.N11_4TgaWrd
 
 /-! # Node 11.4: the words of the middle comparison with the room clause
 
 `TrimFramesL`, `TrimDesignL`, `MiddleTrimAtL` are `TrimFrames`, `TrimDesign` (`N11_4TrimRoot`) and `MiddleTrimAtS` (`N11_4RtmWrd`) for junctions which have
-the clause `LabelRoom κ` (`N11_4LabelRoom`), as `FirstGatesF` asks it. The first gates are false without the clause, so the old words cannot be had from
+the clauses `Room κ` (`N11_4TgaWrd`), as `FirstGatesF` asks it. The first gates are false without the clause, so the old words cannot be had from
 them. -/
 
 set_option autoImplicit false
@@ -19,7 +19,7 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4 IGBlueprint.Lib.N11_4Rdm2
 
 /-- `TrimFrames`, for junctions with room. -/
 def TrimFramesL (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
-  J₀.LabelRoom κ → J₁.LabelRoom κ →
+  J₀.Room κ → J₁.Room κ →
   ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∃ F : MidFrame,
     TrimCoherent J₀ J₁ κ r₀ r₁ ρ N₀ B₀ F ∧
     GateBounds F.place (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
@@ -30,7 +30,7 @@ def TrimFramesL (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ 
 def TrimDesignL (κ : Shape) : Prop :=
   ∀ (J₀ J₁ : Junction), MidChord.Ends J₀ J₁ → J₀.allows κ → J₁.allows κ →
     ∀ (r₀ r₁ : Side → ℝ), (∀ s, -2 < r₀ s) → (∀ s, -2 < r₁ s) → ∀ (ρ : Side → Sph → ℝ),
-      (∀ s, Measurable (ρ s)) → ∀ (N₀ : ℕ) (B₀ : ℝ), J₀.LabelRoom κ → J₁.LabelRoom κ →
+      (∀ s, Measurable (ρ s)) → ∀ (N₀ : ℕ) (B₀ : ℝ), J₀.Room κ → J₁.Room κ →
       ∃ (N : ℕ) (B δ H : ℝ), 0 < B ∧ 0 < δ ∧
         ∃ (alt : (ℝ × ℝ) × Key → ChordData) (core : (ℝ × ℝ) × Key → SphereMap)
           (gate : (ℝ × ℝ) × Key → Fin 3 → Gate) (S : (ℝ × ℝ) × Key → PrefixStop)
@@ -81,7 +81,7 @@ def TrimDesignL (κ : Shape) : Prop :=
 def MiddleTrimAtL (κ : Shape) : Prop :=
   ∀ (J₀ J₁ : Junction), MidChord.Ends J₀ J₁ → J₀.allows κ → J₁.allows κ →
     ∀ (r₀ r₁ : Side → ℝ), (∀ s, -2 < r₀ s) → (∀ s, -2 < r₁ s) → ∀ (ρ : Side → Sph → ℝ),
-      (∀ s, Measurable (ρ s)) → ∀ (N₀ : ℕ) (B₀ : ℝ), J₀.LabelRoom κ → J₁.LabelRoom κ →
+      (∀ s, Measurable (ρ s)) → ∀ (N₀ : ℕ) (B₀ : ℝ), J₀.Room κ → J₁.Room κ →
       ∃ (N : ℕ) (B δ H : ℝ), 0 < B ∧ 0 < δ ∧
         ∃ (C : MidChord → Comparison 3) (alt : (ℝ × ℝ) × Key → ChordData) (place : (ℝ × ℝ) × Key × Key → Fin 3 → ℂ → Sph)
           (φ : (ℝ × ℝ) × Key → SphereMap) (pic : (ℝ × ℝ) × Key → Fin 3 → ℂ → Sph),

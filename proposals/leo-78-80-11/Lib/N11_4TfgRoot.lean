@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N11_4TfgDefs
+import IGBlueprint.Lib.N11_4TgaWrd
 
 /-! # Node 11.4, the middle comparison: `TrimFrames` from the corrected first gates and five parts
 
@@ -17,7 +18,7 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4 IGBlueprint.Lib.N11_4Rdm2
 variable {κ : Shape}
 
 /-- The corrected text says more, for junctions which have the room clause. -/
-theorem FirstGatesF.first (h : FirstGatesF κ) (hroom : ∀ J : Junction, J.OK → J.LabelRoom κ) : TrimFirstGates κ := by
+theorem FirstGatesF.first (h : FirstGatesF κ) (hroom : ∀ J : Junction, J.OK → J.Room κ) : TrimFirstGates κ := by
   intro J₀ J₁ E a₀ a₁ r₀ r₁ h₀ h₁ ρ mρ N₀ B₀
   obtain ⟨N, B, hB, alt, phys, g₀, g₁, m1, m2, m3, hR, l1, l2, b1, b2, hx⟩ :=
     h J₀ J₁ E a₀ a₁ r₀ r₁ h₀ h₁ ρ mρ N₀ B₀ (hroom J₀ E.ok₀) (hroom J₁ E.ok₁)
@@ -55,7 +56,7 @@ theorem levels_trio {J₀ J₁ : Junction} {phys : (ℝ × ℝ) × Key × Key �
   · exact (hH' k hk 0).imp (fun a => a.trans (le_max_right _ _)) fun a => a.trans (le_max_right _ _)
 
 /-- **The frames from the corrected first gates and the five parts.** -/
-theorem trimFrames_of (hA : FirstGatesF κ) (hroom : ∀ J : Junction, J.OK → J.LabelRoom κ)
+theorem trimFrames_of (hA : FirstGatesF κ) (hroom : ∀ J : Junction, J.OK → J.Room κ)
     (h1 : FarGateStep κ) (h2 : LiftStep) (h3 : CoreStep) (h4 : RailStep κ) (h5 : FrameStep κ) :
     TrimFrames κ := by
   intro J₀ J₁ E a₀ a₁ r₀ r₁ hr₀ hr₁ ρ mρ N₀ B₀
@@ -97,7 +98,7 @@ theorem trimFrames_of (hA : FirstGatesF κ) (hroom : ∀ J : Junction, J.OK → 
     exact ⟨h.part₀, h.part₁, h.enclosed₀, h.enclosed₁, h.common, h.boundary, h.goalSide, h.place₀, h.place₁, h.rails, h.arcs, h.short⟩
 
 /-- **The middle comparison from the corrected first gates, the five parts and the measurable choice.** -/
-theorem middleTrimAtS_ofF (hA : FirstGatesF κ) (hroom : ∀ J : Junction, J.OK → J.LabelRoom κ)
+theorem middleTrimAtS_ofF (hA : FirstGatesF κ) (hroom : ∀ J : Junction, J.OK → J.Room κ)
     (h1 : FarGateStep κ) (h2 : LiftStep) (h3 : CoreStep) (h4 : RailStep κ) (h5 : FrameStep κ)
     (hD : TrimChoice κ) : MiddleTrimAtS κ :=
   middleTrimAtS_of_design (trimDesign_of_frames (trimFrames_of hA hroom h1 h2 h3 h4 h5) hD)

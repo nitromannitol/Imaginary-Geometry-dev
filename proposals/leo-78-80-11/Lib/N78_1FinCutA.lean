@@ -35,7 +35,7 @@ namespace IGBlueprint.E3
 open IGBlueprint.Lib.N78_CrossPath
 
 /-- A cut with driver and force moved `n` turns. -/
-def turn (I : AnnularCut) (n : ℤ) : AnnularCut :=
+def cutTurn (I : AnnularCut) (n : ℤ) : AnnularCut :=
   { I with driver := I.driver + n * fullTurn, force := I.force + n * fullTurn }
 
 /-- What E1 gives. -/
@@ -171,7 +171,7 @@ theorem tip_off (p : PairParameters) (P : Measure DirectedPair) (hp : p.good)
 
 /-- A turn keeps the cut. -/
 theorem shift_marked {o : OuterObservation} {x : DirectedPair} {s : ℝ} {I : AnnularCut}
-    (h : E1Cut o x s I) (n : ℤ) : E1Cut o x s (turn I n) := by
+    (h : E1Cut o x s I) (n : ℤ) : E1Cut o x s (cutTurn I n) := by
   obtain ⟨ho, hs, ht, hmk, hsep, hst⟩ := h
   set c : ℂ := ((n * fullTurn : ℝ) : ℂ) * Complex.I with hc
   have hper : ∀ z : ℂ, I.logPoint (z + c) = I.logPoint z := by
@@ -188,7 +188,7 @@ theorem shift_marked {o : OuterObservation} {x : DirectedPair} {s : ℝ} {I : An
     simp only [hc]; push_cast; ring
   have hsub : I.force + n * fullTurn - (I.driver + n * fullTurn) = I.force - I.driver := by ring
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, ⟨e, he, hpre, hr⟩, hfit⟩ := hmk
-  have hmk' : (turn I n).marked := by
+  have hmk' : (cutTurn I n).marked := by
     refine ⟨h1, h2, h3, h4, h5, ?_, ?_, ⟨e, he, hpre, ?_⟩, hfit⟩
     · change I.logPoint (((I.driver + n * fullTurn : ℝ) : ℂ) * Complex.I) = I.stub.finish
       rw [hdr, hper]; exact h6
@@ -249,7 +249,7 @@ theorem shift_marked {o : OuterObservation} {x : DirectedPair} {s : ℝ} {I : An
       exact ⟨hm, (hy y).trans hl⟩
     · change (m₁ (I.force + n * fullTurn - n * fullTurn) ≠
         m₂ (I.force + n * fullTurn - n * fullTurn)) ∨ _
-      simp only [turn, e3]
+      simp only [cutTurn, e3]
       exact d
 
 section

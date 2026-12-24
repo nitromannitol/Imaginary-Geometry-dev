@@ -25,7 +25,7 @@ variable {k : ℝ} {p : Profile} {J₀ J₁ : Junction}
 
 /-- `MiddleTrimAtL .redraw` as data. -/
 theorem exists_mid3L (h : MiddleTrimAtL .redraw) (hk : ordinary k) (hp : p.valid) (E : MidChord.Ends J₀ J₁)
-    (hL₀ : J₀.LabelRoom .redraw) (hL₁ : J₁.LabelRoom .redraw) : Nonempty (Mid3S k p J₀ J₁) := by
+    (hL₀ : J₀.Room .redraw) (hL₁ : J₁.Room .redraw) : Nonempty (Mid3S k p J₀ J₁) := by
   have gt : ∀ s, -2 < rdW k p s := fun s => by cases s <;> exact Crl.redrawWeight_gt hk hp _
   obtain ⟨N, B, δ, H, hB, hδ, C, alt, place, φ, pic, h1, h2, h3, h4, h5, h6, h7⟩ :=
     h J₀ J₁ E trivial trivial (rdW k p) (rdW k p) gt gt (fun s _ => rdW k p s) (fun _ => measurable_const) 1

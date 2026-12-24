@@ -158,6 +158,16 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **11.4: the labels have the room clause**: `roomScheme : RoomScheme`, with `LabelRoom` in the words of `ab1dbda7`, both ends, `.redraw` and `.free` | `N11_4LrsTop` |
 | **11.4: the walk along a side, `WalkFor AdmUsedK`**, without open hypotheses: `N11_4Sqt.walkFor` (`N11_4SqtAll`); and **the node from `FirstGatesF .redraw` alone** (words of `ab1dbda7`): `N11_4Sqt.n11_4_ofGates` | `N11_4SqtNod` |
 | **11.4: what is seen from the gates**, without hypotheses: `seenPart : SeenPart AdmUsedK i k p` | `N11_4SrjEnd` |
+| **78.1, `cx_flow`**: everything but one step, without hypotheses: `glueStep`, `chordStep`, `coverStep`, `twinStep` (with the new `lensProp`), `keptMeas`, `hitMeas`, `lensStep`, `tipStep`; `lawStep_of_chamber : ChamberStep → LawStep`; `chamberStep_of` from three statements of plane geometry (`FitStep`, `MarkStep`, `PieceStep`) | `N78_MwdTop`, `N78_MufTln`, `N78_MxtTop`, `N78_MxhFin` |
+| 78.1: **the new `lensProp`** in the agreed words, with everything above it | `N78_1FinWrd`, `N78_MxlTrn`, `N78_MxlLaw` |
+| **78.1: `chartTurn_terminal`, `pocketTurn_exists`** in your words | `N78_MuaCtt`, `N78_MuaPtx` |
+| 78.1: **`corr_cell`** in your words with one more hypothesis: `∀ᵐ B ∂ν, I.ordered (if second then (A, B) else (B, A))` | `N78_MxdCor` |
+| **78.1: `held_diff_of`**, `held_diff` from the symmetry of the pair on the tests and the two moving laws of `cx_flow`; the other ten inputs are put in | `N78_MxpBEnd` |
+| 78.1, the mean of the pair by cases: `runHeld`, `matchAe`, `bareMeas`, `pairMeasurableSecond`, `landedMeas`, `flowWallStep`, `growStep`; `bankStep`, `edgeStep` from `RecStep`, `CoverStep` | `N78_MycTop`, `N78_Myd`, `N78_MybEnd`, `N78_MyjEnd`, `N78_Myi`, `N78_MygTop` |
+| 78.1, `cx_mass`: `stopStep`, one of its four steps | `N78_MxuFin` |
+| **11.4: the labels in your last words** (`46e1f9c6`): `N11_4Lrw.roomScheme : RoomScheme`, at `.redraw` and `.free`, without hypotheses. With it `n11_4_ofGates` needs `FirstGatesF .redraw` only | `N11_4LrwTop` |
+| 11.4: the path of the middle chord is simple wherever we build `MidChord.OK` | `N11_4Tsp`, `N11_4TspRed` |
+| 11.4: the words with the clause `near` (`NearCompleted`, `NearSetup`, the six steps), and the first gates and the node from them | `N11_4TgbTxt`, `N11_4TgbNod` |
 
 Not changed: `F.small.beyond (alt k) (fun _ => 0) δ c` (the fronts), and every `room` of an arrival. `N11_1W`, `N11_3W`, `N11_3WR` are theorems now, so the hypotheses can be dropped.
 

@@ -98,8 +98,8 @@ theorem tail_line {e : Exp} {δ : Decor} {x : DirectedPair} {γ : Ray × Ray} (h
 /-- **The statement for one pair of paths.** -/
 theorem first_lift_det {p : PairParameters} {δ : Decor} {e : Exp} {x : DirectedPair} {γ : Ray × Ray} {s : ℝ} (hB : Base e x γ)
     (hD : DecorGood p e δ x γ) (hg : stubGeometry x.1) (hst : singleTip x.1 s) {I : AnnularCut} (h : E1Cut (obs e δ x γ) x s I) :
-    ∃ n : ℤ, ∃ a₁ a₂ : ℝ, ∃ β₁ : ℝ → ℂ, Lifted (turn I n) false x.1 a₁ a₂ β₁ ∧
-      ∀ u ∈ Ioc (0:ℝ) 1, ∀ y ∈ Icc ((turn I n).force - fullTurn) (turn I n).force, β₁ u ≠ (y : ℂ) * Complex.I := by
+    ∃ n : ℤ, ∃ a₁ a₂ : ℝ, ∃ β₁ : ℝ → ℂ, Lifted (cutTurn I n) false x.1 a₁ a₂ β₁ ∧
+      ∀ u ∈ Ioc (0:ℝ) 1, ∀ y ∈ Icc ((cutTurn I n).force - fullTurn) (cutTurn I n).force, β₁ u ≠ (y : ℂ) * Complex.I := by
   obtain ⟨hM, -, hr⟩ := hD
   obtain ⟨θ, hθ, ht⟩ := hr false
   obtain ⟨-, f2, f3, f4, f5⟩ := exit_facts hB hM
@@ -130,8 +130,8 @@ theorem first_lift_ae_of_single (p : PairParameters) (P : Measure DirectedPair) 
     (hs1 : ∀ᵐ x ∂P, singleTip x.1 s) :
     ∀ᵐ ω ∂S.μ, Base e (S.X ω) (S.Γ ω) → DecorGood p e δ (S.X ω) (S.Γ ω) →
       ∀ I, E1Cut (obs e δ (S.X ω) (S.Γ ω)) (S.X ω) s I → ∃ n : ℤ, ∃ a₁ a₂ : ℝ, ∃ β₁ : ℝ → ℂ,
-        Lifted (turn I n) false (S.X ω).1 a₁ a₂ β₁ ∧
-        ∀ u ∈ Ioc (0:ℝ) 1, ∀ y ∈ Icc ((turn I n).force - fullTurn) (turn I n).force,
+        Lifted (cutTurn I n) false (S.X ω).1 a₁ a₂ β₁ ∧
+        ∀ u ∈ Ioc (0:ℝ) 1, ∀ y ∈ Icc ((cutTurn I n).force - fullTurn) (cutTurn I n).force,
           β₁ u ≠ (y : ℂ) * Complex.I := by
   have pull : ∀ Q : DirectedPair → Prop, (∀ᵐ x ∂P, Q x) → ∀ᵐ ω ∂S.μ, Q (S.X ω) := by
     intro Q hQ

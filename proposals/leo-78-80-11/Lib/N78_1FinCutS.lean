@@ -144,8 +144,8 @@ theorem second_exists_at (p : PairParameters) (P : Measure DirectedPair) (hp : p
     (hs1 : ∀ᵐ x ∂P, singleTip x.1 s) (hone : OnceAt P s) :
     ∀ᵐ ω ∂S.μ, Base e (S.X ω) (S.Γ ω) → DecorGood p e δ (S.X ω) (S.Γ ω) →
       ∀ I, E1Cut (obs e δ (S.X ω) (S.Γ ω)) (S.X ω) s I → ∀ n : ℤ, ∀ a₁ a₂ : ℝ, ∀ β₁ : ℝ → ℂ,
-        Lifted (turn I n) false (S.X ω).1 a₁ a₂ β₁ → ∃ b₁ b₂ : ℝ, ∃ β₂ : ℝ → ℂ,
-          Lifted (turn I n) true (S.X ω).2 b₁ b₂ β₂ := by
+        Lifted (cutTurn I n) false (S.X ω).1 a₁ a₂ β₁ → ∃ b₁ b₂ : ℝ, ∃ β₂ : ℝ → ℂ,
+          Lifted (cutTurn I n) true (S.X ω).2 b₁ b₂ β₂ := by
   have hX : ∀ᵐ x ∂P, PairOf (liftA x) (liftB x) x s ∧ (orderedPrefix x.1 s).finish ∉ x.2.trace ∧
       ∀ I : AnnularCut, CutOf I x.1 s → ∃ t : ℝ, x.2.times (startPt I true) = {t} := by
     filter_upwards [hP.2.1, geometry_ae p P hp hP u hu, hs1, N77_1Fin.lifts_ordered p P hP, tip_off p P hp hP u hu s hs1, hone]

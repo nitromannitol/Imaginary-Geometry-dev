@@ -85,7 +85,7 @@ theorem protected_strokeL {k : ℝ} (hk : ordinary k) (p : Profile) (hdep : Depa
   have arr := fun x : ι => IGBlueprint.Lib.N11_4Arv.arrivalAt_free (J .top x.2) (Jok _ _) trivial x.2.2.2.2 r₁ hr₁ N₀ B₀
   choose N2 B2 δ2 H2 hB2 hδ2 hH2 hF2 alt₂ place₂ _ harr2 using arr
   have md := fun x : ι => hmid (J .bottom x.1) (J .top x.2) (ends x) (hsh .bottom x.1) (hsh .top x.2) trivial trivial
-    (hroom _ _ _ _ _ _ (Jok _ x.1) x.1.2.2.2).2 (hroom _ _ _ _ _ _ (Jok _ x.2) x.2.2.2.2).2 r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
+    (roomOf_mk (Jok _ x.1) x.1.2.2.2 (hroom _ _ _ _ _ _ (Jok _ x.1) x.1.2.2.2)).2 (roomOf_mk (Jok _ x.2) x.2.2.2.2 (hroom _ _ _ _ _ _ (Jok _ x.2) x.2.2.2.2)).2 r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   choose N3 B3 δ3 hB3 hδ3 Cm alt₃ place₃ _ hker hval _ using md
   choose Dm1 hchord using fun x : ι => hPL (J .bottom x.1) (J .top x.2) (ends x) rfl rfl rfl rfl
   choose Dm2 hread using fun x : ι => hR A hA (J .bottom x.1) (J .top x.2) (ends x) rfl rfl rfl rfl rfl rfl

@@ -23,8 +23,8 @@ theorem second_lift_ae (p : PairParameters) (P : Measure DirectedPair) (hp : p.g
     (hone : IGBlueprint.Lib.N78_SexFin.OnceAt P s) :
     ∀ᵐ ω ∂S.μ, Base e (S.X ω) (S.Γ ω) → DecorGood p e δ (S.X ω) (S.Γ ω) →
       ∀ I, E1Cut (obs e δ (S.X ω) (S.Γ ω)) (S.X ω) s I → ∀ n : ℤ, ∀ a₁ a₂ : ℝ, ∀ β₁ : ℝ → ℂ,
-        Lifted (turn I n) false (S.X ω).1 a₁ a₂ β₁ → ∃ b₁ b₂ : ℝ, ∃ β₂ : ℝ → ℂ,
-          Lifted (turn I n) true (S.X ω).2 b₁ b₂ β₂ ∧ Ordering (turn I n) β₁ β₂ := by
+        Lifted (cutTurn I n) false (S.X ω).1 a₁ a₂ β₁ → ∃ b₁ b₂ : ℝ, ∃ β₂ : ℝ → ℂ,
+          Lifted (cutTurn I n) true (S.X ω).2 b₁ b₂ β₂ ∧ Ordering (cutTurn I n) β₁ β₂ := by
   have pull : ∀ Q : DirectedPair → Prop, (∀ᵐ x ∂P, Q x) → ∀ᵐ ω ∂S.μ, Q (S.X ω) := by
     intro Q hQ
     refine ae_of_ae_map S.hX ?_
@@ -45,7 +45,7 @@ theorem lifts_ae (p : PairParameters) (P : Measure DirectedPair) (hp : p.good)
     (s : ℝ) (hs1 : ∀ᵐ x ∂P, singleTip x.1 s)
     (hone : IGBlueprint.Lib.N78_SexFin.OnceAt P s) :
     ∀ᵐ ω ∂S.μ, Base e (S.X ω) (S.Γ ω) → DecorGood p e δ (S.X ω) (S.Γ ω) →
-      ∀ I, E1Cut (obs e δ (S.X ω) (S.Γ ω)) (S.X ω) s I → ∃ n : ℤ, Lifts (turn I n) (S.X ω) := by
+      ∀ I, E1Cut (obs e δ (S.X ω) (S.Γ ω)) (S.X ω) s I → ∃ n : ℤ, Lifts (cutTurn I n) (S.X ω) := by
   filter_upwards [IGBlueprint.Lib.N78_FlfFin.first_lift_ae_of_single p P hp hP δ hm J hJ e S s hs1,
     second_lift_ae p P hp hP u hu δ hm J hJ e S s hs1 hone] with ω h1 h2 hB hD I hI
   obtain ⟨n, a₁, a₂, β₁, l1, hb⟩ := h1 hB hD I hI
@@ -77,7 +77,7 @@ theorem cuts_of_once (p : PairParameters) (P : Measure DirectedPair) (hp : p.goo
   have htip : ∀ᵐ ω ∂S.μ, ∀ k : ℕ, (orderedPrefix (S.X ω).1 (u - (k : ℝ))).finish ∉ (S.X ω).2.trace :=
     ae_all_iff.2 fun k => pull _ (tip_off p P hp hP u hu _ (hs1 k))
   have hlift : ∀ᵐ ω ∂S.μ, ∀ k : ℕ, Base e (S.X ω) (S.Γ ω) → DecorGood p e δ (S.X ω) (S.Γ ω) →
-      ∀ I, E1Cut (obs e δ (S.X ω) (S.Γ ω)) (S.X ω) (u - (k : ℝ)) I → ∃ n : ℤ, Lifts (turn I n) (S.X ω) :=
+      ∀ I, E1Cut (obs e δ (S.X ω) (S.Γ ω)) (S.X ω) (u - (k : ℝ)) I → ∃ n : ℤ, Lifts (cutTurn I n) (S.X ω) :=
     ae_all_iff.2 fun k => lifts_ae p P hp hP u hu δ hm J hJ' e S _ (hs1 k) (hone k)
   filter_upwards [pull _ (geometry_ae p P hp hP u hu), hsingle, htip, hlift, hg J hJ e S] with ω hω hs ht hl hdec hbase
   obtain ⟨hA, hsg, -⟩ := hω

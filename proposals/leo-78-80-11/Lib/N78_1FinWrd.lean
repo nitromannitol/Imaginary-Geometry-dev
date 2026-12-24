@@ -93,9 +93,11 @@ def liftB (x : DirectedPair) : Passage := relativeLift (liftA x) x.2
 
 /-- The lens between the two lines which holds the point of logarithm `e.logSeed j`, in the chart where that point has
 height 1. So the seed of the ray has height 1 and its window is one window for all `x` (the exhauster of a window is a
-choice, so a height which varies with `x` would not give a measurable law). -/
+choice, so a height which varies with `x` would not give a measurable law). The lens may lie between any translate `k` of
+the two lines: `heldLift x.1` chooses a branch which depends on the first path, and the lens must not see that choice. -/
 def lensProp (e : Exp) (x : DirectedPair) (j : Bool) (l : Lens) : Prop :=
-  (if e.side j then l.incident (liftA x) (liftB x) else l.incident (liftB x) ((liftA x).translate 1)) ∧
+  (∃ k : ℤ, if e.side j then l.incident ((liftA x).translate k) ((liftB x).translate k)
+    else l.incident ((liftB x).translate k) ((liftA x).translate (k + 1))) ∧
     (∃ u ∈ H, u.im = 1 ∧ l.liftMap u = e.logSeed j) ∧ e.logSeed j ∈ points l.dom
 
 def lensOf (e : Exp) (x : DirectedPair) (j : Bool) : Lens := Classical.epsilon (lensProp e x j)

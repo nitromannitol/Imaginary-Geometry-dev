@@ -20,15 +20,15 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4 IGBlueprint.Lib.N11_4Rdm2
 
 /-- `MiddleAt κ`, for junctions with room. -/
 def MiddleAtL (κ : Shape) : Prop :=
-  ∀ (J₀ J₁ : Junction), MidChord.Ends J₀ J₁ → J₀.allows κ → J₁.allows κ → J₀.LabelRoom κ → J₁.LabelRoom κ → MiddleOn J₀ J₁ κ
+  ∀ (J₀ J₁ : Junction), MidChord.Ends J₀ J₁ → J₀.allows κ → J₁.allows κ → J₀.Room κ → J₁.Room κ → MiddleOn J₀ J₁ κ
 
 /-- `MiddleAtU κ`, for junctions with room. -/
 def MiddleAtUL (κ : Shape) : Prop :=
   ∀ (J₀ J₁ : Junction), MidChord.Ends J₀ J₁ → EdgesUsed J₀ → EdgesUsed J₁ → J₀.allows κ → J₁.allows κ →
-    J₀.LabelRoom κ → J₁.LabelRoom κ → MiddleOn J₀ J₁ κ
+    J₀.Room κ → J₁.Room κ → MiddleOn J₀ J₁ κ
 
 /-- The room clause beside the walls is the one beside the shields of the junction with zero walls. -/
-theorem room_blank (J : Junction) (h : J.LabelRoom .free) : (blank J).LabelRoom .redraw := by
+theorem room_blank (J : Junction) (h : J.Room .free) : (blank J).Room .redraw := by
   have e : ∀ s, (blank J).roomBlock .redraw s = J.roomBlock .free s := fun s => by
     unfold Junction.roomBlock
     simp only [blank_flank]
@@ -37,10 +37,10 @@ theorem room_blank (J : Junction) (h : J.LabelRoom .free) : (blank J).LabelRoom 
     unfold Junction.roomGoal
     rw [blank_flank]
     rfl
-  obtain ⟨τ, hτ, H⟩ := h
-  refine ⟨τ, hτ, fun s => ?_⟩
-  obtain ⟨γ, t₀, h0, h1, h2, h3, h4, h5, h6⟩ := H s
-  exact ⟨γ, t₀, h0, h1, h2, h3, h4, (e s).symm ▸ h5, (g s).symm ▸ h6⟩
+  obtain ⟨hK, τ, hτ, H⟩ := h
+  refine ⟨hK, τ, hτ, fun s => ?_⟩
+  obtain ⟨γ, t₀, h0, h1, h2, h3, h4, h5, h6, h7, h8⟩ := H s
+  exact ⟨γ, t₀, h0, h1, h2, h3, h4, (e s).symm ▸ h5, (g s).symm ▸ h6, h7, h8⟩
 
 /-- **The comparison with a trimmed reference gives the one with the whole record.** -/
 theorem middleAtL_of_trim {κ : Shape} (h : MiddleTrimAtL κ) : MiddleAtL κ := by

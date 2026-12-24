@@ -4,7 +4,7 @@ import IGBlueprint.Lib.N11_4LrsLab
 /-!
 # Node 11.4, the room clause for the labels: the scheme
 
-`roomScheme : N11_4Lrc.RoomScheme`: the labels exist, with `AdmUsedK` and one choice of models whose junctions have room.  The construction is that of
+`roomScheme₀ : N11_4Lrc.RoomScheme₀`: the labels exist, with `AdmUsedK` and one choice of models whose junctions have room.  The construction is that of
 `N11_4GekTop`; the middle labels which are kept have the clause `Exits` too.
 -/
 
@@ -203,7 +203,7 @@ theorem roomed_of {d : N11_4Geo.Data} {p : Profile} {e : End} {L δ ρ : ℝ} {T
       Routed e δ (a * L) ((max a b : ℕ) * L) (d.mid i) (d.midF i) (d.edge h) (d.edgeF h)
         (fun s => e.wallValue (p.wall s) ≠ 0))
     (ht : d.Tight ρ p e L) (hE : ∀ i, Exits e L (d.mid i) (d.midK i)) :
-    N11_4Lrc.Roomed (d.labels (d.Realized p e L T)) p e L := by
+    N11_4Lrc.Roomed₀ (d.labels (d.Realized p e L T)) p e L := by
   have hL : 0 < L := by linarith
   obtain ⟨hsep, hclear, σ, hσ, hmixed, hshields⟩ := hap
   refine ⟨d.N, d.H, δ, σ, d.midF, d.edgeF, d.midK, d.edgeK,
@@ -215,7 +215,7 @@ theorem roomed_of {d : N11_4Geo.Data} {p : Profile} {e : End} {L δ ρ : ℝ} {T
   · exact check_startIn hL (hg.edgeCheck j s hs) (hg.edgeBasic j s hs).1 c hc
 
 /-- **The labels exist, with the room clause.** -/
-theorem roomScheme : N11_4Lrc.RoomScheme := by
+theorem roomScheme₀ : N11_4Lrc.RoomScheme₀ := by
   intro k _ p hp hw
   refine ⟨24 + 4, gatesK, gatesK_cover, ?_⟩
   filter_upwards [geomRoom p hp hw, apart_of_tight p hp hw, eventually_ge_atTop (1 : ℝ)]
@@ -224,7 +224,7 @@ theorem roomScheme : N11_4Lrc.RoomScheme := by
   intro T hT
   have hT' := fun e => valid_old (hT e)
   have one : ∀ e, ∃ A : Labels, (A.valid p e L ∧ Modelled A p e L) ∧ Guarded A p e L ∧
-      N11_4Protected.ShieldsUsed A p e ∧ Kept A p e L ∧ N11_4Lrc.Roomed A p e L ∧ A.covers p e L (T e) := by
+      N11_4Protected.ShieldsUsed A p e ∧ Kept A p e L ∧ N11_4Lrc.Roomed₀ A p e L ∧ A.covers p e L (T e) := by
     intro e
     have hTe := valid_old (hT e)
     have hswap := hTe.2.2.2.2.2.2.2.1
