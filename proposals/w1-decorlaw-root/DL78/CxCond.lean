@@ -23,8 +23,8 @@ theorem cond_of_same (hp : p.good) (j : Bool) (σ : Measure OuterTrial) [IsFinit
     (hb : CxSamePath p j σ) :
     Given σ (fun x => (cxW j x, cxPref p j x)) (cxRest p j)
       (fun z => ((cxTerm p j z.1).2 (cxLands j z.1))⁻¹ • ((cxTerm p j z.1).2).restrict (cxLands j z.1)) := by
-  obtain ⟨Ω, X, mΩ, mX, Q, hQ, Z, h, g, A, ψ, α, v, Γ, T, Λ, W, Pr, Fl, ⟨hZ, hh, hM⟩,
-    ⟨hΓ, hK, hc, hΓe⟩, ⟨hTm, hΛ, hW, hPr, hFl, hlaw, hFle⟩, hid⟩ := hb
+  obtain ⟨Ω, X, mΩ, mX, Q, hQ, Z, h, g, A, ψ, α, v, Γ, T, Λ, W, Pr, Fl, -, -, ⟨hZ, hh, hM⟩,
+    ⟨hΓ, hK, hc, hΓe⟩, ⟨hTm, hΛ, hW, hPr, hFl, hlaw, hFle⟩, -, hid⟩ := hb
   have hq : 0 < p.q := hp.1.1
   have hG := chamber_markov Q p.q hq Z hZ h hh g A hM ψ α v Γ hΓ hK hc hΓe
   obtain ⟨-, hGm, hKm, hKp, hrect⟩ := hG
