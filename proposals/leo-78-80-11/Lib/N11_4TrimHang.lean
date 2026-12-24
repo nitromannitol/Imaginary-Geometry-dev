@@ -74,6 +74,12 @@ theorem clump_trace (c : Curve) : Clump c.trace := by
   rw [trace_eq_range]
   exact clump_range (continuous_run_unit c)
 
+theorem turn_turn_end (e : End) (p : Sph) : e.turn (e.turn p) = p := by
+  unfold End.turn
+  split
+  · rfl
+  · exact N3_2.exchange_exchange p
+
 theorem cutPoint_mem_trace (e : End) (c : Curve) : cutPoint e c ∈ c.trace := by
   unfold cutPoint
   split
@@ -89,10 +95,10 @@ def OnGates (J : Junction) (κ : Shape) (c₀ : Curve) (D₀ D : ℝ) (t : Side)
 
 theorem clump_union_closing {J : Junction} {κ : Shape} (h : FlankBoxes J κ) {c₀ : Curve}
     {D₀ D : ℝ} {t : Side} {c : Curve} (hg : OnGates J κ c₀ D₀ D t c) {T : Set Sph}
-    (hT : Clump T) (hc : c.trace ⊆ T) : Clump (T ∪ closing J κ c₀ D₀ D t c) := by
+    (hT' : Clump T) (hc : c.trace ⊆ T) : Clump (T ∪ closing J κ c₀ D₀ D t c) := by
   unfold closing
   cases e : J.flank κ t with
-  | none => simpa using hT
+  | none => simpa using hT'
   | some P =>
     have hB := h t P e
     obtain ⟨h0, h1⟩ := hg P e
@@ -110,18 +116,38 @@ theorem clump_union_closing {J : Junction} {κ : Shape} (h : FlankBoxes J κ) {c
             linkPoint P.X.B J.e (D + P.off) (m a.finish) (cutPoint J.e c) u := image_eq_range _ _
       rw [this]
       exact clump_range ((continuous_linkPoint hB _ _ _ _).comp continuous_subtype_val)
-    have hpre : Clump (m '' a.trace) := by
+    have hmc : Continuous m := N17_2Rev.continuous_dilation (Real.exp_pos _)
+    set b := a.rev.through (extendedLevel J.e (D₀ + P.off + 10 * J.L)) with hb
+    have hbs : b.start = a.finish := by
+      rw [hb, N27_4.start_through_eq]
+      exact Lib.N1_1J.part_start _ 1 0
+    have hT : tailSet J κ c₀ D₀ t P = b.trace ∪ endRay J.e b.finish := rfl
+    have htr : Clump (m '' b.trace) := by
       rw [trace_eq_range, ← range_comp]
-      exact clump_range ((N17_2Rev.continuous_dilation (Real.exp_pos _)).comp
-        (continuous_run_unit a))
-    have hjoin : (m '' a.trace ∩ link P.X.B J.e (D + P.off) (m a.finish) (cutPoint J.e c)).Nonempty :=
-      ⟨m a.finish, mem_image_of_mem _ ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩,
+      exact clump_range (hmc.comp (continuous_run_unit b))
+    have hray : Clump (m '' endRay J.e b.finish) := by
+      unfold endRay
+      rw [← range_comp]
+      exact clump_range (hmc.comp (continuous_endRay _ _))
+    have hfinray : b.finish ∈ endRay J.e b.finish :=
+      ⟨1, by
+        show J.e.turn (dilation (1 : ℝ) (J.e.turn b.finish)) = b.finish
+        rw [dil_one, turn_turn_end]⟩
+    have hbf : b.finish ∈ b.trace := ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩
+    have hpre : Clump (m '' tailSet J κ c₀ D₀ t P) := by
+      rw [hT, image_union]
+      exact htr.union hray ⟨m b.finish, mem_image_of_mem _ hbf, mem_image_of_mem _ hfinray⟩
+    have haf : a.finish ∈ tailSet J κ c₀ D₀ t P :=
+      Or.inl ⟨0, ⟨le_rfl, zero_le_one⟩, hbs⟩
+    have hjoin : (m '' tailSet J κ c₀ D₀ t P ∩
+        link P.X.B J.e (D + P.off) (m a.finish) (cutPoint J.e c)).Nonempty :=
+      ⟨m a.finish, mem_image_of_mem _ haf,
         ⟨0, ⟨le_rfl, zero_le_one⟩, linkPoint_zero hB _ _ _ hfin⟩⟩
-    have hmeet : (T ∩ (m '' a.trace ∪
+    have hmeet : (T ∩ (m '' tailSet J κ c₀ D₀ t P ∪
         link P.X.B J.e (D + P.off) (m a.finish) (cutPoint J.e c))).Nonempty :=
       ⟨cutPoint J.e c, hc (cutPoint_mem_trace _ _),
         Or.inr ⟨1, ⟨zero_le_one, le_rfl⟩, linkPoint_one hB _ _ _ h1⟩⟩
-    exact hT.union (hpre.union hlink hjoin) hmeet
+    exact hT'.union (hpre.union hlink hjoin) hmeet
 
 /-- A trimmed flank with its closings. -/
 def flankSet (J₀ J₁ : Junction) (κ : Shape) (x₀ : MidChord) (z : MidRec) (t : Side) : Set Sph :=

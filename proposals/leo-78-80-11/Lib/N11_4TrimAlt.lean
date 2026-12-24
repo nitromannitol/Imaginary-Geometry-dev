@@ -52,15 +52,30 @@ theorem continuous_linkPoint {B : EndBox} (hB : B.valid) (e : End) (d : ℝ) (p 
   exact (continuous_vPoint hB).comp (by fun_prop :
     Continuous fun u : ℝ => ((gateHeight B e d p, gateHeight B e d q), u))
 
-/-- What is added on the side `t` at the end of `J`: `c₀` is the flank of the fixed chord, `D₀` its
-height, `D` the height of the record and `c` the trimmed flank. -/
+/-- The arc from `p` to the end point of `e` along the ray through `p`. -/
+def endRay (e : End) (p : Sph) : Set Sph :=
+  range fun r : unitInterval => e.turn (dilation (r : ℝ) (e.turn p))
+
+/-- The flank of the fixed chord from its gate back to its first arrival at the level `10L` beyond the
+height of the label. -/
+def farTail (J : Junction) (κ : Shape) (c₀ : Curve) (D₀ : ℝ) (t : Side) (P : Piece) : Curve :=
+  (c₀.cutTo J.e (cutOf J κ t D₀)).rev.through (extendedLevel J.e (D₀ + P.off + 10 * J.L))
+
+/-- What is kept of the flank of the fixed chord: `farTail`, and from there the ray to the end point.
+Beyond its labels the two flanks may meet; the two rays do not. -/
+def tailSet (J : Junction) (κ : Shape) (c₀ : Curve) (D₀ : ℝ) (t : Side) (P : Piece) : Set Sph :=
+  (farTail J κ c₀ D₀ t P).trace ∪ endRay J.e (farTail J κ c₀ D₀ t P).finish
+
+/-- The flank of the fixed chord `c₀`, cut at the height `D₀`, moved to the height `D`, followed by
+the piece of `v` from its end to the end of the trimmed flank `c`. -/
 def closing (J : Junction) (κ : Shape) (c₀ : Curve) (D₀ D : ℝ) (t : Side) (c : Curve) : Set Sph :=
   match J.flank κ t with
   | none => ∅
   | some P =>
     let a := c₀.cutTo J.e (cutOf J κ t D₀)
     let m := dilation (Real.exp (J.e.sign * (D - D₀)))
-    m '' a.trace ∪ link P.X.B J.e (D + P.off) (m a.finish) (cutPoint J.e c)
+    m '' tailSet J κ c₀ D₀ t P ∪
+      link P.X.B J.e (D + P.off) (m a.finish) (cutPoint J.e c)
 
 /-- Everything which is added for the record `z`. -/
 def closings (J₀ J₁ : Junction) (κ : Shape) (x₀ : MidChord) (z : MidRec) : Set Sph :=
@@ -73,13 +88,71 @@ def FlankBoxes (J : Junction) (κ : Shape) : Prop := ∀ t P, J.flank κ t = som
 theorem isCompact_trace (c : Curve) : IsCompact c.trace :=
   isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run _)
 
+theorem continuous_turn (e : End) : Continuous e.turn := by
+  unfold End.turn
+  split
+  · exact continuous_id
+  · exact N17_2Rev.continuous_exchange
+
+theorem continuous_endRay (e : End) (p : Sph) :
+    Continuous fun r : unitInterval => e.turn (dilation (r : ℝ) (e.turn p)) := by
+  refine (continuous_turn e).comp ?_
+  induction e.turn p using OnePoint.rec with
+  | infty => exact continuous_const
+  | coe z =>
+    exact OnePoint.continuous_coe.comp
+      ((Complex.continuous_ofReal.comp continuous_subtype_val).mul continuous_const)
+
+/-- The ray to the end point meets the boundary of the half plane. -/
+theorem endRay_meets_compl (e : End) (p : Sph) : (endRay e p ∩ halfᶜ).Nonempty := by
+  refine ⟨_, ⟨0, rfl⟩, ?_⟩
+  show e.turn (dilation (0 : ℝ) (e.turn p)) ∉ half
+  have h0 : ∀ w : Sph, dilation 0 w = pt 0 ∨ dilation 0 w = pole := by
+    intro w
+    induction w using OnePoint.rec with
+    | infty => exact Or.inr rfl
+    | coe z =>
+      refine Or.inl (show pt (((0 : ℝ) : ℂ) * z) = pt 0 from ?_)
+      rw [Complex.ofReal_zero, zero_mul]
+  have hpt : pt 0 ∉ half := by
+    rintro ⟨z, hz, h⟩
+    obtain rfl : z = 0 := OnePoint.coe_injective h
+    exact lt_irrefl (0 : ℝ) hz
+  have hpo : pole ∉ half := by
+    rintro ⟨z, -, h⟩
+    exact OnePoint.coe_ne_infty z h
+  have ex0 : exchange (pt 0) = pole := by
+    show dilation (-1) (invert (pt 0)) = pole
+    rw [show invert (pt 0) = pole from if_pos rfl]
+    rfl
+  have ex1 : exchange pole = pt 0 := by
+    show pt (((-1 : ℝ) : ℂ) * 0) = pt 0
+    rw [mul_zero]
+  unfold End.turn
+  split
+  · show dilation 0 p ∉ half
+    rcases h0 p with h | h
+    · rw [h]
+      exact hpt
+    · rw [h]
+      exact hpo
+  · rcases h0 (exchange p) with h | h
+    · rw [h, ex0]
+      exact hpo
+    · rw [h, ex1]
+      exact hpt
+
+theorem isCompact_tailSet (J : Junction) (κ : Shape) (c₀ : Curve) (D₀ : ℝ) (t : Side) (P : Piece) :
+    IsCompact (tailSet J κ c₀ D₀ t P) :=
+  (isCompact_trace _).union (isCompact_range (continuous_endRay _ _))
+
 theorem isCompact_closing {J : Junction} {κ : Shape} (h : FlankBoxes J κ) (c₀ : Curve)
     (D₀ D : ℝ) (t : Side) (c : Curve) : IsCompact (closing J κ c₀ D₀ D t c) := by
   unfold closing
   cases e : J.flank κ t with
   | none => exact isCompact_empty
   | some P =>
-    exact ((isCompact_trace _).image (N17_2Rev.continuous_dilation (Real.exp_pos _))).union
+    exact ((isCompact_tailSet _ _ _ _ _ _).image (N17_2Rev.continuous_dilation (Real.exp_pos _))).union
       (isCompact_Icc.image (continuous_linkPoint (h t P e) _ _ _ _))
 
 instance : Finite Side :=
@@ -110,6 +183,31 @@ private theorem dil_dil (a b : ℝ) (w : Sph) : dilation a (dilation b w) = dila
     show ((((a : ℂ) * ((b : ℂ) * z) : ℂ)) : Sph) = ((((a * b : ℝ) : ℂ) * z : ℂ) : Sph)
     rw [Complex.ofReal_mul, mul_assoc]
 
+/-- Meeting `V` after the dilation of height `h` is measurable in the height, the set being fixed. -/
+theorem measurableSet_dil_set_meets {V : Set Sph} (hV : IsOpen V) {α : Type} [MeasurableSpace α]
+    {h : α → ℝ} (hh : Measurable h) (T : Set Sph) :
+    MeasurableSet {p | (dilation (Real.exp (h p)) '' T ∩ V).Nonempty} := by
+  have c : ∀ w : Sph, Continuous fun x : ℝ => dilation (Real.exp x) w := by
+    intro w
+    induction w using OnePoint.rec with
+    | infty => exact continuous_const
+    | coe z =>
+      exact OnePoint.continuous_coe.comp
+        ((Complex.continuous_ofReal.comp Real.continuous_exp).mul continuous_const)
+  have o : IsOpen (⋃ w ∈ T, {x : ℝ | dilation (Real.exp x) w ∈ V}) :=
+    isOpen_biUnion fun w _ => hV.preimage (c w)
+  have e : {p | (dilation (Real.exp (h p)) '' T ∩ V).Nonempty} =
+      h ⁻¹' ⋃ w ∈ T, {x : ℝ | dilation (Real.exp x) w ∈ V} := by
+    ext p
+    simp only [mem_ofPred_eq, mem_preimage, mem_iUnion, exists_prop]
+    constructor
+    · rintro ⟨_, ⟨w, hw, rfl⟩, h'⟩
+      exact ⟨w, hw, h'⟩
+    · rintro ⟨w, hw, h'⟩
+      exact ⟨_, ⟨w, hw, rfl⟩, h'⟩
+  rw [e]
+  exact hh o.measurableSet
+
 theorem measurableSet_closing_meets {J : Junction} {κ : Shape} (h : FlankBoxes J κ) (c₀ : Curve)
     (D₀ : ℝ) (t : Side) {α : Type} [MeasurableSpace α] {s D : α → ℝ} {c : α → Curve}
     (hs : Measurable s) (hD : Measurable D) (hc : Measurable c) {V : Set Sph} (hV : IsOpen V) :
@@ -127,9 +225,10 @@ theorem measurableSet_closing_meets {J : Junction} {κ : Shape} (h : FlankBoxes 
       (measurable_vHeight (h t P e)).comp (measurable_dil (hh.const_mul _).neg hw)
     have hu := hgh hqm
     have hv := hgh ((measurable_cutPoint J.e).comp hc)
-    have set1 : MeasurableSet {p | (dilation (Real.exp (s p + J.e.sign * (D p - D₀))) '' a.trace
+    set T := tailSet J κ c₀ D₀ t P with hT
+    have set1 : MeasurableSet {p | (dilation (Real.exp (s p + J.e.sign * (D p - D₀))) '' T
         ∩ V).Nonempty} :=
-      measurableSet_dil_trace_meets hV (hs.add ((hD.sub_const _).const_mul _)) measurable_const
+      measurableSet_dil_set_meets hV (hs.add ((hD.sub_const _).const_mul _)) T
     have set2 : MeasurableSet {p | (dilation (Real.exp (s p)) ''
         link P.X.B J.e (D p + P.off) (q p) (cutPoint J.e (c p)) ∩ V).Nonempty} := by
       have key : {p | (dilation (Real.exp (s p)) ''
@@ -159,14 +258,14 @@ theorem measurableSet_closing_meets {J : Junction} {κ : Shape} (h : FlankBoxes 
       exact ((continuous_vPoint (h t P e)).measurable.comp
         ((hu.prodMk hv).prodMk measurable_const))
     have e2 : {p | (dilation (Real.exp (s p)) ''
-          (dilation (Real.exp (J.e.sign * (D p - D₀))) '' a.trace ∪
+          (dilation (Real.exp (J.e.sign * (D p - D₀))) '' T ∪
             link P.X.B J.e (D p + P.off) (q p) (cutPoint J.e (c p))) ∩ V).Nonempty} =
-        {p | (dilation (Real.exp (s p + J.e.sign * (D p - D₀))) '' a.trace ∩ V).Nonempty} ∪
+        {p | (dilation (Real.exp (s p + J.e.sign * (D p - D₀))) '' T ∩ V).Nonempty} ∪
         {p | (dilation (Real.exp (s p)) ''
           link P.X.B J.e (D p + P.off) (q p) (cutPoint J.e (c p)) ∩ V).Nonempty} := by
       ext p
-      have comp : dilation (Real.exp (s p)) '' (dilation (Real.exp (J.e.sign * (D p - D₀))) '' a.trace)
-          = dilation (Real.exp (s p + J.e.sign * (D p - D₀))) '' a.trace := by
+      have comp : dilation (Real.exp (s p)) '' (dilation (Real.exp (J.e.sign * (D p - D₀))) '' T)
+          = dilation (Real.exp (s p + J.e.sign * (D p - D₀))) '' T := by
         rw [image_image]
         refine image_congr fun w _ => ?_
         rw [Real.exp_add]
