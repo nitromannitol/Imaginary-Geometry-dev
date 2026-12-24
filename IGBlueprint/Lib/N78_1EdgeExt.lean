@@ -1,0 +1,307 @@
+import IGBlueprint.S78AnnulusData
+import InteractingSLE.Foundations.Harmonic.PoissonH
+import IGBlueprint.Lib.N78_EdgeAngle
+
+/-! Node 78.1, the held mean: one fact about the extension of the edge angle. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint
+
+/-- The height made to take the values of the disk angle on the outer edge: `im w` plus the Poisson integral, in the
+half plane `re w < modulus`, of the periodic part of the edge angle. It gains the same turns as `im (diskLift w)` and
+has the same limits on the outer edge, but it stays at a bounded distance from `im w` everywhere. -/
+def AnnularCut.edgeExt (I : AnnularCut) (w : ℂ) : ℝ :=
+  w.im + ∫ u : ℝ, InteractingSLE.poissonKernelH (-Complex.I * (w - (I.modulus : ℂ))) u * (I.edgeAngle u - u)
+
+namespace E3
+
+theorem edgeExt_deck (I : AnnularCut) (hI : I.marked) (n : ℤ) (w : ℂ) (hw : w.re < I.modulus) :
+    I.edgeExt (deck n w) = I.edgeExt w + fullTurn * n := by
+  -- The local picture of the logarithm of the disk coordinate at the outer edge, its existence, and the
+  -- basic facts about the disk coordinate on the strip.
+  have EL := by open AnnularCut in exact @edge_local
+  have SL := by open AnnularCut in exact @exists_strip_log
+  have DL := by open AnnularCut in exact @diskLog_facts
+  have hM : 0 < I.modulus := hI.2.2.2.1
+  have hfits := hI.2.2.2.2.2.2.2.2
+  have hτ : 0 < fullTurn := by unfold fullTurn; positivity
+  have hr : 0 < min I.modulus 1 := lt_min hM one_pos
+  have hspec : DifferentiableOn ℂ I.diskLift I.openStrip ∧
+      (∀ v ∈ I.openStrip, Complex.exp (I.diskLift v) = I.diskLog v) ∧
+      Tendsto I.diskLift (𝓝[I.openStrip] (I.modulus : ℂ)) (𝓝 0) :=
+    Classical.epsilon_spec (SL I hM (DL I hI).1 (fun v hv => ((DL I hI).2.1 v hv).2) hfits.1)
+  -- A translation by one turn keeps the strip, and the disk coordinate does not see it.
+  have shiftmem : ∀ v ∈ I.openStrip, v + (fullTurn : ℂ) * Complex.I ∈ I.openStrip := by
+    intro v hv
+    have e : (v + (fullTurn : ℂ) * Complex.I).re = v.re := by simp
+    show (v + (fullTurn : ℂ) * Complex.I).re ∈ Ioo 0 I.modulus
+    rw [e]; exact hv
+  have hlog : ∀ v : ℂ, I.diskLog (v + (fullTurn : ℂ) * Complex.I) = I.diskLog v := by
+    intro v
+    have e : Complex.exp (v + (fullTurn : ℂ) * Complex.I - (I.modulus : ℂ)) =
+        Complex.exp (v - (I.modulus : ℂ)) := by
+      rw [show v + (fullTurn : ℂ) * Complex.I - (I.modulus : ℂ) = (v - (I.modulus : ℂ)) + 2 * π * Complex.I by
+        unfold fullTurn; push_cast; ring]
+      exact Complex.exp_periodic _
+    unfold AnnularCut.diskLog AnnularCut.logPoint
+    rw [e]
+  -- Hence the logarithm gains a whole number of turns over one turn of the strip.
+  have hint : ∀ v ∈ I.openStrip, ∃ m : ℤ,
+      I.diskLift (v + (fullTurn : ℂ) * Complex.I) - I.diskLift v =
+        (((m : ℝ) * fullTurn : ℝ) : ℂ) * Complex.I := by
+    intro v hv
+    have hne : I.diskLog v ≠ 0 := ((DL I hI).2.1 v hv).2
+    have h1 : Complex.exp (I.diskLift (v + (fullTurn : ℂ) * Complex.I) - I.diskLift v) = 1 := by
+      rw [Complex.exp_sub, hspec.2.1 _ (shiftmem v hv), hspec.2.1 v hv, hlog, div_self hne]
+    obtain ⟨m, hm⟩ := Complex.exp_eq_one_iff.1 h1
+    exact ⟨m, by rw [hm]; unfold fullTurn; push_cast; ring⟩
+  obtain ⟨F, hF⟩ : ∃ F : ℂ → ℝ,
+      F = fun v => (I.diskLift (v + (fullTurn : ℂ) * Complex.I) - I.diskLift v).im := ⟨_, rfl⟩
+  have hFv : ∀ v, F v = (I.diskLift (v + (fullTurn : ℂ) * Complex.I) - I.diskLift v).im := fun v => by
+    rw [hF]
+  have hFm : ∀ v ∈ I.openStrip, ∃ m : ℤ, F v = m * fullTurn := by
+    intro v hv
+    obtain ⟨m, hm⟩ := hint v hv
+    exact ⟨m, by rw [hFv, hm, Complex.mul_I_im, Complex.ofReal_re]⟩
+  have hcont : ContinuousOn F I.openStrip := by
+    have h1 : ContinuousOn I.diskLift I.openStrip := hspec.1.continuousOn
+    have h2 : ContinuousOn (fun v => I.diskLift (v + (fullTurn : ℂ) * Complex.I)) I.openStrip :=
+      h1.comp (continuous_id.add continuous_const).continuousOn (fun v hv => shiftmem v hv)
+    rw [hF]
+    exact Complex.continuous_im.comp_continuousOn (h2.sub h1)
+  have hpc : IsPreconnected I.openStrip := by
+    have e : I.openStrip = Complex.reLm ⁻¹' Ioo 0 I.modulus := rfl
+    rw [e]
+    exact ((convex_Ioo 0 I.modulus).linear_preimage Complex.reLm).isPreconnected
+  -- The number of turns is the same everywhere on the connected strip.
+  have key : ∀ a ∈ I.openStrip, ∀ b ∈ I.openStrip, ¬ F a < F b := by
+    intro a ha b hb hlt
+    obtain ⟨m1, h1⟩ := hFm a ha
+    obtain ⟨m2, h2⟩ := hFm b hb
+    have hlt' := hlt
+    rw [h1, h2] at hlt'
+    have hm : m1 < m2 := Int.cast_lt.1 (lt_of_mul_lt_mul_right hlt' hτ.le)
+    have hm' : ((m1 : ℝ) + 1) ≤ m2 := by
+      have := Int.add_one_le_iff.2 hm
+      exact_mod_cast this
+    obtain ⟨c, hc, hcv⟩ := hpc.intermediate_value ha hb hcont
+      (show ((m1 : ℝ) + 1 / 2) * fullTurn ∈ Icc (F a) (F b) by
+        rw [h1, h2]
+        constructor <;> nlinarith [mul_le_mul_of_nonneg_right hm' hτ.le])
+    obtain ⟨m3, h3⟩ := hFm c hc
+    have e : (m3 : ℝ) = m1 + 1 / 2 := mul_right_cancel₀ hτ.ne' (h3.symm.trans hcv)
+    rcases le_or_gt m3 m1 with h | h
+    · have : (m3 : ℝ) ≤ m1 := by exact_mod_cast h
+      linarith
+    · have := Int.add_one_le_iff.2 h
+      have : (m1 : ℝ) + 1 ≤ m3 := by exact_mod_cast this
+      linarith
+  have hw0 : ((I.modulus / 2 : ℝ) : ℂ) ∈ I.openStrip := by
+    show ((I.modulus / 2 : ℝ) : ℂ).re ∈ Ioo 0 I.modulus
+    rw [Complex.ofReal_re]; constructor <;> linarith
+  obtain ⟨K, hK⟩ : ∃ K, K = F ((I.modulus / 2 : ℝ) : ℂ) := ⟨_, rfl⟩
+  have hshift : ∀ v ∈ I.openStrip,
+      I.diskLift (v + (fullTurn : ℂ) * Complex.I) - I.diskLift v = (K : ℂ) * Complex.I := by
+    intro v hv
+    have eq : F v = K := by
+      rw [hK]; exact le_antisymm (not_lt.1 (key _ hw0 v hv)) (not_lt.1 (key v hv _ hw0))
+    obtain ⟨m, hm⟩ := hint v hv
+    have : F v = (m : ℝ) * fullTurn := by rw [hFv, hm, Complex.mul_I_im, Complex.ofReal_re]
+    rw [hm, ← eq, this]
+  -- Every point of the outer edge is a limit of points of the strip.
+  have nb : ∀ y : ℝ, (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I)).NeBot := by
+    intro y
+    rw [← mem_closure_iff_nhdsWithin_neBot]
+    have t : Tendsto (fun ε : ℝ => (I.modulus : ℂ) - ε + y * Complex.I) (𝓝[>] 0)
+        (𝓝 ((I.modulus : ℂ) + y * Complex.I)) := by
+      have : Tendsto (fun ε : ℝ => (I.modulus : ℂ) - ε + y * Complex.I) (𝓝 0)
+          (𝓝 ((I.modulus : ℂ) - ((0 : ℝ) : ℂ) + y * Complex.I)) :=
+        ((continuous_const.sub Complex.continuous_ofReal).add continuous_const).tendsto 0
+      simpa using this.mono_left nhdsWithin_le_nhds
+    refine mem_closure_of_tendsto t ?_
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds hM)] with ε
+      (e0 : 0 < ε) (e1 : ε < I.modulus)
+    have hre : ((I.modulus : ℂ) - ε + y * Complex.I).re = I.modulus - ε := by simp
+    show ((I.modulus : ℂ) - ε + y * Complex.I).re ∈ Ioo 0 I.modulus
+    rw [hre]; exact ⟨by linarith, by linarith⟩
+  -- The logarithm has a limit at every point of the outer edge; the edge angle is its imaginary part.
+  have tlim : ∀ y : ℝ, Tendsto I.diskLift (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I))
+      (𝓝 (limUnder (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I)) I.diskLift)) := fun y =>
+    tendsto_nhds_limUnder ((EL I hI y).2.1 y ⟨by linarith, by linarith⟩)
+  have thdef : ∀ y : ℝ, I.edgeAngle y =
+      (limUnder (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I)) I.diskLift).im := fun y => rfl
+  have th0 : I.edgeAngle 0 = 0 := by
+    have := nb 0
+    have e : (I.modulus : ℂ) + ((0 : ℝ) : ℂ) * Complex.I = I.modulus := by simp
+    have t : Tendsto I.diskLift (𝓝[I.openStrip] ((I.modulus : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) (𝓝 0) := by
+      rw [e]; exact hspec.2.2
+    rw [thdef 0, tendsto_nhds_unique (tlim 0) t, Complex.zero_im]
+  -- The edge angle is continuous.
+  have thcont : Continuous I.edgeAngle := by
+    rw [continuous_iff_continuousAt]
+    intro y0
+    obtain ⟨-, -, g, hg, -, -, hgr, -⟩ := EL I hI y0
+    have gc : ContinuousAt g (y0 : ℂ) := hg.continuousOn.continuousAt (Metric.ball_mem_nhds _ hr)
+    have c1 : ContinuousAt (fun t : ℝ => (g t).re) y0 :=
+      Complex.continuous_re.continuousAt.comp (gc.comp Complex.continuous_ofReal.continuousAt)
+    refine c1.congr ?_
+    filter_upwards [Ioo_mem_nhds (show y0 - min I.modulus 1 < y0 by linarith)
+      (show y0 < y0 + min I.modulus 1 by linarith)] with t ht
+    rw [hgr t ht, Complex.ofReal_re]
+  -- One turn up the edge adds the same amount `K` to the edge angle.
+  have hrel : ∀ y : ℝ, I.edgeAngle (y + fullTurn) = I.edgeAngle y + K := by
+    intro y
+    have := nb y
+    have tshift : Tendsto (fun v => v + (fullTurn : ℂ) * Complex.I)
+        (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I))
+        (𝓝[I.openStrip] ((I.modulus : ℂ) + ((y + fullTurn : ℝ) : ℂ) * Complex.I)) := by
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, eventually_mem_nhdsWithin.mono fun v hv => shiftmem v hv⟩
+      have e : (I.modulus : ℂ) + ((y + fullTurn : ℝ) : ℂ) * Complex.I =
+          (I.modulus : ℂ) + y * Complex.I + (fullTurn : ℂ) * Complex.I := by push_cast; ring
+      rw [e]
+      exact ((continuous_id.add continuous_const).tendsto _).mono_left nhdsWithin_le_nhds
+    have t1 := (tlim (y + fullTurn)).comp tshift
+    have t2 : Tendsto (fun v => I.diskLift v + (K : ℂ) * Complex.I)
+        (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I))
+        (𝓝 (limUnder (𝓝[I.openStrip] ((I.modulus : ℂ) + ((y + fullTurn : ℝ) : ℂ) * Complex.I))
+          I.diskLift)) := by
+      refine t1.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with v hv
+      have := hshift v hv
+      show I.diskLift (v + (fullTurn : ℂ) * Complex.I) = I.diskLift v + (K : ℂ) * Complex.I
+      linear_combination this
+    have u := tendsto_nhds_unique t2 ((tlim y).add_const ((K : ℂ) * Complex.I))
+    rw [thdef (y + fullTurn), thdef y, u, Complex.add_im, Complex.mul_I_im, Complex.ofReal_re]
+  -- Inside one turn of the edge the disk angle is never a whole turn.
+  have NH : ∀ y ∈ Ioo 0 fullTurn, I.edgeAngle y ≠ 0 ∧ I.edgeAngle y ≠ fullTurn := by
+    intro y hy
+    obtain ⟨a, ha, hlim⟩ := hfits.2.2 y hy
+    have := nb y
+    have t1 := (Complex.continuous_exp.tendsto _).comp (tlim y)
+    have t2 : Tendsto (Complex.exp ∘ I.diskLift) (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I))
+        (𝓝 (cis a)) :=
+      hlim.congr' (eventually_mem_nhdsWithin.mono fun v hv => (hspec.2.1 v hv).symm)
+    rw [thdef y]
+    generalize limUnder (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I)) I.diskLift = L at t1 ⊢
+    have e := tendsto_nhds_unique t1 t2
+    have hre := congrArg Complex.re e
+    have him := congrArg Complex.im e
+    have c1 : (cis a).re = Real.cos a := by unfold cis; exact Complex.exp_ofReal_mul_I_re a
+    have c2 : (cis a).im = Real.sin a := by unfold cis; exact Complex.exp_ofReal_mul_I_im a
+    rw [Complex.exp_re, c1] at hre
+    rw [Complex.exp_im, c2] at him
+    have ha2 : a < 2 * π := ha.2
+    have bad : ¬ (Real.sin L.im = 0 ∧ Real.cos L.im = 1) := by
+      rintro ⟨s0, c0⟩
+      rw [s0, mul_zero] at him
+      rw [c0, mul_one] at hre
+      have hcpos : 0 < Real.cos a := by rw [← hre]; exact Real.exp_pos _
+      rcases lt_trichotomy a π with h | h | h
+      · exact (Real.sin_pos_of_pos_of_lt_pi ha.1 h).ne' him.symm
+      · rw [h, Real.cos_pi] at hcpos; linarith
+      · have := Real.sin_pos_of_pos_of_lt_pi (sub_pos.2 h) (by linarith : a - π < π)
+        rw [Real.sin_sub_pi] at this; linarith
+    refine ⟨fun h0 => bad ?_, fun h1 => bad ?_⟩
+    · rw [h0]; simp
+    · rw [h1]; unfold fullTurn; simp
+  -- The edge angle increases near height 0 and near height one turn.
+  obtain ⟨δ, hδ0, hδr, hδτ⟩ : ∃ δ : ℝ, 0 < δ ∧ δ < min I.modulus 1 ∧ δ < fullTurn :=
+    ⟨min (min I.modulus 1) fullTurn / 2, half_pos (lt_min hr hτ),
+      by linarith [min_le_left (min I.modulus 1) fullTurn, lt_min hr hτ],
+      by linarith [min_le_right (min I.modulus 1) fullTurn, lt_min hr hτ]⟩
+  have hθτ : I.edgeAngle fullTurn = K := by
+    have := hrel 0
+    rw [zero_add, th0, zero_add] at this
+    exact this
+  obtain ⟨m, hm⟩ := hFm _ hw0
+  rw [← hK] at hm
+  have pos : 0 < I.edgeAngle fullTurn := by
+    by_contra hneg'
+    have hneg := not_lt.1 hneg'
+    have s1 : I.edgeAngle 0 < I.edgeAngle δ :=
+      (EL I hI 0).1 ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hδ0
+    have s2 : I.edgeAngle (fullTurn - δ) < I.edgeAngle fullTurn :=
+      (EL I hI fullTurn).1 ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ (by linarith)
+    rw [th0] at s1
+    obtain ⟨z, hz, hz0⟩ := intermediate_value_uIcc (a := δ) (b := fullTurn - δ) thcont.continuousOn
+      (Set.mem_uIcc.2 (Or.inr ⟨by linarith, s1.le⟩))
+    have hz' : z ∈ Ioo 0 fullTurn := by
+      rcases Set.mem_uIcc.1 hz with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> constructor <;> linarith
+    exact (NH z hz').1 hz0
+  -- So the gain over one turn is exactly one turn.
+  have hK1 : K = fullTurn := by
+    have hmpos : (0 : ℝ) < m := by
+      by_contra h'
+      have h := not_lt.1 h'
+      nlinarith [hθτ, hm, pos, hτ]
+    have hm1 : (1 : ℝ) ≤ m := by
+      have h0 : (0 : ℤ) < m := Int.cast_pos.1 hmpos
+      have : (1 : ℤ) ≤ m := by omega
+      exact_mod_cast this
+    have hge : fullTurn ≤ I.edgeAngle fullTurn := by
+      rw [hθτ, hm]; exact le_mul_of_one_le_left hτ.le hm1
+    obtain ⟨z, hz, hzv⟩ := intermediate_value_Icc hτ.le thcont.continuousOn
+      (show fullTurn ∈ Icc (I.edgeAngle 0) (I.edgeAngle fullTurn) from ⟨by rw [th0]; exact hτ.le, hge⟩)
+    rcases eq_or_lt_of_le hz.2 with h | h
+    · rw [← hθτ]; rw [h] at hzv; exact hzv
+    · have hz0 : z ≠ 0 := by
+        rintro rfl
+        rw [th0] at hzv
+        linarith
+      exact absurd hzv (NH z ⟨lt_of_le_of_ne hz.1 (Ne.symm hz0), h⟩).2
+  -- The periodic part of the edge angle.
+  have hP : Function.Periodic (fun u : ℝ => I.edgeAngle u - u) fullTurn := by
+    intro u
+    show I.edgeAngle (u + fullTurn) - (u + fullTurn) = I.edgeAngle u - u
+    rw [hrel, hK1]; ring
+  -- The Poisson kernel of the half plane commutes with real translations.
+  have hk : ∀ (z : ℂ) (a u : ℝ), InteractingSLE.poissonKernelH (z + (a : ℂ)) u =
+      InteractingSLE.poissonKernelH z (u - a) := by
+    intro z a u
+    unfold InteractingSLE.poissonKernelH
+    rw [show z + (a : ℂ) - (u : ℂ) = z - ((u - a : ℝ) : ℂ) by push_cast; ring, Complex.add_im,
+      Complex.ofReal_im, add_zero]
+  have hz : -Complex.I * (w + (fullTurn : ℂ) * (n : ℂ) * Complex.I - (I.modulus : ℂ)) =
+      -Complex.I * (w - (I.modulus : ℂ)) + (((n : ℝ) * fullTurn : ℝ) : ℂ) := by
+    push_cast
+    linear_combination (-(fullTurn : ℂ) * (n : ℂ)) * Complex.I_sq
+  have hInt : (∫ u : ℝ, InteractingSLE.poissonKernelH
+        (-Complex.I * (w + (fullTurn : ℂ) * (n : ℂ) * Complex.I - (I.modulus : ℂ))) u * (I.edgeAngle u - u)) =
+      ∫ u : ℝ, InteractingSLE.poissonKernelH (-Complex.I * (w - (I.modulus : ℂ))) u * (I.edgeAngle u - u) := by
+    rw [hz]
+    simp only [hk]
+    rw [← integral_add_right_eq_self (fun u : ℝ => InteractingSLE.poissonKernelH
+      (-Complex.I * (w - (I.modulus : ℂ))) (u - (n : ℝ) * fullTurn) * (I.edgeAngle u - u)) ((n : ℝ) * fullTurn)]
+    congr 1
+    ext u
+    rw [add_sub_cancel_right]
+    congr 1
+    exact hP.int_mul n u
+  have himw : (w + (fullTurn : ℂ) * (n : ℂ) * Complex.I).im = w.im + fullTurn * n := by simp
+  unfold AnnularCut.edgeExt deck
+  rw [himw, hInt]
+  ring
+
+theorem edgeExt_harmonic (I : AnnularCut) (hI : I.marked) :
+    Harmonic {w : ℂ | w.re < I.modulus} I.edgeExt ∧
+      ∃ C : ℝ, ∀ w : ℂ, w.re < I.modulus → |I.edgeExt w - w.im| ≤ C := by
+  sorry
+
+theorem edgeExt_outer (I : AnnularCut) (hI : I.marked) (y : ℝ) :
+    Tendsto I.edgeExt (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I)) (𝓝 (I.edgeAngle y)) ∧
+      Tendsto (fun w => (I.diskLift w).im) (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I))
+        (𝓝 (I.edgeAngle y)) := by
+  sorry
+
+theorem diskTurn_outer (I : AnnularCut) (hI : I.marked) (y : ℝ) :
+    Tendsto I.diskTurn (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I)) (𝓝 0) := by
+  sorry
+
+end E3
+end IGBlueprint
+
