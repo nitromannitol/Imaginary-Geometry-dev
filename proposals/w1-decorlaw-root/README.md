@@ -28,8 +28,8 @@ the earlier ones (`CxHeldOK`, `CxTermOK`, `CxSplitOK`) as hypotheses. Each state
 | `cx_rest` | `DL78/CxRest.lean:22` | 603e172b535a | **proved from `cx_before`** |
 | `cx_before` | `DL78/CxBefore.lean:23` | 97f36c541b85 | **proved from `cx_cond` and `cx_mass`** |
 | `cx_cond` | `DL78/CxCond.lean` | 3693de325e36 | **proved from `cx_same` and `chamber_markov`** |
-| `cx_same` | `DL78/CxSame.lean` | b0802a0746c5 | open: (b) the same path |
-| `chamber_markov` | `DL78/CxMarkov.lean` | 2ad33b8e6d9a | open: (c) Markov property at a local set, one chamber; nothing of the experiment |
+| `cx_same` | `DL78/CxSame.lean` | 205e37e49c3b | open: (b) the same path |
+| `chamber_markov` | `DL78/CxMarkov.lean` | 1e805ec376e0 | open: (c) Markov property at a local set, one chamber; nothing of the experiment |
 | `cx_mass` | `DL78/CxMass.lean:21` | d555be63ad53 | open: the experiment before the landing test |
 | `TargetChange (def)` | `DL78/CxTargetW.lean:18` | 75e33e5d2fec | group L proves it |
 | `terminal_same` | `DL78/CxTerminalSame.lean:17` | 96a065d68b91 | free; for flowPart_unique only |

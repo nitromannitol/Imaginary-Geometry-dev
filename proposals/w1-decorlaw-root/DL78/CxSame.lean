@@ -35,7 +35,7 @@ def CxSamePath (σ : Measure OuterTrial) : Prop :=
     -- the chamber
     (Measurable Γ ∧ AEMeasurable (fun z => (v z).field p.q) (Q.map Z) ∧
       (∀ᵐ ω ∂Q, ChamberChart p.q (A (Z ω)) (g (Z ω)) (ψ (Z ω)) (α (Z ω)) (v (Z ω))) ∧
-      ∀ᵐ ω ∂Q, Γ (Z ω, h ω) = coordField hWin (ψ (Z ω)) (α (Z ω)) (chi p.q) (h ω)) ∧
+      ∀ᵐ z ∂Q.map Z, ∀ k : HField, Γ (z, k) = coordField hWin (ψ z) (α z) (chi p.q) k) ∧
     -- the path in the chamber
     (Measurable T ∧ MeasurableSet Λ ∧ Measurable W ∧ Measurable Pr ∧ IsFiniteKernel Fl ∧
       (∀ᵐ ω ∂Q, ((v (Z ω)).field p.q).map (fun G => T (Z ω, G)) = (cxTerm p j (W (Z ω))).2 ∧

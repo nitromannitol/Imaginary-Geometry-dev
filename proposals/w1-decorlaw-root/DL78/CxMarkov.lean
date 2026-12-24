@@ -6,7 +6,8 @@ Nothing of the experiment. `h` is a field on the half plane and `Z` the datum of
 harmonic part `g (Z ω)` and the Dirichlet variance of the open set `A (Z ω)`. In one component of `A`, with a conformal
 map `ψ` from the half plane, the pulled field `h ∘ ψ - χ arg ψ'` has, given `Z`, the law of the field of the word `v`
 whose heights are the boundary values of `g ∘ ψ - χ arg ψ'`. The word may have force points (a chamber which is not
-complete). `Γ` is a jointly measurable form of the pull.
+complete). `Γ` is a jointly measurable form of the pull, equal to it for every field at almost every datum (with the
+equality only along `h` the statement is false: igx-s1).
 
 Supplier: `GreenGiven` for the tests `φ ∘ ψ⁻¹ |(ψ⁻¹)'|²` (a freezing argument, the test depends on `Z`), the Green
 function of a component, `QuantumZipper.zeroGFFTestCov_conformal`. -/
@@ -35,7 +36,7 @@ theorem chamber_markov {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X] (Q
     (ψ : X → ℂ → ℂ) (α : X → ℂ → ℝ) (v : X → Word) (Γ : X × HField → HField) (hΓ : Measurable Γ)
     (hK : AEMeasurable (fun z => (v z).field q) (Q.map Z))
     (hc : ∀ᵐ ω ∂Q, ChamberChart q (A (Z ω)) (g (Z ω)) (ψ (Z ω)) (α (Z ω)) (v (Z ω)))
-    (hΓe : ∀ᵐ ω ∂Q, Γ (Z ω, h ω) = coordField hWin (ψ (Z ω)) (α (Z ω)) (chi q) (h ω)) :
+    (hΓe : ∀ᵐ z ∂Q.map Z, ∀ k : HField, Γ (z, k) = coordField hWin (ψ z) (α z) (chi q) k) :
     Given Q Z (fun ω => Γ (Z ω, h ω)) (fun z => (v z).field q) := by
   sorry
 

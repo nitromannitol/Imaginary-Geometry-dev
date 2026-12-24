@@ -532,5 +532,5 @@ n	module	sha256_12	where
 531	DL78.CxHc	382ba8dcab4a	HERE DL78/CxHc.lean
 532	DL78.CxCond	3693de325e36	HERE DL78/CxCond.lean
 533	DL78.CxMass	d555be63ad53	HERE DL78/CxMass.lean
-534	DL78.CxMarkov	2ad33b8e6d9a	HERE DL78/CxMarkov.lean
-535	DL78.CxSame	b0802a0746c5	HERE DL78/CxSame.lean
+534	DL78.CxMarkov	1e805ec376e0	HERE DL78/CxMarkov.lean
+535	DL78.CxSame	205e37e49c3b	HERE DL78/CxSame.lean
