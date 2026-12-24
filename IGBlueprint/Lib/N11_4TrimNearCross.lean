@@ -548,13 +548,14 @@ theorem far_closing_hull (E : MidChord.Ends J₀ J₁) (h : TrimAltSetup J₀ J�
     rw [← eZ] at h1 ⊢
     exact cutPoint_betweenCuts J₁.e (x.c t) Z h1.2
 
-/-- **Each half of the line of the alternative chord runs along the moved crossing up to its start, and never comes back to it.** -/
-theorem near_cross (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hroom : J₀.LabelRoom κ)
+/-- `near_cross`, with the fact that the start of the crossing is visited once by each half of the line. -/
+theorem near_cross_once (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hroom : J₀.LabelRoom κ)
     (h : TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ) (ok : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀)
     (hs : HalfFlanks x) (arc : CompletionArc J₀ J₁ κ R x) (s : Side) :
     let z := trim J₀ J₁ κ x
     let p := fun r : ℝ => midF J₁ κ Φ z (realPt (s.sign * r))
     ∃ rc : ℝ, 0 < rc ∧ p rc = dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) z.2.2.start ∧
+      (∀ r, 0 ≤ r → p r = dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) z.2.2.start → r = rc) ∧
       (∀ r, 0 ≤ r → r < rc → p r ∈ movedCross J₀ κ z ∧ p r ∈ nearWin J₀ κ z ∧ p r ∉ farWin J₁ z ∧
         p r ∉ ⋃ t, (z.2.1 t).trace) ∧
       (∀ r, rc < r → p r ∉ movedCross J₀ κ z) := by
@@ -750,7 +751,22 @@ theorem near_cross (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hroo
   obtain ⟨rc, rc0, hrc, before, after⟩ := first_visit (b := basePt J₀ J₁ κ phys x) Tc Ac Th TA
     (subset_union_left.trans (subset_union_left.trans subset_union_left)) hfc Tq h0T h0A hinf
     (Dc.comp_continuousOn γc) (fun a ha b hb e => γi ha hb (Di e)) (congrArg D γ1) Uo qU UA s.sign side
-  refine ⟨rc, rc0, hrc, fun r r0 rr => ?_, fun r rr => (after r rr).2⟩
+  have pcont : Continuous (fun r : ℝ => f (realPt (s.sign * r))) :=
+    hfc.2.comp_continuous (OnePoint.continuous_coe.comp (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)))
+      fun r => N2_9.pt_mem_closure_half (by simp)
+  have qA : q ∈ A := by
+    have lim : Tendsto (fun r : ℝ => f (realPt (s.sign * r))) (𝓝[>] rc) (𝓝 q) := by
+      rw [← hrc]; exact (pcont.tendsto rc).mono_left nhdsWithin_le_nhds
+    exact Ac.mem_of_tendsto lim (eventually_nhdsWithin_of_forall fun r rr => (after r rr).1)
+  have once : ∀ r, 0 ≤ r → p r = q → r = rc := by
+    intro r r0 e
+    rcases lt_trichotomy r rc with rr | rr | rr
+    · have eq : f (realPt (s.sign * r)) = q := e
+      exact absurd (show f (realPt (s.sign * r)) ∈ A by rw [eq]; exact qA) (before r r0 rr).2
+    · exact rr
+    · have eq : f (realPt (s.sign * r)) = q := e
+      exact absurd (show f (realPt (s.sign * r)) ∈ T by rw [eq]; exact mem_image_of_mem D cs) (after r rr).2
+  refine ⟨rc, rc0, hrc, once, fun r r0 rr => ?_, fun r rr => (after r rr).2⟩
   obtain ⟨hpT, -⟩ := before r r0 rr
   obtain ⟨w, hw, e⟩ := hpT
   have pe : p r = D w := e.symm
@@ -767,5 +783,19 @@ theorem near_cross (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hroo
     intro hfar
     have h1 := (mem_near_iff _ _ ph).1 hfar
     exact lt_asymm h1 (far w hw)
+
+/-- **Each half of the line of the alternative chord runs along the moved crossing up to its start, and never comes back to it.** -/
+theorem near_cross (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hroom : J₀.LabelRoom κ)
+    (h : TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ) (ok : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀)
+    (hs : HalfFlanks x) (arc : CompletionArc J₀ J₁ κ R x) (s : Side) :
+    let z := trim J₀ J₁ κ x
+    let p := fun r : ℝ => midF J₁ κ Φ z (realPt (s.sign * r))
+    ∃ rc : ℝ, 0 < rc ∧ p rc = dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) z.2.2.start ∧
+      (∀ r, 0 ≤ r → r < rc → p r ∈ movedCross J₀ κ z ∧ p r ∈ nearWin J₀ κ z ∧ p r ∉ farWin J₁ z ∧
+        p r ∉ ⋃ t, (z.2.1 t).trace) ∧
+      (∀ r, rc < r → p r ∉ movedCross J₀ κ z) := by
+  intro z p
+  obtain ⟨rc, rc0, hq, -, before, after⟩ := near_cross_once E hκ₀ hroom h ok hs arc s
+  exact ⟨rc, rc0, hq, before, after⟩
 
 end IGBlueprint.Lib.N11_4

@@ -24,7 +24,7 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4F IGBlueprint.Lib.N11_4Rdm
 theorem near_anti (e : End) {d d' : ℝ} (h : d ≤ d') : e.near d' ⊆ e.near d :=
   fun _ hz => low_mono (neg_le_neg h) hz
 
-theorem dil_near (e : End) (d m : ℝ) :
+theorem image_dil_near (e : End) (d m : ℝ) :
     dilation (Real.exp (e.sign * m)) '' e.near d ⊆ e.near (d + m) := by
   rintro _ ⟨z, hz, rfl⟩
   change low (-d) (e.turn z) at hz
@@ -77,7 +77,7 @@ theorem hull_subset_closure_near {J : Junction} (hJ : J.OK) (κ : Shape) (D : �
     refine (image_mono base).trans ?_
     refine (image_closure_subset_closure_image
       (N17_2Rev.continuous_dilation (Real.exp_pos _))).trans (closure_mono ?_)
-    exact (dil_near J.e _ (D + P.off)).trans (near_anti _ (by linarith))
+    exact (image_dil_near J.e _ (D + P.off)).trans (near_anti _ (by linarith))
 
 private theorem dil_comp (a b : ℝ) (w : Sph) : dilation a (dilation b w) = dilation (a * b) w := by
   induction w using OnePoint.rec with
