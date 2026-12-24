@@ -2,6 +2,12 @@ import IGBlueprint.S76LimitData
 import IGBlueprint.Lib.N76_11
 import IGBlueprint.Lib.N76_10Fin
 import IGBlueprint.Lib.N76_9Fin
+import IGBlueprint.S46Dual
+import IGBlueprint.S77Ordered
+import IGBlueprint.S74Reversal
+import IGBlueprint.Lib.N76_6Fin
+import IGBlueprint.Lib.N76_7Fin
+import IGBlueprint.Lib.N76_8Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -44,7 +50,7 @@ theorem n76_5 (γ W : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
 theorem n76_6 (q ρ μ : ℝ)
     (h : (0 < q ∧ q < 4 ∧ -2 < ρ) ∨ (4 < q ∧ q ≤ 8 ∧ q/2-4 ≤ ρ)) :
     ordinaryReverse q ρ μ := by
-  sorry
+  exact Lib.N76_6Fin.n76_6_of @n74_0 @n74_3 q ρ μ h
 
 theorem n76_7 (q ρ μ : ℝ) (hq : q ∈ Ioo 0 4) (hr : -2 < ρ) :
     ∀ᵐ A ∂wpTrace q ρ μ, ∀ B ∈ ({A,invertedReverse A} : Set Curve),
@@ -52,7 +58,7 @@ theorem n76_7 (q ρ μ : ℝ) (hq : q ∈ Ioo 0 4) (hr : -2 < ρ) :
         (∀ᶠ k in atTop, B.lastRadius j < B.firstRadius k) ∧
         Tendsto (fun k : ℝ => (ρ+2)*lam q*(roundedTurns B θ j k : ℝ)/Real.log k)
           atTop (𝓝 (Real.sqrt q*μ)) := by
-  sorry
+  exact Lib.N76_7Fin.n76_7_of @n76_6 q ρ μ hq hr
 
 theorem n76_8 (K ρ μ : ℝ) (hK : 8 < K) (hρ : K/2-4 ≤ ρ) :
     (∀ r > -2, ∀ b : ℝ, (wpTrace K ρ μ).map invertedReverse ≠ wpTrace K r b) ∧
@@ -71,7 +77,7 @@ theorem n76_8 (K ρ μ : ℝ) (hK : 8 < K) (hρ : K/2-4 ≤ ρ) :
     (P.map (pr ∘ T) = P.map (pr ∘ B)) ∧
     Conditional P T (fun x => logReverse (highStrip K p (F x)))
       (fun z J => ∃ f, occupiedBetween f z.1 z.2 ∧ J = inChart f (chordal K .bare)) := by
-  sorry
+  exact Lib.N76_8Fin.n76_8_of @n46_3 @n74_0 K ρ μ hK hρ
 
 theorem n76_9 (p : Seed) (hp : p.good) (hq : p.q < 4) :
     (∀ᵐ e ∂p.rayLaw, ∀ θ, e.physicalArg θ →

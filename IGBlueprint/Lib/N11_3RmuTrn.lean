@@ -1,0 +1,365 @@
+import IGBlueprint.Lib.N11_3Rmu
+import IGBlueprint.Lib.N11_4TransitionW
+import IGBlueprint.Lib.N11_4FrJoinLoc
+
+/-!
+# Node 11.4: the single transition with the repaired clause for the room after a rear segment
+
+`Stroke.SupportedRt Rt` is `Stroke.Supported` with `openRouteR Rt F T.dep r δ` in place of `F.openRoute T.dep r δ`; `SupportedU` is
+the case `beyondU`. The proofs are those of `front_boundsW` (`N11_4TransitionW`) and `single_transitionW` (`S2_WallChangeB`).
+-/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N11_4
+
+open IGBlueprint.Lib.N11_4Fre
+open IGBlueprint.Lib.N14_1FinTrcRom (beyondU)
+
+/-- `Stroke.Supported` with `openRouteR Rt` in place of `BoxData.openRoute`. -/
+def Stroke.SupportedRt (Rt : Tube → ChordData → (Side → ℝ) → ℝ → Curve → Prop) {n : ℕ} (T : Stroke n) (F G : BoxData) (k : ℝ)
+    (r r' : Side → ℝ) (δ : ℝ) (Z : Set (Curve × Curve)) : Prop :=
+  (∀ z ∈ Z, openRouteR Rt F T.dep r δ z.1) ∧
+  ∀ᵐ u ∂T.front F k, ∀ᵐ m ∂(T.cmp u).law k false,
+    (F.box.crossing u, m) ∈ Z → G.outer.room (T.Dref (F.box.crossing u) m) r' δ
+
+/-- `Stroke.Supported` with the repaired clause. -/
+def Stroke.SupportedU {n : ℕ} (T : Stroke n) (F G : BoxData) (k : ℝ) (r r' : Side → ℝ) (δ : ℝ) (Z : Set (Curve × Curve)) : Prop :=
+  (∀ z ∈ Z, openRouteR beyondU F T.dep r δ z.1) ∧
+  ∀ᵐ u ∂T.front F k, ∀ᵐ m ∂(T.cmp u).law k false,
+    (F.box.crossing u, m) ∈ Z → G.outer.room (T.Dref (F.box.crossing u) m) r' δ
+
+/-- Records with the old clause have the repaired one. -/
+theorem Stroke.Supported.toU {n : ℕ} {T : Stroke n} {F G : BoxData} {k : ℝ} {r r' : Side → ℝ} {δ : ℝ} {Z : Set (Curve × Curve)}
+    (h : T.Supported F G k r r' δ Z) : T.SupportedU F G k r r' δ Z :=
+  ⟨fun z hz u h1 h2 => N11_3Rmu.beyondU_of_beyond _ _ _ _ _ (h.1 z hz u h1 h2), h.2⟩
+
+end IGBlueprint.Lib.N11_4
+
+namespace IGBlueprint.Lib.N11_3Rmu
+
+open IGBlueprint IGBlueprint.Lib.N11_4 IGBlueprint.Lib.N11_4Fre
+open IGBlueprint.Lib.N14_1FinTrcRom (beyondU)
+
+section
+variable (Rt : Tube → ChordData → (Side → ℝ) → ℝ → Curve → Prop)
+
+/-- The departure half: the law of the crossing is comparable with the fixed opening measure. -/
+theorem front_boundsWRt {n : ℕ} (T : Stroke n) (F : BoxData) (k : ℝ) (hF : F.box.valid)
+    {r : Side → ℝ} {N : ℕ} {B δ H p M : ℝ} (hd : departuresWRt Rt F k r N B δ H p M)
+    (hdep : departureW F T.dep r N B δ H) (hdom : T.dep.before.d = T.d) :
+    IsFiniteMeasure (F.base k) ∧
+      (∀ f : Curve → ℝ≥0∞, Measurable f →
+        ∫⁻ u, f (F.box.crossing u) ∂T.front F k ≤
+          ENNReal.ofReal (Real.exp M) * ∫⁻ s, f s ∂F.base k) ∧
+      ∀ f : Curve → ℝ≥0∞, Measurable f → (∀ s, f s ≠ 0 → openRouteR Rt F T.dep r δ s) →
+        ENNReal.ofReal (Real.exp (-M)) * (ENNReal.ofReal p * ∫⁻ s, f s ∂F.base k) ≤
+          ∫⁻ u, f (F.box.crossing u) ∂T.front F k := by
+  obtain ⟨hfin, E, g, ok, hA, _⟩ := hd
+  obtain ⟨mE, mg, hbase, hamb, hg, hres⟩ := hA T.dep hdep
+  have := hfin
+  set base := F.base k with hbase_def
+  set κ₀ : Kernel Curve OutsideAux := ⟨E T.dep.alt.d, mE⟩ with hκ₀
+  have hS : MeasurableSet {c | E T.dep.alt.d c univ ≤ 1} :=
+    measurableSet_le (κ₀.measurable_coe MeasurableSet.univ) measurable_const
+  set κ : Kernel Curve OutsideAux := Kernel.piecewise hS κ₀ 0 with hκ
+  have : IsFiniteKernel κ := by
+    refine ⟨⟨1, ENNReal.one_lt_top, fun c => ?_⟩⟩
+    rw [hκ, Kernel.piecewise_apply]
+    split_ifs with h
+    · exact h
+    · simp
+  have hκae : ∀ᵐ c ∂base, κ c = E T.dep.alt.d c := by
+    filter_upwards [hbase] with c hc
+    rw [hκ, Kernel.piecewise_apply, if_pos (show c ∈ {c | E T.dep.alt.d c univ ≤ 1} from hc.1)]
+    rfl
+  have hambient : F.ambient k T.dep E = base ⊗ₘ κ := by
+    unfold BoxData.ambient
+    rw [← joint_eq]
+    unfold IGBlueprint.joint
+    refine Measure.bind_congr_right ?_
+    filter_upwards [hκae] with c hc
+    rw [hc]
+  rw [hambient] at hamb hres
+  set ν := weight (base ⊗ₘ κ) (Real.exp ∘ g T.dep) with hν
+  have hfront : T.front F k = ν.map BoxData.frontOf := by
+    unfold Stroke.front
+    rw [hres.1, hdom]
+  have hνac : ν ≪ base ⊗ₘ κ := withDensity_absolutelyContinuous _ _
+  have hcr : Measurable F.box.crossing := N11_3Fin.meas_crossing hF
+  have push : ∀ f : Curve → ℝ≥0∞, Measurable f →
+      ∫⁻ u, f (F.box.crossing u) ∂T.front F k =
+        ∫⁻ z, ENNReal.ofReal (Real.exp (g T.dep z)) * f z.1 ∂(base ⊗ₘ κ) := by
+    intro f hf
+    have e1 : ∫⁻ u, f (F.box.crossing u) ∂T.front F k = ∫⁻ x, f x ∂ν.map Prod.fst := by
+      have e2 : ∫⁻ u, f (F.box.crossing u) ∂ν.map BoxData.frontOf =
+          ∫⁻ z, f (F.box.crossing (BoxData.frontOf z)) ∂ν :=
+        lintegral_map (f := fun u => f (F.box.crossing u)) (hf.comp hcr) N11_3Fin.meas_frontOf
+      rw [hfront, e2, lintegral_map hf measurable_fst]
+      refine lintegral_congr_ae ?_
+      filter_upwards [hνac.ae_le hamb] with z hz
+      rw [hz.2.2.1]
+    rw [e1]
+    exact lintegral_tilt base κ mg hf
+  have total : ∀ f : Curve → ℝ≥0∞, Measurable f →
+      ∫⁻ z, f z.1 ∂(base ⊗ₘ κ) = ∫⁻ c, f c * κ c univ ∂base := by
+    intro f hf
+    rw [Measure.lintegral_compProd (f := fun z => f z.1) (hf.comp measurable_fst)]
+    simp only [lintegral_const]
+  refine ⟨hfin, fun f hf => ?_, fun f hf hsupp => ?_⟩
+  · have h1 : ∫⁻ z, ENNReal.ofReal (Real.exp (g T.dep z)) * f z.1 ∂(base ⊗ₘ κ) ≤
+        ENNReal.ofReal (Real.exp M) * ∫⁻ z, f z.1 ∂(base ⊗ₘ κ) := by
+      rw [← lintegral_const_mul _ (show Measurable fun z : Curve × OutsideAux => f z.1 from
+        hf.comp measurable_fst)]
+      refine lintegral_mono_ae (hamb.mono fun z hz => mul_le_mul_left ?_ _)
+      exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (abs_le.1 (hg z hz.1)).2)
+    rw [push f hf]
+    refine h1.trans (mul_le_mul_right ?_ _)
+    rw [total f hf]
+    refine lintegral_mono_ae ?_
+    filter_upwards [hκae, hbase] with c hc hb
+    rw [hc]
+    exact mul_le_of_le_one_right' hb.1
+  · have h1 : ENNReal.ofReal (Real.exp (-M)) * ∫⁻ z, f z.1 ∂(base ⊗ₘ κ) ≤
+        ∫⁻ z, ENNReal.ofReal (Real.exp (g T.dep z)) * f z.1 ∂(base ⊗ₘ κ) := by
+      rw [← lintegral_const_mul _ (show Measurable fun z : Curve × OutsideAux => f z.1 from
+        hf.comp measurable_fst)]
+      refine lintegral_mono_ae (hamb.mono fun z hz => mul_le_mul_left ?_ _)
+      exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (abs_le.1 (hg z hz.1)).1)
+    rw [push f hf]
+    refine le_trans (mul_le_mul_right ?_ _) h1
+    rw [total f hf, ← lintegral_const_mul _ hf]
+    refine lintegral_mono_ae ?_
+    filter_upwards [hκae, hbase] with c hc hb
+    by_cases h0 : f c = 0
+    · simp [h0]
+    rw [hc, mul_comm]
+    refine mul_le_mul_right ?_ _
+    have := hb.2 (hsupp c h0)
+    have hne : E T.dep.alt.d c univ ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hb.1
+    calc ENNReal.ofReal p ≤ ENNReal.ofReal ((E T.dep.alt.d c).real univ) :=
+          ENNReal.ofReal_le_ofReal this
+      _ = E T.dep.alt.d c univ := ENNReal.ofReal_toReal hne
+
+/-- **The single transition.** The constant depends on the two boxes and the bounds, not on the
+data of the stroke, hence not on the strip level or the unobserved ends. -/
+theorem single_transitionWRt (h11_1 : N11_1W) (h11_3 : N11_3WRt Rt) (k δ B H : ℝ) (hk : ordinary k) (hd : 0 < δ) (hB : 0 < B) (hH : 0 < H)
+    (N n : ℕ) (r r' : Side → ℝ) (hr : ∀ s, -2 < r s) (hr' : ∀ s, -2 < r' s) (F G : BoxData) (hF : N11_4R.boxValid F N H)
+    (hG : N11_4R.boxValid G N H) (hq : F.fixed.launch ∈ F.box.F '' {z ∈ EndBox.frame | 2 < z.re})
+    (hqG : G.fixed.launch ∈ G.box.F '' {z ∈ EndBox.frame | 2 < z.re}) :
+    ∃ M : ℝ, 0 < M ∧ ∀ T : Stroke n, T.ValidW F G k r r' N B δ H →
+      IsFiniteMeasure (T.reference F k) ∧
+      T.law F k ≤ ENNReal.ofReal M • T.reference F k ∧
+      ∀ Z : Set (Curve × Curve), MeasurableSet Z → T.SupportedRt Rt F G k r r' δ Z →
+        (T.reference F k).restrict Z ≤ ENNReal.ofReal M • T.law F k := by
+  obtain ⟨p₁, M₁, hp₁, hM₁, _, hdep⟩ :=
+    h11_3 k δ B H hk hd hB hH N r hr F hF (launch_notMem_w hF.1 hq)
+  obtain ⟨p₃, M₃, hp₃, hM₃, harr, _⟩ :=
+    h11_3 k δ B H hk hd hB hH N r' hr' G hG (launch_notMem_w hG.1 hqG)
+  obtain ⟨g₃, ok₃, harr₁, _⟩ := harr
+  obtain ⟨M₂, g₂, ok₂, _, hM₂, hcmp, _⟩ := h11_1 k δ B hk hd hB n N
+  set c : ℝ := Real.exp M₁ * Real.exp M₂ * Real.exp M₃ with hc
+  have hc0 : 0 < c := by positivity
+  refine ⟨max c (c / (p₁ * p₃)), lt_max_of_lt_left hc0, fun T hT => ?_⟩
+  obtain ⟨hfin, hup, hlo⟩ := front_boundsWRt Rt T F k hF.1 hdep hT.dep hT.dom
+  have := hfin
+  have href : IsFiniteMeasure (T.reference F k) := by unfold Stroke.reference; infer_instance
+  have hcr : Measurable F.box.crossing := N11_3Fin.meas_crossing hF.1
+  -- the two other comparisons, at almost every front
+  have mid : ∀ᵐ u ∂T.front F k, ∀ e : Curve → ℝ≥0∞, Measurable e →
+      ∫⁻ m, e m ∂T.R (F.box.crossing u) ≤
+          ENNReal.ofReal (Real.exp M₂) * ∫⁻ m, e m ∂(T.cmp u).law k false ∧
+      ∫⁻ m, e m ∂(T.cmp u).law k false ≤
+          ENNReal.ofReal (Real.exp M₂) * ∫⁻ m, e m ∂T.R (F.box.crossing u) := by
+    filter_upwards [hT.mid] with u hu e he
+    obtain ⟨hlog, _, _, hok, hbd⟩ := hcmp (T.cmp u) hu.1
+    have b := lintegral_weight_bounds (M := M₂) hlog (hok.mono fun x hx => hbd x hx) e he
+    rw [hu.2] at b
+    refine ⟨b.1, ?_⟩
+    have := mul_le_mul_right b.2 (ENNReal.ofReal (Real.exp M₂))
+    rwa [← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add, add_neg_cancel,
+      Real.exp_zero, ENNReal.ofReal_one, one_mul] at this
+  have tail : ∀ᵐ u ∂T.front F k, ∀ᵐ m ∂(T.cmp u).law k false,
+      T.L₂ (u, m) (T.E (u, m)) ≤ ENNReal.ofReal (Real.exp M₃) ∧
+      (G.outer.room (T.Dref (F.box.crossing u) m) r' δ →
+        ENNReal.ofReal (Real.exp (-M₃) * p₃) ≤ T.L₂ (u, m) (T.E (u, m))) := by
+    filter_upwards [hT.far] with u hu
+    filter_upwards [hu] with m hm
+    obtain ⟨harrival, halt, hres⟩ := hm
+    obtain ⟨h1, h2, hlog, hok, hbd⟩ := harr₁ (T.far u m) harrival
+    have e0 : T.L₂ (u, m) (T.E (u, m)) =
+        G.outer.complete (T.far u m).before.d k univ := by
+      rw [← hres, Measure.restrict_apply_univ]
+    have b := lintegral_weight_bounds (M := M₃) hlog (hok.mono fun x hx => hbd x hx)
+      (fun _ => 1) measurable_const
+    rw [lintegral_one, lintegral_one, ← e0] at b
+    refine ⟨b.1.trans (mul_le_of_le_one_right' h1), fun hroom => ?_⟩
+    rw [← halt] at hroom
+    refine le_trans ?_ b.2
+    rw [ENNReal.ofReal_mul (Real.exp_pos _).le]
+    refine mul_le_mul_right ?_ _
+    have hne : G.outer.complete (T.far u m).alt.d k univ ≠ ⊤ :=
+      ne_top_of_le_ne_top ENNReal.one_ne_top h1
+    calc ENNReal.ofReal p₃
+        ≤ ENNReal.ofReal ((G.outer.complete (T.far u m).alt.d k).real univ) :=
+          ENNReal.ofReal_le_ofReal (h2 hroom)
+      _ = _ := ENNReal.ofReal_toReal hne
+  have key : ∀ h : Curve × Curve → ℝ≥0∞, Measurable h →
+      ∫⁻ z, h z ∂T.law F k ≤ ENNReal.ofReal c * ∫⁻ z, h z ∂T.reference F k ∧
+      ((∀ z, h z ≠ 0 → openRouteR Rt F T.dep r δ z.1) →
+        (∀ᵐ u ∂T.front F k, ∀ᵐ m ∂(T.cmp u).law k false,
+          h (F.box.crossing u, m) ≠ 0 → G.outer.room (T.Dref (F.box.crossing u) m) r' δ) →
+        ∫⁻ z, h z ∂T.reference F k ≤ ENNReal.ofReal (c / (p₁ * p₃)) * ∫⁻ z, h z ∂T.law F k) := by
+    intro h hh
+    set Φ : Curve → ℝ≥0∞ := fun s => ∫⁻ m, h (s, m) ∂T.R s with hΦ
+    have Φm : Measurable Φ := Measurable.lintegral_kernel_prod_right' (κ := T.R) hh
+    have eref : ∫⁻ z, h z ∂T.reference F k = ∫⁻ s, Φ s ∂F.base k := by
+      unfold Stroke.reference
+      rw [Measure.lintegral_compProd hh]
+    have hs : ∀ u : Curve, Measurable fun m => h (F.box.crossing u, m) := fun u =>
+      hh.comp measurable_prodMk_left
+    rw [lintegral_lawW T F G k hF.1 hT h hh, eref]
+    constructor
+    · have step : ∫⁻ u, ∫⁻ m, h (F.box.crossing u, m) * T.L₂ (u, m) (T.E (u, m))
+          ∂(T.cmp u).law k false ∂T.front F k ≤
+          ∫⁻ u, ENNReal.ofReal (Real.exp M₃) * (ENNReal.ofReal (Real.exp M₂) *
+            Φ (F.box.crossing u)) ∂T.front F k := by
+        refine lintegral_mono_ae ?_
+        filter_upwards [mid, tail] with u hu ht
+        refine le_trans (lintegral_mono_ae (g := fun m =>
+          ENNReal.ofReal (Real.exp M₃) * h (F.box.crossing u, m)) (ht.mono fun m hm => ?_)) ?_
+        · rw [mul_comm]
+          exact mul_le_mul_left hm.1 _
+        · rw [lintegral_const_mul _ (hs u)]
+          exact mul_le_mul_right (hu _ (hs u)).2 _
+      refine step.trans ?_
+      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      refine (mul_le_mul_right (mul_le_mul_right (hup Φ Φm) _) _).trans (le_of_eq ?_)
+      rw [← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le,
+        ← ENNReal.ofReal_mul (by positivity)]
+      congr 2
+      rw [hc]
+      ring
+    · intro hsupp hroom
+      have hΦsupp : ∀ s, Φ s ≠ 0 → openRouteR Rt F T.dep r δ s := by
+        intro s hs0
+        by_contra hcon
+        apply hs0
+        have : (fun m => h (s, m)) = 0 := by
+          funext m
+          by_contra hm
+          exact hcon (hsupp (s, m) hm)
+        show lintegral (T.R s) (fun m => h (s, m)) = 0
+        rw [this]
+        exact lintegral_zero
+      set a : ℝ≥0∞ := ENNReal.ofReal (Real.exp (-M₃) * p₃) with ha
+      have step : ∫⁻ u, a * Φ (F.box.crossing u) ∂T.front F k ≤
+          ENNReal.ofReal (Real.exp M₂) * ∫⁻ u, ∫⁻ m, h (F.box.crossing u, m) *
+            T.L₂ (u, m) (T.E (u, m)) ∂(T.cmp u).law k false ∂T.front F k := by
+        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        refine lintegral_mono_ae ?_
+        filter_upwards [mid, tail, hroom] with u hu ht hroomu
+        refine (mul_le_mul_right (hu _ (hs u)).1 a).trans ?_
+        rw [mul_left_comm]
+        refine mul_le_mul_right ?_ _
+        rw [← lintegral_const_mul _ (hs u)]
+        refine lintegral_mono_ae ((ht.and hroomu).mono fun m hm => ?_)
+        by_cases h0 : h (F.box.crossing u, m) = 0
+        · simp [h0]
+        rw [mul_comm]
+        exact mul_le_mul_right (hm.1.2 (hm.2 h0)) _
+      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top] at step
+      have low := (mul_le_mul_right (hlo Φ Φm hΦsupp) a).trans step
+      set b : ℝ≥0∞ := ENNReal.ofReal (Real.exp M₁ * Real.exp M₃ / (p₁ * p₃)) with hb
+      have e1 : b * (a * ENNReal.ofReal (Real.exp (-M₁)) * ENNReal.ofReal p₁) = 1 := by
+        rw [ha, hb, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_one]
+        congr 1
+        rw [Real.exp_neg, Real.exp_neg]
+        field_simp
+      have := mul_le_mul_right low b
+      have e2 : b * (a * (ENNReal.ofReal (Real.exp (-M₁)) * (ENNReal.ofReal p₁ *
+          ∫⁻ s, Φ s ∂F.base k))) = ∫⁻ s, Φ s ∂F.base k := by
+        rw [← mul_assoc (ENNReal.ofReal (Real.exp (-M₁))), ← mul_assoc a,
+          ← mul_assoc a (ENNReal.ofReal (Real.exp (-M₁))), ← mul_assoc b, e1, one_mul]
+      rw [e2, ← mul_assoc, hb, ← ENNReal.ofReal_mul (by positivity)] at this
+      refine this.trans (le_of_eq ?_)
+      congr 2
+      rw [hc]
+      ring
+  refine ⟨href, ?_, fun Z hZ hZr => ?_⟩
+  · refine Measure.le_iff.2 fun S hS => ?_
+    have := (key (S.indicator 1) (measurable_one.indicator hS)).1
+    rw [lintegral_indicator_one hS, lintegral_indicator_one hS] at this
+    rw [Measure.smul_apply, smul_eq_mul]
+    exact this.trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal (le_max_left _ _)) _)
+  · refine Measure.le_iff.2 fun S hS => ?_
+    have := (key ((S ∩ Z).indicator 1) (measurable_one.indicator (hS.inter hZ))).2
+      (fun z hz => hZr.1 z (mem_of_indicator_ne_zero hz).2)
+      (hZr.2.mono fun u hu => hu.mono fun m hm h0 => hm (mem_of_indicator_ne_zero h0).2)
+    rw [lintegral_indicator_one (hS.inter hZ), lintegral_indicator_one (hS.inter hZ)] at this
+    rw [Measure.restrict_apply hS, Measure.smul_apply, smul_eq_mul]
+    exact this.trans (mul_le_mul' (ENNReal.ofReal_le_ofReal (le_max_right _ _))
+      (measure_mono inter_subset_left))
+
+/-- `SingleW` with `Stroke.SupportedRt Rt`. -/
+def SingleWRt : Prop :=
+  ∀ (k δ B H : ℝ), ordinary k → 0 < δ → 0 < B → 0 < H →
+    ∀ (N n : ℕ) (r r' : Side → ℝ), (∀ s, -2 < r s) → (∀ s, -2 < r' s) → ∀ (F G : BoxData), N11_4R.boxValid F N H →
+      N11_4R.boxValid G N H → F.fixed.launch ∈ F.box.F '' {z ∈ EndBox.frame | 2 < z.re} →
+      G.fixed.launch ∈ G.box.F '' {z ∈ EndBox.frame | 2 < z.re} →
+      ∃ M : ℝ, 0 < M ∧ ∀ T : Stroke n, T.ValidW F G k r r' N B δ H →
+        IsFiniteMeasure (T.reference F k) ∧
+        T.law F k ≤ ENNReal.ofReal M • T.reference F k ∧
+        ∀ Z : Set (Curve × Curve), MeasurableSet Z → T.SupportedRt Rt F G k r r' δ Z →
+          (T.reference F k).restrict Z ≤ ENNReal.ofReal M • T.law F k
+
+
+end
+
+/-- `SingleW` with `Stroke.SupportedU`. -/
+def SingleWU : Prop :=
+  ∀ (k δ B H : ℝ), ordinary k → 0 < δ → 0 < B → 0 < H →
+    ∀ (N n : ℕ) (r r' : Side → ℝ), (∀ s, -2 < r s) → (∀ s, -2 < r' s) → ∀ (F G : BoxData), N11_4R.boxValid F N H →
+      N11_4R.boxValid G N H → F.fixed.launch ∈ F.box.F '' {z ∈ EndBox.frame | 2 < z.re} →
+      G.fixed.launch ∈ G.box.F '' {z ∈ EndBox.frame | 2 < z.re} →
+      ∃ M : ℝ, 0 < M ∧ ∀ T : Stroke n, T.ValidW F G k r r' N B δ H →
+        IsFiniteMeasure (T.reference F k) ∧
+        T.law F k ≤ ENNReal.ofReal M • T.reference F k ∧
+        ∀ Z : Set (Curve × Curve), MeasurableSet Z → T.SupportedU F G k r r' δ Z →
+          (T.reference F k).restrict Z ≤ ENNReal.ofReal M • T.law F k
+
+
+/-- `BoxData.openRouteU` is `openRouteR beyondU`. -/
+theorem openRouteU_iff {F : BoxData} {A : Comparison 1} {r : Side → ℝ} {δ : ℝ} {c : Curve} :
+    F.openRouteU A r δ c ↔ openRouteR beyondU F A r δ c := Iff.rfl
+
+/-- **The single transition with the repaired clause.** -/
+theorem singleWU (h11_1 : N11_1W) (h11_3 : N11_3WU) : SingleWU :=
+  fun k δ B H hk hd hB hH N n r r' hr hr' F G hF hG hq hqG =>
+    single_transitionWRt beyondU h11_1 h11_3 k δ B H hk hd hB hH N n r r' hr hr' F G hF hG hq hqG
+
+/-- The same in the form of `single_transitionW`. -/
+theorem single_transitionWU (h11_1 : N11_1W) (h11_3 : N11_3WU) (k δ B H : ℝ) (hk : ordinary k) (hd : 0 < δ) (hB : 0 < B) (hH : 0 < H)
+    (N n : ℕ) (r r' : Side → ℝ) (hr : ∀ s, -2 < r s) (hr' : ∀ s, -2 < r' s) (F G : BoxData) (hF : N11_4R.boxValid F N H)
+    (hG : N11_4R.boxValid G N H) (hq : F.fixed.launch ∈ F.box.F '' {z ∈ EndBox.frame | 2 < z.re})
+    (hqG : G.fixed.launch ∈ G.box.F '' {z ∈ EndBox.frame | 2 < z.re}) :
+    ∃ M : ℝ, 0 < M ∧ ∀ T : Stroke n, T.ValidW F G k r r' N B δ H →
+      IsFiniteMeasure (T.reference F k) ∧
+      T.law F k ≤ ENNReal.ofReal M • T.reference F k ∧
+      ∀ Z : Set (Curve × Curve), MeasurableSet Z → T.SupportedU F G k r r' δ Z →
+        (T.reference F k).restrict Z ≤ ENNReal.ofReal M • T.law F k :=
+  singleWU h11_1 h11_3 k δ B H hk hd hB hH N n r r' hr hr' F G hF hG hq hqG
+
+/-- The hypothesis `N11_3W` of `N11_4GateDefs` holds. -/
+theorem n11_3W : N11_3W := by
+  intro k δ B H hk hd hB hH N r hr F hF hq
+  obtain ⟨p, M, hp, hM, h1, h2⟩ := n11_3WU k δ B H hk hd hB hH N r hr F (N11_4R.boxValid_of hF) hq
+  exact ⟨p, M, hp, hM, h1, departuresW_of_U h2⟩
+
+end IGBlueprint.Lib.N11_3Rmu

@@ -1,0 +1,180 @@
+import IGBlueprint.Lib.N11_4ProtectedArrPiece
+import IGBlueprint.Lib.N11_4TspDep
+
+/-!
+# Node 11.4, `pastOk`: the protected chord with its constants written out
+
+`Pieces` says that some constants serve the protected chord.  Here the flanks, readings and sizes are named, since the
+chord past a redrawn departure has to be admissible for the same ones.  The proof is that of `pieces_of`
+(`N11_4ProtectedPieces`), whose statement hides the constants.
+-/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N11_4Pok
+
+open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4 IGBlueprint.Lib.N11_4Protected IGBlueprint.Lib.N11_4Gate
+open IGBlueprint.Lib.N11_4ProtectedStroke
+
+theorem total_gt {w : Word} (hleg : w.legal) : ∀ s, -2 < w.total s := by
+  intro s
+  have e : w.total s = w.cum s (((w.atSide s).map fun m => |m.1|).sum) := by
+    unfold Word.total Word.cum
+    refine Finset.sum_congr rfl fun i _ => (ite_eq_left ?_).symm
+    refine List.single_le_sum (fun x hx => ?_) _ (List.mem_map_of_mem (List.get_mem _ i))
+    obtain ⟨m, -, rfl⟩ := List.mem_map.1 hx
+    exact abs_nonneg _
+  rw [e]
+  refine hleg.2 s _ (List.sum_nonneg fun x hx => ?_)
+  obtain ⟨m, -, rfl⟩ := List.mem_map.1 hx
+  exact abs_nonneg _
+
+/-- **The protected chord, with explicit constants.** -/
+theorem chord_at {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) :
+    ∀ᶠ L : ℝ in atTop, ∀ J₀ J₁ : Junction, MidChord.Ends J₀ J₁ → J₀.e = .bottom → J₁.e = .top → J₀.p = p → J₀.L = L →
+      ∃ Dmin : ℝ, ∀ D₀ D₁ : ℝ, Dmin ≤ D₀ → Dmin ≤ D₁ → p.clearEnds (D₀ - 40*L) → p.clearEnds (D₁ - 40*L) →
+        ChordAt k J₀ J₁ (base k p) rayC D₀ D₁ (fun s => (p.protectedWord k).cum s 0)
+          (fun s => (p.protectedWord k).total s) (wallReading (p.protectedWord k))
+          (sizeN (p.protectedWord k)) (sizeB (p.protectedWord k)) := by
+  obtain ⟨good, hleg, hdep⟩ := depart_ok hp hk
+  set w := p.protectedWord k with hw
+  filter_upwards [midPiece_of hp hk, arrPiece_of hp hk, eventually_gt_atTop 0] with L hm ha hL0
+  intro J₀ J₁ hE hbot htop hJp hJL
+  obtain ⟨Dm, hm⟩ := hm J₀ J₁ hE hbot htop hJp hJL
+  obtain ⟨Da, ha⟩ := ha J₀ J₁ hE hbot htop hJp hJL
+  refine ⟨max (max Dm Da) (40*L), fun D₀ D₁ h0 h1 c0 c1 => ?_⟩
+  have m0 : Dm ≤ D₀ := (le_max_left _ _).trans ((le_max_left _ _).trans h0)
+  have m1 : Dm ≤ D₁ := (le_max_left _ _).trans ((le_max_left _ _).trans h1)
+  have a0 : Da ≤ D₀ := (le_max_right _ _).trans ((le_max_left _ _).trans h0)
+  have a1 : Da ≤ D₁ := (le_max_right _ _).trans ((le_max_left _ _).trans h1)
+  have L0 : 40*L ≤ D₀ := (le_max_right _ _).trans h0
+  have L1 : 40*L ≤ D₁ := (le_max_right _ _).trans h1
+  have dep := hdep J₀ hE.ok₀ hbot hJp D₀ (by linarith) (by rw [hJL]; exact c0)
+  refine (fun hmd => ⟨dep, hmd, (ha D₀ D₁ a0 a1 c0 c1 hmd).1, (ha D₀ D₁ a0 a1 c0 c1 hmd).2⟩) ?_
+  -- the gate
+  set d₀ := base k p with hd₀
+  set dd : ChordData := dz J₀ d₀ D₀ with hdd
+  set F : BoxData := box₀ J₀ with hF
+  have hV : N11_4R.boxValid F J₀.N J₀.H := (hE.ok₀.models.midBox J₀.i).valid
+  have hEb : F.box.valid := hV.1
+  have dgood : dd.good := good_zoom good _ _
+  have hlaunch : dd.launch = pt 0 := by
+    have : dd.launch = J₀.e.turn (pt 0) := dep.launch
+    rw [this, hbot]
+    rfl
+  have hgoal : dd.goal = pole := by
+    have : dd.goal = J₀.e.turn pole := dep.goal
+    rw [this, hbot]
+    rfl
+  have h0w : dd.launch ∉ F.box.w := by
+    rw [hlaunch]
+    rintro ⟨z, ⟨hz, -⟩, h⟩
+    exact N15_1.pt_notMem_half (z := 0) rfl (hEb.2.2 ⟨z, hz, h⟩)
+  have hgw : dd.goal ∉ F.box.w := by
+    rw [hgoal]
+    rintro ⟨z, ⟨hz, -⟩, h⟩
+    exact N15_1.pole_notMem_half (hEb.2.2 ⟨z, hz, h⟩)
+  have hZ : IsClosed F.box.w := N11_3Fin.w_closed hEb
+  have hZH : F.box.w ⊆ half := fun q hq => hEb.2.2 (image_mono (sep_subset _ _) hq)
+  obtain ⟨L', -, -, hae⟩ := gate_markov k hk dd dgood dgood.1 F.box.w hZ hZH h0w hgw
+  have hArcs : N11_3Fin.Arcs F.box.w {c | F.front c} := front_arcsR hV
+  have mW : Measurable F.box.toW := N11_3Fin.meas_toW hEb
+  have hpass : ∀ᵐ c ∂dd.law k, c ∈ F.startEvent → c.through F.box.w ≠ c := by
+    filter_upwards [N11_3Fin.ae_ends hk dgood (show dd.w.legal from hleg)] with c hc hs he
+    have : (F.box.toW c).finish ∈ F.box.w := hs.2.1
+    rw [show F.box.toW c = c from he, hc.2] at this
+    exact hgw this
+  have hac : fr k J₀ d₀ D₀ ≪ ((dd.law k).restrict
+      {c | (c.through F.box.w).finish ∈ F.box.w ∧ c.through F.box.w ≠ c}).map (fun c => c.through F.box.w) := by
+    refine Measure.absolutelyContinuous_of_le (Measure.map_mono ?_ mW)
+    have hset : (dd.law k).restrict F.startEvent =
+        (dd.law k).restrict (F.startEvent ∩ {c | c.through F.box.w ≠ c}) := by
+      refine Measure.restrict_congr_set (eventuallyEqSet_iff.2 ?_)
+      filter_upwards [hpass] with c hc
+      exact ⟨fun hs => ⟨hs, hc hs⟩, fun hs => hs.1⟩
+    change (dd.law k).restrict F.startEvent ≤ _
+    rw [hset]
+    have hsub : F.startEvent ∩ {c : Curve | c.through F.box.w ≠ c} ⊆
+        {c : Curve | (c.through F.box.w).finish ∈ F.box.w ∧ c.through F.box.w ≠ c} :=
+      fun c hc => ⟨(show F.front (F.box.toW c) from hc.1).2.1, hc.2⟩
+    exact Measure.restrict_mono hsub le_rfl
+  have hfront : ∀ᵐ u ∂fr k J₀ d₀ D₀, F.front u := by
+    refine (ae_map_iff mW.aemeasurable hArcs.meas).2 ?_
+    have mS : MeasurableSet F.startEvent := hArcs.meas.preimage mW
+    exact (ae_restrict_mem mS).mono fun c hc => hc
+  filter_upwards [hac.ae_le hae, hfront, hm D₀ D₁ m0 m1 c0 c1,
+    N11_4Tsp.xm_simple hp hk hE.ok₀ rayC D₀ D₁, N11_4Tsp.xm_half hp hk hE.ok₀ rayC D₀ D₁] with u hu hfu hg hs hsh
+  obtain ⟨-, ugood, -, -, ulaunch, ugoal, ubd⟩ := hu
+  set x : MidChord := xm k J₀ d₀ rayC D₀ D₁ u with hx
+  set h : ℝ := h₀ J₀ D₀ with hh
+  have xd : x.d = zoomData J₀.e (-h) (gateData k dd F.box.w u) := rfl
+  have xP : x.P = zoomEnd J₀.e (-h) u := rfl
+  have xgood : x.d.good := good_zoom ugood _ _
+  have off : ∀ J : Junction, J.OK → 0 ≤ (J.box .free).off := fun J hJ =>
+    mul_nonneg (Nat.cast_nonneg _) hJ.pos.le
+  have o0 := off J₀ hE.ok₀
+  have o1 := off J₁ hE.ok₁
+  have xgoal : x.d.goal = J₁.e.turn (pt 0) := by
+    have e1 : J₁.e.turn (pt 0) = pole := by
+      rw [htop]
+      exact N17_2Ends.exchange_pt_zero
+    rw [e1, xd]
+    show dilation _ ((gateData k dd F.box.w u).goal) = pole
+    rw [ugoal, hgoal]
+    rfl
+  have g1good : (g₁ k J₀ J₁ d₀ D₀ D₁ u).good := good_zoom xgood _ _
+  have g1goal : (g₁ k J₀ J₁ d₀ D₀ D₁ u).goal ∉ (box₁ J₁).box.v := by
+    have hV1 : N11_4R.boxValid (box₁ J₁) J₁.N J₁.H := (hE.ok₁.models.midBox J₁.i).valid
+    have e : (g₁ k J₀ J₁ d₀ D₀ D₁ u).goal = pole := by
+      show dilation _ x.d.goal = pole
+      rw [xgoal, htop]
+      show dilation _ (exchange (pt 0)) = pole
+      rw [N17_2Ends.exchange_pt_zero]
+      rfl
+    rw [e]
+    rintro ⟨z, ⟨hz, -⟩, hzz⟩
+    exact N15_1.pole_notMem_half (hV1.1.2.2 ⟨z, hz, hzz⟩)
+  refine ⟨?_, g1good, hg.launch_off, g1goal⟩
+  exact
+    { apart := by
+        show 40 * J₀.L ≤ (D₀ + (J₀.box .free).off) + (D₁ + (J₁.box .free).off)
+        rw [hJL]
+        linarith
+      good := xgood
+      bounded := ubd _ _ dep.bounded
+      path_simple := hs
+      path_half := hsh
+      tip := by
+        rw [xP, zoom_apply, N50_2Fin.LowY.finish_mp (cont_zoom _ _), xd]
+        show dilation _ ((gateData k dd F.box.w u).launch) = _
+        rw [ulaunch]
+      goal := xgoal
+      front := by
+        show F.front (zoomEnd J₀.e h (zoomEnd J₀.e (-h) u))
+        rw [zoom_neg_cancel]
+        exact hfu
+      flanks₀ := fun t => by
+        show (rayC t).trace ∩ _ ⊆ closure t.physicalRay
+        exact inter_subset_left.trans (rayC_sub_closure t)
+      flanks₁ := fun t => by
+        show (rayC t).trace ∩ _ ⊆ closure t.physicalRay
+        exact inter_subset_left.trans (rayC_sub_closure t)
+      region := hg.region
+      banks := hg.banks
+      meets₀ := hg.meets₀
+      meets₁ := hg.meets₁
+      readings₀ := hg.readings₀
+      readings₁ := hg.readings₁
+      off_path := hg.off_path
+      off_flanks := hg.off_flanks
+      clean₀ := hg.clean₀
+      clean₁ := hg.clean₁ }
+
+
+end IGBlueprint.Lib.N11_4Pok
+
+end

@@ -2,6 +2,8 @@ import IGBlueprint.S74ReversalData
 import IGBlueprint.Lib.N74_1Sep
 import IGBlueprint.S77Ordered
 import IGBlueprint.Lib.N74_2Of
+import IGBlueprint.S53Dual
+import IGBlueprint.Lib.N74_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -38,6 +40,6 @@ theorem n74_3 (K ρ μ : ℝ) (hK : 4 < K ∧ K ≤ 8) :
       let r := (ρ+2)*lam K
       ordinaryReverse (dual K) (r/lam (dual K)-2)
         (Real.sqrt K * μ / Real.sqrt (dual K)) → ordinaryReverse K ρ μ) := by
-  sorry
+  exact Lib.N74_3Fin.n74_3_of @n53_5 @n74_0 K ρ μ hK
 
 end IGBlueprint

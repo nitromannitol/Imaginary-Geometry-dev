@@ -1,6 +1,7 @@
 import IGBlueprint.S78AnnulusData
 import IGBlueprint.S77Support
 import IGBlueprint.Lib.N78_2Node
+import IGBlueprint.Lib.N78_MzkUnc
 
 set_option autoImplicit false
 noncomputable section
@@ -27,6 +28,6 @@ theorem n78_1 (p : PairParameters) (P : Measure DirectedPair)
         (∀ n, (R n).map OuterTrial.full = J ∧ OuterTrial.observationKernel p (R n) ∧
           Given (R n) (fun x => F x.full) id (L n) ∧ ∀ D : ℝ, ∃ R', OuterTrial.deeper p (R n) R' D) ∧
         ∀ᵐ z ∂J.map F, ∃ n, 0 < L n z {x | x.test = true} := by
-  sorry
+  exact Lib.N78_Mzk.allNodes.2.2.2.2 p P hp hP
 
 end IGBlueprint
