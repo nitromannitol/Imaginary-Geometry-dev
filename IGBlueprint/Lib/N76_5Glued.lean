@@ -12,7 +12,7 @@ open scoped ENNReal Real
 namespace IGBlueprint.Lib.N76_5Tail
 
 open IGBlueprint IGBlueprint.Lib.CurveBorel
-open IGBlueprint.Lib.N76_4Rigid (disc edge sgn bdry_cases pt_closure_half pole_closure_half)
+open IGBlueprint.Lib.N76_4Rigid (edge sgn bdry_cases pt_closure_half pole_closure_half)
 attribute [local instance] IGBlueprint.Lib.CurveBorel.sphMetric
 
 variable {γ lam κ : ℝ} {D D' : BeadSequence} {A A' : Curve} {n₀ n₀' : ℕ} {σ : ℕ → ℕ} {x₀ : ℝ}
@@ -31,14 +31,14 @@ theorem run_ne_pole (C : Chain γ D A) {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) : A.
 
 theorem loop_in_disk (M : Maps D A) {θ : ℝ} (h : θ ∈ Ioo 0 π) :
     stretchS xs (pt (Complex.exp (θ * Complex.I))) ∈ half ∧
-      loopPt M n₀ xs θ = disc (M.F n₀) (stretchS xs (pt (Complex.exp (θ * Complex.I)))) ∧
+      loopPt M n₀ xs θ = N76_4Rigid.disc (M.F n₀) (stretchS xs (pt (Complex.exp (θ * Complex.I)))) ∧
       loopPt M n₀ xs θ ∈ (D n₀).2.openDisk := by
   have h1 : stretchS xs (pt (Complex.exp (θ * Complex.I))) ∈ half := by
     rw [stretchS_pt, pt_mem_half]
     refine stretch_im_pos ?_
     rw [Complex.exp_ofReal_mul_I_im]
     exact Real.sin_pos_of_pos_of_lt_pi h.1 h.2
-  have h2 : loopPt M n₀ xs θ = disc (M.F n₀) (stretchS xs (pt (Complex.exp (θ * Complex.I)))) := by
+  have h2 : loopPt M n₀ xs θ = N76_4Rigid.disc (M.F n₀) (stretchS xs (pt (Complex.exp (θ * Complex.I)))) := by
     rw [loopPt, clamp_eq (Ioo_subset_Icc_self h)]
   refine ⟨h1, h2, ?_⟩
   rw [h2, ← M.image]
@@ -431,8 +431,8 @@ theorem bdry_match {n : ℕ} (hn : n ∈ lateSet D n₀) {q : Sph} (hq : q ∈ f
     rw [h, P.corr.base]
   have mem1 : ∀ τ, τ ∈ Ico P.t₀ 1 → τ ∈ Icc P.t₀ 1 := fun τ h => Ico_subset_Icc_self h
   by_cases e : n = n₀
-  · have eG : famG P.M n₀ xs n = fun q => disc (P.M.F n₀) (stretchS xs q) := if_pos e
-    have eG' : famG P.M' n₀' xs (σ n) = fun q => disc (P.M'.F n₀') (stretchS xs q) :=
+  · have eG : famG P.M n₀ xs n = fun q => N76_4Rigid.disc (P.M.F n₀) (stretchS xs q) := if_pos e
+    have eG' : famG P.M' n₀' xs (σ n) = fun q => N76_4Rigid.disc (P.M'.F n₀') (stretchS xs q) :=
       if_pos (hσ.2 e)
     have en : σ n₀ = n₀' := P.corr.base
     have h0 : n₀ ∈ lateSet D n₀ := le_refl (D n₀).1
@@ -451,8 +451,8 @@ theorem bdry_match {n : ℕ} (hn : n ∈ lateSet D n₀) {q : Sph} (hq : q ∈ f
       rw [stretchS_pole, P.M'.atPole, P.g_b h0 .right (xs .right) (hb .right _ le_rfl).1, en]
     rcases hw.eq_or_lt with him | him
     · have far : ∀ (s : Side), 1 ≤ |w.re| → stretch xs w = (edge s (Real.log |w.re| + xs s) : ℝ) →
-          ∃ τ ∈ Icc P.t₀ 1, disc (P.M.F n₀) (stretchS xs (pt w)) = A.run τ ∧
-            disc (P.M'.F n₀') (stretchS xs (pt w)) = A'.run (P.g τ) := by
+          ∃ τ ∈ Icc P.t₀ 1, N76_4Rigid.disc (P.M.F n₀) (stretchS xs (pt w)) = A.run τ ∧
+            N76_4Rigid.disc (P.M'.F n₀') (stretchS xs (pt w)) = A'.run (P.g τ) := by
         intro s h1 es
         have hy := hb s (Real.log |w.re| + xs s) (by linarith [Real.log_nonneg h1])
         refine ⟨_, mem1 _ hy, by rw [stretchS_pt, es, P.M.edge], ?_⟩
@@ -479,7 +479,7 @@ theorem bdry_match {n : ℕ} (hn : n ∈ lateSet D n₀) {q : Sph} (hq : q ∈ f
             div_neg, div_self hr.ne, Real.arccos_neg_one]
         have : edge .left (Real.log |w.re| + xs .left) = Real.exp (xs .left) * w.re := by
           simp only [N76_4Rigid.edge, N76_4Rigid.sgn]
-          rw [abs_of_neg hr, if_pos rfl, Real.exp_add, Real.exp_log (by linarith)]
+          rw [abs_of_neg hr, if_pos trivial, Real.exp_add, Real.exp_log (by linarith)]
           ring
         have el : line xs π = xs .left := by
           unfold line; rw [div_self Real.pi_ne_zero]; ring
@@ -511,8 +511,8 @@ theorem bdry_match {n : ℕ} (hn : n ∈ lateSet D n₀) {q : Sph} (hq : q ∈ f
       refine ⟨angle w, hmem, ?_, ?_⟩
       · rw [loopPt, clamp_eq (Ioo_subset_Icc_self hmem), hw']
       · rw [loopPt, clamp_eq (Ioo_subset_Icc_self hmem), hw']
-  · have eG : famG P.M n₀ xs n = disc (P.M.F n) := if_neg e
-    have eG' : famG P.M' n₀' xs (σ n) = disc (P.M'.F (σ n)) := if_neg fun h => e (hσ.1 h)
+  · have eG : famG P.M n₀ xs n = N76_4Rigid.disc (P.M.F n) := if_neg e
+    have eG' : famG P.M' n₀' xs (σ n) = N76_4Rigid.disc (P.M'.F (σ n)) := if_neg fun h => e (hσ.1 h)
     rw [eG, eG']
     unfold famH at hq
     unfold famI at hqI
@@ -527,7 +527,8 @@ theorem bdry_match {n : ℕ} (hn : n ∈ lateSet D n₀) {q : Sph} (hq : q ∈ f
       rw [P.M'.atPole, P.g_b hn .right 0 (hb .right 0).1]
     rcases lt_trichotomy x 0 with hx | rfl | hx
     · have es : edge .left (Real.log (-x)) = x := by
-        simp [N76_4Rigid.edge, N76_4Rigid.sgn, Real.exp_log (neg_pos.2 hx)]
+        unfold N76_4Rigid.edge N76_4Rigid.sgn
+      rw [if_pos rfl, Real.exp_log (neg_pos.2 hx), neg_neg]
       refine ⟨_, mem1 _ (hb .left (Real.log (-x))), by rw [← P.M.edge, es], ?_⟩
       rw [P.g_bank hn .left _ (hb _ _), ← P.M'.edge, es]
     · refine ⟨P.M.a n .left, ⟨(ha .left).le, ((P.M.lt n .left).2.1.trans
@@ -535,7 +536,8 @@ theorem bdry_match {n : ℕ} (hn : n ∈ lateSet D n₀) {q : Sph} (hq : q ∈ f
       rw [P.g_a hn e .left]
       exact_mod_cast P.M'.atZero (σ n) .left
     · have es : edge .right (Real.log x) = x := by
-        simp [N76_4Rigid.edge, N76_4Rigid.sgn, Real.exp_log hx]
+        unfold N76_4Rigid.edge N76_4Rigid.sgn
+      rw [if_neg (by decide), Real.exp_log hx]
       refine ⟨_, mem1 _ (hb .right (Real.log x)), by rw [← P.M.edge, es], ?_⟩
       rw [P.g_bank hn .right _ (hb _ _), ← P.M'.edge, es]
 

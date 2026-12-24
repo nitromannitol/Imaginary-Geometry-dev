@@ -14,7 +14,7 @@ open scoped ENNReal Real
 namespace IGBlueprint.Lib.N76_5Tail
 
 open IGBlueprint IGBlueprint.Lib.CurveBorel
-open IGBlueprint.Lib.N76_4Rigid (disc edge sgn bdry_cases pt_closure_half pole_closure_half)
+open IGBlueprint.Lib.N76_4Rigid (edge sgn bdry_cases pt_closure_half pole_closure_half)
 attribute [local instance] IGBlueprint.Lib.CurveBorel.sphMetric
 
 variable {γ : ℝ} {D : BeadSequence} {A : Curve} {n₀ : ℕ} {x₀ : ℝ} {xs : Side → ℝ}
@@ -91,25 +91,27 @@ theorem finite_long (C : Chain γ D A) (M : Maps D A) (s : Side) {δ : ℝ} (hδ
 /-! ### The boundary values of a bead -/
 
 theorem bdry_time (M : Maps D A) (n : ℕ) {q : Sph} (hq : q ∈ closure half) (hqh : q ∉ half) :
-    ∃ s, ∃ τ ∈ Icc (M.a n s) (M.b n s), disc (M.F n) q = A.run τ := by
+    ∃ s, ∃ τ ∈ Icc (M.a n s) (M.b n s), N76_4Rigid.disc (M.F n) q = A.run τ := by
   have hmem : ∀ s x, M.u n s x ∈ Icc (M.a n s) (M.b n s) :=
     fun s x => Ioo_subset_Icc_self (u_mem M n s x)
   rcases bdry_cases hq hqh with rfl | ⟨x, rfl⟩
   · exact ⟨.right, _, right_mem_Icc.2 (M.lt n .right).2.1.le, M.atPole n⟩
   rcases lt_trichotomy x 0 with hx | rfl | hx
   · have e : edge .left (Real.log (-x)) = x := by
-      simp [N76_4Rigid.edge, N76_4Rigid.sgn, Real.exp_log (neg_pos.2 hx)]
+      unfold N76_4Rigid.edge N76_4Rigid.sgn
+      rw [if_pos rfl, Real.exp_log (neg_pos.2 hx), neg_neg]
     refine ⟨.left, _, hmem .left (Real.log (-x)), ?_⟩
     rw [← M.edge, e]
   · exact ⟨.left, _, left_mem_Icc.2 (M.lt n .left).2.1.le, by exact_mod_cast M.atZero n .left⟩
   · have e : edge .right (Real.log x) = x := by
-      simp [N76_4Rigid.edge, N76_4Rigid.sgn, Real.exp_log hx]
+      unfold N76_4Rigid.edge N76_4Rigid.sgn
+      rw [if_neg (by decide), Real.exp_log hx]
     refine ⟨.right, _, hmem .right (Real.log x), ?_⟩
     rw [← M.edge, e]
 
 theorem small_beads (C : Chain γ D A) (M : Maps D A) {ε : ℝ} (hε : 0 < ε) :
     {n | ∃ q ∈ closure half \ half, ∃ q' ∈ closure half \ half,
-      ε ≤ dist (disc (M.F n) q) (disc (M.F n) q')}.Finite := by
+      ε ≤ dist (N76_4Rigid.disc (M.F n) q) (N76_4Rigid.disc (M.F n) q')}.Finite := by
   have hu : UniformContinuousOn A.run (Icc (0:ℝ) 1) :=
     isCompact_Icc.uniformContinuousOn_of_continuous (N17_2Window.continuous_run A).continuousOn
   obtain ⟨δ, hδ, hu⟩ := Metric.uniformContinuousOn_iff.1 hu (ε / 4) (by positivity)
@@ -118,7 +120,7 @@ theorem small_beads (C : Chain γ D A) (M : Maps D A) {ε : ℝ} (hε : 0 < ε) 
   by_contra hn
   simp only [mem_union, mem_setOf_eq, not_or, not_le] at hn
   have near : ∀ r ∈ closure half \ half,
-      dist (disc (M.F n) r) (disc (M.F n) (pt 0)) < ε / 4 := by
+      dist (N76_4Rigid.disc (M.F n) r) (N76_4Rigid.disc (M.F n) (pt 0)) < ε / 4 := by
     intro r hr
     obtain ⟨s, τ, hτ, e⟩ := bdry_time M n hr.1 hr.2
     have hlen : M.b n s - M.a n s < δ := by
@@ -133,7 +135,7 @@ theorem small_beads (C : Chain γ D A) (M : Maps D A) {ε : ℝ} (hε : 0 < ε) 
     linarith [hτ.2]
   have h1 := near q hq
   have h2 := near q' hq'
-  have := dist_triangle_right (disc (M.F n) q) (disc (M.F n) q') (disc (M.F n) (pt 0))
+  have := dist_triangle_right (N76_4Rigid.disc (M.F n) q) (N76_4Rigid.disc (M.F n) q') (N76_4Rigid.disc (M.F n) (pt 0))
   linarith
 
 /-! ### The cut bead -/
@@ -293,7 +295,7 @@ theorem stretchS_image :
 
 /-- The point of the crosscut at the angle `θ`. -/
 def loopPt (M : Maps D A) (n₀ : ℕ) (xs : Side → ℝ) (θ : ℝ) : Sph :=
-  disc (M.F n₀) (stretchS xs (pt (Complex.exp ((max 0 (min θ π) : ℝ) * Complex.I))))
+  N76_4Rigid.disc (M.F n₀) (stretchS xs (pt (Complex.exp ((max 0 (min θ π) : ℝ) * Complex.I))))
 
 def futureCurve (M : Maps D A) (n₀ : ℕ) (xs : Side → ℝ) (s : unitInterval) : Sph :=
   if (s:ℝ) ≤ 1 / 2 then loopPt M n₀ xs (2 * π * s)
@@ -337,7 +339,7 @@ theorem loopPt_pi (M : Maps D A) : loopPt M n₀ xs π = A.run (tmeet M n₀ xs)
   rw [loopPt, clamp_eq h0, stretchS_pt, e, M.edge]
 
 theorem continuous_loopPt (M : Maps D A) : Continuous (loopPt M n₀ xs) := by
-  have hc : ContinuousOn (fun q => disc (M.F n₀) (stretchS xs q)) cutH :=
+  have hc : ContinuousOn (fun q => N76_4Rigid.disc (M.F n₀) (stretchS xs q)) cutH :=
     (M.cont n₀).comp continuousOn_stretchS fun q hq => stretchS_closure hq
   refine hc.comp_continuous (OnePoint.continuous_coe.comp ?_) fun θ => exp_mem_cutH (clamp_mem θ)
   fun_prop
@@ -407,7 +409,7 @@ def famH (n₀ n : ℕ) : Set Sph := if n = n₀ then cutH else closure half
 def famI (n₀ n : ℕ) : Set Sph := if n = n₀ then cutI else half
 
 def famG (M : Maps D A) (n₀ : ℕ) (xs : Side → ℝ) (n : ℕ) : Sph → Sph :=
-  if n = n₀ then fun q => disc (M.F n₀) (stretchS xs q) else disc (M.F n)
+  if n = n₀ then fun q => N76_4Rigid.disc (M.F n₀) (stretchS xs q) else N76_4Rigid.disc (M.F n)
 
 theorem famI_image (M : Maps D A) (n : ℕ) :
     famG M n₀ xs n '' famI n₀ n ⊆ (D n).2.openDisk := by
@@ -441,10 +443,10 @@ theorem openDisk_eq (C : Chain γ D A) (M : Maps D A) {n k : ℕ} {p : Sph}
 
 theorem famI_open (M : Maps D A) (n : ℕ) : IsOpen (famG M n₀ xs n '' famI n₀ n) := by
   have key : ∀ (m : ℕ) (V : Set ℂ), IsOpen V → V ⊆ QuantumZipper.H →
-      IsOpen (disc (M.F m) '' (pt '' V)) := by
+      IsOpen (N76_4Rigid.disc (M.F m) '' (pt '' V)) := by
     intro m V hV hVH
     set g : ℂ → ℂ := fun w => Complex.exp (value (M.F m (pt w))) with hg
-    have e : disc (M.F m) '' (pt '' V) = pt '' (g '' V) := by
+    have e : N76_4Rigid.disc (M.F m) '' (pt '' V) = pt '' (g '' V) := by
       rw [image_image, image_image]
       rfl
     have hH : IsOpen QuantumZipper.H := isOpen_lt continuous_const Complex.continuous_im
@@ -456,7 +458,7 @@ theorem famI_open (M : Maps D A) (n : ℕ) : IsOpen (famG M n₀ xs n '' famI n�
     · exfalso
       have h1 : Complex.I ∈ QuantumZipper.H := by change 0 < Complex.I.im; simp
       have h2 : 2 * Complex.I ∈ QuantumZipper.H := by change 0 < (2 * Complex.I).im; simp
-      have h3 : disc (M.F m) (pt Complex.I) = disc (M.F m) (pt (2 * Complex.I)) := by
+      have h3 : N76_4Rigid.disc (M.F m) (pt Complex.I) = N76_4Rigid.disc (M.F m) (pt (2 * Complex.I)) := by
         change pt (g Complex.I) = pt (g (2 * Complex.I))
         rw [show g Complex.I = c from hc _ h1, show g (2 * Complex.I) = c from hc _ h2]
       have h4 := pt_injective (M.inj m (mem_image_of_mem _ h1) (mem_image_of_mem _ h2) h3)
@@ -465,8 +467,8 @@ theorem famI_open (M : Maps D A) (n : ℕ) : IsOpen (famG M n₀ xs n '' famI n�
     · exact ho V hVH hV
   unfold famG famI
   split
-  · have e : (fun q => disc (M.F n₀) (stretchS xs q)) '' cutI =
-        disc (M.F n₀) '' (stretchS xs '' cutI) := (image_image _ _ _).symm
+  · have e : (fun q => N76_4Rigid.disc (M.F n₀) (stretchS xs q)) '' cutI =
+        N76_4Rigid.disc (M.F n₀) '' (stretchS xs '' cutI) := (image_image _ _ _).symm
     rw [e, stretchS_image]
     refine key _ _ ?_ fun v hv => hv.1
     have h0 : IsOpen {v : ℂ | 0 < v.im} := isOpen_lt continuous_const Complex.continuous_im
@@ -517,8 +519,8 @@ theorem future_discs (C : Chain γ D A) (M : Maps D A) (h : Meet γ D n₀ x₀ 
       have hmono : ∀ s y, xs s ≤ y → tmeet M n xs ≤ M.u n s y ∧ M.u n s y ≤ 1 := fun s y hy =>
         ⟨(tmeet_eq C M h s).symm.le.trans ((M.umono n s).monotone hy), (u_mem01 M n s y).2.le⟩
       have far : ∀ (s : Side) (w : ℝ), 1 ≤ |w| → edge s (Real.log |w|) = w →
-          disc (M.F n) (stretchS xs (pt (w:ℂ))) = A.run (M.u n s (Real.log |w| + xs s)) →
-          disc (M.F n) (stretchS xs (pt (w:ℂ))) ∈ range (futureCurve M n xs) := by
+          N76_4Rigid.disc (M.F n) (stretchS xs (pt (w:ℂ))) = A.run (M.u n s (Real.log |w| + xs s)) →
+          N76_4Rigid.disc (M.F n) (stretchS xs (pt (w:ℂ))) ∈ range (futureCurve M n xs) := by
         intro s w hw _ e
         rw [e]
         have hy : xs s ≤ Real.log |w| + xs s := by linarith [Real.log_nonneg hw]
@@ -553,7 +555,7 @@ theorem future_discs (C : Chain γ D A) (M : Maps D A) (h : Meet γ D n₀ x₀ 
           have es : stretch xs (w.re : ℂ) = (edge .left (Real.log (-w.re) + xs .left) : ℝ) := by
             have : edge .left (Real.log (-w.re) + xs .left) = Real.exp (xs .left) * w.re := by
               simp only [N76_4Rigid.edge, N76_4Rigid.sgn]
-              rw [if_pos rfl, Real.exp_add, Real.exp_log (by linarith)]
+              rw [if_pos trivial, Real.exp_add, Real.exp_log (by linarith)]
               ring
             have el : line xs π = xs .left := by
               unfold line; rw [div_self Real.pi_ne_zero]; ring
@@ -573,7 +575,7 @@ theorem future_discs (C : Chain γ D A) (M : Maps D A) (h : Meet γ D n₀ x₀ 
         have hw' : Complex.exp ((angle w : ℝ) * Complex.I) = w := by
           have := Complex.norm_mul_exp_arg_mul_I w
           rwa [h1, Complex.ofReal_one, one_mul, ← ha] at this
-        have : disc (M.F n) (stretchS xs (pt w)) = loopPt M n xs (angle w) := by
+        have : N76_4Rigid.disc (M.F n) (stretchS xs (pt w)) = loopPt M n xs (angle w) := by
           rw [loopPt, clamp_eq hmem, hw']
         rw [this]
         exact loop_mem_range M hmem
@@ -608,7 +610,7 @@ theorem future_discs (C : Chain γ D A) (M : Maps D A) (h : Meet γ D n₀ x₀ 
       rw [stretchS_pt, pt_mem_half]
       refine stretch_im_pos ?_
       rwa [Complex.exp_ofReal_mul_I_im]
-    have h1 : disc (M.F n₀) (stretchS xs (pt (Complex.exp (θ * Complex.I)))) ∈
+    have h1 : N76_4Rigid.disc (M.F n₀) (stretchS xs (pt (Complex.exp (θ * Complex.I)))) ∈
         (D n₀).2.openDisk := by
       rw [← M.image]; exact mem_image_of_mem _ hin
     rw [hl] at h1
@@ -647,12 +649,8 @@ theorem Discs.reindex {α : unitInterval → Sph} {J J' : Set ℕ} {H I H' I' : 
   · rw [hI n hn, hG n hn]; exact P.opn _ (m n hn)
   · rw [hI n hn, hG n hn, hI k hk, hG k hk] at h
     exact hσ.injOn hn hk (P.dis _ (m n hn) _ (m k hk) h)
-  · have hf := (P.small ε hε).preimage (f := σ) (hσ.injOn.mono
-      (show σ ⁻¹' {n ∈ J' | ∃ q ∈ H' n \ I' n, ∃ q' ∈ H' n \ I' n, ε ≤ dist (G' n q) (G' n q')}
-        ∩ J ⊆ J from inter_subset_right) |>.mono (s₁ := σ ⁻¹' {n ∈ J' | ∃ q ∈ H' n \ I' n,
-          ∃ q' ∈ H' n \ I' n, ε ≤ dist (G' n q) (G' n q')} ∩ J) subset_rfl)
-    refine (((P.small ε hε).subset (s := σ '' {n ∈ J | ∃ q ∈ H n \ I n, ∃ q' ∈ H n \ I n,
-      ε ≤ dist (G n q) (G n q')}) ?_).of_finite_image (hσ.injOn.mono fun n hn => hn.1))
+  · refine Set.Finite.of_finite_image (f := σ) ((P.small ε hε).subset ?_)
+      (hσ.injOn.mono fun n hn => hn.1)
     rintro _ ⟨n, ⟨hn, q, hq, q', hq', hd⟩, rfl⟩
     rw [hH n hn, hI n hn] at hq hq'
     rw [hG n hn] at hd
