@@ -22,7 +22,8 @@ namespace IGBlueprint.PrintedIV.OneSidedCore
 
 /-- Off finitely many points `ξ` of the unit circle, a conformal map `g` from the disc or the punctured disc onto `W`
 has a limit at `ξ`, and there is a half disc `Φ` into `W`, sending the real segment along one of the arcs, monotonically
-in the time of the arc, which covers a neighbourhood of `ξ` and in which the point at `g ζ` tends to the centre. -/
+in the time of the arc, which covers a neighbourhood of `ξ`, in which the point at `g ζ` tends to the centre, and whose
+small half discs lie in the image of any given neighbourhood of `ξ`. -/
 theorem arc_half_discs {z₀ : ℂ} {W F : Set ℂ} (hFk : IsCompact F) (hFc : IsConnected F) (hFn : F.Nontrivial)
     (hFl : LocallyConnectedSpace F) {n : ℕ} (α : Fin n → ℝ → ℂ)
     (hαc : ∀ i, ContinuousOn (α i) (Icc 0 1)) (hαi : ∀ i, InjOn (α i) (Icc 0 1))
@@ -40,6 +41,7 @@ theorem arc_half_discs {z₀ : ℂ} {W F : Set ℂ} (hFk : IsCompact F) (hFc : I
         ContinuousOn h (Ioo (-r₀) r₀) ∧ (StrictMonoOn h (Ioo (-r₀) r₀) ∨ StrictAntiOn h (Ioo (-r₀) r₀)) ∧
         (∀ x ∈ Ioo (-r₀) r₀, h x ∈ Ioo (0 : ℝ) 1 ∧ Φ x = z₀ + (α i (h x))⁻¹) ∧
         Tendsto g (𝓝[D] ξ) (𝓝 (Φ 0)) ∧
+        (∀ δ > 0, ∃ t > 0, Φ '' halfDisk t ⊆ g '' (D ∩ ball ξ δ)) ∧
         ∀ r ∈ Ioc 0 r₀, (∃ δ > 0, g '' (D ∩ ball ξ δ) ⊆ Φ '' halfDisk r) ∧
           Tendsto (fun ζ => Function.invFunOn Φ (halfDisk r) (g ζ)) (𝓝[D] ξ) (𝓝 0) := by
   sorry
