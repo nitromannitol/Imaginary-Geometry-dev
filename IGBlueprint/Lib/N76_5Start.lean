@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N4_3Rep
 import IGBlueprint.Lib.N17_2Window
 import IGBlueprint.Lib.N1_1RestartJoin
 import IGBlueprint.Lib.N38_6FinAsm
+import IGBlueprint.Lib.N17_2Rev
 import IGBlueprint.Lib.SphereTopology
 
 /-! The cone seam starts at `0` almost surely. -/
@@ -22,13 +23,11 @@ open IGBlueprint IGBlueprint.Lib.CurveBorel
 
 attribute [-instance] curveTopology
 
-/-- An almost sure property of a pushed law, with no measurability of the map. -/
+/-- An almost sure property of a law pushed by a measurable map. -/
 theorem ae_map_of {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] {μ : Measure α} {f : α → β}
-    {p : β → Prop} (hp : MeasurableSet {y | p y}) (h : ∀ᵐ x ∂μ, p (f x)) : ∀ᵐ y ∂μ.map f, p y := by
-  by_cases hf : AEMeasurable f μ
-  · exact (ae_map_iff hf hp).2 h
-  · rw [Measure.map_of_not_aemeasurable hf]
-    simp
+    {p : β → Prop} (hf : Measurable f) (hp : MeasurableSet {y | p y}) (h : ∀ᵐ x ∂μ, p (f x)) :
+    ∀ᵐ y ∂μ.map f, p y :=
+  (ae_map_iff hf.aemeasurable hp).2 h
 
 theorem pathM_finish {e : PlaneRay} (he : e ∈ N24_5.RegSet) : (N24_5.pathM e).finish = pole := by
   rw [← N24_5.path_eq_pathM he, N24_5.path_eq_ofFun,
@@ -39,29 +38,32 @@ theorem pathM_finish {e : PlaneRay} (he : e ∈ N24_5.RegSet) : (N24_5.pathM e).
 /-- A sample of the seam of the cone runs from `0`. -/
 theorem zipper_start {γ W : ℝ} (hγ : γ ∈ Ioo (0 : ℝ) 2) (hW : 0 < W) :
     ∀ᵐ A ∂zipperOrientedLaw γ W, A.start = pt 0 := by
+  haveI : BorelSpace Sph := ⟨rfl⟩
   have hq : 0 < γ ^ 2 ∧ γ ^ 2 < 4 :=
     ⟨pow_pos hγ.1 2, by nlinarith [hγ.1, hγ.2]⟩
   have hρ : -2 < W - 2 := by linarith
   have hfin : ∀ᵐ A ∂wpTrace (γ ^ 2) (W - 2) 0, A.finish = pole := by
     rw [N73_1Fin.wpTrace_eq hq hρ]
-    refine ae_map_of (N1_1.measurable_finish (measurableSet_singleton _)) ?_
+    refine ae_map_of N24_5.measurable_pathM
+      (N1_1.measurable_finish (measurableSet_singleton _)) ?_
     filter_upwards [N38_6Fin.wp_reg 0 hq.1 hρ] with e he
     exact pathM_finish (N24_5.mem_regSet he.1 he.2.1)
   have hst : MeasurableSet {A : Curve | A.start = pt 0} :=
     N1_1.measurable_start (measurableSet_singleton _)
   have h1 : ∀ c : Curve, c.rev.start = c.finish := fun c => by
     show (Curve.ofFun fun s => c.run (1 + (0 - 1) * s)).start = c.run 1
-    rw [N4_3Rep.start_ofFun
+    rw [N4_3Rep.start_ofFun (f := fun s => c.run (1 + (0 - 1) * s))
       ((N17_2Window.continuous_run c).comp (by fun_prop)).continuousOn]
     norm_num
   unfold zipperOrientedLaw thinInwardLaw
-  refine ae_map_of hst ?_
+  refine ae_map_of N17_2Rev.continuous_rev.measurable hst ?_
   simp only [h1]
   refine ae_map_of (p := fun B : Curve => B.finish = pt 0)
+    (N17_2Chart.continuous_mapCurve SphereTopology.continuous_invert).measurable
     (N1_1.measurable_finish (measurableSet_singleton _)) ?_
   filter_upwards [hfin] with A hA
   rw [show A.map invert = Curve.ofFun (invert ∘ A.run) from rfl,
-    N27_5.finish_ofFun' (continuous_invert.comp (N17_2Window.continuous_run A)).continuousOn]
+    N27_5.finish_ofFun' (SphereTopology.continuous_invert.comp (N17_2Window.continuous_run A)).continuousOn]
   change invert A.finish = pt 0
   rw [hA]
   rfl
