@@ -295,8 +295,8 @@ theorem measurableSet_inner (hγ : ∀ t : ℝ≥0, Measurable fun x => γ x t) 
 theorem mem_inner {x : S} {x₀ : ℝ} (hp : IsPathGood (γ x) (U x) x₀) : x ∈ Inner γ U := by
   intro q hq
   obtain ⟨c, hqc, hcU⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hq
-  obtain ⟨s, hs, hsH⟩ := InteractingSLE.Sec7.IsPathGood.exists_rat_mem_H hp (ENNReal.coe_lt_coe.1 hqc) hcU.le
-  exact ⟨s, hs.1, (ENNReal.coe_le_coe.2 hs.2.1.le).trans hcU.le, hs.2.2⟩
+  obtain ⟨s, hs1, hs2, hsH⟩ := InteractingSLE.Sec7.IsPathGood.exists_rat_mem_H hp (ENNReal.coe_lt_coe.1 hqc) hcU.le
+  exact ⟨s, hs1, (ENNReal.coe_le_coe.2 hs2.le).trans hcU.le, hsH⟩
 
 theorem inner_near {x : S} (hx : x ∈ Inner γ U) {u : ℝ≥0} (hu : (u : ℝ≥0∞) = U x) (q : ℝ≥0) (hq : q < u) :
     ∃ r : ℝ≥0, q < r ∧ r ≤ u ∧ γ x r ∈ QuantumZipper.H := by
