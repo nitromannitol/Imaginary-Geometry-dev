@@ -8,6 +8,7 @@ import IGBlueprint.Lib.N4_5ZN
 import IGBlueprint.Lib.N4_5EndChord
 import IGBlueprint.Lib.N4_5L
 import IGBlueprint.Lib.N5_2Y
+import IGBlueprint.Lib.N6_2Runs
 import IGBlueprint.Lib.N7_4SideAvoid
 import IGBlueprint.Lib.N21_3Avg
 import IGBlueprint.Lib.PrintedP8aStage
@@ -96,9 +97,6 @@ theorem condChar_line {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [I
     filter_upwards [ae_of_ae_map hYm.aemeasurable hsimp, hC.2.1.1.2.2.2.2, hfg] with ω hs hp hf
     have hpos : 0 < (Y ω).life := N6_2.life_pos hp hw.2
     exact ⟨N7_4.stage_path_simple_of_sle hw hf.1 hf.2 hpos hs hp, hpos, hf.1.1, hp.1, hf.2⟩
-  obtain ⟨-, r, hann, -⟩ := IGBlueprint.n2_2 k w hk.1 hw.1 P 𝓕 Y B h' hC
-  have hstop := (IGBlueprint.n2_2 k w hk.1 hw.1 P 𝓕 Y B h' hC).2
-  clear hstop
   obtain ⟨-, r, hann, hstop⟩ := IGBlueprint.n2_2 k w hk.1 hw.1 P 𝓕 Y B h' hC
   obtain ⟨R, hR, hRae⟩ := hann hw
   let S := N4_5L.runMax R
@@ -210,7 +208,9 @@ theorem ae_empty_of_not_ready {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measur
   filter_upwards [hC.2.1.1.2.2.2.2, hfg, hAXX] with ω hp hf hX
   have hlife : (Y ω).life = 0 := by
     by_contra hne
-    exact absurd (N6_2.life_pos hp (not_not_intro hth |> fun _ => ?_)) (lt_irrefl (0 : ℝ≥0∞))
+    obtain ⟨hw0, hvL0, hvR0, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hnt, -⟩ := hp
+    have h0 : ((0 : ℝ≥0) : ℝ≥0∞) < (Y ω).life := by simpa using pos_iff_ne_zero.2 hne
+    exact hnt 0 h0 (by simp only [hw0, hvL0, hvR0]; exact hth)
   have hg := hf.2
   have hη : ∀ t, (Y ω).η t = 0 := fun t => by
     rw [hg.2.2.1 t (hlife ▸ zero_le), hlife]
