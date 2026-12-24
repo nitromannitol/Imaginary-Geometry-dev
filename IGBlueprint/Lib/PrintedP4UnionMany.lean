@@ -3,7 +3,7 @@ import IGBlueprint.Lib.PrintedP4UnionLaw
 /-!
 # The law of the union of several flow lines stopped one after another
 
-Statement only. `p` boundary flow lines and `q` interior flow lines of one field `h` in the upper
+Definitions for the statement in `PrintedP4UnionManyThm`. `p` boundary flow lines and `q` interior flow lines of one field `h` in the upper
 half plane. Stop number `j` belongs to the line `ξ j`: its time is `σ j` if that is a boundary line
 (capacity time) and `ρ j` if it is an interior line (ray time). Each stop is a stopping time of the
 past of its own line together with the pieces drawn by the earlier stops. A line may be stopped any
@@ -57,25 +57,5 @@ def AdaptedStops (P : Measure Ω) (η : Fin p → Ω → ℝ≥0 → ℂ) (ζ : 
   ∀ j i, ξ j = .inr i → ∀ t : ℝ, Known P
     (observed (fun ω => ((fun l : {l : Fin N // l < j} => stopRec η ζ z γ k θ ξ σ ρ l.1 ω),
       rayPast (z i) (γ i) k (θ i) t ω))) {ω | ρ j ω ≤ t}
-
-/-- **Law of the union of several stopped flow lines**, given the pieces and the mean. -/
-theorem union_law_many (P : Measure Ω) [IsProbabilityMeasure P]
-    (k : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
-    (h : Ω → HField) (hh : InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes)
-    (hlaw : HasLawOn P h b.law)
-    (x φ : Fin p → ℝ) (z : Fin q → ℂ) (θ : Fin q → ℝ)
-    (η : Fin p → Ω → ℝ≥0 → ℂ) (ζ : Fin p → Ω → ℝ≥0∞) (γ : Fin q → Ω → Ray)
-    (hη : ∀ i, InteractingSLE.IsFlowLine k b.value b.changes (x i) (φ i) P h (η i) (ζ i))
-    (hγ : ∀ i, RaySample (.proper hWin b.mean) (.flow k 0 0) P (z i) (θ i) h (γ i))
-    (ξ : Fin N → Fin p ⊕ Fin q) (σ : Fin N → Ω → ℝ≥0∞) (ρ : Fin N → Ω → ℝ)
-    (hσ : ∀ j, AEMeasurable (σ j) P) (hρ : ∀ j, AEMeasurable (ρ j) P)
-    (hσζ : ∀ j i, ξ j = .inl i → ∀ᵐ ω ∂P, σ j ω ≤ ζ i ω)
-    (hord : AdaptedStops P η ζ z γ k θ ξ σ ρ) :
-    AEMeasurable (fun ω j => stopRec η ζ z γ k θ ξ σ ρ j ω) P ∧
-      ∃ M : Ω → HField, AEMeasurable M P ∧
-        (∀ᵐ ω ∂P, HarmonicDist (M ω) (manyRest η z γ k θ ξ σ ρ ω)) ∧
-        GreenGiven P (readSigma P (fun ω => (fun j => stopRec η ζ z γ k θ ξ σ ρ j ω, M ω))) h M
-          (manyRest η z γ k θ ξ σ ρ) := by
-  sorry
 
 end IGBlueprint.PrintedIV

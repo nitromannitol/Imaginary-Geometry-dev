@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.PrintedP4Commutation
-import IGBlueprint.Lib.PrintedP4UnionValuesMany
+import IGBlueprint.Lib.PrintedP4UnionMany
 import IGBlueprint.Lib.PrintedP4UnionFreeMany
 
 /-!
