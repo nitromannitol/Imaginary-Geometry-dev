@@ -1,11 +1,12 @@
 import IGBlueprint.S29Off
 import IGBlueprint.S27Common
 import IGBlueprint.Lib.PrintedP5LineDefs
+import IGBlueprint.Lib.PrintedP8dHeights
 
 /-!
 # IG IV, Theorem 1.7 for `h_{αβ}`: the two-line laws, the line from `0` stopped at a stopping time
 
-Statements only. Three pieces for the two laws `conic_law_off_stopped` and `conic_law_zero_stopped`.
+Three pieces for the two laws `conic_law_off_stopped` and `conic_law_zero_stopped`.
 
 * `offGraph_joint`: one jointly measurable version of the lines from `exp u`, in the field and the height.
   These are the first two conjuncts of both laws.
@@ -49,8 +50,8 @@ theorem offGraph_joint (b : Background) (p : Seed) (u : ℂ) (v : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p)
     (h₀ : 0 ∈ points b.U) (hu : Complex.exp u ∈ points b.U) :
     ∃ F : Fld b.U × ℝ → OffRay, Measurable F ∧
-      ∀ v' : ℝ, (b.U = ⊤ ∨ v' = v) → OffGraph b p u v' (fun h => F (h, v')) := by
-  sorry
+      ∀ v' : ℝ, (b.U = ⊤ ∨ v' = v) → OffGraph b p u v' (fun h => F (h, v')) :=
+  heights b p u v hp hk hb h₀ hu
 
 /-- **The stopped line from `0` is a local set.** `H` is the stopped line with the logarithm of its tip,
 `K` the set of its points and `A` the rest of the domain. -/
