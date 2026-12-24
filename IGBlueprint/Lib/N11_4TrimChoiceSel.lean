@@ -2,8 +2,7 @@ import IGBlueprint.Lib.N11_4TrimAltParts
 
 /-! # Node 11.4: the completions of the alternative chord, cut into steps
 
-`TrimAltChoiceStep` with the premise that the closed gates miss the hull and the past (`GatesClosed`; the words
-`StepClosed` below), from five statements.  The completion `R z` is the first curve of a fixed sequence which is
+`TrimAltChoiceStep` from five statements.  The completion `R z` is the first curve of a fixed sequence which is
 `Good` at the record `z`.  All clauses of `Good` are conditions on the record and the gate pictures, and for two
 chords with the same key they are the same conditions (`KeyStep`), so `R` is a function of the key.
 
@@ -25,12 +24,6 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4Rdm2 IGBlueprint.Lib.N11_4
 
 namespace Choice
 
-/-- The closed gates miss the hull at the first end and the past. -/
-def Closed (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (x : MidChord) : Prop :=
-  ∀ i, Disjoint (closure (phys (x.key J₀ J₁ κ) i '' withRails))
-    (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) ''
-      ((J₀.box κ).F.box.toV (x.past J₀ κ)).trace)
-
 /-- `completionSet`, as a function of the curve and the record. -/
 def compl (J₀ : Junction) (κ : Shape) (R : Curve) (z : MidRec) : Set Sph :=
   dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) ''
@@ -42,7 +35,7 @@ structure Good (J₀ J₁ : Junction) (κ : Shape) (x₀ : MidChord) (W : (ℝ �
     (R : Curve) (z : MidRec) : Prop where
   near : R.trace ⊆ J₀.e.near (-(5 * J₀.L))
   first : R.start ∉ half
-  joinR : R.finish ∈ (J₀.box κ).F.box.v
+  joinR : R.finish ∈ vMid (J₀.box κ).F.box
   free : ∀ i, Disjoint (W z i '' withRails)
     (dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) '' R.trace)
   offFlanks : Disjoint (compl J₀ κ R z ∩ half) (⋃ t, (z.2.1 t).trace)
@@ -67,7 +60,7 @@ structure Setting (J₀ J₁ : Junction) (κ : Shape) (r₀ r₁ : Side → ℝ)
   memS : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ S
   cont : ∀ z ∈ S, ∀ i, ContinuousOn (W z i) withRails
   gates : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimGateAt J₀ J₁ κ phys W x
-  closed : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → Closed J₀ J₁ κ phys x
+  closed : ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GatesClosed J₀ J₁ κ phys x
   base : x₀.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀
   simple : HalfFlanks x₀
 
@@ -107,29 +100,9 @@ def GeomStep (κ : Shape) : Prop := Every κ fun J₀ J₁ r₀ r₁ ρ N₀ B�
     (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ G) ∧
     ∀ z ∈ G, ∀ R : Curve, Good J₀ J₁ κ x₀ W R z → TrimFit J₀ J₁ κ x₀ R z ∧ TrimGeom J₀ J₁ κ x₀ R z
 
-/-- `TrimAltChoiceStep` with the premise `Closed`. -/
-def StepClosed (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
-  J₀.LabelRoom κ → J₁.LabelRoom κ →
-  ∀ (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph),
-    (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => W p.1 i p.2) →
-    (∃ S : Set MidRec, MeasurableSet S ∧
-      (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ S) ∧
-      ∀ z ∈ S, ∀ i, ContinuousOn (W z i) withRails) →
-    (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimGateAt J₀ J₁ κ phys W x) →
-    (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → Closed J₀ J₁ κ phys x) →
-    ∀ x₀ : MidChord, x₀.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x₀ →
-      ∃ R : MidRec → Curve, Measurable R ∧ (range R).Countable ∧
-        (∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
-          HalfFlanks x → HalfFlanks y → x.key J₀ J₁ κ = y.key J₀ J₁ κ →
-          R (trim J₀ J₁ κ x) = R (trim J₀ J₁ κ y)) ∧
-        (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimCompleted J₀ J₁ κ phys x₀ R x) ∧
-        ∃ G : Set MidRec, MeasurableSet G ∧
-          (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ G) ∧
-          ∀ z ∈ G, TrimGeom J₀ J₁ κ x₀ (R z) z
-
 /-- **The steps give the statement.** -/
-theorem stepClosed_of_parts {κ : Shape} (hm : MeasStep κ) (he : ExistsStep κ) (hk : KeyStep κ)
-    (hf : FieldsStep κ) (hg : GeomStep κ) : StepClosed κ := by
+theorem choiceStep_of_parts {κ : Shape} (hm : MeasStep κ) (he : ExistsStep κ) (hk : KeyStep κ)
+    (hf : FieldsStep κ) (hg : GeomStep κ) : TrimAltChoiceStep κ := by
   classical
   intro J₀ J₁ hE h₀ h₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ L₀ L₁ phys W hW hS hgates hcl x₀ hx₀ hs₀
   obtain ⟨S, hSm, hSx, hSc⟩ := hS
