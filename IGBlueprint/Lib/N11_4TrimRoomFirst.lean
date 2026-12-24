@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N11_4TrimGeomParts
-import IGBlueprint.Lib.N11_4TrimChoiceConn
+import IGBlueprint.Lib.N11_4TrimBridge
 import IGBlueprint.Lib.N11_4TrimCutOrder
 import IGBlueprint.Lib.N3_2
 import IGBlueprint.Lib.N14_1RecordLimit
@@ -23,10 +23,6 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4Rdm2 IGBlueprint.Lib.N11_4
 open IGBlueprint.Lib.N11_4BorelChart
 
 namespace Choice
-
-/-- Every chord which is compared has a bridge. -/
-def BridgeExists (κ : Shape) : Prop := Every κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ _ _ _ _ =>
-  ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → Nonempty (Bridge J₀ κ x)
 
 private theorem turn_turn_apply (e : End) (p : Sph) : e.turn (e.turn p) = p := by
   cases e
@@ -120,7 +116,7 @@ private theorem toV_finish (B : EndBox) (hB : B.valid) (z : Curve) :
 
 /-- **The first end.**  The region of the base point of the trimmed record reaches the end point of the first
 end, when it meets the crossed box. -/
-theorem atFirst_of (br : BridgeExists .redraw) (o : SideOrder .redraw) (w : TailsOffWall .redraw)
+theorem atFirst_of (o : SideOrder .redraw) (w : TailsOffWall .redraw)
     (f : OffB .redraw) (ph : PastHalf .redraw) :
     Every .redraw fun J₀ J₁ r₀ r₁ ρ N₀ B₀ _ _ _ x₀ =>
       ∀ x : MidChord, x.OK J₀ J₁ .redraw r₀ r₁ ρ N₀ B₀ → HalfFlanks x →
@@ -130,7 +126,7 @@ theorem atFirst_of (br : BridgeExists .redraw) (o : SideOrder .redraw) (w : Tail
         J₀.e.turn (pt 0) ∈ closure (bare J₀ J₁ x₀ (trim J₀ J₁ .redraw x)) := by
   intro J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ st hr₀ hr₁ hρ x ok hs boxOff meets
   set κ : Shape := .redraw with hκ
-  obtain ⟨b⟩ := br J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ st hr₀ hr₁ hρ x ok hs
+  obtain ⟨b⟩ := bridgeExists .redraw J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ st hr₀ hr₁ hρ x ok hs
   have hθ := dirOf_ne (D := x.D₀) (o J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ st hr₀ hr₁ hρ)
   have hoff := f J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ st hr₀ hr₁ hρ x ok hs
     (ph J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ st hr₀ hr₁ hρ x ok)
