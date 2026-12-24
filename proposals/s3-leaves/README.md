@@ -1,0 +1,4 @@
+- `diskTurn_outer`: `S3Leaf_DiskTurnOuter.lean` (`IGBlueprint.E3.S3Leaf.Outer`); from your tree (`ece79ee34cbe`): `N78_MhdDef`; the rest is main.
+- `edge_chamber`: `S3Leaf_EdgeChamber.lean` (`IGBlueprint.E3.S3Leaf.Chamber`, w3's side lemma inlined); from your tree: `N78_MhdDef`; the rest is main.
+- `goodPairs_nullMeasurable`: `S3Leaf_GoodPairs.lean` (`IGBlueprint.E3.S3Leaf.Null`); from your tree: `N78_CcdFinRd`, `N78_MhgAna`, your newer `N80_5FinJnMkn4`.
+- `measurable_flowMean`: `S3Leaf_FlowMeas.lean` (`IGBlueprint.E3.S3Leaf.Meas`); from your tree: `N78_Kme`. Put the four files into `IGBlueprint/Lib/`; compiled, standard axioms only.
