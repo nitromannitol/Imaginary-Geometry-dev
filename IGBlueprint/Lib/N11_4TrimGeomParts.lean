@@ -41,6 +41,9 @@ structure Room (J₀ J₁ : Junction) (x₀ : MidChord) (z : MidRec) : Prop wher
   /-- the trimmed flanks are arcs which stay away from the two ends -/
   flankSimple : ∀ t, (z.2.1 t).Simple
   flankOff : ∀ t, pt 0 ∉ (z.2.1 t).trace ∧ pole ∉ (z.2.1 t).trace
+  /-- a flank without a label at one of the two ends reaches the boundary -/
+  flankWall : ∀ t, J₀.flank .redraw t = none ∨ J₁.flank .redraw t = none →
+    ((z.2.1 t).trace ∩ halfᶜ).Nonempty
   /-- flanks and closings miss the crossed box -/
   boxOff : ∀ t, Disjoint (seenFlank J₀ J₁ x₀ z t) (seenBox J₀ J₁ z)
   /-- the base point is off the flanks, off the crossed box and beyond the reach of the alternative chord -/

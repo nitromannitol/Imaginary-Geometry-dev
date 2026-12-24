@@ -708,5 +708,12 @@ theorem endsAt_of {J₀ J₁ : Junction} {x₀ : MidChord} {R : Curve} {z : MidR
       rwa [hfix] at this
   exact ⟨tip, endPt J₀ (Or.inl rfl), endPt J₁ (Or.inr rfl)⟩
 
+/-- **The statement on local connectivity at the three points.** -/
+theorem endsStep : EndsStep := by
+  intro J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ st _ _ _ z R room g fit
+  exact endsAt_of (flankBoxes st.ends.ok₀ .redraw) (flankBoxes st.ends.ok₁ .redraw)
+    (box_valid st.ends.ok₀ st.allows₀).1 st.simple (fun t => (st.simple t).2) st.ends.other
+    room.across room.flankSimple room.flankOff room.boxOff room.flankWall g.side g.cross fit
+
 end Choice
 end IGBlueprint.Lib.N11_4
