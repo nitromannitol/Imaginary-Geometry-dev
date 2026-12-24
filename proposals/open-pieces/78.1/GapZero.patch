@@ -80,6 +80,15 @@
  end IGBlueprint.Lib.N78_Bax
 --- a/proposals/leo-78-80-11/Lib/N78_BdsFin.lean
 +++ b/proposals/leo-78-80-11/Lib/N78_BdsFin.lean
+@@ -143,7 +143,7 @@
+ theorem line_trace {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ) (j : Bool) :
+     (line e x γ j).trace = (aux e x γ j).trace ∪ ((pr x j).part (arrive e x γ j) 1).trace := by
+   obtain ⟨-, -, -, -, -, -, hj⟩ := hB
+-  obtain ⟨-, -, -, -, -, -, -, hfin, -⟩ := hj j
++  obtain ⟨-, -, -, -, -, -, -, hfin, -⟩ := hj.1 j
+   refine N42_1JoinGeometry.trace_join ?_
+   rw [N1_1J.part_start]
+   exact (N17_2Step.firstTime_spec hfin).2.symm
 @@ -168,9 +168,9 @@
    have hb := hB
    obtain ⟨-, -, -, -, -, -, hc⟩ := hb
