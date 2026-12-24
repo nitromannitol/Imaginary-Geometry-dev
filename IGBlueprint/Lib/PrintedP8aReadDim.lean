@@ -178,9 +178,11 @@ theorem tendsto_cos_quotient (x : ℝ) :
 /-- **The mean is the conditional expectation.** No assumption on the random domain beyond that it lies in the half
 plane. -/
 theorem condExp_apply_of_condZero {P : Measure Ω} [IsProbabilityMeasure P] {G : MeasurableSpace Ω} (hG : G ≤ mΩ)
-    {h₀ g : Ω → HField} (hh₀ : LQGMetric.IsZeroBoundaryGFF upperHalfPlaneOpens h₀ P) (hg : Measurable[G] g)
+    {h₀ g : Ω → HField}
+    (hh₀ : letI := mΩ; LQGMetric.IsZeroBoundaryGFF upperHalfPlaneOpens h₀ P) (hg : Measurable[G] g)
     (U : Ω → Set ℂ) (hU : ∀ ω, U ω ⊆ H) (hc : IsCondZeroBoundaryGFF P G U (fun ω => h₀ ω - g ω)) (φ : HTest) :
     (fun ω => g ω φ) =ᵐ[P] condExp G P (fun ω => h₀ ω φ) := by
+  letI : MeasurableSpace Ω := mΩ
   set X : Ω → ℝ := fun ω => h₀ ω φ - g ω φ with hXdef
   have hh0m : Measurable[mΩ] fun ω => h₀ ω φ := (measurable_distOn_apply φ).comp hh₀.measurable
   have hgm : Measurable[G] fun ω => g ω φ := (measurable_distOn_apply φ).comp hg

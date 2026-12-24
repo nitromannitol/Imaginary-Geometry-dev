@@ -4,6 +4,7 @@ import IGBlueprint.Lib.N4_3Start
 import IGBlueprint.Lib.N5_2P
 import IGBlueprint.Lib.N5_2Q
 import IGBlueprint.Lib.N5_2T
+import IGBlueprint.Lib.N5_2Y
 import IGBlueprint.Lib.N61_1U
 import IGBlueprint.Lib.StageLaw
 import InteractingSLE.Spec.Exist.StagedCongr
@@ -31,7 +32,7 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.StageLaw
 theorem coupling_congr_drive {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {κ : ℝ} {nL nR : ℕ}
     {xL : Fin nL → ℝ} {xR : Fin nR → ℝ} {ρL : Fin nL → ℝ} {ρR : Fin nR → ℝ} {𝓕 𝓖 : Filtration ℝ≥0 mΩ}
     {W W' : ℝ≥0 → Ω → ℝ} {VL VL' : Fin nL → ℝ≥0 → Ω → ℝ} {VR VR' : Fin nR → ℝ≥0 → Ω → ℝ}
-    {B : ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞} {h : Ω → LQGMetric.DistOn LQGMetric.upperHalfPlaneOpens}
+    {B : ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞} {h : Ω → LQGMetric.DistOn InteractingSLE.upperHalfPlaneOpens}
     (hC : InteractingSLE.IsOptionalHullCoupling κ xL xR ρL ρR P 𝓕 W VL VR B ζ h)
     (hE' : InteractingSLE.IsIntegratedSLEEvolution κ xL xR ρL ρR P 𝓖 W' VL' VR' B ζ)
     (hag : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, (t : ℝ≥0∞) < ζ ω →
@@ -113,7 +114,7 @@ theorem generatingTrace_congr_drive {w w' : ℝ≥0 → ℝ} {T : ℝ≥0∞} {�
 /-- The trace which a frozen driver reads off is the given trace, stopped at the lifetime. -/
 theorem ctrace_of_generating {a : Drive} {η₀ : ℝ≥0 → ℂ}
     (hη : InteractingSLE.IsGeneratingTrace a.W a.life η₀) (hw : Continuous a.W) (hw0 : a.W 0 = 0) :
-    N61_1.ctrace a = fun t : ℝ≥0 => η₀ (min (t : ℝ≥0∞) a.life).toNNReal := by
+    ctrace a = fun t : ℝ≥0 => η₀ (min (t : ℝ≥0∞) a.life).toNNReal := by
   have hdt : (InteractingSLE.LP.drivingTrace (a.life, a.W)).2 =
       fun t : ℝ≥0 => η₀ (min (t : ℝ≥0∞) a.life).toNNReal :=
     congrArg Prod.snd (InteractingSLE.LP.drivingTrace_eq hη hw.continuousOn hw0 fun _ _ => rfl)
@@ -124,7 +125,7 @@ theorem ctrace_of_generating {a : Drive} {η₀ : ℝ≥0 → ℂ}
     · show ((min (t : ℝ≥0∞) a.life).toNNReal : ℝ≥0∞) ≤ a.life
       rw [ENNReal.coe_toNNReal (ne_top_of_le_ne_top ENNReal.coe_ne_top (min_le_left _ _))]
       exact min_le_right _ _
-  unfold N61_1.ctrace
+  unfold ctrace
   rw [hdt]
   exact creg_eq hcont
 
@@ -137,7 +138,7 @@ theorem completedTrace_eq_map_stage {a : Stage} (ha : a.generated) {η : ℝ≥0
   congr 1
   funext u
   by_cases hu : u < 1
-  · simp only [Function.comp_apply, Stage.fromTime, N5_2.ctFun, if_pos hu]
+  · simp only [Function.comp_apply, Stage.fromTime, N5_2.ctFun, ite_eq_left hu]
     set s : ℝ≥0 := (u / (1 - u)).toNNReal
     set m : ℝ≥0 := (min a.life (s : ℝ≥0∞)).toNNReal
     have hm : (m : ℝ≥0∞) = min a.life (s : ℝ≥0∞) :=
@@ -152,7 +153,7 @@ theorem completedTrace_eq_map_stage {a : Stage} (ha : a.generated) {η : ℝ≥0
     rw [hs, hη m (hm.le.trans (min_le_left _ _))]
     simp only [translate, atInfinity, pt, OnePoint.map_some]
     exact congrArg _ (sub_add_cancel _ _).symm
-  · simp only [Function.comp_apply, N5_2.ctFun, if_neg hu, Stage.fromTime, Stage.endPoint]
+  · simp only [Function.comp_apply, N5_2.ctFun, ite_eq_right hu, Stage.fromTime, Stage.endPoint]
     split_ifs with h
     · simp only [translate, atInfinity, pole]
       rfl
@@ -165,7 +166,7 @@ theorem exists_stage_of_flow_line {Ω : Type} [mΩ : MeasurableSpace Ω] {k x θ
     {P : Measure Ω} [IsProbabilityMeasure P] {h : Ω → HField} {η : Ω → ℝ≥0 → ℂ} {ζ : Ω → ℝ≥0∞}
     (hF : InteractingSLE.IsFlowLine k b.value b.changes x θ P h η ζ) :
     ∃ (𝓕 : Filtration ℝ≥0 mΩ) (Y : Ω → Stage) (B : ℝ≥0 → Ω → ℝ) (h' : Ω → HField),
-      (∀ ω, InteractingSLE.IsTranslateAddConst x (θ * InteractingSLE.chiC k) (h ω) (h' ω)) ∧
+      (∀ ω, InteractingSLE.IsTranslateAddConst x (θ * QuantumZipper.chiC k) (h ω) (h' ω)) ∧
       Measurable Y ∧ SignedCoupling k (b.word k x θ) P 𝓕 Y B h' ∧
       (∀ᵐ ω ∂P, (Y ω).toDrive.frozen (b.word k x θ) ∧ (Y ω).generated) ∧
       ∀ᵐ ω ∂P, completedTrace (η ω) (ζ ω) = (Y ω).path.map (translate x) := by
@@ -197,13 +198,13 @@ theorem exists_stage_of_flow_line {Ω : Type} [mΩ : MeasurableSpace Ω] {k x θ
   have hY : ∀ᵐ ω ∂P, (N61_1.mkStage (D ω)).generated ∧
       ∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ ζ ω → (N61_1.mkStage (D ω)).η t = η ω t - x := by
     filter_upwards [hgen₂, h0, htrans] with ω h1 h2 h3
-    have hc := (continuous_driveOf w _ _ _ _ ω).1
+    have hc : Continuous (D ω).W := (continuous_driveOf ω).1
     refine ⟨generated_ctrace h1 hc h2 fun htop => ?_, fun t ht => ?_⟩
     · have h4 := N2_8Transfer.tendsto_norm_of_pole (h3 htop)
       refine tendsto_atTop_mono (fun t => ?_) (tendsto_atTop_add_const_right _ (-‖(x : ℂ)‖) h4)
       show ‖η ω t‖ + -‖(x : ℂ)‖ ≤ ‖η ω t - x‖
       linarith [norm_sub_norm_le (η ω t) (x : ℂ)]
-    · show N61_1.ctrace (D ω) t = η ω t - x
+    · show ctrace (D ω) t = η ω t - x
       rw [ctrace_of_generating h1 hc h2]
       show η ω (min (t : ℝ≥0∞) (ζ ω)).toNNReal - x = η ω t - x
       rw [min_eq_left ht, ENNReal.toNNReal_coe]

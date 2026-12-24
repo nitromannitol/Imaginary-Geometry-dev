@@ -31,7 +31,7 @@ def hitCode (A : Set ℂ) : countableBasis ℂ → Prop := fun U => (A ∩ ((U :
 
 theorem measurable_hitCode : Measurable[InteractingSLE.hittingSigma] hitCode := by
   let _ : MeasurableSpace (Set ℂ) := InteractingSLE.hittingSigma
-  refine measurable_pi_lambda _ fun U => measurableSet_setOfPred.1 ?_
+  refine measurable_pi_iff.2 fun U => measurableSet_setOfPred.1 ?_
   refine MeasurableSpace.measurableSet_generateFrom ⟨(U : Set ℂ) ∩ QuantumZipper.H, ?_, inter_subset_right, rfl⟩
   exact (isOpen_of_mem_countableBasis U.2).inter (isOpen_lt continuous_const Complex.continuous_im)
 
@@ -47,7 +47,7 @@ theorem measurableSet_hits {V : Set Sph} (hV : IsOpen V) : MeasurableSet {c : Cu
   exact (IGBlueprint.Lib.N42_2.measurableSet_trace_closed hV.isClosed_compl).compl
 
 theorem measurable_hitCode_curve : Measurable fun c : Curve => hitCode (c.finiteTrace ∩ QuantumZipper.H) := by
-  refine measurable_pi_lambda _ fun U => measurableSet_setOfPred.1 ?_
+  refine measurable_pi_iff.2 fun U => measurableSet_setOfPred.1 ?_
   have hO : IsOpen ((U : Set ℂ) ∩ QuantumZipper.H) :=
     (isOpen_of_mem_countableBasis U.2).inter (isOpen_lt continuous_const Complex.continuous_im)
   have e : {c : Curve | hitCode (c.finiteTrace ∩ QuantumZipper.H) U}
@@ -122,6 +122,7 @@ theorem measurableSet_dense_half :
   exact measurableSet_hits ((isOpen_of_mem_countableBasis V.2).inter hH)
 
 theorem measurableSet_exploredBy (x : Sph) : MeasurableSet (exploredBy x) := by
+  have : BorelSpace Sph := ⟨rfl⟩
   have h1 : MeasurableSet {c : Curve | c.start = x} :=
     IGBlueprint.Lib.N1_1.measurable_start (measurableSet_singleton x)
   exact IGBlueprint.Lib.N4_5I.measurableSet_simple.inter (h1.inter measurableSet_dense_half)

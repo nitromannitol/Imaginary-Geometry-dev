@@ -23,11 +23,12 @@ variable {Ω : Type*}
 
 /-- The factor which turns a Gaussian characteristic function into one. -/
 theorem integral_unit_of_condChar [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {G : MeasurableSpace Ω} (hG : G ≤ mΩ) {X m s : Ω → ℝ} (hX : Measurable X) (hm : Measurable[G] m)
+    {G : MeasurableSpace Ω} (hG : G ≤ mΩ) {X m s : Ω → ℝ} (hX : Measurable[mΩ] X) (hm : Measurable[G] m)
     (hs : Measurable[G] s) {C : ℝ} (hC : ∀ ω, s ω ≤ C) (t : ℝ)
     (c : P[fun ω => cis (t * X ω)|G] =ᵐ[P] fun ω => charGaussian (t * m ω) (t ^ 2 * s ω)) :
     ∫ ω, Complex.exp (-(Complex.I * ((t * m ω : ℝ) : ℂ) - ((t ^ 2 * s ω : ℝ) : ℂ) / 2)) * cis (t * X ω) ∂P
       = 1 := by
+  letI : MeasurableSpace Ω := mΩ
   set k : Ω → ℂ := fun ω => Complex.exp (-(Complex.I * ((t * m ω : ℝ) : ℂ) - ((t ^ 2 * s ω : ℝ) : ℂ) / 2))
     with hkdef
   have hk : Measurable[G] k :=
@@ -68,11 +69,12 @@ given the smaller σ-algebra and with mean `g` given the larger one, with the sa
 smaller one, then `g = m`. -/
 theorem ae_eq_of_condChar [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {G₁ G₂ : MeasurableSpace Ω} (h12 : G₁ ≤ G₂) (h2 : G₂ ≤ mΩ) {X g m s : Ω → ℝ}
-    (hX : Measurable X) (hg : Measurable[G₂] g) (hm : Measurable[G₁] m) (hs : Measurable[G₁] s)
+    (hX : Measurable[mΩ] X) (hg : Measurable[G₂] g) (hm : Measurable[G₁] m) (hs : Measurable[G₁] s)
     {C : ℝ} (hC : ∀ ω, s ω ≤ C)
     (c1 : ∀ t : ℝ, P[fun ω => cis (t * X ω)|G₁] =ᵐ[P] fun ω => charGaussian (t * m ω) (t ^ 2 * s ω))
     (c2 : ∀ t : ℝ, P[fun ω => cis (t * X ω)|G₂] =ᵐ[P] fun ω => charGaussian (t * g ω) (t ^ 2 * s ω)) :
     g =ᵐ[P] m := by
+  letI : MeasurableSpace Ω := mΩ
   have hm2 : Measurable[G₂] m := hm.mono h12 le_rfl
   have hs2 : Measurable[G₂] s := hs.mono h12 le_rfl
   have key : ∀ t : ℝ, ∀ᵐ ω ∂P, Real.cos (t * (g ω - m ω)) = 1 := fun t => by
