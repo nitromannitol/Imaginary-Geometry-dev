@@ -126,7 +126,7 @@ theorem norm_le_of_mapsTo_half {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (b
     exact (div_lt_one (norm_pos_iff.2 (hne w hw))).2 h1
   have hψ0 : ψ 0 = 0 := by simp [hψ, ← ha]
   have hs : ‖ψ z‖ ≤ ‖z‖ :=
-    Complex.norm_le_norm_of_mapsTo_ball_self hψd (fun w hw => mem_ball_zero_iff.2 (hψ1 w hw)) hψ0
+    Complex.norm_le_norm_of_mapsTo_ball hψd (fun w hw => mem_closedBall_zero_iff.2 (hψ1 w hw).le) hψ0
       (mem_ball_zero_iff.1 hz)
   have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.1 hz
   have h2 : f z * (1 - ψ z) = a - (starRingEnd ℂ) a * ψ z := by

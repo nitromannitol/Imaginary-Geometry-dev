@@ -182,9 +182,9 @@ theorem condExp_apply_of_condZero {P : Measure Ω} [IsProbabilityMeasure P] {G :
     (U : Ω → Set ℂ) (hU : ∀ ω, U ω ⊆ H) (hc : IsCondZeroBoundaryGFF P G U (fun ω => h₀ ω - g ω)) (φ : HTest) :
     (fun ω => g ω φ) =ᵐ[P] condExp G P (fun ω => h₀ ω φ) := by
   set X : Ω → ℝ := fun ω => h₀ ω φ - g ω φ with hXdef
-  have hh0m : Measurable fun ω => h₀ ω φ := (measurable_distOn_apply φ).comp hh₀.measurable
+  have hh0m : Measurable[mΩ] fun ω => h₀ ω φ := (measurable_distOn_apply φ).comp hh₀.measurable
   have hgm : Measurable[G] fun ω => g ω φ := (measurable_distOn_apply φ).comp hg
-  have hXm : Measurable X := hh0m.sub (hgm.mono hG le_rfl)
+  have hXm : Measurable[mΩ] X := hh0m.sub (hgm.mono hG le_rfl)
   obtain ⟨C, hC0, hC⟩ := exists_zeroGFFTestCov_bound φ
   set s : Ω → ℝ := fun ω => zeroGFFTestCov (U ω) φ φ with hs
   have hchar : ∀ t : ℝ, P[fun ω => Complex.exp (Complex.I * ((t * X ω : ℝ) : ℂ)) | G]

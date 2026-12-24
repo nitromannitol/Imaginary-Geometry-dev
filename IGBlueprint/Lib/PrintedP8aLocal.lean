@@ -74,12 +74,12 @@ theorem line_local (P : Measure Ω) [IsProbabilityMeasure P]
       exact min_le_right _ _
   have hclosed : ∀ ω, IsClosed (range (R ω)) := fun ω => by
     have h1 := hRcl ω ⊤
-    have e : {t : ℝ≥0 | (t : ℝ≥0∞) ≤ ⊤} = univ := eq_univ_of_forall fun t => le_top
+    have e : {t : ℝ≥0 | (t : ℝ≥0∞) ≤ ⊤} = univ := eq_univ_of_forall fun t => show (t : ℝ≥0∞) ≤ ⊤ from le_top
     rwa [e, image_univ] at h1
   refine ⟨?_, ?_, ?_, ?_⟩
   · have hex : Sec6.explored (fun _ : Fin 1 => R) (fun _ _ => ⊤) = fun ω => range (R ω) ∩ QuantumZipper.H := by
       funext ω
-      have e : {t : ℝ≥0 | (t : ℝ≥0∞) ≤ ⊤} = univ := eq_univ_of_forall fun t => le_top
+      have e : {t : ℝ≥0 | (t : ℝ≥0∞) ≤ ⊤} = univ := eq_univ_of_forall fun t => show (t : ℝ≥0∞) ≤ ⊤ from le_top
       simp only [Sec6.explored, e, image_univ, iUnion_const]
     have hloc : IsLocalSet (Sec6.explored (fun _ : Fin 1 => R) (fun _ _ => ⊤)) h₀ P := by
       refine Sec6.isLocalSet_explored (x := fun _ => (x : ℂ)) (S := fun _ _ _ => ⊤) hh₀ (fun _ ω => hRc ω)
