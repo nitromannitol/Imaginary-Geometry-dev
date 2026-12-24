@@ -10,6 +10,7 @@ meets the closure of `V`. The component `W` of the complement of `K` which holds
 many points `q` of the unit circle, `g` has a limit at `q`, maps a half neighbourhood of `q` into `V`, and there it is
 either on the real line away from the traces and the jump points, or covered by a side chart of one of the lines, in which the point of the chart at `g ζ` tends to its centre
 (`ChartAt`).
+The two-line form `FiniteOneSided` of `PrintedP4OneSided` keeps `ChartIn`: no proof uses boundary limits through it.
 
 Every pair of boundary lines has a narrow angle gap (`NarrowGap`): the angle at the right start minus the angle at
 the left start is less than π.  Above π two such lines may cross infinitely often near a point of the real line, and
