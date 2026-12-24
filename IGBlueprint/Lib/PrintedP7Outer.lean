@@ -32,7 +32,7 @@ variable {U : Window}
 /-- The energy space of the window. -/
 abbrev Energy (U : Window) := gradClosure (U : Set ℂ) (zeroSpace (U : Set ℂ))
 
-instance (U : Window) (B : Set ℂ) : CompleteSpace (supportedEnergy U B) := by
+local instance (U : Window) (B : Set ℂ) : CompleteSpace (supportedEnergy U B) := by
   unfold supportedEnergy
   exact (Submodule.isClosed_topologicalClosure _).completeSpace_coe
 
