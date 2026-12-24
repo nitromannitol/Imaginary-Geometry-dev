@@ -103,7 +103,9 @@ theorem tailAgreement_of (γ W : ℝ) (hγ : γ ∈ Ioo (0:ℝ) 2) (hW : W ∈ I
             FieldAgrees γ lam f V x.2.2 x'.2.2 := by
   refine ⟨{x | Good γ (D x) x.1 x.2.2},
     ae_good hγ hW hP hD hweld hres hwedge hS hd, ?_⟩
-  intro x G x' G' lam hlam n₀ n₀' σ bij base mono field hbeads x₀ yL yR hov V V'
+  intro x hx x' hx' lam hlam n₀ n₀' σ bij base mono field hbeads x₀ yL yR hov V V'
+  have G : Good γ (D x) x.1 x.2.2 := hx
+  have G' : Good γ (D x') x'.1 x'.2.2 := hx'
   obtain ⟨f, hf, hpole, hpV, h0, hstrip⟩ :=
     core hγ.1.ne' G G' hlam bij base mono field hbeads hov
   refine ⟨f, hf, hpole, hstrip, ?_⟩
