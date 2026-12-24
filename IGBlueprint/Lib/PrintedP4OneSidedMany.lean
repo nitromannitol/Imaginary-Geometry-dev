@@ -1,5 +1,6 @@
-import IGBlueprint.Lib.PrintedP4NarrowGap
-import IGBlueprint.Lib.PrintedP4OneSided
+import IGBlueprint.Lib.PrintedP4OneSidedDefs
+import IGBlueprint.Lib.PrintedP4OSContact
+import IGBlueprint.Lib.P4K3Cover
 
 /-! IG IV, P4: the one-sided finiteness for several stopped flow lines, read at one boundary continuum at a time.
 
@@ -16,7 +17,7 @@ Every pair of boundary lines has a narrow angle gap (`NarrowGap`): the angle at 
 the left start is less than π.  Above π two such lines may cross infinitely often near a point of the real line, and
 nothing is claimed there.
 
-Statement only; proof to follow. -/
+The proof is `one_sided_ends_many_of_cover` (`PrintedP4OSContact`) with `cover_shared` (`P4K3Cover`). -/
 
 set_option autoImplicit false
 noncomputable section
@@ -28,23 +29,6 @@ namespace IGBlueprint.PrintedIV
 
 open SupercriticalConformalCovariance (IsConformalBijection)
 open IGBlueprint.Lib.N62_8Fin
-
-/-- A side chart as in `ChartIn`, in which the point of the chart at `g ζ` tends to the centre as `ζ` tends to `ξ`
-in `D`. -/
-def ChartAt (c : Passage) (T : Set ℝ) (V : Set ℂ) (g : ℂ → ℂ) (D : Set ℂ) (ξ p : ℂ) (W : Set ℂ) : Prop :=
-  ∃ e r₀ r Φ L α ρ, SideChart c e r₀ r Φ L α ρ ∧ MapsTo Φ (halfDisk r) V ∧ r₀ ∈ T ∧ c.pos r₀ = p ∧
-    W ⊆ Φ '' halfDisk r ∧ Tendsto (fun ζ => Function.invFunOn Φ (halfDisk r) (g ζ)) (𝓝[D] ξ) (𝓝 0)
-
-/-- Off finitely many points of the unit circle, a conformal map onto `W` runs into `V` and ends on the real line away
-from `E` and `J`, or on one side of one passage. -/
-def CollarOneSided {p q : ℕ} (A : Fin q → Passage) (TA : Fin q → Set ℝ) (B : Fin p → Passage) (TB : Fin p → Set ℝ)
-    (E : Set ℂ) (J : Finset ℝ) (V W : Set ℂ) : Prop :=
-  ∀ D : Set ℂ, D = ball 0 1 ∨ D = ball 0 1 \ {0} → ∀ g : ℂ → ℂ, IsConformalBijection g D W →
-    ∃ Q : Set ℂ, Q.Finite ∧ ∀ ξ ∈ sphere (0 : ℂ) 1, ξ ∉ Q → ∃ w : ℂ, Tendsto g (𝓝[D] ξ) (𝓝 w) ∧
-      ∃ δ > 0, g '' (D ∩ ball ξ δ) ⊆ V ∧
-        ((∃ y : ℝ, w = y ∧ w ∉ E ∧ y ∉ J) ∨
-          (∃ j, ChartAt (A j) (TA j) V g D ξ w (g '' (D ∩ ball ξ δ))) ∨
-          ∃ i, ChartAt (B i) (TB i) V g D ξ w (g '' (D ∩ ball ξ δ)))
 
 /-- **One-sided finiteness for several lines**, at one boundary continuum. -/
 theorem one_sided_ends_many {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {p q : ℕ}
@@ -64,7 +48,8 @@ theorem one_sided_ends_many {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [I
         ∀ a ∈ closure V ∩ (U ∪ range Complex.ofReal),
           CollarOneSided A (fun j => (A j).I ∩ Iio (t j)) B
             (fun i => {r ∈ (B i).I | (B i).pos r ∈ η i ω '' {u : ℝ≥0 | (u : ℝ≥0∞) < s i}}) U b.changes V
-            (connectedComponentIn (connectedComponentIn (U ∪ range Complex.ofReal) a)ᶜ z₀) := by
-  sorry
+            (connectedComponentIn (connectedComponentIn (U ∪ range Complex.ofReal) a)ᶜ z₀) :=
+  OneSidedContact.one_sided_ends_many_of_cover IGBlueprint.Lib.P4K3.cover_shared P k hk b hb h hh hlaw x φ hgap z θ
+    η ζ γ hη hγ
 
 end IGBlueprint.PrintedIV

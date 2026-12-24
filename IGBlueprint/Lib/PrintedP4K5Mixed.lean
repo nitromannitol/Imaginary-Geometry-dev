@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.PrintedP4CoverDefs
 import IGBlueprint.Lib.P4K4Rays
 import IGBlueprint.Lib.PrintedP4K5Germ
 import IGBlueprint.Lib.PrintedP4K5Rule
@@ -21,20 +22,6 @@ namespace IGBlueprint.PrintedIV
 open IGBlueprint IGBlueprint.Lib.N28_2Fin IGBlueprint.Lib.N27_3Fin IGBlueprint.Lib.N62_8Fin
   IGBlueprint.Lib.P4K4
 open IGBlueprint.Lib.N27_3 (startField)
-
-/-- The covering of a boundary line by rays from a dense start, taken here as an assumption. -/
-def CoverShared : Prop :=
-  ∀ (k x θ : ℝ) (b : Steps) (z : ℕ → ℂ) (hk : flowing k) (hb : b.valid)
-    (hr : (b.word k x θ).ready) (hz : denseList hWin z),
-    ∀ᵐ h ∂b.law, let a := sampleStage (k, b.word k x θ, startField k x θ h)
-      ∀ r u v : ℝ≥0, r < u → u < v → (v : ℝ≥0∞) < a.life →
-      a.η '' Icc r v ⊆ H → ∀ O ∈ 𝓝 (a.η r + (x : ℂ)),
-      ∃ i, ∃ s ∈ Ioo r u, ∃ clk : ℝ → ℝ, ∃ t₁ t₂ : ℝ, t₁ < t₂ ∧
-        Iic t₂ ⊆ (Passage.ray hWin (z i) (halfRay k θ b (z i) h) k θ).I ∧
-        (∀ t ≤ t₁, (Passage.ray hWin (z i) (halfRay k θ b (z i) h) k θ).pos t ∈ O) ∧
-        StrictMonoOn clk (Icc t₁ t₂) ∧ ContinuousOn clk (Icc t₁ t₂) ∧ clk t₁ = s ∧ clk t₂ = v ∧
-        ∀ t ∈ Icc t₁ t₂, (Passage.ray hWin (z i) (halfRay k θ b (z i) h) k θ).pos t
-          = a.η (clk t).toNNReal + (x : ℂ)
 
 /-- **Near a fresh point of the half-plane the boundary line is covered by a ray which is fresh there.** -/
 theorem ae_cover_of (hcov : CoverShared) {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]

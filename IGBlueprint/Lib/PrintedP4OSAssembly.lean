@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.PrintedP4OneSidedMany
+import IGBlueprint.Lib.PrintedP4OneSidedDefs
 import IGBlueprint.Lib.PrintedP4OSTopo
 import IGBlueprint.Lib.PrintedP4OSConf
 import IGBlueprint.Lib.PrintedP4OSRayArcs
