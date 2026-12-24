@@ -1,4 +1,5 @@
-import IGBlueprint.Lib.PrintedP4UnionValuesAll
+import IGBlueprint.Lib.PrintedP4UnionMany
+import IGBlueprint.Lib.PrintedP4BankedIn
 import IGBlueprint.Lib.N43_4FinSlt
 
 /-!
