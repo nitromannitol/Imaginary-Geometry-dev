@@ -18,4 +18,3 @@ theorem printed_domain : PrintedMemberStmt ∧ PrintedUniqueStmt :=
 
 end IGBlueprint.PrintedIV
 
-#print axioms IGBlueprint.PrintedIV.printed_domain
