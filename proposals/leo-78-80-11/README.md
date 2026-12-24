@@ -48,6 +48,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `Nested`, `DrivenLines` (`nested`, `drivenLines`) | `N79_1DkfLin` |
 | `CutLocal`, `CutMeasurable`, `Markov` from `DiscMarkov` (`cutLocal`, `cutMeasurable`, `markov`) | `N79_1DkfMkv` |
 | `smallAt_first`, `smallAt_second`: the edge clause in half discs of every radius, for both lines, without hypotheses | `N79_1DkfSma` |
+| **Nodes 79.1, 80.2, 80.3, 80.4, 80.5, in the words of the node files, without hypotheses**: `N81_2Zjp.node79_1`, `node80_2` to `node80_5`; and `allNodes`: 81.1, 81.2, 77.0, 77.1, 78.1 from `ExperimentsEndWell` alone. 79.1 comes from `secondRemainder` (`N79_1DmfNod`): `sideStep`, `diskStep`, `chordStep`, `towerStep` | `N81_2Zjp` |
 | **`remainderStep`, `remainderFull_first`: your `Remainder` and `RemainderFull` for the first line**, from `roots/79.1/Line1CutRef.lean` (`d5767ffc`), cut into 43 modules of at most 740 lines; names and texts are yours, what stands in the tree already is imported | `N79_1DkrEnd`, `N79_1Dkr01` to `N79_1Dkr43` |
 | **`edgeSmall`** in the words of `79.1/EdgeSmall.lean` | `N79_1DkmEdg` |
 | **`followsInside`** in the words of `79.1/FollowsInside.lean`; `second_line_with` carries a property of the second line from the reference to the field of the cut | `N79_1DkwIns` |

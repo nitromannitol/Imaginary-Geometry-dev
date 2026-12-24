@@ -1,10 +1,11 @@
 import IGBlueprint.Lib.N78_MhdWal
 import IGBlueprint.Lib.N79_1LwcMen
+import IGBlueprint.Lib.N78_MuaExt
 
 /-!
 # Node 78.1: `held_off_self`
 
-Near a point off the held line and off the filled stub the held value is integrable. In the strip it is locally the formula of one chamber
+Near a point off the held line and off the filled stub the held value is integrable. In the strip it is locally the formula of one record
 (`local_form`), which is bounded also at the outer edge (`form_edge`), and the closed strip is compact modulo a turn.
 -/
 
@@ -26,18 +27,27 @@ theorem mean_bdd (q : ℝ) (v : Word) : ∃ C, ∀ z ∈ H, |v.mean q z| ≤ C :
 
 theorem strip_open' (I : AnnularCut) : IsOpen I.openStrip := isOpen_Ioo.preimage Complex.continuous_re
 
-/-- The formula is continuous in the chamber. -/
-theorem form_cont (hI : I.marked) (hD : D ∈ I.disks A second) (v : Word) {τ : ℂ → ℝ} (hτ : Lift H (localCoord D.chart) τ) :
-    ContinuousOn (form p I second D v τ) (pt ⁻¹' D.U) := by
-  obtain ⟨-, t2, t3, -⟩ := N79_1PosSta.turn_facts hI
-  have hi := (inv_diff (disk_chart hD)).continuousOn
-  have hm : MapsTo (inv D.chart) (pt ⁻¹' D.U) H := fun w hw => (inv_spec (disk_chart hD) hw).1
-  have hs : pt ⁻¹' D.U ⊆ I.openStrip := fun w hw => disk_strip hD hw
-  have h1 : ContinuousOn (v.mean p.q) H := fun z hz => ((N37_3.mean_spec p.q v).1 z hz).1.continuousAt.continuousWithinAt
-  have h2 : ContinuousOn (fun w => (I.diskLift w).im) I.openStrip := fun z hz => (t2 z hz).1.continuousAt.continuousWithinAt
-  have h3 : ContinuousOn I.diskTurn I.openStrip := fun z hz => (t3 z hz).1.continuousAt.continuousWithinAt
-  exact ((((h1.comp hi hm).add (continuousOn_const.mul (hτ.1.comp hi hm))).sub continuousOn_const).add
-    (continuousOn_const.mul (h2.mono hs))).add (continuousOn_const.mul (h3.mono hs))
+variable {v : Word} {c : ℝ} {τ : ℂ → ℝ}
+
+/-- The formula is harmonic in the region of the record. -/
+theorem form_harm (hI : I.marked) (h : Reads p I A second D v c τ) : Harmonic (pt ⁻¹' D.U) (form p I D v c τ) := by
+  have hch := h.chart
+  have hm : MapsTo (inv D.chart) (pt ⁻¹' D.U) H := fun w hw => (inv_spec hch hw).1
+  have hd : DifferentiableOn ℂ (localCoord D.chart) H := N79_1PosSta.chart_diff hch
+  have hO : IsOpen (pt ⁻¹' D.U) := by
+    have h0 := hch.1.1.2.1.1.preimage OnePoint.continuous_coe
+    have e : (OnePoint.some : ℂ → Sph) ⁻¹' (pt '' (pt ⁻¹' D.U)) = pt ⁻¹' D.U := preimage_image_eq _ OnePoint.coe_injective
+    rwa [e] at h0
+  intro w hw
+  have hi : AnalyticAt ℂ (inv D.chart) w := (inv_diff hch).analyticAt (hO.mem_nhds hw)
+  have h1 := N4_1.harmonicAt_comp ((N37_3.mean_spec p.q v).1 _ (hm hw)) hi
+  have h2 := N4_1.harmonicAt_comp (N43_3Fin.Rst.lift_harm hd h.lift _ (hm hw)) hi
+  have h3 : InnerProductSpace.HarmonicAt I.edgeExt w := N78_Mua.ext_harm hI w (h.strip hw).2
+  exact ((h1.add (h2.const_smul (c := chi p.q))).sub (InnerProductSpace.harmonicAt_const c)).add (h3.const_smul (c := AnnularCut.γ p))
+
+/-- The formula is continuous in the region of the record. -/
+theorem form_cont (hI : I.marked) (h : Reads p I A second D v c τ) : ContinuousOn (form p I D v c τ) (pt ⁻¹' D.U) := fun w hw =>
+  (form_harm hI h w hw).1.continuousAt.continuousWithinAt
 
 /-- The half disc of scale `s` at the height `y` of the outer edge. -/
 def rim (I : AnnularCut) (s y : ℝ) (z : ℂ) : ℂ := (Complex.I * s) * z + ((I.modulus : ℂ) + y * Complex.I)
@@ -143,17 +153,18 @@ theorem rim_onto {s ε y : ℝ} (hs : 0 < s) {w : ℂ} (hw : w ∈ I.openStrip)
     field_simp
     rw [Complex.I_sq]; ring
 
-/-- **The formula of a chamber is bounded near a point of the outer edge** which has a half disc in the chamber. -/
-theorem form_edge (hI : I.marked) (hD : D ∈ I.disks A second) (v : Word) {τ : ℂ → ℝ} (hτ : Lift H (localCoord D.chart) τ) {s₀ y : ℝ}
+/-- **The formula of a record is bounded near a point of the outer edge** which has a half disc in its region. -/
+theorem form_edge (hI : I.marked) (h : Reads p I A second D v c τ) {s₀ y : ℝ}
     (hs₀ : 0 < s₀) (hin : ∀ z ∈ halfDisk 4, pt (rim I s₀ y z) ∈ D.U) :
-    ∃ r > 0, ∃ C, ∀ w ∈ I.openStrip ∩ ball ((I.modulus : ℂ) + y * Complex.I) r, |form p I second D v τ w| ≤ C := by
-  set c : ℂ := (I.modulus : ℂ) + y * Complex.I with hc
-  have hch := disk_chart hD
-  have hne : D.leave ≠ D.enter := fun h => by
-    have h0 := (N79_1Rul.chart_strip hD.2.1)
-    have h1 : D.chart pole = D.chart (pt 0) := h0.1.2.2.trans (h.trans h0.1.2.1.symm)
+    ∃ r > 0, ∃ C, ∀ w ∈ I.openStrip ∩ ball ((I.modulus : ℂ) + y * Complex.I) r, |form p I D v c τ w| ≤ C := by
+  set b : ℂ := (I.modulus : ℂ) + y * Complex.I with hc
+  have hch := h.chart
+  have hτ := h.lift
+  have hne : D.leave ≠ D.enter := fun h' => by
+    have h0 := (N79_1Rul.chart_strip h.marked)
+    have h1 : D.chart pole = D.chart (pt 0) := h0.1.2.2.trans (h'.trans h0.1.2.1.symm)
     exact OnePoint.coe_ne_infty _ (h0.2 N4_5.pole_mem_closure_half (N4_5.pt_mem_closure_half (by simp)) h1).symm
-  obtain ⟨r, hr, haw⟩ := away hne c
+  obtain ⟨r, hr, haw⟩ := away hne b
   have hm : 0 < I.modulus := hI.2.2.2.1
   set s : ℝ := min s₀ (min (r / 4) (min I.modulus 1 / 8)) with hsd
   have hmu : 0 < min I.modulus 1 := lt_min hm one_pos
@@ -174,41 +185,41 @@ theorem form_edge (hI : I.marked) (hD : D ∈ I.disks A second) (v : Word) {τ :
       exact mul_pos b1 hz.1
     · rw [mem_ball_zero_iff, norm_mul, Complex.norm_real, Real.norm_of_nonneg b1.le]
       exact (mul_le_of_le_one_left (norm_nonneg _) b2).trans_lt (mem_ball_zero_iff.1 hz.2)
-  have hreal : ∀ t : ℝ, |t| < 4 → rim I s y t ∈ ball c r := fun t ht => by
-    rw [mem_ball, dist_eq_norm, show rim I s y t - c = Complex.I * s * t by simp [rim, hc], norm_mul, norm_mul, Complex.norm_I, one_mul,
+  have hreal : ∀ t : ℝ, |t| < 4 → rim I s y t ∈ ball b r := fun t ht => by
+    rw [mem_ball, dist_eq_norm, show rim I s y t - b = Complex.I * s * t by simp [rim, hc], norm_mul, norm_mul, Complex.norm_I, one_mul,
       Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg hs.le, Real.norm_eq_abs]
     have := abs_nonneg t
     nlinarith
-  obtain ⟨ε₁, he₁, C₁, hC₁⟩ := chart_bound hch hτ (a := Complex.I * s) (b := c)
+  obtain ⟨ε₁, he₁, C₁, hC₁⟩ := chart_bound hch hτ (a := Complex.I * s) (b := b)
     (mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.2 hs.ne')) hin'
-    (fun t _ h => by
-      have h1 : rim I s y t ∈ I.openStrip := disk_strip hD h
+    (fun t _ h' => by
+      have h1 : rim I s y t ∈ I.openStrip := h.strip h'
       have h2 := h1.2
       rw [rim_re, Complex.ofReal_im, mul_zero, sub_zero] at h2
       exact lt_irrefl _ h2)
     (haw.imp (fun h t ht => h _ (hreal t ht)) fun h t ht => h _ (hreal t ht))
-  obtain ⟨ε₂, he₂, C₂, hC₂⟩ := turn_rim hI y hs (by linarith)
   obtain ⟨C₀, hC₀⟩ := mean_bdd p.q v
-  obtain ⟨L, hL⟩ := AnnularCut.exists_edge_limit I hI y
-  have h3 : ∀ᶠ w in 𝓝[I.openStrip] c, |(I.diskLift w).im| < |L.im| + 1 :=
-    (((Complex.continuous_im.tendsto _).comp hL).abs).eventually_lt_const (by linarith)
-  obtain ⟨ε₃, he₃, h3⟩ := Metric.eventually_nhds_iff_ball.1 (eventually_nhdsWithin_iff.1 h3)
-  set ε := min ε₁ (min ε₂ 4) with hε
-  have hεp : 0 < ε := lt_min he₁ (lt_min he₂ (by norm_num))
-  refine ⟨min (s * ε) ε₃, lt_min (mul_pos hs hεp) he₃,
-    C₀ + |chi p.q| * C₁ + |if second then p.d else 0| + |AnnularCut.γ p| * (|L.im| + 1) + |chi p.q| * C₂, ?_⟩
+  obtain ⟨M, hM⟩ := N78_Mua.ext_near hI
+  set ε := min ε₁ 4 with hε
+  have hεp : 0 < ε := lt_min he₁ (by norm_num)
+  refine ⟨min (s * ε) 1, lt_min (mul_pos hs hεp) one_pos, C₀ + |chi p.q| * C₁ + |c| + |AnnularCut.γ p| * (M + (|y| + 1)), ?_⟩
   rintro w ⟨hw, hwb⟩
-  have h4 := (h3 w (ball_subset_ball (min_le_right _ _) hwb) hw).le
+  have h4 : |I.edgeExt w| ≤ M + (|y| + 1) := by
+    have k1 := hM w hw.2
+    have k2 := (Complex.abs_im_le_norm (w - b)).trans (mem_ball_iff_norm.1 (ball_subset_ball (min_le_right _ _) hwb)).le
+    have k3 : (w - b).im = w.im - y := by simp [hc]
+    rw [k3] at k2
+    have k4 := abs_add_le (I.edgeExt w - w.im) w.im
+    have k5 := abs_add_le (w.im - y) y
+    rw [sub_add_cancel] at k4 k5
+    linarith
   obtain ⟨z, hz, rfl⟩ := rim_onto hs hw (ball_subset_ball (min_le_left _ _) hwb)
   have h1 := hC₁ z (half_mono (min_le_left _ _) hz)
-  have h2 := hC₂ z (half_mono ((min_le_right _ _).trans (min_le_left _ _)) hz)
-  have h0 := hC₀ _ (inv_spec hch (hin' z (half_mono ((min_le_right _ _).trans (min_le_right _ _)) hz))).1
+  have h0 := hC₀ _ (inv_spec hch (hin' z (half_mono (min_le_right _ _) hz))).1
   have h1 : |τ (inv D.chart (rim I s y z))| ≤ C₁ := h1
   unfold form
-  refine (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add
-    ((abs_add_le _ _).trans (add_le_add h0 ?_)) le_rfl)) ?_)) ?_)
+  refine (abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add h0 ?_)) le_rfl)) ?_)
   · rw [abs_mul]; exact mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
   · rw [abs_mul]; exact mul_le_mul_of_nonneg_left h4 (abs_nonneg _)
-  · rw [abs_mul]; exact mul_le_mul_of_nonneg_left h2 (abs_nonneg _)
 
 end IGBlueprint.Lib.N78_Mhd

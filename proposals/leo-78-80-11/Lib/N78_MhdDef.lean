@@ -1,14 +1,30 @@
 import IGBlueprint.Lib.N78_1FinWrdB
 import IGBlueprint.Lib.N78_KmvWrd
+import InteractingSLE.Foundations.Harmonic.PoissonH
 
 /-! Node 78.1, `means_exist`: the words of the held mean (w3), copied word for word with names and name space unchanged from
-`IGBlueprint/QScratch/PiecesGlue.lean`, `HeldMean.lean`, `FlowMean.lean`, `MeansFlowRoot.lean` (commit 4cd8a48a). Definitions only. -/
+`IGBlueprint/QScratch/PiecesGlue.lean`, `HeldMean.lean`, `FlowMean.lean`, `MeansFlowRoot.lean` (commit 43f34445). Definitions only. -/
 
 set_option autoImplicit false
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Set Filter Topology Function
 open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint
+
+/-- A word without idle marks: no weight is 0 and no two marks of a side share a position. A terminal word is unique
+under this (`terminalWord` alone reads only the sums of the weights, and `flowMean` reads the marks). -/
+def TightWord (v : Word) : Prop :=
+  (∀ m ∈ v.left ++ v.right, m.2 ≠ 0) ∧ (v.left.map Prod.fst).Nodup ∧ (v.right.map Prod.fst).Nodup
+
+/-- The height made to take the values of the disk angle on the outer edge: `im w` plus the Poisson integral, in the
+half plane `re w < modulus`, of the periodic part of the edge angle. It gains the same turns as `im (diskLift w)` and
+has the same limits on the outer edge, but it stays at a bounded distance from `im w` everywhere. -/
+def AnnularCut.edgeExt (I : AnnularCut) (w : ℂ) : ℝ :=
+  w.im + ∫ u : ℝ, InteractingSLE.poissonKernelH (-Complex.I * (w - (I.modulus : ℂ))) u * (I.edgeAngle u - u)
+
+end IGBlueprint
 
 namespace IGBlueprint.E3
 
@@ -71,7 +87,7 @@ def Canon (I : AnnularCut) (p : PairParameters) (A : Curve) (second : Bool) {V :
     {ν : Measure Curve} (C : Cells p.q V W ν) (D : C.ι → Chamber) : Prop :=
   ∀ i, D i ∈ I.disks A second ∧ C.U i = cellDomain I (D i) ∧ C.g i = cellCoord I (D i) ∧ C.S i = cellStop I (D i) ∧
     ((Disjoint (closure (D i).U) I.oneEdge ∧ C.w i = I.word p second A (D i)) ∨
-      ((closure (D i).U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A (D i) (C.w i))) ∧
+      ((closure (D i).U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A (D i) (C.w i) ∧ TightWord (C.w i))) ∧
     ∀ᵐ B ∂ν, C.X i B = cellPiece I (D i) B
 
 /-- `Φ` maps `H` onto the component at `w₀` of the strip cut along `E`, keeping infinity; `α` is the argument of
@@ -88,13 +104,59 @@ def SideChart (I : AnnularCut) (E : Curve) (w₀ : ℂ) (Φ : ℂ → ℂ) (α :
         Tendsto α (𝓝[QuantumZipper.H] (ξ : ℂ)) (𝓝 (π / 2))
 
 /-- `τ` is the argument of the derivative of the chart of the chamber `D`, on the branch given by the winding of the
-lift (`B` or `C`) which carries a piece of the positive boundary. -/
+lift (`B` or `C`) which carries the positive boundary: read on EVERY arc of the positive half line which lies on it.
+That all these readings agree is a planar fact about the order of the two charts along the lift (Penn on P61); it is
+part of the existence of `τ`, so that uniqueness needs no order. -/
 def ChartTurn (I : AnnularCut) (B C : Curve) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
   Lift QuantumZipper.H (localCoord D.chart) τ ∧
-    ∃ x : ℝ, 0 < x ∧ ∃ E : Curve, (E = B ∨ E = C) ∧ (∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) ∧
+    ∃ E : Curve, (E = B ∨ E = C) ∧ (∃ x : ℝ, 0 < x ∧ ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) ∧
       ∃ (Φ : ℂ → ℂ) (α : ℂ → ℝ), SideChart I E (localCoord D.chart Complex.I) Φ α ∧
-        Tendsto (fun ζ => τ ζ - α (invFunOn Φ QuantumZipper.H (localCoord D.chart ζ)))
-          (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 0)
+        ∀ x : ℝ, 0 < x → (∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) →
+          Tendsto (fun ζ => τ ζ - α (invFunOn Φ QuantumZipper.H (localCoord D.chart ζ)))
+            (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 0)
+
+/-- A pocket between a lift of the held path and the left bank: a component of the strip off that lift which lies in
+the gap and does not reach the outer edge, entered and left at two points of the bank. `right` says that the pocket is
+on the right of the held path `A`; otherwise it is on the left of `A` moved down by one turn. One side of the chart
+goes to the bank only and the other to the path only (s1: a contact of the pocket arc with the other bank cannot end
+a pocket, the word would change sign there). -/
+def Pocket (I : AnnularCut) (A : Curve) (right : Bool) (D : Chamber) : Prop :=
+  let E := if right then A else AnnularCut.liftShift A (-1)
+  IsComp (I.strip \ E.trace) D.U ∧ D.marked ∧ D.U ⊆ pt '' I.gap A false ∧
+    Disjoint (closure D.U) I.oneEdge ∧ D.enter ∈ E.trace ∩ I.base ∧ D.leave ∈ E.trace ∩ I.base ∧
+    E.firstTime {D.enter} < E.firstTime {D.leave} ∧
+    ∀ ξ : ℝ, 0 < ξ → D.chart (realPt (if right then ξ else -ξ)) ∈ I.base ∧
+      D.chart (realPt (if right then -ξ else ξ)) ∈ E.trace
+
+/-- One side of a pocket is the held path, the other the bank. -/
+def pocketWord (p : PairParameters) (right : Bool) : Word :=
+  if right then Word.adjacent (-2) p.right else Word.adjacent p.left (-2)
+
+/-- The constant taken off the mean of the word: `d`, and one turn less for the pocket moved down. -/
+def pocketShift (p : PairParameters) (right : Bool) : ℝ := if right then p.d else p.d - p.r
+
+/-- The argument of the derivative of the chart of a pocket: it is `-π/2` on the straight segment of the bank. -/
+def PocketTurn (I : AnnularCut) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
+  Lift QuantumZipper.H (localCoord D.chart) τ ∧
+    (∃ x : ℝ, x ≠ 0 ∧ ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ I.base) ∧
+      ∀ x : ℝ, x ≠ 0 → (∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ I.base) →
+        Tendsto τ (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 (-(π / 2)))
+
+/-- The component of the strip off `B` or `C` at the chamber reaches the outer edge off it, where the positive half
+line of the chart has an arc on that path. Every side chart does; a bubble cut off against the bank does not. Unlike
+the existence of a chart turn this is a Borel condition (no chart is quantified). -/
+def SideReached (I : AnnularCut) (B C : Curve) (D : Chamber) : Prop :=
+  ∃ E : Curve, (E = B ∨ E = C) ∧ (∃ x : ℝ, 0 < x ∧ ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) ∧
+    ∃ y : ℝ, pt ((I.modulus : ℂ) + y * Complex.I) ∉ E.trace ∧
+      (I.modulus : ℂ) + y * Complex.I ∈
+        closure (connectedComponentIn (I.openStrip \ pt ⁻¹' E.trace) (localCoord D.chart Complex.I))
+
+/-- The turn of a chamber of `disks`. The first path, held, may touch the bank above the force point (a self-touching
+path, `r < lam * κ / 2`), and the second path then passes through that point (Penn on P62). The part of the strip cut
+off there is a chamber which does not reach the outer edge and has no side chart: there the turn is read on the bank,
+as in a pocket. -/
+def HeldTurn (I : AnnularCut) (B C : Curve) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
+  ChartTurn I B C D τ ∨ (¬ SideReached I B C D ∧ PocketTurn I D τ)
 
 /-- `A` is the held member of an ordered crossing pair. Ordering of the lifts of `A` alone, or `A` being a simple
 crossing, is not enough: a bubble of a lift against the base can then be a chamber with no outer edge (s1). -/
@@ -105,15 +167,19 @@ variable (p : PairParameters)
 
 def ChamberWord (I : AnnularCut) (A : Curve) (second : Bool) (D : Chamber) (v : Word) : Prop :=
   (Disjoint (closure D.U) I.oneEdge ∧ v = I.word p second A D) ∨
-    ((closure D.U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A D v)
+    ((closure D.U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A D v ∧ TightWord v)
 
-/-- `y` is the value of the held mean at `x`, read in a chamber. -/
+/-- `y` is the value of the held mean at `x`, read in a chamber, or, under the second path, in a pocket. -/
 def HeldValueAt (I : AnnularCut) (A : Curve) (second : Bool) (x : ℂ) (y : ℝ) : Prop :=
-  ∃ D ∈ I.disks A second, ∃ v : Word, ChamberWord p I A second D v ∧
-    ∃ τ : ℂ → ℝ, ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ ∧
+  (∃ D ∈ I.disks A second, ∃ v : Word, ChamberWord p I A second D v ∧
+    ∃ τ : ℂ → ℝ, HeldTurn I (I.pieces A second).1 (I.pieces A second).2 D τ ∧
       ∃ ζ ∈ QuantumZipper.H, ∃ w : ℂ, pt w = D.chart (pt ζ) ∧ value (I.logPoint w) = x ∧
-        y = v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) +
-          AnnularCut.γ p * (I.diskLift w).im + chi p.q * I.diskTurn w
+        y = v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) + AnnularCut.γ p * I.edgeExt w) ∨
+  (second = false ∧ ∃ right : Bool, ∃ D : Chamber, Pocket I A right D ∧
+    ∃ τ : ℂ → ℝ, PocketTurn I D τ ∧
+      ∃ ζ ∈ QuantumZipper.H, ∃ w : ℂ, pt w = D.chart (pt ζ) ∧ value (I.logPoint w) = x ∧
+        y = (pocketWord p right).mean p.q ζ + chi p.q * τ ζ - pocketShift p right +
+          AnnularCut.γ p * I.edgeExt w)
 
 def heldValue (I : AnnularCut) (A : Curve) (second : Bool) (x : ℂ) : ℝ :=
   Classical.epsilon (HeldValueAt p I A second x)
