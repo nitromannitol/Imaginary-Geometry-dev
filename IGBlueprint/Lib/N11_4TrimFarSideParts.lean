@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N11_4TrimNearCross
 import IGBlueprint.Lib.N11_4TrimFarMark
 import IGBlueprint.Lib.N11_4TrimFarFlank
 import IGBlueprint.Lib.N11_4TrimFarStmt
+import IGBlueprint.Lib.N11_4TrimSideNear
 
 /-!
 # Node 11.4: the parts of the far side of the alternative chord
@@ -159,7 +160,7 @@ theorem farGate_of_near (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) 
     linarith
   have nocap : ∀ r, c s ≤ r → r ≤ e₂ s → midF J₁ κ Φ z (realPt (s.sign * r)) ∉ farCap J₁ x := by
     intro r a b
-    have := side_near E hκ₀ hκ₁ hroom h ok hs hg arc (G s) (c0 s) (h1 s) (h2 s) (cq s)
+    have := side_near_of_chain E hκ₀ hκ₁ hroom h ok hs hg arc (G s) (c0 s) (h1 s) (h2 s) (cq s)
       (fun r a b => (before s r a b).1) (after s) r ⟨a, b⟩
     exact Set.disjoint_left.1 apart this
   have foot_le : e₂ s ≤ rg := by

@@ -10,7 +10,7 @@ import IGBlueprint.Lib.N11_4TrimSideOn
 
 `trimNearSideStep_of_near` proves `TrimNearSideStep` from the crossing (`near_cross`), the gate on each side (`exists_side_gate`), the far end of the
 alternative chord (`trimAltFarStep`), the clauses behind a gate (`side_off_cap_of_cover`, `SideOn.side_on_cap`) and the single preimage of a boundary
-point (`single_preimage_of_cap`).  Its premise `hnear` is the statement of `side_near`, which is not proved yet: from the first visit of the start of
+point (`single_preimage_of_cap`).  Its premise `hnear` is the statement of `side_near`, proved as `side_near_of_chain`: from the first visit of the start of
 the crossing to the far foot of the gate the side stays in the window of the first end.
 `capPart_sub_chart` says that the capped part is in the image of the chart of the alternative chord.
 -/

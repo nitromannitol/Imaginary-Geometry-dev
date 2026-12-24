@@ -38,38 +38,4 @@ structure SideGate (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × K
   base : ∃ C : Set Sph, IsPreconnected C ∧ C ⊆ half ∧ Disjoint C (g '' transverse) ∧ g ⟨-2, 1/2⟩ ∈ C ∧
     ∀ᶠ w in 𝓝[half] (pt 0), w ∈ C
 
-variable {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side → ℝ} {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ}
-  {phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph} {W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph} {x₀ x : MidChord}
-  {R : MidRec → Curve} {Φ : MidRec → SphereMap} {s : Side} {i : Fin 2} {g : Gate} {y e₁ e₂ rc : ℝ}
-
-/-- From the first visit of the start of the crossing to the far foot of the gate, the side stays in the window of the first end. -/
-theorem side_near (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hκ₁ : J₁.allows κ) (hroom : J₀.LabelRoom κ)
-    (h : TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ) (ok : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀) (hs : HalfFlanks x)
-    (hg : GateNear J₀ J₁ κ phys x) (arc : CompletionArc J₀ J₁ κ R x) (sg : SideGate J₀ J₁ κ phys Φ x s i g y e₁ e₂)
-    (hrc : 0 < rc) (h₁ : e₁ ≤ rc) (h₂ : rc ≤ e₂)
-    (hstart : midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * rc)) =
-      dilation (Real.exp (J₀.e.sign * ((trim J₀ J₁ κ x).1.1 + (J₀.box κ).off))) (trim J₀ J₁ κ x).2.2.start)
-    (before : ∀ r, 0 ≤ r → r < rc → midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ movedCross J₀ κ (trim J₀ J₁ κ x))
-    (after : ∀ r, rc < r → midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∉ movedCross J₀ κ (trim J₀ J₁ κ x)) :
-    ∀ r ∈ Icc rc e₂, midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ nearWin J₀ κ (trim J₀ J₁ κ x) := by
-  sorry
-
-/-- Behind the gate the side is off the closure of the capped part.  `one` is the single preimage of a boundary point off the crossing. -/
-theorem side_off_cap (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hκ₁ : J₁.allows κ) (hroom : J₀.LabelRoom κ)
-    (h : TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ) (ok : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀) (hs : HalfFlanks x)
-    (sg : SideGate J₀ J₁ κ phys Φ x s i g y e₁ e₂) (h₁ : e₁ ≤ rc)
-    (one : ∀ r, rc < r → r < e₂ → midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ closure (capPart J₀ J₁ κ phys x) →
-      ∀ v ∈ closure half, midF J₁ κ Φ (trim J₀ J₁ κ x) v = midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) →
-        v = realPt (s.sign * r)) :
-    ∀ r, rc < r → r < e₂ → midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∉ closure (capPart J₀ J₁ κ phys x) := by
-  sorry
-
-/-- Just after the far foot of the gate the chart near the side lies in the capped part. -/
-theorem side_on_cap (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hκ₁ : J₁.allows κ) (hroom : J₀.LabelRoom κ)
-    (h : TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ) (ok : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀) (hs : HalfFlanks x)
-    (sg : SideGate J₀ J₁ κ phys Φ x s i g y e₁ e₂) :
-    ∀ᶠ r in 𝓝[>] e₂, ∀ᶠ w in 𝓝[half] (realPt (s.sign * r)),
-      midF J₁ κ Φ (trim J₀ J₁ κ x) w ∈ capPart J₀ J₁ κ phys x := by
-  sorry
-
 end IGBlueprint.Lib.N11_4
