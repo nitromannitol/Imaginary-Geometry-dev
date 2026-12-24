@@ -30,7 +30,7 @@ def PairMissTerminal : Prop :=
     ∀ (c : BoundaryWord), IsPiecewiseConstantBoundaryData c.fn c.jumps →
     ∀ {S : Type} [MeasurableSpace S] (Q : Measure S) [IsProbabilityMeasure Q]
       (H : S → LQGMetric.DistOn upperHalfPlaneOpens) (γ₁ γ₂ : S → ℝ≥0 → ℂ) (U₁ U₂ : S → ℝ≥0∞),
-      IsConditionalFlowPair κ θ₁ θ₂ c Q H γ₁ γ₂ U₁ U₂ →
+      IsConditionalFlowPair κ θ₁ θ₂ c Q H γ₁ γ₂ U₁ U₂ → IsRestartCoordinates H γ₁ γ₂ U₁ U₂ →
       ∀ᵐ x ∂Q,
         (∀ T : ℝ≥0, 0 < T → (T : ℝ≥0∞) = U₂ x → ∀ u : ℝ≥0, 0 < u → (u : ℝ≥0∞) < U₁ x → γ₁ x u ≠ γ₂ x T) ∧
         ∀ T : ℝ≥0, 0 < T → (T : ℝ≥0∞) = U₁ x → ∀ u : ℝ≥0, 0 < u → (u : ℝ≥0∞) < U₂ x → γ₂ x u ≠ γ₁ x T
@@ -329,7 +329,7 @@ theorem lines_miss_end_point_of_pair (hpair : PairMissTerminal) {Ω : Type} [Mea
   obtain ⟨S, mS, H, γ₁, γ₂, U₁, U₂, M, β, X, K, hco, hM, hβ, hX, hK, hlaw, hpairs, hpath⟩ :=
     InteractingSLE.AuditFix.ContactInputs.firstContactRestartLim k hk hk4 b.value b.changes hb'
       y x φ θ hxy hφθ P h hh η' η ζ' ζ hη' hη
-  obtain ⟨-, hU₁, hU₂, hγ₁, hγ₂, hc₁, hc₂⟩ := hco
+  obtain ⟨-, hU₁, hU₂, hγ₁, hγ₂, hc₁, hc₂⟩ := id hco
   set G : Set S := (Hit γ₁ γ₂ U₁ U₂)ᶜ ∩ (Hit γ₂ γ₁ U₂ U₁)ᶜ ∩ Inner γ₁ U₁ ∩ Inner γ₂ U₂ with hGdef
   have hGm : MeasurableSet G :=
     (((measurableSet_hit hγ₁ hγ₂ hU₁ hU₂ hc₂).compl.inter
@@ -338,7 +338,7 @@ theorem lines_miss_end_point_of_pair (hpair : PairMissTerminal) {Ω : Type} [Mea
   haveI := hK
   have hG : ∀ᵐ c ∂(P.restrict M).map β, ∀ᵐ z ∂K c, z ∈ G := by
     filter_upwards [hpairs] with c hc
-    have h1 := hpair k φ θ hk hk4 hθφ hφθ c c.isPiecewiseConstantBoundaryData (K c) H γ₁ γ₂ U₁ U₂ hc
+    have h1 := hpair k φ θ hk hk4 hθφ hφθ c c.isPiecewiseConstantBoundaryData (K c) H γ₁ γ₂ U₁ U₂ hc hco
     filter_upwards [h1,
       InteractingSLE.Restart.ae_isPathGood_of_isFlowLine InteractingSLE.Theorem15.aux25Statement
         hk hk4 hc.2.1,
