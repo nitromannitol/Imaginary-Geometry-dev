@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.PrintedP4OSPaths
+import IGBlueprint.Lib.PrintedP4NarrowGap
 import IGBlueprint.Boundary
 import IGBlueprint.GateLines
 
@@ -18,9 +19,10 @@ namespace IGBlueprint.PrintedIV
 open IGBlueprint.Lib.N30_1Fin 
 
 /-- Two boundary lines of one field share finitely many stretches, in either direction, and have finitely many contact
-points at which no flattening of the second shows the first on one side. -/
+points at which no flattening of the second shows the first on one side.  Only for a narrow angle gap (`NarrowGap`):
+above π two such lines may cross infinitely often. -/
 def LinePairFinite : Prop :=
-  ∀ (k x y θ φ : ℝ) (b : Steps), flowing k → b.valid →
+  ∀ (k x y θ φ : ℝ) (b : Steps), flowing k → b.valid → NarrowGap x y θ φ →
     ∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (h : Ω → HField),
       InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes →
       ∀ X Y : Ω → Curve, BoundaryLine k b x θ P h X → BoundaryLine k b y φ P h Y →

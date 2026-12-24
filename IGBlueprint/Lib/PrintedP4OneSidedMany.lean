@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.PrintedP4OneSided
+import IGBlueprint.Lib.PrintedP4NarrowGap
 
 /-! IG IV, P4: the one-sided finiteness for several stopped flow lines, read at one boundary continuum at a time.
 
@@ -8,6 +8,10 @@ meets the closure of `V`. The component `W` of the complement of `K` which holds
 `K` is bounded and `W` is not. For every conformal map `g` from the disc or the punctured disc onto `W`: off finitely
 many points `q` of the unit circle, `g` has a limit at `q`, maps a half neighbourhood of `q` into `V`, and there it is
 either on the real line away from the traces and the jump points, or covered by a side chart of one of the lines.
+
+Every pair of boundary lines has a narrow angle gap (`NarrowGap`): the angle at the right start minus the angle at
+the left start is less than π.  Above π two such lines may cross infinitely often near a point of the real line, and
+nothing is claimed there.
 
 Statement only; proof to follow. -/
 
@@ -36,7 +40,7 @@ def CollarOneSided {p q : ℕ} (A : Fin q → Passage) (TA : Fin q → Set ℝ) 
 theorem one_sided_ends_many {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {p q : ℕ}
     (k : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
     (h : Ω → HField) (hh : InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes) (hlaw : HasLawOn P h b.law)
-    (x φ : Fin p → ℝ) (z : Fin q → ℂ) (θ : Fin q → ℝ)
+    (x φ : Fin p → ℝ) (hgap : ∀ i i', NarrowGap (x i) (x i') (φ i) (φ i')) (z : Fin q → ℂ) (θ : Fin q → ℝ)
     (η : Fin p → Ω → ℝ≥0 → ℂ) (ζ : Fin p → Ω → ℝ≥0∞) (γ : Fin q → Ω → Ray)
     (hη : ∀ i, InteractingSLE.IsFlowLine k b.value b.changes (x i) (φ i) P h (η i) (ζ i))
     (hγ : ∀ j, RaySample (.proper hWin b.mean) (.flow k 0 0) P (z j) (θ j) h (γ j)) :
