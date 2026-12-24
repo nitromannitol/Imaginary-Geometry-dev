@@ -220,10 +220,12 @@ open ChoiceMeas
 local instance : BorelSpace Sph := ⟨rfl⟩
 local instance : MetricSpace Sph := CurveBorel.sphMetric
 
-/-- The records at which the curve `R` meets a closing in the half plane form a Borel set. -/
+/-- The records at which the curve `R`, dilated by `exp (a z)`, meets a closing in the half plane form a Borel
+set. -/
 theorem measurableSet_trace_closings {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J₀ κ)
-    (h₁ : FlankBoxes J₁ κ) (x₀ : MidChord) (R : Curve) :
-    MeasurableSet {z : MidRec | (R.trace ∩ closings J₀ J₁ κ x₀ z ∩ half).Nonempty} := by
+    (h₁ : FlankBoxes J₁ κ) (x₀ : MidChord) (R : Curve) {a : MidRec → ℝ} (ha : Measurable a) :
+    MeasurableSet {z : MidRec |
+      (dilation (Real.exp (a z)) '' R.trace ∩ closings J₀ J₁ κ x₀ z ∩ half).Nonempty} := by
   have mD : Measurable fun z : MidRec => z.1.1 := measurable_fst.comp measurable_fst
   have mD' : Measurable fun z : MidRec => z.1.2 := measurable_snd.comp measurable_fst
   have mc : ∀ t, Measurable fun z : MidRec => z.2.1 t := fun t =>
@@ -236,13 +238,16 @@ theorem measurableSet_trace_closings {J₀ J₁ : Junction} {κ : Shape} (h₀ :
     · have h := measurableSet_closing_meets h₁ (x₀.c t) x₀.D₁ t (α := MidRec) (s := fun _ => 0)
         (D := fun z => z.1.2) (c := fun z => z.2.1 t) measurable_const mD' (mc t) hV
       simpa only [image_dil_zero] using h
-  exact ((hits_const R.trace).inter HY (fun _ => (isCompact_trace R).isClosed)
+  have HA : Hits fun z : MidRec => dilation (Real.exp (a z)) '' R.trace := fun V hV =>
+    measurableSet_dil_set_meets hV ha R.trace
+  exact (HA.inter HY (fun _ => ((isCompact_trace R).image
+    (N17_2Rev.continuous_dilation (Real.exp_pos _))).isClosed)
     (fun z => (isCompact_closings h₀ h₁ x₀ _).isClosed)) _ N17_2Far.isOpen_half
 
-/-- The records at which the point `p` lies on the flank set of the side `t` form a Borel set. -/
+/-- The records at which the point `p z` lies on the flank set of the side `t` form a Borel set. -/
 theorem measurableSet_mem_flankSet {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J₀ κ)
-    (h₁ : FlankBoxes J₁ κ) (x₀ : MidChord) (t : Side) (p : Sph) :
-    MeasurableSet {z : MidRec | p ∈ flankSet J₀ J₁ κ x₀ z t} := by
+    (h₁ : FlankBoxes J₁ κ) (x₀ : MidChord) (t : Side) {p : MidRec → Sph} (hp : Measurable p) :
+    MeasurableSet {z : MidRec | p z ∈ flankSet J₀ J₁ κ x₀ z t} := by
   have mD : Measurable fun z : MidRec => z.1.1 := measurable_fst.comp measurable_fst
   have mD' : Measurable fun z : MidRec => z.1.2 := measurable_snd.comp measurable_fst
   have mc : Measurable fun z : MidRec => z.2.1 t :=
@@ -260,28 +265,33 @@ theorem measurableSet_mem_flankSet {J₀ J₁ : Junction} {κ : Shape} (h₀ : F
   have cF : ∀ z : MidRec, IsClosed (flankSet J₀ J₁ κ x₀ z t) := fun z =>
     (((isCompact_trace _).union (isCompact_closing h₀ _ _ _ _ _)).union
       (isCompact_closing h₁ _ _ _ _ _)).isClosed
-  have m := measurableSet_inter_closed HF (hits_const {p}) cF (fun _ => isClosed_singleton)
-    isClosed_univ
+  have Hp : Hits fun z : MidRec => ({p z} : Set Sph) := fun V hV => by
+    simp only [singleton_inter_nonempty]
+    exact hp hV.measurableSet
+  have m := measurableSet_inter_closed HF Hp cF (fun _ => isClosed_singleton) isClosed_univ
   simpa only [inter_univ, inter_singleton_nonempty] using m
 
-/-- The records which satisfy the clause on the start of `R` form a Borel set: if `R` meets the closings in the half
-plane, its start lies on no flank set. -/
+/-- The records which satisfy the clause on the start of `R` form a Borel set: where the dilated curve meets a
+closing in the half plane, its start lies on no flank set. -/
 theorem measurableSet_start {J₀ J₁ : Junction} {κ : Shape} (h₀ : FlankBoxes J₀ κ)
-    (h₁ : FlankBoxes J₁ κ) (x₀ : MidChord) (R : Curve) :
-    MeasurableSet {z : MidRec | (R.trace ∩ closings J₀ J₁ κ x₀ z ∩ half).Nonempty →
-      ∀ t, R.start ∉ flankSet J₀ J₁ κ x₀ z t} := by
-  have e : {z : MidRec | (R.trace ∩ closings J₀ J₁ κ x₀ z ∩ half).Nonempty →
-        ∀ t, R.start ∉ flankSet J₀ J₁ κ x₀ z t} =
-      {z : MidRec | (R.trace ∩ closings J₀ J₁ κ x₀ z ∩ half).Nonempty}ᶜ ∪
-        ⋂ t, {z : MidRec | R.start ∈ flankSet J₀ J₁ κ x₀ z t}ᶜ := by
+    (h₁ : FlankBoxes J₁ κ) (x₀ : MidChord) (R : Curve) {a : MidRec → ℝ} (ha : Measurable a) :
+    MeasurableSet {z : MidRec |
+      (dilation (Real.exp (a z)) '' R.trace ∩ closings J₀ J₁ κ x₀ z ∩ half).Nonempty →
+        ∀ t, dilation (Real.exp (a z)) R.start ∉ flankSet J₀ J₁ κ x₀ z t} := by
+  have e : {z : MidRec | (dilation (Real.exp (a z)) '' R.trace ∩ closings J₀ J₁ κ x₀ z ∩ half).Nonempty →
+        ∀ t, dilation (Real.exp (a z)) R.start ∉ flankSet J₀ J₁ κ x₀ z t} =
+      {z : MidRec | (dilation (Real.exp (a z)) '' R.trace ∩ closings J₀ J₁ κ x₀ z ∩ half).Nonempty}ᶜ ∪
+        ⋂ t, {z : MidRec | dilation (Real.exp (a z)) R.start ∈ flankSet J₀ J₁ κ x₀ z t}ᶜ := by
     ext z
     simp only [mem_ofPred_eq, mem_union, mem_compl_iff, mem_iInter, imp_iff_not_or]
   have : Countable Side := by
     have : Finite Side := inferInstance
     infer_instance
+  have hp : Measurable fun z : MidRec => dilation (Real.exp (a z)) R.start :=
+    measurable_dil ha measurable_const
   rw [e]
-  exact (measurableSet_trace_closings h₀ h₁ x₀ R).compl.union
-    (.iInter fun t => (measurableSet_mem_flankSet h₀ h₁ x₀ t R.start).compl)
+  exact (measurableSet_trace_closings h₀ h₁ x₀ R ha).compl.union
+    (.iInter fun t => (measurableSet_mem_flankSet h₀ h₁ x₀ t hp).compl)
 
 /-- **`MeasStep`.** -/
 theorem measStep (κ : Shape) : MeasStep κ := by
@@ -430,6 +440,11 @@ theorem measStep (κ : Shape) : MeasStep κ := by
       have h := measurableSet_subset H (hits_const {R.finish}) (fun _ => isClosed_singleton) isOpen_univ
       simpa only [inter_univ] using h
     have negRay : MeasurableSet {z : S | C z ∩ Y z ∩ half ⊆ Zn z} := measurableSet_subset CY HZn.1 HZn.2 ho
+    have onStart : MeasurableSet {z : S | (A z ∩ Y z ∩ half).Nonempty →
+        ∀ t, dilation (Real.exp (J₀.e.sign * (z.1.1.1 + (J₀.box κ).off))) R.start ∉ flankSet J₀ J₁ κ x₀ z.1 t} :=
+      measurable_subtype_coe (measurableSet_start h₀ h₁ x₀ R
+        (a := fun z => J₀.e.sign * (z.1.1 + (J₀.box κ).off))
+        (((measurable_fst.comp measurable_fst).add_const _).const_mul _))
     have e : {z : S | Good J₀ J₁ κ x₀ W R z.1} =
         {_z : S | R.trace ⊆ J₀.e.near (-(5 * J₀.L))} ∩ {_z : S | R.start ∉ half} ∩
         {_z : S | R.finish ∈ vMid (J₀.box κ).F.box} ∩ {z : S | ∀ i, Disjoint (W z.1 i '' withRails) (A z)} ∩
@@ -438,16 +453,18 @@ theorem measStep (κ : Shape) : MeasStep κ := by
         {z : S | C z ∩ (half : Set Sph)ᶜ ⊆ N z} ∩
         {_z : S | R.trace ∩ halfᶜ ⊆ J₀.e.turn '' (realPt '' Iio 0)} ∩ {_z : S | R.Simple} ∩
         {z : S | R.trace ∩ v z ⊆ {R.finish}} ∩ {_z : S | R.trace ∩ halfᶜ ⊆ {R.start}} ∩
-        {z : S | C z ∩ Y z ∩ half ⊆ Zn z} := by
+        {z : S | C z ∩ Y z ∩ half ⊆ Zn z} ∩
+        {z : S | (A z ∩ Y z ∩ half).Nonempty →
+          ∀ t, dilation (Real.exp (J₀.e.sign * (z.1.1.1 + (J₀.box κ).off))) R.start ∉ flankSet J₀ J₁ κ x₀ z.1 t} := by
       ext z
-      exact ⟨fun g => ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨g.near, g.first⟩, g.joinR⟩, g.free⟩, g.offFlanks⟩, g.once⟩, g.onRay⟩, g.cross⟩,
-        g.edge⟩, g.side⟩, g.simple⟩, g.joint⟩, g.bdry⟩, g.negRay⟩,
-        fun ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨a, b⟩, c⟩, d⟩, e⟩, f⟩, g⟩, h⟩, i⟩, j⟩, k⟩, l⟩, m⟩, n⟩ =>
-          ⟨a, b, c, d, e, f, g, h, i, j, k, l, m, n⟩⟩
+      exact ⟨fun g => ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨g.near, g.first⟩, g.joinR⟩, g.free⟩, g.offFlanks⟩, g.once⟩, g.onRay⟩, g.cross⟩,
+        g.edge⟩, g.side⟩, g.simple⟩, g.joint⟩, g.bdry⟩, g.negRay⟩, g.start⟩,
+        fun ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨a, b⟩, c⟩, d⟩, e⟩, f⟩, g⟩, h⟩, i⟩, j⟩, k⟩, l⟩, m⟩, n⟩, o⟩ =>
+          ⟨a, b, c, d, e, f, g, h, i, j, k, l, m, n, o⟩⟩
     rw [e]
-    exact (((((((((((((MeasurableSet.const _).inter (MeasurableSet.const _)).inter (MeasurableSet.const _)).inter
+    exact ((((((((((((((MeasurableSet.const _).inter (MeasurableSet.const _)).inter (MeasurableSet.const _)).inter
       free).inter off).inter once).inter onRay).inter cross).inter edge).inter (MeasurableSet.const _)).inter
-      (MeasurableSet.const _)).inter joint).inter (MeasurableSet.const _)).inter negRay
+      (MeasurableSet.const _)).inter joint).inter (MeasurableSet.const _)).inter negRay).inter onStart
   have e : S ∩ {z | Good J₀ J₁ κ x₀ W R z} = Subtype.val '' {z : S | Good J₀ J₁ κ x₀ W R z.1} := by
     ext z
     constructor
