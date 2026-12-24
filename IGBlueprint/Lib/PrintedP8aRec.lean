@@ -288,7 +288,7 @@ theorem record_unique {A B : Set ℂ} (hAo : IsOpen (uhp \ A)) (hBo : IsOpen (uh
     have h1 : ∀ᶠ y in 𝓝 z, ((K : ℝ) + K') * growth D y < |w y| :=
       (continuousAt_const.mul (hGc.continuousAt (hDo.mem_nhds hz))).eventually_lt
         (hwc.continuousAt (hDo.mem_nhds hz)).abs hlt
-    obtain ⟨W, hW, hWo, hzW⟩ := mem_nhds_iff.1 (Filter.inter_mem h1 (hDo.mem_nhds hz))
+    obtain ⟨W, hW, hWo, hzW⟩ := _root_.mem_nhds_iff.1 (Filter.inter_mem h1 (hDo.mem_nhds hz))
     obtain ⟨i, -, hi⟩ := exists_disc hWo hzW
     have hiD : closedBall (ctr i) (rad i) ⊆ D := fun y hy => (hW (hi hy)).2
     have h2 : ((K : ℝ) + K') * growth D (ctr i) < |w (ctr i)| := (hW (hi (mem_closedBall_self (rad_pos i).le))).1
@@ -326,7 +326,8 @@ theorem record_unique {A B : Set ℂ} (hAo : IsOpen (uhp \ A)) (hBo : IsOpen (uh
       (hVo.isClosed_compl.notMem_iff_infDist_pos hVc).1 (fun h' => h' hz)
     have h2 : infDist z (connectedComponentIn D z₀)ᶜ ≤ infDist z Dᶜ :=
       infDist_le_infDist_of_subset (compl_subset_compl.2 hVD) ⟨0, h0⟩
-    exact add_le_add le_rfl (Real.log_le_log (by positivity) (add_le_add le_rfl (inv_anti₀ h1 h2)))
+    exact add_le_add le_rfl (Real.log_le_log (add_pos_of_pos_of_nonneg one_pos (inv_nonneg.2 infDist_nonneg))
+      (add_le_add le_rfl (inv_anti₀ h1 h2)))
   intro φ hφ
   have hφD : tsupport φ ⊆ D := fun x hx => ⟨φ.tsupport_subset hx, fun h => disjoint_left.1 hφ hx h⟩
   have h1 := hrep φ hφD
