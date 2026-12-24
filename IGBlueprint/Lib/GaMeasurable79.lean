@@ -1,5 +1,6 @@
 import IGBlueprint.S77OrderedData
 import IGBlueprint.Lib.N79_1Standard
+import IGBlueprint.Lib.N79_1StdCut
 import IGBlueprint.S76LimitData
 import IGBlueprint.S29ConesData
 import IGBlueprint.S29BanksData
@@ -251,23 +252,6 @@ def GoodCut (p : PairParameters) (I : AnnularCut) := I.marked ∧ I.separated �
 
 /-! The records of block Q are standard Borel, so no null measurability of "marked" is needed: a property of a
 random cut that holds almost surely holds almost surely for its law (`N79_1Image.ae_map_of_standard`). -/
-
-instance outerObservation_standard : StandardBorelSpace OuterObservation := by
-  have h1 : StandardBorelSpace ((Bool → ℂ) × (Bool → ℂ × ℝ)) := inferInstance
-  have h2 : StandardBorelSpace ((Bool → ℤ) × (Bool → ℂ) × (Bool → ℂ × ℝ)) := inferInstance
-  have h3 : StandardBorelSpace (Marks × (Bool → ℤ) × (Bool → ℂ) × (Bool → ℂ × ℝ)) := inferInstance
-  have h4 : StandardBorelSpace ((Bool → ℝ × ℝ) × Marks × (Bool → ℤ) × (Bool → ℂ) × (Bool → ℂ × ℝ)) :=
-    inferInstance
-  have h5 : StandardBorelSpace
-      (DirectedPair × (Bool → ℝ × ℝ) × Marks × (Bool → ℤ) × (Bool → ℂ) × (Bool → ℂ × ℝ)) := inferInstance
-  exact N79_1Std.standard_of_observed
-    (fun M : OuterObservation => (M.paths,M.receiverEnds,M.jumps,M.offsets,M.seeds,M.spots))
-    (fun x => ⟨x.1,x.2.1,x.2.2.1,x.2.2.2.1,x.2.2.2.2.1,x.2.2.2.2.2⟩) (fun _ => rfl) (fun _ => rfl)
-
-instance annularCut_standard : StandardBorelSpace AnnularCut :=
-  N79_1Std.standard_of_observed
-    (fun I : AnnularCut => (I.outer,I.stub,I.time,I.modulus,I.driver,I.force))
-    (fun x => ⟨x.1,x.2.1,x.2.2.1,x.2.2.2.1,x.2.2.2.2.1,x.2.2.2.2.2⟩) (fun _ => rfl) (fun _ => rfl)
 
 instance planeField_standard : StandardBorelSpace PlaneField := LQGMetric.standardBorelSpace_distOn ⊤
 

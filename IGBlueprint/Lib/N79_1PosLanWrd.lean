@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N79_1PosLanOri
+import IGBlueprint.Lib.N79_1PosLanSta
 import IGBlueprint.Lib.N79_1PosTub
 import IGBlueprint.Lib.N42_1FinCum
 import IGBlueprint.Lib.N7_3FinNext
@@ -66,9 +67,6 @@ theorem pick {w : Word} (hw : w.ordered) (s : Side) (r : ℝ) {N : Set ℝ} (hN 
   have h3 : ((fun z : ℝ => s.sign * z) ⁻¹' N).Countable := hN.preimage_of_injOn fun a _ b _ e => mul_left_cancel₀ (N7_3Fin.sign_ne s) e
   obtain ⟨z, hz, hz'⟩ := (h3.dense_compl ℝ).exists_mem_open isOpen_Ioo (nonempty_Ioo.2 hu)
   exact ⟨z, hz'.1, hz, h2 hz'⟩
-
-theorem start_eq : I.start j = pt (mark I j * Complex.I) := by
-  cases j <;> simp [AnnularCut.start, mark]
 
 theorem cht_of (hI : 0 < I.modulus) (hη : 0 < η) (hT : T.fits p I m η j) : Cht I m j (2 * η) T.chart :=
   ⟨hI, by linarith, by have := hT.1; rwa [start_eq] at this⟩

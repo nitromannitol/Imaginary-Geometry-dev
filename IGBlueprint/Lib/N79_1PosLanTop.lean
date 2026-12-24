@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N79_1PosPts
 import IGBlueprint.Lib.N79_1PosLanLin
+import IGBlueprint.Lib.N79_1PosLanSta
 
 /-!
 # Step 1a of 79.1: `TopStep`
@@ -55,9 +56,6 @@ theorem mid_gap (hI : 0 < I.modulus) (hR : RibbonFits I m η) (x : ℝ) :
   · refine le_of_mul_le_mul_left ?_ hI
     rw [h3]
     nlinarith [mul_le_mul_of_nonneg_left h1.2 h4, mul_le_mul_of_nonneg_left h2.2 hu0]
-
-theorem start_eq : I.start j = pt (mark I j * Complex.I) := by
-  cases j <;> simp [AnnularCut.start, mark]
 
 /-- Every point of the curve is finite, in the closed strip, and near the middle line. -/
 theorem run_near (hI : 0 < I.modulus) (hη : 0 < η) (hA : Lands I m η j A) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
