@@ -307,10 +307,10 @@ node	declaration	title	file	state	external_theorems
 68.3	IGBlueprint.n68_3	Stopped order, projections and reversal below eight	IGBlueprint/S68Order.lean	strict	
 68.4	IGBlueprint.n68_4	Topological noncrossing of the filling	IGBlueprint/S68Order.lean	strict	
 69.1	IGBlueprint.n69_1	Passage through a common interior contact	IGBlueprint/S69Copies.lean	strict	
-69.2	IGBlueprint.n69_2	The finite sequence of slit copies	IGBlueprint/S69Copies.lean	open	
-69.3	IGBlueprint.n69_3	Junction at a genuine landing	IGBlueprint/S69Copies.lean	open	
-69.4	IGBlueprint.n69_4	Seed to slit seam	IGBlueprint/S69Copies.lean	open	
-70.1	IGBlueprint.n70_1	Marked physical walks assembled across copies	IGBlueprint/S70Range.lean	open	
+69.2	IGBlueprint.n69_2	The finite sequence of slit copies	IGBlueprint/S69Copies.lean	strict	
+69.3	IGBlueprint.n69_3	Junction at a genuine landing	IGBlueprint/S69Copies.lean	strict	
+69.4	IGBlueprint.n69_4	Seed to slit seam	IGBlueprint/S69Copies.lean	strict	
+70.1	IGBlueprint.n70_1	Marked physical walks assembled across copies	IGBlueprint/S70Range.lean	strict	
 70.2	IGBlueprint.n70_2	Full proper range below eight	IGBlueprint/S70Range.lean	strict	
 71.1	IGBlueprint.n71_1	Proper and plane duality, filling and reversal	IGBlueprint/S71Summary.lean	strict	
 71.2	IGBlueprint.n71_2	Singularity of the projection clock	IGBlueprint/S71Summary.lean	strict	

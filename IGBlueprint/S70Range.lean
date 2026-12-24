@@ -1,4 +1,5 @@
 import IGBlueprint.S70RangeData
+import IGBlueprint.Lib.N69Top
 import IGBlueprint.Lib.N69_4FinUseEnd
 import IGBlueprint.S42First
 import IGBlueprint.S66Proper
@@ -17,8 +18,8 @@ theorem n70_1 (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
     ∀ᵐ g ∂w.field K, lowerFirstGenuine K w u g →
       ∃ (J : SlitJourney) (W : HitProgram → Curve), J.realized D K w u g W ∧
         (∀ s, J.assemble D K u g W (HitProgram.extreme s) = geometricBanks K w u g s) ∧
-        ∀ p ∈ lowList D, J.assemble D K u g W p = W p := by
-  sorry
+        ∀ p ∈ lowList D, J.assemble D K u g W p = W p :=
+  Lib.N69Top.n70_1 D K w u hK hw hu hD
 
 /-- 70.2. The strict rational letters and their own tests
 are those of the supplied dictionary. -/
