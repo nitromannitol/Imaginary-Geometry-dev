@@ -14,6 +14,7 @@ import IGBlueprint.Lib.N9_5FinField
 import IGBlueprint.Lib.N21_1DiskCovTransport
 import IGBlueprint.Lib.N27_1CapRepresent
 import IGBlueprint.Lib.PrintedP4Domain
+import IGBlueprint.Lib.PrintedP4Commutation
 
 /-!
 # IG IV, Theorem 1.8 in a simply connected domain: the conditional law
@@ -21,8 +22,6 @@ import IGBlueprint.Lib.PrintedP4Domain
 `commutation_domain` derives the statement in a domain from the half-plane statement `CommutationHalfPlane`, which
 is a hypothesis here. The change of chart of the field is `chart_field`. The conditional mean on the domain is the
 change of chart of the mean on the half-plane, and the Green covariance is conformally invariant.
-`linePast`, `rayPast` and `BankedIn` are repeated word for word from the two statement files on the law of
-the union; where those files are in the tree, import them and drop the copies.
 -/
 
 set_option autoImplicit false
@@ -32,132 +31,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped Classical NNReal ENNReal Real
 open SupercriticalConformalCovariance (IsConformalBijection confPushTest)
 open IGBlueprint.Lib.N28_2Fin IGBlueprint.Lib.N28_4Fin IGBlueprint.Lib.N27_3Fin IGBlueprint.Lib.N62_8Fin
-namespace IGBlueprint.PrintedIV
-variable {Ω : Type} [MeasurableSpace Ω]
-/-- The boundary line up to time `t`: the lifetime if it is over by `t` (otherwise `⊤`), and the
-path stopped at `t` and at the lifetime, at rational times. The path after `ζ` is never read. -/
-def linePast (η : Ω → ℝ≥0 → ℂ) (ζ : Ω → ℝ≥0∞) (t : ℝ≥0∞) (ω : Ω) :
-    ℝ≥0∞ × (ℚ≥0 → ℂ) :=
-  (if ζ ω ≤ t then ζ ω else ⊤,
-    fun q => η ω (min (min ((q : ℝ≥0) : ℝ≥0∞) t) (ζ ω)).toNNReal)
-
-/-- The interior line up to ray time `t`: its lifted logarithm at rational times. -/
-def rayPast (z : ℂ) (γ : Ω → Ray) (k θ : ℝ) (t : ℝ) (ω : Ω) : ℚ → ℂ := fun q =>
-  if min (q : ℝ) t ∈ (Passage.ray hWin z (γ ω) k θ).I
-  then Ray.logPath (around hWin z) (γ ω) (min (q : ℝ) t) else 0
-
-/-- `Banked`, asked only of the side charts whose half disk lies in `V`. -/
-def BankedIn (k : ℝ) {U : Window} (h : Fld U) (c : Passage) (V : Set ℂ) (τ : ℝ) : Prop :=
-  ∀ σ r Φ L α ρ, SideChart c σ τ r Φ L α ρ → MapsTo Φ (halfDisk r) V →
-    ∃ r' ∈ Ioc 0 r, ∀ x ∈ Ioo (-r') r', ∀ y ∈ Ioo (-r') r', x < y →
-      boundaryValue (coordField (hCap r') Φ α (chi k) h) (Ioo (-r') r') (bankHeight k c σ L ρ x y)
-
-section Half
-variable {Ω : Type} [MeasurableSpace Ω]
-/-- The closed trace of the boundary line up to `σ`. -/
-def lineSeen (η : Ω → ℝ≥0 → ℂ) (σ : Ω → ℝ≥0∞) (ω : Ω) : Set ℂ :=
-  closure (η ω '' {t : ℝ≥0 | (t : ℝ≥0∞) ≤ σ ω})
-
-/-- The closed trace of the interior line up to ray time `τ`. -/
-def raySeen (z : ℂ) (γ : Ω → Ray) (k θ : ℝ) (τ : Ω → ℝ) (ω : Ω) : Set ℂ :=
-  let A := Passage.ray hWin z (γ ω) k θ
-  closure (A.pos '' (A.I ∩ Iic (τ ω)))
-
-/-- The interior line `γ` from `z` leaves its position at time `s` as the flow line of `h`, read in
-the cap charts at that point: the cap domains lie in `Z` and the line stays off `T` meanwhile. -/
-def tipGerm (z : ℂ) (γ : Ray) (k θ : ℝ) (h : HField) (T Z : Set ℂ) (s : ℝ) : Prop :=
-  let V := around hWin z
-  let p : Seed := .flow k 0 0
-  let e := Ray.atClock V γ s
-  let A := Passage.ray hWin z γ k θ
-  ∀ᶠ j : ℕ in atTop,
-    let R := (1/2 : ℝ)^j
-    let o := e.tipChart p s R
-    let a := e.capField p s R z θ h
-    o.valid ∧ o.unforced ∧ o.calibration p.q p.b p.C = 0 ∧
-    (∀ w ∈ halfDisk (2*R), e.capMap p s R w + z ∈ Z) ∧
-    ∃ t > s, (∀ v ∈ Icc s t, v ∈ A.I ∧ A.pos v ∉ T) ∧
-      let β := (Ray.atClock V γ t).inward s
-      o.time β = (t-s).toNNReal ∧
-      o.cut β = capGraph p.q (o.word, R, ⟨hCap (2*R), a⟩)
-
-/-- `B` stays in `Z` until some time, and from that time runs along the curve `c`. -/
-def joinedBy (B : Passage) (Z : Set ℂ) (c : Curve) : Prop :=
-  ∃ s u : ℝ, s < u ∧ Icc s u ⊆ B.I ∧ (∀ v ∈ B.I, v ≤ s → B.pos v ∈ Z) ∧ B.piece s u = c
-
-/-- The piece of the boundary line between the times `a` and `b`. -/
-def linePiece (η : ℝ≥0 → ℂ) (a b : ℝ≥0) : Curve :=
-  Curve.ofFun fun u => pt (η ((a : ℝ) + ((b : ℝ) - a) * u).toNNReal)
-
-end Half
-
-/-- Theorem 1.8 in the upper half plane, with starts of both kinds. -/
-def CommutationHalfPlane : Prop :=
-  ∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    (k : ℝ) (b : Steps) (h : Ω → HField), flowing k → b.valid →
-    InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes → HasLawOn P h b.law →
-  ∀ (p q : ℕ) (x φ : Fin p → ℝ) (z : Fin q → ℂ) (θ : Fin q → ℝ)
-    (η : Fin p → Ω → ℝ≥0 → ℂ) (ζ : Fin p → Ω → ℝ≥0∞) (γ : Fin q → Ω → Ray),
-    (∀ i, InteractingSLE.IsFlowLine k b.value b.changes (x i) (φ i) P h (η i) (ζ i)) →
-    (∀ i, RaySample (.proper hWin b.mean) (.flow k 0 0) P (z i) (θ i) h (γ i)) →
-    IndependentOver P h (fun ω i => γ i ω) →
-  ∀ (N : ℕ) (ξ : Fin N → Fin p ⊕ Fin q) (σ : Fin N → Ω → ℝ≥0∞) (ρ : Fin N → Ω → ℝ),
-    (∀ j, AEMeasurable (σ j) P ∧ AEMeasurable (ρ j) P) →
-    (∀ j i, ξ j = .inl i → ∀ᵐ ω ∂P, σ j ω ≤ ζ i ω) →
-    (∀ j l, j < l → ξ j = ξ l → ∀ᵐ ω ∂P, σ j ω ≤ σ l ω ∧ ρ j ω ≤ ρ l ω) →
-    let rec₁ : Fin N → Ω → (ℝ≥0∞ × (ℝ≥0∞ × (ℚ≥0 → ℂ))) ⊕ (ℝ × (ℚ → ℂ)) := fun j ω =>
-      Sum.elim (fun i => .inl (σ j ω, linePast (η i) (ζ i) (σ j ω) ω))
-        (fun i => .inr (ρ j ω, rayPast (z i) (γ i) k (θ i) (ρ j ω) ω)) (ξ j)
-    let before : (j : Fin N) → Ω → {l : Fin N // l < j} →
-        (ℝ≥0∞ × (ℝ≥0∞ × (ℚ≥0 → ℂ))) ⊕ (ℝ × (ℚ → ℂ)) := fun _ ω l => rec₁ l.1 ω
-    -- each stop is a stopping time of its line together with the pieces already drawn
-    (∀ j i, ξ j = .inl i → ∀ t : ℝ≥0∞, Known P
-      (observed (fun ω => (before j ω, linePast (η i) (ζ i) t ω))) {ω | σ j ω ≤ t}) →
-    (∀ j i, ξ j = .inr i → ∀ t : ℝ, Known P
-      (observed (fun ω => (before j ω, rayPast (z i) (γ i) k (θ i) t ω))) {ω | ρ j ω ≤ t}) →
-  -- helpers: flow lines from a dense list of points, one family for each angle
-  ∀ (zs : ℕ → ℂ) (C : Fin p ⊕ Fin q → ℕ → Ω → Ray), denseList hWin zs →
-    (∀ l n, RaySample (.proper hWin b.mean) (.flow k 0 0) P (zs n) (Sum.elim φ θ l) h (C l n)) →
-    let record := fun ω j => rec₁ j ω
-    let seen : Fin N → Ω → Set ℂ := fun j ω =>
-      Sum.elim (fun i => lineSeen (η i) (σ j) ω)
-        (fun i => raySeen (z i) (γ i) k (θ i) (ρ j) ω) (ξ j)
-    let rest : Ω → Set ℂ := fun ω => H \ ⋃ j, seen j ω
-    let others : Fin N → Ω → Set ℂ := fun j ω => ⋃ (l) (_ : ξ l ≠ ξ j), seen l ω
-    AEMeasurable record P ∧
-    ∃ M : Ω → HField,
-      (∀ᵐ ω ∂P, HarmonicDist (M ω) (rest ω)) ∧
-      GreenGiven P (readSigma P record) h M rest ∧
-      ∀ᵐ ω ∂P,
-        -- flow line boundary values on every piece, and the given ones on the real line
-        (∀ j i, ξ j = .inr i →
-          let A := Passage.ray hWin (z i) (γ i ω) k (θ i)
-          ∀ u ∈ A.I, u < ρ j ω → BankedIn k (M ω) A (rest ω) u) ∧
-        (∀ j i, ξ j = .inl i →
-          let B := boundaryPassage k (φ i) (completedTrace (η i ω) (ζ i ω))
-          ∀ u ∈ B.I, B.pos u ∈ η i ω '' {t : ℝ≥0 | (t : ℝ≥0∞) < σ j ω} →
-            BankedIn k (M ω) B (rest ω) u) ∧
-        (∀ y : ℝ, (∀ j, (y : ℂ) ∉ seen j ω) → y ∉ b.changes →
-          Tendsto (hvalue (M ω)) (𝓝[rest ω] (y : ℂ)) (𝓝 (b.value y))) ∧
-        -- continuation from the tip at the last stop of a line
-        (∀ j i, ξ j = .inr i → (∀ l, ξ l = ξ j → l ≤ j) →
-          let A := Passage.ray hWin (z i) (γ i ω) k (θ i)
-          ρ j ω ∈ A.I → A.pos (ρ j ω) ∉ others j ω →
-            tipGerm (z i) (γ i ω) k (θ i) (h ω) (others j ω) (rest ω) (ρ j ω) ∧
-            ∀ t, ρ j ω < t → (∀ v ∈ Ioc (ρ j ω) t, v ∈ A.I ∧ A.pos v ∉ others j ω) →
-              ∃ n a c, ρ j ω < a ∧ a < t ∧ t < c ∧ Icc a c ⊆ A.I ∧
-                (∀ v ∈ Icc a c, A.pos v ∉ others j ω) ∧
-                joinedBy (Passage.ray hWin (zs n) (C (ξ j) n ω) k (θ i)) (rest ω)
-                  (A.piece a c)) ∧
-        (∀ j i, ξ j = .inl i → (∀ l, ξ l = ξ j → l ≤ j) →
-          ∀ t : ℝ≥0, σ j ω < t → (t : ℝ≥0∞) < ζ i ω →
-            (∀ v : ℝ≥0, σ j ω < v → v ≤ t → η i ω v ∈ H ∧ η i ω v ∉ others j ω) →
-            ∃ n, ∃ a c : ℝ≥0, σ j ω < a ∧ a < t ∧ t < c ∧ (c : ℝ≥0∞) < ζ i ω ∧
-              (∀ v ∈ Icc a c, η i ω v ∈ H ∧ η i ω v ∉ others j ω) ∧
-              joinedBy (Passage.ray hWin (zs n) (C (ξ j) n ω) k (φ i)) (rest ω)
-                (linePiece (η i ω) a c))
-
-end IGBlueprint.PrintedIV
 namespace IGBlueprint.PrintedIV.Domain
 
 /-- Theorem 1.8 in a simply connected domain, with starts on the boundary and inside. The lines, their

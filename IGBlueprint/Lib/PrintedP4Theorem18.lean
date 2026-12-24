@@ -27,12 +27,13 @@ variable {Ω : Type} [MeasurableSpace Ω]
 /-- **IG IV, Theorem 1.8 for interior starts**: the lines, the field off them, the boundary values,
 resumption and the continuation from a free tip. -/
 theorem commutationInterior : CommutationInterior := by
-  intro n m Ω _ d P r hr he
-  refine ⟨?_, fun hord => ((n30_5 P r hr he).2 hord).1, fun hc hord => free_tip_print P r hr hc hord⟩
+  intro n m Ω _ d P r hr
+  refine ⟨?_, fun hord => ((n30_5 P r hr (escapes_of_legal P r hr)).2 hord).1,
+    fun hc hord => free_tip_print P r hr hc hord⟩
   by_cases hU : d.b.U = ⊤
-  · obtain ⟨M, h1, h2, h3⟩ := complete_lines P r hr he
+  · obtain ⟨M, h1, h2, h3⟩ := complete_lines P r hr
     exact ⟨M, h1, h2, h3, fun h => absurd hU h⟩
-  · obtain ⟨M, h1, h2, h3, h4⟩ := complete_lines_outer P r hr he hU
+  · obtain ⟨M, h1, h2, h3, h4⟩ := complete_lines_outer P r hr hU
     exact ⟨M, h1, h2, h3, fun _ => h4⟩
 
 /-- The case of starts on the real line and inside. -/

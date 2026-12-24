@@ -19,10 +19,12 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real
 open IGBlueprint IGBlueprint.Lib
 
-/-- **A ray lands.** -/
+/-- **A ray lands**, whether its life is bounded or not.  `Landing` follows. -/
 theorem ae_landing {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} (k : ℝ) (hk : flowing k) (b : Steps)
     (hb : b.valid) (h : Ω → HField) (hlaw : HasLawOn P h b.law) (z : ℂ) (hz : z ∈ H) (θ : ℝ) (γ : Ω → Ray)
-    (hγ : RaySample (.proper hWin b.mean) (.flow k 0 0) P z θ h γ) : ∀ᵐ ω ∂P, Landing (γ ω) z := by
+    (hγ : RaySample (.proper hWin b.mean) (.flow k 0 0) P z θ h γ) :
+    ∀ᵐ ω ∂P, (∃ w : ℝ, Tendsto (rpos (γ ω) z) (late (life (γ ω) z)) (𝓝 (w : ℂ))) ∨
+      Tendsto (rpos (γ ω) z) (late (life (γ ω) z)) (Bornology.cobounded ℂ) := by
   obtain ⟨hv, hcl, -, -⟩ := n43_2 k θ b z hk hb hz
   obtain ⟨g1, g2, g3, -⟩ := N43_1Fin.half_greenian
   have hm : properMean hWin b.mean := ⟨g1, g2, g3, (N42_1WordField.steps_mean_spec hb).1⟩
@@ -30,7 +32,6 @@ theorem ae_landing {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} (k : ℝ) (
   have hcl' : ∀ᵐ ω ∂P, Ray.closedAt hWin z (halfRay k θ b z (h ω)) (halfPath k θ b z (h ω)) :=
     ae_of_ae_map hlaw.1 (by rw [hlaw.2]; exact hcl)
   filter_upwards [heq, hcl'] with ω h1 h2
-  intro _
   have h3 := N25_6Fin.tendsto_of_lands h2.2.1
   rw [← h1] at h3
   have h4 := h2.2.2.2

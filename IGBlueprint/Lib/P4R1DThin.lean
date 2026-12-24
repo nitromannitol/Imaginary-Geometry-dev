@@ -151,7 +151,8 @@ theorem ae_ray_dim [IsProbabilityMeasure P] {k θ : ℝ} (hk : flowing k) {b : S
   have hthin := N28_4Fin.ae_thin_sample (v := z + 1) hp hq hfit hγ (by simp)
   have hfine := N28_2Fin.ae_fine N22_1Fin.n22_1_of N23_1Fin.n23_1 hp hq hfit hγ
   obtain ⟨hz, -, hs⟩ := hγ
-  have hs' : HasLawOn P (fun ω => (γ ω, moveField (around hWin z) z (θ * (Seed.flow k 0 0).σ) (h ω)))
+  have hs' : HasLawOn P
+      (fun ω => (γ ω, moveField (around hWin z) z (θ * (Seed.flow k 0 0).σ) (h ω)))
       (maximal (Seed.flow k 0 0) (around hWin z)
         fun w => b.mean (w + z) + θ * (Seed.flow k 0 0).σ) := by
     have h1 := (ite_eq_right hHt ▸ hs : HasLawOn P _ _)
@@ -191,13 +192,14 @@ end Lines
 
 /-! ### The conditional mean -/
 
-/-- **The mean of a Green law is locally `H^{-1/8}`.** -/
-theorem ae_negSob_mean {Ω : Type} {G mΩ : MeasurableSpace Ω} {P : Measure Ω}
+/-- The free field behind a Green law: a measurable version of `h`, and `M` its conditional mean. -/
+theorem exists_gff_mean {Ω : Type} {G mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {b : Steps} (hb : b.valid) {h : Ω → HField}
-    (hlaw : HasLawOn P h b.law) (hG : G ≤ mΩ) {M : Ω → HField}
+    (hlaw : HasLawOn P h b.law) {M : Ω → HField}
     {A : Ω → Set ℂ} (hM : GreenGiven P G h M A)
     (hA : ∀ᵐ ω ∂P, IsOpen (A ω) ∧ A ω ⊆ QuantumZipper.H) :
-    ∀ᵐ ω ∂P, N4_7.NegSob (1 / 8) (M ω) := by
+    ∃ h' : Ω → HField, GFF P h' b.mean ∧
+      ∀ φ : HTest, (fun ω => M ω φ) =ᵐ[P] condExp G P (fun ω => h' ω φ) := by
   have hmean := (N25_6Fin.mean_spec hb).1
   have hcont : ContinuousOn b.mean (points hWin) := fun w hw =>
     (hmean w hw).1.continuousAt.continuousWithinAt
@@ -209,22 +211,31 @@ theorem ae_negSob_mean {Ω : Type} {G mΩ : MeasurableSpace Ω} {P : Measure Ω}
   have hJ : P.map h' = b.law := by rw [← Measure.map_congr he]; exact hlaw.2
   have hgff : GFF P h' b.mean := by
     refine (N25_2.gff_iff hml).2 ⟨inferInstance, hm', ?_⟩
-    have hlawZ : LQGMetric.IsZeroBoundaryGFF hWin (fun T : HField => T - regular hWin b.mean) b.law :=
+    have hlawZ : LQGMetric.IsZeroBoundaryGFF hWin
+        (fun T : HField => T - regular hWin b.mean) b.law :=
       N25_2.isZeroBoundaryGFF_gffLaw N7_1F.hWin_adm hml
     refine InteractingSLE.WangWu.isZeroBoundaryGFF_of_map_eq hlawZ
       ((N25_2.measurable_sub_fld _).comp hm') ?_
     rw [← hJ, Measure.map_map (N25_2.measurable_sub_fld _) hm']
     rfl
+  refine ⟨h', hgff, fun φ => ?_⟩
+  have hae : (fun ω => h ω φ) =ᵐ[P] fun ω => h' ω φ := he.mono fun ω e => by dsimp only; rw [e]
+  have hint : Integrable (fun ω => h ω φ) P :=
+    (N26_1Fin.gff_integrable hgff φ).congr hae.symm
+  exact (N4_5M.condExp_of_greenGiven hM hA φ hint).symm.trans (condExp_congr_ae hae)
+
+/-- **The mean of a Green law is locally `H^{-1/8}`.** -/
+theorem ae_negSob_mean {Ω : Type} {G mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {b : Steps} (hb : b.valid) {h : Ω → HField}
+    (hlaw : HasLawOn P h b.law) (hG : G ≤ mΩ) {M : Ω → HField}
+    {A : Ω → Set ℂ} (hM : GreenGiven P G h M A)
+    (hA : ∀ᵐ ω ∂P, IsOpen (A ω) ∧ A ω ⊆ QuantumZipper.H) :
+    ∀ᵐ ω ∂P, N4_7.NegSob (1 / 8) (M ω) := by
+  obtain ⟨h', hgff, hcond⟩ := exists_gff_mean hb hlaw hM hA
   obtain ⟨ζ, hζ⟩ := N4_7Reg.exists_cutoffs hWin
-  have hcond : ∀ φ : HTest, (fun ω => M ω φ) =ᵐ[P] condExp G P (fun ω => h' ω φ) := by
-    intro φ
-    have hae : (fun ω => h ω φ) =ᵐ[P] fun ω => h' ω φ := he.mono fun ω e => by dsimp only; rw [e]
-    have hint : Integrable (fun ω => h ω φ) P :=
-      (N26_1Fin.gff_integrable hgff φ).congr hae.symm
-    exact (N4_5M.condExp_of_greenGiven hM hA φ hint).symm.trans (condExp_congr_ae hae)
   have hreg : ∀ᵐ ω ∂P, ∀ n, InteractingSLE.Sobolev.negSobolevSq (1 / 8) (M ω) (ζ n) < ⊤ :=
-    ae_all_iff.2 fun n => N30_2AmbientMean.condMean_regular hgff N7_1F.hWin_adm hmean hG hcond
-      (by norm_num) (by norm_num) (ζ n)
+    ae_all_iff.2 fun n => N30_2AmbientMean.condMean_regular hgff N7_1F.hWin_adm
+      (N25_6Fin.mean_spec hb).1 hG hcond (by norm_num) (by norm_num) (ζ n)
   filter_upwards [hreg] with ω hω
   exact N4_7Reg.negSob_of_cutoffs (by norm_num) hζ hω
 

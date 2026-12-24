@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.PrintedP4CoverDefs
 import IGBlueprint.Lib.N29_12Fin
 import IGBlueprint.Arrivals
 import IGBlueprint.Boundary
@@ -531,21 +532,6 @@ theorem rays_no_separate {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsPr
       obtain ⟨Y, ⟨⟨hz, hw⟩, -, c2⟩, hf⟩ := hc c hne hin
       exact ⟨Y, hw, hz, c2, hf⟩) h01' h01 ht1 hs1 heq.symm hT hlt
     exact ⟨S, hS, h1, h2.symm⟩
-
-/-- Every visit of a boundary line to the domain is joined by a ray from the dense list, which follows
-the line.  This is used as a premise. -/
-def CoverShared : Prop :=
-  ∀ (k x θ : ℝ) (b : Steps) (z : ℕ → ℂ), flowing k → b.valid → (b.word k x θ).ready →
-    denseList hWin z →
-    ∀ᵐ h ∂b.law, let a := sampleStage (k, b.word k x θ, IGBlueprint.Lib.N27_3.startField k x θ h)
-      ∀ r u v : ℝ≥0, r < u → u < v → (v : ℝ≥0∞) < a.life →
-      a.η '' Icc r v ⊆ H → ∀ O ∈ 𝓝 (a.η r + (x : ℂ)),
-      ∃ i, ∃ s ∈ Ioo r u, ∃ clk : ℝ → ℝ, ∃ t₁ t₂ : ℝ, t₁ < t₂ ∧
-        Iic t₂ ⊆ (Passage.ray hWin (z i) (halfRay k θ b (z i) h) k θ).I ∧
-        (∀ t ≤ t₁, (Passage.ray hWin (z i) (halfRay k θ b (z i) h) k θ).pos t ∈ O) ∧
-        StrictMonoOn clk (Icc t₁ t₂) ∧ ContinuousOn clk (Icc t₁ t₂) ∧ clk t₁ = s ∧ clk t₂ = v ∧
-        ∀ t ∈ Icc t₁ t₂, (Passage.ray hWin (z i) (halfRay k θ b (z i) h) k θ).pos t
-          = a.η (clk t).toNNReal + (x : ℂ)
 
 /-- What is used of one interior ray. -/
 private structure Good (A : Passage) : Prop where

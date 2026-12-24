@@ -27,7 +27,7 @@ lines, any finite list of stops in an adapted order. -/
 starts and how it goes on up to its first contact, also when other lines are drawn completely. -/
 def CommutationInterior : Prop :=
   ∀ (n m : ℕ) (Ω : Type) [MeasurableSpace Ω] (d : Survey n) (P : Measure Ω)
-    (r : SurveyRun d m Ω), r.legal P → r.escapes P →
+    (r : SurveyRun d m Ω), r.legal P →
     (∃ M, r.marked P M ∧ r.prescriptions P M ∧ r.mixture P M ∧
       (d.b.U ≠ ⊤ → ∀ᵐ x ∂P.restrict r.positive, ∀ χ : ℂ → ℝ, smooth χ → HasCompactSupport χ →
         Disjoint (tsupport χ) (closure (Schedule.union d.b.U d.z (r.γ x) (r.s x))) →
