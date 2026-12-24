@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N11_4GateNear
+import IGBlueprint.Lib.N11_4CompletionArc
 import IGBlueprint.Lib.N11_4TrimAltParts
 import IGBlueprint.Lib.N11_4SideMatch
 
@@ -147,14 +147,13 @@ def TrimSideAt (J₀ J₁ : Junction) (κ : Shape) (r₀ : Side → ℝ) (Φ : M
     ∀ r, rg < r → r ∉ F → 0 < u r ∧
       (p r = x.d.f (realPt (s.sign * u r)) ∧ p r ∉ x.P.trace ∧ p r ∉ movedCross J₀ κ z ∧
           (p r ∈ (⋃ t, (x.c t).trace) → p r ∈ farWin J₁ z ∨ p r ∈ ⋃ t, (z.2.1 t).trace) ∨
-        p r ∈ farWin J₁ z ∧ x.d.f (realPt (s.sign * u r)) ∈ farWin J₁ z ∨
-        p r ∈ nearWin J₀ κ z ∧ p r ∉ farWin J₁ z ∧
-          (p r ∈ movedCross J₀ κ z → p r ∈ ⋃ t, (z.2.1 t).trace) ∧ x.d.w.cum s (u r) = r₀ s)
+        p r ∈ farWin J₁ z ∧ x.d.f (realPt (s.sign * u r)) ∈ farWin J₁ z)
 
 /-- **The sides of the alternative chord.**  Open. -/
 def TrimAltSidesStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
-    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → ∀ s, TrimSideAt J₀ J₁ κ r₀ Φ x s
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → CompletionArc J₀ J₁ κ R x →
+      ∀ s, TrimSideAt J₀ J₁ κ r₀ Φ x s
 
 /-- One side of the word. -/
 theorem exists_marks_side {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side → ℝ} {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ}
@@ -217,7 +216,7 @@ theorem exists_marks_side {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side 
       cases s <;> simpa [Side.sign] using hu0
     have habs : |s.sign * u r| = u r := by
       cases s <;> simp [Side.sign, abs_of_pos hu0]
-    rcases hcase with ⟨he, hP, hm, hflank⟩ | ⟨hp, hd⟩ | ⟨a, c, b, e⟩
+    rcases hcase with ⟨he, hP, hm, hflank⟩ | ⟨hp, hd⟩
     · unfold farG
       split_ifs with hfw hnw
       · exact (read₁ _ hu0 (he ▸ hfw)).symm
@@ -246,7 +245,6 @@ theorem exists_marks_side {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side 
     · unfold farG
       rw [if_pos hp]
       exact (read₁ _ hu0 hd).symm
-    · rw [gn r a c b, e]
   obtain ⟨m, F', hlen, h00, hm⟩ := exists_marks_transport (x.d.w.atSide s) (farG J₀ J₁ κ ρ r₀ r₁ Φ z s) u (r₀ s) rc rg F hc hcg
     g0 g1 (fun r hr hF => (g2 r hr hF).trans (cum_eq_within _ _ _)) hu
   refine ⟨m, F', ?_, h00, hm, fun r hr => ?_⟩
@@ -273,13 +271,13 @@ theorem exists_marks_side {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side 
 /-- **The weights are a word**, given the sides. -/
 theorem trimAltWordStep_of_sides {κ : Shape} (h : TrimAltSidesStep κ) : MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
     J₀.LabelRoom κ → ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
-      ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x →
+      ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → CompletionArc J₀ J₁ κ R x →
         TrimWordAt J₀ J₁ κ ρ r₀ r₁ N B Φ (trim J₀ J₁ κ x) := by
   intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hroom
   refine ⟨N₀ + 2, |r₀ .left| + |r₀ .right| + |B₀| + 1, by positivity, ?_⟩
-  intro phys W x₀ R Φ setup x ok hs hg
+  intro phys W x₀ R Φ setup x ok hs hg arc
   have each := fun s => exists_marks_side (r₁ := r₁) (ρ := ρ) hE.ok₁ ok s
-    (h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hroom phys W x₀ R Φ setup x ok hs hg s)
+    (h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hroom phys W x₀ R Φ setup x ok hs hg arc s)
   choose m F hlen h00 hm hbd using each
   set w : Word := ⟨m .left, m .right⟩ with hw
   have hside : ∀ s, w.atSide s = m s := fun s => by cases s <;> rfl

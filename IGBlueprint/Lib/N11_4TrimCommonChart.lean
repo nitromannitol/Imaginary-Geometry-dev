@@ -66,7 +66,8 @@ def CommonChartAt (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Ke
 /-- **The chart of the first part and its stretches.**  Not proved here. -/
 def TrimCommonChartStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
-    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → ∀ s, CommonChartAt J₀ J₁ κ phys Φ x s
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → CompletionArc J₀ J₁ κ R x →
+      ∀ s, CommonChartAt J₀ J₁ κ phys Φ x s
 
 /-! ### The three parts of `CommonChartAt` -/
 
@@ -93,7 +94,8 @@ def NearSideAt (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key �
       (p r ∈ movedCross J₀ κ z → p r ∈ ⋃ t, (z.2.1 t).trace)) ∧
     (∀ r, rc ≤ r → r ≤ rg → p r ∈ nearWin J₀ κ z) ∧
     (∀ r, rc < r → r < rg → r ∉ F → p r ∉ closure (capPart J₀ J₁ κ phys x)) ∧
-    ∀ᶠ r in 𝓝[>] rg, p r ∈ closure (capPart J₀ J₁ κ phys x)
+    (∀ᶠ r in 𝓝[>] rg, p r ∈ closure (capPart J₀ J₁ κ phys x)) ∧
+    ∀ᶠ r in 𝓝[>] rg, ∀ᶠ w in 𝓝[half] (realPt (s.sign * r)), midF J₁ κ Φ z w ∈ capPart J₀ J₁ κ phys x
 
 /-- **(C)** The common stretch, seen through `c`, and the far end. -/
 def FarSideAt (J₀ J₁ : Junction) (κ : Shape) (Φ : MidRec → SphereMap) (x : MidChord) (s : Side) (c : SphereMap) (rg re U : ℝ)
@@ -114,7 +116,8 @@ def TrimFirstChartStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r
 
 def TrimNearSideStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
-    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → ∀ s, ∃ rc rg F, NearSideAt J₀ J₁ κ phys Φ x s rc rg F
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → CompletionArc J₀ J₁ κ R x →
+      ∀ s, ∃ rc rg F, NearSideAt J₀ J₁ κ phys Φ x s rc rg F
 
 def TrimFarSideStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
@@ -124,9 +127,9 @@ def TrimFarSideStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁
 /-- The chart of the first part and its stretches from its three parts. -/
 theorem trimCommonChart_of_parts {κ : Shape} (hA : TrimFirstChartStep κ) (hB : TrimNearSideStep κ) (hC : TrimFarSideStep κ) :
     TrimCommonChartStep κ := by
-  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs hg s
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs hg arc s
   obtain ⟨c, V, first⟩ := hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs s
-  obtain ⟨rc, rg, F, near⟩ := hB J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs hg s
+  obtain ⟨rc, rg, F, near⟩ := hB J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs hg arc s
   obtain ⟨re, U, F', far⟩ :=
     hC J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs s c V first rc rg F near
   obtain ⟨hc, -, ha, Vh, fV, a0, d0, ref⟩ := first
@@ -234,8 +237,8 @@ theorem side_order {F : ℂ → ℂ} (hc : ContinuousOn F H) (hi : InjOn F H) (h
 
 /-- **The sides from the chart of the first part.** -/
 theorem trimAltSides_of_commonChart {κ : Shape} (h : TrimCommonChartStep κ) : TrimAltSidesStep κ := by
-  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok half' hg s
-  have H1 := h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok half' hg s
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok half' hg arc s
+  have H1 := h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok half' hg arc s
   obtain ⟨c, V, rc, rg, re, U, F, hcV, haV, Vh, fV, rc0, rcg, rge, hstart, hcross, hnear, hnw, hcom, hfar, U0, hU, ha0, hd0,
     t', y', w', t'0, y'0, w'0, ha', hd'⟩ := H1
   classical
@@ -303,6 +306,6 @@ theorem trimAltSides_of_commonChart {κ : Shape} (h : TrimCommonChartStep κ) : 
       rw [e]; exact (hG _ _ hq.2.2.2.1).2.trans (hK _ _ hq.2.2.2.2).2.symm
     · have e : u r = U := far r (not_lt.2 b.le)
       rw [e]
-      exact ⟨U0, Or.inr (Or.inl ⟨hfar r b fF, hU⟩)⟩
+      exact ⟨U0, Or.inr ⟨hfar r b fF, hU⟩⟩
 
 end IGBlueprint.Lib.N11_4
