@@ -239,9 +239,8 @@ theorem farG_const_at_rail (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows �
       midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ nearWin J₀ κ (trim J₀ J₁ κ x) ∧
       midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∉ farWin J₁ (trim J₀ J₁ κ x) ∧
       (midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ movedCross J₀ κ (trim J₀ J₁ κ x) →
-        midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ ⋃ t, ((trim J₀ J₁ κ x).2.1 t).trace) ∧
-      midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈
-        J₀.e.near (x.height₀ J₀ κ - 10 * J₀.L))
+        midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ ⋃ t, ((trim J₀ J₁ κ x).2.1 t).trace))
+    (hmid : ∀ r, rc ≤ r → r ≤ rg → midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ nearWin J₀ κ (trim J₀ J₁ κ x))
     (hu : MonotoneOn u (Ioi rg \ ↑F))
     (hfar : ∀ r, rg < r → r ∉ F → 0 < u r ∧
       (midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) = x.d.f (realPt (s.sign * u r)) ∧
@@ -251,14 +250,7 @@ theorem farG_const_at_rail (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows �
             midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ farWin J₁ (trim J₀ J₁ κ x) ∨
             midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ ⋃ t, ((trim J₀ J₁ κ x).2.1 t).trace) ∨
         midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ farWin J₁ (trim J₀ J₁ κ x) ∧
-          x.d.f (realPt (s.sign * u r)) ∈ farWin J₁ (trim J₀ J₁ κ x) ∨
-        midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ nearWin J₀ κ (trim J₀ J₁ κ x) ∧
-          midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∉ farWin J₁ (trim J₀ J₁ κ x) ∧
-          (midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ movedCross J₀ κ (trim J₀ J₁ κ x) →
-            midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ ⋃ t, ((trim J₀ J₁ κ x).2.1 t).trace) ∧
-          x.d.w.cum s (u r) = r₀ s ∧
-          midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈
-            J₀.e.near (x.height₀ J₀ κ - 10 * J₀.L)))
+          x.d.f (realPt (s.sign * u r)) ∈ farWin J₁ (trim J₀ J₁ κ x)))
     (hstart : midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * rc)) =
       dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) (x.cross J₀ κ).start)
     {t₁ : ℝ} (ht₁ : 0 < t₁) (hpq : midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * t₁)) = q) :
@@ -449,7 +441,7 @@ theorem farG_const_at_rail (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows �
     by_cases hfw : p r ∈ FW
     · exact gfar r hfw
     obtain ⟨hu0, hcase⟩ := hfar r h2 hF
-    rcases hcase with ⟨he, hP, hm, hflank⟩ | ⟨hp', -⟩ | ⟨a, -⟩
+    rcases hcase with ⟨he, hP, hm, hflank⟩ | ⟨hp', -⟩
     · rw [gpath r _ hu0 he hfw hP hm hflank]
       obtain ⟨hsv, habs⟩ := ray _ hu0
       have h3 := ok.readings₁ s _ hsv (by
@@ -459,7 +451,6 @@ theorem farG_const_at_rail (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows �
         exact h1)
       rwa [habs] at h3
     · exact absurd hp' hfw
-    · exact absurd h1 (disj _ a)
   have notFW : ∀ᶠ r in 𝓝 t₁, p r ∉ FW :=
     (mem_ev _ isClosed_closure.isOpen_compl hCq).mono fun r hr k => hr (subset_closure k)
   by_cases hNq : q ∈ NW
@@ -476,12 +467,11 @@ theorem farG_const_at_rail (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows �
       filter_upwards [lt_mem_nhds hgt, mem_ev NW NWo hNq, notFW] with r h1 h2 h3 hF
       rw [Finset.mem_insert, not_or] at hF
       rcases lt_or_gt_of_ne hF.1 with h4 | h4
-      · exact gn r h2 h3 (hnear r h1 h4 hF.2).2.2.1
+      · exact gn r h2 h3 (hnear r h1 h4 hF.2).2.2
       obtain ⟨-, hcase⟩ := hfar r h4 hF.2
-      rcases hcase with ⟨-, -, hm, -⟩ | ⟨hp', -⟩ | ⟨-, -, b, -⟩
+      rcases hcase with ⟨-, -, hm, -⟩ | ⟨hp', -⟩
       · exact gn r h2 h3 fun k => absurd k hm
       · exact absurd hp' h3
-      · exact gn r h2 h3 b
   -- outside the near window: a point of a flank, off the path
   have hPq : q ∉ x.P.trace := fun k => hNq (PNW k)
   have hcrossq : q ∉ movedCross J₀ κ z := fun k => hNq (crossNW k)
@@ -498,30 +488,18 @@ theorem farG_const_at_rail (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows �
       exact (hcross r (le_of_lt hr.1.1) (lt_trans hr.2 hlt) hr.1.2).1
     have := neBot_Ioo_sdiff F ht₁
     exact crossc.mem_of_tendsto (pt1.mono_left nhdsWithin_le_nhds) h1
-  have N10q : q ∉ closure N10 := fun k => hNq (N10W k)
-  have notN10 : ∀ᶠ r in 𝓝 t₁, p r ∉ N10 :=
-    (mem_ev _ isClosed_closure.isOpen_compl N10q).mono fun r hr k => hr (subset_closure k)
-  rcases lt_trichotomy t₁ rg with hlt | heq | hgt
-  · refine ⟨r₀ s, F, ?_⟩
-    filter_upwards [lt_mem_nhds hrc, gt_mem_nhds hlt] with r h1 h2 hF
-    obtain ⟨a, c, b, -⟩ := hnear r h1 h2 hF
-    exact gn r a c b
-  · refine absurd ?_ N10q
-    have h1 : ∀ᶠ r in 𝓝[(Ioi rc \ ↑F) ∩ Iio t₁] t₁, p r ∈ N10 := by
-      filter_upwards [self_mem_nhdsWithin] with r hr
-      exact (hnear r hr.1.1 (heq ▸ hr.2) hr.1.2).2.2.2
-    have := neBot_Ioo_sdiff F hrc
-    exact mem_closure_of_tendsto (pt1.mono_left nhdsWithin_le_nhds) h1
+  have hgt : rg < t₁ := by
+    by_contra hle
+    exact hNq (hpq ▸ hmid t₁ hrc.le (not_lt.1 hle))
   -- beyond: the chart shows points of the path's chord on both sides
   set S : Set ℝ := Ioi rg \ ↑F with hS
   have path : ∀ᶠ r in 𝓝 t₁, r ∈ S → 0 < u r ∧ p r = x.d.f (realPt (s.sign * u r)) ∧
       farG J₀ J₁ κ ρ r₀ r₁ Φ z s r = x.d.w.cum s (u r) := by
-    filter_upwards [notFW, notN10] with r h1 h2 hr
+    filter_upwards [notFW] with r h1 hr
     obtain ⟨hu0, hcase⟩ := hfar r hr.1 hr.2
-    rcases hcase with ⟨he, hP, hm, hflank⟩ | ⟨hp', -⟩ | ⟨-, -, -, -, hn10⟩
+    rcases hcase with ⟨he, hP, hm, hflank⟩ | ⟨hp', -⟩
     · exact ⟨hu0, he, gpath r _ hu0 he h1 hP hm hflank⟩
     · exact absurd hp' h1
-    · exact absurd hn10 h2
   -- the weight near a limit radius at which the chart shows `q`
   have lim : ∀ (T : Set ℝ) (v : ℝ), T ⊆ S → NeBot (𝓝[T] t₁) → Tendsto u (𝓝[T] t₁) (𝓝 v) → 0 < v →
       ∀ᶠ r in 𝓝[T] t₁, x.d.w.cum s (u r) = ρ s q := by
@@ -636,11 +614,11 @@ theorem trimRegion_clear (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ)
   have hmk : m ∈ (farAlt J₀ J₁ κ ρ r₀ r₁ N Φ (trim J₀ J₁ κ x)).w.marks :=
     (Set.mem_insert_iff.1 hm).resolve_left hm0
   refine rail_ne_mark hword (fun s t₁ ht₁ hpq => ?_) hm0 hmk
-  obtain ⟨rc, rg, u, F, hc, hcg, hstart, hcross, hnear, hu, hfar⟩ := side s
+  obtain ⟨rc, rg, u, F, hc, hcg, hstart, hcross, hnear, hmid, hu, hfar⟩ := side s
   exact farG_const_at_rail E hκ₀ h ok hs s (g.rails i w hw)
     (Set.disjoint_left.1 (hd.free i) (mem_image_of_mem _ hw.1))
     (fun v hv => ((g.clear i).off w hw).2.2 v (Set.mem_insert_iff.2 hv))
-    hc hcg hcross hnear hu hfar hstart ht₁ hpq
+    hc hcg hcross hnear hmid hu hfar hstart ht₁ hpq
 
 end
 
