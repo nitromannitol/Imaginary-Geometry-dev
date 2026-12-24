@@ -506,7 +506,7 @@ theorem finish_redraw : Finish .redraw := by
   have kne : (k : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 kpos.ne'
   have upw : ∀ w : ℂ, up J₀ .redraw x (pt w) = pt ((k : ℂ) * w) := fun _ => rfl
   have upc : Continuous (up J₀ .redraw x) := N17_2Rev.continuous_dilation (Real.exp_pos _)
-  have upi : Function.Injective (up J₀ .redraw x) := dil_injective _
+  have upi : Function.Injective (up J₀ .redraw x) := dil_exp_injective _
   have im_of : ∀ w : ℂ, up J₀ .redraw x (pt w) ∈ half → 0 < w.im := by
     intro w h
     rw [upw] at h

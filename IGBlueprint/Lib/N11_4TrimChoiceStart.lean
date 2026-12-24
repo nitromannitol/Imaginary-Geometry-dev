@@ -43,7 +43,7 @@ theorem dil_exp_zero (z : Sph) : dilation (Real.exp 0) z = z := by
     change ((((1 : ℝ) : ℂ) * w : ℂ) : Sph) = (w : Sph)
     rw [Complex.ofReal_one, one_mul]
 
-theorem dil_injective (a : ℝ) : Function.Injective (dilation (Real.exp a)) := by
+theorem dil_exp_injective (a : ℝ) : Function.Injective (dilation (Real.exp a)) := by
   refine Function.LeftInverse.injective (g := dilation (Real.exp (-a))) fun z => ?_
   rw [dil_add, neg_add_cancel, dil_exp_zero]
 
@@ -145,13 +145,13 @@ theorem arm_off (hJ : J₀.OK) (b : Bridge J₀ .redraw x) (s : Side) {w : Sph} 
     rfl
   rintro ((⟨y, ⟨ζ, hζ, rfl⟩, e⟩ | ⟨y, hy, e⟩) | h)
   · have m := (convex_roomStart.segment_subset b.start (b.face s).1) hζ
-    have ee := dil_injective _ e
+    have ee := dil_exp_injective _ e
     have := hB.2.1 (roomStart_frame m) hz.1 ee
     have h1 := m.1
     rw [this, hz.2.1] at h1
     linarith
   · rw [eu] at e
-    have ee := dil_injective _ e
+    have ee := dil_exp_injective _ e
     refine disjoint_left.1 (b.offMid s) hy (ee ▸ ⟨_, ?_, rfl⟩)
     exact hw
   · obtain ⟨P, hP, y, ⟨ζ, hζ, rfl⟩, e⟩ := mem_iUnion₂.1 h
@@ -168,7 +168,7 @@ theorem arm_off (hJ : J₀.OK) (b : Bridge J₀ .redraw x) (s : Side) {w : Sph} 
     have apart := (hJ.models.apart J₀.i J₀.h J₀.j J₀.a J₀.b hJ.fits s hwall).1
     have e' : dilation (Real.exp (J₀.e.sign * (J₀.edgePiece s).off)) ((J₀.edgePiece s).X.B.F ζ)
         = dilation (Real.exp (J₀.e.sign * (J₀.box .redraw).off)) ((J₀.box .redraw).X.B.F z) := by
-      apply dil_injective (J₀.e.sign * x.D₀)
+      apply dil_exp_injective (J₀.e.sign * x.D₀)
       rw [dil_add, ← mul_add]
       exact e
     have za : (J₀.box .redraw).X.B.F z ∈ (J₀.box .redraw).X.B.area := ⟨z, hz.1, rfl⟩
@@ -276,7 +276,7 @@ theorem start_join (St : Setting J₀ J₁ .redraw r₀ r₁ ρ N₀ B₀ phys W
     rwa [mul_zero, dil_exp_zero]
   set U := up J₀ .redraw x with hU
   have Uc : Continuous U := N17_2Rev.continuous_dilation (Real.exp_pos _)
-  have Ui : Function.Injective U := dil_injective _
+  have Ui : Function.Injective U := dil_exp_injective _
   have halfU : ∀ z ∈ B.area, U z ∈ half := by
     intro z hz
     obtain ⟨y, hy, rfl⟩ := bB.2.2 hz
