@@ -55,7 +55,8 @@ theorem offGraph_joint (b : Background) (p : Seed) (u : ℂ) (v : ℝ)
   heights b p u v hp hk hb h₀ hu
 
 /-- **The stopped line from `0` is a local set.** `H` is the stopped line with the logarithm of its tip,
-`K` the set of its points and `A` the rest of the domain. -/
+`K` the set of its points and `A` the rest of the domain. The range `θ ∈ [0, r/χ)` is that of the printed
+theorem; it is not used in a proper domain. -/
 theorem zero_stopped_split (b : Background) (p : Seed) (θ : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (hU : b.U ≠ ⊤)
     (h₀ : 0 ∈ points b.U) (hθ : θ ∈ Ico 0 (p.r / p.σ))
