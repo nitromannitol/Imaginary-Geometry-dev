@@ -93,15 +93,15 @@ other points have no complete proof here.
     [`PrintedP8bStay`](IGBlueprint/Lib/PrintedP8bStay.lean)).
   - Two lines started at the same interior point.
   - A line of the field with a singularity in the domain, started on the boundary.
-- **1.8.** That the continuation of a stopped line is, as one curve up to its next hit, the flow line of the conditional
-  field; proved is this near the tip, and piece by piece along flow lines from a dense set of points. Lines started on
-  the boundary: reduced to `UnionMeanKnown`
-  ([`PrintedP4Parts`](IGBlueprint/Lib/PrintedP4Parts.lean)), which says that the stopped lines determine the mean of the
-  field given them. (The theorem `PrintedIV.theorem_1_8_of` has three more premises; they are proved, as
-  `union_values_many`, `union_follows_ray_many` and `union_follows_line_many_of`.) Several lines with starts on the
-  boundary, stopped on their whole length. In a proper domain, complete lines given the paths alone. Stops in any order:
-  proved is the case of lines stopped one after another. That the mean of the field given the lines has no harmonic part
-  beyond its boundary values.
+- **1.8.** That the continuation of a stopped line is, as one curve up to its next hit, the flow line of the
+  conditional field; proved is this near the tip, and piece by piece along flow lines from a dense set of points. Not
+  covered near the tip: a tip which lies on another line and also on the past of its own line. Lines started on the
+  boundary: reduced to `UnionMeanKnown` ([`PrintedP4Parts`](IGBlueprint/Lib/PrintedP4Parts.lean)), which says that the
+  stopped lines determine the mean of the field given them. (The theorem `PrintedIV.theorem_1_8_of` has three more
+  premises; they are proved, as `union_values_many`, `union_follows_ray_many` and `union_follows_line_many_of`.)
+  Several lines with starts on the boundary, stopped on their whole length. In a proper domain, complete lines given
+  the paths alone. Stops in any order: proved is the case of lines stopped one after another. That the mean of the
+  field given the lines has no harmonic part beyond its boundary values.
 - **1.9.** Two lines from the boundary with an angle gap of π or more. The field with a singularity inside the domain and
   a line started on the boundary.
 - **1.10, κ = 2.** The domains and boundary values which are not in the list below.
