@@ -160,6 +160,7 @@ theorem moment_away (hne : (U : Set ℂ).Nonempty) (hU : ZBAdmissible U) (hm : L
     rw [e, sub_sub_cancel]
   exact ge_of_tendsto' hlim hle
 
+set_option maxHeartbeats 400000 in
 /-- **One cutoff.** Where `U ∩ B` is unobserved, the cut of `M - m` is an element of the energy space. -/
 theorem ae_cut_rep (hne : (U : Set ℂ).Nonempty) (hU : ZBAdmissible U) (hm : Harmonic (points U) m)
     (hh : HasLawOn P h (gffLaw U m)) (hG : G ≤ mΩ) (hC : ∀ x, C x ≤ U)
