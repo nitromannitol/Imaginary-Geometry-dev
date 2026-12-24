@@ -296,6 +296,7 @@ import IGBlueprint.Lib.PrintedP4Join
 import IGBlueprint.Lib.PrintedP4K5Line
 import IGBlueprint.Lib.PrintedP4K5Rule
 import IGBlueprint.Lib.PrintedP4LawDomain
+import IGBlueprint.Lib.PrintedP4LawDomainNarrow
 import IGBlueprint.Lib.PrintedP4NarrowGap
 import IGBlueprint.Lib.PrintedP4NoiseVar
 import IGBlueprint.Lib.PrintedP4Records
