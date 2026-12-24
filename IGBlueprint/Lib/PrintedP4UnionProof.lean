@@ -3,8 +3,7 @@ import IGBlueprint.Lib.PrintedP4UnionMany
 /-!
 # The law of the union of a boundary flow line and an interior flow line: proof
 
-`union_law_joint_proof` has the hypotheses and the conclusion of `union_law_joint` in
-`PrintedP4UnionLaw`. It is the case of two lines and two stops of `union_law_many`: the two records
+`union_law_joint_proof` is the law of the union given the record and the mean. It is the case of two lines and two stops of `union_law_many`: the two records
 are measurable functions of each other, so they carry the same information.
 -/
 
@@ -35,7 +34,7 @@ private theorem readSigma_comp_le {X Y : Type} [MeasurableSpace X] [MeasurableSp
     readSigma P (fun ω => g (F ω)) ≤ readSigma P F :=
   MeasurableSpace.generateFrom_mono fun _ hA => ⟨hA.1, known_comp hg hA.2⟩
 
-/-- The two-stop case of `union_law_many`, in the words of `union_law_joint`. The stop `a` is the
+/-- The two-stop case of `union_law_many`, for one boundary line and one interior line. The stop `a` is the
 stop of the boundary line, the stop `c` that of the interior line. -/
 private theorem union_joint_of_many (P : Measure Ω) [IsProbabilityMeasure P]
     (k x φ θ : ℝ) (z : ℂ) (hk : flowing k) (b : Steps) (hb : b.valid)
@@ -145,7 +144,7 @@ private theorem union_joint_of_many (P : Measure Ω) [IsProbabilityMeasure P]
       at hgreen
 
 /-- **The law of the union given the record and the mean**, with the hypotheses and the conclusion
-of `union_law_joint`. -/
+of the two-line statement. -/
 theorem union_law_joint_proof (P : Measure Ω) [IsProbabilityMeasure P]
     (k x φ θ : ℝ) (z : ℂ) (hk : flowing k) (b : Steps) (hb : b.valid)
     (h : Ω → HField) (hh : InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes)

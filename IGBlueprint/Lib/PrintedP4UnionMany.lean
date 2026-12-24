@@ -9,14 +9,14 @@ import InteractingSLE.Spec.Supplement.GW4CLocTime
 /-!
 # The law of the union of several flow lines stopped one after another
 
-Statement only. `p` boundary flow lines and `q` interior flow lines of one field `h` in the upper
+`p` boundary flow lines and `q` interior flow lines of one field `h` in the upper
 half plane. Stop number `j` belongs to the line `ξ j`: its time is `σ j` if that is a boundary line
 (capacity time) and `ρ j` if it is an interior line (ray time). Each stop is a stopping time of the
 past of its own line together with the pieces drawn by the earlier stops. A line may be stopped any
 number of times. Given all the pieces and the mean, `h` is a zero boundary GFF off the union of the
 traces plus a mean which is harmonic there.
 
-The case `p = q = 1` with one stop for each line is `union_law_joint`.
+The case `p = q = 1` with one stop for each line is `union_law_joint_proof` in `PrintedP4UnionProof`.
 
 Proof. For an open `W` with compact closure in the half plane, an induction over the stops reads all
 the pieces, and the event that no trace meets the closure of `W`, from the field off `W`. Exhausting

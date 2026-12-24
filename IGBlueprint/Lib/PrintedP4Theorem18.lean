@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.PrintedP4Parts
+import IGBlueprint.Lib.PrintedP4UnionFreeManyAll
 import IGBlueprint.Lib.PrintedP7Outer
 import IGBlueprint.Lib.N6_3Line
 
@@ -6,7 +7,8 @@ import IGBlueprint.Lib.N6_3Line
 # IG IV, Theorem 1.8, from the statements about the lines
 
 `commutationInterior` is the case of interior starts, proved. `theorem_1_8_of` gives both cases,
-the second from the statements of `PrintedP4Parts` and only under `BoundaryNarrow`: for two or more
+the second from four statements of `PrintedP4Parts` (the law of the union and the free tip are proved
+and used) and only under `BoundaryNarrow`: for two or more
 boundary lines the gap of the angles is less than π for every pair. Nothing is claimed here for
 wider gaps; `CommutationHalfPlane` as typed, for all angles, is not proved.
 -/
@@ -109,10 +111,11 @@ theorem commutationHalfPlane_of (hLaw : UnionLawMany) (hMean : UnionMeanKnown)
   exact ⟨hv.1, hv.2.1, hv.2.2, h1, h2⟩
 
 /-- **IG IV, Theorem 1.8**: interior starts are proved; the case of starts on the real line and
-inside, with narrow gaps between boundary lines, follows from the statements of `PrintedP4Parts`. -/
-theorem theorem_1_8_of (hLaw : UnionLawMany) (hMean : UnionMeanKnown) (hVal : UnionValuesMany)
-    (hTip : UnionTipGermMany) (hRay : UnionRunRayMany) (hLine : UnionRunLineMany) :
+inside, with narrow gaps between boundary lines, follows from the four statements taken as hypotheses. -/
+theorem theorem_1_8_of (hMean : UnionMeanKnown) (hVal : UnionValuesMany)
+    (hRay : UnionRunRayMany) (hLine : UnionRunLineMany) :
     CommutationInterior ∧ CommutationHalfPlaneNarrow :=
-  ⟨commutationInterior, commutationHalfPlane_of hLaw hMean hVal hTip hRay hLine⟩
+  ⟨commutationInterior,
+    commutationHalfPlane_of @union_law_many hMean hVal @union_free_tip_germ_many hRay hLine⟩
 
 end IGBlueprint.PrintedIV
