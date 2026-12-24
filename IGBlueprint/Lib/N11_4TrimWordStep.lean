@@ -140,20 +140,20 @@ def TrimSideAt (J₀ J₁ : Junction) (κ : Shape) (r₀ : Side → ℝ) (Φ : M
     (∀ r, 0 ≤ r → r < rc → r ∉ F →
       p r ∈ movedCross J₀ κ z ∧ p r ∈ nearWin J₀ κ z ∧ p r ∉ farWin J₁ z ∧ p r ∉ ⋃ t, (z.2.1 t).trace) ∧
     (∀ r, rc < r → r < rg → r ∉ F → p r ∈ nearWin J₀ κ z ∧ p r ∉ farWin J₁ z ∧
-      (p r ∈ movedCross J₀ κ z → p r ∈ ⋃ t, (z.2.1 t).trace) ∧ p r ∈ J₀.e.near (z.1.1 + (J₀.box κ).off - 10 * J₀.L)) ∧
+      (p r ∈ movedCross J₀ κ z → p r ∈ ⋃ t, (z.2.1 t).trace)) ∧
+    (∀ r, rc ≤ r → r ≤ rg → p r ∈ nearWin J₀ κ z) ∧
     MonotoneOn u (Ioi rg \ ↑F) ∧
     ∀ r, rg < r → r ∉ F → 0 < u r ∧
       (p r = x.d.f (realPt (s.sign * u r)) ∧ p r ∉ x.P.trace ∧ p r ∉ movedCross J₀ κ z ∧
           (p r ∈ (⋃ t, (x.c t).trace) → p r ∈ farWin J₁ z ∨ p r ∈ ⋃ t, (z.2.1 t).trace) ∨
         p r ∈ farWin J₁ z ∧ x.d.f (realPt (s.sign * u r)) ∈ farWin J₁ z ∨
         p r ∈ nearWin J₀ κ z ∧ p r ∉ farWin J₁ z ∧
-          (p r ∈ movedCross J₀ κ z → p r ∈ ⋃ t, (z.2.1 t).trace) ∧ x.d.w.cum s (u r) = r₀ s ∧
-          p r ∈ J₀.e.near (z.1.1 + (J₀.box κ).off - 10 * J₀.L))
+          (p r ∈ movedCross J₀ κ z → p r ∈ ⋃ t, (z.2.1 t).trace) ∧ x.d.w.cum s (u r) = r₀ s)
 
 /-- **The sides of the alternative chord.**  Open. -/
 def TrimAltSidesStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
-    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ s, TrimSideAt J₀ J₁ κ r₀ Φ x s
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x → ∀ s, TrimSideAt J₀ J₁ κ r₀ Φ x s
 
 /-- One side of the word. -/
 theorem exists_marks_side {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side → ℝ} {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ}
@@ -163,7 +163,7 @@ theorem exists_marks_side {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side 
       (∀ r, 0 ≤ r → r ∉ F → farG J₀ J₁ κ ρ r₀ r₁ Φ (trim J₀ J₁ κ x) s r = within m r) ∧
       ∀ r, 0 ≤ r → |within m r| ≤ |r₀ s| + |B₀| := by
   classical
-  obtain ⟨rc, rg, u, F, hc, hcg, -, hcross, hnear, hu, hfar⟩ := h
+  obtain ⟨rc, rg, u, F, hc, hcg, -, hcross, hnear, -, hu, hfar⟩ := h
   set z := trim J₀ J₁ κ x with hz
   -- the far window lies in the window in which the far end is read
   have hoff : (J₁.box κ).off ≤ 8 * J₁.L := by
@@ -206,7 +206,7 @@ theorem exists_marks_side {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side 
     · exact if_pos hm
   have g1 : ∀ r, rc < r → r < rg → r ∉ F → farG J₀ J₁ κ ρ r₀ r₁ Φ z s r = r₀ s := by
     intro r hr hlt hF
-    obtain ⟨a, c, b, -⟩ := hnear r hr hlt hF
+    obtain ⟨a, c, b⟩ := hnear r hr hlt hF
     exact gn r a c b
   have g2 : ∀ r, rg < r → r ∉ F → farG J₀ J₁ κ ρ r₀ r₁ Φ z s r = x.d.w.cum s (u r) := by
     intro r hr hF
@@ -216,7 +216,7 @@ theorem exists_marks_side {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side 
       cases s <;> simpa [Side.sign] using hu0
     have habs : |s.sign * u r| = u r := by
       cases s <;> simp [Side.sign, abs_of_pos hu0]
-    rcases hcase with ⟨he, hP, hm, hflank⟩ | ⟨hp, hd⟩ | ⟨a, c, b, e, -⟩
+    rcases hcase with ⟨he, hP, hm, hflank⟩ | ⟨hp, hd⟩ | ⟨a, c, b, e⟩
     · unfold farG
       split_ifs with hfw hnw
       · exact (read₁ _ hu0 (he ▸ hfw)).symm
@@ -272,12 +272,13 @@ theorem exists_marks_side {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side 
 /-- **The weights are a word**, given the sides. -/
 theorem trimAltWordStep_of_sides {κ : Shape} (h : TrimAltSidesStep κ) : MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
     J₀.LabelRoom κ → ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
-      ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimWordAt J₀ J₁ κ ρ r₀ r₁ N B Φ (trim J₀ J₁ κ x) := by
+      ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GateNear J₀ J₁ κ phys x →
+        TrimWordAt J₀ J₁ κ ρ r₀ r₁ N B Φ (trim J₀ J₁ κ x) := by
   intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hroom
   refine ⟨N₀ + 2, |r₀ .left| + |r₀ .right| + |B₀| + 1, by positivity, ?_⟩
-  intro phys W x₀ R Φ setup x ok hs
+  intro phys W x₀ R Φ setup x ok hs hg
   have each := fun s => exists_marks_side (r₁ := r₁) (ρ := ρ) hE.ok₁ ok s
-    (h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hroom phys W x₀ R Φ setup x ok hs s)
+    (h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hroom phys W x₀ R Φ setup x ok hs hg s)
   choose m F hlen h00 hm hbd using each
   set w : Word := ⟨m .left, m .right⟩ with hw
   have hside : ∀ s, w.atSide s = m s := fun s => by cases s <;> rfl

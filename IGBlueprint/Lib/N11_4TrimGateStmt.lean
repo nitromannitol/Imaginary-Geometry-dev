@@ -51,8 +51,6 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
   pathOnly : closure (firstPart J₀ J₁ κ phys x) ∩ x.P.trace ⊆
     dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (x.cross J₀ κ).trace
   away : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails) (window J₁ x.D₁)
-  /-- and they sit at the first end, at most one length before the crossed box: the near stretch of the alternative chord ends at them -/
-  low : ∀ i, phys (x.key J₀ J₁ κ) i '' withRails ⊆ J₀.e.near (x.height₀ J₀ κ - J₀.L)
   /-- the gates are between the two hulls, and beyond the middle of `v` -/
   offHull : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails)
     (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' vMid (J₀.box κ).F.box ∪
@@ -65,6 +63,13 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
   far₀ : ∀ᶠ w in 𝓝[half] pole, x.d.f w ∈
     connectedComponentIn (x.d.region \ ⋃ i, phys (x.key J₀ J₁ κ) i '' transverse)
       (basePt J₀ J₁ κ phys x)
+
+/-- The gates stay within the levels `14L` of the first end, and they meet each flank only before its first visit of the level `20L`.  A hypothesis
+beside `TrimGateAt`, on the same gates: the near stretch of the alternative chord needs it. -/
+structure GateNear (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (x : MidChord) : Prop where
+  low : ∀ i, phys (x.key J₀ J₁ κ) i '' withRails ⊆ J₀.e.near (x.D₀ - 14 * J₀.L)
+  early : ∀ i t, phys (x.key J₀ J₁ κ) i '' withRails ∩ (x.c t).trace ⊆
+    dilation (Real.exp (J₀.e.sign * J₀.deep x.D₀)) '' (J₀.nearArc (J₀.deep x.D₀) (x.c t)).trace
 
 /-- **The gates**: a Borel picture of the trimmed record with uniform bounds.
 
