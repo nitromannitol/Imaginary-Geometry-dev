@@ -478,9 +478,39 @@ theorem other_far (E : MidChord.Ends J₀ J₁) (a₀ : J₀.allows κ) (a₁ : 
     have b1 := o1.1.2
     linarith
 
+/-- A point of the real line on the side away from a ray is not in its closure. -/
+theorem not_closure_ray {t : Side} {x : ℝ} (hx : t.sign * x < 0) : pt (x : ℂ) ∉ closure t.physicalRay := by
+  intro h
+  have o : IsOpen (pt '' {w : ℂ | t.sign * w.re < 0}) := OnePoint.isOpenEmbedding_coe.isOpenMap _
+    (isOpen_lt (continuous_const.mul Complex.continuous_re) continuous_const)
+  have dj : Disjoint (pt '' {w : ℂ | t.sign * w.re < 0}) t.physicalRay := by
+    rw [disjoint_left]
+    rintro _ ⟨w, hw, rfl⟩ ⟨y, hy, k⟩
+    have e : (y : ℂ) = w := OnePoint.coe_injective k
+    rw [mem_setOf_eq, ← e, Complex.ofReal_re] at hw
+    exact lt_asymm hw hy
+  exact (dj.closure_right o).notMem_of_mem_left ⟨x, by simpa using hx, rfl⟩ h
+
+/-- A point of the negative side of the launch is not in the closure of the ray of the other side. -/
+theorem start_off (e : End) {t t' : Side} (ne : t ≠ t') (ht' : e.turn '' t'.physicalRay = realPt '' Iio 0)
+    {p : Sph} (hp : p ∈ e.turn '' (realPt '' Iio 0)) (a : ℝ) :
+    dilation (Real.exp a) p ∉ closure t.physicalRay := by
+  rw [← ht'] at hp
+  obtain ⟨_, ⟨b, hb, rfl⟩, rfl⟩ := hp
+  obtain ⟨y, hy, rfl⟩ := hb
+  rw [turn_turn_end]
+  have sg : t.sign * y < 0 := by
+    change 0 < t'.sign * y at hy
+    cases t <;> cases t' <;> simp [Side.sign] at ne hy ⊢ <;> linarith
+  show pt (((Real.exp a : ℝ) : ℂ) * (y : ℂ)) ∉ closure t.physicalRay
+  rw [← Complex.ofReal_mul]
+  refine not_closure_ray ?_
+  rw [mul_left_comm]
+  exact mul_neg_of_pos_of_neg (Real.exp_pos a) sg
+
 theorem trim_move (E : MidChord.Ends J₀ J₁) (a₀ : J₀.allows κ) (a₁ : J₁.allows κ) {x y : MidChord}
     (okx : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀) (oky : y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀) (hx : HalfFlanks x) (hy : HalfFlanks y)
-    (T : Twin J₀ J₁ κ x y) (t : Side) {q : Sph} (qh : q ∈ half)
+    (T : Twin J₀ J₁ κ x y) (t : Side) {q : Sph} (wall : J₀.flank κ t = none → q ∉ closure t.physicalRay)
     (qn : q ∈ J₀.e.near (x.height₀ J₀ κ - 5 * J₀.L)) (hq : q ∈ ((trim J₀ J₁ κ x).2.1 t).trace) :
     q ∈ ((trim J₀ J₁ κ y).2.1 t).trace := by
   have pos := E.ok₀.pos
@@ -492,11 +522,7 @@ theorem trim_move (E : MidChord.Ends J₀ J₁) (a₀ : J₀.allows κ) (a₁ : 
     rw [hP] at h
     have mem : q ∈ closure t.physicalRay :=
       h ⟨trim_sub E a₀ a₁ okx hx t hq, near_mono J₀.e (by linarith) qn⟩
-    have dj : Disjoint half (t.physicalRay) := by
-      rw [disjoint_left]
-      rintro z hz ⟨u, -, rfl⟩
-      exact N15_6P.realPt_not_half u hz
-    exact (dj.closure_right N17_2Far.isOpen_half).notMem_of_mem_left qh mem
+    exact wall hP mem
   | some P =>
     have o2 := ((o0.2.2 t P hP).1).2
     have b0 := o0.1.1
@@ -553,7 +579,9 @@ theorem keyStep (κ : Shape) : KeyStep κ := by
   have hc : compl J₀ κ R z' = compl J₀ κ R z := by
     unfold compl
     rw [z1, z2]
-  have cl : closings J₀ J₁ κ x₀ z' = closings J₀ J₁ κ x₀ z := by
+  have clt : ∀ t, closing J₀ κ (x₀.c t) x₀.D₀ z'.1.1 t (z'.2.1 t) ∪
+        closing J₁ κ (x₀.c t) x₀.D₁ z'.1.2 t (z'.2.1 t) =
+      closing J₀ κ (x₀.c t) x₀.D₀ z.1.1 t (z.2.1 t) ∪ closing J₁ κ (x₀.c t) x₀.D₁ z.1.2 t (z.2.1 t) := by
     have one : ∀ (J : Junction) (D₀ D : ℝ) (t : Side),
         (∀ P, J.flank κ t = some P → cutPoint J.e (z'.2.1 t) = cutPoint J.e (z.2.1 t)) →
         closing J κ (x₀.c t) D₀ D t (z'.2.1 t) = closing J κ (x₀.c t) D₀ D t (z.2.1 t) := by
@@ -564,9 +592,8 @@ theorem keyStep (κ : Shape) : KeyStep κ := by
       | some P =>
         simp only
         rw [h P hP]
-    unfold closings
+    intro t
     rw [z1]
-    refine iUnion_congr fun t => ?_
     have px := cutPoint_trim E a₀ a₁ okx hx t
     have py := cutPoint_trim E a₀ a₁ oky hy t
     rw [one J₀ _ _ t fun P hP => ?_, one J₁ _ _ t fun P hP => ?_]
@@ -574,6 +601,9 @@ theorem keyStep (κ : Shape) : KeyStep κ := by
       exact (cut_eq E.ok₁ a₁ hP (flankAt₁ okx hx t) (T.D₁ ▸ flankAt₁ oky hy t) (T.near₁ t)).symm
     · rw [hz, hz', py.1, px.1, ← T.D₀]
       exact (cut_eq E.ok₀ a₀ hP (flankAt₀ okx hx t) (T.D₀ ▸ flankAt₀ oky hy t) (T.near₀ t)).symm
+  have cl : closings J₀ J₁ κ x₀ z' = closings J₀ J₁ κ x₀ z := by
+    unfold closings
+    exact iUnion_congr clt
   have rays : closingRays J₀ κ x₀ z' = closingRays J₀ κ x₀ z := by
     unfold closingRays
     rw [z1]
@@ -586,7 +616,7 @@ theorem keyStep (κ : Shape) : KeyStep κ := by
     rw [z1]
   have cn := compl_near (z := z) E.ok₀ a₀ G.near
   have hD : z.1.1 + (J₀.box κ).off = x.height₀ J₀ κ := rfl
-  refine ⟨G.near, G.first, G.joinR, ?_, ?_, ?_, ?_, ?_, ?_, G.side, G.simple, ?_, G.bdry, ?_⟩
+  refine ⟨G.near, G.first, G.joinR, ?_, ?_, ?_, ?_, ?_, ?_, G.side, G.simple, ?_, G.bdry, ?_, ?_⟩
   · intro i
     have ex : EqOn (W z i) (phys (x.key J₀ J₁ κ) i) withRails := (St.gates x okx hx).same i
     have ey : EqOn (W z' i) (phys (y.key J₀ J₁ κ) i) withRails := (St.gates y oky hy).same i
@@ -603,7 +633,12 @@ theorem keyStep (κ : Shape) : KeyStep κ := by
       rw [hD] at this
       unfold MidChord.height₀ at this ⊢
       rwa [← T.D₀]
-    have m := trim_move E a₀ a₁ oky okx hy hx T.symm t qh qn qt
+    have dj : Disjoint half (t.physicalRay) := by
+      rw [disjoint_left]
+      rintro v hv ⟨u, -, rfl⟩
+      exact N15_6P.realPt_not_half u hv
+    have m := trim_move E a₀ a₁ oky okx hy hx T.symm t
+      (fun _ => (dj.closure_right N17_2Far.isOpen_half).notMem_of_mem_left qh) qn qt
     exact disjoint_left.1 G.offFlanks ⟨qc, qh⟩ (mem_iUnion.2 ⟨t, m⟩)
   · rw [hc, cl]
     exact G.once
@@ -617,6 +652,45 @@ theorem keyStep (κ : Shape) : KeyStep κ := by
     exact G.joint
   · rw [hc, cl, negs]
     exact G.negRay
+  · intro ne t mem
+    rw [z1, cl] at ne
+    set q := dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) R.start with hq
+    have s0 : R.start ∈ R.trace := ⟨0, ⟨le_rfl, zero_le_one⟩, rfl⟩
+    have wall : J₀.flank κ t = none → q ∉ closure t.physicalRay := by
+      intro hn
+      obtain ⟨w, hw⟩ : (compl J₀ κ R z ∩ closings J₀ J₁ κ x₀ z ∩ half).Nonempty :=
+        ne.mono (inter_subset_inter_left _ (inter_subset_inter_left _ (image_mono subset_union_left)))
+      have k := G.negRay hw
+      simp only [mem_iUnion] at k
+      obtain ⟨t', ht', P, hP, -⟩ := k
+      have tt : t ≠ t' := by
+        rintro rfl
+        rw [hn] at hP
+        cases hP
+      exact start_off J₀.e tt ht' (G.side ⟨s0, G.first⟩) _
+    have qn : q ∈ J₀.e.near (y.height₀ J₀ κ - 5 * J₀.L) := by
+      have := cn (show q ∈ compl J₀ κ R z from mem_image_of_mem _ (Or.inl s0))
+      rw [hD] at this
+      unfold MidChord.height₀ at this ⊢
+      rwa [← T.D₀]
+    refine G.start ne t ?_
+    rw [← hq]
+    replace mem : q ∈ flankSet J₀ J₁ κ x₀ z' t := by
+      rw [hq, ← show z'.1.1 = z.1.1 by rw [z1]]
+      exact mem
+    unfold flankSet at mem ⊢
+    rcases mem with (m | m) | m
+    · exact Or.inl (Or.inl (trim_move E a₀ a₁ oky okx hy hx T.symm t wall qn m))
+    · have k : q ∈ closing J₀ κ (x₀.c t) x₀.D₀ z.1.1 t (z.2.1 t) ∪
+          closing J₁ κ (x₀.c t) x₀.D₁ z.1.2 t (z.2.1 t) := by
+        rw [← clt t]
+        exact Or.inl m
+      exact k.elim (fun k => Or.inl (Or.inr k)) Or.inr
+    · have k : q ∈ closing J₀ κ (x₀.c t) x₀.D₀ z.1.1 t (z.2.1 t) ∪
+          closing J₁ κ (x₀.c t) x₀.D₁ z.1.2 t (z.2.1 t) := by
+        rw [← clt t]
+        exact Or.inr m
+      exact k.elim (fun k => Or.inl (Or.inr k)) Or.inr
 
 end Choice
 
