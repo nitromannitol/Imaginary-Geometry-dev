@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N79_1SndJExtends
 import IGBlueprint.Lib.N79_1ConTurning
-import IGBlueprint.Lib.N79_1ConReflect
+import IGBlueprint.Lib.N79_1EdgeReflect
 
 /-!
 # The disk chart of the grown cut in the old strip (79.1), at the old edge

@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N79_1SndJExtends
 import IGBlueprint.Lib.N79_1ConTurn
 import IGBlueprint.Lib.N79_1ConEdge
-import IGBlueprint.Lib.N79_1ConReflect
+import IGBlueprint.Lib.N79_1EdgeReflect
 import IGBlueprint.Lib.N79_1ConLaunch
 
 /-! # The strip map of `J` near the force mark, as a real chart of the half plane

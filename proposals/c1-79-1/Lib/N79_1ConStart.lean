@@ -2,7 +2,7 @@ import IGBlueprint.Lib.N79_1SndJExtends
 import IGBlueprint.Lib.N79_1ConTurn
 import IGBlueprint.Lib.N79_1ConEdge
 import IGBlueprint.Lib.N79_1ConTog
-import IGBlueprint.Lib.N79_1ConReflect
+import IGBlueprint.Lib.N79_1EdgeReflect
 import IGBlueprint.Lib.N79_1ConLaunch
 import IGBlueprint.S04Local
 import IGBlueprint.Lib.N79_1Transfer
