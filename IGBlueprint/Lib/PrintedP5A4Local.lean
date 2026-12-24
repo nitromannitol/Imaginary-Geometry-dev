@@ -75,7 +75,7 @@ end Agree
 /-! ### The stopped curve of a plane ray -/
 
 /-- The plane ray from `z`, run to the clock `o` or to its exit from the disk with radius `ρ`, moved to `z`. -/
-def rayCut (q : ℚ × ℚ) (ρ : ℚ) (z : ℂ) (o : Option ℝ) (e : PlaneRay) : Curve :=
+def seedCut (q : ℚ × ℚ) (ρ : ℚ) (z : ℂ) (o : Option ℝ) (e : PlaneRay) : Curve :=
   (e.prefixTo (seedStop q ρ z o e)).map (translate z)
 
 section Cut
@@ -113,28 +113,28 @@ theorem seed_closed (h : N28_4Fin.Nice e) (hz : z ∈ Metric.ball (ratC q) (ρ :
   rw [closure_Iio] at h2
   exact fun s hs => h2 hs
 
-theorem rayCut_trace (h : N28_4Fin.Nice e) :
-    (rayCut q ρ z o e).finiteTrace = (fun w => w + z) '' e.trace (seedStop q ρ z o e) := by
-  unfold rayCut
+theorem seedCut_trace (h : N28_4Fin.Nice e) :
+    (seedCut q ρ z o e).finiteTrace = (fun w => w + z) '' e.trace (seedStop q ρ z o e) := by
+  unfold seedCut
   rw [N30_1RayPrefix.finiteTrace_prefixTo_map ((h.full.can.2 _).1)]
   unfold PlaneRay.trace
   rw [image_insert_eq, image_image, zero_add]
 
 /-- The stopped curve is compact and connected, lies in the closed disk, contains the start and another point. -/
-theorem rayCut_facts (h : N28_4Fin.Nice e) (hz : z ∈ Metric.ball (ratC q) (ρ : ℝ)) :
-    IsCompact (rayCut q ρ z o e).finiteTrace ∧ IsConnected (rayCut q ρ z o e).finiteTrace ∧
-      (rayCut q ρ z o e).finiteTrace ⊆ Metric.closedBall (ratC q) (ρ : ℝ) ∧ z ∈ (rayCut q ρ z o e).finiteTrace ∧
-      ∃ x ∈ (rayCut q ρ z o e).finiteTrace, ∃ y ∈ (rayCut q ρ z o e).finiteTrace, y ≠ x := by
+theorem seedCut_facts (h : N28_4Fin.Nice e) (hz : z ∈ Metric.ball (ratC q) (ρ : ℝ)) :
+    IsCompact (seedCut q ρ z o e).finiteTrace ∧ IsConnected (seedCut q ρ z o e).finiteTrace ∧
+      (seedCut q ρ z o e).finiteTrace ⊆ Metric.closedBall (ratC q) (ρ : ℝ) ∧ z ∈ (seedCut q ρ z o e).finiteTrace ∧
+      ∃ x ∈ (seedCut q ρ z o e).finiteTrace, ∃ y ∈ (seedCut q ρ z o e).finiteTrace, y ≠ x := by
   have hc : Continuous fun w : ℂ => w + z := continuous_id.add continuous_const
-  have hzt : z ∈ (rayCut q ρ z o e).finiteTrace := by
-    rw [rayCut_trace h]
+  have hzt : z ∈ (seedCut q ρ z o e).finiteTrace := by
+    rw [seedCut_trace h]
     exact ⟨0, mem_insert _ _, zero_add z⟩
   refine ⟨?_, ?_, ?_, hzt, ?_⟩
-  · rw [rayCut_trace h]
+  · rw [seedCut_trace h]
     exact (N26_3Fin.compact_trace h.full.st _).image hc
-  · rw [rayCut_trace h]
+  · rw [seedCut_trace h]
     exact (connected_trace (N22_1Fin.Starts.tendsto h.full.st) h.cont _).image _ hc.continuousOn
-  · rw [rayCut_trace h]
+  · rw [seedCut_trace h]
     rintro _ ⟨w, hw | ⟨s, hs, rfl⟩, rfl⟩
     · rw [hw]
       show (0 : ℂ) + z ∈ _
@@ -158,7 +158,7 @@ theorem rayCut_facts (h : N28_4Fin.Nice e) (hz : z ∈ Metric.ball (ratC q) (ρ 
       linarith
     obtain ⟨s, hs, hs0⟩ := hne
     refine ⟨z, hzt, e.η s + z, ?_, fun h' => hs0 (add_right_cancel (h'.trans (zero_add z).symm))⟩
-    rw [rayCut_trace h]
+    rw [seedCut_trace h]
     exact ⟨e.η s, Or.inr ⟨s, hs, rfl⟩, rfl⟩
 
 theorem seedStop_agree (h : N28_4Fin.Nice e) (h' : N28_4Fin.Nice e') (hz : z ∈ Metric.ball (ratC q) (ρ : ℝ))
@@ -201,16 +201,16 @@ variable {k : ℝ} {F : WPField (sd k).r → PlaneRay} {θ : ℝ} {z : ℂ} {hk 
 
 /-- Two good fields which agree on a window which contains the stopped curve of the first have the same stopped
 curve. -/
-theorem rayCut_agree (h : Rd hk hG F θ z g) (h' : Rd hk hG F θ z g') (hz : z ∈ Metric.ball (ratC q) (ρ : ℝ))
+theorem seedCut_agree (h : Rd hk hG F θ z g) (h' : Rd hk hG F θ z g') (hz : z ∈ Metric.ball (ratC q) (ρ : ℝ))
     {N : Window} (hN : fieldCongr (sd k).r (restrictField N g) (restrictField N g'))
-    (hsub : (rayCut q ρ z o (ray F θ z g)).finiteTrace ⊆ points N) :
-    rayCut q ρ z o (ray F θ z g') = rayCut q ρ z o (ray F θ z g) := by
-  have hzN : z ∈ points N := hsub (rayCut_facts h.nice hz).2.2.2.1
+    (hsub : (seedCut q ρ z o (ray F θ z g)).finiteTrace ⊆ points N) :
+    seedCut q ρ z o (ray F θ z g') = seedCut q ρ z o (ray F θ z g) := by
+  have hzN : z ∈ points N := hsub (seedCut_facts h.nice hz).2.2.2.1
   have hη := ray_agree h h' hN hzN (t := seedStop q ρ z o (ray F θ z g)) fun s hs => by
     refine hsub ?_
-    rw [rayCut_trace h.nice]
+    rw [seedCut_trace h.nice]
     exact ⟨(ray F θ z g).η s, Or.inr ⟨s, hs, rfl⟩, rfl⟩
-  unfold rayCut
+  unfold seedCut
   rw [seedStop_agree h.nice h'.nice hz hη]
   congr 1
   exact N29_6Fin.prefixTo_congr hη le_rfl
@@ -219,9 +219,9 @@ end Read
 
 /-! ### The stopped curve is a measurable function of the field -/
 
-theorem aemeasurable_rayCut {k : ℝ} (hk : flowing k) (hG : PlaneGraph (sd k)) {F : WPField (sd k).r → PlaneRay}
+theorem aemeasurable_seedCut {k : ℝ} (hk : flowing k) (hG : PlaneGraph (sd k)) {F : WPField (sd k).r → PlaneRay}
     (hF : PlaneVersion (sd k) F) (θ : ℝ) (z : ℂ) (q : ℚ × ℚ) (ρ : ℚ) (o : Option ℝ) :
-    AEMeasurable (fun g => rayCut q ρ z o (ray F θ z g)) (plaw (sd k)) := by
+    AEMeasurable (fun g => seedCut q ρ z o (ray F θ z g)) (plaw (sd k)) := by
   have hR : Measurable fun g => ray F θ z g := hF.1.comp (measurable_nf _ _ _)
   have hc : ∀ᵐ g ∂plaw (sd k), ray F θ z g ∈ N20_0.planeCont :=
     N28_4Fin.ae_read (good hk) hF z (θ * (sd k).σ) (Q := fun y => y.1 ∈ N20_0.planeCont)
@@ -231,7 +231,7 @@ theorem aemeasurable_rayCut {k : ℝ} (hk : flowing k) (hG : PlaneGraph (sd k)) 
     cases o with
     | none => exact hE
     | some r => exact aemeasurable_const.min hE
-  have e : (fun g => rayCut q ρ z o (ray F θ z g)) =ᵐ[plaw (sd k)] fun g =>
+  have e : (fun g => seedCut q ρ z o (ray F θ z g)) =ᵐ[plaw (sd k)] fun g =>
       (Lib.N22_1.prefixRead (seedStop q ρ z o (ray F θ z g), ray F θ z g)).map (translate z) := by
     filter_upwards [ae_rd hk hG hF θ z, hc] with g h hg
     rw [Lib.N22_1.prefixRead_eq (Lib.N22_1.prefixRegular_of_cont hg ((h.nice.full.can.2 0).1).1)]
@@ -342,16 +342,16 @@ theorem seed_ray_local (hb : offCoreFits b p) (hp : p.good) (hk : flowing p.q) (
     have h1 := congrArg (reduceField (sd p.q).r) e
     simp only [hpr, N21_2Fin.reduce_rep hr] at h1
     exact (N25_2Pin.fieldCongr_equivalence _).eqvGen_iff.1 (Quot.eqvGen_exact h1)
-  set X : PlaneField → Curve := fun g => rayCut q ρ (sk w i) o (ray F φ (sk w i) g) with hX
+  set X : PlaneField → Curve := fun g => seedCut q ρ (sk w i) o (ray F φ (sk w i) g) with hX
   have := LQGMetric.standardBorelSpace_distOn (⊤ : Window)
   have := LQGMetric.standardBorelSpace_distOn (cl q ρ N).win
   have := N56_3Fin.borel_curve
   have : Nonempty Curve := ⟨Curve.const (pt 0)⟩
   have := isProb_plaw (good hk)
   obtain ⟨Φ, hΦm, hΦ⟩ : ∃ Φ : Fld (cl q ρ N).win → Curve, Measurable Φ ∧ ∀ᵐ g ∂plaw (sd p.q), X g = Φ (pr g) := by
-    refine factor_fibres hprm (aemeasurable_rayCut hk hG hF φ _ q ρ o)
+    refine factor_fibres hprm (aemeasurable_seedCut hk hG hF φ _ q ρ o)
       (G := {g | Rd hk hG F φ (sk w i) g}) (ae_rd hk hG hF φ _) fun g h g' h' e => ?_
-    exact (rayCut_agree h h' hzρ (hcongr g g' e) ((rayCut_facts h.nice hzρ).2.2.1.trans hDW)).symm
+    exact (seedCut_agree h h' hzρ (hcongr g g' e) ((seedCut_facts h.nice hzρ).2.2.1.trans hDW)).symm
   set C : Fld b.U → Curve := fun h => Φ (A0 h) with hC
   have hCm : Measurable C := hΦm.comp hA0m
   have hgood : ∀ᵐ h ∂b.law, ∃ g, Rd hk hG F φ (sk w i) g ∧ Fits p.q p h (cl q ρ N) g ∧ C h = X g := by
@@ -373,7 +373,7 @@ theorem seed_ray_local (hb : offCoreFits b p) (hp : p.good) (hk : flowing p.q) (
       b.allowed (win (points b.U \ (C h).finiteTrace)) := by
     rintro h ⟨g, h1, -, e⟩
     rw [e]
-    obtain ⟨f1, f2, f3, f4, f5⟩ := rayCut_facts (q := q) (ρ := ρ) (o := o) h1.nice hzρ
+    obtain ⟨f1, f2, f3, f4, f5⟩ := seedCut_facts (q := q) (ρ := ρ) (o := o) h1.nice hzρ
     exact ⟨f1, f2, f3, f4, allowed_win f1 f2 f5⟩
   have R : SeenRecord b C (fun c => c.finiteTrace) G := by
     refine
@@ -395,7 +395,7 @@ theorem seed_ray_local (hb : offCoreFits b p) (hp : p.good) (hk : flowing p.q) (
     have r1 := Fits.restrict hfit hL (N := (cl q ρ N).win ⊓ W) inf_le_left
     have r2 := Fits.restrict hfit' hL (N := (cl q ρ N).win ⊓ W) inf_le_left
     rw [ec, ec']
-    exact rayCut_agree h1 h1' hzρ (fc_trans (fc_symm r1) (fc_trans hal r2)) hsub
+    exact seedCut_agree h1 h1' hzρ (fc_trans (fc_symm r1) (fc_trans hal r2)) hsub
   refine ⟨C, hCm, ?_, ?_, ?_, R.exists_mean hval (plane_of_core hb hk)⟩
   · filter_upwards [hgood] with h hh
     obtain ⟨g', h1, hfit', e⟩ := hh
@@ -403,7 +403,7 @@ theorem seed_ray_local (hb : offCoreFits b p) (hp : p.good) (hk : flowing p.q) (
     have h0 := hgd.rd i
     show C h = X g
     rw [e]
-    exact rayCut_agree h0 h1 hzρ (fc_trans (fc_symm hfit) hfit') ((rayCut_facts h0.nice hzρ).2.2.1.trans hDW)
+    exact seedCut_agree h0 h1 hzρ (fc_trans (fc_symm hfit) hfit') ((seedCut_facts h0.nice hzρ).2.2.1.trans hDW)
   · filter_upwards [R.ae] with h hh
     exact ⟨(hfacts h hh).1, (hfacts h hh).2.1, (hfacts h hh).2.2.1, (hfacts h hh).2.2.2.2⟩
   · intro O hO B hB E Y
