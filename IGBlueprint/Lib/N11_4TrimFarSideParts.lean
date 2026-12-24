@@ -12,7 +12,7 @@ import IGBlueprint.Lib.N11_4TrimFarStmt
 
 `FarSideAt` with `re = farRe` (the first hit of the closed cap after `rg`) and `U = farU` (beyond which the chord's own side is in the cap),
 cut into stand-alone lemmas over the record `FarGate` of what the near side and the gate give.  The assembly of `TrimFarSideStep` is at the end.
-The lemmas are open (`sorry`).
+Two facts are open and are premises of the assembly: `FarBeyondStep` and `FarSeenStep`.
 -/
 
 set_option autoImplicit false
@@ -350,11 +350,14 @@ theorem far_off_past (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hr
 
 /-! ### Beyond `re`, and `U` -/
 
-theorem far_beyond (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hroom : J₀.LabelRoom κ)
-    (h : TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ) (ok : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀) (hs : HalfFlanks x)
-    (G : FarGate J₀ J₁ κ phys Φ x s rg) :
-    ∀ r, farRe J₀ J₁ κ Φ x s rg < r → midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ farWin J₁ (trim J₀ J₁ κ x) := by
-  sorry
+/-- Open: after `re` the side of the alternative chord is in the window of the far end. -/
+def FarBeyondStep : Prop :=
+  ∀ {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side → ℝ} {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ}
+    {phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph} {W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph} {x₀ x : MidChord}
+    {R : MidRec → Curve} {Φ : MidRec → SphereMap} {s : Side} {rg : ℝ},
+  MidChord.Ends J₀ J₁ → J₀.allows κ → J₀.LabelRoom κ → TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
+    x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → FarGate J₀ J₁ κ phys Φ x s rg →
+    ∀ r, farRe J₀ J₁ κ Φ x s rg < r → midF J₁ κ Φ (trim J₀ J₁ κ x) (realPt (s.sign * r)) ∈ farWin J₁ (trim J₀ J₁ κ x)
 
 theorem far_mark (E : MidChord.Ends J₀ J₁) (ok : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀) (hs : HalfFlanks x) (s : Side) :
     0 < farU J₁ x s ∧ x.d.f (realPt (s.sign * farU J₁ x s)) ∈ farWin J₁ (trim J₀ J₁ κ x) := far_mark_raw E ok s
@@ -364,13 +367,17 @@ theorem far_mark_le (E : MidChord.Ends J₀ J₁) (ok : x.OK J₀ J₁ κ r₀ r
 
 /-! ### Seen through `c`, and the flank clause -/
 
-theorem far_seen (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hroom : J₀.LabelRoom κ)
-    (h : TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ) (ok : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀) (hs : HalfFlanks x)
-    (first : FirstChartAt J₀ J₁ κ phys Φ x s c V) (G : FarGate J₀ J₁ κ phys Φ x s rg) :
+/-- Open: the common stretch is seen through `c` from both chords, off finitely many times. -/
+def FarSeenStep : Prop :=
+  ∀ {J₀ J₁ : Junction} {κ : Shape} {r₀ r₁ : Side → ℝ} {ρ : Side → Sph → ℝ} {N₀ : ℕ} {B₀ : ℝ}
+    {phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph} {W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph} {x₀ x : MidChord}
+    {R : MidRec → Curve} {Φ : MidRec → SphereMap} {s : Side} {c : SphereMap} {V : Region} {rc rg : ℝ} {F : Finset ℝ},
+  MidChord.Ends J₀ J₁ → J₀.allows κ → J₀.LabelRoom κ → TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
+    x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → CompletionArc J₀ J₁ κ R x → FirstChartAt J₀ J₁ κ phys Φ x s c V →
+    FarGate J₀ J₁ κ phys Φ x s rg → NearSideAt J₀ J₁ κ phys Φ x s rc rg F →
     ∃ F' : Finset ℝ, ∀ r, rg < r → r < farRe J₀ J₁ κ Φ x s rg → r ∉ F' →
       ∃ t w : ℝ, 0 < t ∧ 0 < w ∧ Seen c (midF J₁ κ Φ (trim J₀ J₁ κ x)) (s.sign * t) (s.sign * r) ∧
-        Seen c x.d.f (s.sign * t) (s.sign * w) := by
-  sorry
+        Seen c x.d.f (s.sign * t) (s.sign * w)
 
 theorem far_flank (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hroom : J₀.LabelRoom κ)
     (h : TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ) (ok : x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀) (hs : HalfFlanks x)
@@ -384,16 +391,17 @@ theorem far_flank (E : MidChord.Ends J₀ J₁) (hκ₀ : J₀.allows κ) (hroom
 
 /-! ### The assembly -/
 
-theorem trimFarSideStep_of_parts {κ : Shape} (hfar : TrimAltFarStep κ) : TrimFarSideStep κ := by
+theorem trimFarSideStep_of_parts {κ : Shape} (hfar : TrimAltFarStep κ) (hbeyond : FarBeyondStep) (hseen : FarSeenStep) :
+    TrimFarSideStep κ := by
   intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs hg arc foot s c V first rc rg F near
   have G := farGate_of_near hE hκ₀ hκ₁ room setup ok hs hg arc foot
     (hfar J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room 0 phys W x₀ R Φ setup x ok hs) first near
   obtain ⟨F₁, h1⟩ := far_off_past hE hκ₀ room setup ok hs G
-  obtain ⟨F₂, h2⟩ := far_seen hE hκ₀ room setup ok hs first G
+  obtain ⟨F₂, h2⟩ := hseen hE hκ₀ room setup ok hs arc first G near
   obtain ⟨F₃, h3⟩ := far_flank hE hκ₀ room setup ok hs hg G
   have U := far_mark (κ := κ) hE ok hs s
   refine ⟨farRe J₀ J₁ κ Φ x s rg, farU J₁ x s, F₁ ∪ F₂ ∪ F₃, far_le hE hκ₀ room setup ok hs s rg, fun r a b f => ?_,
-    fun r a _ => far_beyond hE hκ₀ room setup ok hs G r a, U.1, U.2⟩
+    fun r a _ => hbeyond hE hκ₀ room setup ok hs G r a, U.1, U.2⟩
   simp only [Finset.mem_union, not_or] at f
   obtain ⟨off, clos, -⟩ := far_stretch hE hκ₀ room setup ok hs G r a b
   refine ⟨h1 r a b f.1.1, G.moved r a, h3 r a b f.2, ?_⟩
