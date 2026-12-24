@@ -58,6 +58,10 @@ structure Good (J₀ J₁ : Junction) (κ : Shape) (x₀ : MidChord) (W : (ℝ �
     ⋃ t ∈ {t : Side | J₀.e.turn '' t.physicalRay = realPt '' Iio 0}, ⋃ P ∈ J₀.flank κ t,
       dilation (Real.exp (J₀.e.sign * (z.1.1 - x₀.D₀))) ''
         endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish
+  /-- where a closing is crossed, the start lies on no trimmed flank and on none of its closings -/
+  start : (dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) '' R.trace ∩
+      closings J₀ J₁ κ x₀ z ∩ half).Nonempty →
+    ∀ t, dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) R.start ∉ flankSet J₀ J₁ κ x₀ z t
 
 /-- The data of `TrimAltChoiceStep`, with a Borel set of records on which the pictures are continuous. -/
 structure Setting (J₀ J₁ : Junction) (κ : Shape) (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ) (B₀ : ℝ)

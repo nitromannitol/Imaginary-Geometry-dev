@@ -101,9 +101,15 @@ def AtDeep (J₀ : Junction) (κ : Shape) (x₀ x : MidChord) (q : Sph) : Prop :
       (max (dirOf J₀ κ x₀ x.D₀ .left) (dirOf J₀ κ x₀ x.D₀ .right)) ∧
     q = J₀.e.turn (pt ((ρ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) ∧ q ∈ J₀.e.near (x.D₀ + 12 * J₀.L)
 
+/-- The path so far stays in the closed half plane.  `MidChord.OK` does not say so yet; once it has this as a field,
+this is one line. -/
+def PastHalf (κ : Shape) : Prop := Every κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ _ _ _ _ =>
+  ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → x.P.trace ⊆ closure half
+
 /-- `p` and `q` are joined off the gates. -/
 def OffA (κ : Shape) : Prop := Every κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ phys _ _ x₀ =>
-  ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ (b : Bridge J₀ κ x) (p q : Sph),
+  ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → x.P.trace ⊆ closure half →
+    ∀ (b : Bridge J₀ κ x) (p q : Sph),
     AtPast J₀ κ x p → AtDeep J₀ κ x₀ x q → q ∈ connectedComponentIn (setA J₀ J₁ κ phys x b)ᶜ p
 
 /-- `p` and `q` are joined off the closings. -/
@@ -130,17 +136,18 @@ def Finish (κ : Shape) : Prop := Every κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ 
       q ∈ connectedComponentIn (setB J₀ J₁ κ x₀ x b)ᶜ p) →
     RoughPath J₀ J₁ κ x₀ W (trim J₀ J₁ κ x)
 
-theorem pathStep_of (κ : Shape) (o : SideOrder κ) (a : OffA κ) (b : OffB κ) (f : Finish κ) : PathStep κ := by
+theorem pathStep_of (κ : Shape) (o : SideOrder κ) (h : PastHalf κ) (a : OffA κ) (b : OffB κ) (f : Finish κ) :
+    PathStep κ := by
   intro J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs
   exact f J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs
     (o J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ)
-    (a J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs)
+    (a J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs (h J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok))
     (b J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs)
 
-/-- `ExistsStep` for `.redraw` from the four statements. -/
-theorem existsStep_redraw (o : SideOrder .redraw) (a : OffA .redraw) (b : OffB .redraw) (f : Finish .redraw) :
-    ExistsStep .redraw :=
-  existsStep_of_path _ (pathStep_of _ o a b f)
+/-- `ExistsStep` for `.redraw` from the five statements. -/
+theorem existsStep_redraw (o : SideOrder .redraw) (h : PastHalf .redraw) (a : OffA .redraw) (b : OffB .redraw)
+    (f : Finish .redraw) : ExistsStep .redraw :=
+  existsStep_of_path _ (pathStep_of _ o h a b f)
 
 end Choice
 
