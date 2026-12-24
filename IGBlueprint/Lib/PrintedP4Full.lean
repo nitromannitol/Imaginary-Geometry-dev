@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.PrintedP4Commutation
+import IGBlueprint.Lib.PrintedP4FullDefs
 
 /-! IG IV Theorem 1.8 in the upper half plane: what `CommutationHalfPlane` (P4-18-whole) does not
 say. Statement only. The words `lineSeen`, `raySeen`, `tipGerm`, `joinedBy`, `linePiece`, `BankedIn`,
@@ -29,16 +30,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped Classical NNReal ENNReal Real
 
 namespace IGBlueprint.PrintedIV
-
-/-- The whole interior line: its lifted logarithm at all live rational times. -/
-def rayWhole {Ω : Type} (z : ℂ) (γ : Ω → Ray) (k θ : ℝ) (ω : Ω) : ℚ → ℂ := fun q =>
-  if (q : ℝ) ∈ (Passage.ray hWin z (γ ω) k θ).I
-  then Ray.logPath (around hWin z) (γ ω) q else 0
-
-/-- The closed trace of the whole interior line. -/
-def rayAll {Ω : Type} (z : ℂ) (γ : Ω → Ray) (k θ : ℝ) (ω : Ω) : Set ℂ :=
-  let A := Passage.ray hWin z (γ ω) k θ
-  closure (A.pos '' A.I)
 
 /-- Theorem 1.8 in the upper half plane with full interior lines, unstopped interior lines and the
 mixture given the positions. `Gap` is a condition on the boundary lines. -/
