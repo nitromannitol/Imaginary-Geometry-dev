@@ -6,7 +6,8 @@ import IGBlueprint.GateLines
 /-!
 # What is used of two boundary lines
 
-Both statements are about contacts anywhere, also on the real line. Nothing is assumed on the two angles.
+The statement is about contacts anywhere, also on the real line, and only for two lines with a narrow angle gap
+(`NarrowGap`).
 -/
 
 set_option autoImplicit false

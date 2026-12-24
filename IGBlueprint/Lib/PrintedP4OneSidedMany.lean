@@ -8,7 +8,8 @@ component of the half plane off all the traces, and `K` a component of the union
 meets the closure of `V`. The component `W` of the complement of `K` which holds `V` is a disc, or a punctured disc if
 `K` is bounded and `W` is not. For every conformal map `g` from the disc or the punctured disc onto `W`: off finitely
 many points `q` of the unit circle, `g` has a limit at `q`, maps a half neighbourhood of `q` into `V`, and there it is
-either on the real line away from the traces and the jump points, or covered by a side chart of one of the lines.
+either on the real line away from the traces and the jump points, or covered by a side chart of one of the lines, in which the point of the chart at `g ζ` tends to its centre
+(`ChartAt`).
 
 Every pair of boundary lines has a narrow angle gap (`NarrowGap`): the angle at the right start minus the angle at
 the left start is less than π.  Above π two such lines may cross infinitely often near a point of the real line, and
@@ -25,6 +26,13 @@ open scoped Real unitInterval NNReal ENNReal
 namespace IGBlueprint.PrintedIV
 
 open SupercriticalConformalCovariance (IsConformalBijection)
+open IGBlueprint.Lib.N62_8Fin
+
+/-- A side chart as in `ChartIn`, in which the point of the chart at `g ζ` tends to the centre as `ζ` tends to `ξ`
+in `D`. -/
+def ChartAt (c : Passage) (T : Set ℝ) (V : Set ℂ) (g : ℂ → ℂ) (D : Set ℂ) (ξ p : ℂ) (W : Set ℂ) : Prop :=
+  ∃ e r₀ r Φ L α ρ, SideChart c e r₀ r Φ L α ρ ∧ MapsTo Φ (halfDisk r) V ∧ r₀ ∈ T ∧ c.pos r₀ = p ∧
+    W ⊆ Φ '' halfDisk r ∧ Tendsto (fun ζ => Function.invFunOn Φ (halfDisk r) (g ζ)) (𝓝[D] ξ) (𝓝 0)
 
 /-- Off finitely many points of the unit circle, a conformal map onto `W` runs into `V` and ends on the real line away
 from `E` and `J`, or on one side of one passage. -/
@@ -34,8 +42,8 @@ def CollarOneSided {p q : ℕ} (A : Fin q → Passage) (TA : Fin q → Set ℝ) 
     ∃ Q : Set ℂ, Q.Finite ∧ ∀ ξ ∈ sphere (0 : ℂ) 1, ξ ∉ Q → ∃ w : ℂ, Tendsto g (𝓝[D] ξ) (𝓝 w) ∧
       ∃ δ > 0, g '' (D ∩ ball ξ δ) ⊆ V ∧
         ((∃ y : ℝ, w = y ∧ w ∉ E ∧ y ∉ J) ∨
-          (∃ j, ChartIn (A j) (TA j) V w (g '' (D ∩ ball ξ δ))) ∨
-          ∃ i, ChartIn (B i) (TB i) V w (g '' (D ∩ ball ξ δ)))
+          (∃ j, ChartAt (A j) (TA j) V g D ξ w (g '' (D ∩ ball ξ δ))) ∨
+          ∃ i, ChartAt (B i) (TB i) V g D ξ w (g '' (D ∩ ball ξ δ)))
 
 /-- **One-sided finiteness for several lines**, at one boundary continuum. -/
 theorem one_sided_ends_many {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {p q : ℕ}
