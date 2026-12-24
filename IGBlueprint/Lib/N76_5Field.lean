@@ -104,7 +104,7 @@ theorem int_mul {O : Set ℂ} (hO : IsOpen O) {F χ : ℂ → ℝ} (hF : Continu
 theorem cont_log_deriv {O : Set ℂ} (hO : IsOpen O) {s : ℂ → ℂ} (hs : DifferentiableOn ℂ s O)
     (hi : InjOn s O) : ContinuousOn (fun z => Real.log ‖deriv s z‖) O :=
   (hs.deriv hO).continuousOn.norm.log fun _ hz =>
-    norm_ne_zero_iff.2 (N79_1.deriv_ne_zero_of_injOn hO hs hi hz)
+    norm_ne_zero_iff.2 (N79_1Ring.deriv_ne_zero_of_injOn hO hs hi hz)
 
 /-- The identity of the two fields on the tests carried by one bead. -/
 theorem sheet_eq {γ c : ℝ} {g s s' : ℂ → ℂ} {O : Window} (hgd : DifferentiableOn ℂ g (points O))
@@ -144,7 +144,7 @@ theorem sheet_eq {γ c : ℝ} {g s s' : ℂ → ℂ} {O : Window} (hgd : Differe
     rw [hRp]
     exact fun a ha b hb e => by rw [← (hst a ha).1, ← (hst b hb).1, e]
   have htd0 : ∀ z ∈ points R, deriv t z ≠ 0 := fun z hz =>
-    N79_1.deriv_ne_zero_of_injOn R.isOpen htd hti hz
+    N79_1Ring.deriv_ne_zero_of_injOn R.isOpen htd hti hz
   have hTR : imgWin R t htd hti ≤ quantumStrip := by
     rintro w ⟨y, hy, rfl⟩
     show t y ∈ points quantumStrip
@@ -157,9 +157,9 @@ theorem sheet_eq {γ c : ℝ} {g s s' : ℂ → ℂ} {O : Window} (hgd : Differe
   have hχv : ∀ z, χ z = confPushTest (bij_imgWin htd hti) φR z := fun z => by
     rw [hχ, coe_testIncl hTR]
   have hd0s : ∀ z ∈ stripArea, deriv s z ≠ 0 := fun z hz =>
-    N79_1.deriv_ne_zero_of_injOn hS hs hsi hz
+    N79_1Ring.deriv_ne_zero_of_injOn hS hs hsi hz
   have hd0s' : ∀ z ∈ stripArea, deriv s' z ≠ 0 := fun z hz =>
-    N79_1.deriv_ne_zero_of_injOn hS hs' hsi' hz
+    N79_1Ring.deriv_ne_zero_of_injOn hS hs' hsi' hz
   have hχs : ∀ z ∈ stripArea, χ z = ‖deriv s z‖^2 * φ (s z) := by
     intro z hz
     have hsz : s z ∈ points R := hRp.symm ▸ mem_image_of_mem s hz
@@ -373,7 +373,7 @@ theorem field_agrees {γ lam : ℝ} {f : SphereMap} {V V' : Region} (hf : IsUnif
     have : f (pt a) = f (pt b) := by rw [hfg a ha.1, hfg b hb.1, e]
     exact OnePoint.coe_injective (hf.2.2.1.injOn ha.1 hb.1 this)
   have hg0 : ∀ z ∈ points O, deriv g z ≠ 0 := fun z hz =>
-    N79_1.deriv_ne_zero_of_injOn O.isOpen hgd hgi hz
+    N79_1Ring.deriv_ne_zero_of_injOn O.isOpen hgd hgi hz
   set W : Window := imgWin O g hgd hgi with hW
   have hWp : points W = g '' points O := rfl
   have hWZ : W ≤ Z := by
@@ -396,7 +396,7 @@ theorem field_agrees {γ lam : ℝ} {f : SphereMap} {V V' : Region} (hf : IsUnif
   set a : Fld O := restrictField O h with ha
   set b : Fld O := distPullback hb (restrictDist W h') + regular O G with hbb
   have av : ∀ φ : Test O, a φ = h (testIncl O ⊤ φ) := fun φ => by
-    rw [ha, N22_1.restrictField_eq le_top, restrictDist_apply]
+    rw [ha, IGBlueprint.Lib.N25_2.restrictField_eq le_top, restrictDist_apply]
   have bv : ∀ φ : Test O, b φ = h' (testIncl W ⊤ (confPushTest hb φ)) + ∫ z, G z * φ z := by
     intro φ
     have h1 : b φ = distPullback hb (restrictDist W h') φ + regular O G φ := rfl
@@ -419,7 +419,7 @@ theorem field_agrees {γ lam : ℝ} {f : SphereMap} {V V' : Region} (hf : IsUnif
       rw [hrg x hx, hrg y hy] at e
       rw [e]
     obtain ⟨C3, hC3, b3⟩ := SobolevPush.sobolevSq_push (s := 1/8) (by norm_num) (by norm_num)
-      W.isOpen hrd hri (fun z hz => N79_1.deriv_ne_zero_of_injOn W.isOpen hrd hri hz) hgK hgKW
+      W.isOpen hrd hri (fun z hz => N79_1Ring.deriv_ne_zero_of_injOn W.isOpen hrd hri hz) hgK hgKW
     obtain ⟨M, hM⟩ := hKc.exists_bound_of_continuousOn (hGc.mono hK)
     set u : ℂ → ℝ := K.indicator G with hu
     have hum : Measurable u := by
@@ -437,7 +437,7 @@ theorem field_agrees {γ lam : ℝ} {f : SphereMap} {V V' : Region} (hf : IsUnif
     have S0 : 0 ≤ sobolevSq (1/8) φ := integral_nonneg fun ξ => by positivity
     have x1 : (a φ)^2 ≤ C1 * sobolevSq (1/8) φ := by
       have h1 := b1 (testIncl O Z φ) (by rwa [coe_testIncl hOZ])
-      rw [coe_testIncl hOZ, N22_1.restrictField_eq le_top, restrictDist_apply] at h1
+      rw [coe_testIncl hOZ, IGBlueprint.Lib.N25_2.restrictField_eq le_top, restrictDist_apply] at h1
       have e : testIncl Z ⊤ (testIncl O Z φ) = testIncl O ⊤ φ := by
         ext y
         rw [coe_testIncl le_top, coe_testIncl hOZ, coe_testIncl le_top]
@@ -454,7 +454,7 @@ theorem field_agrees {γ lam : ℝ} {f : SphereMap} {V V' : Region} (hf : IsUnif
       exact (mul_eq_zero.1 h1).resolve_right (pow_ne_zero 2 (norm_ne_zero_iff.2 (hg0 z hz)))
     have x2 : (h' (testIncl W ⊤ ψ))^2 ≤ C2 * (C3 * sobolevSq (1/8) φ) := by
       have h1 := b2 (testIncl W Z ψ) (by rwa [coe_testIncl hWZ])
-      rw [coe_testIncl hWZ, N22_1.restrictField_eq le_top, restrictDist_apply] at h1
+      rw [coe_testIncl hWZ, IGBlueprint.Lib.N25_2.restrictField_eq le_top, restrictDist_apply] at h1
       have e : testIncl Z ⊤ (testIncl W Z ψ) = testIncl W ⊤ ψ := by
         ext y
         rw [coe_testIncl le_top, coe_testIncl hWZ, coe_testIncl le_top]

@@ -64,6 +64,18 @@ theorem ae_good {γ W : ℝ} (hγ : γ ∈ Ioo (0:ℝ) 2) (hW : W ∈ Ioo 0 (γ^
     h2 hsob] with x w r t rd st s sb
   exact ⟨⟨w, t.1, t.2, fun n => (r n).1.1, st⟩, r, rd, s.1, s.2, sb⟩
 
+/-- The start of the seam is not on the side of the pole. -/
+theorem zero_off_side {γ : ℝ} {D : BeadSequence} {A : Curve} {n₀ : ℕ} {x₀ : ℝ} {xs : Side → ℝ}
+    (S : Side₀ γ D A n₀ x₀ xs) : pt 0 ∉ S.side := by
+  have h0 : A.run 0 = pt 0 := S.C.start
+  rintro (⟨τ, hτ, e⟩ | h)
+  · exact S.no_cross hτ ⟨le_rfl, S.t_mem.1.le⟩ (e.trans h0.symm)
+  · obtain ⟨n, -, h⟩ := mem_iUnion₂.1 h
+    have h1 := famI_image (n₀ := n₀) (xs := xs) S.M n h
+    obtain ⟨z, -, e⟩ := S.M.comp n
+    rw [e] at h1
+    exact connectedComponentIn_subset _ _ h1 ⟨0, ⟨le_rfl, zero_le_one⟩, h0⟩
+
 /-- The map between the two sides, with its values on the later beads. -/
 theorem core {γ : ℝ} (hγ : γ ≠ 0) {D D' : BeadSequence} {A A' : Curve} {h h' : PlaneField}
     (G : Good γ D A h) (G' : Good γ D' A' h') {lam : ℝ} (hlam : 0 < lam) {n₀ n₀' : ℕ} {σ : ℕ → ℕ}
@@ -77,6 +89,8 @@ theorem core {γ : ℝ} (hγ : γ ≠ 0) {D D' : BeadSequence} {A A' : Curve} {h
     ∃ f : SphereMap,
       IsUniformization f (connectedComponentIn (overlapLoop (D n₀).2 yL yR)ᶜ pole)
         (connectedComponentIn (overlapLoop (D' n₀').2 yL yR)ᶜ pole) ∧ f pole = pole ∧
+      pole ∈ connectedComponentIn (overlapLoop (D n₀).2 yL yR)ᶜ pole ∧
+      pt 0 ∉ connectedComponentIn (overlapLoop (D' n₀').2 yL yR)ᶜ pole ∧
       (∀ n, (D n₀).1 ≤ (D n).1 → ∀ z ∈ closure stripArea,
         (D n).2.strip (pt z) ∈ closure (connectedComponentIn (overlapLoop (D n₀).2 yL yR)ᶜ pole) →
           f ((D n).2.strip (pt z)) = (D' (σ n)).2.strip (pt z)) := by
@@ -113,7 +127,8 @@ theorem core {γ : ℝ} (hγ : γ ≠ 0) {D D' : BeadSequence} {A A' : Curve} {h
     rw [overlapLoop_eq M']
     exact P.side₀'.component_eq
   rw [hV, hV']
-  refine ⟨f, hf, hpole, fun n hn z hz hcl => ?_⟩
+  refine ⟨f, hf, hpole, Or.inl P.side₀.pole_side, zero_off_side P.side₀',
+    fun n hn z hz hcl => ?_⟩
   have him : 0 ≤ z.im ∧ z.im ≤ π := by
     have hc : IsClosed {z : ℂ | 0 ≤ z.im ∧ z.im ≤ π} :=
       (isClosed_le continuous_const Complex.continuous_im).inter
