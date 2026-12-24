@@ -6,7 +6,9 @@ import IGBlueprint.Lib.N11_4TrimOrder
 
 `TrimCommonChartStep` asks for a chart `c` of the first part, which lies in the domains of both chords, and for the stretches of each side of the
 alternative chord: the crossing, the near stretch, a stretch at which the points are points of both chords, seen through `c`, and then points of
-the far window.  It is not proved here.  `trimAltSides_of_commonChart` derives `TrimAltSidesStep` from it: the radius on the path's chord does not
+the far window.  It is not proved here; `trimCommonChart_of_parts`
+derives it from three parts: the chart (`TrimFirstChartStep`), the near side (`TrimNearSideStep`) and the far side (`TrimFarSideStep`).
+`trimAltSides_of_commonChart` derives `TrimAltSidesStep` from it: the radius on the path's chord does not
 go back because the changes of chart from `c` keep the order of the line (`line_order`).
 -/
 
@@ -57,6 +59,75 @@ def CommonChartAt (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Ke
 def TrimCommonChartStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
     ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ s, CommonChartAt J₀ J₁ κ phys Φ x s
+
+/-! ### The three parts of `CommonChartAt` -/
+
+/-- **(A)** A chart `c` of the first part, with its pole on the far hull, `0` at the tip of both chords and one point of the other side. -/
+def FirstChartAt (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (Φ : MidRec → SphereMap) (x : MidChord)
+    (s : Side) (c : SphereMap) (V : Region) : Prop :=
+  let a := midF J₁ κ Φ (trim J₀ J₁ κ x)
+  Extended c half (firstPart J₀ J₁ κ phys x) ∧ c pole ∈ closure (hull J₁ κ x.D₁) ∧
+    Extended a half V ∧ V ⊆ half ∧ firstPart J₀ J₁ κ phys x ⊆ V ∧ Seen c a 0 0 ∧ Seen c x.d.f 0 0 ∧
+    ∃ t' y' w' : ℝ, 0 < t' ∧ 0 < y' ∧ 0 < w' ∧ Seen c a (-(s.sign * t')) (-(s.sign * y')) ∧
+      Seen c x.d.f (-(s.sign * t')) (-(s.sign * w'))
+
+/-- **(B)** The crossing and the near stretch.  `rg` is where the side comes out from behind the gate: after `rc` and before `rg` it is off the
+closure of the first part, and just after `rg` it is on it. -/
+def NearSideAt (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (Φ : MidRec → SphereMap) (x : MidChord)
+    (s : Side) (rc rg : ℝ) (F : Finset ℝ) : Prop :=
+  let z := trim J₀ J₁ κ x
+  let p := fun r : ℝ => midF J₁ κ Φ z (realPt (s.sign * r))
+  0 < rc ∧ rc ≤ rg ∧
+    p rc = dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) z.2.2.start ∧
+    (∀ r, 0 ≤ r → r < rc → r ∉ F →
+      p r ∈ movedCross J₀ κ z ∧ p r ∈ nearWin J₀ κ z ∧ p r ∉ farWin J₁ z ∧ p r ∉ ⋃ t, (z.2.1 t).trace) ∧
+    (∀ r, rc < r → r < rg → r ∉ F → p r ∈ nearWin J₀ κ z ∧ p r ∉ farWin J₁ z ∧
+      (p r ∈ movedCross J₀ κ z → p r ∈ ⋃ t, (z.2.1 t).trace) ∧ p r ∈ J₀.e.near (z.1.1 + (J₀.box κ).off - 10 * J₀.L)) ∧
+    (∀ r, rc < r → r < rg → r ∉ F → p r ∉ closure (firstPart J₀ J₁ κ phys x)) ∧
+    ∀ᶠ r in 𝓝[>] rg, p r ∈ closure (firstPart J₀ J₁ κ phys x)
+
+/-- **(C)** The common stretch, seen through `c`, and the far end. -/
+def FarSideAt (J₀ J₁ : Junction) (κ : Shape) (Φ : MidRec → SphereMap) (x : MidChord) (s : Side) (c : SphereMap) (rg re U : ℝ)
+    (F : Finset ℝ) : Prop :=
+  let z := trim J₀ J₁ κ x
+  let a := midF J₁ κ Φ z
+  let p := fun r : ℝ => a (realPt (s.sign * r))
+  rg ≤ re ∧
+    (∀ r, rg < r → r < re → r ∉ F → p r ∉ x.P.trace ∧ p r ∉ movedCross J₀ κ z ∧
+      (p r ∈ (⋃ t, (x.c t).trace) → p r ∈ farWin J₁ z ∨ p r ∈ ⋃ t, (z.2.1 t).trace) ∧
+      ∃ t w : ℝ, 0 < t ∧ 0 < w ∧ w ≤ U ∧ Seen c a (s.sign * t) (s.sign * r) ∧ Seen c x.d.f (s.sign * t) (s.sign * w)) ∧
+    (∀ r, re < r → r ∉ F → p r ∈ farWin J₁ z) ∧
+    0 < U ∧ x.d.f (realPt (s.sign * U)) ∈ farWin J₁ z
+
+def TrimFirstChartStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
+  J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ s, ∃ c V, FirstChartAt J₀ J₁ κ phys Φ x s c V
+
+def TrimNearSideStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
+  J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ s, ∃ rc rg F, NearSideAt J₀ J₁ κ phys Φ x s rc rg F
+
+def TrimFarSideStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
+  J₀.LabelRoom κ → ∀ phys W x₀ R Φ, TrimAltSetup J₀ J₁ κ r₀ r₁ ρ N₀ B₀ phys W x₀ R Φ →
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ s c V, FirstChartAt J₀ J₁ κ phys Φ x s c V →
+      ∀ rc rg F, NearSideAt J₀ J₁ κ phys Φ x s rc rg F → ∃ re U F', FarSideAt J₀ J₁ κ Φ x s c rg re U F'
+
+/-- The chart of the first part and its stretches from its three parts. -/
+theorem trimCommonChart_of_parts {κ : Shape} (hA : TrimFirstChartStep κ) (hB : TrimNearSideStep κ) (hC : TrimFarSideStep κ) :
+    TrimCommonChartStep κ := by
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs s
+  obtain ⟨c, V, first⟩ := hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs s
+  obtain ⟨rc, rg, F, near⟩ := hB J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs s
+  obtain ⟨re, U, F', far⟩ :=
+    hC J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ room phys W x₀ R Φ setup x ok hs s c V first rc rg F near
+  obtain ⟨hc, -, ha, Vh, fV, a0, d0, ref⟩ := first
+  obtain ⟨rc0, rcg, hstart, hcross, hnear, -, -⟩ := near
+  obtain ⟨rge, hcom, hfar, U0, hU⟩ := far
+  refine ⟨c, V, rc, rg, re, U, F ∪ F', hc, ha, Vh, fV, rc0, rcg, rge, hstart,
+    fun r a b f => hcross r a b fun k => f (Finset.mem_union_left _ k),
+    fun r a b f => hnear r a b fun k => f (Finset.mem_union_left _ k),
+    fun r a b f => hcom r a b fun k => f (Finset.mem_union_right _ k),
+    fun r a f => hfar r a fun k => f (Finset.mem_union_right _ k), U0, hU, a0, d0, ref⟩
 
 private theorem ne_pole' {z : Sph} (h : z ∈ half) : z ≠ pole := by
   obtain ⟨w, -, rfl⟩ := h
