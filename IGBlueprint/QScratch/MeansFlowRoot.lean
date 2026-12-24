@@ -1279,15 +1279,18 @@ theorem bad_point (hp : p.good) (T : OuterTrial) (hT : T.success)
     have h5 : w.re = I.modulus := by simpa [deck] using hc
     linarith
 
-/-- The held mean is measurable in the data and the point, for every law of good data (no Borel set is needed). -/
+/-- The held mean is measurable in the data and the point, for every law of good data (no Borel set is needed). Good
+data have the marks of the stub and a proper full path: then the strip crossing of the full path is unique, which for
+a cut that is only marked is not known (group L); `heldCross` picks one. -/
 theorem held_aemeasurable (hp : p.good) (j : Bool) (M : Measure Held) [SFinite M]
-    (h : ∀ᵐ z ∂M, z.2.1.marked ∧ HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2)) :
+    (h : ∀ᵐ z ∂M, z.2.1.marked ∧ z.2.1.stubMark ∧ z.2.2 ∈ properCurves ∧
+      HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2)) :
     AEMeasurable (fun w : Held × ℂ => heldValue p w.1.2.1 (heldCross w.1.2.1 j w.1.2.2) (!j) w.2)
       (M.prod volume) := by
   sorry
 
-/-- The held mean has, for every law of cuts and held crossings, a version measurable in them and the point (this is
-`held_aemeasurable` read over the cut and the held crossing). -/
+/-- The held mean has, for every law of cuts and held crossings, a version measurable in them and the point. It is as
+`held_aemeasurable` with the held crossing given in place of the full path, so that no crossing is selected. -/
 theorem held_version (hp : p.good) (second : Bool) (τ : Measure (AnnularCut × Curve)) [SFinite τ] :
     ∃ g : (AnnularCut × Curve) × ℂ → ℝ, Measurable g ∧
       ∀ᵐ w ∂τ, w.1.marked → HeldPath w.1 w.2 second → ∀ᵐ x, g (w, x) = heldValue p w.1 w.2 second x := by
@@ -1846,8 +1849,8 @@ theorem held_locallyIntegrable (hp : p.good) (hP : OrderedResampling p P) (u : �
 theorem held_success (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
     (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
     (S : Source p J e) (D : ℝ) (hae : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) :
-    ∀ᵐ z ∂(onSuccess (S.R δ u D)).map (heldOf j), z.1 = z.2.1.outer ∧ z.2.1.marked ∧
-      HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2) ∧
+    ∀ᵐ z ∂(onSuccess (S.R δ u D)).map (heldOf j), z.1 = z.2.1.outer ∧ z.2.1.marked ∧ z.2.1.stubMark ∧
+      z.2.2 ∈ properCurves ∧ HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2) ∧
       z.2.2.trace ∩ z.2.1.region = inRegion z.2.1 (heldCross z.2.1 j z.2.2) ∩ z.2.1.region ∧
       LocallyIntegrable (heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j)) := by
   set T := hae.mk (S.trial δ u D) with hT
@@ -1885,8 +1888,17 @@ theorem held_success (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : 
   have hsee := hsee htst
   simp only [Function.comp_apply, ← hω]
   set x := S.trial δ u D ω with hx
-  obtain ⟨ho, hmk, -, -, -, -, hcr, hl0, hl1, -⟩ := hsucc
-  show x.observation = x.data.outer ∧ x.data.marked ∧
+  obtain ⟨ho, hmk, -, hsm, -, -, hcr, hl0, hl1, -⟩ := hsucc
+  have hfull : x.full = S.X ω := by
+    rw [hx]
+    unfold Source.trial trialMap
+    split_ifs <;> rfl
+  have hprop : pr x.full j ∈ properCurves := by
+    rw [hfull]
+    cases j
+    · exact hS.1.1
+    · exact hS.1.2.1
+  show x.observation = x.data.outer ∧ x.data.marked ∧ x.data.stubMark ∧ pr x.full j ∈ properCurves ∧
     HeldCross x.data j (pr x.full j) (heldCross x.data j (pr x.full j)) ∧
     (pr x.full j).trace ∩ x.data.region =
       inRegion x.data (heldCross x.data j (pr x.full j)) ∩ x.data.region ∧
@@ -1896,7 +1908,7 @@ theorem held_success (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : 
     · exact ⟨x.crossing.1, ⟨x.crossing.2, hcr.1⟩, hl0⟩
     · exact ⟨x.crossing.2, ⟨x.crossing.1, hcr.1⟩, hl1⟩
   have hA : HeldCross x.data j (pr x.full j) (heldCross x.data j (pr x.full j)) := Classical.epsilon_spec hex
-  exact ⟨ho, hmk, hA, hsee ▸ htr, hsee ▸ hint⟩
+  exact ⟨ho, hmk, hsm, hprop, hA, hsee ▸ htr, hsee ▸ hint⟩
 
 /-- The two paths of a success form good pairs. (`pole ∉` the moving path is no clause of `FlowPart`: it comes from
 the chain of chamber pieces, as in `flowPart_unique`.) -/
@@ -2001,7 +2013,7 @@ theorem means_dom (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Sin
     (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) :
     ∃ (M : Bool → Measure Held) (MP : Measure (AnnularCut × DirectedPair)),
       (∀ j, SFinite (M j)) ∧ SFinite MP ∧
-      (∀ j, ∀ᵐ z ∂M j, z.1 = z.2.1.outer ∧ z.2.1.marked ∧
+      (∀ j, ∀ᵐ z ∂M j, z.1 = z.2.1.outer ∧ z.2.1.marked ∧ z.2.1.stubMark ∧ z.2.2 ∈ properCurves ∧
         HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2) ∧
         z.2.2.trace ∩ z.2.1.region = inRegion z.2.1 (heldCross z.2.1 j z.2.2) ∩ z.2.1.region ∧
         LocallyIntegrable (heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j))) ∧
@@ -2058,7 +2070,7 @@ theorem means_dom (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Sin
     rw [hμ]
     infer_instance
   have hfacts : ∀ n (j : Bool), ∀ᵐ z ∂(R n).map (heldOf j), z.1 = z.2.1.outer ∧ z.2.1.marked ∧
-      HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2) ∧
+      z.2.1.stubMark ∧ z.2.2 ∈ properCurves ∧ HeldCross z.2.1 j z.2.2 (heldCross z.2.1 j z.2.2) ∧
       z.2.2.trace ∩ z.2.1.region = inRegion z.2.1 (heldCross z.2.1 j z.2.2) ∩ z.2.1.region ∧
       LocallyIntegrable (heldValue p z.2.1 (heldCross z.2.1 j z.2.2) (!j)) := by
     intro n j
@@ -2218,7 +2230,7 @@ theorem means_data (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Si
               (z.1.outer, z.1, z.2.1) ∈ G j ∧ heldCross z.1 j z.2.1 = z.2.2 ∧
                 ∀ᵐ B ∂κ (z.1, z.2.2), (z.1, pairAt j z.2.2 B) ∈ GP := by
   obtain ⟨M, MP, hM, hMP, hMG, hMPG, H⟩ := means_dom p P hp hP u hu δ hm ht
-  have hF := fun j => held_aemeasurable p hp j (M j) ((hMG j).mono fun z hz => ⟨hz.2.1, hz.2.2.1⟩)
+  have hF := fun j => held_aemeasurable p hp j (M j) ((hMG j).mono fun z hz => ⟨hz.2.1, hz.2.2.1, hz.2.2.2.1, hz.2.2.2.2.1⟩)
   have hFP := pair_aemeasurable p hp MP hMPG
   have conull : ∀ {α : Type} [MeasurableSpace α] (μ : Measure α) (Q : α → Prop), (∀ᵐ z ∂μ, Q z) →
       ∃ G : Set α, MeasurableSet G ∧ μ Gᶜ = 0 ∧ ∀ z ∈ G, Q z := by
@@ -2233,14 +2245,14 @@ theorem means_data (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Si
   obtain ⟨GP, hGPm, hGP0, hGPf⟩ := hGP
   refine ⟨G, GP, fun j => (hF j).mk _, hFP.mk _, hGm, hGPm, fun j => (hF j).measurable_mk, hFP.measurable_mk,
     fun j z hz => ?_, fun w hw => ?_, fun J hJ e S D hae j => ?_⟩
-  · obtain ⟨⟨h1, h2, h3, h4, -⟩, h5⟩ := hGf j z hz
+  · obtain ⟨⟨h1, h2, -, -, h3, h4, -⟩, h5⟩ := hGf j z hz
     exact ⟨h1, h2, h3, h4, h5⟩
   · obtain ⟨⟨h1, h2, h3, h4⟩, h5⟩ := hGPf w hw
     exact ⟨h1, h2, h3, h4, h5⟩
   obtain ⟨hac, hmv⟩ := H J hJ e S D hae j
   refine ⟨?_, fun ρ κ hML => ?_⟩
   · have : ∀ᵐ y ∂(onSuccess (S.R δ u D)).map (heldOf j), y ∈ G j := ae_iff.2 (hac (hG0 j))
-    exact this.mono fun y hy => ⟨hy, (hGf j y hy).1.2.2.2.2⟩
+    exact this.mono fun y hy => ⟨hy, (hGf j y hy).1.2.2.2.2.2.2⟩
   obtain ⟨h1, h2, h3⟩ := hmv ρ κ hML
   filter_upwards [h1 _ (hG0 j), h2 _ hGP0, h3] with z hz1 hz2 hz3 hpos
   exact ⟨not_not.1 (hz1 hpos), hz3 hpos, (hz2 hpos).mono fun B hB => not_not.1 hB⟩
