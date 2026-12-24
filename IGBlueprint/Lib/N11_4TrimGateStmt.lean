@@ -51,6 +51,8 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
   pathOnly : closure (firstPart J₀ J₁ κ phys x) ∩ x.P.trace ⊆
     dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (x.cross J₀ κ).trace
   away : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails) (window J₁ x.D₁)
+  /-- and they sit at the first end, at most one length before the crossed box: the near stretch of the alternative chord ends at them -/
+  low : ∀ i, phys (x.key J₀ J₁ κ) i '' withRails ⊆ J₀.e.near (x.height₀ J₀ κ - J₀.L)
   /-- the gates are between the two hulls, and beyond the middle of `v` -/
   offHull : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails)
     (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' vMid (J₀.box κ).F.box ∪
