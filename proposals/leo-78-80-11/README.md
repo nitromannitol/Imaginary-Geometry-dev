@@ -49,6 +49,8 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `CutLocal`, `CutMeasurable`, `Markov` from `DiscMarkov` (`cutLocal`, `cutMeasurable`, `markov`) | `N79_1DkfMkv` |
 | `smallAt_first`, `smallAt_second`: the edge clause in half discs of every radius, for both lines, without hypotheses | `N79_1DkfSma` |
 | **Nodes 79.1, 80.2, 80.3, 80.4, 80.5, in the words of the node files, without hypotheses**: `N81_2Zjp.node79_1`, `node80_2` to `node80_5`; and `allNodes`: 81.1, 81.2, 77.0, 77.1, 78.1 from `ExperimentsEndWell` alone. 79.1 comes from `secondRemainder` (`N79_1DmfNod`): `sideStep`, `diskStep`, `chordStep`, `towerStep` | `N81_2Zjp` |
+| 78.1, the mean of the pair by cases: `N78_Mxa.pairMean`, `split_of_moving`, `held_diff_of'` (the two descriptions are compared on the tests only) | `N78_MxaSym`, `N78_MxaDif`, `N78_MxaBar` |
+| 78.1, in your words, nothing assumed: `E3.cx_term`, `E3.cx_split`, `E3.terminal_limit` | `N78_MxnEnd`, `N78_Mxq`, `N78_MxmTop` |
 | 11.4: `clearPicBorel` | `N11_4Tbo` |
 | 78.1, `cx_mass`: `E3.cx_mass_of` from four typed steps (the experiment before the landing test) | `N78_MxfTxt`, `N78_Mxf` |
 | 78.1, `cx_flow`: `coverStep`, `pastStep`, `crossStep` proved | `N78_MwcTop`, `N78_MxiTop`, `N78_MxjTop` |
