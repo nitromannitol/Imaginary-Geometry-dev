@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N11_4TgjPth
+import IGBlueprint.Lib.N11_4Tgr
 import IGBlueprint.Lib.N11_4TtpFin
 import IGBlueprint.Lib.N11_4FarArc
 import IGBlueprint.Lib.N1_2Mark
@@ -188,6 +189,8 @@ theorem readStep : N11_4Tga.ReadStep .redraw := by
         N11_4Tff.path_off E hκ₀ ok (hA h).2 (subset_closure (cross_half hJ ok (hA h).1)) (h₁ hp))
       far₀ := S.far
       first := S.base _ (N11_4Tff.hull_closed E.ok₁ .redraw x.D₁) (fun i => (goff i).symm) (disjoint_left.2 fun p hp h =>
-        N11_4Tff.path_off E hκ₀ ok (hA h).2 (subset_closure (cross_half hJ ok (hA h).1)) (h₁ hp)) }
+        N11_4Tff.path_off E hκ₀ ok (hA h).2 (subset_closure (cross_half hJ ok (hA h).1)) (h₁ hp))
+      low := N11_4Tgr.low_of ok H hC S
+      early := N11_4Tgr.early_of E ok hx H hC S }
 
 end IGBlueprint.Lib.N11_4Tgj

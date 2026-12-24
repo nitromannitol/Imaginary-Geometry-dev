@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.S2_N11_4ProtectedDepart
 import IGBlueprint.Lib.N50_2FinYBlk
+import IGBlueprint.Lib.N11_4TspDep
 
 set_option autoImplicit false
 noncomputable section
@@ -200,7 +201,8 @@ theorem pieces_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) (hmid
     refine (ae_map_iff mW.aemeasurable hArcs.meas).2 ?_
     have mS : MeasurableSet F.startEvent := hArcs.meas.preimage mW
     exact (ae_restrict_mem mS).mono fun c hc => hc
-  filter_upwards [hac.ae_le hae, hfront, hm D₀ D₁ m0 m1 c0 c1] with u hu hfu hg
+  filter_upwards [hac.ae_le hae, hfront, hm D₀ D₁ m0 m1 c0 c1,
+    N11_4Tsp.xm_simple hp hk hE.ok₀ rayC D₀ D₁, N11_4Tsp.xm_half hp hk hE.ok₀ rayC D₀ D₁] with u hu hfu hg hs hsh
   obtain ⟨-, ugood, -, -, ulaunch, ugoal, ubd⟩ := hu
   set x : MidChord := xm k J₀ d₀ rayC D₀ D₁ u with hx
   set h : ℝ := h₀ J₀ D₀ with hh
@@ -239,6 +241,8 @@ theorem pieces_of {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) (hmid
         linarith
       good := xgood
       bounded := ubd _ _ dep.bounded
+      path_simple := hs
+      path_half := hsh
       tip := by
         rw [xP, zoom_apply, N50_2Fin.LowY.finish_mp (cont_zoom _ _), xd]
         show dilation _ ((gateData k dd F.box.w u).launch) = _

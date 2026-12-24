@@ -2,6 +2,7 @@ import IGBlueprint.Lib.N11_4RdmGeo
 import IGBlueprint.Lib.N11_4RdmFlank
 import IGBlueprint.Lib.N11_4JnTie
 import IGBlueprint.Lib.S2_ReadUpMain
+import IGBlueprint.Lib.N11_4TspRed
 
 /-!
 # Node 11.4: the redrawn middle and the reading of the redrawn chord
@@ -125,9 +126,9 @@ theorem redrawPiecesC {k : ℝ} (hk : ordinary k) {p : Profile} (hp : p.valid) (
       have e3 : (box₁ J₁).box = (J₁.A.mid J₁.i).B := lab.box
       rw [e3]
       exact ha
-    filter_upwards [redraw_departed hk hp h1 hS E.ok₀ D₀] with u hu
+    filter_upwards [redraw_departed hk hp h1 hS E.ok₀ D₀, N11_4Tsp.redraw_stub hk hp h1 hS E.ok₀ D₀] with u hu hst
     exact mid_ok E hb ht hS (redraw_good hk hp hS).1 ((le_max_right _ _).trans h0) ((le_max_right _ _).trans h1')
-      fl₀ fl₁ hq hu
+      fl₀ fl₁ hq hu hst
   · exact hup (shields w) hS D₀ D₁ ((le_max_left _ _).trans h0) ((le_max_left _ _).trans h1') A C L D out l0 l1 t0 t1
       (flanks w) (op.mono fun x hx _ => hx)
 

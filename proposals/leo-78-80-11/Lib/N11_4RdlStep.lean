@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N11_4RdlBox
 import IGBlueprint.Lib.N11_4RdlDefs
 import IGBlueprint.Lib.N11_4RdmRoot
+import IGBlueprint.Lib.N11_4TspRed
 
 /-! # Node 11.4, `LivePart`: the pieces of the redrawn chord for ALL walks in `liveS`
 
@@ -148,9 +149,9 @@ theorem redrawPiecesS {k : ℝ} (hk : ordinary k) (hp : p.valid) (h1 : p.one = n
   · have fl₀ := flanks_tied E.ok₀ hB.lab₀ hB.prof hB.bot hB.len T.edge₀ T.deep₀ hw.1.1 (hw.1.2 .bottom)
     have fl₁ := flanks_tied E.ok₁ hB.lab₁ (E.profile.symm.trans hB.prof) hB.top (E.scale.symm.trans hB.len) T.edge₁ T.deep₁
       hw.1.1 (hw.1.2 .top)
-    filter_upwards [redraw_departed hk hp h1 hS E.ok₀ D₀] with u hu
+    filter_upwards [redraw_departed hk hp h1 hS E.ok₀ D₀, N11_4Tsp.redraw_stub hk hp h1 hS E.ok₀ D₀] with u hu hst
     exact mid_ok E hB.bot hB.top hS (redraw_good hk hp hS).1 ((le_max_right _ _).trans h0) ((le_max_right _ _).trans h1')
-      fl₀ fl₁ (box_step hk h1 hA hB T hw) hu
+      fl₀ fl₁ (box_step hk h1 hA hB T hw) hu hst
   · exact hup (shields w) hS D₀ D₁ ((le_max_left _ _).trans h0) ((le_max_left _ _).trans h1') A C L D true T.lab₀ T.lab₁ T.hgt₀
       T.hgt₁ (flanks w) (op.mono fun x hx _ => hx)
 

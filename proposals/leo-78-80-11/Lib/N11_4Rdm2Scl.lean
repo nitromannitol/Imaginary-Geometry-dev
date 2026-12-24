@@ -245,6 +245,8 @@ theorem scl_ok (ha : 0 < a) {r₀ r₁ : Side → ℝ} {ρ : Side → Sph → �
     apart := h.apart
     good := rsc_good ha h.good
     bounded := rsc_bounded ha h.bounded
+    path_simple := h.path_simple
+    path_half := h.path_half
     tip := h1.trans h.tip
     goal := h.goal
     front := h.front

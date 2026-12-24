@@ -63,6 +63,11 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
   far₀ : ∀ᶠ w in 𝓝[half] pole, x.d.f w ∈
     connectedComponentIn (x.d.region \ ⋃ i, phys (x.key J₀ J₁ κ) i '' transverse)
       (basePt J₀ J₁ κ phys x)
+  /-- both gates, with their rails, lie below the level `D₀ - 14 L` -/
+  low : ∀ i, phys (x.key J₀ J₁ κ) i '' withRails ⊆ J₀.e.near (x.D₀ - 14 * J₀.L)
+  /-- they meet a flank only before its first visit of the level `20 L` of the shields -/
+  early : ∀ i t, phys (x.key J₀ J₁ κ) i '' withRails ∩ (x.c t).trace ⊆
+    dilation (Real.exp (J₀.e.sign * J₀.deep x.D₀)) '' (J₀.nearArc (J₀.deep x.D₀) (x.c t)).trace
 
 /-- **The gates**: a Borel picture of the trimmed record with uniform bounds.
 
@@ -228,7 +233,9 @@ theorem trimGateAt_half {J₀ J₁ : Junction} {κ : Shape}
         offHull := fun i => (g.offHull i).mono_left (hsub i)
         offPast := fun i => (g.offPast i).mono_left (hsub i)
         near₀ := by rw [hP]; exact g.near₀
-        far₀ := by simp only [htr]; rw [hU]; exact g.far₀ }
+        far₀ := by simp only [htr]; rw [hU]; exact g.far₀
+        low := fun i => (hsub i).trans (g.low i)
+        early := fun i t => (inter_subset_inter_left _ (hsub i)).trans (g.early i t) }
     · rw [hP]
       show phys (x.key J₀ J₁ κ) i (trimHalf ⟨-2, 1/2⟩) ∈ _
       rw [hm1]

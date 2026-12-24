@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N11_4RokStep
 import IGBlueprint.Lib.S2_N11_4Protected
 import IGBlueprint.Lib.N11_4RgdFam
 import IGBlueprint.Lib.N11_4RgdLaw
+import IGBlueprint.Lib.N11_4TspStb
 
 /-! # Node 11.4: the states of the middle of the redrawn chord (P3)
 
@@ -75,6 +76,17 @@ theorem state (hk : ordinary k) (hp : p.valid) (hL : 0 < L) (hA : ∀ e, (A e).v
   subst hy'
   exact dep_of_back (sg_pos _) g1 g4 (adj_inv _) h2 h3 hy
 
+/-- **The path of a state is a stub**, so the chord after it has a simple path (`mid_ok`). -/
+theorem state_stub (hk : ordinary k) (hp : p.valid) (hL : 0 < L) (hA : ∀ e, (A e).valid p e L) (hD : 40 * L < D) (H : Core k p C L D b)
+    {z : Rec × Curve} (hz : z ∈ vv p k J₀ D₀ b C L D) : Stub (zoomEnd J₀.e (-(h₀ J₀ D₀)) z.2) := by
+  obtain ⟨h1, -, h3⟩ := hz
+  have hS : usable (shields (wk z.1)) := (recs_back hL hA hD h1.1).1.1.1.1
+  obtain ⟨g1, -, g3, -⟩ := redraw_good hk hp hS
+  obtain ⟨y, hy⟩ := h1.2
+  have hy' := (H.back _ h1 y).1 hy
+  subst hy'
+  exact N11_4Tsp.stub_of_back (sg_pos _) g1 (N13_1Fin.btw_of_usable hS).emb.inj g3 h3 hy
+
 theorem ana_vv (hE : J₀.OK) (H : Core k p C L D b) : Ana (vv p k J₀ D₀ b C L D) := by
   have m1 : Measurable fun z : Rec × Curve => (z.1, pth J₀ D₀ z.2) := measurable_fst.prodMk (meas_pth.comp measurable_snd)
   have hV : N11_4R.boxValid (box₀ J₀) J₀.N J₀.H := (hE.models.midBox J₀.i).valid
@@ -138,6 +150,7 @@ theorem okPartA_of {Adm : Profile → ℝ → Scheme → Prop} (hC : CoreStep) (
     have fl₁ := flanks_tied E.ok₁ hB.lab₁ (E.profile.symm.trans hB.prof) hB.top (E.scale.symm.trans hB.len) T.edge₁ T.deep₁
       hw.1.1 (hw.1.2 .top)
     have h := mid_ok E hB.bot hB.top hS (redraw_good hk hp hS).1 b0 b1 fl₀ fl₁ (box_step hk h1 hA hB T hw) (state hk hp hL hA hD H hz).1
+      (state_stub hk hp hL hA hD H hz)
     exact scl_ok (sg_pos _) h
   have ms : Measurable fun z : Rec × Curve => shields (wk z.1) := meas_shw.comp measurable_fst
   have mP : Measurable fun z : Rec × Curve => pth J₀ D₀ z.2 := meas_pth.comp measurable_snd

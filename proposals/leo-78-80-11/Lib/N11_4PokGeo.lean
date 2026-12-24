@@ -136,6 +136,8 @@ theorem past_ok {p : Profile} (hp : p.valid) {k : ‚Ñù} (hk : ordinary k) {L : ‚Ñ
         linarith
       good := xgood
       bounded := xbd _ _ dep.bounded
+      path_simple := hP.simple
+      path_half := stub_closure hP
       tip := xtip
       goal := by
         rw [htop]

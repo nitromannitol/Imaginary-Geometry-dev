@@ -5,6 +5,8 @@ import IGBlueprint.Lib.N62_6FinGlu
 import IGBlueprint.Lib.N17_1FinCut
 import IGBlueprint.Lib.N11_3FinMea
 import IGBlueprint.Lib.N11_3FinRes
+import IGBlueprint.Lib.N15_6Cut
+import IGBlueprint.Lib.N3_2
 
 /-!
 # Node 11.4: the path of almost every departure is simple
@@ -80,6 +82,40 @@ theorem base_simple {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) {J�
 /-- The same for the middle chord `xm` of `ChordAt`, with any flanks. -/
 theorem xm_simple {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) {J₀ : Junction} (ok₀ : J₀.OK) (c : Side → Curve) (D₀ D₁ : ℝ) :
     ∀ᵐ u ∂fr k J₀ (base k p) D₀, (xm k J₀ (base k p) c D₀ D₁ u).P.Simple := base_simple hp hk ok₀ D₀
+
+/-- **The path of almost every departure stays in the closed half plane**, for a chord which charges only curves in it. -/
+theorem fr_half {k : ℝ} (hk : ordinary k) {d₀ : ChordData} (good : d₀.good) (hin : ∀ᵐ c ∂d₀.law k, c.trace ⊆ closure half)
+    {J₀ : Junction} (ok₀ : J₀.OK) (D₀ : ℝ) : ∀ᵐ u ∂fr k J₀ d₀ D₀, (zoomEnd J₀.e (-(h₀ J₀ D₀)) u).trace ⊆ closure half := by
+  have hV : N11_4R.boxValid (box₀ J₀) J₀.N J₀.H := (ok₀.models.midBox J₀.i).valid
+  have mW : Measurable (box₀ J₀).box.toW := N11_3Fin.meas_toW hV.1
+  have zc : ∀ (h : ℝ) {c : Curve}, c.trace ⊆ closure half → (zoomEnd J₀.e h c).trace ⊆ closure half := fun h c hc => by
+    rw [zoom_apply, N62_6Fin.trace_map' (cont_zoom _ _).continuousOn]
+    exact (image_mono hc).trans (N15_6P.dil_closure (Real.exp_pos _)).image_subset
+  have e : (dz J₀ d₀ D₀).law k = (d₀.law k).map (zoomEnd J₀.e (h₀ J₀ D₀)) := zoom_law' hk good _ _
+  have : IsProbabilityMeasure (d₀.law k) := N11_3Fin.law_prob hk good
+  have : IsFiniteMeasure ((dz J₀ d₀ D₀).law k) := by
+    rw [e]
+    infer_instance
+  have hin' : ∀ᵐ c ∂(dz J₀ d₀ D₀).law k, c.trace ⊆ closure half := by
+    rw [e]
+    exact (zoomEquiv J₀.e (h₀ J₀ D₀)).measurableEmbedding.ae_map_iff.2 (hin.mono fun c hc => zc _ hc)
+  refine AeFactor.ae_map_of_ae mW ?_
+  filter_upwards [ae_restrict_of_ae hin'] with c hc
+  obtain ⟨s, hs, e⟩ := N11_3Fin.through_pre c (box₀ J₀).box.w
+  refine zc _ (Subset.trans ?_ hc)
+  show (c.through (box₀ J₀).box.w).trace ⊆ c.trace
+  rw [← e]
+  rintro _ ⟨r, hr, rfl⟩
+  rw [N17_1Fin.part_run c hs hr]
+  exact ⟨s * r, ⟨mul_nonneg hs.1 hr.1, by nlinarith [hs.1, hs.2, hr.1, hr.2]⟩, rfl⟩
+
+/-- The path of almost every middle chord `xm` of the protected chord stays in the closed half plane. -/
+theorem xm_half {p : Profile} (hp : p.valid) {k : ℝ} (hk : ordinary k) {J₀ : Junction} (ok₀ : J₀.OK) (c : Side → Curve) (D₀ D₁ : ℝ) :
+    ∀ᵐ u ∂fr k J₀ (base k p) D₀, (xm k J₀ (base k p) c D₀ D₁ u).P.trace ⊆ closure half := by
+  obtain ⟨good, hleg, -⟩ := depart_ok hp hk
+  refine fr_half hk good ?_ ok₀ D₀
+  rw [base_law]
+  exact N3_2.ae_trace hk.1 hleg.1
 
 end IGBlueprint.Lib.N11_4Tsp
 

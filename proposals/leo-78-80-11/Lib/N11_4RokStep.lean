@@ -148,7 +148,7 @@ theorem okStepS {k : ℝ} (hk : ordinary k) {p : Profile} (hp : p.valid) : OkSte
       exact Crl.between_region hS
     exact run_region hR (hm.inside.trans hreg) hmh hmF (notMem_empty _) 1 ⟨one_pos, le_rfl⟩
   have M : (mcd J₀ D₀ D₁ w u d).OK J₀ J₁ .redraw (wt k p) (wt k p) (fun s _ => wt k p s) 1 (wB k p) :=
-    mid_ok E hbot htop hS (redraw_good hk hp hS).1 h0 h1 fl₀ fl₁ hq hdep
+    mid_ok E hbot htop hS (redraw_good hk hp hS).1 h0 h1 fl₀ fl₁ hq hdep hst
   have hrun : ∀ s ∈ Ioc (0 : ℝ) 1, m.run s ∈ d.region := run_region M.region hm.inside hmh hmF hmP
   have hstart : P.start ∉ half := by
     rw [hst.start]

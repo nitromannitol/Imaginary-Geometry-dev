@@ -398,6 +398,10 @@ structure OK (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ)
   apart : 40 * J₀.L ≤ x.height₀ J₀ κ + x.height₁ J₁ κ
   good : x.d.good
   bounded : x.d.bounded N₀ B₀
+  -- the path so far is an arc, as that of an arriving chord (`ArrChord.OK`)
+  path_simple : x.P.Simple
+  -- and it stays in the closed half plane
+  path_half : x.P.trace ⊆ closure half
   tip : x.d.launch = x.P.finish
   goal : x.d.goal = J₁.e.turn (pt 0)
   front : (J₀.box κ).F.front (x.past J₀ κ)

@@ -181,6 +181,8 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **11.4: the agreed words, installed.** The field `first`, `trimGate_closed` as you proved it (`team/w1` `e92d436a0`), the locality clause for open `Z`, `J₀.LabelRoom κ →` in the word, region and reading steps, both `LabelRoom` premises in `TrimAltAgreeStep`; `Hull` with `y.trace ⊆ closure half →` in `turns`. These versions take the place of your files of the same name at `d3ac0efa` | `N11_4TrimGateStmt`, `N11_4TrimAltParts`, `N11_4TrimFirstF`, `N11_4TfgDefs`, `N11_4TrimFirstQuads`, `N11_4TrimRoot`, `N11_4RtmWrd` |
 | **11.4: the node from three steps.** `N11_4Tgp.n11_4_ofThree`: node 11.4 from `TrimAltChoiceStep .redraw`, `TrimAltRegionStep .redraw`, `TrimAltWordStep .redraw`. Proved in it: the gate statement (`N11_4Tge.trimGate_redraw`), the order, reading and agreement steps | `N11_4TgpNod` |
 | **78.1 and after it: proved.** `N78_Mzk.allNodes`: 81.1, 81.2, 77.0, 77.1 and 78.1, no hypotheses | `N78_MzkUnc`, `N78_MzkTop` |
+| **74.0, 74.2, 74.3, 76.6, 76.7, 76.8: proved.** They follow from 77.0 by files which are here now: `N74_0Fin.n74_0_of`, `N74_2.n74_2_of`, `N74_3Fin.n74_3_of`, `N76_6Fin.n76_6_of`, `N76_7Fin.n76_7_of`, `N76_8Fin.n76_8_of` | `N74_0Fin`, `N74_2Of`, `N74_3Fin`, `N76_6Fin`, `N76_7Fin`, `N76_8Fin` |
+| **11.4: four clauses installed.** `path_simple`, `path_half` in `MidChord.OK` (after `bounded`); `low`, `early` in `TrimGateAt` (after `far₀`) | `N11_4Frames`, `N11_4TrimGateStmt`, `N11_4Tgr` |
 
 Not changed: `F.small.beyond (alt k) (fun _ => 0) δ c` (the fronts), and every `room` of an arrival. `N11_1W`, `N11_3W`, `N11_3WR` are theorems now, so the hypotheses can be dropped.
 

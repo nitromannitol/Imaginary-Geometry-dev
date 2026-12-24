@@ -35,6 +35,7 @@ theorem exists_ctx {k : ℝ} {p : Profile} (hk : ordinary k) (hp : p.valid) (h1 
   have fl₁ := flanks_tied E.ok₁ hB.lab₁ (E.profile.symm.trans hB.prof) hB.top (E.scale.symm.trans hB.len) T.edge₁ T.deep₁
     hw.1.1 (hw.1.2 .top)
   have h := mid_ok E hB.bot hB.top hS (redraw_good hk hp hS).1 b0 b1 fl₀ fl₁ (box_step hk h1 hA hB T hw) (state hk hp hL hA hD H hz).1
+    (state_stub hk hp hL hA hD H hz)
   exact scl_ok (sg_pos _) h
 
 /-- **Part 4 of the arrival of the redrawn chord.** -/

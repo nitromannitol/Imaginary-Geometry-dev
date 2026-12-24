@@ -65,7 +65,8 @@ theorem mid_ok {J₀ J₁ : Junction} (hE : MidChord.Ends J₀ J₁) (hbot : J�
     (fl₀ : ∀ t, J₀.flankOK (J₀.flank .redraw t) t D₀ (h₀ J₀ D₀) (t.select S.1 S.2))
     (fl₁ : ∀ t, J₁.flankOK (J₁.flank .redraw t) t D₁ (h₁ J₁ D₁) (t.select S.1 S.2))
     (hq : ∃ q ∈ (between a b S).region, dilation (Real.exp (-h₁ J₁ D₁)) q ∈ (box₁ J₁).box.area)
-    {u : Curve} {d : ChordData} (hdep : Departed J₀ (between a b S) D₀ u d) :
+    {u : Curve} {d : ChordData} (hdep : Departed J₀ (between a b S) D₀ u d)
+    (hst' : N13_1Fin.Stub (zoomEnd J₀.e (-(h₀ J₀ D₀)) u)) :
     (⟨D₀, D₁, d, fun t => t.select S.1 S.2, zoomEnd J₀.e (-(h₀ J₀ D₀)) u⟩ : MidChord).OK J₀ J₁ .redraw
       (fun s => s.select a b) (fun s => s.select a b) (fun s _ => s.select a b) 1 (|a| + |b|) := by
   obtain ⟨hfu, dgood, dl, dg, dbd, c, t, hc, hm, ht, hst, hde, hPt, hPf⟩ := hdep
@@ -181,6 +182,8 @@ theorem mid_ok {J₀ J₁ : Junction} (hE : MidChord.Ends J₀ J₁) (hbot : J�
         cases s
         · exact le_add_of_nonneg_right (abs_nonneg b)
         · exact le_add_of_nonneg_left (abs_nonneg a)
+      path_simple := hst'.simple
+      path_half := hPc
       tip := dl
       goal := by
         rw [htop]

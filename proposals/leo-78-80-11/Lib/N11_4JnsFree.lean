@@ -87,6 +87,8 @@ theorem blank_chord {J₀ J₁ : Junction} {r₀ r₁ : Side → ℝ} {ρ : Side
   apart := h.apart
   good := h.good
   bounded := h.bounded
+  path_simple := h.path_simple
+  path_half := h.path_half
   tip := h.tip
   goal := h.goal
   front := h.front
