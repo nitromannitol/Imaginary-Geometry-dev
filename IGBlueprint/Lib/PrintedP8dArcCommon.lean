@@ -92,7 +92,8 @@ number of periods. -/
 theorem common_near (hS : CommonArc) {k : ℝ} (hk : 0 < k) (hk4 : k < 4) {e : PlaneRay}
     (h : N27_5.GoodRay e) (hcan : e.canonical) {s r : ℝ} {E : PlaneRay} {T : ℝ}
     (hE : ArcCopy e s r E T) {t : ℝ} (ht : t ∈ Ioo s r) (hsingle : Single e r t) :
-    ∃ a b : ℝ, s < a ∧ a < t ∧ t < b ∧ b < r ∧ (∀ u ∈ Icc a b, Single e r u) ∧
+    ∃ a b : ℝ, s < a ∧ a < t ∧ t < b ∧ b < r ∧ b ∈ range ((↑) : ℚ → ℝ) ∧
+      (∀ u ∈ Icc a b, Single e r u) ∧
       ∃ (n : ℤ) (δ : ℝ), 0 < δ ∧
         (∀ z ∈ closedBall (e.η t) δ, z ∈ e.trace b → z ∈ e.η '' Icc a b) ∧
         (∀ z ∈ ball (e.η t) δ, z ∉ e.η '' Icc a b →
@@ -106,10 +107,11 @@ theorem common_near (hS : CommonArc) {k : ℝ} (hk : 0 < k) (hk4 : k < 4) {e : P
   have hev := eventually_single h htr hsingle
   obtain ⟨d, hd, hdsub⟩ := Metric.eventually_nhds_iff.1
     (hev.and ((eventually_gt_nhds ht.1).and (eventually_lt_nhds ht.2)))
-  set a := t - d/2 with ha
-  set b := t + d/2 with hb
+  obtain ⟨bq, hq1, hq2⟩ := exists_rat_btwn (show t < t + d/2 by linarith)
+  set b : ℝ := (bq : ℝ) with hb
+  set a := 2*t - b with ha
   have hat : a < t := by linarith
-  have htb : t < b := by linarith
+  have htb : t < b := hq1
   have hIcc : ∀ u ∈ Icc a b, Single e r u ∧ s < u ∧ u < r := by
     intro u hu
     refine hdsub ?_
@@ -117,7 +119,7 @@ theorem common_near (hS : CommonArc) {k : ℝ} (hk : 0 < k) (hk4 : k < 4) {e : P
     constructor <;> linarith [hu.1, hu.2]
   have hsa : s < a := (hIcc a (left_mem_Icc.2 (hat.trans htb).le)).2.1
   have hbr : b < r := (hIcc b (right_mem_Icc.2 (hat.trans htb).le)).2.2
-  refine ⟨a, b, hsa, hat, htb, hbr, fun u hu => (hIcc u hu).1, ?_⟩
+  refine ⟨a, b, hsa, hat, htb, hbr, ⟨bq, rfl⟩, fun u hu => (hIcc u hu).1, ?_⟩
   have hsb : ∀ u ∈ Icc a b, Single e b u := fun u hu v hv hvu =>
     (hIcc u hu).1 v (hv.trans hbr.le) hvu
   obtain ⟨ρ1, hρ1, hn1, hx1, ha1, hb1⟩ := near_once h hat htb hsb
@@ -167,7 +169,7 @@ theorem common_near (hS : CommonArc) {k : ℝ} (hk : 0 < k) (hk4 : k < 4) {e : P
   have hκ1 : κ 1 = e.η b := by
     rw [hκ]; simp only [mul_one]; congr 1; ring
   have hκt : κ (1/2) = e.η t := by
-    rw [hκ]; simp only; congr 1; rw [ha, hb]; ring
+    rw [hκ]; simp only; congr 1; simp only [ha]; ring
   have hinjab : InjOn e.η (Icc a b) := hE.inj.mono hsub
   have hA1 : ArcRay e b 0 κ (e.η t) ρ := by
     refine ⟨hcan.2 b, ⟨a, b, hat.trans htb, le_rfl, hinjab, ?_, ?_, ?_⟩, fun z hz htr' => ?_,
