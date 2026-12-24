@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.G19Bank
+import IGBlueprint.S30AccessData
 
 /-!
 A conformal map of a half disc into a circular domain which leaves every compact part of the domain

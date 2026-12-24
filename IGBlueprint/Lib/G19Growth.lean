@@ -215,7 +215,7 @@ theorem lintegral_exp_abs_le {P : Measure Ω} [IsFiniteMeasure P] (hF : F ≤ m�
     exact (sub_eq_zero.1 (tendsto_nhds_unique h9 h3)).symm
   -- the tangent line of the exponential
   set B : ℕ → Set Ω := fun k => {ω | |g ω| ≤ k} with hBdef
-  have hBF : ∀ k, MeasurableSet[F] (B k) := fun k => hg.abs (measurableSet_Iic (a := (k : ℝ)))
+  have hBF : ∀ k, MeasurableSet[F] (B k) := fun k => (continuous_abs.measurable.comp hg) (measurableSet_Iic (a := (k : ℝ)))
   have hBk : ∀ k : ℕ, ∫⁻ ω in B k, ENNReal.ofReal (Real.exp |g ω|) ∂P ≤
       ∫⁻ ω, ENNReal.ofReal (Real.exp |Y ω|) ∂P := by
     intro k
@@ -238,7 +238,7 @@ theorem lintegral_exp_abs_le {P : Measure Ω} [IsFiniteMeasure P] (hF : F ≤ m�
     set w : Ω → ℝ := (B k).indicator fun ω => Real.exp |g ω| * (if 0 ≤ g ω then 1 else -1) with hw
     have hwm : StronglyMeasurable[F] w := by
       refine (Measurable.indicator ?_ (hBF k)).stronglyMeasurable
-      exact (Real.measurable_exp.comp hg.abs).mul
+      exact (Real.measurable_exp.comp (continuous_abs.measurable.comp hg)).mul
         (Measurable.ite (show MeasurableSet[F] {ω | 0 ≤ g ω} from hg (measurableSet_Ici (a := (0 : ℝ))))
           measurable_const measurable_const)
     have hwb : ∀ ω, ‖w ω‖ ≤ Real.exp k := by

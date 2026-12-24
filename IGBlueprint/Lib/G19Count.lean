@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.G19Half
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # G19: the exceptional boundary set may be countable
@@ -30,7 +31,7 @@ theorem bdd_near_countable {v : ℂ → ℝ} (hv : HarmonicOnNhd v 𝕌) {a r C 
   obtain ⟨ρ, hρE, hρ1, hρ2⟩ : ∃ ρ : ℝ, ρ ∉ (fun t => a + t) ⁻¹' E ∪ (fun t => a - t) ⁻¹' E ∧
       r / 4 < ρ ∧ ρ < r / 2 := by
     have hcount : ((fun t => a + t) ⁻¹' E ∪ (fun t => a - t) ⁻¹' E).Countable :=
-      (hE.preimage (add_right_injective a)).union (hE.preimage (sub_right_injective (a := a)))
+      (hE.preimage (add_right_injective a)).union (hE.preimage fun x y h => sub_right_inj.1 h)
     obtain ⟨ρ, h1, h2⟩ := (hcount.dense_compl ℝ).inter_open_nonempty (Ioo (r/4) (r/2)) isOpen_Ioo
       (nonempty_Ioo.2 (by linarith))
     exact ⟨ρ, h2, h1.1, h1.2⟩
@@ -364,9 +365,10 @@ theorem bdd_of_boundary_countable {u : ℂ → ℝ} (hu : HarmonicOnNhd u 𝕌) 
     have h0 : w ≠ 0 := fun h => by rw [h] at hwim; simp at hwim
     have h1 : (-w⁻¹).im / (1 + ‖-w⁻¹‖ ^ 2) = w.im / (1 + ‖w‖ ^ 2) := by
       have hn : ‖w‖ ^ 2 ≠ 0 := pow_ne_zero _ (norm_ne_zero_iff.2 h0)
-      rw [Complex.neg_im, Complex.inv_im, neg_div, neg_neg, norm_neg, norm_inv, Complex.normSq_eq_norm_sq, inv_pow]
+      simp only [Complex.neg_im, Complex.inv_im, norm_neg, norm_inv, Complex.normSq_eq_norm_sq,
+        inv_pow, neg_div, neg_neg]
       field_simp
-      ring
+      try ring
     have h2 := hg _ (hinv w hw)
     rwa [h1] at h2
   set F : Set ℝ := {0} ∪ (fun x : ℝ => -x⁻¹) '' E with hFdef

@@ -476,6 +476,7 @@ theorem height_close {g Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : DifferentiableO
         (𝓝[U] (z:ℂ)) (𝓝 (log (((-d : ℝ) : ℂ) * I) + π * I + a * (2 * π * I))) := by
       have e : (((-d : ℝ) : ℂ) * I) = -((Φ z).im * I - (Φ' z').im * I - 2 * π * I) := by
         rw [hd]; push_cast; ring
+      rw [e]
       refine ((Tendsto.clog (((hz.tendsto.sub_const _).sub_const _).neg) ?_).add_const _).add_const _
       rw [← e]
       exact Or.inr (by simpa using hd0)
@@ -483,6 +484,7 @@ theorem height_close {g Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : DifferentiableO
         (𝓝[U] (z':ℂ)) (𝓝 (log ((d : ℂ) * I) + b * (2 * π * I))) := by
       have e : (d : ℂ) * I = (Φ z).im * I - (Φ' z').im * I - 2 * π * I := by
         rw [hd]; push_cast; ring
+      rw [e]
       refine (Tendsto.clog ((hz'.tendsto.const_sub _).sub_const _) ?_).add_const _
       rw [← e]
       exact Or.inr (by simpa using hd0)
