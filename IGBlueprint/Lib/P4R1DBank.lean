@@ -10,9 +10,9 @@ import IGBlueprint.Lib.N79_1RingUnique
 # The mean in a side chart tends to the flow line height
 
 `lim_of_bv_cap`: a harmonic function of logarithmic growth in a half disk which has, as a field, the
-boundary value `b` tends to `b` at the real points. `lim_side_chart`: hence the harmonic function of a
-mean which is banked in `V`, read through a side chart and corrected by the turn of the chart, tends to
-the bank height at every point of the base.
+boundary value `b` tends to `b` at the real points. `lim_side_chart`: hence the harmonic function of
+a mean which is banked in `V`, read through a side chart and corrected by the turn of the chart,
+tends to the bank height at every point of the base.
 -/
 
 set_option autoImplicit false
@@ -243,8 +243,8 @@ theorem chartBound_comp_of_logDist {V : Set ℂ} (hVH : V ⊆ H) {v : ℂ → �
 
 /-- **The limit in a side chart.** `v` is the harmonic function of the mean `h` in `V`, of
 logarithmic growth. In every side chart with its half disk in `V`, `v ∘ Φ - χ α` tends to the bank
-height at every real point near the base point; the bank height does not depend on the two points used
-to read it. -/
+height at every real point near the base point; the bank height does not depend on the two points
+used to read it. -/
 theorem lim_side_chart {k : ℝ} {h : HField} {c : Passage} {V : Set ℂ} (hVH : V ⊆ H)
     {v : ℂ → ℝ} (hv : Harmonic V v) (hrep : Represents h V v)
     (hlog : ∃ C, ∀ z ∈ V,
