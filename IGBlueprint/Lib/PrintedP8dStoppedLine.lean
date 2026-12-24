@@ -20,6 +20,13 @@ integer is averaged over.
 
 What is known of the line from `0` at the time `s` is its front and the logarithm of its tip, as in
 `conic_law_zero_stopped`. The logarithm carries the choice of the sheet, which is not a function of the front.
+
+**Changes of statements** (24 December 2026). `offGraph_joint`: in a proper domain the conclusion at the height
+`v'` is asked only for `v' = v`, where `v` is chosen before `F`; in the plane it stays for every `v'`. Reason:
+`offGraph` is chosen by a selection which is Borel only up to a null set of one law, and in a proper domain the
+laws of the field and of the field plus a nonzero constant are mutually singular, so one map for all heights
+needs a further construction. Nothing of the printed theorem is lost: both laws use the height `v + ζ`, and
+`ζ = 0` in a proper domain.
 -/
 
 set_option autoImplicit false
@@ -35,13 +42,14 @@ def zeroLine (U : Window) (γ : Ray) : OffRay := ⟨Ray.logPath (around U 0) γ�
 
 namespace P8d
 
-/-- **One measurable version for all heights.** The line from `exp u` with the height `v` is a measurable
-function of the pair (field, height), and for **every** `v` this function at `v` is the line of the field. -/
-theorem offGraph_joint (b : Background) (p : Seed) (u : ℂ)
+/-- **One measurable version in the field and the height.** The line from `exp u` with the height `v'` is a
+measurable function of the pair (field, height), and this function at `v'` is the line of the field: in the
+plane for every `v'`, in a proper domain for the height `v` chosen before the map. -/
+theorem offGraph_joint (b : Background) (p : Seed) (u : ℂ) (v : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p)
     (h₀ : 0 ∈ points b.U) (hu : Complex.exp u ∈ points b.U) :
     ∃ F : Fld b.U × ℝ → OffRay, Measurable F ∧
-      ∀ v : ℝ, OffGraph b p u v (fun h => F (h, v)) := by
+      ∀ v' : ℝ, (b.U = ⊤ ∨ v' = v) → OffGraph b p u v' (fun h => F (h, v')) := by
   sorry
 
 /-- **The stopped line from `0` is a local set.** `H` is the stopped line with the logarithm of its tip,
