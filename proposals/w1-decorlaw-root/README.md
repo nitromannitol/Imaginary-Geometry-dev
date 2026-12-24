@@ -21,16 +21,17 @@ the earlier ones (`CxHeldOK`, `CxTermOK`, `CxSplitOK`) as hypotheses. Each state
 
 | statement | file:line | file sha256 | who |
 |---|---|---|---|
-| `cx_held` | `DL78/CxHeld.lean:17` | 17b5338634e9 | Penn P126 |
+| `cx_held` | `DL78/CxHeld.lean:17` | 17b5338634e9 | proved by c1: `board2/c1/cx/P148_cxHeld.lean` b2167744e89b (note below) |
 | `cx_flow` | `DL78/CxFlow.lean:17` | d5280d40532e | Penn P127 |
 | `cx_term` | `DL78/CxTerm.lean:17` | e6aaab8b2744 | Penn P128 |
 | `cx_split` | `DL78/CxSplit.lean:17` | c8834a84401b | Penn P129 |
 | `cx_rest` | `DL78/CxRest.lean:22` | 603e172b535a | **proved from `cx_before`** |
 | `cx_before` | `DL78/CxBefore.lean:23` | 97f36c541b85 | **proved from `cx_cond` and `cx_mass`** |
-| `cx_cond` | `DL78/CxCond.lean` | a8cd6be63619 | **proved from `cx_same` and `chamber_markov`** |
-| `cx_same` | `DL78/CxSame.lean` | b530b687c5bd | open: (b) the same path |
-| `chamber_path` | `DL78/CxPath.lean` | e5ec434ce58b | open: the same path on one field, no experiment |
-| `chamber_markov` | `DL78/CxMarkov.lean` | 1e805ec376e0 | open: (c) Markov property at a local set, one chamber; nothing of the experiment |
+| `cx_cond` | `DL78/CxCond.lean` | 1b5461a09fd0 | **proved from `cx_same` and `chamber_markov`** |
+| `cx_same` | `DL78/CxSame.lean` | 5bdbde40f828 | **proved from `cx_model`, `chamber_path`, `terminal_same`, `TargetChange`**; words in `DL78/CxSameDef.lean` 3afd219130ad |
+| `cx_model` | `DL78/CxModel.lean` | 9e68118d94a5 | open: the success law from one field of the moving path |
+| `chamber_path` | `DL78/CxPath.lean` | 82caa38c2e9f | open: the same path on one field, no experiment (`q < 4`) |
+| `chamber_markov` | `DL78/CxMarkov.lean` | 1e805ec376e0 | proved by group L (`N78_Mxr`, 5461dea1690b), same words; not compiled here |
 | `cx_mass` | `DL78/CxMass.lean:21` | d555be63ad53 | open: the experiment before the landing test |
 | `TargetChange (def)` | `DL78/CxTargetW.lean:18` | 75e33e5d2fec | group L proves it |
 | `terminal_same` | `DL78/CxTerminalSame.lean:17` | 96a065d68b91 | free; for flowPart_unique only |
@@ -38,6 +39,10 @@ the earlier ones (`CxHeldOK`, `CxTermOK`, `CxSplitOK`) as hypotheses. Each state
 `DL78/CxHc.lean:18` `targetChange_of_terminalLaw`: `TargetChange` from the statement of group L's `terminal_law`
 (`N78_MtoFin`, 6816a705), proved; where that module is imported, `targetChange_of_terminalLaw terminal_law` is `hc`.
 `terminal_same` is group L's `Lib.N78_Mto.last_same`.
+
+Name clash in group L's tree: `IGBlueprint.E3.turn` is declared in `N78_1FinCutA:38` and in `N78_MkvTxt:49`. c1's proof of
+`cx_held` imports the first (through `PiecesChambers`), `cx_same` and `cx_rest` the second, so `CxRoot` still imports the
+statement file `DL78/CxHeld.lean`. After one of the two is renamed, c1's text replaces it.
 
 ## Files
 `MANIFEST.tsv` lists the 515 modules of the root that do not come from the main build, in build order.
