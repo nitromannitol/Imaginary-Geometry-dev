@@ -155,27 +155,27 @@ theorem ae_holderArc_of_drift {κ : ℝ} (hκ : 0 < κ) (hκ4 : κ < 4) {Ω : Ty
     (hβc : ∀ ω, Continuous (β · ω)) {Y : ℝ≥0 → Ω → ℝ} (hYm : ∀ t, Measurable[𝓗 t] (Y t))
     (hYc : ∀ ω, Continuous (Y · ω)) {F : ℝ → ℝ} (hF : Continuous F) {M : ℝ} (hFb : ∀ y, |F y| ≤ M)
     (cap : ℝ≥0) :
-    ∀ᵐ ω ∂P, ∀ W : ℝ → ℝ, Continuous W → W 0 = 0 →
+    ∀ᵐ ω ∂P, ∀ W : ℝ → ℝ, Continuous W → W 0 = 0 → ∀ a b : ℝ, 0 < a → b ≤ cap →
       EqOn W (fun s => Real.sqrt κ * (β s.toNNReal ω + ∫ r in (0 : ℝ)..s, F (Y r.toNNReal ω)))
-        (Icc 0 cap) →
-      ∀ a b : ℝ, 0 < a → b ≤ cap → HolderArc (trace W '' Icc a b) := by
+        (Icc 0 b) →
+      HolderArc (trace W '' Icc a b) := by
   obtain ⟨Q, hQ, βt, hβt, hβtc, heq⟩ :=
     IGBlueprint.Lib.ChartGirs.exists_girsanov hβ hβc hYm hYc hF hFb cap
   have := hQ.isProb
   have h := ae_holderArc_sle hκ hκ4 Q βt hβt.1
   have h0 : ∀ᵐ ω ∂Q, βt 0 ω = 0 := hβt.1.toIsPreBrownianReal.eval_zero_ae_eq_zero
   filter_upwards [hQ.ac'.ae_le (h.and h0)] with ω hω
-  intro W hW hW0 hEq a b ha hb
+  intro W hW hW0 a b ha hb hEq
   have hW' : Continuous (drive κ βt ω) :=
     continuous_const.mul ((hβtc ω).comp continuous_real_toNNReal)
   have hW'0 : drive κ βt ω 0 = 0 := by simp [drive, hω.2]
-  have hEq' : EqOn W (drive κ βt ω) (Icc 0 cap) := by
+  have hEq' : EqOn W (drive κ βt ω) (Icc 0 b) := by
     intro s hs
-    have hs' : s.toNNReal ≤ cap := Real.toNNReal_le_iff_le_coe.2 hs.2
+    have hs' : s.toNNReal ≤ cap := Real.toNNReal_le_iff_le_coe.2 (hs.2.trans hb)
     rw [hEq hs, drive, heq ω _ hs', Real.coe_toNNReal _ hs.1]
   have himg : trace W '' Icc a b = sleTrace κ βt ω '' Icc a b :=
     image_congr fun s hs => RS.trace_congr_drive hW hW0 hW' hW'0 (ha.le.trans hs.1)
-      (hEq'.mono (Icc_subset_Icc le_rfl (hs.2.trans hb)))
+      (hEq'.mono (Icc_subset_Icc le_rfl hs.2))
   rw [himg]
   exact hω.1 a b ha
 
