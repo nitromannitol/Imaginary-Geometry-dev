@@ -7,10 +7,9 @@ import IGBlueprint.Lib.PrintedP4UnionValuesMany
 # The mean off the traces is known to the record
 
 `union_mean_known` and `union_law_record`, from the theorems themselves: first on standard Borel
-spaces (`union_mean_known_std`), then on every probability space. They rest on two statements which are still
-typed with `sorry` here: `one_sided_ends_many` (the ends of the components of the complement of
-the traces) and `line_banked_real` (the heights of a boundary line where it touches the real line),
-the second through `union_values_many`.
+spaces (`union_mean_known_std`), then on every probability space. They rest on one statement which
+is still typed with `sorry` here: `one_sided_ends_many` (the ends of the components of the
+complement of the traces).
 -/
 
 set_option autoImplicit false
