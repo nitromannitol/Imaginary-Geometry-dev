@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.PrintedP5Defs
+import IGBlueprint.Lib.PrintedP5Proper
 
 /-!
 # IG IV, Theorem 1.7, last part: one line, stopped when it leaves a disk
@@ -53,6 +53,21 @@ theorem printed_offStart_law (b : Background) (p : Seed) (u : ℂ) (v : ℝ)
             fun x => ∫ c, charGaussian (M (Z x, c) φ)
               (greenCov (points b.U \ (fun y => y + w) '' (e (Z x)).trace ((e (Z x)).exitTime V)) φ φ)
               ∂ν (Z x) := by
-  sorry
+  intro w V
+  have hw' : w ∈ points b.U := by
+    refine PrintedP5.collar_le hd ?_
+    show w ∈ points d.collar
+    rw [PrintedP5.points_collar]
+    have h1 : w ∈ points d.inside := hw
+    rw [TravelDisk.inside, Lib.N28_2Fin.points_ball] at h1
+    exact Metric.ball_subset_ball (by have := hd.1; linarith) h1
+  refine ⟨fun v' => ?_, fun P h ζ hP hh hζ _ => ?_⟩
+  · have h29 := (n29_12 b p u v' hp hk hb h₀ hw').1
+    filter_upwards [h29.2] with g hg
+    exact hg.1.2.1 d hd hw l hl0 hl hlu
+  · by_cases hU : b.U = ⊤
+    · sorry
+    · rw [hμ.2 hU] at hζ
+      exact PrintedP5.offExit_proper b p u v hp hk hb d hd hw l hl0 hl hU P h ζ hh hζ
 
 end IGBlueprint
