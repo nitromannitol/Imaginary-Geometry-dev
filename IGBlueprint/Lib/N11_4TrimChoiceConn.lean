@@ -136,32 +136,14 @@ def SideOrder (κ : Shape) : Prop := Every κ fun J₀ J₁ _ _ _ _ _ _ _ _ x₀
     dirOf J₀ κ x₀ D t.opp < dirOf J₀ κ x₀ D t
 
 /-- Some arc is declared for the central parts of the middle box.  Only this keeps a labelled flank off the middle
-box (`Central.mixed`).  Where the set is empty, `MidChord.Arc` has no member. -/
+box (`Central.mixed`). -/
 def MidMet (κ : Shape) : Prop := Every κ fun J₀ _ _ _ _ _ _ _ _ _ _ => (J₀.box κ).K.Nonempty
 
-/-- From the two joins to the path. -/
-def Finish (κ : Shape) : Prop := Every κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W _ x₀ =>
-  ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → (J₀.box κ).K.Nonempty →
-    (∀ (D : ℝ) (t : Side), J₀.e.turn '' t.physicalRay = realPt '' Iio 0 →
-      dirOf J₀ κ x₀ D t.opp < dirOf J₀ κ x₀ D t) →
-    (∀ (b : Bridge J₀ κ x) (p q : Sph), AtPast J₀ κ x p → AtDeep J₀ κ x₀ x q →
-      q ∈ connectedComponentIn (setA J₀ J₁ κ phys x b)ᶜ p) →
-    (∀ (b : Bridge J₀ κ x) (p q : Sph), AtPast J₀ κ x p → AtDeep J₀ κ x₀ x q →
-      q ∈ connectedComponentIn (setB J₀ J₁ κ x₀ x b)ᶜ p) →
-    RoughPath J₀ J₁ κ x₀ W (trim J₀ J₁ κ x)
-
-theorem pathStep_of (κ : Shape) (o : SideOrder κ) (h : PastHalf κ) (w : TailsOffWall κ) (m : MidMet κ)
-    (a : OffA κ) (b : OffB κ) (f : Finish κ) : PathStep κ := by
-  intro J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs
-  exact f J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs (m J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ)
-    (o J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ)
-    (a J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs (h J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok))
-    (b J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs (h J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok) (m J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ) (w J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ))
-
-/-- `ExistsStep` for `.redraw` from the seven statements. -/
-theorem existsStep_redraw (o : SideOrder .redraw) (h : PastHalf .redraw) (w : TailsOffWall .redraw)
-    (m : MidMet .redraw) (a : OffA .redraw) (b : OffB .redraw) (f : Finish .redraw) : ExistsStep .redraw :=
-  existsStep_of_path _ (pathStep_of _ o h w m a b f)
+/-- The room of the setting has a declared arc on its far side. -/
+theorem midMet (κ : Shape) : MidMet κ := by
+  intro J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St _ _ _
+  obtain ⟨⟨c, hc, -⟩, -⟩ := St.room₀
+  exact ⟨c, hc⟩
 
 end Choice
 
