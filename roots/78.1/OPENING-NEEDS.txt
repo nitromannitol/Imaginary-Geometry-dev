@@ -1,78 +1,53 @@
-# Modules which IGBlueprint/Lib/N78_1Opening.lean needs and which were not on main (a156514c0) when it was compiled
-# name  ref  path there (ref 277d14172 = group L, leo/78-80-11-pieces)
-IGBlueprint.Lib.N77_5RlvPrd  277d14172  proposals/leo-78-80-11/Lib/N77_5RlvPrd.lean
-IGBlueprint.Lib.N77_5RlvSlw  277d14172  proposals/leo-78-80-11/Lib/N77_5RlvSlw.lean
-IGBlueprint.Lib.N77_5RlvStb  277d14172  proposals/leo-78-80-11/Lib/N77_5RlvStb.lean
-IGBlueprint.Lib.N77_5RlvStp  277d14172  proposals/leo-78-80-11/Lib/N77_5RlvStp.lean
-IGBlueprint.Lib.N77_5RlvTop  277d14172  proposals/leo-78-80-11/Lib/N77_5RlvTop.lean
-IGBlueprint.Lib.N78_1FinGeo  277d14172  proposals/leo-78-80-11/Lib/N78_1FinGeo.lean
-IGBlueprint.Lib.N78_1FinPsa  277d14172  proposals/leo-78-80-11/Lib/N78_1FinPsa.lean
-IGBlueprint.Lib.N78_1FinRlv  277d14172  proposals/leo-78-80-11/Lib/N78_1FinRlv.lean
-IGBlueprint.Lib.N78_1FinUqc  277d14172  proposals/leo-78-80-11/Lib/N78_1FinUqc.lean
-IGBlueprint.Lib.N78_1FinUqd  277d14172  proposals/leo-78-80-11/Lib/N78_1FinUqd.lean
-IGBlueprint.Lib.N78_1FinUqe  277d14172  proposals/leo-78-80-11/Lib/N78_1FinUqe.lean
-IGBlueprint.Lib.N78_1FinUqf  277d14172  proposals/leo-78-80-11/Lib/N78_1FinUqf.lean
-IGBlueprint.Lib.N78_1FinUqg  277d14172  proposals/leo-78-80-11/Lib/N78_1FinUqg.lean
-IGBlueprint.Lib.N78_1FinWrd  277d14172  proposals/leo-78-80-11/Lib/N78_1FinWrd.lean
-IGBlueprint.Lib.N78_1FinWrdB  277d14172  proposals/leo-78-80-11/Lib/N78_1FinWrdB.lean
-IGBlueprint.Lib.N78_BgzMea  277d14172  proposals/leo-78-80-11/Lib/N78_BgzMea.lean
-IGBlueprint.Lib.N78_BonRay  277d14172  proposals/leo-78-80-11/Lib/N78_BonRay.lean
-IGBlueprint.Lib.N78_CcdFinAsm  277d14172  proposals/leo-78-80-11/Lib/N78_CcdFinAsm.lean
-IGBlueprint.Lib.N78_CcdFinCrs  277d14172  proposals/leo-78-80-11/Lib/N78_CcdFinCrs.lean
-IGBlueprint.Lib.N78_CcdFinFrn  277d14172  proposals/leo-78-80-11/Lib/N78_CcdFinFrn.lean
-IGBlueprint.Lib.N78_CcdFinLns  277d14172  proposals/leo-78-80-11/Lib/N78_CcdFinLns.lean
-IGBlueprint.Lib.N78_CcdFinLow  277d14172  proposals/leo-78-80-11/Lib/N78_CcdFinLow.lean
-IGBlueprint.Lib.N78_CcdFinOrd  277d14172  proposals/leo-78-80-11/Lib/N78_CcdFinOrd.lean
-IGBlueprint.Lib.N78_CcdFinOrm  277d14172  proposals/leo-78-80-11/Lib/N78_CcdFinOrm.lean
-IGBlueprint.Lib.N78_CcdFinRd  277d14172  proposals/leo-78-80-11/Lib/N78_CcdFinRd.lean
-IGBlueprint.Lib.N78_CcdFinStb  277d14172  proposals/leo-78-80-11/Lib/N78_CcdFinStb.lean
-IGBlueprint.Lib.N78_DiskLift  github/team/s1  IGBlueprint/Lib/N78_DiskLift.lean
-IGBlueprint.Lib.N78_Ends  github/team/s1  IGBlueprint/Lib/N78_Ends.lean
-IGBlueprint.Lib.N78_GpzIdx  277d14172  proposals/leo-78-80-11/Lib/N78_GpzIdx.lean
-IGBlueprint.Lib.N78_GpzRay  277d14172  proposals/leo-78-80-11/Lib/N78_GpzRay.lean
-IGBlueprint.Lib.N78_LshFinCrv  277d14172  proposals/leo-78-80-11/Lib/N78_LshFinCrv.lean
-IGBlueprint.Lib.N78_LshFinCut  277d14172  proposals/leo-78-80-11/Lib/N78_LshFinCut.lean
-IGBlueprint.Lib.N78_LshFinEnd  277d14172  proposals/leo-78-80-11/Lib/N78_LshFinEnd.lean
-IGBlueprint.Lib.N78_LshFinLft  277d14172  proposals/leo-78-80-11/Lib/N78_LshFinLft.lean
-IGBlueprint.Lib.N78_LshFinTop  277d14172  proposals/leo-78-80-11/Lib/N78_LshFinTop.lean
-IGBlueprint.Lib.N78_McpCel  277d14172  proposals/leo-78-80-11/Lib/N78_McpCel.lean
-IGBlueprint.Lib.N78_MemberAnnulus  github/team/s1  IGBlueprint/Lib/N78_MemberAnnulus.lean
-IGBlueprint.Lib.N78_MemberCut  github/team/s1  IGBlueprint/Lib/N78_MemberCut.lean
-IGBlueprint.Lib.N78_MemberSlit  github/team/s1  IGBlueprint/Lib/N78_MemberSlit.lean
-IGBlueprint.Lib.N78_MemberTip  github/team/s1  IGBlueprint/Lib/N78_MemberTip.lean
-IGBlueprint.Lib.N78_TipOnce  github/team/s1  IGBlueprint/Lib/N78_TipOnce.lean
-IGBlueprint.Lib.N78_TrlFin  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFin.lean
-IGBlueprint.Lib.N78_TrlFinAux  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinAux.lean
-IGBlueprint.Lib.N78_TrlFinAxt  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinAxt.lean
-IGBlueprint.Lib.N78_TrlFinBas  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinBas.lean
-IGBlueprint.Lib.N78_TrlFinChe  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinChe.lean
-IGBlueprint.Lib.N78_TrlFinCut  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinCut.lean
-IGBlueprint.Lib.N78_TrlFinGod  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinGod.lean
-IGBlueprint.Lib.N78_TrlFinKer  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinKer.lean
-IGBlueprint.Lib.N78_TrlFinLft  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinLft.lean
-IGBlueprint.Lib.N78_TrlFinLvl  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinLvl.lean
-IGBlueprint.Lib.N78_TrlFinObs  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinObs.lean
-IGBlueprint.Lib.N78_TrlFinPrf  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinPrf.lean
-IGBlueprint.Lib.N78_TrlFinRay  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinRay.lean
-IGBlueprint.Lib.N78_TrlFinRot  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinRot.lean
-IGBlueprint.Lib.N78_TrlFinSed  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinSed.lean
-IGBlueprint.Lib.N78_TrlFinSlv  277d14172  proposals/leo-78-80-11/Lib/N78_TrlFinSlv.lean
-IGBlueprint.Lib.N79_1CrossMeas  github/group-a/79-1-open  IGBlueprint/Lib/N79_1CrossMeas.lean
-IGBlueprint.Lib.N79_1CrossSets  github/group-a/79-1-open  IGBlueprint/Lib/N79_1CrossSets.lean
-IGBlueprint.Lib.N79_1EdgeLog  github/team/s3  IGBlueprint/Lib/N79_1EdgeLog.lean
-IGBlueprint.Lib.N79_1FedBevCrv  277d14172  proposals/leo-78-80-11/Lib/N79_1FedBevCrv.lean
-IGBlueprint.Lib.N79_1FedBevSep  277d14172  proposals/leo-78-80-11/Lib/N79_1FedBevSep.lean
-IGBlueprint.Lib.N79_1RingUnique  github/team/s3  IGBlueprint/Lib/N79_1RingUnique.lean
-IGBlueprint.Lib.N79_1RulPstMovMea  277d14172  proposals/leo-78-80-11/Lib/N79_1RulPstMovMea.lean
-IGBlueprint.Lib.N79_1Standard  github/team/s3  IGBlueprint/Lib/N79_1Standard.lean
-IGBlueprint.Lib.N80_4GoodNull  github/team/s3  IGBlueprint/Lib/N80_4GoodNull.lean
-IGBlueprint.Lib.N80_4MapAnalytic  github/team/s3  IGBlueprint/Lib/N80_4MapAnalytic.lean
-IGBlueprint.Lib.N80_5FinJnMkn1  277d14172  proposals/leo-78-80-11/Lib/N80_5FinJnMkn1.lean
-IGBlueprint.Lib.N80_5FinJnMkn2  277d14172  proposals/leo-78-80-11/Lib/N80_5FinJnMkn2.lean
-IGBlueprint.Lib.N80_5FinJnMkn3  277d14172  proposals/leo-78-80-11/Lib/N80_5FinJnMkn3.lean
-IGBlueprint.Lib.N80_5FinJnMkn4  277d14172  proposals/leo-78-80-11/Lib/N80_5FinJnMkn4.lean
-IGBlueprint.Lib.N80_5FinLvl  277d14172  proposals/leo-78-80-11/Lib/N80_5FinLvl.lean
-IGBlueprint.Lib.N80_5FinLvlExt  277d14172  proposals/leo-78-80-11/Lib/N80_5FinLvlExt.lean
-IGBlueprint.Lib.N79_BoundaryClass  github/team/s1  (same text, was already in the working tree)
-IGBlueprint.Lib.N79_BoundaryRead  github/team/s1  (same text, was already in the working tree)
-IGBlueprint.Lib.N79_GrownArms  github/team/s1  (same text, was already in the working tree)
+# Modules which IGBlueprint/Lib/N78_1Opening.lean needs, which are neither on main (c6bed2aa) nor committed on team/x2.
+# module  ref  path there  [same|CHANGED against the compiled text|not-at-leo]
+IGBlueprint.Lib.N77_5RlvPrd  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N77_5RlvPrd.lean  same
+IGBlueprint.Lib.N77_5RlvSlw  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N77_5RlvSlw.lean  same
+IGBlueprint.Lib.N77_5RlvStb  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N77_5RlvStb.lean  same
+IGBlueprint.Lib.N77_5RlvStp  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N77_5RlvStp.lean  same
+IGBlueprint.Lib.N77_5RlvTop  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N77_5RlvTop.lean  same
+IGBlueprint.Lib.N78_1FinGeo  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_1FinGeo.lean  same
+IGBlueprint.Lib.N78_1FinPsa  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_1FinPsa.lean  same
+IGBlueprint.Lib.N78_1FinRlv  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_1FinRlv.lean  same
+IGBlueprint.Lib.N78_1FinUqc  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_1FinUqc.lean  same
+IGBlueprint.Lib.N78_1FinUqd  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_1FinUqd.lean  same
+IGBlueprint.Lib.N78_1FinUqe  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_1FinUqe.lean  same
+IGBlueprint.Lib.N78_1FinUqf  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_1FinUqf.lean  same
+IGBlueprint.Lib.N78_1FinUqg  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_1FinUqg.lean  same
+IGBlueprint.Lib.N78_1FinWrd  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_1FinWrd.lean  same
+IGBlueprint.Lib.N78_1FinWrdB  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_1FinWrdB.lean  same
+IGBlueprint.Lib.N78_BgzMea  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_BgzMea.lean  same
+IGBlueprint.Lib.N78_BonRay  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_BonRay.lean  same
+IGBlueprint.Lib.N78_CcdFinAsm  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_CcdFinAsm.lean  same
+IGBlueprint.Lib.N78_CcdFinCrs  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_CcdFinCrs.lean  same
+IGBlueprint.Lib.N78_CcdFinFrn  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_CcdFinFrn.lean  same
+IGBlueprint.Lib.N78_CcdFinLns  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_CcdFinLns.lean  same
+IGBlueprint.Lib.N78_CcdFinLow  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_CcdFinLow.lean  same
+IGBlueprint.Lib.N78_CcdFinOrd  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_CcdFinOrd.lean  same
+IGBlueprint.Lib.N78_CcdFinOrm  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_CcdFinOrm.lean  same
+IGBlueprint.Lib.N78_CcdFinRd  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_CcdFinRd.lean  same
+IGBlueprint.Lib.N78_CcdFinStb  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_CcdFinStb.lean  same
+IGBlueprint.Lib.N78_Ends  github/team/s1  IGBlueprint/Lib/N78_Ends.lean  not-at-leo
+IGBlueprint.Lib.N78_GpzIdx  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_GpzIdx.lean  same
+IGBlueprint.Lib.N78_GpzRay  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_GpzRay.lean  same
+IGBlueprint.Lib.N78_LshFinCrv  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_LshFinCrv.lean  same
+IGBlueprint.Lib.N78_LshFinCut  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_LshFinCut.lean  same
+IGBlueprint.Lib.N78_LshFinEnd  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_LshFinEnd.lean  same
+IGBlueprint.Lib.N78_LshFinLft  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_LshFinLft.lean  same
+IGBlueprint.Lib.N78_LshFinTop  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_LshFinTop.lean  same
+IGBlueprint.Lib.N78_McpCel  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_McpCel.lean  same
+IGBlueprint.Lib.N78_TrlFin  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFin.lean  same
+IGBlueprint.Lib.N78_TrlFinAux  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinAux.lean  same
+IGBlueprint.Lib.N78_TrlFinAxt  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinAxt.lean  same
+IGBlueprint.Lib.N78_TrlFinBas  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinBas.lean  same
+IGBlueprint.Lib.N78_TrlFinChe  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinChe.lean  same
+IGBlueprint.Lib.N78_TrlFinCut  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinCut.lean  same
+IGBlueprint.Lib.N78_TrlFinGod  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinGod.lean  same
+IGBlueprint.Lib.N78_TrlFinKer  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinKer.lean  same
+IGBlueprint.Lib.N78_TrlFinLft  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinLft.lean  same
+IGBlueprint.Lib.N78_TrlFinLvl  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinLvl.lean  same
+IGBlueprint.Lib.N78_TrlFinObs  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinObs.lean  same
+IGBlueprint.Lib.N78_TrlFinPrf  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinPrf.lean  same
+IGBlueprint.Lib.N78_TrlFinRay  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinRay.lean  same
+IGBlueprint.Lib.N78_TrlFinRot  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinRot.lean  same
+IGBlueprint.Lib.N78_TrlFinSed  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinSed.lean  same
+IGBlueprint.Lib.N78_TrlFinSlv  leo@6f5aaa3b  proposals/leo-78-80-11/Lib/N78_TrlFinSlv.lean  same
