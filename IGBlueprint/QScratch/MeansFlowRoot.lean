@@ -42,7 +42,7 @@ variable (p : PairParameters) (P : Measure DirectedPair)
 
 def ChamberWord (I : AnnularCut) (A : Curve) (second : Bool) (D : Chamber) (v : Word) : Prop :=
   (Disjoint (closure D.U) I.oneEdge ∧ v = I.word p second A D) ∨
-    ((closure D.U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A D v)
+    ((closure D.U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A D v ∧ TightWord v)
 
 /-- `y` is the value of the held mean at `x`, read in a chamber, or, under the second path, in a pocket. -/
 def HeldValueAt (I : AnnularCut) (A : Curve) (second : Bool) (x : ℂ) (y : ℝ) : Prop :=
@@ -2114,7 +2114,7 @@ theorem edge_chamber (I : AnnularCut) (hI : I.marked) (j : Bool) (F A : Curve) (
 
 theorem terminalWord_exists (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
     (hA : HeldPath I A second) (D : Chamber) (hD : D ∈ I.disks A second)
-    (hE : (closure D.U ∩ I.oneEdge).Nonempty) : ∃ v, I.terminalWord p second A D v := by
+    (hE : (closure D.U ∩ I.oneEdge).Nonempty) : ∃ v, I.terminalWord p second A D v ∧ TightWord v := by
   sorry
 
 /-- The limit on the outer edge of the chamber formula, in the terminal chamber. -/
@@ -2148,7 +2148,7 @@ theorem held_takesRight (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool
     unfold AnnularCut.rightHeight
     simp only [hmod]
     rw [hfl]; push_cast; ring
-  obtain ⟨v, hv⟩ := terminalWord_exists p hp I hI A (!j) hA.1 D hD hE
+  obtain ⟨v, hv, hvt⟩ := terminalWord_exists p hp I hI A (!j) hA.1 D hD hE
   obtain ⟨τ, hτ⟩ := chartTurn_terminal I hI A (!j) hA.1 D hD hE
   have lim := terminal_limit p hp I hI A (!j) hA.1 D hD hE v hv τ hτ y' (hmod ▸ hy) g hg
   have hshift : Tendsto (deck (-n)) (𝓝[I.openStrip] ((I.modulus : ℂ) + y * Complex.I))
@@ -2184,7 +2184,7 @@ theorem held_takesRight (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool
   have hval : HeldValueAt p I A (!j) (value (I.logPoint w))
       (v.mean p.q (g w') + chi p.q * τ (g w') - (if (!j) = true then p.d else 0) +
         AnnularCut.γ p * I.edgeExt w') :=
-    Or.inl ⟨D, hD, v, Or.inr ⟨hE, hv⟩, τ, Or.inl hτ, g w', hw.1, w', hw.2.symm, by rw [hlp], rfl⟩
+    Or.inl ⟨D, hD, v, Or.inr ⟨hE, hv, hvt⟩, τ, Or.inl hτ, g w', hw.1, w', hw.2.symm, by rw [hlp], rfl⟩
   have hhv : heldValue p I A (!j) (value (I.logPoint w)) = _ :=
     heldValue_unique p hp I hI A (!j) hA.1 _ _ _ (Classical.epsilon_spec ⟨_, hval⟩) hval
   have hdk : I.edgeExt w = I.edgeExt w' + fullTurn * n := by

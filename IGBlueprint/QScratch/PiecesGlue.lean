@@ -184,7 +184,7 @@ def Canon (I : AnnularCut) (p : PairParameters) (A : Curve) (second : Bool) {V :
     {ν : Measure Curve} (C : Cells p.q V W ν) (D : C.ι → Chamber) : Prop :=
   ∀ i, D i ∈ I.disks A second ∧ C.U i = cellDomain I (D i) ∧ C.g i = cellCoord I (D i) ∧ C.S i = cellStop I (D i) ∧
     ((Disjoint (closure (D i).U) I.oneEdge ∧ C.w i = I.word p second A (D i)) ∨
-      ((closure (D i).U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A (D i) (C.w i))) ∧
+      ((closure (D i).U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A (D i) (C.w i) ∧ TightWord (C.w i))) ∧
     ∀ᵐ B ∂ν, C.X i B = cellPiece I (D i) B
 
 /-- Piece E: cells give the identity. In each cell `E3Chart.chart_identity` (with the field marginal of

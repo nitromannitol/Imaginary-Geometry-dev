@@ -82,18 +82,39 @@ def PocketTurn (I : AnnularCut) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
       ∀ x : ℝ, x ≠ 0 → (∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ I.base) →
         Tendsto τ (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 (-(π / 2)))
 
+/-- The component of the strip off `B` or `C` at the chamber reaches the outer edge off it, where the positive half
+line of the chart has an arc on that path. Every side chart does; a bubble cut off against the bank does not. Unlike
+the existence of a chart turn this is a Borel condition (no chart is quantified). -/
+def SideReached (I : AnnularCut) (B C : Curve) (D : Chamber) : Prop :=
+  ∃ E : Curve, (E = B ∨ E = C) ∧ (∃ x : ℝ, 0 < x ∧ ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) ∧
+    ∃ y : ℝ, pt ((I.modulus : ℂ) + y * Complex.I) ∉ E.trace ∧
+      (I.modulus : ℂ) + y * Complex.I ∈
+        closure (connectedComponentIn (I.openStrip \ pt ⁻¹' E.trace) (localCoord D.chart Complex.I))
+
+theorem ChartTurn.sideReached {I : AnnularCut} {B C : Curve} {D : Chamber} {τ : ℂ → ℝ} (h : ChartTurn I B C D τ) :
+    SideReached I B C D := by
+  obtain ⟨-, E, hE, harc, Φ, α, ⟨hconf, -, -, ⟨ξ, y, hy, hlim⟩, -⟩, -⟩ := h
+  refine ⟨E, hE, harc, y, hy, ?_⟩
+  have : (𝓝[QuantumZipper.H] (ξ : ℂ)).NeBot := by
+    refine mem_closure_iff_nhdsWithin_neBot.1 ?_
+    have : closure QuantumZipper.H = {z : ℂ | 0 ≤ z.im} := Complex.closure_setOf_lt_im 0
+    rw [this]
+    simp
+  refine mem_closure_of_tendsto hlim (eventually_nhdsWithin_of_forall fun ζ hζ => ?_)
+  exact hconf.image_eq ▸ mem_image_of_mem Φ hζ
+
 /-- The turn of a chamber of `disks`. The first path, held, may touch the bank above the force point (a self-touching
 path, `r < lam * κ / 2`), and the second path then passes through that point (Penn on P62). The part of the strip cut
 off there is a chamber which does not reach the outer edge and has no side chart: there the turn is read on the bank,
 as in a pocket. -/
 def HeldTurn (I : AnnularCut) (B C : Curve) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
-  ChartTurn I B C D τ ∨ ((¬ ∃ τ', ChartTurn I B C D τ') ∧ PocketTurn I D τ)
+  ChartTurn I B C D τ ∨ (¬ SideReached I B C D ∧ PocketTurn I D τ)
 
 /-- `m` is the held mean of the path `A` in the cut `I`; `second` says that the moving path is the second one. -/
 def IsHeldMean (p : PairParameters) (I : AnnularCut) (A : Curve) (second : Bool) (m : ℂ → ℝ) : Prop :=
   (∀ D ∈ I.disks A second, ∀ v : Word,
     ((Disjoint (closure D.U) I.oneEdge ∧ v = I.word p second A D) ∨
-      ((closure D.U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A D v)) →
+      ((closure D.U ∩ I.oneEdge).Nonempty ∧ I.terminalWord p second A D v ∧ TightWord v)) →
     ∀ τ : ℂ → ℝ, HeldTurn I (I.pieces A second).1 (I.pieces A second).2 D τ →
       ∀ ζ ∈ QuantumZipper.H, ∀ w : ℂ, pt w = D.chart (pt ζ) →
         m (value (I.logPoint w)) = v.mean p.q ζ + chi p.q * τ ζ - (if second then p.d else 0) +

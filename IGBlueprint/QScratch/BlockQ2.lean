@@ -345,6 +345,11 @@ structure AnnularCut where
 instance : MeasurableSpace AnnularCut := observed fun I : AnnularCut =>
   (I.outer,I.stub,I.time,I.modulus,I.driver,I.force)
 
+/-- A word without idle marks: no weight is 0 and no two marks of a side share a position. A terminal word is unique
+under this (`terminalWord` alone reads only the sums of the weights, and `flowMean` reads the marks). -/
+def TightWord (v : Word) : Prop :=
+  (∀ m ∈ v.left ++ v.right, m.2 ≠ 0) ∧ (v.left.map Prod.fst).Nodup ∧ (v.right.map Prod.fst).Nodup
+
 namespace AnnularCut
 
 def fill (I : AnnularCut) :=

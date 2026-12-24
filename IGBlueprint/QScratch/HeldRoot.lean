@@ -135,8 +135,8 @@ theorem heldTurn_unique (I : AnnularCut) (hI : I.marked) (A : Curve) (second : B
     (h' : HeldTurn I (I.pieces A second).1 (I.pieces A second).2 D τ') : EqOn τ τ' QuantumZipper.H := by
   rcases h with h | ⟨hn, h⟩ <;> rcases h' with h' | ⟨hn', h'⟩
   · exact turn_unique I hI A second hA D hD τ τ' h h'
-  · exact (hn' ⟨τ, h⟩).elim
-  · exact (hn ⟨τ', h'⟩).elim
+  · exact (hn' h.sideReached).elim
+  · exact (hn h'.sideReached).elim
   · exact pocketTurn_unique I D τ τ' h h'
 
 end IGBlueprint.E3
