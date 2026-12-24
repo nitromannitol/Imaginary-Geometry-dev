@@ -6,7 +6,7 @@ import IGBlueprint.Traversals
 /-!
 # The law of the union of a boundary flow line and an interior flow line
 
-Definitions for the statements in `PrintedP4UnionLawThm`. A boundary flow line `η` of angle `φ` from `x`, with lifetime `ζ`, and an interior
+Definitions for the law of the union. A boundary flow line `η` of angle `φ` from `x`, with lifetime `ζ`, and an interior
 flow line `γ` of angle `θ` from `z`, both of the same field `h` in the upper half plane, are stopped
 at `σ` (capacity time of `η`) and `τ` (ray time of `γ`). The orders allowed are: one line is stopped
 at a stopping time of its own past, then the other at a stopping time of its past together with the
