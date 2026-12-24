@@ -383,6 +383,7 @@ private lemma arg_ofReal_mul_I_neg {t : ℝ} (ht : t < 0) : (log ((t:ℂ) * I)).
   have : (t:ℂ) * I = ((-t : ℝ) : ℂ) * -I := by push_cast; ring
   rw [this, log_im, arg_real_mul _ (neg_pos.2 ht), arg_neg_I]
 
+set_option maxHeartbeats 1000000 in
 /-- The two heights differ by less than `2π`. -/
 theorem height_close {g Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : DifferentiableOn ℂ g U)
     (hre : ∀ w ∈ U, (g w).re < 0) (hinj : InjOn (fun w => exp (g w)) U)
@@ -568,7 +569,7 @@ theorem sheet_close {g L Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : Differentiable
       refine intervalIntegral.integral_congr (fun t ht => ?_)
       rw [uIcc_of_le zero_le_one] at ht
       simp only [hf, projIcc_of_mem zero_le_one ht]
-    rw [e]; exact h
+    exact h.congr fun p => (congrFun e p).symm
   have hqd : ∀ w, q (w, w) = deriv g w := by
     intro w; simp [hq]
   have hqs : ∀ a ∈ U, ∀ b ∈ U, (a - b) * q (a, b) = g a - g b := by
@@ -940,7 +941,7 @@ theorem sheet_close {g L Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : Differentiable
     · subst h
       have := neBot_upper x
       have e := tendsto_nhds_unique hlx hly
-      have e' := ix.symm.trans (by rw [e]; exact iy)
+      have e' := ix.symm.trans ((congrArg Complex.im e).trans iy)
       have e'' : ((ax + n : ℤ) : ℝ) = ((ay + n : ℤ) : ℝ) :=
         mul_right_cancel₀ (by positivity : (2:ℝ) * π ≠ 0) (add_left_cancel e')
       have : ax + n = ay + n := by exact_mod_cast e''

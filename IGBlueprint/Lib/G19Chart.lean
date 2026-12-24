@@ -196,7 +196,7 @@ theorem half_chart_at (G : ℂ ≃ₜ ℂ) :
       have h5 : φ w = φ (c ((w₀:ℂ) + y)) := by
         show value (F (pt w)) = _
         rw [he]; rfl
-      have h6 := hφi (ball_subset_closedBall hw) (hcB hy') h5
+      have h6 : w = c ((w₀:ℂ) + y) := hφi (ball_subset_closedBall hw) (hcB hy') h5
       have h7 : ‖c ((w₀:ℂ) + y)‖ = 1 := by
         rw [hc, Lib.N30_2Fin.discChart, norm_mul, Lib.N30_2Fin.norm_cis,
           ← Complex.ofReal_add, Lib.N30_2Fin.norm_cay_real, one_mul]
@@ -227,7 +227,8 @@ theorem half_chart_at (G : ℂ ≃ₜ ℂ) :
         unfold Lib.N30_2Fin.cayInv
         exact (continuousAt_const.mul (continuousAt_const.sub continuousAt_id)).div
           (continuousAt_const.add continuousAt_id) (Lib.N30_2Fin.cay_ne hw0r)
-      exact (h1.comp (continuousAt_id.div_const (cis a))).sub continuousAt_const
+      exact (ContinuousAt.comp (g := Lib.N30_2Fin.cayInv) (f := fun w : ℂ => w / cis a) (x := ω) h1
+        (continuousAt_id.div_const (cis a))).sub continuousAt_const
     have h0 : Lib.N30_2Fin.cayInv (ω / cis a) - (w₀:ℂ) = 0 := by
       rw [hω', Lib.N30_2Fin.cayInv_cay hw0r, sub_self]
     have hev : ∀ᶠ w in 𝓝 ω, Lib.N30_2Fin.cayInv (w / cis a) - (w₀:ℂ) ∈ ball (0:ℂ) s :=
