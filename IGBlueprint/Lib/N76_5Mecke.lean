@@ -61,4 +61,34 @@ theorem poisson_stein_indep {Ω Y : Type*} [MeasurableSpace Ω] [MeasurableSpace
     lintegral_map' h2.aemeasurable (hN.prodMk hZ)] at key
   exact key
 
+/-- The identity for one of finitely many independent Poisson counts. -/
+theorem poisson_stein_family {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [DecidableEq ι]
+    {P : Measure Ω} [IsProbabilityMeasure P] {C : ι → Ω → ℕ} {r : ι → ℝ≥0}
+    (hC : ∀ i, AEMeasurable (C i) P) (hind : iIndepFun C P)
+    (hlaw : ∀ i, P.map (C i) = poissonMeasure (r i)) (k : ι) (g : (ι → ℕ) → ℝ≥0∞) :
+    ∫⁻ ω, C k ω * g (fun i => C i ω) ∂P =
+      r k * ∫⁻ ω, g (Function.update (fun i => C i ω) k (C k ω + 1)) ∂P := by
+  let J : Finset ι := Finset.univ.erase k
+  have h0 := hind.indepFun_finset₀ {k} J (by simp [J]) hC
+  have hφ : Measurable fun v : ({k} : Finset ι) → ℕ => v ⟨k, Finset.mem_singleton_self k⟩ :=
+    measurable_pi_apply _
+  have h : IndepFun (C k) (fun ω (i : J) => C i ω) P := h0.comp hφ measurable_id
+  have hZ : AEMeasurable (fun ω (i : J) => C i ω) P := aemeasurable_pi_lambda fun i : J => hC i
+  let back : ℕ × (J → ℕ) → ι → ℕ := fun p i =>
+    if hi : i = k then p.1 else p.2 ⟨i, Finset.mem_erase.2 ⟨hi, Finset.mem_univ _⟩⟩
+  have hback : ∀ ω, back (C k ω, fun i : J => C i ω) = fun i => C i ω := fun ω => by
+    funext i
+    by_cases hi : i = k
+    · subst hi; simp [back]
+    · simp [back, hi]
+  have hup : ∀ ω, back (C k ω + 1, fun i : J => C i ω) =
+      Function.update (fun i => C i ω) k (C k ω + 1) := fun ω => by
+    funext i
+    by_cases hi : i = k
+    · subst hi; simp [back]
+    · simp [back, hi]
+  have key := poisson_stein_indep (P := P) (hC k) hZ (hlaw k) h
+    (g := fun p => g (back p)) (measurable_of_countable _)
+  simpa only [hback, hup] using key
+
 end IGBlueprint.N765
