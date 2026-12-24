@@ -68,6 +68,10 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
   /-- they meet a flank only before its first visit of the level `20 L` of the shields -/
   early : ∀ i t, phys (x.key J₀ J₁ κ) i '' withRails ∩ (x.c t).trace ⊆
     dilation (Real.exp (J₀.e.sign * J₀.deep x.D₀)) '' (J₀.nearArc (J₀.deep x.D₀) (x.c t)).trace
+  /-- each gate goes from the crossing to the trimmed flank of its side; the two sides are different -/
+  foot : ∃ s : Fin 2 → Side, Function.Injective s ∧ ∀ i, ∃ y ∈ ({0, 1} : Set ℝ),
+    phys (x.key J₀ J₁ κ) i ⟨0, y⟩ ∈ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (x.cross J₀ κ).trace ∧
+    phys (x.key J₀ J₁ κ) i ⟨0, 1 - y⟩ ∈ ((trim J₀ J₁ κ x).2.1 (s i)).trace
 
 /-- **The gates**: a Borel picture of the trimmed record with uniform bounds.
 
@@ -235,7 +239,10 @@ theorem trimGateAt_half {J₀ J₁ : Junction} {κ : Shape}
         near₀ := by rw [hP]; exact g.near₀
         far₀ := by simp only [htr]; rw [hU]; exact g.far₀
         low := fun i => (hsub i).trans (g.low i)
-        early := fun i t => (inter_subset_inter_left _ (hsub i)).trans (g.early i t) }
+        early := fun i t => (inter_subset_inter_left _ (hsub i)).trans (g.early i t)
+        foot := g.foot.imp fun s h => ⟨h.1, fun i => (h.2 i).imp fun y k => by
+          show _ ∧ phys (x.key J₀ J₁ κ) i ⟨0 / 2, y⟩ ∈ _ ∧ phys (x.key J₀ J₁ κ) i ⟨0 / 2, 1 - y⟩ ∈ _
+          rw [zero_div]; exact k⟩ }
     · rw [hP]
       show phys (x.key J₀ J₁ κ) i (trimHalf ⟨-2, 1/2⟩) ∈ _
       rw [hm1]

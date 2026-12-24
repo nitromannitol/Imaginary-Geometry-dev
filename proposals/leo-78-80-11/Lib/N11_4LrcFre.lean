@@ -37,8 +37,8 @@ theorem room_blank (J : Junction) (h : J.Room .free) : (blank J).Room .redraw :=
     unfold Junction.roomGoal
     rw [blank_flank]
     rfl
-  obtain ⟨hK, τ, hτ, H⟩ := h
-  refine ⟨hK, τ, hτ, fun s => ?_⟩
+  obtain ⟨hK, ⟨τ, hτ, H⟩, hF⟩ := h
+  refine ⟨hK, ⟨τ, hτ, fun s => ?_⟩, hF⟩
   obtain ⟨γ, t₀, h0, h1, h2, h3, h4, h5, h6, h7, h8⟩ := H s
   exact ⟨γ, t₀, h0, h1, h2, h3, h4, (e s).symm ▸ h5, (g s).symm ▸ h6, h7, h8⟩
 

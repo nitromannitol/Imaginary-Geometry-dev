@@ -70,6 +70,12 @@ structure TrimCompleted (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ)
       (vHeight (J₀.box κ).F.box (R (trim J₀ J₁ κ x)).finish)
       (vHeight (J₀.box κ).F.box (x.cross J₀ κ).start)) ∩ (x.cross J₀ κ).trace ⊆
     {(x.cross J₀ κ).start}
+  /-- the curve is simple -/
+  simple : (R (trim J₀ J₁ κ x)).Simple
+  /-- and meets its piece of `v` only at its end -/
+  joint : (R (trim J₀ J₁ κ x)).trace ∩ vSeg (J₀.box κ).F.box
+      (vHeight (J₀.box κ).F.box (R (trim J₀ J₁ κ x)).finish)
+      (vHeight (J₀.box κ).F.box (x.cross J₀ κ).start) ⊆ {(R (trim J₀ J₁ κ x)).finish}
 
 /-- The choices from which the alternative chord is built. -/
 structure TrimAltSetup (J₀ J₁ : Junction) (κ : Shape) (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ) (B₀ : ℝ)

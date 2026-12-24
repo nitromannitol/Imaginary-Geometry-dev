@@ -10,7 +10,7 @@ a gate could end on a flank.
 part of the crossed box just beyond its side `v`, leaves that part on the side `s`, and goes to a face of the box of the flank on `s` (if that flank has no
 label, to the wall short of the cut). After it has left, it meets nothing of the crossed box nor of either flank: broad tube, middle of the side `v` of the
 box, central arcs, crossings (`strand`), nor the box of the other flank; and it stays between the levels `-14 L` and `8 L`, where the gates may lie, and
-off the middle of the side `v`. Which of the two faces `im = ±2` of the crossed box belongs to the left side is not fixed (`τ`). The clause and the
+off the middle of the side `v`. The box has a crossing (`F.K` is not empty). Which of the two faces `im = ±2` of the crossed box belongs to the left side is not fixed (`τ`). The clause and the
 statements which assume it are asked only for `.redraw` (the labels have it for `.free` too, but for `.walk s` the end clause can fail). `J.OK` is
 unchanged. -/
 
@@ -61,14 +61,15 @@ def roomGoal (κ : Shape) (s : Side) : Set Sph :=
 
 /-- **The room clause.** -/
 def LabelRoom (κ : Shape) : Prop :=
-  J.FarArc κ ∧ ∃ τ : ℝ, (τ = 1 ∨ τ = -1) ∧ ∀ s : Side, ∃ γ : ℝ → Sph, ∃ t₀ ∈ Ioo (0 : ℝ) 1,
+  J.FarArc κ ∧ (∃ τ : ℝ, (τ = 1 ∨ τ = -1) ∧ ∀ s : Side, ∃ γ : ℝ → Sph, ∃ t₀ ∈ Ioo (0 : ℝ) 1,
     ContinuousOn γ (Icc 0 1) ∧ (∀ u ∈ Ico (0 : ℝ) 1, γ u ∈ half) ∧
     (∀ u ∈ Icc 0 t₀, γ u ∈ dilation (Real.exp (J.e.sign * (J.box κ).off)) '' ((J.box κ).X.B.F '' roomStart)) ∧
     γ t₀ ∈ dilation (Real.exp (J.e.sign * (J.box κ).off)) ''
       ((J.box κ).X.B.F '' {z | z ∈ roomStart ∧ z.im = τ * s.sign * 2}) ∧
     Disjoint (γ '' Icc t₀ 1) (J.roomBlock κ s) ∧ γ 1 ∈ J.roomGoal κ s ∧
     γ '' Icc t₀ 1 ⊆ J.e.near (-(14 * J.L)) \ closure (J.e.near (8 * J.L)) ∧
-    Disjoint (γ '' Icc t₀ 1) (dilation (Real.exp (J.e.sign * (J.box κ).off)) '' vMid (J.box κ).F.box)
+    Disjoint (γ '' Icc t₀ 1) (dilation (Real.exp (J.e.sign * (J.box κ).off)) '' vMid (J.box κ).F.box)) ∧
+  (J.box κ).F.K.Nonempty
 
 end Junction
 end IGBlueprint.Lib.N11_4

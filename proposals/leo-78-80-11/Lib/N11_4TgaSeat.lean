@@ -87,6 +87,8 @@ structure Shut (d : ChordData) (c : ℝ) (N₀ : Set Sph) (C : Side → Set Sph)
   /-- the two gates are seen from each other along `A`, off any such set -/
   base : ∀ T : Set Sph, IsClosed T → (∀ i, Disjoint T (G i '' withRails)) → Disjoint T (dilation c '' A.trace) →
     ∀ i, G i ⟨-2, 1/2⟩ ∈ connectedComponentIn (d.region \ ((⋃ j, G j '' transverse) ∪ T)) (G 0 ⟨-2, 1/2⟩)
+  /-- each gate has a foot on `A` and the other one on the arc of its side -/
+  foot : ∀ i, ∃ y ∈ ({0, 1} : Set ℝ), G i ⟨0, y⟩ ∈ dilation c '' A.trace ∧ G i ⟨0, 1 - y⟩ ∈ dilation c '' (B (sd i)).trace
 
 /-- **T1. The two strands of one side lie on one face.** -/
 def FaceStep : Prop := ∀ (d : ChordData) (X Y P : Set Sph) (c : ℝ) (N C : Set Sph) (A B : Curve) (s : Side), Seat d X Y P c N C A B s →

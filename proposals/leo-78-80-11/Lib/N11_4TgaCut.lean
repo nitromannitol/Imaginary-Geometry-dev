@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N11_4TgoNer
+import IGBlueprint.Lib.N11_4Tgs
 
 /-! # Node 11.4, `TrimGateStmt`: `shutStep`, two gates cut the hull off (T2) -/
 
@@ -80,7 +81,7 @@ theorem shutStep : ShutStep := by
     rw [un]; exact W.tip_eq
   have ext := W.ext
   refine ⟨fun i => ⟨((hG _).cont).mono wl, ((hG _).inj).mono wl, fun z hz => dom (S.seat _) (ends _).1 (ends _).2 (hN _) (hC _) (hG _) z (N11_4Scw.rect_inner hz), fun z hz => ?_⟩, ?_, fun i w hw => ?_,
-    fun i w hw => ?_, fun i => ?_, fun i => ?_, ?_, fun Z hZ h1 h2 => ?_, ?_, fun Z hZ h1 h2 i => ?_⟩
+    fun i w hw => ?_, fun i => ?_, fun i => ?_, ?_, fun Z hZ h1 h2 => ?_, ?_, fun Z hZ h1 h2 i => ?_, N11_4Tgs.shut_foot c hg⟩
   · obtain ⟨r, hr, hn, e⟩ := rail (sd i) z hz
     have e : (dilation c ∘ g (sd i)) z = dilation c r := e
     refine ⟨?_, ?_, fun m hm k => ?_⟩

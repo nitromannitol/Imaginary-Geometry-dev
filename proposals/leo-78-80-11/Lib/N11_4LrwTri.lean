@@ -17,6 +17,13 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4 IGBlueprint.Lib.N11_4GeoA
 open IGBlueprint.Lib.N11_4Lrs (door spread Skin hugs_skin to_box dil_open_half)
 open IGBlueprint.Lib.N9_3Fin (Shield)
 
+/-- The box of a used middle label has a crossing. -/
+theorem crossing_of_uses {J : Junction} (hJ : J.OK) (h : ∃ c, Uses (J.A.mid J.i) J.e c) {κ : Shape}
+    (hκ : J.box κ = J.midPiece) : (J.box κ).F.K.Nonempty := by
+  obtain ⟨c, hc⟩ := h
+  rw [hκ]
+  exact ⟨_, (hJ.models.midBox J.i).crossing c hc.1 hc.2.1 hc.2.2⟩
+
 /-- **A realized triple whose labels have the ways has room.** -/
 theorem labelRoom_of {p : Profile} {e : End} {L ρ δ : ℝ} {T : BandTests} {d : N11_4Geo.Data} {i : Fin d.m} {h : Fin d.w} {j : Fin d.m} {a b : ℕ}
     (hT : T.valid p e 40 L (fun i => gates i * L)) (hL : 1 ≤ L) (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1 / 32) (hρ2 : ρ ≤ T.margin / 32)
@@ -105,7 +112,8 @@ theorem labelRoom_of {p : Profile} {e : End} {L ρ δ : ℝ} {T : BandTests} {d 
       rw [h3] at h2
       have h4 : g 1 ∉ e.near (-(L / 2)) := not_near_of_high (by rw [neg_neg]; exact hend)
       exact moved_not_near (b := -(L / 2) + o) le_rfl h4 (closure_near e (by linarith) h2)
-  refine ⟨⟨farArc_of_uses hJ hc rfl, τ, hτ, fun s => ?_⟩, ⟨farArc_of_uses hJ hc rfl, τ, hτ, fun s => ?_⟩⟩
+  refine ⟨⟨farArc_of_uses hJ hc rfl, ⟨τ, hτ, fun s => ?_⟩, crossing_of_uses hJ hc rfl⟩,
+    ⟨farArc_of_uses hJ hc rfl, ⟨τ, hτ, fun s => ?_⟩, crossing_of_uses hJ hc rfl⟩⟩
   swap
   · refine wall .free s rfl rfl ?_
     refine union_subset (union_subset ?_ ?_) ?_
