@@ -526,29 +526,20 @@ n	module	sha256_12	where
 525	DL78.CxSplit	c8834a84401b	HERE DL78/CxSplit.lean
 526	DL78.CxHeld	17b5338634e9	HERE DL78/CxHeld.lean
 527	DL78.CxFlow	d5280d40532e	HERE DL78/CxFlow.lean
-528	DL78.CxRest	603e172b535a	HERE DL78/CxRest.lean
-529	DL78.CxRoot	1066fc9239e4	HERE DL78/CxRoot.lean
-530	DL78.CxBefore	97f36c541b85	HERE DL78/CxBefore.lean
-531	DL78.CxHc	382ba8dcab4a	HERE DL78/CxHc.lean
-532	DL78.CxCond	1b5461a09fd0	HERE DL78/CxCond.lean
-533	DL78.CxMass	d555be63ad53	HERE DL78/CxMass.lean
-534	DL78.CxMarkov	1e805ec376e0	HERE DL78/CxMarkov.lean
-535	DL78.CxSame	5bdbde40f828	HERE DL78/CxSame.lean
-536	DL78.CxPath	82caa38c2e9f	HERE DL78/CxPath.lean
-537	DL78.CxSameDef	3afd219130ad	HERE DL78/CxSameDef.lean
-538	DL78.CxModel	9e68118d94a5	HERE DL78/CxModel.lean
-539	DL78.CxEq	7057acdbb946	HERE DL78/CxEq.lean
-540	DL78.CxEqDef	0e1df559a1ad	HERE DL78/CxEqDef.lean
-541	IGBlueprint.Lib.N78_MxfTxt	5da7924bb7c4	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MxfTxt.lean
-542	IGBlueprint.Lib.N78_MufTxt	c9b8c8500944	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MufTxt.lean
-543	IGBlueprint.Lib.N78_MufJoi	4bc89f7ee685	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MufJoi.lean
-544	IGBlueprint.Lib.N78_MufPst	46e810e30c92	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MufPst.lean
-545	IGBlueprint.Lib.N78_MokGlu	5014cf6223ea	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MokGlu.lean
-546	IGBlueprint.Lib.N78_MokTxt	89b52f85a515	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MokTxt.lean
-547	IGBlueprint.Lib.N78_MokCnt	14c433858bd9	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MokCnt.lean
-548	IGBlueprint.Lib.N79_1RulHldDet	63ce1b09f144	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N79_1RulHldDet.lean
-549	IGBlueprint.Lib.N79_1RulHldArm	0e64e6bb2b01	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N79_1RulHldArm.lean
-550	IGBlueprint.Lib.N78_MufWrd	be858fdfc0b0	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MufWrd.lean
-551	IGBlueprint.Lib.N78_Mxf	d6b2db705ce3	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_Mxf.lean
-552	IGBlueprint.Lib.N78_MxfMea	3ae3e006f5fe	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MxfMea.lean
-553	IGBlueprint.Lib.N78_MxfTgt	44eee75328f5	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MxfTgt.lean
+528	DL78.CxHc	382ba8dcab4a	HERE DL78/CxHc.lean
+529	DL78.CxMass	d555be63ad53	HERE DL78/CxMass.lean
+530	DL78.CxMarkov	1e805ec376e0	HERE DL78/CxMarkov.lean
+531	DL78.CxSameDef	3afd219130ad	HERE DL78/CxSameDef.lean
+532	IGBlueprint.Lib.N78_MxfTxt	5da7924bb7c4	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MxfTxt.lean
+533	IGBlueprint.Lib.N78_MufTxt	c9b8c8500944	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MufTxt.lean
+534	IGBlueprint.Lib.N78_MufJoi	4bc89f7ee685	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MufJoi.lean
+535	IGBlueprint.Lib.N78_MufPst	46e810e30c92	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MufPst.lean
+536	IGBlueprint.Lib.N78_MokGlu	5014cf6223ea	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MokGlu.lean
+537	IGBlueprint.Lib.N78_MokTxt	89b52f85a515	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MokTxt.lean
+538	IGBlueprint.Lib.N78_MokCnt	14c433858bd9	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MokCnt.lean
+539	IGBlueprint.Lib.N79_1RulHldDet	63ce1b09f144	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N79_1RulHldDet.lean
+540	IGBlueprint.Lib.N79_1RulHldArm	0e64e6bb2b01	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N79_1RulHldArm.lean
+541	IGBlueprint.Lib.N78_MufWrd	be858fdfc0b0	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MufWrd.lean
+542	IGBlueprint.Lib.N78_Mxf	d6b2db705ce3	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_Mxf.lean
+543	IGBlueprint.Lib.N78_MxfMea	3ae3e006f5fe	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MxfMea.lean
+544	IGBlueprint.Lib.N78_MxfTgt	44eee75328f5	leo/78-80-11-pieces@bea6932b5:proposals/leo-78-80-11/Lib/N78_MxfTgt.lean

@@ -1,13 +1,9 @@
-import DL78.CxTerm
-import DL78.CxSplit
-import DL78.CxHeld
-import DL78.CxFlow
 import DL78.CxRest
 import IGBlueprint.Lib.CurveMeasCore
 import IGBlueprint.Lib.N72_3FinKnd
 
-/-! `cross_exists` from the five pieces, over `LinesValuedOnce`. By w1.
-`hc` (change of target) and `L` are proved elsewhere (group L). `κ` is `cxDraw`; `ρ0` is the law of (data, held) on success, weighted by `1 / mass of landing`. -/
+/-! `cross_exists` over group L's words. The open and the given statements are listed in `CxInputs.lean`. By w1.
+`κ` is `cxDraw`; `ρ0` is the law of (data, held) on success, weighted by `1 / mass of landing`. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -16,12 +12,13 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical ProbabilityTheory
 
 namespace IGBlueprint.E3
-open IGBlueprint IGBlueprint.AnnularCut IGBlueprint.Lib IGBlueprint.Piece
+open IGBlueprint IGBlueprint.AnnularCut IGBlueprint.Lib IGBlueprint.Lib.N78_Mxf IGBlueprint.Piece
 attribute [-instance] IGBlueprint.curveTopology
 
 variable (p : PairParameters) (P : Measure DirectedPair)
 
-theorem cross_exists_of_parts (L : LinesValuedOnce) (hc : TargetChange) (hp : p.good) (hP : OrderedResampling p P) (u : ℝ)
+theorem cross_exists_of_parts (hW : WorldStepEq) (hRd : ReadStepEq) (hSt : StopStep) (hCh : ChordStepB) (hMass : CxMassStep)
+    (L : LinesValuedOnce) (hc : TargetChange) (hHeld : CxHeldStep) (hTerm : CxTermStep) (hSplit : CxSplitStep) (hFl : CxFlowStep) (hp : p.good) (hP : OrderedResampling p P) (u : ℝ)
     (hu : SingleTips P u) (δ : Decor) (hm : ∀ e, Measurable (δ e)) (hf : Measurable δ.field) (ht : TrueData p P δ) :
     ∀ (J : Measure DirectedPair), (J = P) → ∀ (e : Exp) (S : Source p J e) (D : ℝ),
         AEMeasurable (S.trial δ u D) S.μ → ∀ j : Bool,
@@ -32,11 +29,11 @@ theorem cross_exists_of_parts (L : LinesValuedOnce) (hc : TargetChange) (hp : p.
                 ∫⁻ w in A, κ w (B ∩ {B : Curve | B.finish ∈ w.1.receive (!j)}) ∂ρ0) ∧
             ∀ᵐ w ∂ρ0, CutHeld p j w ∧ FlowPart w.1 p w.2 (!j) (κ w) := by
   intro J hJ e S D htr j
-  have h3 := cx_held p P hp hP u hu δ hm hf ht J hJ e S D htr j
-  have h1 := cx_term p P hp hP u hu δ hm hf ht J hJ e S D htr j hc h3
-  have h2 := cx_split p P hp hP u hu δ hm hf ht J hJ e S D htr j h3 h1
-  have h4 := cx_flow p P hp hP u hu δ hm hf ht J hJ e S D htr j h3 h1 h2
-  have h5 := cx_rest p P L hp hP u hu δ hm hf ht J hJ e S D htr j hc h3 h1 h2
+  have h3 := hHeld p P hp hP u hu δ hm hf ht J hJ e S D htr j
+  have h1 := hTerm p P hp hP u hu δ hm hf ht J hJ e S D htr j hc h3
+  have h2 := hSplit p P hp hP u hu δ hm hf ht J hJ e S D htr j h3 h1
+  have h4 := hFl p P hp hP u hu δ hm hf ht J hJ e S D htr j h3 h1 h2
+  have h5 := cx_rest p P hW hSt hCh hRd hMass L hc hp hP u hu δ hm hf ht J hJ e S D htr j h3 h1 h2
   unfold CxHeldOK at h3
   unfold CxTermOK at h1
   unfold CxSplitOK at h2

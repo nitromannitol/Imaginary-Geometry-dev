@@ -1,0 +1,29 @@
+n	module	sha256_12	where
+1	IGBlueprint.Lib.N78_MokTxt	89b52f85a515	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MokTxt.lean
+2	IGBlueprint.Lib.N78_MokGlu	5014cf6223ea	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MokGlu.lean
+3	IGBlueprint.Lib.N79_1RulHldArm	0e64e6bb2b01	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N79_1RulHldArm.lean
+4	IGBlueprint.Lib.N79_1RulHldDet	63ce1b09f144	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N79_1RulHldDet.lean
+5	IGBlueprint.Lib.N78_MokCnt	14c433858bd9	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MokCnt.lean
+6	IGBlueprint.Lib.N78_MufPst	46e810e30c92	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MufPst.lean
+7	IGBlueprint.Lib.N78_MufWrd	be858fdfc0b0	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MufWrd.lean
+8	IGBlueprint.Lib.N78_MufJoi	4bc89f7ee685	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MufJoi.lean
+9	IGBlueprint.Lib.N78_MufTxt	c9b8c8500944	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MufTxt.lean
+10	IGBlueprint.Lib.N78_MkvTxt	afc3b9cc4d90	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MkvTxt.lean
+11	IGBlueprint.Lib.N78_MvaTxt	878075d5d36d	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MvaTxt.lean
+12	IGBlueprint.Lib.N78_MwkTxt	dfbcf5bc2f12	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MwkTxt.lean
+13	IGBlueprint.Lib.N78_MvaBnk	f8cd8639e811	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MvaBnk.lean
+14	IGBlueprint.Lib.N78_MvtTxt	edd25574b76f	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MvtTxt.lean
+15	IGBlueprint.Lib.N78_MxfTxt	5da7924bb7c4	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MxfTxt.lean
+16	IGBlueprint.Lib.N78_MxfMea	3ae3e006f5fe	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MxfMea.lean
+17	IGBlueprint.Lib.N78_MxfTgt	44eee75328f5	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MxfTgt.lean
+18	IGBlueprint.Lib.N78_Mxf	d6b2db705ce3	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_Mxf.lean
+19	IGBlueprint.Lib.N78_MokLnd	2e701c1d52ec	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MokLnd.lean
+20	IGBlueprint.Lib.N78_MxwTxt	cdb825ce22dd	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MxwTxt.lean
+21	IGBlueprint.Lib.N78_MxyTxt	aab775d6f004	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MxyTxt.lean
+22	DL78.CxEqDef	ba26e7b16bf1	HERE DL78/CxEqDef.lean
+23	DL78.CxEq	7057acdbb946	HERE DL78/CxEq.lean
+24	DL78.CxInputs	3fbed036d2d3	HERE DL78/CxInputs.lean
+25	DL78.CxBefore	26500c87261e	HERE DL78/CxBefore.lean
+26	DL78.CxRest	372c18dee5f9	HERE DL78/CxRest.lean
+27	DL78.CxRoot	b3835696dd91	HERE DL78/CxRoot.lean
+28	DL78.CxRootAx	980b4bb304d8	HERE DL78/CxRootAx.lean

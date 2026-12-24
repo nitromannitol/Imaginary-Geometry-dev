@@ -1,29 +1,25 @@
-import DL78.CxWords
-import IGBlueprint.Lib.N78_MvtTxt
 import DL78.CxBefore
 
-/-! Piece 5 of `cross_exists`, the same path step (w1): given the data, the held crossing and the prefix, the rest of the
-moving crossing is the flow line of the terminal word conditioned to end on the receiver; and the weights `1 / mass`
-are integrable (they give back the law before the tests). Proved from `cx_before`
-(CxBefore.lean) by measure theory. -/
+/-! `cx_rest` from `cx_before`: measure theory alone. By w1. -/
 
 set_option autoImplicit false
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped NNReal ENNReal Real Classical
+open scoped NNReal ENNReal Real Classical ProbabilityTheory
 
 namespace IGBlueprint.E3
-open IGBlueprint IGBlueprint.AnnularCut IGBlueprint.Lib IGBlueprint.Piece
+open IGBlueprint IGBlueprint.AnnularCut IGBlueprint.Lib IGBlueprint.Lib.N78_Mxf IGBlueprint.Piece
 attribute [-instance] IGBlueprint.curveTopology
 
 variable (p : PairParameters) (P : Measure DirectedPair)
 
-theorem cx_rest (L : LinesValuedOnce) (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
+theorem cx_rest (hW : WorldStepEq) (hSt : StopStep) (hCh : ChordStepB) (hRd : ReadStepEq) (hMass : CxMassStep)
+    (L : LinesValuedOnce) (hc : TargetChange) (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
     (hm : ∀ e, Measurable (δ e)) (hf : Measurable δ.field) (ht : TrueData p P δ)
     (J : Measure DirectedPair) (hJ : J = P) (e : Exp) (S : Source p J e) (D : ℝ)
     (htr : AEMeasurable (S.trial δ u D) S.μ) (j : Bool)
-    (hc : TargetChange) (hH : CxHeldOK p j (onSuccess (S.R δ u D))) (hT : CxTermOK p j (onSuccess (S.R δ u D))) (hS : CxSplitOK p j (onSuccess (S.R δ u D))) :
+    (hH : CxHeldOK p j (onSuccess (S.R δ u D))) (hT : CxTermOK p j (onSuccess (S.R δ u D))) (hS : CxSplitOK p j (onSuccess (S.R δ u D))) :
     let σ := onSuccess (S.R δ u D)
     let ρs := σ.map (cxW j)
     let F := fun w => (cxTerm p j w).2
@@ -31,7 +27,7 @@ theorem cx_rest (L : LinesValuedOnce) (hp : p.good) (hP : OrderedResampling p P)
     ∀ (A : Set (AnnularCut × Curve)) (B1 B2 : Set Curve), MeasurableSet A → MeasurableSet B1 → MeasurableSet B2 →
       σ {x | cxW j x ∈ A ∧ cxPref p j x ∈ B1 ∧ cxRest p j x ∈ B2} =
         ∫⁻ w in A, cxPre p j σ w B1 * (F w (B2 ∩ cxLands j w) / F w (cxLands j w)) ∂ρs := by
-  have h := cx_before p P L hp hP u hu δ hm hf ht J hJ e S D htr j hc hH hT hS
+  have h := cx_before p P hW hSt hCh hRd hMass L hc hp hP u hu δ hm hf ht J hJ e S D htr j hH hT hS
   dsimp only at h ⊢
   obtain ⟨μ0, κp, hμ0, hκ1, hgm, hid⟩ := h
   set σ := onSuccess (S.R δ u D) with hσ

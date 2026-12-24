@@ -13,40 +13,39 @@ These are the only declarations that the root uses with `sorry` (`AxW.lean` list
 `lands_measurable`, `pocket_reach` and `pocket_before` are group L's proofs (`N78_MokLnd`, `N78_MpqTop`, `N78_MpqBef` at 0d5d72020);
 the stubs of those names are gone from OneCut.lean and PiecesChambers.lean, and the unused `flow_kernel` from OneCut.lean.
 
-## `cross_exists` from five statements (second root)
-`DL78/CxRoot.lean:24` `cross_exists_of_parts (L : LinesValuedOnce) (hc : TargetChange)` has the conclusion of
-`cross_exists`, word for word. `L` is the statement of group L's `linesValuedOnce` (`N78_MvtTxt`) and `hc` the change of
-target (`CxTargetW`): both are hypotheses. The words are in `DL78/CxWords.lean`; a later piece takes the conclusions of
-the earlier ones (`CxHeldOK`, `CxTermOK`, `CxSplitOK`) as hypotheses. Each statement is open (`sorry`) in its own file.
+## `cross_exists` over group L's words (second root)
+`DL78/CxRoot.lean:20` `cross_exists_of_parts` has the conclusion of `cross_exists` over `N78_MufWrd` (`leo/78-80-11-pieces`
+`8796e2a7`). Compiled; `#print axioms` gives propext, Classical.choice, Quot.sound, no `sorry`; the `DL78` modules under it are
+`CxEqDef CxEq CxInputs CxBefore CxRest CxRoot` (`DL78/CxRootAx.lean`). Its inputs, all hypotheses (table with files and
+provers in `DL78/CxInputs.lean`):
+- OPEN: `WorldStepEq`, `ReadStepEq` (ours, for `cx_cond`), `ChordStepB` (group L).
+- `CxMassStep`: group L's `cx_mass_ofM` from `WorldStepM` (proved by their word), `StopStep`, `ChordStepB`, `ReadStepM`.
+- Proved elsewhere: `StopStep`, `LinesValuedOnce`, `TargetChange`, `cx_term`, `cx_split`, `CxFlow` (group L), `cx_held` (c1).
 
-| statement | file:line | file sha256 | who |
-|---|---|---|---|
-| `cx_held` | `DL78/CxHeld.lean:17` | 17b5338634e9 | proved by c1: `board2/c1/cx/P148_cxHeld.lean` b2167744e89b (note below) |
-| `cx_flow` | `DL78/CxFlow.lean:17` | d5280d40532e | Penn P127 |
-| `cx_term` | `DL78/CxTerm.lean:17` | e6aaab8b2744 | Penn P128 |
-| `cx_split` | `DL78/CxSplit.lean:17` | c8834a84401b | Penn P129 |
-| `cx_rest` | `DL78/CxRest.lean:22` | 603e172b535a | **proved from `cx_before`** |
-| `cx_before` | `DL78/CxBefore.lean:23` | 97f36c541b85 | **proved from `cx_cond` and `cx_mass`** |
-| `cx_cond` | `DL78/CxCond.lean` | 1b5461a09fd0 | **proved from `cx_same` and `chamber_markov`** |
-| `cx_same` | `DL78/CxSame.lean` | 5bdbde40f828 | **proved from `cx_model`, `chamber_path`, `terminal_same`, `TargetChange`**; words in `DL78/CxSameDef.lean` 3afd219130ad |
-| `cx_model` | `DL78/CxModel.lean` | 9e68118d94a5 | open: the success law from one field of the moving path |
-| `chamber_path` | `DL78/CxPath.lean` | 82caa38c2e9f | open: the same path on one field, no experiment (`q < 4`) |
-| `chamber_markov` | `DL78/CxMarkov.lean` | 1e805ec376e0 | proved by group L (`N78_Mxr`, 5461dea1690b), same words; not compiled here |
-| `cx_mass` | `DL78/CxMass.lean:21` | d555be63ad53 | open: the experiment before the landing test |
-| equality forms | `DL78/CxEq.lean` | 7057acdbb946 | **`WorldStepEq`, `ReadStepEq` (`DL78/CxEqDef.lean` 0e1df559a1ad, open; both ask `IndexOnce` of the set `G`) with `StopStep`, `ChordStepB` give `cx_cond`; `ReadStepEq` gives `ReadStepB`; `cx_mass` is to come from the `≤` forms** (standard axioms only) |
-| `TargetChange (def)` | `DL78/CxTargetW.lean:18` | 75e33e5d2fec | group L proves it |
-| `terminal_same` | `DL78/CxTerminalSame.lean:17` | 96a065d68b91 | free; for flowPart_unique only |
+| file | sha256_12 |
+|---|---|
+| `DL78/CxEqDef.lean` | ba26e7b16bf1 |
+| `DL78/CxEq.lean` | 7057acdbb946 |
+| `DL78/CxInputs.lean` | 3fbed036d2d3 |
+| `DL78/CxBefore.lean` | 26500c87261e |
+| `DL78/CxRest.lean` | 372c18dee5f9 |
+| `DL78/CxRoot.lean` | b3835696dd91 |
+| `DL78/CxRootJoin.lean` | fc59d80954c0 |
+| `DL78/CxRootAx.lean` | 980b4bb304d8 |
 
-`DL78/CxHc.lean:18` `targetChange_of_terminalLaw`: `TargetChange` from the statement of group L's `terminal_law`
-(`N78_MtoFin`, 6816a705), proved; where that module is imported, `targetChange_of_terminalLaw terminal_law` is `hc`.
-`terminal_same` is group L's `Lib.N78_Mto.last_same`.
+`DL78/CxRootJoin.lean` (joins to the proved theorems) is NOT compiled; it waits for group L's library on main. Its
+`readStepM_of_eq` (`ReadStepEq` gives their `ReadStepM`) was compiled separately, over `N78_MyvTxt` with its one import line
+`N78_MxyTie` replaced by `N78_MxyTxt`, `N78_MkvTxt`. `cx_held` of c1 is over `CxWords` (same text of `CxHeldOK`), so it has no
+join yet. `MANIFEST-cx.tsv` lists the modules compiled here, over c1's build `board2/c1/lensL/farm` (238 modules, `ece79ee3`).
 
-Name clash in group L's tree: `IGBlueprint.E3.turn` is declared in `N78_1FinCutA:38` and in `N78_MkvTxt:49`. c1's proof of
-`cx_held` imports the first (through `PiecesChambers`), `cx_same` and `cx_rest` the second, so `CxRoot` still imports the
-statement file `DL78/CxHeld.lean`. After one of the two is renamed, c1's text replaces it.
+### Removed
+`CxPath.lean`, `CxModel.lean`, `CxSame.lean`, `CxCond.lean` (git keeps them; last at `faef1e7c4`). `chamber_path`
+(`CxPath`) is FALSE as typed (free `2 pi` branch of the lift `alpha`), so `cx_model`, `cx_same` and the old `cx_cond` are not
+used. The old `CxBefore`, `CxRest`, `CxRoot` over `CxWords` rested on it and are replaced. `CxWords.lean` and the statement
+files `CxHeld`, `CxTerm`, `CxSplit`, `CxFlow`, `CxMass`, `CxSameDef` are no longer under any root.
 
 ## Files
-`MANIFEST.tsv` lists the 515 modules of the root that do not come from the main build, in build order.
+`MANIFEST.tsv` lists the 544 modules of the first root that do not come from the main build, in build order.
 `HERE x` is `x` in this folder; `ref:path` is a file of that GitHub branch with these bytes.
 Module `IGBlueprint.Lib.X` is compiled under that name wherever its file lies.
 

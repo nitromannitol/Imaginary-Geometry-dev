@@ -6,7 +6,7 @@ The experiment is that of `N78_MxfTxt`, typed only there (`SameLens`, `Witness`,
 `StopStep` and `ChordStepB` these two give `cx_cond` (`CxEq.lean`); `cx_mass` follows from the `≤` forms of group L.
 
 A chart at the tip may be turned by `2 pi`, which moves the heights of the word, so `ChordStep` as typed is false for
-`q` in `(2,4)` (igx-s2). `Opens`, `ChordStepB`, `ReadStepB` are the words of group L (their comment 8017485127 on
+`q` in `(2,4)`. `Opens`, `ChordStepB`, `ReadStepB` are the words of group L (their comment 8017485127 on
 `leo/78-80-11-pieces`; no file of theirs has them at `ece79ee3`). When a common file has them, they go from here.
 `TipChart` is unchanged.
 
@@ -14,7 +14,7 @@ The new `lensProp` (exists `k`) is at `ece79ee3`; the text here is the same over
 the old one (`N78_1FinWrd`, the translate by 1) and the common files of `bea6932b5`, whose statement files did not change
 up to `ece79ee3`. For `j = true` the words are meant only over the new one.
 
-INDEX OF THE RAYS (second text; without it both equality forms were FALSE, found by igx-s2). `Witness` fixes the rays `γ`
+INDEX OF THE RAYS (second text; without it both equality forms were FALSE). `Witness` fixes the rays `γ`
 of a trial only by their curves, and `GapZero` in `Succeeds` reads their lifts: a ray shifted by `Ray.addIndex` has the
 same curve and another terminal index. So a trial whose auxiliary lands with a nonzero gap had a witness with a shifted
 `γ` which counted as a success. Both forms now ask `IndexOnce e G` of the set `G`; `Witness` is group L's. -/
