@@ -31,7 +31,9 @@ def beyond (J₀ : Junction) (κ : Shape) (x : MidChord) (t : Side) : Set Sph :=
   closure ((x.c t).trace \ ((x.c t).cutTo J₀.e (cutOf J₀ κ t x.D₀)).trace)
 
 /-- On each side `s` a curve which starts at the point `F ξ` of the crossing, goes straight in the chart to the
-face of the crossed box on the side of `s`, and from there follows the curve `γ s` of `LabelRoom`. -/
+face of the crossed box on the side of `s`, and from there follows the curve `γ s` of `LabelRoom`.  Where the
+side `s` has a flank label, the curve ends on a face of the box of that label, and goes on straight in that
+chart from `ζ s` to the point `ξ' s` of the flank after its cut. -/
 structure Bridge (J₀ : Junction) (κ : Shape) (x : MidChord) where
   τ : ℝ
   γ : Side → ℝ → Sph
@@ -51,11 +53,18 @@ structure Bridge (J₀ : Junction) (κ : Shape) (x : MidChord) where
   level : ∀ s, γ s '' Icc (t₀ s) 1 ⊆ J₀.e.near (-(14 * J₀.L)) \ closure (J₀.e.near (8 * J₀.L))
   offMid : ∀ s, Disjoint (γ s '' Icc (t₀ s) 1)
     (dilation (Real.exp (J₀.e.sign * (J₀.box κ).off)) '' vMid (J₀.box κ).F.box)
+  ζ : Side → ℂ
+  ξ' : Side → ℂ
+  tie : ∀ s P, J₀.flank κ s = some P → ζ s ∈ roomStart ∧ ξ' s ∈ roomStart ∧
+    γ s 1 = dilation (Real.exp (J₀.e.sign * P.off)) (P.X.B.F (ζ s)) ∧
+    dilation (Real.exp (J₀.e.sign * (x.D₀ + P.off))) (P.X.B.F (ξ' s)) ∈ beyond J₀ κ x s
 
 /-- The curve of the side `s`. -/
 def Bridge.arm {J₀ : Junction} {κ : Shape} {x : MidChord} (b : Bridge J₀ κ x) (s : Side) : Set Sph :=
   up J₀ κ x '' ((J₀.box κ).X.B.F '' segment ℝ b.ξ (b.η s)) ∪
-    dilation (Real.exp (J₀.e.sign * x.D₀)) '' (b.γ s '' Icc (b.t₀ s) 1)
+    dilation (Real.exp (J₀.e.sign * x.D₀)) '' (b.γ s '' Icc (b.t₀ s) 1) ∪
+    ⋃ P ∈ J₀.flank κ s, dilation (Real.exp (J₀.e.sign * (x.D₀ + P.off))) ''
+      (P.X.B.F '' segment ℝ (b.ζ s) (b.ξ' s))
 
 /-- What both obstacle sets contain. -/
 def shared (J₀ : Junction) (κ : Shape) (x : MidChord) (b : Bridge J₀ κ x) : Set Sph :=
