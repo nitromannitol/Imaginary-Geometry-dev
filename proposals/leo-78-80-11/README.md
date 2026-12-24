@@ -141,6 +141,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **11.4: the strokes**, without open hypotheses: `chainPart : ordinary k → p.valid → p.one = none → ChainPart AdmUsedK i k p` | `N11_4ShbEnd` |
 | **11.4 with the room clause**: `n11_4_ofG` from `WalkFor AdmUsedK`, `RoomScheme` (the labels have the clause) and `FirstGatesF .redraw` in the words of `ab1dbda7`; replaces `middleTrimAtS_redraw` | `N11_4Lrc` |
 | **11.4: the labels have the room clause**: `roomScheme : RoomScheme`, with `LabelRoom` in the words of `ab1dbda7`, both ends, `.redraw` and `.free` | `N11_4LrsTop` |
+| **11.4: the walk along a side, `WalkFor AdmUsedK`**, without open hypotheses: `N11_4Sqt.walkFor` (`N11_4SqtAll`); and **the node from `FirstGatesF .redraw` alone** (words of `ab1dbda7`): `N11_4Sqt.n11_4_ofGates` | `N11_4SqtNod` |
 | **11.4: what is seen from the gates**, without hypotheses: `seenPart : SeenPart AdmUsedK i k p` | `N11_4SrjEnd` |
 
 Not changed: `F.small.beyond (alt k) (fun _ => 0) δ c` (the fronts), and every `room` of an arrival. `N11_1W`, `N11_3W`, `N11_3WR` are theorems now, so the hypotheses can be dropped.

@@ -184,7 +184,7 @@ theorem stroke_iff (T : N11_4Sch.Site Φ Dm) (h : Ready Φ N₀ B₀ z) (hi : z.
       rcases H.stop with ⟨a, b, c, d⟩ | h3
       · exact Or.inl ⟨a, b, (mid_iff a d H.sofar).2 c, d⟩
       · exact Or.inr h3
-    refine ⟨H.simple, st', ?_, ?_, H.mid.symm, hP ▸ H.meet, (first_iff H.simple).2 ⟨H.gate, H.low⟩, H.sofar, stop⟩
+    refine ⟨H.simple, st', ?_, ?_, H.mid.symm, hP ▸ H.meet, (first_iff H.simple).2 ⟨H.gate, H.low⟩, H.sofar, stop, hi⟩
     · obtain ⟨s, hs, rfl⟩ := k4 t ht
       have s0 : 0 < s := lt_of_le_of_ne hs.1 fun h0 => p.ne' (by rw [← h0]; exact k0)
       obtain ⟨S, h1, h2, h3⟩ := seg_of hf hs s0 fun h1 h2 => by

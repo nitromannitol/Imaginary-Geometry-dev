@@ -97,7 +97,8 @@ theorem stroke_of (T : N11_4Sch.Site Φ Dm) (S : Spot Φ n B x y w φ) (hC : C.S
         rw [← l1, l2, f.1, p0, ← h2, ← fQ.2.1, hQσ])) h1
       exact ⟨v, v0, v1.le, h2 ▸ hQσ⟩
   obtain ⟨v, v0, v1, hv⟩ := stage
-  refine ⟨K.simple, K.start.trans tip.symm, ⟨e, v, N.fine, v0, v1, hv⟩, fun q hq => ?_, e1 ▸ K.mid, ?_, ?_, ?_, ?_⟩
+  refine ⟨K.simple, K.start.trans tip.symm, ⟨e, v, N.fine, v0, v1, hv⟩, fun q hq => ?_, e1 ▸ K.mid, ?_, ?_, ?_, ?_,
+    fun hz => by rcases L.mode with h | h <;> rw [h.1] at hz <;> cases hz⟩
   · obtain ⟨q1, q2, -⟩ := inner_ne K.simple hq
     have q1' := q1
     rw [← hQσ, fQ.2.2] at q1'

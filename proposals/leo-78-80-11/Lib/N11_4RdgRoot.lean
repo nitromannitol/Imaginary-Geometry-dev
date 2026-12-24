@@ -117,7 +117,7 @@ def UseStepA : Prop := ∀ J : Junction, J.OK → ∀ (P : Set Sph) (r₀ : ℝ)
           ∀ u ∈ c.trace, ∀ v ∈ closure half,
             (x.zoomed J .redraw).f v = (x.zoomed J .redraw).f u → v = u
 
-/-- R2 with one more clause: the flanks meet the cut only beyond the window (KM2, `BaseStep'`). -/
+/-- R2 with one more clause: the flanks meet the cut only beyond the window (`BaseStep'`). -/
 def BaseStepA : Prop := ∀ J : Junction, J.OK → (∃ c, Uses (J.box .redraw).X J.e c) →
   ∀ P : Set Sph, IsClosed P → halfᶜ ⊆ P → Disjoint P (J.box .free).F.box.area →
     (∀ c ∈ J.midK J.i, Disjoint P c.trace) →

@@ -147,6 +147,8 @@ structure Stroke (z : Pt) (σ : Curve) : Prop where
   /-- it ends at the first gate of the other box, or at the flank -/
   stop : (Boxed Φ.i Φ.b Φ.u ∧ σ.finish ∈ Φ.V Φ.b ∧ Φ.Mid z.y (way z.u (z.m.join σ)) ∧ Φ.arc (way z.u (z.m.join σ)) = z.m.join σ) ∨
     (σ.finish ∈ wal Φ z.y ∧ σ.finish ∈ ded Φ z.y ∧ σ.finish ∉ wnd Φ Φ.a ∪ wnd Φ Φ.b ∧ Disjoint σ.trace (core Φ Φ.b))
+  /-- an idle walk draws no stroke; there `z.m.join σ` joins two curves which do not meet, and `sofar` says nothing -/
+  busy : z.μ ≠ .idle
 
 /-- The way `w` along the flank does not go back towards the first end: on the clock of the flank no point of it comes before its start. -/
 def Onward (y w : Curve) : Prop :=
