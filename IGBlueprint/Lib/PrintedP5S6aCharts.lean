@@ -88,6 +88,7 @@ theorem arcSide_inj (θ : ℝ) : InjOn (arcSide arc θ) {z | 0 < z.im ∧ ‖z�
   rw [h5] at h2
   simpa [sub_eq_zero] using h2
 
+omit h in
 theorem arcSide_real {φ : ℝ → ℝ} (hF : ∀ u, F (baseArc arc) (cis u) = arc (φ u) - arc 0) (θ y : ℝ) :
     arcSide arc θ y = arc (φ (θ + y)) := by
   rw [arcSide, exp_side_real, hF, sub_add_cancel]
@@ -127,7 +128,7 @@ theorem exists_sideChart {φ : ℝ → ℝ} (hF : ∀ u, F (baseArc arc) (cis u)
       have hzr : z = (z.re : ℂ) := Complex.ext (by simp) (by simp [hz0])
       refine ⟨?_, abs_le.1 ((Complex.abs_re_le_norm z).trans (mem_closedBall_zero_iff.1 (hcl hz).2))⟩
       conv_lhs => rw [hzr]
-      exact arcSide_real h hF θ z.re
+      exact arcSide_real hF θ z.re
     have hsmall : ∀ z ∈ closure (halfDisk R), ‖z‖ < 1 := fun z hz =>
       (mem_closedBall_zero_iff.1 (hcl hz).2).trans_lt (by linarith)
     intro z hz w hw hzw
@@ -181,7 +182,7 @@ theorem exists_side_charts {τ₀ : ℝ} (hτ : τ₀ ∈ Ioo (0 : ℝ) 1) {δ :
   obtain ⟨R2, hR2, hin2, hc2, hi2, hd2, hm2⟩ :=
     exists_sideChart h hF hφI hR hanti.injOn hδ
   have h0 : ∀ θ, arcSide arc θ 0 = arc (φ θ) := fun θ => by
-    have := arcSide_real h hF θ 0
+    have := arcSide_real hF θ 0
     simpa using this
   set R := min R1 R2 with hRR
   have hs1 : halfDisk R ⊆ halfDisk R1 := fun z hz => by
@@ -197,9 +198,9 @@ theorem exists_side_charts {τ₀ : ℝ} (hτ : τ₀ ∈ Ioo (0 : ℝ) 1) {δ :
   refine ⟨arcSide arc θL, arcSide arc θR, R, fun y => φ (θL + y), fun y => φ (θR + y), lt_min hR1 hR2,
     by rw [h0, hLe], by rw [h0, hRe],
     ⟨hc1.mono (closure_mono hs1), hi1.mono (closure_mono hs1), hd1.mono hs1, ?_,
-      fun y _ => ⟨hφI _, arcSide_real h hF θL y⟩, ?_⟩,
+      fun y _ => ⟨hφI _, arcSide_real hF θL y⟩, ?_⟩,
     ⟨hc2.mono (closure_mono hs2), hi2.mono (closure_mono hs2), hd2.mono hs2, ?_,
-      fun y _ => ⟨hφI _, arcSide_real h hF θR y⟩, ?_⟩⟩
+      fun y _ => ⟨hφI _, arcSide_real hF θR y⟩, ?_⟩⟩
   · rw [h0, hLe] at hm1; exact hm1.mono_left hs1
   · intro x hx y hy hxy
     exact hmono (Ioo_subset_Icc_self (hin1 _ (hI1 hx))) (Ioo_subset_Icc_self (hin1 _ (hI1 hy)))
