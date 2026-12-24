@@ -8,6 +8,7 @@ import IGBlueprint.S30Observation
 import IGBlueprint.S31Inverse
 import IGBlueprint.S56Circle
 import IGBlueprint.Lib.PrintedIV1_10Punct
+import IGBlueprint.Lib.P6bTheorem
 import IGBlueprint.Lib.PrintedIV1_1Domain
 import IGBlueprint.Lib.PrintedP7Outer
 import IGBlueprint.Lib.N28_2FinJoint
@@ -414,22 +415,19 @@ theorem interaction_interior (b : Background) (k : ℝ) (P : Measure Ω) (z : Fi
 on the pieces and the given values on the boundary, and gives the mixture. A line which was stopped
 goes on as the flow line of the conditional field, for ordinary lines, also when other lines are
 followed to their ends. In a proper window the values on the boundary are kept away from the closure
-of the explored set, also when a line is followed to the boundary.
-
-`escapes`: in a proper window every line which is followed to its end leaves every compact set. It
-holds for compact stops and in the plane. The print has no such hypothesis. -/
+of the explored set, also when a line is followed to the boundary. -/
 theorem commutation_interior {n m : ℕ} {d : Survey n} (P : Measure Ω) (r : SurveyRun d m Ω)
     (hr : r.legal P) :
-    (r.escapes P → ∃ M, r.marked P M ∧ r.prescriptions P M ∧ r.mixture P M ∧
+    (∃ M, r.marked P M ∧ r.prescriptions P M ∧ r.mixture P M ∧
         (d.b.U ≠ ⊤ → ∀ᵐ x ∂P.restrict r.positive, ∀ χ : ℂ → ℝ, smooth χ → HasCompactSupport χ →
           Disjoint (tsupport χ) (closure (Schedule.union d.b.U d.z (r.γ x) (r.s x))) →
           dirichletMember (r.complement x) (fun z => χ z * (hvalue (M x) z - d.b.m z)))) ∧
-      (r.escapes P → d.ordinary → r.resumes P) := by
-  refine ⟨fun he => ?_, fun he ho => ((n30_5 P r hr he).2 ho).1⟩
+      (d.ordinary → r.resumes P) := by
+  refine ⟨?_, fun ho => ((n30_5 P r hr (escapes_of_legal P r hr)).2 ho).1⟩
   by_cases hU : d.b.U = ⊤
-  · obtain ⟨M, h1, h2, h3⟩ := complete_lines P r hr he
+  · obtain ⟨M, h1, h2, h3⟩ := complete_lines P r hr
     exact ⟨M, h1, h2, h3, fun h => absurd hU h⟩
-  · obtain ⟨M, h1, h2, h3, h4⟩ := complete_lines_outer P r hr he hU
+  · obtain ⟨M, h1, h2, h3, h4⟩ := complete_lines_outer P r hr hU
     exact ⟨M, h1, h2, h3, fun _ => h4⟩
 
 /-! ## 1.9: crossings -/
@@ -507,26 +505,36 @@ theorem tree_determines_plane (b : Background) (hb : b.U = ⊤) (k θ : ℝ) (P 
   have h1 := n28_4 k θ b P z h γ hs
   exact ⟨(h1.2 hb).1, h1.1, (h1.2 hb).2 hd⟩
 
-/-- Theorem 1.10 in a proper domain. For `κ = 2` the print is covered in two cases: every
-component of the complement of the domain in the sphere has more than one point (any harmonic
-mean); or the component of `∞` has more than one point and the mean is bounded. Left open at
-`κ = 2`: the component of `∞` is a single point; or some component is a single point (a puncture)
-and the mean is unbounded. -/
+/-- Theorem 1.10 in a proper domain: the field and the geometric lines determine each other. The
+family of lines is a premise (`denseRays`). For `κ ≠ 2` this holds in every domain and for every
+harmonic mean. For `κ = 2` the field determines the lines in the same generality, and the lines
+determine the field in three cases: no component of the complement of the domain in the sphere is a
+single point (any harmonic mean); the component of `∞` has more than one point and the mean is
+bounded; the complement is compact in the plane, none of its components is a single point, and the
+mean is bounded near `∞`. Not proved: every other case at `κ = 2`; for a bounded mean these are the
+domains whose component of `∞` is the single point `∞` and whose complement either has a component
+which is a single point of the plane or is not compact in the plane. The mean of the print is the
+harmonic extension of the boundary data, so boundary data gives no mean with a logarithmic or polar
+singularity at an isolated puncture, or at `∞` when the complement is compact. -/
 theorem tree_determines_domain (P : Measure Ω) (U : Window) (m : ℂ → ℝ) (k θ : ℝ)
     (z : ℕ → ℂ) (h : Ω → Fld U) (γ : Ω → ℕ → Ray) (hd : denseRays P m k θ z h γ)
     (h2 : k = 2 → thickBoundary U ∨
       ((∀ A, IsComp (onSphere U)ᶜ A → pole ∈ A → A.Nontrivial) ∧
-        ∃ C, ∀ v ∈ points U, |m v| ≤ C)) :
+        ∃ C, ∀ v ∈ points U, |m v| ≤ C) ∨
+      ((∃ R : ℝ, ∀ v : ℂ, R < ‖v‖ → v ∈ points U) ∧
+        (∀ A, IsComp (onSphere U)ᶜ A → pole ∉ A → A.Nontrivial) ∧
+        ∃ R C : ℝ, ∀ v : ℂ, R < ‖v‖ → v ∈ points U → |m v| ≤ C)) :
     let Z := fun x => geometries U z (γ x)
     Recovers P h Z ∧ Recovers P Z h := by
   intro Z
   refine ⟨(n28_4 k θ (Background.proper U m) P z h γ hd.2.2).1, ?_⟩
   by_cases hk : k = 2
   · subst hk
-    rcases h2 rfl with hb | ⟨hi, hm⟩
+    rcases h2 rfl with hb | ⟨hi, hm⟩ | ⟨hK, hc, hm⟩
     · have h26 := n26_3 (Background.proper U m) 2 P z θ h γ hd.2.1 hd.2.2
       exact h26.1 (Or.inr ((h26.2 hd.1.2.1).2 hb))
     · exact (p6a P U m θ h hi hd.1 hm).2 z γ hd
+    · exact IGBlueprint.Lib.P6b.p6b P U m θ h hd.1 hK hc hm z γ hd
   · exact n31_9 P m k θ z h γ hd hk
 
 end IGBlueprint.PrintedIV
