@@ -1,16 +1,16 @@
-import IGBlueprint.S29Off
+import IGBlueprint.Lib.PrintedP8bRule
 
 /-!
 # Two lines started away from the singularity do not cross back after a contact
 
 The two last clauses of clause (i) of Theorem 1.7 of Imaginary Geometry IV for such lines, from
-three statements taken as hypotheses:
+the local rule of the two lines at every meeting (`offMeetRuleAe`, from `conic_off_rule_every`)
+and the topological step, taken as a hypothesis:
 
-* `OffMeetRuleAe`: the local rule of the two lines at every meeting;
 * `OffContactStays`: the topological step for a later crossing with the same number of turns;
 * `OffContactStaysNonneg`: the same for any number of turns, for `α ≥ 0`.
 
-None of the three is proved here.
+Neither of the two is proved here.
 -/
 
 set_option autoImplicit false
@@ -78,6 +78,10 @@ def OffContactStaysNonneg : Prop :=
           e.sign * d ∈ Ioc 0 (π * chi p.q) →
             ∀ s' t' e', s < s' ∨ t < t' → ¬ A.crossesAt B s' t' e'
 
+/-- The contact rule holds at every meeting. -/
+theorem offMeetRuleAe : OffMeetRuleAe := fun b p u u' v v' hp hk hb h₀ hu hu' hne =>
+  conic_off_rule_every b p u u' v v' hp hk hb h₀ hu hu' hne
+
 /-- A time fresh for a line started away from the singularity is positive. -/
 private theorem pos_of_fresh {a : OffRay} {x : ℝ} (h : a.passage.fresh x) : 0 < x := by
   obtain ⟨⟨d, hd, hI, -⟩, -⟩ := h
@@ -98,7 +102,7 @@ private theorem rule_fresh {p : Seed} {v v' : ℝ} {F G : OffRay} {j : ℤ}
 
 /-- **After a contact with a gap at most `π χ` the lines do not cross back with the same number of
 turns.** -/
-theorem conic_off_bounce_stays_of (hR : OffMeetRuleAe) (hT : OffContactStays)
+theorem conic_off_bounce_stays_of (hT : OffContactStays)
     (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
     (hu : Complex.exp u ∈ points b.U) (hu' : Complex.exp u' ∈ points b.U)
@@ -114,12 +118,12 @@ theorem conic_off_bounce_stays_of (hR : OffMeetRuleAe) (hT : OffContactStays)
       ∀ s t e d, A.freshAt B s t → deck m (F.u s) = G.u t → A.signed B p.q s t e d →
         e.sign * d ∈ Ioc 0 (π * chi p.q) →
           ∀ s' t' e', s < s' ∨ t < t' → deck m (F.u s') = G.u t' → ¬ A.crossesAt B s' t' e' := by
-  filter_upwards [hR b p u u' v v' hp hk hb h₀ hu hu' hne,
+  filter_upwards [offMeetRuleAe b p u u' v v' hp hk hb h₀ hu hu' hne,
     hT b p u u' v v' hp hk hb h₀ hu hu' hne] with h ⟨j, hj⟩ top
   exact ⟨j, fun m => ⟨rule_fresh hj m, top j hj m⟩⟩
 
 /-- **For `α ≥ 0` there is no crossing at all after a contact with a gap at most `π χ`.** -/
-theorem conic_off_bounce_stays_of_nonneg_of (hR : OffMeetRuleAe) (hT : OffContactStaysNonneg)
+theorem conic_off_bounce_stays_of_nonneg_of (hT : OffContactStaysNonneg)
     (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
     (hu : Complex.exp u ∈ points b.U) (hu' : Complex.exp u' ∈ points b.U)
@@ -135,7 +139,7 @@ theorem conic_off_bounce_stays_of_nonneg_of (hR : OffMeetRuleAe) (hT : OffContac
       ∀ s t e d, A.freshAt B s t → deck m (F.u s) = G.u t → A.signed B p.q s t e d →
         e.sign * d ∈ Ioc 0 (π * chi p.q) →
           ∀ s' t' e', s < s' ∨ t < t' → ¬ A.crossesAt B s' t' e' := by
-  filter_upwards [hR b p u u' v v' hp hk hb h₀ hu hu' hne,
+  filter_upwards [offMeetRuleAe b p u u' v v' hp hk hb h₀ hu hu' hne,
     hT b p u u' v v' hp hk hb h₀ hu hu' hne ha] with h ⟨j, hj⟩ top
   exact ⟨j, fun m => ⟨rule_fresh hj m, top j hj m⟩⟩
 

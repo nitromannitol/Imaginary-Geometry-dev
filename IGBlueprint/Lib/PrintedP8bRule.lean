@@ -6,7 +6,8 @@ import IGBlueprint.Lib.N29_12Fin
 # Off-singularity lines: the interaction rule
 
 Theorem 1.7 (ii) for two flow lines of the conic field started away from the singularity:
-`conic_off_rule`, with one integer for all contacts and all turns.
+`conic_off_rule_every`, at every meeting, with one integer for all meetings and all turns, and its
+corollary `conic_off_rule` at fresh meetings.
 
 Each line is followed, near each time, by an ordinary ray of a plane field which agrees with the
 conic field up to a whole multiple of the plane period. The exact heights of such a ray are read
@@ -969,12 +970,13 @@ private theorem line_const {p : Seed} {hk : flowing p.q} {hG : PlaneGraph (sd p.
 
 /-! ### The rule -/
 
-/-- The local interaction rule for two flow lines of the conic field started away
-from the singularity. The two lines are read on the same branch of the argument:
-moving the first line by `m` turns changes its height offset by the change of the
-field, `-m (r - period)`; its tangent angle is not relabelled. The integer `j`
-normalizes the continuous angle of one line against the other, once for the pair. -/
-theorem conic_off_rule (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
+/-- The local interaction rule at every meeting, fresh or not, of two flow lines of
+the conic field started away from the singularity. The two lines are read on the same
+branch of the argument: moving the first line by `m` turns changes its height offset by
+the change of the field, `-m (r - period)`; its tangent angle is not relabelled. The
+integer `j` normalizes the continuous angle of one line against the other, once for the
+pair. -/
+theorem conic_off_rule_every (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
     (hu : Complex.exp u ∈ points b.U) (hu' : Complex.exp u' ∈ points b.U)
     (hne : Complex.exp u ≠ Complex.exp u') :
@@ -983,7 +985,7 @@ theorem conic_off_rule (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
       let G := offGraph b p u' v' h
       let A : Passage := { F.passage with offset := -v - m * (p.r - period p.q) + j * period p.q }
       let B : Passage := { G.passage with offset := -v' }
-      ∀ s t, A.freshAt B s t → deck m (F.u s) = G.u t →
+      ∀ s t, 0 < s → 0 < t → deck m (F.u s) = G.u t →
         (A.sameIn B s t → A.matchedIn B p.q s t ∧ A.matchedOut B p.q s t) ∧
         (¬ A.sameIn B s t → A.rule B p.q s t) := by
   have h273 : Frozen27_3 := IGBlueprint.Lib.N29_12Fin.frozen27_3
@@ -1036,9 +1038,7 @@ theorem conic_off_rule (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
     rw [φ0] at q1 q2
     exact ⟨g, ⟨q1, q2⟩, hfit⟩
   refine ⟨N1 - N2, fun m => ?_⟩
-  intro F0 G0 A B s t hfr hdk
-  have hs : 0 < s := hfr.1.2.1.1
-  have ht : 0 < t := hfr.2.1.2.1.1
+  intro F0 G0 A B s t hs ht hdk
   have hdk' : F.u s + (fullTurn * m : ℝ) * Complex.I = G.u t := by
     have : deck m (F.u s) = G.u t := hdk
     rw [← this]
@@ -1187,5 +1187,24 @@ theorem conic_off_rule (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
   · have h1 : ¬ cA.sameIn cB vA vB := fun H => hout
       (show (gauge p.q A δ eAn).sameIn (gauge p.q B δ eBn) s t from sameIn_tr TA TB H)
     exact back_rule (rule_tr TA TB (PR.2 h1))
+
+/-- The interaction rule of `conic_off_rule_every` at fresh meetings. -/
+theorem conic_off_rule (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
+    (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
+    (hu : Complex.exp u ∈ points b.U) (hu' : Complex.exp u' ∈ points b.U)
+    (hne : Complex.exp u ≠ Complex.exp u') :
+    ∀ᵐ h ∂b.law, ∃ j : ℤ, ∀ m : ℤ,
+      let F := offGraph b p u v h
+      let G := offGraph b p u' v' h
+      let A : Passage := { F.passage with offset := -v - m * (p.r - period p.q) + j * period p.q }
+      let B : Passage := { G.passage with offset := -v' }
+      ∀ s t, A.freshAt B s t → deck m (F.u s) = G.u t →
+        (A.sameIn B s t → A.matchedIn B p.q s t ∧ A.matchedOut B p.q s t) ∧
+        (¬ A.sameIn B s t → A.rule B p.q s t) := by
+  filter_upwards [conic_off_rule_every b p u u' v v' hp hk hb h₀ hu hu' hne] with h hh
+  obtain ⟨j, hj⟩ := hh
+  refine ⟨j, fun m => ?_⟩
+  intro F G A B s t hfr hdk
+  exact hj m s t hfr.1.2.1.1 hfr.2.1.2.1.1 hdk
 
 end IGBlueprint.PrintedIV
