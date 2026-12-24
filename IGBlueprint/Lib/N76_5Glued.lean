@@ -50,8 +50,8 @@ theorem loop_off (M : Maps D A) {θ : ℝ} (h : θ ∈ Ioo 0 π) (τ : ℝ) (hτ
 
 theorem loop_injOn (M : Maps D A) : InjOn (loopPt M n₀ xs) (Ioo 0 π) := by
   intro θ h θ' h' e
-  rw [(loop_in_disk M h).2.1, (loop_in_disk M h').2.1] at e
-  have e1 := M.inj n₀ (loop_in_disk M h).1 (loop_in_disk M h').1 e
+  rw [(loop_in_disk (n₀ := n₀) M h).2.1, (loop_in_disk (n₀ := n₀) M h').2.1] at e
+  have e1 := M.inj n₀ (loop_in_disk (n₀ := n₀) M h).1 (loop_in_disk (n₀ := n₀) M h').1 e
   have e2 := stretch_injective (pt_injective e1)
   have := congrArg angle e2
   rwa [angle_exp (Ioo_subset_Icc_self h), angle_exp (Ioo_subset_Icc_self h')] at this
@@ -63,7 +63,7 @@ theorem clock_surj (C : Chain γ D A) {y : ℝ} (hy : 0 ≤ y) : ∃ τ ∈ Ico 
     (Ioo_mem_nhdsLT (zero_lt_one' ℝ))).exists
   have hc : ContinuousOn (clk γ D) (Icc 0 τ₁) :=
     (clk_cont C).mono fun t ht => ⟨ht.1, ht.2.trans_lt h2.2⟩
-  obtain ⟨τ, hτ, e⟩ := intermediate_value_Icc h2.1.le hc ⟨h0 ▸ hy, h1⟩
+  obtain ⟨τ, hτ, e⟩ := intermediate_value_Icc h2.1.le hc ⟨by rw [h0]; exact hy, h1⟩
   exact ⟨τ, ⟨hτ.1, hτ.2.trans_lt h2.2⟩, e⟩
 
 /-- The data of two futures which correspond. -/
@@ -82,6 +82,7 @@ namespace Pair
 
 variable (P : Pair γ lam κ D D' A A' n₀ n₀' σ x₀ xs)
 
+include P in
 theorem meet' : Meet γ D' n₀' (lam * x₀ + κ) xs := P.corr.meet P.pos P.meet P.shift
 
 def t₀ : ℝ := tmeet P.M n₀ xs
@@ -528,7 +529,7 @@ theorem bdry_match {n : ℕ} (hn : n ∈ lateSet D n₀) {q : Sph} (hq : q ∈ f
     rcases lt_trichotomy x 0 with hx | rfl | hx
     · have es : edge .left (Real.log (-x)) = x := by
         unfold N76_4Rigid.edge N76_4Rigid.sgn
-      rw [if_pos rfl, Real.exp_log (neg_pos.2 hx), neg_neg]
+        rw [if_pos rfl, Real.exp_log (neg_pos.2 hx), neg_neg]
       refine ⟨_, mem1 _ (hb .left (Real.log (-x))), by rw [← P.M.edge, es], ?_⟩
       rw [P.g_bank hn .left _ (hb _ _), ← P.M'.edge, es]
     · refine ⟨P.M.a n .left, ⟨(ha .left).le, ((P.M.lt n .left).2.1.trans
@@ -537,7 +538,7 @@ theorem bdry_match {n : ℕ} (hn : n ∈ lateSet D n₀) {q : Sph} (hq : q ∈ f
       exact_mod_cast P.M'.atZero (σ n) .left
     · have es : edge .right (Real.log x) = x := by
         unfold N76_4Rigid.edge N76_4Rigid.sgn
-      rw [if_neg (by decide), Real.exp_log hx]
+        rw [if_neg (by decide), Real.exp_log hx]
       refine ⟨_, mem1 _ (hb .right (Real.log x)), by rw [← P.M.edge, es], ?_⟩
       rw [P.g_bank hn .right _ (hb _ _), ← P.M'.edge, es]
 
@@ -580,10 +581,12 @@ theorem exists_map : ∃ Φ : Sph → Sph, ContinuousOn Φ P.body₁ ∧
       rw [← e]; exact if_pos hu
     have a2 : P.α' (P.h u) = loopPt P.M' n₀' xs θ := by
       rw [P.h_low hu, ← e]; exact if_pos hu
-    rw [← a1, h2, a2]
+    rw [← a1]
+    exact (h2 u).trans a2
   · obtain ⟨u, hu⟩ := run_mem_range P.M hτ P.C P.meet
     have hu' : P.α u = A.run τ := hu
-    rw [← hu', h2]
+    rw [← hu']
+    refine (h2 u).trans ?_
     rcases P.repr u with ⟨θ', hθ', -, -, e3, -⟩ | ⟨τ', hτ', e3, e4⟩
     · exact absurd (e3.symm.trans hu') (loop_off P.M hθ' _ (m _ hτ))
     · rw [e4]
