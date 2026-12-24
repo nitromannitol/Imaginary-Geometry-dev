@@ -71,7 +71,7 @@ def TrimDesignL (κ : Shape) : Prop :=
           ∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
       HalfFlanks x → HalfFlanks y →
             x.key J₀ J₁ κ = y.key J₀ J₁ κ →
-              (∀ Z : Region, x.d.agrees y.d Z →
+              (∀ Z : Region, IsOpen Z → x.d.agrees y.d Z →
                 (alt (trim J₀ J₁ κ x)).agrees (alt (trim J₀ J₁ κ y)) Z) ∧
               ∀ J ∈ ({J₀, J₁} : Set Junction), ∀ a : ℝ,
                 (∀ s, OrderedMatch (J.e.near a) (x.c s) (y.c s)) →
@@ -116,7 +116,7 @@ def MiddleTrimAtL (κ : Shape) : Prop :=
                 P.physical (P.read (C x).S c) = m) ∧
           ∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → HalfFlanks y →
             x.key J₀ J₁ κ = y.key J₀ J₁ κ →
-              (∀ Z : Region, x.d.agrees y.d Z → (C x).alt.d.agrees (C y).alt.d Z) ∧
+              (∀ Z : Region, IsOpen Z → x.d.agrees y.d Z → (C x).alt.d.agrees (C y).alt.d Z) ∧
               ∀ J ∈ ({J₀, J₁} : Set Junction), ∀ a : ℝ, (∀ s, OrderedMatch (J.e.near a) (x.c s) (y.c s)) →
                 InOrder (C x).alt.d (C y).alt.d (J.e.near a)
 

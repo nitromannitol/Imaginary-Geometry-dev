@@ -1,7 +1,9 @@
 import IGBlueprint.Lib.N11_4TgjPth
 import IGBlueprint.Lib.N11_4TtpFin
 import IGBlueprint.Lib.N11_4FarArc
-import IGBlueprint.Lib.N80_3FinRibTrv
+import IGBlueprint.Lib.N1_2Mark
+import IGBlueprint.Lib.N62_6FinGlu
+import IGBlueprint.Lib.N11_1FinFinA
 import IGBlueprint.Lib.N6_5Dilate
 
 /-! # Node 11.4: `ReadStep .redraw`
@@ -49,6 +51,16 @@ theorem heights (E : MidChord.Ends J₀ J₁) (ok : x.OK J₀ J₁ .redraw r₀ 
   rw [← E.scale] at a1
   linarith
 
+/-- An inner point of the image of a curve is the image of an inner point. (`N80_3Fin.open_map`; its module imports the open steps of 79.1.) -/
+theorem open_map {A : Curve} {f : Sph → Sph} (hf : Continuous f) : (A.map f).openTrace ⊆ f '' A.openTrace := by
+  have hF : ContinuousOn (f ∘ A.run) (Icc (0 : ℝ) 1) := hf.comp_continuousOn (N1_2.continuousOn_run A)
+  obtain ⟨φ, -, -, -, h0, h1, h2, h3⟩ := N11_1FinFin.clock_exists hF
+  rintro _ ⟨t, ht, rfl⟩
+  obtain ⟨s, hs, rfl⟩ := h2 t ⟨ht.1.le, ht.2.le⟩
+  refine ⟨A.run s, ⟨s, ⟨lt_of_le_of_ne hs.1 ?_, lt_of_le_of_ne hs.2 ?_⟩, rfl⟩, (h3 s hs).symm⟩
+  · rintro rfl; rw [h0] at ht; exact lt_irrefl _ ht.1
+  · rintro rfl; rw [h1] at ht; exact lt_irrefl _ ht.2
+
 /-- An arc, in the coordinates of the box, continues the crossing. -/
 theorem goes_of (ok : x.OK J₀ J₁ .redraw r₀ r₁ ρ N₀ B₀) {m : Curve} (hm : x.Arc J₀ J₁ .redraw m) :
     Goes J₀ .redraw (x.cross J₀ .redraw) (zoomEnd J₀.e (x.height₀ J₀ .redraw) m) where
@@ -59,7 +71,7 @@ theorem goes_of (ok : x.OK J₀ J₁ .redraw r₀ r₁ ρ N₀ B₀) {m : Curve}
     rw [e, hm.start, ok.tip]
     exact (N11_4F.cross_finish ok).symm
   inside := fun p hp => by
-    obtain ⟨q, hq, rfl⟩ := N80_3Fin.open_map (dil_ct _) hp
+    obtain ⟨q, hq, rfl⟩ := open_map (dil_ct _) hp
     exact (dilP_half (Real.exp_pos _) _).2 (region_half ok (hm.inside hq))
   central := hm.central₀
   center := hm.center₀
@@ -174,6 +186,8 @@ theorem readStep : N11_4Tga.ReadStep .redraw := by
         exact disjoint_left.1 (S.offN i) hp (past_back hJ ok hq ((dil_cl' _).1 (gh i hp)))
       near₀ := S.near _ (N11_4Tff.hull_closed E.ok₁ .redraw x.D₁) (fun i => (goff i).symm) (disjoint_left.2 fun p hp h =>
         N11_4Tff.path_off E hκ₀ ok (hA h).2 (subset_closure (cross_half hJ ok (hA h).1)) (h₁ hp))
-      far₀ := S.far }
+      far₀ := S.far
+      first := S.base _ (N11_4Tff.hull_closed E.ok₁ .redraw x.D₁) (fun i => (goff i).symm) (disjoint_left.2 fun p hp h =>
+        N11_4Tff.path_off E hκ₀ ok (hA h).2 (subset_closure (cross_half hJ ok (hA h).1)) (h₁ hp)) }
 
 end IGBlueprint.Lib.N11_4Tgj

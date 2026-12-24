@@ -27,6 +27,8 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
   same : ∀ i, EqOn (W (trim J₀ J₁ κ x) i) (phys (x.key J₀ J₁ κ) i) withRails
   clear : ∀ i, ClearPic x.d (phys (x.key J₀ J₁ κ) i)
   disj : Disjoint (phys (x.key J₀ J₁ κ) 0 '' withRails) (phys (x.key J₀ J₁ κ) 1 '' withRails)
+  /-- both gates are seen from the base point off the hull of the other end -/
+  first : ∀ i, phys (x.key J₀ J₁ κ) i ⟨-2, 1/2⟩ ∈ firstPart J₀ J₁ κ phys x
   /-- the side `z.re < 0` of each gate is the part cut off -/
   sides : ∀ i, ∀ w ∈ rect, (phys (x.key J₀ J₁ κ) i w ∈
     connectedComponentIn (x.d.region \ ⋃ j, phys (x.key J₀ J₁ κ) j '' transverse)
@@ -77,6 +79,228 @@ def TrimGateStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ
     GateLevels J₀ J₁ phys (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
     ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimGateAt J₀ J₁ κ phys W x
 
+/-- The closed gates miss the first hull and the path before the crossing. -/
+def GatesClosed (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (x : MidChord) : Prop :=
+  ∀ i, Disjoint (closure (phys (x.key J₀ J₁ κ) i '' withRails))
+    (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' ((J₀.box κ).F.box.toV (x.past J₀ κ)).trace)
+
+/-- `TrimGateStmt` with closed gates which miss the first hull and the path before the crossing. -/
+def TrimGateClosedStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
+  J₀.LabelRoom κ → J₁.LabelRoom κ →
+  ∃ (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph),
+    (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => W p.1 i p.2) ∧
+    (∃ R : Set ((ℝ × ℝ) × Key), MeasurableSet R ∧
+      (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ R) ∧
+      ∀ z ∈ R, ∀ i, ContinuousOn (W z i) withRails) ∧
+    GateBounds phys (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
+    GateLevels J₀ J₁ phys (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x →
+      TrimGateAt J₀ J₁ κ phys W x ∧ GatesClosed J₀ J₁ κ phys x
+
+/-- The map of the rectangle onto the middle half of it. -/
+def trimHalf (z : ℂ) : ℂ := ⟨z.re / 2, z.im⟩
+
+theorem continuous_trimHalf : Continuous trimHalf :=
+  Complex.equivRealProdCLM.symm.continuous.comp
+    ((Complex.continuous_re.div_const 2).prodMk Complex.continuous_im)
+
+theorem injective_trimHalf : Function.Injective trimHalf := by
+  intro a b h
+  have h₁ : a.re / 2 = b.re / 2 := congrArg Complex.re h
+  have h₂ : (trimHalf a).im = (trimHalf b).im := by rw [h]
+  exact Complex.ext (by linarith) h₂
+
+theorem mapsTo_trimHalf_withRails : MapsTo trimHalf withRails withRails := by
+  intro z hz
+  refine ⟨?_, hz.2⟩
+  show |z.re / 2| < 4
+  rw [abs_div, abs_two]
+  linarith [hz.1, abs_nonneg z.re]
+
+theorem mapsTo_trimHalf_rect : MapsTo trimHalf rect rect := by
+  intro z hz
+  refine ⟨?_, hz.2⟩
+  show |z.re / 2| < 4
+  rw [abs_div, abs_two]
+  linarith [hz.1, abs_nonneg z.re]
+
+theorem mapsTo_trimHalf_rails : MapsTo trimHalf (withRails \ rect) (withRails \ rect) :=
+  fun z hz => ⟨mapsTo_trimHalf_withRails hz.1, fun h => hz.2 ⟨hz.1.1, h.2⟩⟩
+
+theorem image_trimHalf_transverse (f : ℂ → Sph) : (f ∘ trimHalf) '' transverse = f '' transverse := by
+  have h : EqOn trimHalf id transverse := fun z hz =>
+    Complex.ext (by simp [trimHalf, hz.2]) rfl
+  rw [image_comp, image_congr h, image_id]
+
+theorem image_trimHalf_subset (f : ℂ → Sph) : (f ∘ trimHalf) '' withRails ⊆ f '' withRails := by
+  rw [image_comp]
+  exact image_mono mapsTo_trimHalf_withRails.image_subset
+
+/-- The gates of half the width satisfy the same clauses, and they are closed. -/
+theorem trimGateAt_half {J₀ J₁ : Junction} {κ : Shape}
+    {phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph} {W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph}
+    {x : MidChord} (g : TrimGateAt J₀ J₁ κ phys W x) :
+    TrimGateAt J₀ J₁ κ (fun k i => phys k i ∘ trimHalf) (fun p i => W p i ∘ trimHalf) x ∧
+      GatesClosed J₀ J₁ κ (fun k i => phys k i ∘ trimHalf) x := by
+  set phys' : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph := fun k i => phys k i ∘ trimHalf with hphys'
+  have htr : ∀ i, phys' (x.key J₀ J₁ κ) i '' transverse = phys (x.key J₀ J₁ κ) i '' transverse :=
+    fun i => image_trimHalf_transverse _
+  have hsub : ∀ i, phys' (x.key J₀ J₁ κ) i '' withRails ⊆ phys (x.key J₀ J₁ κ) i '' withRails :=
+    fun i => image_trimHalf_subset _
+  have hcut : firstCut J₀ J₁ κ phys' x = firstCut J₀ J₁ κ phys x := by
+    simp only [firstCut, htr]
+  -- the old gate joins the old base point of the halved gate to the new one
+  have hjoin : ∀ i, phys (x.key J₀ J₁ κ) i ⟨-1, 1/2⟩ ∈ firstPart J₀ J₁ κ phys x := by
+    intro i
+    set seg : Set ℂ := (fun t : ℝ => (⟨t, 1/2⟩ : ℂ)) '' Icc (-2) (-1) with hseg
+    have hsegr : seg ⊆ rect := by
+      rintro w ⟨t, ht, rfl⟩
+      refine ⟨?_, by norm_num, by norm_num⟩
+      show |t| < 4
+      rw [abs_lt]
+      exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
+    have hsegw : seg ⊆ withRails := fun w hw =>
+      ⟨(hsegr hw).1, Ioo_subset_Icc_self (hsegr hw).2⟩
+    have hsegc : IsPreconnected seg := by
+      refine isPreconnected_Icc.image _ (Continuous.continuousOn ?_)
+      exact Complex.equivRealProdCLM.symm.continuous.comp
+        (continuous_id.prodMk continuous_const)
+    have himc : IsPreconnected (phys (x.key J₀ J₁ κ) i '' seg) :=
+      hsegc.image _ ((g.clear i).cont.mono hsegw)
+    have himsub : phys (x.key J₀ J₁ κ) i '' seg ⊆ x.d.region \ firstCut J₀ J₁ κ phys x := by
+      rintro p ⟨w, hw, rfl⟩
+      have hre : w.re < 0 := by
+        obtain ⟨t, ht, rfl⟩ := hw
+        show t < 0
+        linarith [ht.2]
+      have hC := connectedComponentIn_subset _ _ ((g.sides i w (hsegr hw)).2 hre)
+      refine ⟨(g.clear i).maps (hsegr hw), ?_⟩
+      rintro (h | h)
+      · exact hC.2 h
+      · exact disjoint_left.1 (g.offHull i) (mem_image_of_mem _ (hsegw hw)) (Or.inr h)
+    have h₂ : phys (x.key J₀ J₁ κ) i ⟨-2, 1/2⟩ ∈ phys (x.key J₀ J₁ κ) i '' seg :=
+      mem_image_of_mem _ ⟨-2, ⟨le_rfl, by norm_num⟩, rfl⟩
+    have h₁ : phys (x.key J₀ J₁ κ) i ⟨-1, 1/2⟩ ∈ phys (x.key J₀ J₁ κ) i '' seg :=
+      mem_image_of_mem _ ⟨-1, ⟨by norm_num, le_rfl⟩, rfl⟩
+    have h := himc.subset_connectedComponentIn h₂ himsub h₁
+    have e := connectedComponentIn_eq (g.first i)
+    unfold firstPart at e ⊢
+    rw [e]
+    exact h
+  have hm1 : trimHalf ⟨-2, 1/2⟩ = ⟨-1, 1/2⟩ := Complex.ext (by norm_num [trimHalf]) rfl
+  have hbase : basePt J₀ J₁ κ phys' x = phys (x.key J₀ J₁ κ) 0 ⟨-1, 1/2⟩ :=
+    congrArg (phys (x.key J₀ J₁ κ) 0) hm1
+  have hP : firstPart J₀ J₁ κ phys' x = firstPart J₀ J₁ κ phys x := by
+    unfold firstPart
+    rw [hcut, hbase]
+    exact (connectedComponentIn_eq (hjoin 0)).symm
+  have hU : connectedComponentIn (x.d.region \ ⋃ j, phys (x.key J₀ J₁ κ) j '' transverse)
+        (basePt J₀ J₁ κ phys' x) =
+      connectedComponentIn (x.d.region \ ⋃ j, phys (x.key J₀ J₁ κ) j '' transverse)
+        (basePt J₀ J₁ κ phys x) := by
+    rw [hbase]
+    refine (connectedComponentIn_eq ?_).symm
+    have hmono : x.d.region \ firstCut J₀ J₁ κ phys x ⊆
+        x.d.region \ ⋃ j, phys (x.key J₀ J₁ κ) j '' transverse :=
+      sdiff_le_sdiff_left subset_union_left
+    have hb : basePt J₀ J₁ κ phys x ∈ x.d.region \ firstCut J₀ J₁ κ phys x :=
+      connectedComponentIn_nonempty_iff.1 ⟨_, hjoin 0⟩
+    exact (isPreconnected_connectedComponentIn.subset_connectedComponentIn
+      (mem_connectedComponentIn hb)
+      ((connectedComponentIn_subset _ _).trans hmono)) (hjoin 0)
+  refine ⟨?_, ?_⟩
+  · refine
+      { same := fun i w hw => g.same i (mapsTo_trimHalf_withRails hw)
+        clear := fun i =>
+          ⟨(g.clear i).cont.comp continuous_trimHalf.continuousOn mapsTo_trimHalf_withRails,
+            (g.clear i).inj.comp injective_trimHalf.injOn mapsTo_trimHalf_withRails,
+            (g.clear i).maps.comp mapsTo_trimHalf_rect,
+            fun z hz => (g.clear i).off _ (mapsTo_trimHalf_rails hz)⟩
+        disj := g.disj.mono (hsub 0) (hsub 1)
+        first := fun i => ?_
+        sides := fun i w hw => ?_
+        arcs := fun m hm => ?_
+        short₀ := fun t => ?_
+        rails := fun i w hw => g.rails i _ (mapsTo_trimHalf_rails hw)
+        behind := by rw [hP]; exact g.behind
+        pathOnly := by rw [hP]; exact g.pathOnly
+        away := fun i => (g.away i).mono_left (hsub i)
+        offHull := fun i => (g.offHull i).mono_left (hsub i)
+        offPast := fun i => (g.offPast i).mono_left (hsub i)
+        near₀ := by rw [hP]; exact g.near₀
+        far₀ := by simp only [htr]; rw [hU]; exact g.far₀ }
+    · rw [hP]
+      show phys (x.key J₀ J₁ κ) i (trimHalf ⟨-2, 1/2⟩) ∈ _
+      rw [hm1]
+      exact hjoin i
+    · simp only [htr]
+      rw [hU]
+      refine (g.sides i _ (mapsTo_trimHalf_rect hw)).trans ?_
+      show w.re / 2 < 0 ↔ w.re < 0
+      constructor <;> intro h <;> linarith
+    · simp only [htr]
+      rw [hU]
+      exact ⟨(g.arcs m hm).1, (g.arcs m hm).2.mono_right (iUnion_mono hsub)⟩
+    · simp only [htr]
+      rw [hU]
+      exact g.short₀ t
+  · intro i
+    set K : Set ℂ := Icc (-2 : ℝ) 2 ×ℂ Icc (0 : ℝ) 1 with hK
+    have hKc : IsCompact K := isCompact_Icc.reProdIm isCompact_Icc
+    have hKw : K ⊆ withRails := fun z hz => by
+      refine ⟨?_, hz.2⟩
+      have h := abs_le.2 (⟨hz.1.1, hz.1.2⟩ : -2 ≤ z.re ∧ z.re ≤ 2)
+      linarith
+    have hhalf : MapsTo trimHalf withRails K := fun z hz => by
+      have h := abs_lt.1 hz.1
+      refine ⟨⟨?_, ?_⟩, hz.2⟩
+      · show -2 ≤ z.re / 2
+        linarith [h.1]
+      · show z.re / 2 ≤ 2
+        linarith [h.2]
+    have hcl : IsClosed (phys (x.key J₀ J₁ κ) i '' K) :=
+      (hKc.image_of_continuousOn ((g.clear i).cont.mono hKw)).isClosed
+    have hin : closure (phys' (x.key J₀ J₁ κ) i '' withRails) ⊆ phys (x.key J₀ J₁ κ) i '' K := by
+      refine closure_minimal ?_ hcl
+      rintro p ⟨z, hz, rfl⟩
+      exact mem_image_of_mem _ (hhalf hz)
+    refine Disjoint.mono_left (hin.trans (image_mono hKw)) (disjoint_union_right.2 ⟨?_, ?_⟩)
+    · exact (g.offHull i).mono_right (subset_union_left.trans subset_union_left)
+    · exact g.offPast i
+
+/-- The gates of half the width have the uniform bounds, with half the constant. -/
+theorem gateBounds_half {K : Type} {n : ℕ} {place : K → Fin n → ℂ → Sph} {s : Set K}
+    (h : GateBounds place s) : GateBounds (fun k i => place k i ∘ trimHalf) s := by
+  obtain ⟨δ, hδ, hδ1, h⟩ := h
+  refine ⟨δ / 2, by linarith, by linarith, fun k hk i => ?_⟩
+  obtain ⟨a, ha, hd, hr⟩ := h k hk i
+  refine ⟨a / 2, ⟨by linarith [ha.1], by linarith [ha.2]⟩, ?_⟩
+  have e : value ∘ (place k i ∘ trimHalf) ∘ stretch (a / 2) = value ∘ place k i ∘ stretch a := by
+    funext z
+    have hz : trimHalf (stretch (a / 2) z) = stretch a z :=
+      Complex.ext (by simp only [trimHalf, stretch]; ring) rfl
+    simp only [Function.comp_apply, hz]
+  rw [e]
+  refine ⟨hd.mono fun z hz => ⟨?_, hz.2⟩, by linarith⟩
+  have := hz.1
+  linarith [ha.1]
+
+/-- The gates of half the width are closed. -/
+theorem trimGate_closed {κ : Shape} (h : TrimGateStmt κ) : TrimGateClosedStmt κ := by
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
+  obtain ⟨phys, W, hW, ⟨R, hR, hOK, hc⟩, hgb, ⟨H, hgl⟩, hat⟩ :=
+    h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
+  refine ⟨fun k i => phys k i ∘ trimHalf, fun p i => W p i ∘ trimHalf, fun i => ?_,
+    ⟨R, hR, hOK, fun z hz i =>
+      (hc z hz i).comp continuous_trimHalf.continuousOn mapsTo_trimHalf_withRails⟩,
+    gateBounds_half hgb, ⟨H, fun k hk i => ?_⟩, fun x ok hs => trimGateAt_half (hat x ok hs)⟩
+  · exact (hW i).comp (measurable_fst.prodMk (continuous_trimHalf.measurable.comp measurable_snd))
+  · have e : trimHalf rCenter = rCenter :=
+      Complex.ext (by simp [trimHalf, rCenter]) rfl
+    show |level (phys k i (trimHalf rCenter)) - _| ≤ H ∨ |level (phys k i (trimHalf rCenter)) - _| ≤ H
+    rw [e]
+    exact hgl k hk i
+
 /-- The clauses which speak of the alternative chord. -/
 structure TrimAltAt (J₀ J₁ : Junction) (κ : Shape) (alt : (ℝ × ℝ) × Key → ChordData)
     (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (x : MidChord) (N : ℕ) (B : ℝ) : Prop where
@@ -118,6 +342,7 @@ def TrimAltStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ 
       (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ R) ∧
       ∀ z ∈ R, ∀ i, ContinuousOn (W z i) withRails) →
     (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimGateAt J₀ J₁ κ phys W x) →
+    (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GatesClosed J₀ J₁ κ phys x) →
     ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∃ (alt : (ℝ × ℝ) × Key → ChordData),
       Measurable alt ∧ Measurable (fun p : ((ℝ × ℝ) × Key) × Sph => (alt p.1).f p.2) ∧
       (∃ R : Set ((ℝ × ℝ) × Key), MeasurableSet R ∧
@@ -125,7 +350,7 @@ def TrimAltStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ 
         ∀ z ∈ R, (alt z).good) ∧
       (∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
         HalfFlanks x → HalfFlanks y →
-        x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, x.d.agrees y.d Z →
+        x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, IsOpen Z → x.d.agrees y.d Z →
           (alt (trim J₀ J₁ κ x)).agrees (alt (trim J₀ J₁ κ y)) Z) ∧
       (∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
         HalfFlanks x → HalfFlanks y →
@@ -148,21 +373,22 @@ theorem trimAltPicturesF_of_parts {κ : Shape} (hG : TrimGateStmt κ) (hA : Trim
     (hT : TrimTipStmt κ) : TrimAltPicturesF κ := by
   intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
   obtain ⟨phys, W, hW, ⟨R₁, hR₁, hOK₁, hc₁⟩, hgb, hgl, hat⟩ :=
-    hG J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
+    trimGate_closed hG J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
   obtain ⟨N, B, hB, alt, halt, haltf, ⟨R₂, hR₂, hOK₂, hc₂⟩, hloc, hord, haa⟩ :=
-    hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hW ⟨R₁, hR₁, hOK₁, hc₁⟩ hat
+    hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hW ⟨R₁, hR₁, hOK₁, hc₁⟩
+      (fun x ok hs => (hat x ok hs).1) (fun x ok hs => (hat x ok hs).2)
   have htip := hT J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   refine ⟨max N N₀, max B B₀, lt_of_lt_of_le hB (le_max_left _ _), alt, phys, W, halt, haltf, hW,
     ⟨R₁ ∩ R₂, hR₁.inter hR₂, fun x ok hs => ⟨hOK₁ x ok hs, hOK₂ x ok hs⟩,
       fun z hz => ⟨hc₂ z hz.2, hc₁ z hz.1⟩⟩,
     fun x ok hs i => ?_, hloc, hord, hgb, hgl, fun x ok hs => ?_⟩
-  · have e := (hat x ok hs).same i
+  · have e := (hat x ok hs).1.same i
     have h := (haa x ok hs).clearAlt i
     have hsub : rect ⊆ withRails := fun w (hw : |w.re| < 4 ∧ w.im ∈ Ioo (0:ℝ) 1) =>
       (⟨hw.1, Ioo_subset_Icc_self hw.2⟩ : |w.re| < 4 ∧ w.im ∈ Icc (0:ℝ) 1)
     exact ⟨h.cont.congr e, h.inj.congr e.symm,
       h.maps.congr (e.symm.mono hsub), fun z hz => by rw [e hz.1]; exact h.off z hz⟩
-  · have g := hat x ok hs
+  · have g := (hat x ok hs).1
     have a := haa x ok hs
     refine ⟨?_, ?_⟩
     · exact

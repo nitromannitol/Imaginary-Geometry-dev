@@ -90,9 +90,16 @@ theorem lift_congr {F F' : ℂ → ℂ} {τ : ℂ → ℝ} (h : EqOn F F' H) : L
   refine and_congr Iff.rfl (forall_congr' fun z => forall_congr' fun hz => ?_)
   rw [(h.eventuallyEq_of_mem (H_isOpen.mem_nhds hz)).deriv_eq]
 
+theorem nr_base {I : AnnularCut} {f : Maps} (hf : Fre f) (x : ℝ) : Nr (ext f) I.base x ↔ ∀ᶠ ξ in 𝓝 x, onB f ξ :=
+  eventually_congr (.of_forall fun ξ => base_iff (fre_ne hf _))
+
+/-- An arc of the bank on codes. -/
+theorem nb_code {I : AnnularCut} {f : Maps} (hf : Fre f) : (∃ x : ℝ, x ≠ 0 ∧ Nr (ext f) I.base x) ↔ ∃ a b : ℚ, a < b ∧ Rt2 (onB f) (· ≠ 0) a b := by
+  rw [← arc_rat ne_open]; simp only [nr_base hf]
+
 theorem pt_code {I : AnnularCut} {f : Maps} {G : Cf} {τ : Cr} (hf : Fre f) (hG : Rp f G) (hd : DifferentiableOn ℂ (fx G) H) (hi : InjOn (fx G) H) :
     PtF I (ext f) (fx τ) ↔ PtE f G τ := by
-  have e : ∀ x, Nr (ext f) I.base x ↔ ∀ᶠ ξ in 𝓝 x, onB f ξ := fun x => eventually_congr (.of_forall fun ξ => base_iff (fre_ne hf _))
+  have e := nr_base (I := I) hf
   have e1 : (fun z : HO => τ z) = fun z : HO => fx τ z.1 := funext fun z => (fx_eq τ z).symm
   unfold PtF PtE
   rw [lift_congr (fun z hz => rp_lc hG hz), e1, ulim_iff ne_open, ← arc_rat ne_open]

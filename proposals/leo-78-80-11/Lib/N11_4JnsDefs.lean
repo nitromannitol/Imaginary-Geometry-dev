@@ -143,7 +143,7 @@ def MiddleOn (J₀ J₁ : Junction) (κ : Shape) : Prop :=
               P.confined (C x).S c ∧ P.read (C x).S c ∈ (C x).keep ∧
                 P.physical (P.read (C x).S c) = m) ∧
           ∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → HalfFlanks y →
-            x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, x.d.agrees y.d Z →
+            x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, IsOpen Z → x.d.agrees y.d Z →
               (C x).alt.d.agrees (C y).alt.d Z
 
 /-- **`MiddleStmt` at the shape `κ`, for chords whose flanks are simple half chords.** -/
@@ -163,7 +163,7 @@ theorem MiddleAt.used {κ : Shape} (h : MiddleAt κ) : MiddleAtU κ := fun J₀ 
 theorem middleAt_of_stmt (h : MiddleStmt) (κ : Shape) : MiddleAt κ := by
   intro J₀ J₁ E a₀ a₁ r₀ r₁ g₀ g₁ ρ mρ N₀ B₀
   obtain ⟨N, B, δ, hB, hδ, C, alt, place, h1, h2, h3, h4⟩ := h J₀ J₁ E κ a₀ a₁ r₀ r₁ g₀ g₁ ρ mρ N₀ B₀
-  refine ⟨N, B, δ, hB, hδ, C, alt, place, h1, fun k hk => ?_, fun x hx _ => h3 x hx, fun x y hx hy _ _ => h4 x y hx hy⟩
+  refine ⟨N, B, δ, hB, hδ, C, alt, place, h1, fun k hk => ?_, fun x hx _ => h3 x hx, fun x y hx hy _ _ e Z _ => h4 x y hx hy e Z⟩
   obtain ⟨R, rd, phys, Kp, f1, f2, f3, f4, f5⟩ := h2 k hk
   exact ⟨R, rd, phys, Kp, f1, f2, f3, f4, fun x hx _ => f5 x hx⟩
 

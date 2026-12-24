@@ -78,7 +78,7 @@ structure Mid3S (k : ℝ) (p : Profile) (J₀ J₁ : Junction) where
     |level ((C x).before.place i rCenter) - J₁.e.sign * x.D₁| ≤ H
   common : ∀ x, OkS k p J₀ J₁ x → EqOn (x.d.f ∘ (C x).before.core) (φ (trim J₀ J₁ .redraw x)) (closure half)
   loc : ∀ x y, OkS k p J₀ J₁ x → OkS k p J₀ J₁ y → x.key J₀ J₁ .redraw = y.key J₀ J₁ .redraw →
-    (∀ Z : Region, x.d.agrees y.d Z → (C x).alt.d.agrees (C y).alt.d Z) ∧
+    (∀ Z : Region, IsOpen Z → x.d.agrees y.d Z → (C x).alt.d.agrees (C y).alt.d Z) ∧
     ∀ J ∈ ({J₀, J₁} : Set Junction), ∀ a : ℝ, (∀ s, OrderedMatch (J.e.near a) (x.c s) (y.c s)) →
       InOrder (C x).alt.d (C y).alt.d (J.e.near a)
 

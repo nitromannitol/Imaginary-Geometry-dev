@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N11_4TgaSht
+import IGBlueprint.Lib.N11_4TgoNer
 
 /-! # Node 11.4, `TrimGateStmt`: `shutStep`, two gates cut the hull off (T2) -/
 
@@ -80,7 +80,7 @@ theorem shutStep : ShutStep := by
     rw [un]; exact W.tip_eq
   have ext := W.ext
   refine ⟨fun i => ⟨((hG _).cont).mono wl, ((hG _).inj).mono wl, fun z hz => dom (S.seat _) (ends _).1 (ends _).2 (hN _) (hC _) (hG _) z (N11_4Scw.rect_inner hz), fun z hz => ?_⟩, ?_, fun i w hw => ?_,
-    fun i w hw => ?_, fun i => ?_, fun i => ?_, ?_, fun Z hZ h1 h2 => ?_, ?_⟩
+    fun i w hw => ?_, fun i => ?_, fun i => ?_, ?_, fun Z hZ h1 h2 => ?_, ?_, fun Z hZ h1 h2 i => ?_⟩
   · obtain ⟨r, hr, hn, e⟩ := rail (sd i) z hz
     have e : (dilation c ∘ g (sd i)) z = dilation c r := e
     refine ⟨?_, ?_, fun m hm k => ?_⟩
@@ -113,5 +113,8 @@ theorem shutStep : ShutStep := by
     exact W.near hZ (fun s => by cases s; exacts [h1 0, h1 1]) h2
   · rw [te]
     exact mem_of_superset W.T_near.2.2 fun w hw => ⟨w, hw, rfl⟩
+  · show (dilation c ∘ g (sd i)) ⟨-2, 1/2⟩ ∈ connectedComponentIn (d.region \ ((⋃ j : Fin 2, (dilation c ∘ g (sd j)) '' transverse) ∪ Z)) ((dilation c ∘ g .left) ⟨-2, 1/2⟩)
+    rw [un]
+    exact W.base_mem hZ (fun s => by cases s; exacts [h1 0, h1 1]) h2 (sd i)
 
 end IGBlueprint.Lib.N11_4Tga

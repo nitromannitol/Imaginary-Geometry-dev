@@ -94,8 +94,9 @@ structure Hull (k : Key) (N C : Set Sph) (KA : Set Curve) (KB : Side → Set Cur
   /-- a way out from the tip: off the hull, the crossing and the flanks, beyond the level `-20L` of the shields -/
   exit : ∃ q : Curve, q.start = (crossA J κ k).finish ∧ q.trace ⊆ half ∩ C ∧ q.finish ∉ J.e.near (((max J.a J.b : ℕ) : ℝ) * J.L - 20 * J.L) ∧
     (∀ r ∈ Ioc (0 : ℝ) 1, q.run r ∉ (crossA J κ k).trace) ∧ Disjoint q.trace (backN J κ) ∧ ∀ t, Disjoint q.trace (flankB J k t).trace
-  /-- A flank may come back after its first visit of `-20L`, but not within `-6L` (`Staged`); the key does not see this. All that may follow the cut arc lies in `C`. -/
-  turns : ∀ t, ∀ Q ∈ J.flank κ t, ∀ y ∈ Q.K, ∀ a ∈ unitInterval, movedTo J.e Q.off (y.part 0 a) = cutB J κ k t → (movedTo J.e Q.off (y.part a 1)).trace ⊆ C
+  /-- A flank may come back after its first visit of `-20L`, but not within `-6L` (`Staged`); the key does not see this. All that may follow the cut arc
+  in the closed half plane lies in `C` (`Central` does not keep all members of `edgeK` there). -/
+  turns : ∀ t, ∀ Q ∈ J.flank κ t, ∀ y ∈ Q.K, y.trace ⊆ closure half → ∀ a ∈ unitInterval, movedTo J.e Q.off (y.part 0 a) = cutB J κ k t → (movedTo J.e Q.off (y.part a 1)).trace ⊆ C
 
 /-- **L1. The sets.** Labels only. The arcs of a key near a given one, the ways and the levels beyond `-14L` are compact and apart; so small neighbourhoods serve all keys
 close to that one, and finitely many serve all. `ix` is the first of finitely many balls which holds `slim J κ k`. If no key fits, any pair will do. -/

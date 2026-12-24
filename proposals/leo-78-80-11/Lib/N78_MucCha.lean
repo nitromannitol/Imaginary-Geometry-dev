@@ -122,13 +122,16 @@ theorem cv_of (hI : I.marked) (o : HeldPath I A s) {x : ℂ} {r : ℝ} (h : Cham
   have d2' : InjOn (fx G) H := d2.congr hcG
   obtain ⟨c1, c2, c3⟩ := disk_facts hD (F := D.chart) fun _ _ => rfl
   have hτc : ContinuousOn τ H := by
-    rcases hτ with h | ⟨-, h⟩
+    rcases hτ with h | ⟨-, h⟩ | ⟨-, -, h⟩
+    · exact h.1.1
     · exact h.1.1
     · exact h.1.1
   obtain ⟨T, hT⟩ := fx_ex hτc
   have ht : HtF I (I.pieces A s).1 (I.pieces A s).2 (ext f) (fx T) :=
     ht_dil one_pos (dil_one f2) (fun z hz => by rw [hT z hz]; simp) c1 c3 (ht_iff.1 hτ)
-  rw [ht_code hI.2.2.2.1 f5 hG d3 d1' d2', hpc] at ht
+  obtain ⟨⟨σ, hσ⟩, hσ'⟩ := low_code hI o0' hD
+  have hP := low_proper hI o0'
+  rw [ht_code hI.2.2.2.1 f5 hG d3 d1' d2' hP ⟨_, st_dil one_pos (dil_one f2) (fun _ _ => rfl) c1 hσ⟩ (stp_dil one_pos (dil_one f2) hσ'), hpc] at ht
   have hon : Ox I.modulus f ↔ D.leave ∈ I.oneEdge := by
     rw [← show f o1 = D.leave from congrArg Chamber.leave f1]; exact edge_mem.symm
   have hoff := off_iff hI o hD
@@ -186,8 +189,10 @@ theorem of_cv (hI : I.marked) (o : HeldPath I A s) {x : ℂ} {r : ℝ} {c : Vc} 
     rw [e1 z hz, e1 w hw] at e
     exact mul_left_cancel₀ (Complex.ofReal_ne_zero.2 ha.ne') (c2 (mulH ha hz) (mulH ha hw) e)
   have d3 := ins_dil ha he c3
+  obtain ⟨⟨σ, hσ⟩, hσ'⟩ := low_code hI o0' hD
   have ht' : HtF I (I.pieces A s).1 (I.pieces A s).2 (ext f) (fx T) := by
-    rw [ht_code hI.2.2.2.1 f5 hG d3 (d1.congr hcG.symm) (d2.congr hcG), hpc]; exact ht
+    rw [ht_code hI.2.2.2.1 f5 hG d3 (d1.congr hcG.symm) (d2.congr hcG) (low_proper hI o0') ⟨_, st_dil ha he (fun _ _ => rfl) c1 hσ⟩ (stp_dil ha he hσ'), hpc]
+    exact ht
   have hτ : HeldTurn I (I.pieces A s).1 (I.pieces A s).2 D fun z => fx T ((a⁻¹ : ℝ) * z) :=
     ht_iff.2 (ht_dil (inv_pos.2 ha) he' (fun _ _ => rfl) d1 d3 ht')
   have hon : Ox I.modulus f ↔ D.leave ∈ I.oneEdge := edge_mem.symm

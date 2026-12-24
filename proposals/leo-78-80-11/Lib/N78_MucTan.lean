@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N78_MucTrn
 import IGBlueprint.Lib.N78_MucAsm
+import IGBlueprint.Lib.N78_MytCod
 
 /-!
 # Node 78.1: the turns on codes form a projection of a Borel set
@@ -78,12 +79,13 @@ theorem cte_meas {m : Ω → ℝ} (hm : Measurable m) {E : Ω → Curve} (hE : M
 
 /-- The turn on codes. -/
 def Tc (m : ℝ) (B C : Curve) (f : Maps) (G : Cf) (τ : Cr) : Prop :=
-  ((∃ c, CtE m B f G τ c) ∨ ∃ c, CtE m C f G τ c) ∨ ((¬ SrE m B f G ∧ ¬ SrE m C f G) ∧ PtE f G τ)
+  ((∃ c, CtE m B f G τ c) ∨ ∃ c, CtE m C f G τ c) ∨ ((¬ SrE m B f G ∧ ¬ SrE m C f G) ∧ PtE f G τ) ∨
+    ((¬ SrE m B f G ∧ ¬ SrE m C f G) ∧ ¬ ∃ a b : ℚ, a < b ∧ Rt2 (onB f) (· ≠ 0) a b) ∧ ∃ c, StE B f G τ c
 
 theorem ht_code {I : AnnularCut} (hm : 0 < I.modulus) {B C : Curve} {f : Maps} {G : Cf} {τ : Cr} (hf : Fre f) (hG : Rp f G) (hin : Ins I B C (ext f))
-    (hd : DifferentiableOn ℂ (fx G) H) (hi : InjOn (fx G) H) : HtF I B C (ext f) (fx τ) ↔ Tc I.modulus B C f G τ := by
+    (hd : DifferentiableOn ℂ (fx G) H) (hi : InjOn (fx G) H) (hP : N29_1.ProperLine (N79_1Cross.ext B)) (h0 : ∃ σ, StF I B (ext f) σ) (h2 : StP B (ext f)) : HtF I B C (ext f) (fx τ) ↔ Tc I.modulus B C f G τ := by
   unfold HtF Tc
-  rw [ct_code hm hG hin hd hi, sr_code hm hG, pt_code hf hG hd hi, not_or]
+  rw [ct_code hm hG hin hd hi, sr_code hm hG, pt_code hf hG hd hi, nb_code hf, st_code hG hd hi hP h0 h2, not_or, and_assoc (c := ∃ c, StE B f G τ c)]
 
 theorem scd_std : StandardBorelSpace Scd := by
   have := cf_std; have := cr_std; have := ch_std
@@ -96,6 +98,11 @@ theorem turn_ana {m : Ω → ℝ} (hm : Measurable m) {B C : Ω → Curve} (hB :
   have key : ∀ {E : Ω → Curve}, Measurable E → Ana fun ω => ∃ c, CtE (m ω) (E ω) (f ω) (G ω) (τ ω) c := fun {E} hE =>
     Ana.ex (P := fun x : Ω × Scd => CtE (m x.1) (E x.1) (f x.1) (G x.1) (τ x.1) x.2) (.of_meas (cte_meas (hm.comp measurable_fst) (hE.comp measurable_fst)
       (hf.comp measurable_fst) (hG.comp measurable_fst) (hτ.comp measurable_fst) measurable_snd))
-  exact Ana.or (Ana.or (key hB) (key hC)) (.of_meas (((sre_meas hm hB hf hG).not.and (sre_meas hm hC hf hG).not).and (pte_meas hf hG hτ)))
+  have hsr := (sre_meas hm hB hf hG).not.and (sre_meas hm hC hf hG).not
+  have hst : Ana fun ω => ∃ c, StE (B ω) (f ω) (G ω) (τ ω) c :=
+    Ana.ex (P := fun x : Ω × ((ℝ × ℝ) × (ℝ × ℝ)) => StE (B x.1) (f x.1) (G x.1) (τ x.1) x.2) (.of_meas (ste_meas (hB.comp measurable_fst)
+      (hf.comp measurable_fst) (hG.comp measurable_fst) (hτ.comp measurable_fst) measurable_snd))
+  exact Ana.or (Ana.or (key hB) (key hC)) (Ana.or (.of_meas (hsr.and (pte_meas hf hG hτ)))
+    ((Ana.of_meas (hsr.and (Measurable.exists fun a => .exists fun b => .and measurable_const (ms (rtB hf _ a b))).not)).and hst))
 
 end IGBlueprint.Lib.N78_Muc

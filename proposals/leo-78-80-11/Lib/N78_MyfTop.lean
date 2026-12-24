@@ -242,8 +242,7 @@ theorem side_rec (hwall : FlowWallStep) (hp : p.good) (hI : I.marked) (o : I.ord
     · obtain rfl : e = .right := by cases e; exact absurd hray (by simp [Side.opp]); rfl
       simp [pocketShift, copy, N79_1Rul.Rai.level, Side.select]
 
-/-- **`HeldSideStep`** from the frame and the walls of the flow mean. Its hypothesis contains `RecStep`, which is false in the present words of `HeldTurn`
- See `N78_MyfNew` for the corrected words. -/
+/-- **`HeldSideStep`** from the frame and the walls of the flow mean. Its hypothesis is proved in N78_MytTop. -/
 theorem heldSide_of (h : Shared) : HeldSideStep := by
   intro p hp I hI X o hb j e r f T a B hroom Ft
   obtain ⟨pre, w, hw⟩ := half_pre B.1

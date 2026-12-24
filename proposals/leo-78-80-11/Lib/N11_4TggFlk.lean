@@ -21,7 +21,7 @@ variable {J : Junction}
 
 /-- **What may follow the cut arcs of the key lies in `C`.** -/
 def Turns (J : Junction) (κ : Shape) (k : Key) (C : Set Sph) : Prop :=
-  ∀ t, ∀ Q ∈ J.flank κ t, ∀ y ∈ Q.K, ∀ a ∈ unitInterval, movedTo J.e Q.off (y.part 0 a) = cutB J κ k t → (movedTo J.e Q.off (y.part a 1)).trace ⊆ C
+  ∀ t, ∀ Q ∈ J.flank κ t, ∀ y ∈ Q.K, y.trace ⊆ closure half → ∀ a ∈ unitInterval, movedTo J.e Q.off (y.part 0 a) = cutB J κ k t → (movedTo J.e Q.off (y.part a 1)).trace ⊆ C
 
 /-- A piece of a flank, from the coordinates of the shields to the base coordinates. -/
 theorem moved_seg {D a b : ℝ} {c : Curve} (ha : a ∈ I) (hb : b ∈ I) :
@@ -101,7 +101,10 @@ theorem flank_near (hJ : J.OK) {t : Side} {D : ℝ} {c : Curve} (hc : halfChord 
       have a3 : movedTo J.e (J.edgePiece t).off ((seg (path J D c) s T).part 0 a) = cutB J .redraw k t := by
         rw [a1, e1]; exact moved_seg hsI hτI
       have a5 : seg (path J D c) s T ∈ (J.edgePiece t).K := P.arc
-      refine hC t (J.edgePiece t) (flank_some h) _ a5 a ha a3 ?_
+      have a6 : (seg (path J D c) s T).trace ⊆ closure half := fun q hq => by
+        obtain ⟨v, hv, rfl⟩ := (seg_mem hF hsI P.t_mem P.s_mem.2).1 hq
+        exact P.half v ⟨hsI.1.trans hv.1, hv.2.trans P.t_mem.2⟩
+      refine hC t (J.edgePiece t) (flank_some h) _ a5 a6 a ha a3 ?_
       have a4 : movedTo J.e (J.edgePiece t).off (seg (path J D c) τ T) = seg (base J D c) τ T := moved_seg hτI P.t_mem
       rw [a2, a4, ← ep]
       exact (seg_mem (base_cont D c) hτI P.t_mem hτ.2).2 ⟨u, ⟨h1, huT.le⟩, rfl⟩

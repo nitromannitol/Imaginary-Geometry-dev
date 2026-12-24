@@ -61,13 +61,13 @@ theorem twins_twin (Q : Mid3S k p J₀ J₁) (S : StatesA k p C L D J₀ J₁ D�
   have nb : ((Q.C x).A t).nearby r ⊆ J₀.e.near (D₀ - (Q.H + r + 1)) ∪ J₁.e.near (D₁ - (Q.H + r + 1)) :=
     iUnion_subset fun i => (wi i).elim (fun h => h.trans subset_union_left) fun h => h.trans subset_union_right
   -- the chords
-  have ag : ∀ Z : Region, x.d.agrees y.d Z → ((Q.C x).A t).d.agrees ((Q.C y).A t).d Z := fun Z hZ => by
+  have ag : ∀ Z : Region, IsOpen Z → x.d.agrees y.d Z → ((Q.C x).A t).d.agrees ((Q.C y).A t).d Z := fun Z hO hZ => by
     cases t
     · have e₁ := Q.d₀ x k₁
       have e₂ := Q.d₀ y k₂
       show (Q.C x).before.d.agrees (Q.C y).before.d Z
       rwa [e₁, e₂]
-    · exact l₁ Z hZ
+    · exact l₁ Z hO hZ
   have od : ∀ J ∈ ({J₀, J₁} : Set Junction), ∀ a, InOrder x.d y.d (J.e.near a) → (∀ s, OrderedMatch (J.e.near a) (x.c s) (y.c s)) →
       InOrder ((Q.C x).A t).d ((Q.C y).A t).d (J.e.near a) := fun J hJ a h1 h2 => by
     cases t
@@ -92,7 +92,7 @@ theorem twins_twin (Q : Mid3S k p J₀ J₁) (S : StatesA k p C L D J₀ J₁ D�
     · exact ((Q.valid _ ok).2.2.1.1 (he hq)).symm.trans i3
   have ph₁ : ((Q.C x).A t).physical e = m := (cm h₁ c₁).trans p₁
   have ph₂ : ((Q.C y).A t).physical e' = m' := (cm h₂ c₂).trans p₂
-  refine ⟨fun i q hq => ((pt i hq).trans (pl i hq)).trans (pt' i hq).symm, agrees_union nb (ag _ n₀.agree) (ag _ n₁.agree), fun i => ?_,
+  refine ⟨fun i q hq => ((pt i hq).trans (pl i hq)).trans (pt' i hq).symm, agrees_union nb (ag _ (N12_2Fin.near_open _ _) n₀.agree) (ag _ (N12_2Fin.near_open _ _) n₁.agree), fun i => ?_,
     fun i => ?_⟩
   · exact (wi i).elim (fun h => (od J₀ (Or.inl rfl) _ n₀.order n₀.flank).mono h) fun h => (od J₁ (Or.inr rfl) _ n₁.order n₁.flank).mono h
   · rw [ph₁, ph₂]

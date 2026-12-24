@@ -6,8 +6,8 @@ import IGBlueprint.Lib.N78_MykTop
 /-!
 # Node 78.1, `HeldSideStep` with the corrected turn
 
-In the present words of `HeldTurn` some chamber has no turn (TEXT CHANGE; `N78_Mue.no_turn`), so `RecStep` is false and the held value is an arbitrary
-constant there. Here the held value is read with the corrected turn `N78_Mue.HeldTurn'`, all else word for word as in `N78_MhdDef`: `heldValue'`, `pairValue'`,
+Written while `HeldTurn` lacked its third alternative; now  has the text of `N78_Mue.HeldTurn'`, and the statements in the words of
+`N78_MhdDef` are proved too (N78_MytTop). Here the held value is read with the corrected turn `N78_Mue.HeldTurn'`, all else word for word as in `N78_MhdDef`: `heldValue'`, `pairValue'`,
 `HeldSideStep'`. `valueUnique'`: it has one value at each point. `heldSide'`: **the sides of the held path**, without a hypothesis.
 -/
 

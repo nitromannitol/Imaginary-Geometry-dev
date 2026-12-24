@@ -8,8 +8,7 @@ TEXT CHANGE. `TrimFarGate κ : TrimFirstGates κ → TrimFrames κ` (`N11_4TrimR
 whole corridor, but `TrimFirstAt` describes the alternative chord only at the two gates: it does not say that the two domains agree away from the
 other end, nor what the alternative chord reads between the gates, nor where it aims, nor that the first gates keep away from the other end.
 `FirstAtF` is `TrimFirstAt` with these clauses, and `FirstGatesF κ` is `TrimFirstGates κ` with `FirstAtF`; nothing else is changed, but that `FirstGatesF` asks the room clause `LabelRoom` of the two junctions
-(`N11_4LabelRoom`): without it the statement is false.  It also asks that the box of the first junction has a crossing which goes far (`FarArc`,
-`N11_4FarArc`), which it has wherever there is an `Arc`.
+(`N11_4LabelRoom`): without it the statement is false.  It is asked only for `.redraw`.
 
 `hull J κ D`: what lies behind the cuts at the end `J`: for a flank with a label all ways from its gate `v` through its tube to the end, for a flank along
 the wall the wall from the cut on, and the levels near the end. The alternative chord may be completed there as one likes.
@@ -93,7 +92,7 @@ structure FirstAtF (alt : (ℝ × ℝ) × Key → ChordData) (phys : (ℝ × ℝ
 
 /-- **`TrimFirstGates` with `FirstAtF`.** The other words are those of `TrimFirstGates`. -/
 def FirstGatesF (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
-  J₀.LabelRoom κ → J₁.LabelRoom κ → J₀.FarArc κ →
+  J₀.LabelRoom κ → J₁.LabelRoom κ →
   ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∃ (alt : (ℝ × ℝ) × Key → ChordData)
     (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (g₀ : MidChord → Fin 2 → Gate)
     (g₁ : (ℝ × ℝ) × Key → Fin 2 → Gate),
@@ -105,7 +104,7 @@ def FirstGatesF (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ 
         ∀ i, ContinuousOn (g₁ z i) withRails) ∧
     (∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
       HalfFlanks x → HalfFlanks y →
-      x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, x.d.agrees y.d Z →
+      x.key J₀ J₁ κ = y.key J₀ J₁ κ → ∀ Z : Region, IsOpen Z → x.d.agrees y.d Z →
         (alt (trim J₀ J₁ κ x)).agrees (alt (trim J₀ J₁ κ y)) Z) ∧
     (∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
       HalfFlanks x → HalfFlanks y →
