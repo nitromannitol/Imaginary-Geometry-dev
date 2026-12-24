@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N79_1ConEnd
 import IGBlueprint.Lib.N79_1ConArcTouch
 import IGBlueprint.Lib.N79_1DlsBth
+import IGBlueprint.Lib.N79_1HitFirstTransferBad
 import IGBlueprint.Lib.N79_1DltTop
 import IGBlueprint.Lib.N79_1DluCut
 import IGBlueprint.Lib.N79_1DlwTop
@@ -50,7 +51,6 @@ theorem n79_1_of_leaves
     (closingUnique : Root79Line2.ClosingUnique)
     (firstStartClosing : AtGood Root79Line2.FirstStartClosing)
     (tailCovers : AtGood Root79Line2.TailCovers)
-    (badNull : AtGood Root79Line2.BadNull)
     (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked) (hs : I.separated) (hm : I.outer.matched p) :
     I.twoGraphs p (I.experiment p) ∧
       (∀ A, I.twoGraphs p A → A =ᵐ[I.gaussian p] I.experiment p) ∧
@@ -79,7 +79,7 @@ theorem n79_1_of_leaves
       (Root79Line2.raysNoBranch_of p hp h28 @IGBlueprint.n27_5) (Root79Line2.meetOn2New_of_cases p (Root79Line2.meetOn2Line_of_line2Meet p (IGBlueprint.Line2Meet.meetOn2Line p hp))
       (meetOn2Junction p hp hL)) (IGBlueprint.Lib.N79_1Dlw.edgeHeights p)
       (IGBlueprint.Lib.N79_1Dlw.edgeSides p)) (Root79Line2.readerExists_of p hg (Root79Line2.edgeLineBorel_proved p hp)) (Root79Line2.firstTransfer_of_parts p (Root79Line2.goodLines_of p hp) (Root79Line2.goodLevel_of p hp) closingUnique
-      (firstStartClosing p hp hL) (tailCovers p hp hL) (Root79Line2.landsFibre p hp) (badNull p hp hL)) (IGBlueprint.Lib.N79_1Dls.stepTransfer_of_two p hp hL (IGBlueprint.Lib.N79_1Dlu.restartCut p hp hL)
+      (firstStartClosing p hp hL) (tailCovers p hp hL) (Root79Line2.landsFibre p hp) (Root79Line2.badNull p hp)) (IGBlueprint.Lib.N79_1Dls.stepTransfer_of_two p hp hL (IGBlueprint.Lib.N79_1Dlu.restartCut p hp hL)
       (IGBlueprint.Lib.N79_1Dlt.stepMeas p hp hL))
     (Root79Line2.tailAE_of p (Root79Line2.tailRest_proved p hp hL)) (Root79Line2.reachAll_of_reach p (Root79Line2.sepLevels_of_n80_1 p hp) hg (nested p hp) (drivenLines p hp)
       (IGBlueprint.Root79Rest.restLineAE p hp))
