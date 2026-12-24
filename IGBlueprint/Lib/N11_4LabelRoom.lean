@@ -8,7 +8,8 @@ a gate could end on a flank.
 
 `LabelRoom J κ`: for each side `s` there is a curve in the half plane which starts in the part of the crossed box just beyond its side `v`, leaves that
 part on the side `s`, and goes to the box of the flank on `s` (to the wall, if that flank has no label); after it has left, it meets no patch of the
-outer tube of the crossed box, no central arc of that box, and nothing of the other flank: box, broad tube, central arcs. Which of the two faces
+outer tube of the crossed box, no central arc and no crossing of that box, and nothing of the other flank: box, broad tube, central arcs; and it
+stays between the levels `-14 L` and `8 L`, where the gates may lie. Which of the two faces
 `im = ±2` of the box frame belongs to the left side is not fixed (`τ`). `J.OK` is unchanged. -/
 
 set_option autoImplicit false
@@ -36,6 +37,7 @@ variable (J : Junction)
 /-- What the curve of the side `s` must miss once it has left the crossed box. -/
 def roomBlock (κ : Shape) (s : Side) : Set Sph :=
   closedPatches J.e (J.box κ).off (J.box κ).F.outer ∪ movedArcs J.e (J.box κ).off (J.box κ).K ∪
+    movedArcs J.e (J.box κ).off (J.box κ).F.K ∪
     ⋃ s' ∈ {s' : Side | s' ≠ s}, ⋃ Q ∈ J.flank κ s',
       boxAt J.e Q.off Q.X.B ∪ closedPatches J.e Q.off Q.X.broad ∪ movedArcs J.e Q.off Q.K
 
@@ -52,7 +54,8 @@ def LabelRoom (κ : Shape) : Prop :=
     (∀ u ∈ Icc 0 t₀, γ u ∈ dilation (Real.exp (J.e.sign * (J.box κ).off)) '' ((J.box κ).X.B.F '' roomStart)) ∧
     γ t₀ ∈ dilation (Real.exp (J.e.sign * (J.box κ).off)) ''
       ((J.box κ).X.B.F '' {z | z ∈ roomStart ∧ z.im = τ * s.sign * 2}) ∧
-    Disjoint (γ '' Icc t₀ 1) (J.roomBlock κ s) ∧ γ 1 ∈ J.roomGoal κ s
+    Disjoint (γ '' Icc t₀ 1) (J.roomBlock κ s) ∧ γ 1 ∈ J.roomGoal κ s ∧
+    γ '' Icc t₀ 1 ⊆ J.e.near (-(14 * J.L)) \ closure (J.e.near (8 * J.L))
 
 end Junction
 end IGBlueprint.Lib.N11_4

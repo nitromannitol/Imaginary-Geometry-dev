@@ -20,6 +20,9 @@ open MeasureTheory Set Filter Topology Metric
 open scoped NNReal ENNReal Real
 open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N11_4Rdm2 IGBlueprint.Lib.N11_4Tfg
 
+/-- The middle of the side `v` of a box.  Every crossing of the box starts here; an arc may come back and cross the rest of `v`. -/
+def vMid (B : EndBox) : Set Sph := B.F '' {z ∈ EndBox.frame | z.re = 0 ∧ |z.im| ≤ 1}
+
 /-- The two gates at one path, as far as the path's chord sees them. -/
 structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
     (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph)
@@ -44,14 +47,14 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
       dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (x.cross J₀ κ).trace
   /-- what lies at the first end is behind the gates -/
   behind : Disjoint (closure (firstPart J₀ J₁ κ phys x))
-    (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (J₀.box κ).F.box.v)
+    (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' vMid (J₀.box κ).F.box)
   /-- of the path only the crossing of the first box is seen -/
   pathOnly : closure (firstPart J₀ J₁ κ phys x) ∩ x.P.trace ⊆
     dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (x.cross J₀ κ).trace
   away : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails) (window J₁ x.D₁)
-  /-- the gates are between the two hulls, and beyond `v` -/
+  /-- the gates are between the two hulls, and beyond the middle of `v` -/
   offHull : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails)
-    (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' (J₀.box κ).F.box.v ∪
+    (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' vMid (J₀.box κ).F.box ∪
       hull J₁ κ x.D₁)
   /-- the gates do not reach the path before the crossing of the first box -/
   offPast : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails)
@@ -64,7 +67,7 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
 
 /-- **The gates**: a Borel picture of the trimmed record with uniform bounds. -/
 def TrimGateStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
-  J₀.LabelRoom κ → J₁.LabelRoom κ →
+  J₀.LabelRoom κ → J₁.LabelRoom κ → J₀.FarArc κ →
   ∃ (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph),
     (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => W p.1 i p.2) ∧
     (∃ R : Set ((ℝ × ℝ) × Key), MeasurableSet R ∧
@@ -106,9 +109,13 @@ structure TrimAltAt (J₀ J₁ : Junction) (κ : Shape) (alt : (ℝ × ℝ) × K
   clean : ∀ u ∈ (alt (trim J₀ J₁ κ x)).w.marks, u ≠ 0 →
     (alt (trim J₀ J₁ κ x)).f (realPt u) ∉ window J₁ x.D₁
 
-/-- **The alternative chord**, for any gates as above. -/
+/-- **The alternative chord**, for any gates as above with a Borel picture. -/
 def TrimAltStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
   ∀ (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph),
+    (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => W p.1 i p.2) →
+    (∃ R : Set ((ℝ × ℝ) × Key), MeasurableSet R ∧
+      (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ R) ∧
+      ∀ z ∈ R, ∀ i, ContinuousOn (W z i) withRails) →
     (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimGateAt J₀ J₁ κ phys W x) →
     ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∃ (alt : (ℝ × ℝ) × Key → ChordData),
       Measurable alt ∧ Measurable (fun p : ((ℝ × ℝ) × Key) × Sph => (alt p.1).f p.2) ∧
@@ -138,11 +145,11 @@ theorem trim_bounded_mono {d : ChordData} {N N' : ℕ} {B B' : ℝ} (h : d.bound
 
 theorem trimAltPicturesF_of_parts {κ : Shape} (hG : TrimGateStmt κ) (hA : TrimAltStmt κ)
     (hT : TrimTipStmt κ) : TrimAltPicturesF κ := by
-  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ hK
   obtain ⟨phys, W, hW, ⟨R₁, hR₁, hOK₁, hc₁⟩, hgb, hgl, hat⟩ :=
-    hG J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
+    hG J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ hK
   obtain ⟨N, B, hB, alt, halt, haltf, ⟨R₂, hR₂, hOK₂, hc₂⟩, hloc, hord, haa⟩ :=
-    hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ phys W hat
+    hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ phys W hW ⟨R₁, hR₁, hOK₁, hc₁⟩ hat
   have htip := hT J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   refine ⟨max N N₀, max B B₀, lt_of_lt_of_le hB (le_max_left _ _), alt, phys, W, halt, haltf, hW,
     ⟨R₁ ∩ R₂, hR₁.inter hR₂, fun x ok hs => ⟨hOK₁ x ok hs, hOK₂ x ok hs⟩,
