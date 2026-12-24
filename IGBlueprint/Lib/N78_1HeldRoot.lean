@@ -81,6 +81,7 @@ variable (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool) (hA : Held
   (D : Chamber) (hD : D ∈ I.disks A second)
 include hI hA hD
 
+/- Proved by group L's module N78_MxsEnd (their 3d15909e); it comes through their own push to main. -/
 theorem side_lower (E : Curve) (hE : E = (I.pieces A second).1 ∨ E = (I.pieces A second).2) (x : ℝ)
     (hx : 0 < x) (harc : ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) : E = (I.pieces A second).1 := by
   sorry
