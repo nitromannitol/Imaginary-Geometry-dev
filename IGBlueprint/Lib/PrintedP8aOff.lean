@@ -88,6 +88,7 @@ theorem condChar_line {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [I
       P[fun ω => cis (t * h₀ ω ψ)|MeasurableSpace.comap AX InteractingSLE.hittingSigma] =ᵐ[P] fun ω =>
         charGaussian (t * m ω) (t ^ 2 * QuantumZipper.zeroGFFTestCov (QuantumZipper.H \ AX ω) ψ ψ) := by
   set G : MeasurableSpace Ω := MeasurableSpace.comap AX InteractingSLE.hittingSigma with hGdef
+  letI : MeasurableSpace Ω := mΩ
   have hk' : ordinary k := ⟨hk.1, hk.2.le⟩
   have hlaw : P.map Y = stageLaw k w := N4_5ZN.map_stageLaw hk.1 hw.1 hC hYm hfg
   have hsimp := IGBlueprint.n2_8 k w hk' hw
@@ -117,6 +118,7 @@ theorem condChar_line {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [I
   choose Mn hG using hA
   obtain ⟨Z, hZA, hZe⟩ := N4_5N.exists_path_measurable hC hYm hfg r S hS hmono hSl hSt
   set Gi : MeasurableSpace Ω := ⨆ n, (hS n).measurableSpace with hGi
+  letI : MeasurableSpace Ω := mΩ
   have hGile : Gi ≤ mΩ := iSup_le fun n => (hS n).measurableSpace_le
   have hZm : Measurable Z := hZA.mono hGile le_rfl
   have hexp : ∀ᵐ ω ∂P, (Y ω).path.map (translate (x : ℂ)) ∈ exploredBy (pt (x : ℂ)) := by
@@ -250,7 +252,7 @@ theorem line_off_readable {Ω : Type} [mΩ : MeasurableSpace Ω] (P : Measure Ω
     filter_upwards [hAXX, hXe, hpath] with ω a c d
     rw [a, c, d]
   set ψ' := shiftTest x ψ with hψ'
-  set K : ℝ := θ * InteractingSLE.chiC k * (∫ z, ψ' z) + ∫ z, F z * ψ z with hKdef
+  set K : ℝ := θ * QuantumZipper.chiC k * (∫ z, ψ' z) + ∫ z, F z * ψ z with hKdef
   have hK : ∀ ω, h₀ ω ψ = h' ω ψ' - K := fun ω => by
     have h1 := htr ω ψ ψ' fun z => shiftTest_apply x ψ z
     have h2 := hsplit ω ψ
@@ -259,7 +261,9 @@ theorem line_off_readable {Ω : Type} [mΩ : MeasurableSpace Ω] (P : Measure Ω
   have hm0 : Measurable fun ω => h₀ ω ψ := hh₀.process.measurable ψ
   have hint : Integrable (fun ω => h₀ ω ψ) P := (hh₀.process.gaussian.hasGaussianLaw_eval ψ).integrable
   set G₁ : MeasurableSpace Ω := MeasurableSpace.comap AX InteractingSLE.hittingSigma with hG1
+  letI : MeasurableSpace Ω := mΩ
   set G₂ : MeasurableSpace Ω := germSigma AX h₀ with hG2
+  letI : MeasurableSpace Ω := mΩ
   have h12 : G₁ ≤ G₂ := comap_le_germSigma AX h₀
   have h2 : G₂ ≤ mΩ := germSigma_le hAX hh₀.measurable
   set S : Ω → ℝ := fun ω => QuantumZipper.zeroGFFTestCov (QuantumZipper.H \ relClosureH (AX ω)) ψ ψ with hSdef
