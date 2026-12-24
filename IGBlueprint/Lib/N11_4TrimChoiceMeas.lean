@@ -284,26 +284,42 @@ theorem measStep (κ : Shape) : MeasStep κ := by
         simpa only [image_dil_zero] using h
     have cY : ∀ z, IsClosed (Y z) := fun z => (isCompact_closings h₀ h₁ x₀ _).isClosed
     set Z : S → Set Sph := fun z => closingRays J₀ κ x₀ z.1 with hZ
-    have HZ : Hits Z ∧ ∀ z, IsClosed (Z z) := by
-      have one : ∀ t, Hits (fun z : S => ⋃ P ∈ J₀.flank κ t,
-            dilation (Real.exp (J₀.e.sign * (z.1.1.1 - x₀.D₀))) ''
+    have one : ∀ t, Hits (fun z : S => ⋃ P ∈ J₀.flank κ t,
+          dilation (Real.exp (J₀.e.sign * (z.1.1.1 - x₀.D₀))) ''
+            endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish) ∧
+        ∀ z : S, IsCompact (⋃ P ∈ J₀.flank κ t,
+          dilation (Real.exp (J₀.e.sign * (z.1.1.1 - x₀.D₀))) ''
+            endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish) := by
+      intro t
+      cases J₀.flank κ t with
+      | none =>
+        simp only [Option.mem_def, reduceCtorEq, iUnion_of_empty, iUnion_empty]
+        exact ⟨hits_const _, fun _ => isCompact_empty⟩
+      | some P =>
+        have e : ∀ f : Piece → Set Sph, (⋃ Q ∈ (some P : Option Piece), f Q) = f P := fun f => by
+          ext p
+          simp
+        simp only [e]
+        refine ⟨fun V hV => measurableSet_dil_set_meets hV ((mD.sub_const _).const_mul _) _, fun z => ?_⟩
+        exact (isCompact_range (continuous_endRay _ _)).image (N17_2Rev.continuous_dilation (Real.exp_pos _))
+    have HZ : Hits Z ∧ ∀ z, IsClosed (Z z) :=
+      ⟨Hits.iUnion fun t => (one t).1, fun z => (isCompact_iUnion fun t => (one t).2 z).isClosed⟩
+    set Zn : S → Set Sph := fun z => ⋃ t ∈ {t : Side | J₀.e.turn '' t.physicalRay = realPt '' Iio 0},
+      ⋃ P ∈ J₀.flank κ t, dilation (Real.exp (J₀.e.sign * (z.1.1.1 - x₀.D₀))) ''
+        endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish with hZn
+    have HZn : Hits Zn ∧ ∀ z, IsClosed (Zn z) := by
+      have two : ∀ t, Hits (fun z : S => ⋃ (_ : t ∈ {t : Side | J₀.e.turn '' t.physicalRay = realPt '' Iio 0}),
+            ⋃ P ∈ J₀.flank κ t, dilation (Real.exp (J₀.e.sign * (z.1.1.1 - x₀.D₀))) ''
               endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish) ∧
-          ∀ z : S, IsCompact (⋃ P ∈ J₀.flank κ t,
-            dilation (Real.exp (J₀.e.sign * (z.1.1.1 - x₀.D₀))) ''
-              endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish) := by
-        intro t
-        cases J₀.flank κ t with
-        | none =>
-          simp only [Option.mem_def, reduceCtorEq, iUnion_of_empty, iUnion_empty]
+          ∀ z : S, IsCompact (⋃ (_ : t ∈ {t : Side | J₀.e.turn '' t.physicalRay = realPt '' Iio 0}),
+            ⋃ P ∈ J₀.flank κ t, dilation (Real.exp (J₀.e.sign * (z.1.1.1 - x₀.D₀))) ''
+              endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish) := fun t => by
+        by_cases h : t ∈ {t : Side | J₀.e.turn '' t.physicalRay = realPt '' Iio 0}
+        · simp only [h, iUnion_true]
+          exact one t
+        · simp only [h, iUnion_false]
           exact ⟨hits_const _, fun _ => isCompact_empty⟩
-        | some P =>
-          have e : ∀ f : Piece → Set Sph, (⋃ Q ∈ (some P : Option Piece), f Q) = f P := fun f => by
-            ext p
-            simp
-          simp only [e]
-          refine ⟨fun V hV => measurableSet_dil_set_meets hV ((mD.sub_const _).const_mul _) _, fun z => ?_⟩
-          exact (isCompact_range (continuous_endRay _ _)).image (N17_2Rev.continuous_dilation (Real.exp_pos _))
-      exact ⟨Hits.iUnion fun t => (one t).1, fun z => (isCompact_iUnion fun t => (one t).2 z).isClosed⟩
+      exact ⟨Hits.iUnion fun t => (two t).1, fun z => (isCompact_iUnion fun t => (two t).2 z).isClosed⟩
     set Q : S → Set Sph := fun z => z.1.2.2.trace with hQ
     have HQ : Hits Q := fun V hV => mP (measurableSet_trace_meets hV)
     have cQ : ∀ z, IsClosed (Q z) := fun z => (isCompact_trace _).isClosed
@@ -345,18 +361,29 @@ theorem measStep (κ : Shape) : MeasStep κ := by
       have H := HC.inter (hits_const (half : Set Sph)ᶜ) cC (fun _ => ho.isClosed_compl)
       have h := measurableSet_subset H HN (fun _ => isClosed_closure) isOpen_univ
       simpa only [inter_univ] using h
+    have joint : MeasurableSet {z : S | R.trace ∩ v z ⊆ {R.finish}} := by
+      have H := (hits_const R.trace).inter Hv (fun _ => (isCompact_trace R).isClosed) cv'
+      have h := measurableSet_subset H (hits_const {R.finish}) (fun _ => isClosed_singleton) isOpen_univ
+      simpa only [inter_univ] using h
+    have negRay : MeasurableSet {z : S | C z ∩ Y z ∩ half ⊆ Zn z} := measurableSet_subset CY HZn.1 HZn.2 ho
     have e : {z : S | Good J₀ J₁ κ x₀ W R z.1} =
         {_z : S | R.trace ⊆ J₀.e.near (-(5 * J₀.L))} ∩ {_z : S | R.start ∉ half} ∩
         {_z : S | R.finish ∈ vMid (J₀.box κ).F.box} ∩ {z : S | ∀ i, Disjoint (W z.1 i '' withRails) (A z)} ∩
         {z : S | Disjoint (C z ∩ half) (T z)} ∩ {z : S | (C z ∩ Y z ∩ half).Subsingleton} ∩
         {z : S | C z ∩ Y z ∩ half ⊆ Z z} ∩ {z : S | (R.trace ∪ v z) ∩ Q z ⊆ {z.1.2.2.start}} ∩
-        {z : S | C z ∩ (half : Set Sph)ᶜ ⊆ N z} := by
+        {z : S | C z ∩ (half : Set Sph)ᶜ ⊆ N z} ∩
+        {_z : S | R.trace ∩ halfᶜ ⊆ J₀.e.turn '' (realPt '' Iio 0)} ∩ {_z : S | R.Simple} ∩
+        {z : S | R.trace ∩ v z ⊆ {R.finish}} ∩ {_z : S | R.trace ∩ halfᶜ ⊆ {R.start}} ∩
+        {z : S | C z ∩ Y z ∩ half ⊆ Zn z} := by
       ext z
-      exact ⟨fun g => ⟨⟨⟨⟨⟨⟨⟨⟨g.near, g.first⟩, g.joinR⟩, g.free⟩, g.offFlanks⟩, g.once⟩, g.onRay⟩, g.cross⟩, g.edge⟩,
-        fun ⟨⟨⟨⟨⟨⟨⟨⟨a, b⟩, c⟩, d⟩, e⟩, f⟩, g⟩, h⟩, i⟩ => ⟨a, b, c, d, e, f, g, h, i⟩⟩
+      exact ⟨fun g => ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨g.near, g.first⟩, g.joinR⟩, g.free⟩, g.offFlanks⟩, g.once⟩, g.onRay⟩, g.cross⟩,
+        g.edge⟩, g.side⟩, g.simple⟩, g.joint⟩, g.bdry⟩, g.negRay⟩,
+        fun ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨a, b⟩, c⟩, d⟩, e⟩, f⟩, g⟩, h⟩, i⟩, j⟩, k⟩, l⟩, m⟩, n⟩ =>
+          ⟨a, b, c, d, e, f, g, h, i, j, k, l, m, n⟩⟩
     rw [e]
-    exact ((((((((MeasurableSet.const _).inter (MeasurableSet.const _)).inter (MeasurableSet.const _)).inter
-      free).inter off).inter once).inter onRay).inter cross).inter edge
+    exact (((((((((((((MeasurableSet.const _).inter (MeasurableSet.const _)).inter (MeasurableSet.const _)).inter
+      free).inter off).inter once).inter onRay).inter cross).inter edge).inter (MeasurableSet.const _)).inter
+      (MeasurableSet.const _)).inter joint).inter (MeasurableSet.const _)).inter negRay
   have e : S ∩ {z | Good J₀ J₁ κ x₀ W R z} = Subtype.val '' {z : S | Good J₀ J₁ κ x₀ W R z.1} := by
     ext z
     constructor
