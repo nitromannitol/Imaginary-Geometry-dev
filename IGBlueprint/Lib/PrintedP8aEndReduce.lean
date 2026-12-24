@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.PrintedP8aEnds
 import InteractingSLE.Spec.AuditFix.BoundaryContactInputs
+import InteractingSLE.Spec.Sec7.Lemma77RealTip
 
 /-!
 # The end point of a crossed line: reduction to a pair from a common start
@@ -178,7 +179,7 @@ theorem measurable_endVal (hγ : ∀ t : ℝ≥0, Measurable fun x => γ x t) (h
   have hf : ∀ n, Measurable (f n) := by
     intro n
     have h1 : Measurable fun p : ℕ × S => γ p.2 ((p.1 : ℝ≥0) / (n + 1)) :=
-      measurable_from_prod_countable_right fun k => hγ _
+      measurable_from_prod_countable_right fun k => hγ ((k : ℝ≥0) / (n + 1))
     exact h1.comp ((Nat.measurable_floor.comp (hτm.mul_const _)).prodMk measurable_id)
   refine measurable_of_tendsto_metrizable hf (tendsto_pi_nhds.2 fun x => ?_)
   by_cases htop : U x = ⊤
@@ -294,7 +295,7 @@ theorem measurableSet_inner (hγ : ∀ t : ℝ≥0, Measurable fun x => γ x t) 
 theorem mem_inner {x : S} {x₀ : ℝ} (hp : IsPathGood (γ x) (U x) x₀) : x ∈ Inner γ U := by
   intro q hq
   obtain ⟨c, hqc, hcU⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hq
-  obtain ⟨s, hs, hsH⟩ := IsPathGood.exists_rat_mem_H hp (ENNReal.coe_lt_coe.1 hqc) hcU.le
+  obtain ⟨s, hs, hsH⟩ := InteractingSLE.Sec7.IsPathGood.exists_rat_mem_H hp (ENNReal.coe_lt_coe.1 hqc) hcU.le
   exact ⟨s, hs.1, (ENNReal.coe_le_coe.2 hs.2.1.le).trans hcU.le, hs.2.2⟩
 
 theorem inner_near {x : S} (hx : x ∈ Inner γ U) {u : ℝ≥0} (hu : (u : ℝ≥0∞) = U x) (q : ℝ≥0) (hq : q < u) :
@@ -334,9 +335,10 @@ theorem lines_miss_end_point_of_pair (hpair : PairMissTerminal) {Ω : Type} [Mea
     (((measurableSet_hit hγ₁ hγ₂ hU₁ hU₂ hc₂).compl.inter
       (measurableSet_hit hγ₂ hγ₁ hU₂ hU₁ hc₁).compl).inter (measurableSet_inner hγ₁ hU₁)).inter
       (measurableSet_inner hγ₂ hU₂)
+  haveI := hK
   have hG : ∀ᵐ c ∂(P.restrict M).map β, ∀ᵐ z ∂K c, z ∈ G := by
     filter_upwards [hpairs] with c hc
-    have h1 := hpair k φ θ hk hk4 hθφ hφθ c hc.1.1 (K c) H γ₁ γ₂ U₁ U₂ hc
+    have h1 := hpair k φ θ hk hk4 hθφ hφθ c c.isPiecewiseConstantBoundaryData (K c) H γ₁ γ₂ U₁ U₂ hc
     filter_upwards [h1,
       InteractingSLE.Restart.ae_isPathGood_of_isFlowLine InteractingSLE.Theorem15.aux25Statement
         hk hk4 hc.2.1,
