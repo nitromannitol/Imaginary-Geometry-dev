@@ -33,6 +33,7 @@ the earlier ones (`CxHeldOK`, `CxTermOK`, `CxSplitOK`) as hypotheses. Each state
 | `chamber_path` | `DL78/CxPath.lean` | 82caa38c2e9f | open: the same path on one field, no experiment (`q < 4`) |
 | `chamber_markov` | `DL78/CxMarkov.lean` | 1e805ec376e0 | proved by group L (`N78_Mxr`, 5461dea1690b), same words; not compiled here |
 | `cx_mass` | `DL78/CxMass.lean:21` | d555be63ad53 | open: the experiment before the landing test |
+| equality forms | `DL78/CxEq.lean` | fc73884e9b65 | **`WorldStepEq`, `ReadStepEq` (`DL78/CxEqDef.lean` 3fc379fa16ea, open) give `WorldStep`, `ReadStepB`; with `StopStep`, `ChordStepB` they give `cx_cond`, `cx_mass`** (standard axioms only; `cx_model`, `chamber_path` not used) |
 | `TargetChange (def)` | `DL78/CxTargetW.lean:18` | 75e33e5d2fec | group L proves it |
 | `terminal_same` | `DL78/CxTerminalSame.lean:17` | 96a065d68b91 | free; for flowPart_unique only |
 
