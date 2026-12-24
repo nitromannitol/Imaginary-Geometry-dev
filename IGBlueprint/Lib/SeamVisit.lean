@@ -126,7 +126,7 @@ theorem mem_ball_of_image (h : reciprocalDisk K t F) (h0 : (0 : ℂ) ∈ K) {v z
   have hGi := injOn_recip h h0
   have hGw : G w0 = z⁻¹ := recipMap_of_ne hw hz0
   obtain ⟨r, hr, hr1⟩ : ∃ r : ℝ, 0 < r ∧ ‖w0‖ + r < 1 := by
-    have : ‖w0‖ < 1 := by simpa using hw0
+    have : ‖w0‖ < 1 := mem_ball_zero_iff.1 hw0
     exact ⟨(1 - ‖w0‖) / 2, by linarith, by linarith⟩
   have hsubB : Metric.ball w0 r ⊆ Metric.ball (0 : ℂ) 1 := fun x hx => by
     rw [Metric.mem_ball, dist_zero_right]
@@ -223,6 +223,7 @@ theorem seamShadow_of_windows {a : PlaneRay} (hg : a.generated) (hX : Continuous
     (hwin : ∀ σ : ℚ, WindowGood (inn a (σ : ℝ)).W ((inn a (σ : ℝ)).V 0))
     {E : Set ℂ} (hE : E \ {0} ⊆ (fun t => (a.η t)⁻¹) '' {t | a.η t ≠ 0}) :
     N76_5Tail.SeamShadow E := by
+  classical
   have hη : Continuous a.η := continuous_iff_continuousAt.2 fun t =>
     (hg (t + 1)).2.2.1.continuousAt (Iic_mem_nhds (lt_add_one t))
   have hU : Continuous a.U := continuous_iff_continuousAt.2 fun t =>
@@ -293,7 +294,8 @@ theorem seamShadow_of_windows {a : PlaneRay} (hg : a.generated) (hX : Continuous
   have hM0 : 0 ≤ M := by
     have h1 := abs_gDrift_le (a := 1) (m := 0) zero_le_one hε hεπ 0
     have h2 := (abs_nonneg _).trans h1
-    simpa using h2
+    rw [one_mul, abs_zero, add_zero] at h2
+    exact h2
   obtain ⟨δ, hδ, hnear⟩ : ∃ δ > (0 : ℝ), ∀ u, |u - T| < δ →
       |a.U u - a.U T| < 1/4 ∧ a.X u ∈ Ioo 0 (2 * π) := by
     have h1 : ∀ᶠ u in 𝓝 T, |a.U u - a.U T| < 1/4 ∧ a.X u ∈ Ioo 0 (2 * π) := by
@@ -339,7 +341,7 @@ theorem seamShadow_of_windows {a : PlaneRay} (hg : a.generated) (hX : Continuous
   have hvD := mem_ball_of_image (hdisk σ) h0 (tip_mem_closure hgen) htip hyK
   have hGv : recipMap a σ v = y⁻¹ := recipMap_of_ne htip ht
   obtain ⟨m, hm⟩ := exists_nat_one_div_lt (show 0 < 1 - ‖v‖ by
-    have : ‖v‖ < 1 := by simpa using hvD
+    have : ‖v‖ < 1 := mem_ball_zero_iff.1 hvD
     linarith)
   refine ⟨(σ, p, T', t0, m), ?_⟩
   have ht0c : ((t0 : ℝ).toNNReal : ℝ) = t0 := Real.coe_toNNReal _ ht1.le
