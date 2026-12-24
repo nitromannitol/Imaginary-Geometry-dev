@@ -2,6 +2,7 @@ import IGBlueprint.Lib.PrintedP5B9b
 import IGBlueprint.Lib.PrintedP5Core
 import IGBlueprint.Lib.N29_8PlaneGreen
 import IGBlueprint.Lib.N42_1FinRead
+import IGBlueprint.Lib.N25_2GffLaw
 import Mathlib.Probability.ConditionalProbability
 
 /-!
@@ -27,8 +28,8 @@ private theorem ae_on_of_ae_cond {Ω : Type} [MeasurableSpace Ω] {P : Measure �
   (ae_restrict_iff' hE).1 ((Measure.absolutelyContinuous_smul (ENNReal.inv_ne_zero.2 hfin)).ae_le h)
 
 /-- The events which agree on `E` with an event of `G`. -/
-@[instance_reducible] private def agreeOn {Ω : Type} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
-    (G : MeasurableSpace Ω) (E : Set Ω) : MeasurableSpace Ω where
+@[instance_reducible] private def agreeOn {Ω : Type} (G : MeasurableSpace Ω) [mΩ : MeasurableSpace Ω]
+    (P : Measure Ω) (E : Set Ω) : MeasurableSpace Ω where
   MeasurableSet' s := MeasurableSet[mΩ] s ∧ ∃ t, MeasurableSet[G] t ∧ ∀ᵐ x ∂P, x ∈ E → (x ∈ s ↔ x ∈ t)
   measurableSet_empty := ⟨MeasurableSet.empty, ∅, @MeasurableSet.empty Ω G, ae_of_all _ fun _ _ => Iff.rfl⟩
   measurableSet_compl s := fun ⟨hs, t, ht, h⟩ =>
@@ -40,8 +41,8 @@ private theorem ae_on_of_ae_cond {Ω : Type} [MeasurableSpace Ω] {P : Measure �
     simp only [mem_iUnion]
     exact exists_congr fun n => hx n hE
 
-private theorem readSigma_agreeOn {Ω : Type} [mΩ : MeasurableSpace Ω] (P : Measure Ω) (G : MeasurableSpace Ω)
-    (E : Set Ω) : @readSigma Ω Ω mΩ (agreeOn P G E) P id = agreeOn P G E := by
+private theorem readSigma_agreeOn {Ω : Type} (G : MeasurableSpace Ω) [mΩ : MeasurableSpace Ω] (P : Measure Ω)
+    (E : Set Ω) : @readSigma Ω Ω mΩ (agreeOn G P E) P id = agreeOn G P E := by
   refine le_antisymm (MeasurableSpace.generateFrom_le fun s hs => ?_) fun s hs => ?_
   · obtain ⟨hsm, B, hB, hsB⟩ := hs
     obtain ⟨W, hW, rfl⟩ := hB
@@ -87,7 +88,7 @@ theorem offOuter_of_splitMean_cond {U : Window} {m : ℂ → ℝ} (hU : Greenian
   have known : ∀ (Y : Type) [MeasurableSpace Y] (F F' : Ω → Y), Measurable F' →
       (∀ᵐ x ∂P, x ∈ E → F' x = F x) →
       (∀ B, MeasurableSet B → Known (ProbabilityTheory.cond P E) (readSigma P S) (F ⁻¹' B)) →
-      ∀ B, MeasurableSet B → Known P (agreeOn P (readSigma P S) E) (F' ⁻¹' B) := by
+      ∀ B, MeasurableSet B → Known P (agreeOn (readSigma P S) P E) (F' ⁻¹' B) := by
     intro Y _ F F' hF' heq hk B hB
     obtain ⟨t, ht, htF⟩ := hk B hB
     refine ⟨F' ⁻¹' B, ⟨hF' hB, t, ht, ?_⟩, ae_of_all _ fun _ => Iff.rfl⟩
@@ -96,9 +97,9 @@ theorem offOuter_of_splitMean_cond {U : Window} {m : ℂ → ℝ} (hU : Greenian
     rw [b hx]
     exact a hx
   -- the split under the free field law
-  have hM' : SplitMean (Background.proper U m) P (@readSigma Ω Ω mΩ (agreeOn P (readSigma P S) E) P id)
+  have hM' : SplitMean (Background.proper U m) P (@readSigma Ω Ω mΩ (agreeOn (readSigma P S) P E) P id)
       h₁ A' M' := by
-    rw [readSigma_agreeOn]
+    rw [readSigma_agreeOn (readSigma P S) P E]
     refine ⟨⟨hA'm.aemeasurable, known _ A A' hA'm hAeq hRA.2⟩, hM'm.aemeasurable,
       ⟨hM'm.aemeasurable, known _ M M' hM'm hMeq hRM.2⟩, ?_, ?_⟩
     · filter_upwards [ae_on_of_ae_cond hE (measure_ne_top P E) hharm, hMeq, hAeq] with x a b c
@@ -119,7 +120,7 @@ theorem offOuter_of_splitMean_cond {U : Window} {m : ℂ → ℝ} (hU : Greenian
         ⟨measurable_const hB, _, @measurable_const (Fld U) Ω _ (readSigma P S) 0 B hB,
           ae_of_all _ fun _ _ => Iff.rfl⟩, ae_of_all _ fun _ => Iff.rfl⟩, fun φ => ?_⟩
       have hGle : readSigma P S ≤ mΩ := N42_1Fin.readSigma_le S
-      have hle : agreeOn P (readSigma P S) E ≤ mΩ := fun s hs => hs.1
+      have hle : agreeOn (readSigma P S) P E ≤ mΩ := fun s hs => hs.1
       let f : Ω → ℂ := fun x => cis ((h₁ x - M' x) φ)
       have hsub : Measurable fun x => (h₁ x - M' x) φ :=
         ((measurable_distOn_apply φ).comp hh₁m).sub ((measurable_distOn_apply φ).comp hM'm)
@@ -132,8 +133,8 @@ theorem offOuter_of_splitMean_cond {U : Window} {m : ℂ → ℝ} (hU : Greenian
       let g₀ : Ω → ℂ := condExp (readSigma P S) (ProbabilityTheory.cond P E) f
       let g : Ω → ℂ := E.piecewise g₀ fun _ => 1
       have hg₀m : StronglyMeasurable[readSigma P S] g₀ := stronglyMeasurable_condExp
-      have hgm : StronglyMeasurable[agreeOn P (readSigma P S) E] g := by
-        refine @Measurable.stronglyMeasurable Ω ℂ (agreeOn P (readSigma P S) E) _ _ _ _ _ g fun B hB => ?_
+      have hgm : StronglyMeasurable[agreeOn (readSigma P S) P E] g := by
+        refine @Measurable.stronglyMeasurable Ω ℂ (agreeOn (readSigma P S) P E) _ _ _ _ _ g fun B hB => ?_
         refine ⟨((hg₀m.mono hGle).measurable.piecewise hE measurable_const) hB, g₀ ⁻¹' B,
           hg₀m.measurable hB, ae_of_all _ fun x hx => ?_⟩
         show g x ∈ B ↔ g₀ x ∈ B
@@ -141,7 +142,7 @@ theorem offOuter_of_splitMean_cond {U : Window} {m : ℂ → ℝ} (hU : Greenian
       have hgP : Integrable g P :=
         Integrable.piecewise hE ((integrable_smul_measure hc0 hct).1 integrable_condExp)
           (integrable_const (1 : ℂ)).integrableOn
-      have key : g =ᵐ[P] condExp (agreeOn P (readSigma P S) E) P f := by
+      have key : g =ᵐ[P] condExp (agreeOn (readSigma P S) P E) P f := by
         refine ae_eq_condExp_of_forall_setIntegral_eq hle hfP (fun s _ _ => hgP.integrableOn)
           (fun s hs _ => ?_) hgm.aestronglyMeasurable
         obtain ⟨hsm, t, ht, hst⟩ := hs
@@ -201,7 +202,7 @@ theorem offOuter_of_splitMean_cond {U : Window} {m : ℂ → ℝ} (hU : Greenian
       simp only [K', if_neg hx, sdiff_self]
       rfl
   have hh' : HasLawOn P h₁ (gffLaw U m) := ⟨hh₁m.aemeasurable, (Measure.map_congr hae.symm).trans hh.2⟩
-  have res := @offOuter_of_splitMean_whole U m hU hUt hm Ω mΩ P _ h₁ M' hh' Ω (agreeOn P (readSigma P S) E) id
+  have res := @offOuter_of_splitMean_whole U m hU hUt hm Ω mΩ P _ h₁ M' hh' Ω (agreeOn (readSigma P S) P E) id
     A' hM' K' hK'
   filter_upwards [res, hMeq] with x a b hx
   have e : K' x = K x := if_pos hx
@@ -229,16 +230,14 @@ theorem offOuter_of_splitStopped {b : Background} {p : Seed} (hb : offCoreFits b
   swap
   · exact absurd h hU
   have hlaw : b.law = gffLaw b.U b.m := if_neg hU
-  have e : b = Background.proper b.U b.m := by
-    cases b
-    cases hg
-    rfl
   have hml : LocallyIntegrableOn b.m (points b.U) :=
     ContinuousOn.locallyIntegrableOn (fun z hz => (hm z hz).1.continuousAt.continuousWithinAt)
       b.U.isOpen.measurableSet
-  haveI : IsProbabilityMeasure b.law := hlaw ▸ (N25_2.gff_gffLaw hG.2 hml).1
-  have hM' : SplitMean (Background.proper b.U b.m) (ProbabilityTheory.cond b.law E) (readSigma b.law S) id A M :=
-    e ▸ hM
+  haveI : IsProbabilityMeasure b.law := hlaw ▸ (IGBlueprint.Lib.N25_2.gff_gffLaw hG.2 hml).1
+  have hM' : SplitMean (Background.proper b.U b.m) (ProbabilityTheory.cond b.law E) (readSigma b.law S) id A M := by
+    cases b
+    cases hg
+    exact hM
   exact offOuter_of_splitMean_cond hG hU hm (h := id)
     (⟨aemeasurable_id, Measure.map_id.trans hlaw⟩ : HasLawOn b.law id (gffLaw b.U b.m)) hE hM' hK
 
