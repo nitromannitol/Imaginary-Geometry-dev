@@ -174,6 +174,9 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | 78.1, `cross_exists`: `heldFree`; `cx_same` from the corrected `chamber_path` (`ChamberPathB`) and from `CxModelStep`, both open | `N78_MylHfr`, `N78_MylSam` |
 | 11.4, the gate statement with the clause `first` from its compactness step (`trimGateFirst_of_hull`) | `N11_4TgoAsm` |
 | 11.4, the order step: the order in the common lane (`laneOrder`), the regions in the window (`laneAgree`) | `N11_4TgkTop`, `N11_4Tgl` |
+| **78.1, `cx_mass`: what is left.** `E3.cxMass_open`: `CxMass` from `N78_Mzc.MovingPart joined`, `N78_Mzc.HeldPart joined`, `N78_Mzg.WalkStepB`. Everything else is proved, with the witness of joined lines whose held line lands with gap zero (`N78_Mzd.joinedH`) | `N78_MzkAll` |
+| **78.1, `cx_cond`: the cut.** `N78_Mzf.cxCond_ofS`: the text of `cx_cond` (`N78_Mzf.CxCond`) from six statements: `WorldEqStep`, `CoverStepS`, `SeenStep`, `BackStep`, `ReadJoinStepH`, `CxJoinStepS`. Do not use `CoverStep`, `CxJoinStep`, `ReadJoinStep`, `cxCond_of`: they are replaced by the names with `S` and `H` | `N78_MzfTxt`, `N78_MzfFit`, `N78_MzfCov` |
+| 78.1: `cross_exists` from `CxMass` and `CxSame`, with all other inputs put in | `N78_MylEnd` |
 
 Not changed: `F.small.beyond (alt k) (fun _ => 0) δ c` (the fronts), and every `room` of an arrival. `N11_1W`, `N11_3W`, `N11_3WR` are theorems now, so the hypotheses can be dropped.
 

@@ -7,7 +7,7 @@ import IGBlueprint.Lib.N78_MhdWal
 
 `HeldTurn` gives the argument of the chart of a chamber by a normalisation (side chart, or `-π/2` on the bank). 79.1 has for every lift of the argument ONE
 multiple of `2π` which fits the secants of the held line (`N79_1RulWal.wall_of_tame`). `ChartFitStep`: for a chart turn the multiple is 0 (open).
-`turnFit_of`: the same for `HeldTurn`; for a turn read on the bank it is proved here.
+`fit_of_pocketTurn`: a turn read on the bank fits. For `HeldTurn`: `turnFit_of` in N78_MytSec.
 -/
 
 set_option autoImplicit false
@@ -144,11 +144,5 @@ theorem fit_of_pocketTurn (hI : I.marked) (hA : HeldPath I A second) (hb : NoBan
     rw [h8] at h7
     have := hI.2.2.2.1
     simp at h7; linarith
-
-/-- **`TurnFit`** from the side charts. -/
-theorem turnFit_of (h : ChartFitStep) : TurnFit := fun I hI A second hA hb D hD τ hτ => by
-  rcases hτ with hτ | ⟨-, hτ⟩
-  · exact h I hI A second hA hb D hD τ hτ
-  · exact fit_of_pocketTurn hI hA hb hD hτ
 
 end IGBlueprint.Lib.N78_Mue

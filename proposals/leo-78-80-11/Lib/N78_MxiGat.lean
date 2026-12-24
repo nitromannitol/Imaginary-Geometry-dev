@@ -2,7 +2,8 @@ import IGBlueprint.Lib.N78_MwdEnd
 import IGBlueprint.Lib.N78_MhdLoc
 import IGBlueprint.Lib.N78_LshFinCut
 import IGBlueprint.Lib.N78_2Passes
-import IGBlueprint.Lib.N72_9FinCovCor
+import IGBlueprint.Lib.N62_7FinCrv
+import IGBlueprint.Lib.N17_2Window
 import IGBlueprint.Lib.N61_3FinPln
 import IGBlueprint.Lib.N9_3_CapBank
 
@@ -27,6 +28,15 @@ open IGBlueprint.Lib.N78_Mwd (firstTime_spec wOf_suc)
 attribute [-instance] IGBlueprint.curveTopology
 
 local notation "I" => unitInterval
+
+theorem part_sub (c : Curve) {a b : ℝ} (ha : a ∈ unitInterval) (hb : b ∈ unitInterval) : (c.part a b).trace ⊆ c.trace := by
+  have hc : ContinuousOn (fun s => c.run (a + (b - a) * s)) (Icc 0 1) := ((N17_2Window.continuous_run c).comp (by fun_prop)).continuousOn
+  obtain ⟨φ, h⟩ := N62_7Fin.exists_clocked hc
+  rw [show (c.part a b).trace = _ from h.trace]
+  rintro _ ⟨s, hs, rfl⟩
+  refine ⟨a + (b - a) * s, ⟨?_, ?_⟩, rfl⟩
+  · nlinarith [mul_nonneg ha.1 (sub_nonneg.2 hs.2), mul_nonneg hb.1 hs.1]
+  · nlinarith [mul_nonneg (sub_nonneg.2 ha.2) (sub_nonneg.2 hs.2), mul_nonneg (sub_nonneg.2 hb.2) hs.1]
 
 theorem base_stub {J : AnnularCut} (hm : J.stubMark) (y : ℝ) : J.logPoint (y * Complex.I) ∈ J.stub.trace := by
   obtain ⟨m₁, m₂, ⟨-, -, -, h1⟩, ⟨-, -, -, h2⟩, -⟩ := hm
@@ -67,7 +77,7 @@ theorem enter_mem {J : AnnularCut} (hJ : J.marked) (hs : J.separated) (hm : J.st
   · have h1 : J.logPoint (value D.enter) ∈ (B.map (J.logPoint ∘ value)).trace := by
       rw [N61_3Fin.map_trace hc]; exact ⟨_, hB, rfl⟩
     rw [hl.1] at h1
-    exact N72_9FinCov.part_sub M (N77_4StubsSplit.firstTime_mem _ _) (N77_4StubsSplit.firstTime_mem _ _) h1
+    exact part_sub M (N77_4StubsSplit.firstTime_mem _ _) (N77_4StubsSplit.firstTime_mem _ _) h1
   · obtain ⟨t, ht, e⟩ := id hB
     have h1 := P.re t ht
     rw [e] at h1

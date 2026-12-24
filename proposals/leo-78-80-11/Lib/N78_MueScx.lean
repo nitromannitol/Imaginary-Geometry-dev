@@ -7,7 +7,7 @@ import IGBlueprint.Lib.N77_4FinCht
 # Node 78.1, `pair_agree_boundary`: every chamber has a turn from the secants, and it is the turn of the side chart
 
 `secant_core`: every chamber of a held path has a `SecantTurn`; it fits the walls (79.1) and, if the lower lift lets the chamber reach the outer edge, it is the
-`ChartTurn`. `secant_unique`: there is only one.
+`ChartTurn`. There is only one (`N78_MytSec.secant_unique`).
 -/
 
 set_option autoImplicit false
@@ -139,7 +139,7 @@ theorem secant_set (hI : I.marked) (X : Set2 I A second l l' φ φ' e e' s₀ s�
       (∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) → E = (I.pieces A second).1) :
     (∃ τ, SecantTurn I (I.pieces A second).1 D τ ∧ FitsWalls I A second D τ ∧
       (SideReached I (I.pieces A second).1 (I.pieces A second).2 D → ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ)) ∧
-    ∃ x y : ℝ, 0 < x ∧ x < y ∧ ∃ s ∈ Icc (0 : ℝ) 1, ∃ t ∈ Icc (0 : ℝ) 1, D.chart (realPt x) = (I.pieces A second).1.run s ∧
+    ∃ x y : ℝ, 0 < x ∧ x < y ∧ ∃ s ∈ Icc (0 : ℝ) 1, ∃ t ∈ Icc (0 : ℝ) 1, s < t ∧ D.chart (realPt x) = (I.pieces A second).1.run s ∧
       D.chart (realPt y) = (I.pieces A second).1.run t := by
   obtain ⟨T, P, hT, S, Fh, ρ, T₁, h, a, a', XF, L, up, hYh, ha⟩ := halves_low X hD
   have Dt := duet_of X.P
@@ -147,28 +147,34 @@ theorem secant_set (hI : I.marked) (X : Set2 I A second l l' φ φ' e e' s₀ s�
   have PB : Arm (I.pieces A second).1 h₀ I.modulus Y := arm_low Dt.sF Dt.lF (by linarith) X.P.X.wide X.P.B hB X.start
   have hTH : PairLift H (localCoord D.chart) T := N27_3Fin.pairLift_mono hT (subset_closure (s := H))
   obtain ⟨τ, hτ, hlim⟩ := diag_lift P.diff (P.inj.mono subset_closure) hTH
-  refine ⟨⟨τ, ⟨hτ, T, hT, fun z hz => row_diag (hlim z hz), fun x y hx hxy s hs t ht e1 e2 => ?_⟩, ⟨T, wall_diag hI X hD P hT S hlim⟩, fun hR => ?_⟩,
-    two_points X P XF L ha⟩
-  · have hxr : x ∈ Side.ray .right := by simpa [Side.ray, Side.sign] using hx
+  have sl : ∀ x y : ℝ, 0 < x → x < y → ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, D.chart (realPt x) = (I.pieces A second).1.run s →
+      D.chart (realPt y) = (I.pieces A second).1.run t → s < t ∧ logSecants univ (I.extendedLine (I.pieces A second).1).pos s t = T x y := by
+    intro x y hx hxy s hs t ht e1 e2
+    have hxr : x ∈ Side.ray .right := by simpa [Side.ray, Side.sign] using hx
     have hyr : y ∈ Side.ray .right := by simpa [Side.ray, Side.sign] using hx.trans hxy
     have ab : |x| < |y| := by rwa [abs_of_pos hx, abs_of_pos (hx.trans hxy)]
     have v1 := (P.val _ (N79_1RulWal.real_cl x)).symm.trans e1
     have v2 := (P.val _ (N79_1RulWal.real_cl y)).symm.trans e2
     rw [← L.eq hxr] at v1
     rw [← L.eq hyr] at v2
-    have h1 := (sec_low PB Dt.sF Dt.lF X.P.B XF hs ht (L.mono ab) v1.symm v2.symm).2
+    obtain ⟨h0, h1⟩ := sec_low PB Dt.sF Dt.lF X.P.B XF hs ht (L.mono ab) v1.symm v2.symm
+    refine ⟨h0, ?_⟩
     have h2 := L.sec x hxr y hyr ab
     rw [show (I.extendedLine (I.pieces A second).1).pos = ext (I.pieces A second).1 from rfl, h1, h2]
     simp [Side.select]
+  refine ⟨⟨τ, ⟨hτ, T, hT, fun z hz => row_diag (hlim z hz), fun x y hx hxy s hs t ht e1 e2 => (sl x y hx hxy s hs t ht e1 e2).2⟩,
+    ⟨T, wall_diag hI X hD P hT S hlim⟩, fun hR => ?_⟩, ?_⟩
   · obtain ⟨E, hE, ⟨x, hx, harc⟩, y, hy, hcl⟩ := hR
     obtain rfl := hlow E hE x hx harc
     exact chart_of_reach X hD P hT XF L up hYh hτ hlim hx harc hy hcl
+  · obtain ⟨x, y, hx, hxy, s, hs, t, ht, e1, e2⟩ := two_points X P XF L ha
+    exact ⟨x, y, hx, hxy, s, hs, t, ht, (sl x y hx hxy s hs t ht e1 e2).1, e1, e2⟩
 
 /-- `secant_set` for a held path. -/
 theorem secant_core (hI : I.marked) (hA : HeldPath I A second) (hD : D ∈ I.disks A second) :
     (∃ τ, SecantTurn I (I.pieces A second).1 D τ ∧ FitsWalls I A second D τ ∧
       (SideReached I (I.pieces A second).1 (I.pieces A second).2 D → ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ)) ∧
-    ∃ x y : ℝ, 0 < x ∧ x < y ∧ ∃ s ∈ Icc (0 : ℝ) 1, ∃ t ∈ Icc (0 : ℝ) 1, D.chart (realPt x) = (I.pieces A second).1.run s ∧
+    ∃ x y : ℝ, 0 < x ∧ x < y ∧ ∃ s ∈ Icc (0 : ℝ) 1, ∃ t ∈ Icc (0 : ℝ) 1, s < t ∧ D.chart (realPt x) = (I.pieces A second).1.run s ∧
       D.chart (realPt y) = (I.pieces A second).1.run t := by
   have hlow := fun E hE x hx harc => N78_Mxs.sideLowerStep I hI A second hA D hD E hE x hx harc
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, S⟩ := N78_Mua.seat_of hI hA

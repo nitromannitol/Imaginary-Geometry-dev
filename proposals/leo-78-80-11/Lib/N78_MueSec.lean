@@ -3,9 +3,9 @@ import IGBlueprint.Lib.N78_MueFit
 /-!
 # Node 78.1, `pair_agree_boundary`: the turn read from the secants of the lower lift
 
-`HeldTurn` has no turn for a chamber which is cut off from the outer edge by the lower lift and has no arc of the bank (TEXT CHANGE): a held path may touch
-the bank twice at the same place, after one and after two turns. `SecantTurn`: the argument of the divided differences of the chart along the positive side is
-`logSecants` of the lower lift. `sec_low`: the secants of the lower piece, extended, are those of the lower line of the frame.
+A held path may touch the bank twice at the same place, after one and after two turns. The chamber cut off there has no arc of the bank and does not reach
+the outer edge; the third alternative of `HeldTurn` (`SecantTurn`, N78_MhdDef) gives its turn. `sec_low`: the secants of the lower piece, extended, are those of
+the lower line of the frame.
 -/
 
 set_option autoImplicit false
@@ -19,16 +19,7 @@ namespace IGBlueprint.Lib.N78_Mue
 open IGBlueprint IGBlueprint.E3 N29_1 N29_2 N29_5Fin N79_1RulHld N79_1RulWal
 open IGBlueprint.Lib.N79_1Cross (ext)
 
-/-- The argument `τ` of the derivative of the chart is the value on the diagonal of an argument `T` of the divided differences, and on the positive side `T` is
-the argument of the secants of the lifted path `B`. -/
-def SecantTurn (I : AnnularCut) (B : Curve) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
-  Lift QuantumZipper.H (localCoord D.chart) τ ∧ ∃ T : ℂ → ℂ → ℝ, PairLift (closure QuantumZipper.H) (localCoord D.chart) T ∧
-    (∀ z ∈ QuantumZipper.H, Tendsto (T z) (𝓝[≠] z) (𝓝 (τ z))) ∧
-      ∀ x y : ℝ, 0 < x → x < y → ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, D.chart (realPt x) = B.run s → D.chart (realPt y) = B.run t →
-        logSecants univ (I.extendedLine B).pos s t = T x y
-
-/-- **The corrected turn of a chamber**: the third alternative is new. A chamber which the lower lift cuts off from the outer edge and which has no arc of the
-bank (the held path touches the bank twice at one place) reads its turn from the secants of the lower lift. -/
+/-- The text of `E3.HeldTurn` written out once more (the same proposition, `Iff.rfl`); it was the corrected turn before `HeldTurn` had its third alternative. -/
 def HeldTurn' (I : AnnularCut) (B C : Curve) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
   ChartTurn I B C D τ ∨ (¬ SideReached I B C D ∧ PocketTurn I D τ) ∨
     (¬ SideReached I B C D ∧ (¬ ∃ x : ℝ, x ≠ 0 ∧ ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ I.base) ∧ SecantTurn I B D τ)

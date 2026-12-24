@@ -2,6 +2,7 @@ import IGBlueprint.Lib.N78_MueFrm
 import IGBlueprint.Lib.N78_MueTrn
 import IGBlueprint.Lib.N78_MueAsm
 import IGBlueprint.Lib.N78_MuaLst
+import IGBlueprint.Lib.N78_MytSec
 
 /-!
 # Node 78.1, `pair_agree_boundary`: the shared parts of the second level

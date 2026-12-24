@@ -221,7 +221,4 @@ theorem chart_fits (hI : I.marked) (hA : HeldPath I A second) (hD : D ∈ I.disk
 
 theorem chartFitStep : ChartFitStep := fun _ hI _ _ hA _ _ hD _ h => chart_fits hI hA hD h
 
-/-- **The turn of every chamber fits its walls.** -/
-theorem turnFit : TurnFit := turnFit_of chartFitStep
-
 end IGBlueprint.Lib.N78_Mue

@@ -98,9 +98,10 @@ theorem datum {x : ℂ} {y : ℝ} (h : HeldValueAt p I A second x y) : ∃ (D : 
   · have hS : D.U ⊆ I.strip := N79_1RulMov.disk_sub hD
     obtain ⟨hc, hO⟩ := cht hD.2.1 hS
     have hL : ContinuousOn τ H := by
-      rcases hτ with h | h
+      rcases hτ with h | h | h
       · exact h.1.1
       · exact h.2.1.1
+      · exact h.2.2.1.1
     refine ⟨D, v, τ, if second then p.d else 0, hD.2.1, hS, hL, ⟨ζ, hζ, ?_⟩, fun ξ hξ => ?_⟩
     · have h3 : localCoord D.chart ζ = w := OnePoint.coe_injective ((chart_pt hc hζ).2.symm.trans e1.symm)
       rw [h3]; exact e2

@@ -94,7 +94,7 @@ theorem held_iff {x : ℂ} {y : ℝ} : HeldValueAt p I A second x y ↔ ∃ D v 
 variable {v : Word} {c : ℝ} {τ : ℂ → ℝ}
 
 theorem Reads.lift (h : Reads p I A second D v c τ) : Lift H (localCoord D.chart) τ := by
-  rcases h with ⟨-, -, h | ⟨-, h⟩, -⟩ | ⟨-, r, -, h, -⟩ <;> exact h.1
+  rcases h with ⟨-, -, h | ⟨-, h⟩ | ⟨-, -, h⟩, -⟩ | ⟨-, r, -, h, -⟩ <;> exact h.1
 
 theorem Reads.marked (h : Reads p I A second D v c τ) : D.marked := by
   rcases h with ⟨h, -⟩ | ⟨-, r, h, -⟩ <;> exact h.2.1

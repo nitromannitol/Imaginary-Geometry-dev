@@ -184,6 +184,6 @@ theorem last_reached (hI : I.marked) (hA : HeldPath I A second) (hD : IsLast I A
 /-- The turn of the last chamber is read in the side chart. -/
 theorem last_turn (hI : I.marked) (hA : HeldPath I A second) (hD : IsLast I A second D) {τ : ℂ → ℝ}
     (h : HeldTurn I (I.pieces A second).1 (I.pieces A second).2 D τ) : ChartTurn I (I.pieces A second).1 (I.pieces A second).2 D τ :=
-  h.resolve_right fun h => h.1 (last_reached hI hA hD)
+  h.resolve_right fun h => (h.elim And.left And.left) (last_reached hI hA hD)
 
 end IGBlueprint.Lib.N78_Mua

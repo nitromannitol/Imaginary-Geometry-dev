@@ -154,12 +154,23 @@ def SideReached (I : AnnularCut) (B C : Curve) (D : Chamber) : Prop :=
       (I.modulus : ℂ) + y * Complex.I ∈
         closure (connectedComponentIn (I.openStrip \ pt ⁻¹' E.trace) (localCoord D.chart Complex.I))
 
+/-- The argument `τ` of the derivative of the chart is the value on the diagonal of an argument `T` of the divided
+differences of the chart, and on the positive side `T` is the argument of the secants of the lifted path `B`. -/
+def SecantTurn (I : AnnularCut) (B : Curve) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
+  Lift QuantumZipper.H (localCoord D.chart) τ ∧ ∃ T : ℂ → ℂ → ℝ, PairLift (closure QuantumZipper.H) (localCoord D.chart) T ∧
+    (∀ z ∈ QuantumZipper.H, Tendsto (T z) (𝓝[≠] z) (𝓝 (τ z))) ∧
+      ∀ x y : ℝ, 0 < x → x < y → ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, D.chart (realPt x) = B.run s → D.chart (realPt y) = B.run t →
+        logSecants univ (I.extendedLine B).pos s t = T x y
+
 /-- The turn of a chamber of `disks`. The first path, held, may touch the bank above the force point (a self-touching
 path, `r < lam * κ / 2`), and the second path then passes through that point (Penn on P62). The part of the strip cut
 off there is a chamber which does not reach the outer edge and has no side chart: there the turn is read on the bank,
-as in a pocket. -/
+as in a pocket. The held path may also touch the bank twice at the same place, after one and after two turns: the lower
+lift then cuts off a chamber which has no arc of the bank either, and there the turn is read from the secants of the
+lower lift. -/
 def HeldTurn (I : AnnularCut) (B C : Curve) (D : Chamber) (τ : ℂ → ℝ) : Prop :=
-  ChartTurn I B C D τ ∨ (¬ SideReached I B C D ∧ PocketTurn I D τ)
+  ChartTurn I B C D τ ∨ (¬ SideReached I B C D ∧ PocketTurn I D τ) ∨
+    (¬ SideReached I B C D ∧ (¬ ∃ x : ℝ, x ≠ 0 ∧ ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ I.base) ∧ SecantTurn I B D τ)
 
 /-- `A` is the held member of an ordered crossing pair. Ordering of the lifts of `A` alone, or `A` being a simple
 crossing, is not enough: a bubble of a lift against the base can then be a chamber with no outer edge (s1). -/

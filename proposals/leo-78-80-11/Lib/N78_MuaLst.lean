@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N78_MuaChg
 import IGBlueprint.Lib.N78_MuaTur
 import IGBlueprint.Lib.N78_MtoGeo
+import IGBlueprint.Lib.N78_MytSec
 
 /-!
 # Node 78.1, `heldValue_unique` and `held_harmonic` from `SideLowerStep` and the clause
@@ -41,18 +42,18 @@ theorem lastStep_of (hl : SideLowerStep) : LastStep := by
   rw [h1, h2, hm]; ring
 
 /-- **`heldTurn_unique`** from `SideLowerStep`. -/
-theorem turnStep_low (hl : SideLowerStep) : TurnStep := turnStep_of hl sideSameStep
+theorem turnStep_low (hl : SideLowerStep) : TurnStep := turnStep_of hl sideSameStep N78_Mue.secantStep
 
 /-- **`heldValue_unique`** (43f34445, l. 106) for a held path with clean pockets. -/
 theorem heldValue_unique_low (hl : SideLowerStep) (p : PairParameters) (hp : p.good) (I : AnnularCut) (hI : I.marked) (A : Curve) (second : Bool)
     (hA : HeldPath I A second) (hc : second = false → CleanBank I A) (x : ℂ) (y y' : ℝ) (h : HeldValueAt p I A second x y)
     (h' : HeldValueAt p I A second x y') : y = y' :=
-  heldValue_unique_of hl sideSameStep (lastStep_of hl) p hp I hI A second hA hc x y y' h h'
+  heldValue_unique_of hl sideSameStep N78_Mue.secantStep (lastStep_of hl) p hp I hI A second hA hc x y y' h h'
 
 /-- **`held_harmonic`** (43f34445, l. 2262) for a held path with clean pockets. -/
 theorem held_harmonic_low (hl : SideLowerStep) (p : PairParameters) (hp : p.good) (I : AnnularCut) (hI : I.marked) (j : Bool) (F A : Curve)
     (hA : HeldCross I j F A) (hc : (!j) = false → CleanBank I A) (o : OuterObservation) :
     Harmonic (heldDomain (o, I, F)) (heldValue p I A (!j)) :=
-  held_harmonic_of_clean hl sideSameStep (lastStep_of hl) p hp I hI j F A hA hc o
+  held_harmonic_of_clean hl sideSameStep N78_Mue.secantStep (lastStep_of hl) p hp I hI j F A hA hc o
 
 end IGBlueprint.Lib.N78_Mua
