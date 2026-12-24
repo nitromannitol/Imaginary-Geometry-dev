@@ -108,13 +108,21 @@ theorem zero_of_edge {h : ℂ → ℂ} {R : ℝ} (hR : 0 < R) (hd : Differentiab
 
 section Access
 
-variable {f fb : ℂ → ℂ} {V : Set ℂ} (hfd : DifferentiableOn ℂ f U) (hfi : InjOn f U)
-  (hfim : f '' U = V) (hfbc : ContinuousOn fb {z | 0 ≤ z.im}) (hfbe : EqOn fb f U)
+variable {f fb : ℂ → ℂ} {V : Set ℂ} {ξ R0 : ℝ} (hfd : DifferentiableOn ℂ f U) (hfi : InjOn f U)
+  (hfim : f '' U = V) (hR0 : 0 < R0)
+  (hfbc : ContinuousOn fb ({z : ℂ | 0 ≤ z.im} ∩ ball (ξ:ℂ) R0)) (hfbe : EqOn fb f U)
 
 include hfd hfi hfbc hfbe
 
+omit hfd hfi hfbe hfbc in
+theorem nhds_upper_le {w : ℂ} (hw : dist w ξ < R0) :
+    𝓝[U] w ≤ 𝓝[{z : ℂ | 0 ≤ z.im} ∩ ball (ξ:ℂ) R0] w :=
+  nhdsWithin_le_of_mem <| inter_mem
+    (mem_of_superset self_mem_nhdsWithin fun v hv => le_of_lt (show 0 < v.im from hv))
+    (nhdsWithin_le_nhds (isOpen_ball.mem_nhds (mem_ball.2 hw)))
+
 /-- The extension takes no value of the open half plane at a real point. -/
-theorem bnd_not_mem (hfim : f '' U = V) (y : ℝ) : fb y ∉ V := by
+theorem bnd_not_mem (hfim : f '' U = V) (y : ℝ) (hy : dist (y:ℂ) ξ < R0) : fb y ∉ V := by
   intro h
   rw [← hfim] at h
   obtain ⟨w1, hw1, he⟩ := h
@@ -122,8 +130,7 @@ theorem bnd_not_mem (hfim : f '' U = V) (y : ℝ) : fb y ∉ V := by
   have hne : (𝓝[U] (y:ℂ)).NeBot := neBot_upper y
   have h1 : Tendsto f (𝓝[U] (y:ℂ)) (𝓝 (fb y)) := by
     have h2 : Tendsto fb (𝓝[U] (y:ℂ)) (𝓝 (fb y)) :=
-      (hfbc (y:ℂ) (by simp)).mono_left (nhdsWithin_mono _ fun w hw =>
-        le_of_lt (show 0 < w.im from hw))
+      (hfbc (y:ℂ) ⟨by simp, mem_ball.2 hy⟩).mono_left (nhds_upper_le hy)
     refine h2.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with w hw using hfbe hw
   have h3 : ContinuousAt (QuantumZipper.CA.univalentOPH hUo hfd hfi).symm (fb y) := by
@@ -144,39 +151,42 @@ theorem bnd_not_mem (hfim : f '' U = V) (y : ℝ) : fb y ∉ V := by
   rw [← h6, ofReal_im] at h7
   exact lt_irrefl _ h7
 
+include hR0 in
 /-- Near a point with an access, the reading of the extension in the access chart. -/
-theorem access_near (hfim : f '' U = V) {F0 : ℂ ≃ₜ ℂ} {ξ : ℝ} (h0 : F0 0 = fb ξ)
+theorem access_near (hfim : f '' U = V) {F0 : ℂ ≃ₜ ℂ} (h0 : F0 0 = fb ξ)
     (hsub : F0 '' (IGBlueprint.H ∩ IGBlueprint.D) ⊆ V)
     (hev : ∀ᶠ w in 𝓝[U] (ξ:ℂ), f w ∈ F0 '' (IGBlueprint.H ∩ IGBlueprint.D)) :
-    ∃ r > (0:ℝ), ∀ w : ℂ, dist w ξ < r → 0 ≤ w.im → ‖F0.symm (fb w)‖ < 1 ∧
+    ∃ r > (0:ℝ), r ≤ R0 ∧ ∀ w : ℂ, dist w ξ < r → 0 ≤ w.im → ‖F0.symm (fb w)‖ < 1 ∧
       (0 < w.im → 0 < (F0.symm (fb w)).im) ∧ (w.im = 0 → (F0.symm (fb w)).im = 0) := by
-  have hg : ContinuousOn (fun w => F0.symm (fb w)) {z | 0 ≤ z.im} :=
+  have hg : ContinuousOn (fun w => F0.symm (fb w)) ({z : ℂ | 0 ≤ z.im} ∩ ball (ξ:ℂ) R0) :=
     F0.symm.continuous.comp_continuousOn hfbc
   have hg0 : F0.symm (fb ξ) = 0 := by rw [← h0, F0.symm_apply_apply]
-  have h1 : ∀ᶠ w in 𝓝[{z : ℂ | 0 ≤ z.im}] (ξ:ℂ), ‖F0.symm (fb w)‖ < 1 := by
-    have h2 : Tendsto (fun w => F0.symm (fb w)) (𝓝[{z : ℂ | 0 ≤ z.im}] (ξ:ℂ))
-        (𝓝 (F0.symm (fb ξ))) := hg (ξ:ℂ) (by simp)
+  have h1 : ∀ᶠ w in 𝓝[{z : ℂ | 0 ≤ z.im} ∩ ball (ξ:ℂ) R0] (ξ:ℂ), ‖F0.symm (fb w)‖ < 1 := by
+    have h2 : Tendsto (fun w => F0.symm (fb w)) (𝓝[{z : ℂ | 0 ≤ z.im} ∩ ball (ξ:ℂ) R0] (ξ:ℂ))
+        (𝓝 (F0.symm (fb ξ))) := hg (ξ:ℂ) ⟨by simp, mem_ball_self hR0⟩
     rw [hg0] at h2
     have := h2.norm
     rw [norm_zero] at this
     exact this.eventually_lt_const one_pos
   obtain ⟨r1, hr1, hb1⟩ := Metric.mem_nhdsWithin_iff.1 h1
   obtain ⟨r2, hr2, hb2⟩ := Metric.mem_nhdsWithin_iff.1 hev
-  have hr : 0 < min r1 r2 := lt_min hr1 hr2
-  have hn : ∀ w : ℂ, dist w ξ < min r1 r2 → 0 ≤ w.im → ‖F0.symm (fb w)‖ < 1 :=
-    fun w hw hwi => hb1 ⟨mem_ball.2 (hw.trans_le (min_le_left _ _)), hwi⟩
-  have hpos : ∀ w : ℂ, dist w ξ < min r1 r2 → 0 < w.im → 0 < (F0.symm (fb w)).im := by
+  obtain ⟨r, hr, hrr1, hrr2, hrR⟩ : ∃ r, 0 < r ∧ r ≤ r1 ∧ r ≤ r2 ∧ r ≤ R0 :=
+    ⟨min (min r1 r2) R0, lt_min (lt_min hr1 hr2) hR0, (min_le_left _ _).trans (min_le_left _ _),
+      (min_le_left _ _).trans (min_le_right _ _), min_le_right _ _⟩
+  have hn : ∀ w : ℂ, dist w ξ < r → 0 ≤ w.im → ‖F0.symm (fb w)‖ < 1 :=
+    fun w hw hwi => hb1 ⟨mem_ball.2 (hw.trans_le hrr1), hwi, mem_ball.2 (hw.trans_le hrR)⟩
+  have hpos : ∀ w : ℂ, dist w ξ < r → 0 < w.im → 0 < (F0.symm (fb w)).im := by
     intro w hw hwi
-    obtain ⟨z, hz, he⟩ := hb2 ⟨mem_ball.2 (hw.trans_le (min_le_right _ _)), hwi⟩
+    obtain ⟨z, hz, he⟩ := hb2 ⟨mem_ball.2 (hw.trans_le hrr2), hwi⟩
     rw [hfbe hwi, ← he, F0.symm_apply_apply]
     exact hz.1
-  refine ⟨min r1 r2, hr, fun w hw hwi => ⟨hn w hw hwi, hpos w hw, fun hw0 => ?_⟩⟩
+  refine ⟨r, hr, hrR, fun w hw hwi => ⟨hn w hw hwi, hpos w hw, fun hw0 => ?_⟩⟩
   have hwre : ((w.re : ℝ) : ℂ) = w := Complex.ext (by simp) (by simp [hw0])
   have hne : (𝓝[U] w).NeBot := hwre ▸ neBot_upper w.re
   have hge : 0 ≤ (F0.symm (fb w)).im := by
     have h2 : Tendsto (fun v => (F0.symm (fb v)).im) (𝓝[U] w) (𝓝 (F0.symm (fb w)).im) :=
-      (continuous_im.tendsto _).comp ((hg w hwi).mono_left (nhdsWithin_mono _ fun v hv =>
-        le_of_lt (show 0 < v.im from hv)))
+      (continuous_im.tendsto _).comp ((hg w ⟨hwi, mem_ball.2 (hw.trans_le hrR)⟩).mono_left
+        (nhds_upper_le (hw.trans_le hrR)))
     refine ge_of_tendsto h2 ?_
     filter_upwards [nhdsWithin_le_nhds (isOpen_ball.mem_nhds (mem_ball.2 hw)),
       self_mem_nhdsWithin] with v hv hvi
@@ -188,16 +198,17 @@ theorem access_near (hfim : f '' U = V) {F0 : ℂ ≃ₜ ℂ} {ξ : ℝ} (h0 : F
     have := hsub (mem_image_of_mem F0 h4)
     rwa [F0.apply_symm_apply] at this
   rw [← hwre] at h3
-  exact bnd_not_mem hfd hfi hfbc hfbe hfim w.re h3
+  exact bnd_not_mem hfd hfi hfbc hfbe hfim w.re (by rw [hwre]; exact hw.trans_le hrR) h3
 
+include hR0 in
 /-- Near a point with an access, the extension is on the edge of the access at real points and
 takes every value only once there. -/
-theorem access_inj (hfim : f '' U = V) {F0 : ℂ ≃ₜ ℂ} {ξ : ℝ} (h0 : F0 0 = fb ξ)
+theorem access_inj (hfim : f '' U = V) {F0 : ℂ ≃ₜ ℂ} (h0 : F0 0 = fb ξ)
     (hsub : F0 '' (IGBlueprint.H ∩ IGBlueprint.D) ⊆ V)
     (hev : ∀ᶠ w in 𝓝[U] (ξ:ℂ), f w ∈ F0 '' (IGBlueprint.H ∩ IGBlueprint.D)) :
     ∃ r > (0:ℝ), (∀ y : ℝ, |y - ξ| < r → fb y ∈ F0 '' (Complex.ofReal '' Ioo (-1) 1)) ∧
       ∀ y1 y2 : ℝ, |y1 - ξ| < r → |y2 - ξ| < r → fb y1 = fb y2 → y1 = y2 := by
-  obtain ⟨r, hr, hnear⟩ := access_near hfd hfi hfbc hfbe hfim h0 hsub hev
+  obtain ⟨r, hr, hrR, hnear⟩ := access_near hfd hfi hR0 hfbc hfbe hfim h0 hsub hev
   have hdr : ∀ y : ℝ, dist (y:ℂ) (ξ:ℂ) = |y - ξ| := fun y => by
     rw [dist_eq_norm, ← ofReal_sub, norm_real, Real.norm_eq_abs]
   have hreal : ∀ y : ℝ, |y - ξ| < r → fb y = F0 (((F0.symm (fb y)).re : ℝ) : ℂ) ∧
@@ -231,7 +242,7 @@ theorem access_inj (hfim : f '' U = V) {F0 : ℂ ≃ₜ ℂ} {ξ : ℝ} (h0 : F0
       constructor <;> linarith
     linarith
   obtain ⟨g, hgdef⟩ : ∃ g : ℂ → ℂ, g = fun w => F0.symm (fb w) := ⟨_, rfl⟩
-  have hgc : ContinuousOn g {z | 0 ≤ z.im} := by
+  have hgc : ContinuousOn g ({z : ℂ | 0 ≤ z.im} ∩ ball (ξ:ℂ) R0) := by
     rw [hgdef]
     exact F0.symm.continuous.comp_continuousOn hfbc
   obtain ⟨K1, hK1⟩ : ∃ K1 : Set ℂ, K1 = closedBall (m:ℂ) ρ ∩ {z | 0 ≤ z.im} := ⟨_, rfl⟩
@@ -244,7 +255,9 @@ theorem access_inj (hfim : f '' U = V) {F0 : ℂ ≃ₜ ℂ} {ξ : ℝ} (h0 : F0
   have hWK : W ⊆ K1 := by
     rw [hW, hK1]
     exact fun w hw => ⟨ball_subset_closedBall hw.1, le_of_lt (show 0 < w.im from hw.2)⟩
-  have hgK : ContinuousOn g K1 := hgc.mono (hK1 ▸ inter_subset_right)
+  have hgK : ContinuousOn g K1 := hgc.mono fun w hw => by
+    rw [hK1] at hw
+    exact ⟨hw.2, mem_ball.2 ((hin w (mem_closedBall.1 hw.1)).trans_le hrR)⟩
   have hgn : ∀ w ∈ K1, ‖g w‖ < 1 := by
     intro w hw
     rw [hK1] at hw
@@ -329,10 +342,11 @@ theorem access_inj (hfim : f '' U = V) {F0 : ℂ ≃ₜ ℂ} {ξ : ℝ} (h0 : F0
       rw [abs_lt, hm, hρ]
       constructor <;> linarith
     obtain ⟨w, hwW, hwg⟩ : ∃ w ∈ W, dist (g w) (g y0) < min d η := by
-      have h1 : ContinuousWithinAt g {z | 0 ≤ z.im} (y0:ℂ) := hgc _ (by simp)
+      have hy0R : dist (y0:ℂ) ξ < R0 := by rw [hdr]; exact hy0ξ.trans_le hrR
+      have h1 : ContinuousWithinAt g ({z : ℂ | 0 ≤ z.im} ∩ ball (ξ:ℂ) R0) (y0:ℂ) :=
+        hgc _ ⟨by simp, mem_ball.2 hy0R⟩
       have h2 : ∀ᶠ w in 𝓝[U] (y0:ℂ), dist (g w) (g y0) < min d η :=
-        (h1.mono_left (nhdsWithin_mono _ fun w hw => le_of_lt (show 0 < w.im from hw))).eventually
-          (ball_mem_nhds _ (lt_min hd0 hη))
+        (h1.mono_left (nhds_upper_le hy0R)).eventually (ball_mem_nhds _ (lt_min hd0 hη))
       have h3 : ∀ᶠ w in 𝓝[U] (y0:ℂ), w ∈ ball (m:ℂ) ρ := by
         refine nhdsWithin_le_nhds (isOpen_ball.mem_nhds ?_)
         rw [mem_ball, dist_eq_norm, ← ofReal_sub, norm_real, Real.norm_eq_abs]
@@ -448,17 +462,27 @@ theorem access_inj (hfim : f '' U = V) {F0 : ℂ ≃ₜ ℂ} {ξ : ℝ} (h0 : F0
     intro t ht
     have hmt : m + t ∈ Icc y1 y2 := by
       constructor <;> linarith [ht.1, ht.2]
+    have hmR : dist (((m + t : ℝ)) : ℂ) ξ < R0 := by
+      refine lt_of_lt_of_le ?_ hrR
+      rw [hdr]
+      have a1 := abs_lt.1 hy1
+      have a2 := abs_lt.1 hy2
+      rw [abs_lt]
+      constructor <;> linarith [hmt.1, hmt.2]
+    have h0m : Tendsto (fun w : ℂ => (m:ℂ) + w) (𝓝[IGBlueprint.H] (t:ℂ))
+        (𝓝 ((m + t : ℝ) : ℂ)) := by
+      rw [ofReal_add]
+      exact ((continuous_const.add continuous_id).tendsto _).mono_left nhdsWithin_le_nhds
     have h1 : Tendsto (fun w : ℂ => (m:ℂ) + w) (𝓝[IGBlueprint.H] (t:ℂ))
-        (𝓝[{z : ℂ | 0 ≤ z.im}] ((m + t : ℝ) : ℂ)) := by
-      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-      · rw [ofReal_add]
-        exact ((continuous_const.add continuous_id).tendsto _).mono_left nhdsWithin_le_nhds
-      · filter_upwards [self_mem_nhdsWithin] with w hw
-        have h2 : 0 < w.im := hw
-        show 0 ≤ ((m:ℂ) + w).im
-        simpa using h2.le
-    have h2 : Tendsto fb (𝓝[{z : ℂ | 0 ≤ z.im}] ((m + t : ℝ) : ℂ)) (𝓝 p) := by
-      have := hfbc ((m + t : ℝ) : ℂ) (by show 0 ≤ (((m + t : ℝ) : ℂ)).im; rw [ofReal_im])
+        (𝓝[{z : ℂ | 0 ≤ z.im} ∩ ball (ξ:ℂ) R0] ((m + t : ℝ) : ℂ)) := by
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ h0m ?_
+      filter_upwards [self_mem_nhdsWithin, h0m.eventually (isOpen_ball.mem_nhds (mem_ball.2 hmR))]
+        with w hw hwb
+      have h2 : 0 < w.im := hw
+      exact ⟨show 0 ≤ ((m:ℂ) + w).im by simpa using h2.le, hwb⟩
+    have h2 : Tendsto fb (𝓝[{z : ℂ | 0 ≤ z.im} ∩ ball (ξ:ℂ) R0] ((m + t : ℝ) : ℂ)) (𝓝 p) := by
+      have := hfbc ((m + t : ℝ) : ℂ) ⟨show 0 ≤ (((m + t : ℝ) : ℂ)).im by rw [ofReal_im],
+        mem_ball.2 hmR⟩
       rwa [ContinuousWithinAt, hfbseg _ hmt] at this
     have h3 := (h2.comp h1).sub_const p
     rw [sub_self] at h3
