@@ -16,10 +16,14 @@ noncomputable section
 
 open MeasureTheory ProbabilityTheory Set Filter Topology Metric Complex
 open scoped NNReal ENNReal
+open Bornology
 open QuantumZipper (H)
 open InteractingSLE InteractingSLE.Supp9B
+open InteractingSLE.WangWu (jordanIn jordanOut)
 
 namespace IGBlueprint.PrintedIV.P8a
+
+variable {M N : ℝ≥0 → ℂ} {ζM ζN : ℝ≥0∞} {xM xN : ℝ}
 
 private theorem misses_left (hM : GoodLine M ζM xM) (hN : GoodLine N ζN xN) (hx : xM ≤ xN)
     (hord : ∀ a c : ℝ≥0, (a : ℝ≥0∞) < ζN → (c : ℝ≥0∞) < ζM → HasOrderedProperCompletions N a M c)
