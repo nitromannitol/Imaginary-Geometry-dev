@@ -123,9 +123,9 @@ theorem measurable_fsq {φ : ℂ → ℝ} (hφ : ContDiff ℝ ∞ φ) (hc : HasC
 
 theorem planch {φ : ℂ → ℝ} (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ) :
     l2 φ = ∫⁻ ξ, fsq φ ξ := by
-  have h1 : Integrable fun x => φ x ^ 2 :=
-    (hφ.continuous.pow 2).integrable_of_hasCompactSupport
-      (hc.comp_left (g := fun t : ℝ => t^2) (by norm_num))
+  have hc2 : HasCompactSupport (fun x => φ x ^ 2) := hc.mono fun x hx h => hx (by simp [h])
+  have hk2 : Continuous (fun x => φ x ^ 2) := hφ.continuous.pow 2
+  have h1 : Integrable (fun x => φ x ^ 2) := hk2.integrable_of_hasCompactSupport hc2
   have h2 : Integrable fun ξ => ‖𝓕 (cplx φ) ξ‖ ^ 2 := by
     have := integrable_weight hφ hc (s := 0) le_rfl
     simpa using this
@@ -758,7 +758,7 @@ theorem push_energy {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : IsO
     refine mul_le_mul' le_rfl ?_
     refine le_trans (setLIntegral_mono' hNm fun x _ => ?_)
       (hgV N hNm (hNM.trans hMV) fun u => ∫⁻ v, Φ u v)
-    gcongr
+    refine mul_le_mul' le_rfl ?_
     exact hgV V hV.measurableSet subset_rfl fun v => Φ (G x) v
   have hgagψ : gag s ψ ≤ a1 * gag s φ + a2 * l2 φ + a4 * l2 ψ := by
     unfold gag
@@ -848,7 +848,7 @@ theorem sobolevSq_push {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : 
     rw [sobL_eq s hψ hψc hs.le, sobL_eq s hφ hφc hs.le, hK]
     have h2 : hom s φ ≤ 2 * wfs s φ := hom_le_wfs hs hφ hφc
     have h3 : wfs s φ ≤ ENNReal.ofReal ((2*π)^2) * wfs s φ :=
-      le_mul_of_one_le_left (zero_le _)
+      le_mul_of_one_le_left zero_le
         (ENNReal.one_le_ofReal.2 (by nlinarith [Real.pi_gt_three]))
     calc ENNReal.ofReal ((2*π)^2) * wfs s ψ
         ≤ ENNReal.ofReal ((2*π)^2) * (ENNReal.ofReal ((2*π)^2) * hom s ψ) :=

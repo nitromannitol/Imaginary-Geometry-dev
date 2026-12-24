@@ -181,7 +181,7 @@ def side₀ : Side₀ γ D A n₀ x₀ xs := ⟨P.C, P.M, P.meet⟩
 def side₀' : Side₀ γ D' A' n₀' (lam * x₀ + κ) xs := ⟨P.C', P.M', P.meet'⟩
 
 /-- The index map backwards. -/
-def inv : ℕ → ℕ := invFunOn σ (lateSet D n₀)
+def inv (_P : Pair γ lam κ D D' A A' n₀ n₀' σ x₀ xs) : ℕ → ℕ := invFunOn σ (lateSet D n₀)
 
 theorem inv_on : InvOn P.inv σ (lateSet D n₀) (lateSet D' n₀') :=
   BijOn.invOn_invFunOn (show BijOn σ (lateSet D n₀) (lateSet D' n₀') from P.corr.bij)
