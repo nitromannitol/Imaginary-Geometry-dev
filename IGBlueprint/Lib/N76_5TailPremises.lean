@@ -1,8 +1,10 @@
-import IGBlueprint.Lib.N76_4Defs
+import IGBlueprint.S76WeldingData
+import QuantumZipper.Proofs.Complex.JSCharts
+import QuantumZipper.Proofs.Complex.JSTents
 
 /-!
 Premises on the cone seam for node 76.5 (`TailAgreement`, printed-iv/N76-5-facts.lean.txt e98de4f52860).
-NOT COMPILED YET. Neither premise is proved; `weld_rigid` gives neither.
+Neither premise is proved; `weld_rigid` gives neither.
 
 Plan for `TailAgreement` (x, x' with the same beads past the loop of bead n₀):
 1. Lengths past n₀ are `lam` times; the clocks of x' are `lam * c + κ` with one κ for both shores.
@@ -11,8 +13,8 @@ Plan for `TailAgreement` (x, x' with the same beads past the loop of bead n₀):
    on the seam. Glue the later bead discs and the far part of bead n₀ (`z ↦ z + yR - (Im z/π)(yL+yR)`
    in strip coordinates, half plane outside the unit half disc) as in `N76_4Rigid.glue`, on a compact set.
 4. closure V = that compact set; V = its complement-of-loop part, open by the same compactness for the near side.
-5. Conformal off the seam by the strip maps; `SeamLocRemovable` gives conformality on V.
-6. Fields agree on the discs by `pullsField`; `SeamFieldRemovable` gives it across the seam.
+5. Conformal off the seam by the strip maps; `SeamShadow`, the local form of `removable_of_shadow` and Baire give conformality on V.
+6. Fields agree on the discs by `pullsField`; `SeamFieldNull` gives it across the seam.
 -/
 
 set_option autoImplicit false
@@ -23,30 +25,24 @@ open scoped NNReal ENNReal Real
 
 namespace IGBlueprint.Lib.N76_5Tail
 
-/-- Local conformal removability: a continuous injective map of an open set of the sphere which is
-conformal off `K` is conformal on the whole set. -/
-def SeamLocRemovable (K : Set Sph) : Prop :=
-  ∀ O : Set Sph, IsOpen O → ∀ Φ : Sph → Sph, ContinuousOn Φ O → InjOn Φ O →
-    (∀ z : ℂ, pt z ∈ O → pt z ∉ K → Φ (pt z) ≠ pole → DifferentiableAt ℂ (localCoord Φ) z) →
-    ∀ z : ℂ, pt z ∈ O → Φ (pt z) ≠ pole → DifferentiableAt ℂ (localCoord Φ) z
+/-- **Premise (S).** The plane set `E` is covered, away from `0`, by countably many compact sets
+each of which has finitely many charts with finite shadow sums: the hypotheses of
+`QuantumZipper.JS.removable_of_shadow`, piece by piece. -/
+def SeamShadow (E : Set ℂ) : Prop :=
+  ∃ K : ℕ → Set ℂ,
+    (∀ n, IsCompact (K n) ∧ ∃ (N : ℕ) (R : ℝ) (F : Fin N → ℂ → ℂ),
+      (∀ i, QuantumZipper.JS.IsChart (K n) R (F i)) ∧
+      (∀ i, QuantumZipper.JS.shadowSum R (F i) < ⊤) ∧
+      K n ⊆ ⋃ i, F i '' (((↑) : ℝ → ℂ) '' Icc (-R) R)) ∧
+    E \ {0} ⊆ ⋃ n, K n
 
-/-- The local form contains the global one of `N76_4`. -/
-theorem SeamLocRemovable.seamRemovable {K : Set Sph} (h : SeamLocRemovable K) :
-    IGBlueprint.Lib.N76_4.SeamRemovable K := fun Φ hΦ z hz =>
-  h univ isOpen_univ Φ Φ.continuous.continuousOn Φ.injective.injOn (fun w _ => hΦ w) z (mem_univ _) hz
-
-/-- A pullback identity between two `H^{-1/8}` fields which holds off `K` holds across `K`. -/
-def SeamFieldRemovable (K : Set Sph) : Prop :=
-  ∀ (W : Window) (f : ℂ → ℂ) (g : ℂ → ℝ) (h : Fld W) (k : PlaneField),
-    DifferentiableOn ℂ f (points W) → InjOn f (points W) → (∀ z ∈ points W, f z ≠ 0) →
-    ContinuousOn g (points W) → NegSobolev (1/8) h →
-    NegSobolev (1/8) (restrictField (win {z : ℂ | z ≠ 0}) k) →
-    (∀ φ : Test W, (∀ z ∈ tsupport φ, pt z ∉ K) → ∃ ψ : PlaneTest, tsupport ψ ⊆ f '' points W ∧
-      (∀ z ∈ points W, ψ (f z) * ‖deriv f z‖^2 = φ z) ∧ h φ = k ψ + ∫ z, g z * φ z) →
-    PullAdd f g k h
+/-- **Premise (F).** A distribution of class `H^{-1/8}` carried by `E` is zero. -/
+def SeamFieldNull (E : Set ℂ) : Prop :=
+  ∀ (W : Window) (d : Fld W), NegSobolev (1/8) d →
+    (∀ φ : Test W, Disjoint (tsupport φ) E → d φ = 0) → d = 0
 
 /-- What is asked of the law of the cone seam. -/
-def ConeSeamRemovable (γ W : ℝ) : Prop :=
-  ∀ᵐ A ∂(zipperOrientedLaw γ W), SeamLocRemovable A.trace ∧ SeamFieldRemovable A.trace
+def ConeSeamPremise (γ W : ℝ) : Prop :=
+  ∀ᵐ A ∂(zipperOrientedLaw γ W), SeamShadow (pt ⁻¹' A.trace) ∧ SeamFieldNull (pt ⁻¹' A.trace)
 
 end IGBlueprint.Lib.N76_5Tail
