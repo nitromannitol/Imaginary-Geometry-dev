@@ -120,6 +120,7 @@ def TrimAltChoiceStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r�
       (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ S) ∧
       ∀ z ∈ S, ∀ i, ContinuousOn (W z i) withRails) →
     (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimGateAt J₀ J₁ κ phys W x) →
+    (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GatesClosed J₀ J₁ κ phys x) →
     ∀ x₀ : MidChord, x₀.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x₀ →
       ∃ R : MidRec → Curve, Measurable R ∧ (range R).Countable ∧
         (∀ x y : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → y.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ →
@@ -184,7 +185,7 @@ def TrimAltReadStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁
 theorem trimAltStmt_of_parts {κ : Shape} (hC : TrimAltChoiceStep κ) (hG : TrimAltRegionStep κ)
     (hW : TrimAltWordStep κ) (hA : TrimAltAgreeStep κ) (hO : TrimAltOrderStep κ) (hR : TrimAltReadStep κ) :
     TrimAltStmt κ := by
-  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hWm hWc hat
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hWm hWc hat hcl
   obtain ⟨N, B, hB, hword⟩ := hW J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   by_cases h0 : ∃ x₀ : MidChord, x₀.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ ∧ HalfFlanks x₀
   swap
@@ -196,7 +197,7 @@ theorem trimAltStmt_of_parts {κ : Shape} (hC : TrimAltChoiceStep κ) (hG : Trim
       fun x ok hs => (no x ok hs).elim⟩
   obtain ⟨x₀, ok₀, hs₀⟩ := h0
   obtain ⟨R, hRm, hRc, hkey, hdone, G₀, hG₀, hmem, hgeom⟩ :=
-    hC J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hWm hWc hat x₀ ok₀ hs₀
+    hC J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hWm hWc hat hcl x₀ ok₀ hs₀
   have hF₀ := flankBoxes hE.ok₀ κ
   have hF₁ := flankBoxes hE.ok₁ κ
   have hbox : (J₀.box κ).F.box.valid := (box_data hE.ok₀ hκ₀).1.valid.1

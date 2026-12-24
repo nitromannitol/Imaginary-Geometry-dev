@@ -27,6 +27,8 @@ structure TrimGateAt (J₀ J₁ : Junction) (κ : Shape)
   same : ∀ i, EqOn (W (trim J₀ J₁ κ x) i) (phys (x.key J₀ J₁ κ) i) withRails
   clear : ∀ i, ClearPic x.d (phys (x.key J₀ J₁ κ) i)
   disj : Disjoint (phys (x.key J₀ J₁ κ) 0 '' withRails) (phys (x.key J₀ J₁ κ) 1 '' withRails)
+  /-- both gates are seen from the base point off the hull of the other end -/
+  first : ∀ i, phys (x.key J₀ J₁ κ) i ⟨-2, 1/2⟩ ∈ firstPart J₀ J₁ κ phys x
   /-- the side `z.re < 0` of each gate is the part cut off -/
   sides : ∀ i, ∀ w ∈ rect, (phys (x.key J₀ J₁ κ) i w ∈
     connectedComponentIn (x.d.region \ ⋃ j, phys (x.key J₀ J₁ κ) j '' transverse)
@@ -77,6 +79,28 @@ def TrimGateStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ
     GateLevels J₀ J₁ phys (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
     ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimGateAt J₀ J₁ κ phys W x
 
+/-- The closed gates miss the first hull and the path before the crossing. -/
+def GatesClosed (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (x : MidChord) : Prop :=
+  ∀ i, Disjoint (closure (phys (x.key J₀ J₁ κ) i '' withRails))
+    (hull J₀ κ x.D₀ ∪ dilation (Real.exp (J₀.e.sign * x.height₀ J₀ κ)) '' ((J₀.box κ).F.box.toV (x.past J₀ κ)).trace)
+
+/-- `TrimGateStmt` with closed gates which miss the first hull and the path before the crossing. -/
+def TrimGateClosedStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
+  J₀.LabelRoom κ → J₁.LabelRoom κ →
+  ∃ (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph),
+    (∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => W p.1 i p.2) ∧
+    (∃ R : Set ((ℝ × ℝ) × Key), MeasurableSet R ∧
+      (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ R) ∧
+      ∀ z ∈ R, ∀ i, ContinuousOn (W z i) withRails) ∧
+    GateBounds phys (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
+    GateLevels J₀ J₁ phys (trimKeys J₀ J₁ κ r₀ r₁ ρ N₀ B₀) ∧
+    ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x →
+      TrimGateAt J₀ J₁ κ phys W x ∧ GatesClosed J₀ J₁ κ phys x
+
+/-- The gates of half the width are closed. -/
+theorem trimGate_closed {κ : Shape} (h : TrimGateStmt κ) : TrimGateClosedStmt κ := by
+  sorry
+
 /-- The clauses which speak of the alternative chord. -/
 structure TrimAltAt (J₀ J₁ : Junction) (κ : Shape) (alt : (ℝ × ℝ) × Key → ChordData)
     (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (x : MidChord) (N : ℕ) (B : ℝ) : Prop where
@@ -118,6 +142,7 @@ def TrimAltStmt (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ 
       (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → trim J₀ J₁ κ x ∈ R) ∧
       ∀ z ∈ R, ∀ i, ContinuousOn (W z i) withRails) →
     (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → TrimGateAt J₀ J₁ κ phys W x) →
+    (∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → GatesClosed J₀ J₁ κ phys x) →
     ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∃ (alt : (ℝ × ℝ) × Key → ChordData),
       Measurable alt ∧ Measurable (fun p : ((ℝ × ℝ) × Key) × Sph => (alt p.1).f p.2) ∧
       (∃ R : Set ((ℝ × ℝ) × Key), MeasurableSet R ∧
@@ -148,21 +173,22 @@ theorem trimAltPicturesF_of_parts {κ : Shape} (hG : TrimGateStmt κ) (hA : Trim
     (hT : TrimTipStmt κ) : TrimAltPicturesF κ := by
   intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
   obtain ⟨phys, W, hW, ⟨R₁, hR₁, hOK₁, hc₁⟩, hgb, hgl, hat⟩ :=
-    hG J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
+    trimGate_closed hG J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
   obtain ⟨N, B, hB, alt, halt, haltf, ⟨R₂, hR₂, hOK₂, hc₂⟩, hloc, hord, haa⟩ :=
-    hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hW ⟨R₁, hR₁, hOK₁, hc₁⟩ hat
+    hA J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ phys W hW ⟨R₁, hR₁, hOK₁, hc₁⟩
+      (fun x ok hs => (hat x ok hs).1) (fun x ok hs => (hat x ok hs).2)
   have htip := hT J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   refine ⟨max N N₀, max B B₀, lt_of_lt_of_le hB (le_max_left _ _), alt, phys, W, halt, haltf, hW,
     ⟨R₁ ∩ R₂, hR₁.inter hR₂, fun x ok hs => ⟨hOK₁ x ok hs, hOK₂ x ok hs⟩,
       fun z hz => ⟨hc₂ z hz.2, hc₁ z hz.1⟩⟩,
     fun x ok hs i => ?_, hloc, hord, hgb, hgl, fun x ok hs => ?_⟩
-  · have e := (hat x ok hs).same i
+  · have e := (hat x ok hs).1.same i
     have h := (haa x ok hs).clearAlt i
     have hsub : rect ⊆ withRails := fun w (hw : |w.re| < 4 ∧ w.im ∈ Ioo (0:ℝ) 1) =>
       (⟨hw.1, Ioo_subset_Icc_self hw.2⟩ : |w.re| < 4 ∧ w.im ∈ Icc (0:ℝ) 1)
     exact ⟨h.cont.congr e, h.inj.congr e.symm,
       h.maps.congr (e.symm.mono hsub), fun z hz => by rw [e hz.1]; exact h.off z hz⟩
-  · have g := hat x ok hs
+  · have g := (hat x ok hs).1
     have a := haa x ok hs
     refine ⟨?_, ?_⟩
     · exact
