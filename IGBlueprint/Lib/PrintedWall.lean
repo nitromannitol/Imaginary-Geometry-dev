@@ -50,10 +50,12 @@ def flatCollar (k θ : ℝ) (b : Steps) (z : ℂ) (y r : ℝ) : WallCollar where
   value := b.value y + θ * chi k
 
 /-- **Interior start, stop or bounce.** Given the whole ray, at a landing inside the segment and
-on each side: for `Δ ≤ 0` the word of the field seen from the landing point is at the threshold,
-so the line stops; for `0 < Δ` the word is legal and the line of the conditional field from the
-landing point exists and is determined by the field. The statement is `landingRule` of 27.6 for
-the half-disk at `y`. -/
+on each side `e`: for `Δ ≤ 0` the word of the field seen from the landing point is at the
+threshold, so the line cannot go on along that side. This part is arithmetic. For `0 < Δ` the word
+is legal and the line of the conditional field from the landing point along that side exists and is
+determined by the field. The two `Δ` add up to `2λ - 2πχ`, so the other side can be positive when
+one is not. The ray itself ends, by its definition, at its first landing. The statement is
+`landingRule` of 27.6 for the half-disk at `y`. -/
 theorem wall_rule_interior {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (k θ : ℝ) (z : ℂ) (hk : flowing k) (b : Steps) (hb : b.valid) (h : Ω → HField)
     (γ : Ω → Ray) (hγ : RaySample (Background.proper hWin b.mean) (.flow k 0 0) P z θ h γ)
