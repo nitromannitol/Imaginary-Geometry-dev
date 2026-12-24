@@ -3,12 +3,14 @@ import IGBlueprint.S30Observation
 /-!
 # P7: the mean which has the flow line values at the banks
 
-Statements only; nothing here is proved. They stand beside the nodes and change none of them.
+The definition `BankMean`, used to prove `complete_lines` in `PrintedP7`. It stands beside the nodes and changes none
+of them.
 
 `M` is the marked mean of node 30.5. `B` is the germ mean `M0` of node 30.2 moved by the origin,
 `B = shift M0 (-origin * r)`. It has the flow line values at the banks (node 30.4, which needs no
 compactness), but the observer knows it only modulo the period. The two means agree on tests of
-mass zero; in a proper window they are equal. In the plane their equality is lane B.
+mass zero; in a proper window they are equal (`two_means_of`). In the plane their equality is
+`plane_constant_zero`.
 -/
 
 set_option autoImplicit false
@@ -43,20 +45,5 @@ structure BankMean (P : Measure Ω) (r : SurveyRun d m Ω) (B : Ω → Fld d.b.U
         (∀ y ∈ Ioo (-R) R, f y - z ∈ e.trace t) →
         ∀ u ∈ Ioo 0 R, oddAcross u
           (fun w => hvalue (B x) (f w) - (e.mean d.p t (f w-z) - d.θ i*d.p.σ))
-
-/-- **Lane A: the two means.** -/
-theorem two_means (P : Measure Ω) (r : SurveyRun d m Ω) (hr : r.legal P) (he : r.escapes P) :
-    ∃ M B : Ω → Fld d.b.U, r.marked P M ∧ BankMean P r B ∧
-      (∀ᵐ x ∂P.restrict r.positive, ∀ φ : Test d.b.U, mass φ = 0 → M x φ = B x φ) ∧
-      (d.b.U ≠ ⊤ → ∀ᵐ x ∂P.restrict r.positive, M x = B x) := by
-  sorry
-
-/-- **Lane B: the constant in the plane.** The shape lane A uses; the chart lemma goes into its
-proof. -/
-theorem plane_constant (P : Measure Ω) (r : SurveyRun d m Ω) (hr : r.legal P) (hU : d.b.U = ⊤)
-    (M B : Ω → Fld d.b.U) (hM : r.marked P M) (hB : BankMean P r B)
-    (h0 : ∀ᵐ x ∂P.restrict r.positive, ∀ φ : Test d.b.U, mass φ = 0 → M x φ = B x φ) :
-    ∀ᵐ x ∂P.restrict r.positive, M x = B x := by
-  sorry
 
 end IGBlueprint.PrintedIV
