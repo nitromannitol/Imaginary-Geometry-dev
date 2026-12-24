@@ -27,8 +27,8 @@ attribute [local instance] GACross.sph_borel IGBlueprint.Lib.CurveBorel.sphMetri
 /-- Codes of `logPoint`. -/
 abbrev Lgp := C(unitInterval × ℝ, Sph)
 
-instance : MeasurableSpace Lgp := borel Lgp
-instance : BorelSpace Lgp := ⟨rfl⟩
+scoped instance : MeasurableSpace Lgp := borel Lgp
+scoped instance : BorelSpace Lgp := ⟨rfl⟩
 
 theorem lgp_std : StandardBorelSpace Lgp := by
   have : CompleteSpace Sph := complete_of_compact

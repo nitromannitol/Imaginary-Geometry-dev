@@ -17,6 +17,7 @@ open QuantumZipper (H)
 open IGBlueprint.Lib.N79_1FedBev (all_pos all_le)
 open IGBlueprint.Lib.N77_3Fin (HP Maps ext ext_cont ext_eq)
 open IGBlueprint.Lib.N77_3Fin.Sup
+open scoped IGBlueprint.Lib.N78_CcdFin
 open IGBlueprint.Lib.N78_CcdFin (Lin Fam sd sigma_open Pth Lk ln ln_lin ln_fam lk_meas)
 open IGBlueprint.Lib.N78_Mhg
 open IGBlueprint.Lib.N17_2Chart (mem_half pt_zero_mem pole_mem)

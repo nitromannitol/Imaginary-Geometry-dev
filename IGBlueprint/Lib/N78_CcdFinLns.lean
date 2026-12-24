@@ -20,8 +20,8 @@ namespace IGBlueprint.Lib.N78_CcdFin
 /-- Paths in the plane. -/
 abbrev Pth := C(unitInterval, ℂ)
 
-instance : MeasurableSpace Pth := borel Pth
-instance : BorelSpace Pth := ⟨rfl⟩
+scoped instance : MeasurableSpace Pth := borel Pth
+scoped instance : BorelSpace Pth := ⟨rfl⟩
 
 /-- `β` is the canonical representative of the curve `B`, which misses `∞`. -/
 def Lk (β : Pth) (B : Curve) : Prop := ∀ t : unitInterval, pt (β t) = B.run t

@@ -16,6 +16,7 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open IGBlueprint.Piece (PhiC Near)
 open IGBlueprint.Lib.N77_1Fin (Ana)
+open scoped IGBlueprint.Lib.N78_CcdFin
 
 namespace IGBlueprint.Lib.N78_Mok
 

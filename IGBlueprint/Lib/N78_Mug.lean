@@ -21,6 +21,7 @@ open IGBlueprint.E3 (flowMean HeldPath canonLeave cellCorr)
 open IGBlueprint.Lib.N77_1Fin (Ana)
 open IGBlueprint.Lib.N77_3Fin (HP Maps ext ext_cont ext_eq)
 open IGBlueprint.Lib.N79_1FedBev (all_pos all_le run_meas)
+open scoped IGBlueprint.Lib.N78_CcdFin
 open IGBlueprint.Lib.N78_CcdFin (Pth Lk lk_ex Rd rd_ex Ze ze_ex read_ana Lgp lgp_std lgp_ev bt_meas lk_meas ln_lin ln_fam)
 
 attribute [-instance] IGBlueprint.curveTopology instEDistOnePoint instWeakPseudoEMetricSpaceOnePoint instWeakEMetricSpaceOnePoint

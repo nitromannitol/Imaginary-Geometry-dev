@@ -21,6 +21,7 @@ namespace IGBlueprint.Lib.N78_Myd
 open IGBlueprint IGBlueprint.E3 IGBlueprint.Lib IGBlueprint.Lib.N78_Mhd IGBlueprint.Lib.N78_Mhg IGBlueprint.Lib.N78_Mug
 open IGBlueprint.Lib.N77_1Fin (Ana)
 open IGBlueprint.Lib.N77_3Fin (HP Maps ext)
+open scoped IGBlueprint.Lib.N78_CcdFin
 open IGBlueprint.Lib.N78_CcdFin (Pth lk_meas bt_meas)
 open IGBlueprint.Lib.N78_Muc (Ox ww ox_meas ww_meas)
 

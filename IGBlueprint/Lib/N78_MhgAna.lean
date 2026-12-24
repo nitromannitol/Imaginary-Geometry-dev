@@ -15,6 +15,7 @@ open MeasureTheory ProbabilityTheory Set Filter Topology Metric
 open IGBlueprint.Lib.N79_1FedBev (all_pos)
 open IGBlueprint.Lib.N77_1Fin (Ana)
 open IGBlueprint.E3 (HeldPath)
+open scoped IGBlueprint.Lib.N78_CcdFin
 open IGBlueprint.Lib.N78_CcdFin (Lin Fam sd sigma_open Pth Lk Ord ln ln_lin ln_fam lk_meas ev_meas lk_ex ord_iff ord_meas bt_meas)
 open IGBlueprint.Lib.N77_3Fin (HP Maps ext ext_cont ext_eq)
 
