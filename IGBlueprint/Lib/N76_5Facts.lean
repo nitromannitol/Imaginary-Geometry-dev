@@ -82,9 +82,10 @@ def ExhaustingLoops : Prop :=
         ((D (n k)).1 < (D m).1 → Disjoint (E m).openDisk (closure (U k)))
 
 /-- **(b2)** The diagonal sphere carries a field, and its chart agrees with the chart of a cone
-with the same prefix on the initial side of every overlap loop of that prefix. -/
+with the same prefix on the initial side of every overlap loop of that prefix. The full set `G` of
+cone samples is chosen before the duration, the length and the bridge. -/
 def InitialSideAgreement : Prop :=
-  ∀ (γ W T ℓ : ℝ), γ ∈ Ioo 0 2 → W ∈ Ioo 0 (γ^2/2) → T ∈ Icc 1 2 → ℓ ∈ Icc 1 2 →
+  ∀ (γ W : ℝ), γ ∈ Ioo 0 2 → W ∈ Ioo 0 (γ^2/2) →
   ∀ (P : Measure (C(ℝ, ℝ) × PlaneField)), thinCone γ W P →
   ∀ D : (Curve × C(ℝ, ℝ) × PlaneField) → BeadSequence,
     let J := (zipperOrientedLaw γ W).prod P
@@ -92,11 +93,12 @@ def InitialSideAgreement : Prop :=
     (∀ᵐ x ∂J, weldedSeam γ (D x) x.1) →
     (∀ᵐ x ∂J, ∀ n, ((D x n).2).resolve γ x.1 x.2.2) →
     quantumWedge γ W (J.map D) →
+  ∃ G : Set (Curve × C(ℝ, ℝ) × PlaneField), (∀ᵐ x ∂J, x ∈ G) ∧
+  ∀ (T ℓ : ℝ), T ∈ Icc 1 2 → ℓ ∈ Icc 1 2 →
   ∀ q, hasBeadDensities γ (J.map D) q →
   ∀ R, bridgeBeads γ T ℓ (J.map D) q R →
   ∀ A : BeadSequence → Curve, (∀ᵐ D' ∂R, diagonalWeld γ ℓ D' T (A D')) →
-  ∃ (G : Set (Curve × C(ℝ, ℝ) × PlaneField)) (H : Set BeadSequence),
-    (∀ᵐ x ∂J, x ∈ G) ∧ (∀ᵐ D' ∂R, D' ∈ H) ∧
+  ∃ H : Set BeadSequence, (∀ᵐ D' ∂R, D' ∈ H) ∧
     ∀ D' ∈ H, ∀ E, weldsWith γ ℓ D' T (A D') E → ∃ h : PlaneField,
       NegSobolev (1/8) (restrictField (win {z : ℂ | z ≠ 0}) h) ∧
       (∀ n, (D' n).1 ∈ Ioo 0 T → (E n).pullsField γ (A D') h) ∧

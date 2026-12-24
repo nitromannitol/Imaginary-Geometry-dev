@@ -103,7 +103,7 @@ def MarkedPrefixLimit : Prop := ∀ γ W P D q K, Setup γ W P D q K → PrefixC
 /-- (7) Directed convergence of the normalized seam. -/
 def SeamLimit : Prop := ∀ γ W P D q K, Setup γ W P D q K → ExhaustingLoops → InitialSideAgreement →
   PrefixesConverge γ W P D q →
-  (∃ L : ℝ × ℝ → Measure Curve, Measurable L ∧ EqOn L K square) →
+  (∃ L : ℝ × ℝ → Measure Curve, Measurable L ∧ EqOn L K square) → Stmt76_4 →
   WeakFor Curve.fd atTop
     (fun r => (conditioned γ W P D r).map (fun x => markNormalized γ (D x.1) x.1.1 x.2))
     (Measure.bind (mixing q) K)

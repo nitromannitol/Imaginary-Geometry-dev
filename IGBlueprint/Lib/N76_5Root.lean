@@ -44,7 +44,7 @@ theorem n76_5_of (h4 : Stmt76_4) (ha : PrefixContinuity) (hb : ExhaustingLoops) 
   have hP := he γ W P D q K S
   have hpre := hf γ W P D q K S ha
   refine ⟨⟨⟨L, hL, hLK⟩, hprob⟩, ⟨L, hL, hsq.mono fun p hp => (hLK hp).symm⟩, hP,
-    hg γ W P D q K S hb hb' hpre ⟨L, hL, hLK⟩, fun ε hε => ?_⟩
+    hg γ W P D q K S hb hb' hpre ⟨L, hL, hLK⟩ h4, fun ε hε => ?_⟩
   have hε2 : ε/2 ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hε.1], by linarith [hε.2]⟩
   obtain ⟨C1, hC1, h1⟩ := hh γ W P D q K S hb hb' hpre φ hφ _ hε2
   obtain ⟨C2, _, h2⟩ := hi γ W P D q K S hc φ hφ _ hε2
