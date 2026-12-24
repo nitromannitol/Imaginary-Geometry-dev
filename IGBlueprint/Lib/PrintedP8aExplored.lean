@@ -170,6 +170,7 @@ theorem rule_galmarino (n : ℕ) : IsGalmarino (rule B n) := by
     have e : c = c' := funext fun q => h q (hS ▸ le_top)
     rw [e]
 
+set_option maxHeartbeats 400000 in
 theorem measurable_rule (hB : ∀ k m, MeasurableSet (B k m)) (n : ℕ) :
     Measurable fun x : (Fin 2 → Hist) × (ℚ≥0 → ℂ) => rule B n x.1 x.2 := by
   refine Measurable.iInf fun k => Measurable.iInf fun _ => Measurable.iInf fun m => ?_

@@ -107,7 +107,8 @@ section Line
 variable {η : ℝ≥0 → ℂ} {ζ : ℝ≥0∞} {x : ℝ}
 
 theorem exists_discArc (hη : GoodLine η ζ x) :
-    ∃ g : ℝ → ℂ, DiscArc g ∧ arc g = cayley '' trace η ζ ∪ {w | w = 1 ∧ ζ = ⊤} := by
+    ∃ g : ℝ → ℂ, DiscArc g ∧ g 0 = cayley x ∧
+      arc g = cayley '' trace η ζ ∪ {w | w = 1 ∧ ζ = ⊤} := by
   have hleft : cayley (η 0) ∈ sphere (0 : ℂ) 1 := by
     rw [hη.zero]; exact cayley_real_mem_sphere (ofReal_im x)
   have him : ∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ ζ → 0 ≤ (η t).im := fun t ht => hη.im_nonneg ht
@@ -129,7 +130,7 @@ theorem exists_discArc (hη : GoodLine η ζ x) :
     have hτc : Continuous τ := continuous_real_toNNReal.comp (by fun_prop)
     have h0 : τ 0 = 0 := by simp [hτ]
     have h1 : τ 1 = T := by simp [hτ]
-    refine ⟨fun s => cayley (η (τ s)), ⟨?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+    refine ⟨fun s => cayley (η (τ s)), ⟨?_, ?_, ?_, ?_, ?_⟩, by simp only [h0, hη.zero], ?_⟩
     · intro s hs
       have h2 : ContinuousWithinAt (fun s => η (τ s)) (Icc 0 1) s :=
         (hη.cont.comp hτc.continuousOn hτm) s hs
@@ -192,7 +193,8 @@ theorem exists_discArc (hη : GoodLine η ζ x) :
       refine ⟨_, hs, NNReal.coe_injective ?_⟩
       rw [hτv _ hs, one_sub_div h1.ne', add_sub_cancel_right, div_div_div_cancel_right₀ h1.ne',
         div_one]
-    refine ⟨g, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+    refine ⟨g, ⟨?_, ?_, ?_, ?_, ?_⟩, by
+      rw [hg1 0 one_pos, show τ 0 = 0 by simp [hτ], hη.zero], ?_⟩
     · intro s hs
       rcases hs.2.lt_or_eq with h1 | rfl
       · refine ContinuousAt.continuousWithinAt ?_
@@ -334,80 +336,31 @@ theorem closure_image_inter_arc {η' : ℝ≥0 → ℂ} {ζ' : ℝ≥0∞} {y : 
 
 /-! ## The exceptional ends -/
 
-/-- **Finitely many exceptional prime ends.** Let two good lines each miss a side of the other, and
-let `C` be a component of the complement of both which is a component of the complement of
-neither. Under a conformal map of the disc onto `C`, at all but finitely many points of the circle
-the limit exists, lies on one line or on the real line, and near it the other line is contained in
-the first. -/
-theorem finite_exceptional_ends {η η' : ℝ≥0 → ℂ} {ζ ζ' : ℝ≥0∞} {x y : ℝ}
-    (hη : GoodLine η ζ x) (hη' : GoodLine η' ζ' y)
-    (hAB : Misses (trace η ζ) (trace η' ζ')) (hBA : Misses (trace η' ζ') (trace η ζ))
-    {z₀ : ℂ} (hz₀ : z₀ ∈ H \ (trace η ζ ∪ trace η' ζ'))
-    (hCA : connectedComponentIn (H \ (trace η ζ ∪ trace η' ζ')) z₀ ≠
-      connectedComponentIn (H \ trace η ζ) z₀)
-    (hCB : connectedComponentIn (H \ (trace η ζ ∪ trace η' ζ')) z₀ ≠
-      connectedComponentIn (H \ trace η' ζ') z₀)
-    {f : ℂ → ℂ} (hf : IsConformalBijection f (ball 0 1)
-      (connectedComponentIn (H \ (trace η ζ ∪ trace η' ζ')) z₀)) :
+/-- **Back to the half plane.** A component of the complement of two lines whose image in the disc
+is a Jordan domain, with the alternative at all but finitely many points of its boundary, has
+finitely many exceptional prime ends. -/
+theorem carry_back {A B : Set ℂ} {gA gB : ℝ → ℂ} {ζA ζB : ℝ≥0∞}
+    (hAim : A ⊆ {z : ℂ | 0 ≤ z.im}) (hBim : B ⊆ {z : ℂ | 0 ≤ z.im})
+    (hgAe : arc gA = cayley '' A ∪ {w | w = 1 ∧ ζA = ⊤})
+    (hgBe : arc gB = cayley '' B ∪ {w | w = 1 ∧ ζB = ⊤})
+    {C : Set ℂ} (hCH : C ⊆ H) (hCne : C.Nonempty) {J F : Set ℂ} (hJ : IsJordanCurve J)
+    (hCJ' : cayley '' C = jordanIn J) (hF : F.Finite)
+    (hgood : ∀ p ∈ J, p ∉ F →
+      (p ∈ arc gB ∪ sphere 0 1 ∧ ∃ r > 0, arc gA ∩ ball p r ⊆ arc gB) ∨
+        (p ∈ arc gA ∪ sphere 0 1 ∧ ∃ r > 0, arc gB ∩ ball p r ⊆ arc gA))
+    {f : ℂ → ℂ} (hf : IsConformalBijection f (ball 0 1) C) :
     ∃ E : Set ℂ, E.Finite ∧ ∀ q ∈ sphere (0 : ℂ) 1, q ∉ E →
       ∃ p : ℂ, Tendsto f (𝓝[ball 0 1] q) (𝓝 p) ∧
-        ((p ∈ trace η' ζ' ∪ {z : ℂ | z.im = 0} ∧ ∃ r > 0, trace η ζ ∩ ball p r ⊆ trace η' ζ') ∨
-          (p ∈ trace η ζ ∪ {z : ℂ | z.im = 0} ∧ ∃ r > 0, trace η' ζ' ∩ ball p r ⊆ trace η ζ)) := by
-  set A : Set ℂ := trace η ζ with hAdef
-  set B : Set ℂ := trace η' ζ' with hBdef
-  obtain ⟨gA, hgA, hgAe⟩ := exists_discArc hη
-  obtain ⟨gB, hgB, hgBe⟩ := exists_discArc hη'
-  have hmA : ∀ a ∈ H, cayley a ∈ arc gA ↔ a ∈ A := fun a ha => cayley_mem_arc_iff hη hgAe ha
-  have hmB : ∀ a ∈ H, cayley a ∈ arc gB ↔ a ∈ B := fun a ha => cayley_mem_arc_iff hη' hgBe ha
-  obtain ⟨LA, RA, hSA, hdA⟩ := hAB
-  obtain ⟨LB, RB, hSB, hdB⟩ := hBA
-  obtain ⟨hLAo, hRAo, hLRA, hLRAu, hALc⟩ := sides_image hSA hmA
-  obtain ⟨hLBo, hRBo, hLRB, hLRBu, hBLc⟩ := sides_image hSB hmB
-  have hLB := closure_image_inter_arc hη' hgBe hgA hSA hmA hdA
-  have hLA := closure_image_inter_arc hη hgAe hgB hSB hmB hdB
-  -- the components in the disc
-  have himg : ∀ (X : Set ℂ) (S : Set ℂ), (∀ a ∈ H, cayley a ∈ S ↔ a ∈ X) →
-      cayley '' (H \ X) = ball 0 1 \ S := by
-    intro X S h
-    refine Subset.antisymm ?_ fun w ⟨hw, hwS⟩ => ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact ⟨cayley_mem_ball' ha.1, fun hc => ha.2 ((h a ha.1).1 hc)⟩
-    · have hH : cayleyInv w ∈ H := QuantumZipper.CA.cayleyInv_mem_H hw
-      refine ⟨cayleyInv w, ⟨hH, fun hc => hwS ?_⟩, cayley_inv_of_mem_ball hw⟩
-      rw [← cayley_inv_of_mem_ball hw]
-      exact (h _ hH).2 hc
-  have himgAB : cayley '' (H \ (A ∪ B)) = ball 0 1 \ (arc gA ∪ arc gB) :=
-    himg _ _ fun a ha => or_congr (hmA a ha) (hmB a ha)
-  have hzA : z₀ ∈ H \ A := ⟨hz₀.1, fun h => hz₀.2 (Or.inl h)⟩
-  have hzB : z₀ ∈ H \ B := ⟨hz₀.1, fun h => hz₀.2 (Or.inr h)⟩
-  set C : Set ℂ := connectedComponentIn (H \ (A ∪ B)) z₀ with hC
-  have hCH : C ⊆ H := (connectedComponentIn_subset _ _).trans sdiff_subset
+        ((p ∈ B ∪ {z : ℂ | z.im = 0} ∧ ∃ r > 0, A ∩ ball p r ⊆ B) ∨
+          (p ∈ A ∪ {z : ℂ | z.im = 0} ∧ ∃ r > 0, B ∩ ball p r ⊆ A)) := by
   set U : Set ℂ := cayley '' C with hU
-  have hUc : U = connectedComponentIn (ball 0 1 \ (arc gA ∪ arc gB)) (cayley z₀) := by
-    rw [hU, hC, image_cayley_component sdiff_subset hz₀, himgAB]
-  have hinj : ∀ S T : Set ℂ, S ⊆ H → T ⊆ H → cayley '' S = cayley '' T → S = T := by
-    intro S T hS hT e
-    have h1 : ∀ S ⊆ H, cayleyInv '' (cayley '' S) = S := fun S hS => by
-      rw [image_image]
-      exact (image_congr fun a ha => cayleyInv_cayley' (hS ha)).trans (image_id' S)
-    rw [← h1 S hS, ← h1 T hT, e]
-  have hne : ∀ (X : Set ℂ) (S : Set ℂ), (∀ a ∈ H, cayley a ∈ S ↔ a ∈ X) → z₀ ∈ H \ X →
-      C ≠ connectedComponentIn (H \ X) z₀ →
-      connectedComponentIn (ball 0 1 \ (arc gA ∪ arc gB)) (cayley z₀) ≠
-        connectedComponentIn (ball 0 1 \ S) (cayley z₀) := by
-    intro X S h hz hC' e
-    rw [← hUc, ← himg X S h, ← image_cayley_component sdiff_subset hz] at e
-    exact hC' (hinj _ _ hCH ((connectedComponentIn_subset _ _).trans sdiff_subset) e)
-  have hzD : cayley z₀ ∈ ball 0 1 \ (arc gA ∪ arc gB) := himgAB ▸ mem_image_of_mem _ hz₀
-  obtain ⟨J, hJ, hCJ, F, hF, hgood⟩ :=
-    ArcPocket.exists_finite_exceptional_of_two_arcs hgA hgB hLAo hRAo hLRA hLRAu hALc hLB
-      hLBo hRBo hLRB hLRBu hBLc hLA hzD (hne A _ hmA hzA hCA) (hne B _ hmB hzB hCB)
-  have hUJ : U = jordanIn J := hUc.trans hCJ
+  have hUJ : U = jordanIn J := hCJ'
   -- the conformal map of the disc onto `U` extends to the closed disc
   have hUo : IsOpen U := hUJ ▸ WangWu.isOpen_jordanIn hJ
   have hUpc : IsPreconnected U := hUJ ▸ WangWu.isPreconnected_jordanIn hJ
   have hUb : IsBounded U := hUJ ▸ WangWu.isBounded_jordanIn hJ
-  have hp : cayley z₀ ∈ U := mem_image_of_mem _ (mem_connectedComponentIn hz₀)
+  obtain ⟨c₀, hc₀⟩ := hCne
+  have hp : cayley c₀ ∈ U := mem_image_of_mem _ hc₀
   have hfr : frontier U = J := hUJ ▸ WangWu.frontier_jordanIn hJ
   have hcomp : ∀ a ∉ U, ¬ IsBounded (connectedComponentIn Uᶜ a) := by
     intro a ha hb
@@ -553,12 +506,81 @@ theorem finite_exceptional_ends {η η' : ℝ≥0 → ℂ} {ζ ζ' : ℝ≥0∞}
       rcases h3 with ⟨b, hb, e⟩ | ⟨e, -⟩
       · exact cayley_injOn (hY hb) (hX hw.1) e ▸ hb
       · exact absurd e (QuantumZipper.CA.cayley_ne_one (im_nonneg_add_I (hX hw.1)))
-  have hAim : A ⊆ {z : ℂ | 0 ≤ z.im} := hη.trace_subset_im
-  have hBim : B ⊆ {z : ℂ | 0 ≤ z.im} := hη'.trace_subset_im
   have hgAsub : cayley '' A ⊆ arc gA := hgAe ▸ subset_union_left
   have hgBsub : cayley '' B ⊆ arc gB := hgBe ▸ subset_union_left
   rcases hgood _ hqJ hqF with h | h
-  · exact Or.inl (key A B gA gB ζ' hAim hBim hgAsub hgBe h)
-  · exact Or.inr (key B A gB gA ζ hBim hAim hgBsub hgAe h)
+  · exact Or.inl (key A B gA gB ζB hAim hBim hgAsub hgBe h)
+  · exact Or.inr (key B A gB gA ζA hBim hAim hgBsub hgAe h)
+
+/-- **Finitely many exceptional prime ends.** Let two good lines each miss a side of the other, and
+let `C` be a component of the complement of both which is a component of the complement of
+neither. Under a conformal map of the disc onto `C`, at all but finitely many points of the circle
+the limit exists, lies on one line or on the real line, and near it the other line is contained in
+the first. -/
+theorem finite_exceptional_ends {η η' : ℝ≥0 → ℂ} {ζ ζ' : ℝ≥0∞} {x y : ℝ}
+    (hη : GoodLine η ζ x) (hη' : GoodLine η' ζ' y)
+    (hAB : Misses (trace η ζ) (trace η' ζ')) (hBA : Misses (trace η' ζ') (trace η ζ))
+    {z₀ : ℂ} (hz₀ : z₀ ∈ H \ (trace η ζ ∪ trace η' ζ'))
+    (hCA : connectedComponentIn (H \ (trace η ζ ∪ trace η' ζ')) z₀ ≠
+      connectedComponentIn (H \ trace η ζ) z₀)
+    (hCB : connectedComponentIn (H \ (trace η ζ ∪ trace η' ζ')) z₀ ≠
+      connectedComponentIn (H \ trace η' ζ') z₀)
+    {f : ℂ → ℂ} (hf : IsConformalBijection f (ball 0 1)
+      (connectedComponentIn (H \ (trace η ζ ∪ trace η' ζ')) z₀)) :
+    ∃ E : Set ℂ, E.Finite ∧ ∀ q ∈ sphere (0 : ℂ) 1, q ∉ E →
+      ∃ p : ℂ, Tendsto f (𝓝[ball 0 1] q) (𝓝 p) ∧
+        ((p ∈ trace η' ζ' ∪ {z : ℂ | z.im = 0} ∧ ∃ r > 0, trace η ζ ∩ ball p r ⊆ trace η' ζ') ∨
+          (p ∈ trace η ζ ∪ {z : ℂ | z.im = 0} ∧ ∃ r > 0, trace η' ζ' ∩ ball p r ⊆ trace η ζ)) := by
+  set A : Set ℂ := trace η ζ with hAdef
+  set B : Set ℂ := trace η' ζ' with hBdef
+  obtain ⟨gA, hgA, -, hgAe⟩ := exists_discArc hη
+  obtain ⟨gB, hgB, -, hgBe⟩ := exists_discArc hη'
+  have hmA : ∀ a ∈ H, cayley a ∈ arc gA ↔ a ∈ A := fun a ha => cayley_mem_arc_iff hη hgAe ha
+  have hmB : ∀ a ∈ H, cayley a ∈ arc gB ↔ a ∈ B := fun a ha => cayley_mem_arc_iff hη' hgBe ha
+  obtain ⟨LA, RA, hSA, hdA⟩ := hAB
+  obtain ⟨LB, RB, hSB, hdB⟩ := hBA
+  obtain ⟨hLAo, hRAo, hLRA, hLRAu, hALc⟩ := sides_image hSA hmA
+  obtain ⟨hLBo, hRBo, hLRB, hLRBu, hBLc⟩ := sides_image hSB hmB
+  have hLB := closure_image_inter_arc hη' hgBe hgA hSA hmA hdA
+  have hLA := closure_image_inter_arc hη hgAe hgB hSB hmB hdB
+  -- the components in the disc
+  have himg : ∀ (X : Set ℂ) (S : Set ℂ), (∀ a ∈ H, cayley a ∈ S ↔ a ∈ X) →
+      cayley '' (H \ X) = ball 0 1 \ S := by
+    intro X S h
+    refine Subset.antisymm ?_ fun w ⟨hw, hwS⟩ => ?_
+    · rintro _ ⟨a, ha, rfl⟩
+      exact ⟨cayley_mem_ball' ha.1, fun hc => ha.2 ((h a ha.1).1 hc)⟩
+    · have hH : cayleyInv w ∈ H := QuantumZipper.CA.cayleyInv_mem_H hw
+      refine ⟨cayleyInv w, ⟨hH, fun hc => hwS ?_⟩, cayley_inv_of_mem_ball hw⟩
+      rw [← cayley_inv_of_mem_ball hw]
+      exact (h _ hH).2 hc
+  have himgAB : cayley '' (H \ (A ∪ B)) = ball 0 1 \ (arc gA ∪ arc gB) :=
+    himg _ _ fun a ha => or_congr (hmA a ha) (hmB a ha)
+  have hzA : z₀ ∈ H \ A := ⟨hz₀.1, fun h => hz₀.2 (Or.inl h)⟩
+  have hzB : z₀ ∈ H \ B := ⟨hz₀.1, fun h => hz₀.2 (Or.inr h)⟩
+  set C : Set ℂ := connectedComponentIn (H \ (A ∪ B)) z₀ with hC
+  have hCH : C ⊆ H := (connectedComponentIn_subset _ _).trans sdiff_subset
+  set U : Set ℂ := cayley '' C with hU
+  have hUc : U = connectedComponentIn (ball 0 1 \ (arc gA ∪ arc gB)) (cayley z₀) := by
+    rw [hU, hC, image_cayley_component sdiff_subset hz₀, himgAB]
+  have hinj : ∀ S T : Set ℂ, S ⊆ H → T ⊆ H → cayley '' S = cayley '' T → S = T := by
+    intro S T hS hT e
+    have h1 : ∀ S ⊆ H, cayleyInv '' (cayley '' S) = S := fun S hS => by
+      rw [image_image]
+      exact (image_congr fun a ha => cayleyInv_cayley' (hS ha)).trans (image_id' S)
+    rw [← h1 S hS, ← h1 T hT, e]
+  have hne : ∀ (X : Set ℂ) (S : Set ℂ), (∀ a ∈ H, cayley a ∈ S ↔ a ∈ X) → z₀ ∈ H \ X →
+      C ≠ connectedComponentIn (H \ X) z₀ →
+      connectedComponentIn (ball 0 1 \ (arc gA ∪ arc gB)) (cayley z₀) ≠
+        connectedComponentIn (ball 0 1 \ S) (cayley z₀) := by
+    intro X S h hz hC' e
+    rw [← hUc, ← himg X S h, ← image_cayley_component sdiff_subset hz] at e
+    exact hC' (hinj _ _ hCH ((connectedComponentIn_subset _ _).trans sdiff_subset) e)
+  have hzD : cayley z₀ ∈ ball 0 1 \ (arc gA ∪ arc gB) := himgAB ▸ mem_image_of_mem _ hz₀
+  obtain ⟨J, hJ, hCJ, F, hF, hgood⟩ :=
+    ArcPocket.exists_finite_exceptional_of_two_arcs hgA hgB hLAo hRAo hLRA hLRAu hALc hLB
+      hLBo hRBo hLRB hLRBu hBLc hLA hzD (hne A _ hmA hzA hCA) (hne B _ hmB hzB hCB)
+  exact carry_back hη.trace_subset_im hη'.trace_subset_im hgAe hgBe hCH
+    ⟨z₀, mem_connectedComponentIn hz₀⟩ hJ (hUc.trans hCJ) hF hgood hf
 
 end IGBlueprint.PrintedIV.P8a
