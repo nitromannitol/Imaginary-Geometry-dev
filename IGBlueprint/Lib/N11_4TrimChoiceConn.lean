@@ -71,11 +71,11 @@ def setA (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key 
 def setB (J₀ J₁ : Junction) (κ : Shape) (x₀ x : MidChord) (b : Bridge J₀ κ x) : Set Sph :=
   shared J₀ κ x b ∪ closings J₀ J₁ κ x₀ (trim J₀ J₁ κ x)
 
-/-- A point of the past, so near the crossing that the past from it on stays out of `near (D₀ + 8 L)`. -/
+/-- A point of the past, so near the crossing that the past from it on stays out of `near (D₀ + 7 L)`. -/
 def AtPast (J₀ : Junction) (κ : Shape) (x : MidChord) (p : Sph) : Prop :=
   ∃ u ∈ Ico (0 : ℝ) 1, p = up J₀ κ x (((J₀.box κ).F.box.toV (x.past J₀ κ)).run u) ∧ p ∈ half ∧
     ∀ v ∈ Icc u 1, up J₀ κ x (((J₀.box κ).F.box.toV (x.past J₀ κ)).run v) ∉
-      closure (J₀.e.near (x.D₀ + 8 * J₀.L))
+      closure (J₀.e.near (x.D₀ + 7 * J₀.L))
 
 /-- The angle, seen from the end point, of the closing ray of the side `t` moved to the height `D`; of the
 physical ray where there is no flank label. -/
