@@ -4,9 +4,9 @@ import IGBlueprint.Meetings
 
 /-! # Half discs at the boundary of a domain bounded by finitely many arcs
 
-The domain is read in the coordinate `(w - z₀)⁻¹`, in which its boundary lies on finitely many simple arcs of the
-plane with connected union `F`, and the domain is the component of the complement of `F` in the sphere which holds the
-point at infinity, that is the image of `z₀`.  The point `0`, the image of the point at infinity, may lie on `F` or in
+The domain is read in the coordinate `(w - z₀)⁻¹`, in which it is the component of the complement of a compact,
+connected and locally connected set `F` of the plane in the sphere which holds the point at infinity, that is the image
+of `z₀`, and its frontier lies on finitely many simple arcs of the plane which do not enter it.  The point `0`, the image of the point at infinity, may lie on `F` or in
 the domain; in the second case the domain in the variable `w` is a punctured disc.
 
 Statement only; proof to follow. -/
@@ -23,13 +23,14 @@ namespace IGBlueprint.PrintedIV.OneSidedCore
 /-- Off finitely many points `ξ` of the unit circle, a conformal map `g` from the disc or the punctured disc onto `W`
 has a limit at `ξ`, and there is a half disc `Φ` into `W`, sending the real segment along one of the arcs, monotonically
 in the time of the arc, which covers a neighbourhood of `ξ` and in which the point at `g ζ` tends to the centre. -/
-theorem arc_half_discs {z₀ : ℂ} {W : Set ℂ} {n : ℕ} (hn : 0 < n) (α : Fin n → ℝ → ℂ)
+theorem arc_half_discs {z₀ : ℂ} {W F : Set ℂ} (hFk : IsCompact F) (hFc : IsConnected F) (hFn : F.Nontrivial)
+    (hFl : LocallyConnectedSpace F) {n : ℕ} (α : Fin n → ℝ → ℂ)
     (hαc : ∀ i, ContinuousOn (α i) (Icc 0 1)) (hαi : ∀ i, InjOn (α i) (Icc 0 1))
     (hα0 : ∀ i, ∀ s ∈ Ioo (0 : ℝ) 1, α i s ≠ 0)
-    (hcon : IsConnected (⋃ i, α i '' Icc (0 : ℝ) 1))
+    (hout : ∀ i, ∀ s ∈ Icc (0 : ℝ) 1, pt (α i s) ∉ connectedComponentIn (pt '' F)ᶜ pole)
+    (hcov : frontier (connectedComponentIn (pt '' F)ᶜ pole) ⊆ pt '' ⋃ i, α i '' Icc (0 : ℝ) 1)
     (hap : ∀ i j, i ≠ j → Apart (α i) (α j) ∨ Apart (α j) (α i))
-    (hW : ∀ w, w ∈ W ↔ w = z₀ ∨
-      pt ((w - z₀)⁻¹) ∈ connectedComponentIn (pt '' ⋃ i, α i '' Icc (0 : ℝ) 1)ᶜ pole)
+    (hW : ∀ w, w ∈ W ↔ w = z₀ ∨ pt ((w - z₀)⁻¹) ∈ connectedComponentIn (pt '' F)ᶜ pole)
     {D : Set ℂ} (hD : D = ball 0 1 ∨ D = ball 0 1 \ {0}) (g : ℂ → ℂ) (hg : IsConformalBijection g D W) :
     ∃ Q : Set ℂ, Q.Finite ∧ ∀ ξ ∈ sphere (0 : ℂ) 1, ξ ∉ Q →
       ∃ i, ∃ r₀ > 0, ∃ Φ : ℂ → ℂ, ∃ h : ℝ → ℝ, ∃ L : ℂ → ℂ → ℝ, ∃ a : ℂ → ℝ,
