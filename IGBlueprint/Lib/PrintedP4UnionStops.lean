@@ -239,7 +239,7 @@ theorem ae_rayFacts {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (k θ : �
     N28_2.ae_noCross hp hq hfits hγ] with ω h1 h2
   exact ⟨h1.1, h1.2.2, h2⟩
 
-theorem live_mono {V : Window} {γ : Ray} {s t : ℝ} (hst : s ≤ t) (ht : Ray.live V γ t) :
+theorem rayLive_mono {V : Window} {γ : Ray} {s t : ℝ} (hst : s ≤ t) (ht : Ray.live V γ t) :
     Ray.live V γ s := by
   obtain ⟨n, hn⟩ := ht
   exact ⟨n, hst.trans hn⟩
@@ -287,7 +287,7 @@ theorem closure_rayPast {Ω : Type} [MeasurableSpace Ω] (z : ℂ) (γ : Ω → 
       by_contra hcon
       push Not at hcon
       obtain ⟨n, hn⟩ := id hsl
-      have hsub : Ioo (s - δ) s ⊆ {u | Ray.live V (γ ω) u} := fun u hu => live_mono hu.2.le hsl
+      have hsub : Ioo (s - δ) s ⊆ {u | Ray.live V (γ ω) u} := fun u hu => rayLive_mono hu.2.le hsl
       have hz0 : EqOn (Ray.logPath V (γ ω)) 0 (Ioo (s - δ) s) := by
         have hD : EqOn (Ray.logPath V (γ ω)) 0 (Ioo (s - δ) s ∩ range ((↑) : ℚ → ℝ)) := by
           rintro u ⟨hu, q, rfl⟩
@@ -304,7 +304,7 @@ theorem closure_rayPast {Ω : Type} [MeasurableSpace Ω] (z : ℂ) (γ : Ω → 
       refine F.noCross n (s - δ / 2) (s - δ / 4) h2 (h3.le.trans hn) fun u hu => ?_
       refine mem_insert_of_mem _ ⟨s - δ / 2, self_mem_Iic, ?_⟩
       rw [heta _ ⟨h1, h2.trans h3⟩, heta u ⟨h1.trans_le hu.1, hu.2.trans_lt h3⟩]
-    have hql : Ray.live V (γ ω) q := live_mono hq2.le hsl
+    have hql : Ray.live V (γ ω) q := rayLive_mono hq2.le hsl
     have hmin : min (q : ℝ) t = q := min_eq_left (hq2.le.trans hst)
     refine ⟨f q, ⟨q, ?_, ?_⟩, ?_⟩
     · rw [hrec q, hmin, if_pos hql]; exact hq0

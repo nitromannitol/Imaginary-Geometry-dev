@@ -408,7 +408,7 @@ theorem records_read (P : Measure Ω) [IsProbabilityMeasure P]
           exact EReal.coe_lt_coe_iff.2 hc2
         refine ⟨_, ⟨c, hcT, rfl⟩, ?_⟩
         rw [dist_comm, ← (hω.1 c hcT).2]
-        refine hball (live_mono hc2.le hτl) ?_
+        refine hball (rayLive_mono hc2.le hτl) ?_
         rw [Real.dist_eq, abs_sub_comm, abs_of_pos (by linarith)]
         linarith
       obtain ⟨S, C, hS, hC, hread⟩ := stop_read (Ω := Ω) (β := ℝ) P
