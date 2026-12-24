@@ -1,5 +1,11 @@
 import IGBlueprint.Lib.N79_1ConEnd
 import IGBlueprint.Lib.N79_1ConArcTouch
+import IGBlueprint.Lib.N79_1DlsBth
+import IGBlueprint.Lib.N79_1DltTop
+import IGBlueprint.Lib.N79_1DluCut
+import IGBlueprint.Lib.N79_1DlwTop
+import IGBlueprint.Lib.N79_1DlpTop
+import IGBlueprint.Lib.N79_1DlmEnd
 import IGBlueprint.Lib.N79_1ConEdgeSampleProof
 import IGBlueprint.Lib.N79_1ConGoodFacts
 import IGBlueprint.Lib.N79_1HitFirstTransferLands
@@ -36,13 +42,8 @@ def AtGood (X : PairParameters → Prop) : Prop :=
   ∀ p : PairParameters, p.good → (∀ J : AnnularCut, J.marked → J.separated → J.linesGiven p) → X p
 
 theorem n79_1_of_leaves
-    (meetOn2Line : AtGood IGBlueprint.Line2Meet.MeetOn2Line)
     (meetOn2Junction : AtGood Root79Line2.MeetOn2Junction)
-    (edgeHeights : AtGood Root79Line2.EdgeHeights)
-    (edgeSides : AtGood Root79Line2.EdgeSides)
     (contactNext : AtGood IGBlueprint.ArcNext.ContactNext)
-    (pocketTransfer : AtGood Root79Line2.PocketTransfer)
-    (pocketTransferLow : AtGood Root79Line2.PocketTransferLow)
     (lowGeom : Root79Line2.LowGeom)
     (lowLine : AtGood Root79Line2.LowLine)
     (lowMerge : AtGood Root79Line2.LowMerge)
@@ -50,10 +51,6 @@ theorem n79_1_of_leaves
     (firstStartClosing : AtGood Root79Line2.FirstStartClosing)
     (tailCovers : AtGood Root79Line2.TailCovers)
     (badNull : AtGood Root79Line2.BadNull)
-    (restartCut : AtGood Root79Line2.RestartCut)
-    (tailNest : AtGood Root79Line2.TailNest)
-    (tailSame : AtGood Root79Line2.TailSame)
-    (stepMeas : AtGood Root79Line2.StepMeas)
     (p : PairParameters) (I : AnnularCut) (hp : p.good) (hI : I.marked) (hs : I.separated) (hm : I.outer.matched p) :
     I.twoGraphs p (I.experiment p) ∧
       (∀ A, I.twoGraphs p A → A =ᵐ[I.gaussian p] I.experiment p) ∧
@@ -75,21 +72,21 @@ theorem n79_1_of_leaves
   have hC : Root79Line2.RayCarriedRead p := Root79Line2.rayCarriedRead_of p hp hL h28.1
   have hg : Root79Transport.GrowSome p := fun I hI hs s hsm => ⟨_, (hL I hI hs).2.2.2.2.2 s hsm⟩
   have hM : IGBlueprint.StartFree.HitMoved p := Root79Line2.hitMoved_of_pieces p (Root79Transport.fiber p) hg
-    (Root79Line2.firstStart_of_open p hp hL (Root79Line2.edgeSample p hp) (Root79Line2.arcTouch_of p hp (contactNext p hp hL)) IGBlueprint.Line2Contacts.pocketUsual (pocketTransfer p hp hL)
-      IGBlueprint.Line2Contacts.pocketUsualLow (pocketTransferLow p hp hL) (Root79Line2.oneCutLow_of_parts p hp lowGeom (Root79Line2.lowTurn p hp) (lowLine p hp hL) (lowMerge p hp hL)) (IGBlueprint.Line2Contacts.lineOneArcT p hp) (IGBlueprint.Line2Contacts.touchOrderB p hp))
+    (Root79Line2.firstStart_of_open p hp hL (Root79Line2.edgeSample p hp) (Root79Line2.arcTouch_of p hp (contactNext p hp hL)) IGBlueprint.Line2Contacts.pocketUsual (IGBlueprint.Lib.N79_1Dlp.pocketTransfer p hp hL)
+      IGBlueprint.Line2Contacts.pocketUsualLow (IGBlueprint.Lib.N79_1Dlp.pocketTransferLow p hp hL) (Root79Line2.oneCutLow_of_parts p hp lowGeom (Root79Line2.lowTurn p hp) (lowLine p hp hL) (lowMerge p hp hL)) (IGBlueprint.Line2Contacts.lineOneArcT p hp) (IGBlueprint.Line2Contacts.touchOrderB p hp))
     (Root79Line2.tailOfStart_of_open p hp hL
       (Root79Line2.tailRayedStopped_of p (Root79Line2.fineRaysStopped_of p hp hQ) hC)
-      (Root79Line2.raysNoBranch_of p hp h28 @IGBlueprint.n27_5) (Root79Line2.meetOn2New_of_cases p (Root79Line2.meetOn2Line_of_line2Meet p (meetOn2Line p hp hL))
-      (meetOn2Junction p hp hL)) (edgeHeights p hp hL)
-      (edgeSides p hp hL)) (Root79Line2.readerExists_of p hg (Root79Line2.edgeLineBorel_proved p hp)) (Root79Line2.firstTransfer_of_parts p (Root79Line2.goodLines_of p hp) (Root79Line2.goodLevel_of p hp) closingUnique
-      (firstStartClosing p hp hL) (tailCovers p hp hL) (Root79Line2.landsFibre p hp) (badNull p hp hL)) (Root79Line2.stepTransfer_of_open p hp hL (restartCut p hp hL) (tailNest p hp hL)
-      (tailSame p hp hL) (stepMeas p hp hL))
+      (Root79Line2.raysNoBranch_of p hp h28 @IGBlueprint.n27_5) (Root79Line2.meetOn2New_of_cases p (Root79Line2.meetOn2Line_of_line2Meet p (IGBlueprint.Line2Meet.meetOn2Line p hp))
+      (meetOn2Junction p hp hL)) (IGBlueprint.Lib.N79_1Dlw.edgeHeights p)
+      (IGBlueprint.Lib.N79_1Dlw.edgeSides p)) (Root79Line2.readerExists_of p hg (Root79Line2.edgeLineBorel_proved p hp)) (Root79Line2.firstTransfer_of_parts p (Root79Line2.goodLines_of p hp) (Root79Line2.goodLevel_of p hp) closingUnique
+      (firstStartClosing p hp hL) (tailCovers p hp hL) (Root79Line2.landsFibre p hp) (badNull p hp hL)) (IGBlueprint.Lib.N79_1Dls.stepTransfer_of_two p hp hL (IGBlueprint.Lib.N79_1Dlu.restartCut p hp hL)
+      (IGBlueprint.Lib.N79_1Dlt.stepMeas p hp hL))
     (Root79Line2.tailAE_of p (Root79Line2.tailRest_proved p hp hL)) (Root79Line2.reachAll_of_reach p (Root79Line2.sepLevels_of_n80_1 p hp) hg (nested p hp) (drivenLines p hp)
       (IGBlueprint.Root79Rest.restLineAE p hp))
   have hF := Root79Line2.contacts_of_open p hp hL
     (Root79Line2.tailRayedStopped_of p (Root79Line2.fineRaysStopped_of p hp hQ) hC)
-    (Root79Line2.raysNoBranch_of p hp h28 @IGBlueprint.n27_5) (Root79Line2.meetOn2New_of_cases p (Root79Line2.meetOn2Line_of_line2Meet p (meetOn2Line p hp hL))
-      (meetOn2Junction p hp hL)) (edgeHeights p hp hL) (edgeSides p hp hL) hM
+    (Root79Line2.raysNoBranch_of p hp h28 @IGBlueprint.n27_5) (Root79Line2.meetOn2New_of_cases p (Root79Line2.meetOn2Line_of_line2Meet p (IGBlueprint.Line2Meet.meetOn2Line p hp))
+      (meetOn2Junction p hp hL)) (IGBlueprint.Lib.N79_1Dlw.edgeHeights p) (IGBlueprint.Lib.N79_1Dlw.edgeSides p) hM
   have h2 : Root79Transport.SecondRemainder p := Root79Line2.secondRemainder_of_open p hp hL
     ⟨hF.1, hF.2.1, hF.2.2.1, hF.2.2.2⟩
   have hT : Root79Transport.Transport p := Root79Transport.transport p (fun I hI hs s hsm => ⟨_, (hL I hI hs).2.2.2.2.2 s hsm⟩) (nested p hp) (drivenLines p hp) (remainderStep p hp hL)
