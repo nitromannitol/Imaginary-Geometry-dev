@@ -134,6 +134,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **79.1: `StepTransfer`** for good `p` with `linesGiven`, without further hypotheses: `stepTransfer`; in it `restartCut` in the words of `6146ac15` and `stepMeas` | `N79_1DluEnd` |
 | **79.1: `EdgeHeights`, `EdgeSides`** in your words: `edgeHeights`, `edgeSides` (`N79_1DlwTop`); as leaves of the root `edgeHeights_good`, `edgeSides_good` | `N79_1DluEnd` |
 | **78.1: `flowPart_unique`** in your words, and the change of target `terminal_law` | `N78_MtoFin` |
+| **78.1: `flowGraph_analytic`** in your words | `N78_MhgFin` |
 | **11.4: the strokes**, without open hypotheses: `chainPart : ordinary k → p.valid → p.one = none → ChainPart AdmUsedK i k p` | `N11_4ShbEnd` |
 | **11.4 with the room clause**: `n11_4_ofG` from `WalkFor AdmUsedK`, `RoomScheme` (the labels have the clause) and `FirstGatesF .redraw` in the words of `ab1dbda7`; replaces `middleTrimAtS_redraw` | `N11_4Lrc` |
 | **11.4: what is seen from the gates**, without hypotheses: `seenPart : SeenPart AdmUsedK i k p` | `N11_4SrjEnd` |
