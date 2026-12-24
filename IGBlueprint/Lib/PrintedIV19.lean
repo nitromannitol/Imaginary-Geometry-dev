@@ -9,6 +9,7 @@ import IGBlueprint.DiskMean
 import IGBlueprint.Lib.PrintedP11Apex
 import IGBlueprint.Lib.PrintedCrossSwap
 import IGBlueprint.Lib.PrintedIV19Same
+import IGBlueprint.Lib.PrintedP4NarrowGap
 import IGBlueprint.Lib.PrintedP4K5Mixed
 import IGBlueprint.Lib.PrintedR6
 
@@ -142,12 +143,6 @@ def MixedCrossOnce (k : ℝ) : Prop :=
     let A := Passage.ray hWin z (γ ω) k θ
     let B := boundaryPassage k φ (X ω)
     (A.crossPairs B).encard ≤ 1 ∧ (B.crossPairs A).encard ≤ 1
-
-/-- Lines from the points `x`, `y` of the real line with angles `θ`, `φ`: the angle of the line
-from the right start minus the angle of the line from the left start is less than π.  Equal
-starts carry no condition. -/
-def NarrowGap (x y θ φ : ℝ) : Prop :=
-  (y < x → θ < φ + Real.pi) ∧ (x < y → φ < θ + Real.pi)
 
 /-- Two lines from the real line cross at most once, in the case (angle at the right start) <
 (angle at the left start) + π.  The difference π is a separate statement; larger differences
