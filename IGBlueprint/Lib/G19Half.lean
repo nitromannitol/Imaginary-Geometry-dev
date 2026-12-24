@@ -315,7 +315,7 @@ theorem bdd_of_boundary {u : ℂ → ℝ} (hu : HarmonicOnNhd u 𝕌) {C p K : �
     have h0 : w ≠ 0 := fun h => by rw [h] at hwim; simp at hwim
     have h1 : (-w⁻¹).im / (1 + ‖-w⁻¹‖ ^ 2) = w.im / (1 + ‖w‖ ^ 2) := by
       have hn : ‖w‖ ^ 2 ≠ 0 := pow_ne_zero _ (norm_ne_zero_iff.2 h0)
-      rw [Complex.neg_im, Complex.inv_im, neg_div, neg_neg, norm_neg, norm_inv, Complex.normSq_eq_norm_sq, inv_pow]
+      rw [Complex.neg_im, Complex.inv_im, norm_neg, norm_inv, Complex.normSq_eq_norm_sq, inv_pow]
       have hn1 : ‖w‖ ^ 2 + 1 ≠ 0 := by positivity
       have hn2 : 1 + ‖w‖ ^ 2 ≠ 0 := by positivity
       field_simp

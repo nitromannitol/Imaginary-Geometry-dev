@@ -44,9 +44,9 @@ lemma exists_log {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {S : Set
   classical
   refine ⟨fun x => if h : x ∈ S then G ⟨x, h⟩ else 0, ?_, ?_⟩
   · rw [continuousOn_iff_continuous_restrict]
-    have e : S.restrict (fun x => if h : x ∈ S then G ⟨x, h⟩ else 0) = G := by
-      funext x; simp [Set.restrict, x.2]
-    rw [e]; exact G.continuous
+    refine G.continuous.congr fun x => ?_
+    show G x = if h : (x : E) ∈ S then G ⟨x, h⟩ else 0
+    rw [dif_pos x.2]
   · intro x hx
     simp only [dif_pos hx]
     exact congrFun hG ⟨x, hx⟩
@@ -65,7 +65,6 @@ lemma log_unique {X : Type*} [TopologicalSpace X] {S : Set X} (hS : IsPreconnect
     intro x _ n hn
     simp only [hφ, hn, add_sub_cancel_left]
     simp
-    field_simp
   have no : ∀ a ∈ S, ∀ b ∈ S, ∀ m n : ℤ, φ a = m → φ b = n → m < n → False := by
     intro a ha b hb m n hm hn hmn
     have hmn' : (m:ℝ) + 1 ≤ n := by exact_mod_cast hmn
@@ -287,7 +286,9 @@ lemma exp_ne (hinj : InjOn (fun w => exp (g w)) U) (hre : ∀ w ∈ U, (g w).re 
   have hpos : ∀ᶠ w in 𝓝 (x:ℂ), 0 < (deriv Φx w).im :=
     (continuous_im.continuousAt.comp hxa.deriv.continuousAt).eventually_const_lt x4
   obtain ⟨δ, hδ, hδ'⟩ := Metric.eventually_nhds_iff_ball.1
-    (hpos.and ((ball_mem_nhds (x:ℂ) hrx).and (ball_mem_nhds (x:ℂ) hd)))
+    (hpos.and (Filter.Eventually.and
+      (show ∀ᶠ w in 𝓝 (x:ℂ), w ∈ ball (x:ℂ) rx from ball_mem_nhds _ hrx)
+      (show ∀ᶠ w in 𝓝 (x:ℂ), w ∈ ball (x:ℂ) _ from ball_mem_nhds _ hd)))
   have himg : (fun w => exp (Φx w)) '' ball (x:ℂ) δ ∈ 𝓝 (exp (Φy y)) := by
     rw [← heq, ← hmap]
     exact image_mem_map (ball_mem_nhds _ hδ)

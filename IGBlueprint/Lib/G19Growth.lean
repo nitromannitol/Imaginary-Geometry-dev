@@ -79,9 +79,9 @@ theorem lintegral_exp_abs_le {P : Measure Ω} [IsFiniteMeasure P] (hF : F ≤ m�
     have h1 := Complex.reCLM.comp_condExp_comm (m := F) (hcis (t n))
     have h2 := Complex.imCLM.comp_condExp_comm (m := F) (hcis (t n))
     have e1 : (Complex.reCLM ∘ fun ω => cis (t n * Y ω)) = fun ω => Real.cos (t n * Y ω) := by
-      funext ω; simp [cis, Complex.exp_ofReal_mul_I_re]
+      funext ω; exact Complex.exp_ofReal_mul_I_re (t n * Y ω)
     have e2 : (Complex.imCLM ∘ fun ω => cis (t n * Y ω)) = fun ω => Real.sin (t n * Y ω) := by
-      funext ω; simp [cis, Complex.exp_ofReal_mul_I_im]
+      funext ω; exact Complex.exp_ofReal_mul_I_im (t n * Y ω)
     rw [e1] at h1
     rw [e2] at h2
     have h3 : ∀ᵐ ω ∂P, (P[fun ω => cis (t n * Y ω)|F]) ω =
@@ -215,7 +215,7 @@ theorem lintegral_exp_abs_le {P : Measure Ω} [IsFiniteMeasure P] (hF : F ≤ m�
     exact (sub_eq_zero.1 (tendsto_nhds_unique h9 h3)).symm
   -- the tangent line of the exponential
   set B : ℕ → Set Ω := fun k => {ω | |g ω| ≤ k} with hBdef
-  have hBF : ∀ k, MeasurableSet[F] (B k) := fun k => measurableSet_le hg.abs measurable_const
+  have hBF : ∀ k, MeasurableSet[F] (B k) := fun k => hg.abs (measurableSet_Iic (a := (k : ℝ)))
   have hBk : ∀ k : ℕ, ∫⁻ ω in B k, ENNReal.ofReal (Real.exp |g ω|) ∂P ≤
       ∫⁻ ω, ENNReal.ofReal (Real.exp |Y ω|) ∂P := by
     intro k
@@ -239,7 +239,8 @@ theorem lintegral_exp_abs_le {P : Measure Ω} [IsFiniteMeasure P] (hF : F ≤ m�
     have hwm : StronglyMeasurable[F] w := by
       refine (Measurable.indicator ?_ (hBF k)).stronglyMeasurable
       exact (Real.measurable_exp.comp hg.abs).mul
-        (Measurable.ite (measurableSet_le measurable_const hg) measurable_const measurable_const)
+        (Measurable.ite (show MeasurableSet[F] {ω | 0 ≤ g ω} from hg (measurableSet_Ici (a := (0 : ℝ))))
+          measurable_const measurable_const)
     have hwb : ∀ ω, ‖w ω‖ ≤ Real.exp k := by
       intro ω
       by_cases h : ω ∈ B k
@@ -266,7 +267,7 @@ theorem lintegral_exp_abs_le {P : Measure Ω} [IsFiniteMeasure P] (hF : F ≤ m�
       exact Real.exp_le_exp.2 hω
     have h3 : ∫ ω in B k, Real.exp |g ω| ∂P ≤ ∫ ω in B k, Real.exp |Y ω| ∂P := by
       have h4 : ∫ ω in B k, (Real.exp |g ω| + w ω * D ω) ∂P = ∫ ω in B k, Real.exp |g ω| ∂P := by
-        rw [integral_add he hwD.restrict]
+        rw [integral_add he (show Integrable (fun ω => w ω * D ω) (P.restrict (B k)) from hwD.restrict)]
         have h5 : ∫ ω in B k, w ω * D ω ∂P = 0 := by
           rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun ω hω => ?_), h0]
           rw [hw, indicator_of_notMem hω, zero_mul]
