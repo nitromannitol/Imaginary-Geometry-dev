@@ -1,4 +1,5 @@
 import IGBlueprint.QScratch.HeldMean
+import IGBlueprint.QScratch.SideSame
 
 /-! Root of the uniqueness of the turn of a chamber (w3). The words are in HeldMean. Proved here: two arguments of one
 derivative differ by a constant multiple of `2π`, the assembly, and the uniqueness of the turn read on the bank. Open,
@@ -71,13 +72,6 @@ include hI hA hD
 
 theorem side_lower (E : Curve) (hE : E = (I.pieces A second).1 ∨ E = (I.pieces A second).2) (x : ℝ)
     (hx : 0 < x) (harc : ∀ᶠ ξ in 𝓝 x, D.chart (realPt ξ) ∈ E.trace) : E = (I.pieces A second).1 := by
-  sorry
-
-theorem side_same (Φ Φ' : ℂ → ℂ) (α α' : ℂ → ℝ)
-    (h : SideChart I (I.pieces A second).1 (localCoord D.chart Complex.I) Φ α)
-    (h' : SideChart I (I.pieces A second).1 (localCoord D.chart Complex.I) Φ' α') :
-    ∀ ζ ∈ QuantumZipper.H, α (invFunOn Φ QuantumZipper.H (localCoord D.chart ζ)) =
-      α' (invFunOn Φ' QuantumZipper.H (localCoord D.chart ζ)) := by
   sorry
 
 theorem turn_unique (τ τ' : ℂ → ℝ)
