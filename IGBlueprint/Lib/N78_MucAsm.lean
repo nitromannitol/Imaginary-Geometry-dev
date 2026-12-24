@@ -16,6 +16,7 @@ noncomputable section
 open MeasureTheory Set Filter Topology
 open scoped Classical
 open IGBlueprint.Lib.N77_1Fin (Ana)
+open scoped IGBlueprint.Lib.N78_CcdFin
 open IGBlueprint.Lib.N78_CcdFin (Pth Lk Rd Ze Lgp lgp_std read_ana marked_ana lk_ex lk_meas br br_eq br_meas sp fr fr_zero rd_ex ze_ex rd_base ft_meas
   bt_meas front_meas lgp_ev)
 

@@ -26,16 +26,16 @@ abbrev Cf := C(HO, ℂ)
 abbrev Cr := C(HO, ℝ)
 abbrev Ch := C(HO, HO)
 
-instance ho_lc : LocallyCompactSpace HO := H_isOpen.locallyCompactSpace
-instance ho_sigma : SigmaCompactSpace HO := sigma_open (U := H) H_isOpen
-instance ho_ne : Nonempty HO := ⟨⟨Complex.I, show (0 : ℝ) < Complex.I.im by simp⟩⟩
-instance ho_pol : PolishSpace HO := H_isOpen.polishSpace
-instance : MeasurableSpace Cf := borel _
-instance : BorelSpace Cf := ⟨rfl⟩
-instance : MeasurableSpace Cr := borel _
-instance : BorelSpace Cr := ⟨rfl⟩
-instance : MeasurableSpace Ch := borel _
-instance : BorelSpace Ch := ⟨rfl⟩
+scoped instance ho_lc : LocallyCompactSpace HO := H_isOpen.locallyCompactSpace
+scoped instance ho_sigma : SigmaCompactSpace HO := sigma_open (U := H) H_isOpen
+scoped instance ho_ne : Nonempty HO := ⟨⟨Complex.I, show (0 : ℝ) < Complex.I.im by simp⟩⟩
+scoped instance ho_pol : PolishSpace HO := H_isOpen.polishSpace
+scoped instance : MeasurableSpace Cf := borel _
+scoped instance : BorelSpace Cf := ⟨rfl⟩
+scoped instance : MeasurableSpace Cr := borel _
+scoped instance : BorelSpace Cr := ⟨rfl⟩
+scoped instance : MeasurableSpace Ch := borel _
+scoped instance : BorelSpace Ch := ⟨rfl⟩
 
 theorem cf_std : StandardBorelSpace Cf := by
   have : PolishSpace Cf := LQGMetric.polishSpace_continuousMap _ _

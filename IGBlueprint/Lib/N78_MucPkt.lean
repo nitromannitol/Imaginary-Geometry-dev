@@ -16,6 +16,7 @@ open QuantumZipper (H)
 open IGBlueprint.E3 (HeldPath pocketWord pocketShift PocketTurn)
 open IGBlueprint.Lib.N77_1Fin (Ana)
 open IGBlueprint.Lib.N77_3Fin (HP Maps ext ext_eq)
+open scoped IGBlueprint.Lib.N78_CcdFin
 open IGBlueprint.Lib.N78_CcdFin (Pth Lk Rd Ze Lgp lgp_std rd_ex ze_ex lk_ex lk_meas read_ana)
 open IGBlueprint.Lib.N78_Mhg
 open IGBlueprint.Lib.N61_1 (wdil)

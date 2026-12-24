@@ -20,6 +20,7 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N78_Mhd IGBlueprint.Lib.N78_Mhg
 open QuantumZipper (H)
 open IGBlueprint.E3 (flowMean HeldPath canonLeave edgeHeights cellCorr cellDomain)
 open IGBlueprint.Lib.N77_3Fin (HP Maps ext ext_cont ext_eq)
+open scoped IGBlueprint.Lib.N78_CcdFin
 open IGBlueprint.Lib.N78_CcdFin (Pth Lk Rd Lgp bt_meas ln_lin ln_fam)
 open IGBlueprint.Lib.N78_Mug (canon_far pce Hit ept Mid mid_meas lpt lpt_eq lpt_meas at_pt sub_meas Etr etr_meas Oe xpl pcb tight_meas)
 

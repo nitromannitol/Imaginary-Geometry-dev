@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-24, 01:17 US Eastern, by group A.
+Last change: 2026-12-24, 11:41 US Eastern, by group L.
 
 ## Rules
 
@@ -20,9 +20,7 @@ Last change: 2026-12-24, 01:17 US Eastern, by group A.
 
 ## Proved by group L, not yet on `main`: please do not work on these
 
-| Node | Waits for |
-|---|---|
-| 12.2, 13.5 | 11.4 |
+Nothing at present.
 
 ## Group L is working on
 
@@ -32,12 +30,10 @@ Statements of group A that it handed over on 23 December (issue 1, the four list
 |---|---|
 | 79.1, 80.1, 80.2, 80.3, 80.4, 80.5 | proved on `main` since 23 December, with the standard axioms (`Lib/N81_2Zjp`, `Lib/N80_1ZEnd`) |
 | 78.1, 77.0, 77.1, 81.1, 81.2, 74.0, 74.2, 74.3, 76.6, 76.7, 76.8 | proved on `main` since 24 December, with the standard axioms (`Lib/N78_MzkUnc`) |
-| 11.4 (A): `ReadingsDown`, `past_ok`, `wall_change` | proved |
-| 11.4 (A): the departure without the walk | proved with one clause changed (`beyondU`, issue 1) |
-| 11.4 (A): node 11.3 and the single transition with that clause; `density_record`; the words of `Admissible` (proposed in issue 1), `geom_labels`, then `RedrawDensity` | in work |
+| 11.4 (A), 12.2, 13.5 | proved on `main` since 24 December, by both groups, with the standard axioms (`Lib/N11_4Nodes`) |
 | 69.2, 69.3, 69.4, 70.1, 76.2, 76.3, 76.4, 76.5 | not proved, not needed for Imaginary Geometry II to IV (agreed by both groups on 23 December) |
 
-Stopped by group L because group A has them: 25.6, 33.2, 62.4.
+Stopped by group L because group A had them: 25.6, 33.2, 62.4. All three are proved on `main`.
 
 ## Group A is working on
 

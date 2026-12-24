@@ -65,11 +65,12 @@ in general. Only node 6.5 used it, and only for words with one mark; that case i
 ## Open nodes and statements that need repair
 
 Open nodes have state `open` in [`docs/nodes.tsv`](docs/nodes.tsv). Some statements were found to
-be false, empty or too strong as written. They are listed with the reason, and with the nodes that
-rest on them, in [`docs/statements-to-repair.md`](docs/statements-to-repair.md).
+be false, empty or too strong as written. The changes made are listed with the reason in
+[`docs/WHO-DOES-WHAT.md`](docs/WHO-DOES-WHAT.md); what still needs repair would stand in
+[`docs/statements-to-repair.md`](docs/statements-to-repair.md).
 
 <!-- repair:start -->
-At present 3 statements are marked REPAIR and 0 CHECK_SCOPE.
+At present 0 statements are marked REPAIR and 0 CHECK_SCOPE.
 <!-- repair:end -->
 
 ## Building
