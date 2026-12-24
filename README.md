@@ -54,7 +54,7 @@ beyond `propext`, `Classical.choice` and `Quot.sound`.
 | 1.2 | the path is a function of the field | [`n28_3`](IGBlueprint/S28Graph.lean) |
 | 1.4 *in part* | the same as 1.1 for a field with an argument singularity, with the same limit | the three theorems of row 1.1 |
 | 1.6 *in part* | The counterflow line, κ′ > 4, in the plane and in a proper domain. The two angles ±π/2: beside the tip, and in the plane along the whole outer boundary. In a proper domain the mean differs from the plane mean by a function which vanishes on the curve | [`PrintedIV.counter_plane`](IGBlueprint/Lib/PrintedIVPlane.lean), [`PrintedIV.counter_domain`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.counter_plane_angles`](IGBlueprint/Lib/PrintedP2b.lean), [`PrintedIV.counter_domain_angles`](IGBlueprint/Lib/PrintedP2b.lean), [`PrintedIV.counter_outer`](IGBlueprint/Lib/PrintedP2cLink.lean), [`PrintedIV.curve_values_of_grounded`](IGBlueprint/Lib/PrintedP2dCurve.lean) |
-| 1.7 *in part* | How two flow lines meet (cross, merge or bounce, by the height difference): for starts inside the domain; for starts on the real line or inside, in ℍ; the same in a simply connected domain. Lines which have merged stay together. Which segments of the boundary stop a line. The field given complete lines has the flow line values on both sides | interior [`PrintedIV.interaction_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.two_ray_rule`](IGBlueprint/Lib/PrintedP4K5Rule.lean); in ℍ [`PrintedIV.Assembly.flow_line_interaction_halfPlane`](IGBlueprint/Lib/PrintedIV17Holds.lean); domain [`PrintedIV.Domain.flow_line_interaction_domain`](IGBlueprint/Lib/PrintedP4Domain.lean), which takes the theorem in ℍ as its argument; staying together [`PrintedIV.merged_stay_plane`](IGBlueprint/Lib/PrintedP11Stay.lean), [`PrintedIV.Assembly.boundary_lines_no_separate_every`](IGBlueprint/Lib/PrintedIV17Holds.lean); boundary segments [`PrintedIV.wall_rule_interior`](IGBlueprint/Lib/PrintedWall.lean), [`PrintedIV.wall_rule_boundary`](IGBlueprint/Lib/PrintedWall.lean), [`n27_6`](IGBlueprint/WallArrival.lean) |
+| 1.7 *in part* | How two flow lines meet (cross, merge or bounce, by the height difference): for starts inside the domain; for starts on the real line or inside, in ℍ; the same in a simply connected domain. For the field with a singularity in the domain, the same rule at every contact of two lines started away from it. Lines which have merged stay together. Which segments of the boundary stop a line. The field given complete lines has the flow line values on both sides | interior [`PrintedIV.interaction_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.two_ray_rule`](IGBlueprint/Lib/PrintedP4K5Rule.lean); singularity [`PrintedIV.conic_off_rule_every`](IGBlueprint/Lib/PrintedP8bRule.lean); in ℍ [`PrintedIV.Assembly.flow_line_interaction_halfPlane`](IGBlueprint/Lib/PrintedIV17Holds.lean); domain [`PrintedIV.Domain.flow_line_interaction_domain`](IGBlueprint/Lib/PrintedP4Domain.lean), which takes the theorem in ℍ as its argument; staying together [`PrintedIV.merged_stay_plane`](IGBlueprint/Lib/PrintedP11Stay.lean), [`PrintedIV.Assembly.boundary_lines_no_separate_every`](IGBlueprint/Lib/PrintedIV17Holds.lean); boundary segments [`PrintedIV.wall_rule_interior`](IGBlueprint/Lib/PrintedWall.lean), [`PrintedIV.wall_rule_boundary`](IGBlueprint/Lib/PrintedWall.lean), [`n27_6`](IGBlueprint/WallArrival.lean) |
 | 1.8 *in part* | Several flow lines from interior points, stopped one after another: the field off them, the boundary values, going on after a stop, and the continuation from a free tip. Complete lines: the values on both sides; in the plane the field given the paths alone is one Gaussian field. Starts on the boundary: **reduced to** one named statement | [`PrintedIV.commutationInterior`](IGBlueprint/Lib/PrintedP4Theorem18.lean), [`PrintedIV.commutation_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.free_tip_print`](IGBlueprint/Lib/PrintedIV1_8Tip.lean), [`PrintedIV.complete_lines`](IGBlueprint/Lib/PrintedP7.lean), [`PrintedIV.complete_lines_outer`](IGBlueprint/Lib/PrintedP7Outer.lean), [`PrintedIV.complete_lines_paths`](IGBlueprint/Lib/PrintedP7Paths.lean), [`n31_2`](IGBlueprint/S31Nets.lean); reduced [`PrintedIV.theorem_1_8_of`](IGBlueprint/Lib/PrintedP4Theorem18.lean) |
 | 1.9 *in part* | Two flow lines cross at most once: starts inside, or on the real line with an angle gap below π, in ℍ and in a simply connected domain. For the field with a singularity: the bound on the number of crossings for starts inside; at most one crossing when the singularity is on the real line, in ℍ only | [`PrintedIV.crossing_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.theorem_1_9`](IGBlueprint/Lib/PrintedIV19.lean), [`PrintedIV.Domain.theorem_1_9_domain`](IGBlueprint/Lib/PrintedIV19Domain.lean) (takes the statement in ℍ as its argument); singularity [`PrintedIV.crossing_cone`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.crossing_cone_apex`](IGBlueprint/Lib/PrintedP11Apex.lean), [`PrintedIV.theorem_1_9_apex_boundary`](IGBlueprint/Lib/PrintedIV19ConeApexClosed.lean), [`PrintedIV.conic_no_cross_back`](IGBlueprint/Lib/PrintedP8bBack.lean) |
 | 1.10 *in part* | The flow lines form a tree; lines and field determine each other. At κ = 2 for the domains listed [below](#where-the-lean-form-differs-from-the-print) | [`PrintedIV.tree_determines_plane`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.tree_determines_domain`](IGBlueprint/Lib/PrintedP11.lean); κ = 2 [`p6a`](IGBlueprint/Lib/PrintedIV1_10Punct.lean), [`p6a_thick`](IGBlueprint/Lib/PrintedIV1_10.lean), [`p6a_lines`](IGBlueprint/Lib/PrintedIV1_10Lines.lean), [`Lib.P6b.p6b`](IGBlueprint/Lib/P6bTheorem.lean), [`Lib.P6b.p6b_point`](IGBlueprint/Lib/P6bPoint.lean), [`PrintedIV.p6c_notThin`](IGBlueprint/Lib/PrintedP6c.lean) |
@@ -78,7 +78,7 @@ other points have no complete proof here.
 
 - **1.1, 1.4.** The line in a proper domain up to the first hit of the boundary.
 - **1.6.** In a proper domain, the law of the field given the line after its exit from a compact window. The values on
-  the boundaries of the components which the line has cut off.
+  the boundaries of the components which the line has cut off. One coupling which serves all windows of a domain at once.
 - **1.7**
   - Contacts on the boundary itself; two lines from the boundary with an angle gap of π or more; a line from the
     boundary up to the continuation threshold itself.
@@ -87,8 +87,11 @@ other points have no complete proof here.
     without a singularity it is reduced to the statements `PairLawStmt` and `PlaneModPLawStmt`
     ([`PrintedP8fLaw`](IGBlueprint/Lib/PrintedP8fLaw.lean)); for the field with a singularity to `OffPairCore`
     ([`PrintedP5Core`](IGBlueprint/Lib/PrintedP5Core.lean)); for a boundary segment in place of the second line it is open.
-  - Two lines of the field with a singularity, both started away from it: the contact rule is reduced to `OffContactStays` and `OffContactStaysNonneg`
-    ([`PrintedP8bStay`](IGBlueprint/Lib/PrintedP8bStay.lean)).
+  - Two lines of the field with a singularity, both started away from it: the rule is proved at every single contact
+    ([`conic_off_rule_every`](IGBlueprint/Lib/PrintedP8bRule.lean)). Open is what follows later: that lines which have
+    met with a height difference in (0, πχ] do not cross afterwards (`OffContactStays` and `OffContactStaysNonneg` in
+    [`PrintedP8bStay`](IGBlueprint/Lib/PrintedP8bStay.lean)).
+  - Two lines started at the same interior point.
   - A line of the field with a singularity in the domain, started on the boundary.
 - **1.8.** That the continuation of a stopped line is, as one curve up to its next hit, the flow line of the conditional
   field; proved is this near the tip, and piece by piece along flow lines from a dense set of points. Lines started on
@@ -96,7 +99,9 @@ other points have no complete proof here.
   ([`PrintedP4Parts`](IGBlueprint/Lib/PrintedP4Parts.lean)), which says that the stopped lines determine the mean of the
   field given them. (The theorem `PrintedIV.theorem_1_8_of` has three more premises; they are proved, as
   `union_values_many`, `union_follows_ray_many` and `union_follows_line_many_of`.) Several lines with starts on the
-  boundary, stopped on their whole length. In a proper domain, complete lines given the paths alone.
+  boundary, stopped on their whole length. In a proper domain, complete lines given the paths alone. Stops in any order:
+  proved is the case of lines stopped one after another. That the mean of the field given the lines has no harmonic part
+  beyond its boundary values.
 - **1.9.** Two lines from the boundary with an angle gap of π or more. The field with a singularity inside the domain and
   a line started on the boundary.
 - **1.10, κ = 2.** The domains and boundary values which are not in the list below.
@@ -128,19 +133,32 @@ probability is not proved here yet.
 
 ### Where the print seems to need a correction
 
-- **1.6, 1.7, 1.8, the law of the field given an interior line.** The print says that it is a Gaussian free field. It is
-  Gaussian given one or more integers (numbers of windings), and a mixture over them given the line alone, as the print
-  itself says in Theorem 1.1 with its random harmonic function. *Proved in Lean:* by `n26_4`
-  ([`S26Counterexample`](IGBlueprint/S26Counterexample.lean)) the mixture is a real one; by `n26_5`, for κ′ = 6, α = −2χ,
-  β = 0, a pairing of the field is not normal given the counterflow line of 1.6. Our theorems state the mixture.
-- **1.7 (i), the field with a singularity, α < 0.** The print says that the lines do not cross back. Two readers find this
-  false when neither line starts at the singular point. The reason: each turn of one line around that point, relative to
-  the other line, changes the height difference by 2πα, so at meetings with different numbers of turns both directions of
-  crossing can be allowed. For α ≥ 0 only one number of turns allows a crossing, and the printed clause is proved here
-  ([`PrintedIV.conic_off_one_side_of_nonneg`](IGBlueprint/Lib/PrintedP8bTwo.lean)). For α < 0: *by reading
-  only*, by AI agents; no person has checked it. For α < 0 we state the clause among meetings with the same number of turns.
-- **1.7, last sentence.** The print says that η₂ ends on hitting the boundary. There η₂ is the boundary segment, and it is
-  η₁ that ends. *By reading only.*
+- **1.6 and 1.8, the law of the field given lines stopped inside a proper domain.** The print says that it is a Gaussian
+  free field. But a stopped line does not tell which multiple of 2πχ its boundary values carry. The field is Gaussian given
+  the lines and whole numbers (numbers of windings), and a mixture over these numbers given the lines alone, as the print
+  itself says in Theorem 1.1 with its random harmonic function. *Proved in Lean, in the disk:* for one flow line stopped
+  inside, the mixture is a real one (`n26_4` in [`S26Counterexample`](IGBlueprint/S26Counterexample.lean)); for κ′ = 6,
+  α = −2χ, β = 0, a pairing of the field is not normal given the counterflow line of 1.6 (`n26_5`, same file). Our
+  theorems state the mixture (`counter_domain`, `commutationInterior`). In the whole plane the field is known only up to
+  that multiple, and there the print is right: for 1.6 `counter_plane`, for 1.8 with lines drawn completely
+  `complete_lines_paths`.
+  - *Not decided: the same sentence in 1.7.* There the second line is given completely, and the first line has met it. Both
+    numbers may then be determined by the lines, and the printed sentence may be right for the field without a singularity.
+    The two examples above are about stopped lines and do not settle this.
+- **1.7 (i), the field with a singularity, α < 0, both lines started away from the singular point.** The print says that
+  the lines do not cross back. Each turn of one line around that point, relative to the other line, changes the height
+  difference by 2πα, so meetings with different numbers of turns can allow crossings in both directions. *By reading only:*
+  two AI readers agree; there is no Lean proof that the printed clause fails, and no person has checked it. Proved instead:
+  all crossings with the same number of turns have one direction
+  ([`conic_off_one_side`](IGBlueprint/Lib/PrintedP8bOff.lean)). For α ≥ 0 all crossings have one direction
+  ([`conic_off_one_side_of_nonneg`](IGBlueprint/Lib/PrintedP8bTwo.lean)), and for every α this holds when one of the lines
+  starts at the singular point ([`conic_one_side`](IGBlueprint/Lib/PrintedP8bBack.lean)).
+- **1.7, last sentence.** There η₂ is replaced by a boundary segment, and the print says that η₂ ends on hitting the
+  boundary. It is η₁ that ends; this is proved (`wall_rule_boundary`, `wall_range_interior`, `wall_rule_interior` in
+  [`PrintedWall`](IGBlueprint/Lib/PrintedWall.lean)). That the print means η₁ is *by reading only.*
+- **Slips, without a change of content.** 1.7 writes the law on ℂ ∖ (…) where the setup has a domain D. The remark after 1.7
+  exchanges two words: by the theorem, angle gaps in (−π, 0) mean crossing and gaps in (0, θ_c) mean bouncing. In 1.8 the
+  numbers ξ_j are taken from {1, …, N}; they number the lines, so we read {1, …, n}.
 
 ### What the print does not define
 
@@ -180,6 +198,9 @@ probability is not proved here yet.
     stopped path together with its mark.
 - **1.7**
   - The height difference is defined from the windings of the two lines, not as the jump of the conditional field.
+  - (iii), "bounces off at time τ₁ but does not cross", is read at the time of the hit. This is a reading, not a correction.
+    For all later times it is in doubt for κ > 2: after a height difference above πχ, a meeting with one winding less has a
+    difference below 0, which is a crossing. *By reading only.*
   - The rule holds at common points at which each line is a simple arc for a short time. Points at which a line touches
     itself at that time (possible for κ > 8/3) are left out.
   - In ℍ the line from the real line stops before the continuation threshold, and the contacts are in ℍ, not on its
