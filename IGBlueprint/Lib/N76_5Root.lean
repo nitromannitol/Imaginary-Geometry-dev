@@ -31,7 +31,7 @@ theorem n76_5_of (h4 : Stmt76_4) (ha : PrefixContinuity) (hb : ExhaustingLoops) 
       (Measure.bind (mixing q) K) ∧
     ∀ ε ∈ Ioo (0 : ℝ) 1, ∃ C > 0, ∀ᶠ r in atTop,
       ENNReal.ofReal (1-ε) ≤ conditioned γ W P D r {x | beadBounds γ r C φ (D x.1) x} := by
-  obtain ⟨L, hL, hLK⟩ := hd h4 γ W P D q K S
+  obtain ⟨L, hL, hLK⟩ := hd h4 γ W P D q K S ha hb hb'
   have hprob : ∀ p ∈ square, IsProbabilityMeasure (K p) := by
     rintro ⟨T, ℓ⟩ ⟨hT, hℓ⟩
     obtain ⟨R, A, hR, hKe, hA⟩ := S.hK T ℓ hT hℓ
@@ -44,7 +44,7 @@ theorem n76_5_of (h4 : Stmt76_4) (ha : PrefixContinuity) (hb : ExhaustingLoops) 
   have hP := he γ W P D q K S
   have hpre := hf γ W P D q K S ha
   refine ⟨⟨⟨L, hL, hLK⟩, hprob⟩, ⟨L, hL, hsq.mono fun p hp => (hLK hp).symm⟩, hP,
-    hg γ W P D q K S hb hb' hpre, fun ε hε => ?_⟩
+    hg γ W P D q K S hb hb' hpre ⟨L, hL, hLK⟩, fun ε hε => ?_⟩
   have hε2 : ε/2 ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hε.1], by linarith [hε.2]⟩
   obtain ⟨C1, hC1, h1⟩ := hh γ W P D q K S hb hb' hpre φ hφ _ hε2
   obtain ⟨C2, _, h2⟩ := hi γ W P D q K S hc φ hφ _ hε2

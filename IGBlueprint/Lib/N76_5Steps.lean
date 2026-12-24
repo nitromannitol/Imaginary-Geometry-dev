@@ -87,6 +87,7 @@ def Stmt76_4 : Prop := ∀ (γ W T ℓ : ℝ), γ ∈ Ioo 0 2 → W ∈ Ioo 0 (�
 
 /-- (4) The kernel of the diagonal welds is measurable on the square. -/
 def KernelMeasurable : Prop := Stmt76_4 → ∀ γ W P D q K, Setup γ W P D q K →
+  PrefixContinuity → ExhaustingLoops → InitialSideAgreement →
   ∃ L : ℝ × ℝ → Measure Curve, Measurable L ∧ EqOn L K square
 
 /-- (5) Poisson compensation: the probability of the event. -/
@@ -102,6 +103,7 @@ def MarkedPrefixLimit : Prop := ∀ γ W P D q K, Setup γ W P D q K → PrefixC
 /-- (7) Directed convergence of the normalized seam. -/
 def SeamLimit : Prop := ∀ γ W P D q K, Setup γ W P D q K → ExhaustingLoops → InitialSideAgreement →
   PrefixesConverge γ W P D q →
+  (∃ L : ℝ × ℝ → Measure Curve, Measurable L ∧ EqOn L K square) →
   WeakFor Curve.fd atTop
     (fun r => (conditioned γ W P D r).map (fun x => markNormalized γ (D x.1) x.1.1 x.2))
     (Measure.bind (mixing q) K)
