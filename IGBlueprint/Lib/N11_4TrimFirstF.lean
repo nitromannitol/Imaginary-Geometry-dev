@@ -47,7 +47,7 @@ structure TrimExtraF (J₀ J₁ : Junction) (κ : Shape) (alt : (ℝ × ℝ) × 
 
 /-- `TrimAltPictures` with the ten further clauses. -/
 def TrimAltPicturesF (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ =>
-  J₀.LabelRoom κ → J₁.LabelRoom κ → J₀.FarArc κ →
+  J₀.LabelRoom κ → J₁.LabelRoom κ →
   ∃ (N : ℕ) (B : ℝ), 0 < B ∧ ∃ (alt : (ℝ × ℝ) × Key → ChordData)
     (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (W : (ℝ × ℝ) × Key → Fin 2 → ℂ → Sph),
     Measurable alt ∧ Measurable (fun p : ((ℝ × ℝ) × Key) × Sph => (alt p.1).f p.2) ∧
@@ -73,9 +73,9 @@ def TrimAltPicturesF (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ r�
 
 theorem firstGatesF_of_pictures {κ : Shape} (h : TrimAltPicturesF κ) (hM : ClearPicBorel) :
     FirstGatesF κ := by
-  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ hK
+  intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
   obtain ⟨N, B, hB, alt, phys, W, halt, haltf, hW, ⟨R, hR, hOKR, hRa⟩, hcl, hloc, hord, hgb, hgl,
-    hat⟩ := h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁ hK
+    hat⟩ := h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ hL₀ hL₁
   have hclear : ∀ i, MeasurableSet {z | z ∈ R ∧ ClearPic (alt z) (W z i)} := fun i =>
     hM ((ℝ × ℝ) × Key) alt (fun z => W z i) R hR halt haltf (hW i) (fun z hz => (hRa z hz).1)
       (fun z hz => (hRa z hz).2 i)
@@ -96,11 +96,11 @@ theorem firstGatesF_of_pictures {κ : Shape} (h : TrimAltPicturesF κ) (hM : Cle
 
 /-- The new words contain the old ones, for junctions which have the room clause. -/
 theorem trimAltPictures_of_F {κ : Shape} (h : TrimAltPicturesF κ)
-    (hroom : ∀ J : Junction, J.OK → J.LabelRoom κ) (hK : ∀ J : Junction, J.OK → J.FarArc κ) :
+    (hroom : ∀ J : Junction, J.OK → J.LabelRoom κ) :
     TrimAltPictures κ := by
   intro J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀
   obtain ⟨N, B, hB, alt, phys, W, halt, haltf, hW, hR, hcl, hloc, hord, hgb, hgl, hat⟩ :=
-    h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ (hroom J₀ hE.ok₀) (hroom J₁ hE.ok₁) (hK J₀ hE.ok₀)
+    h J₀ J₁ hE hκ₀ hκ₁ r₀ r₁ hr₀ hr₁ ρ hρ N₀ B₀ (hroom J₀ hE.ok₀) (hroom J₁ hE.ok₁)
   exact ⟨N, B, hB, alt, phys, W, halt, haltf, hW, hR, hcl, hloc, hord, hgb, hgl,
     fun x ok hsim => (hat x ok hsim).1⟩
 
