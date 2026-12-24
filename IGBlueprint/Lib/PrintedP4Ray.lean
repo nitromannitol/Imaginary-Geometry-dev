@@ -5,6 +5,8 @@ import IGBlueprint.Traversals
 import IGBlueprint.QuotientField
 import IGBlueprint.Lib.N27_3_Extend
 import IGBlueprint.Lib.N62_8FinDefs
+import IGBlueprint.Lib.PrintedP4Same
+import IGBlueprint.Lib.PrintedP4RayEvery
 
 /-!
 # The height of an interior ray on a stretch shared with a boundary line
@@ -36,6 +38,15 @@ theorem ray_height_of_banked_stretch {Ω : Type} [MeasurableSpace Ω] (P : Measu
         (∀ q ∈ Icc t w, c.localArc q) → IGBlueprint.Lib.N27_3.Corr A c s u t w σ →
         (∀ r ∈ Icc s u, A.pos r ∈ H) → (∀ r ∈ Icc t w, Banked k (h ω) c r) →
         ∃ d > 0, ∀ x ∈ Icc s u, ∀ y ∈ Icc s u, x < y → y < x + d →
-          A.offset + chi k * A.arg x y = c.offset + chi k * c.arg (σ x) (σ y) := by sorry
+          A.offset + chi k * A.arg x y = c.offset + chi k * c.arg (σ x) (σ y) := by
+  filter_upwards [ray_banked_on_every_stretch P k θ z hk b hb h hlaw γ hγ] with ω hω
+  intro A c s u t w σ hsu pa pc hc hH hB
+  have hI : Icc s u ⊆ A.I := fun q hq => by
+    obtain ⟨d, hd, h1, -⟩ := pa q hq
+    exact h1 ⟨by linarith, by linarith⟩
+  obtain ⟨r, hr, hA⟩ := hω.2 s u hsu hI hH
+  have hr' := Ioo_subset_Icc_self hr
+  exact heights_of_two_banked k (h ω) A c s u t w σ pa pc hc r hr (hH r hr') hA
+    (hB (σ r) (hc.maps hsu.le hr'))
 
 end IGBlueprint.PrintedIV
