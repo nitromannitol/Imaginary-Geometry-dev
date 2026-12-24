@@ -17,11 +17,13 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter Topology Metric Complex
 open scoped NNReal ENNReal
 open Bornology
-open QuantumZipper (H)
 open InteractingSLE InteractingSLE.Supp9B
 open InteractingSLE.WangWu (jordanIn jordanOut)
 
 namespace IGBlueprint.PrintedIV.P8a
+
+-- the imports bring a second `H` of the blueprint; the lemmas here use the one of `QuantumZipper`
+local notation "H" => QuantumZipper.H
 
 variable {M N : ℝ≥0 → ℂ} {ζM ζN : ℝ≥0∞} {xM xN : ℝ}
 
@@ -509,7 +511,7 @@ private theorem near_of_miss {P Q : ℝ≥0 → ℂ} {ζ ζQ : ℝ≥0∞} (hP :
     refine IsPreconnected.union (⟨-R - 1 / 2, min ε 1 / 2⟩ : ℂ) ?_ (Or.inl ?_) c1 h23
     · have h1 : 0 < min ε 1 := lt_min hε one_pos
       have h2 := min_le_left ε 1
-      refine ⟨⟨⟨show (-R - 1 : ℝ) ≤ -R - 1 / 2 by linarith, show (-R - 1 / 2 : ℝ) ≤ x₀ ?_⟩,
+      refine ⟨⟨⟨show (-R - 1 : ℝ) ≤ -R - 1 / 2 by linarith, show (-R - 1 / 2 : ℝ) ≤ x₀ from ?_⟩,
         show (0 : ℝ) < min ε 1 / 2 by linarith⟩, show min ε 1 / 2 < ε by linarith⟩
       rw [hx₀]
       linarith
@@ -760,7 +762,7 @@ private theorem offLine_reflect (η : ℝ≥0 → ℂ) (ζ : ℝ≥0∞) (N : �
     rw [hset, hfix] at this
     exact this.symm
   · have h' : ((N : ℂ) + 1) * I ∉ H \ reflectCurve η '' {t : ℝ≥0 | (t : ℝ≥0∞) ≤ ζ} := by
-      rw [← hset, ← hfix, reflHomeo.injective.mem_set_image, hfix]
+      rw [← hset, ← hfix, reflHomeo.injective.mem_set_image]
       exact h
     rw [connectedComponentIn_eq_empty h, connectedComponentIn_eq_empty h', image_empty]
 
@@ -789,7 +791,7 @@ theorem pairSide_holds : PairSide := by
   have hL₂ := ae_line Q κ 0 θ₂ hκ hκ4 b hb Hf hh γ₂ U₂ hη₂
   rcases hne.lt_or_gt with hθ | hθ
   · -- `θ₁ < θ₂`: the second line is the left one
-    have hord := (InteractingSLE.Seal.Final.IsFlowLine_stays_right_of_lt hκ hκ4 hc le_rfl hθ hh hη₂ hη₁).1
+    have hord := (InteractingSLE.Seal.Final.IsFlowLine_stays_right_of_lt hκ hκ4 hc le_rfl hθ hh hη₁ hη₂).1
     have hw0b := InteractingSLE.AuditFix.Cross.w0bStatement_zero_closed κ hκ hκ4 c.fn c.jumps hc 0 0 θ₁ θ₂ le_rfl hθ
       Q Hf hh γ₁ γ₂ U₁ U₂ hη₁ hη₂
     filter_upwards [hL₁, hL₂, hord, hw0b] with x h₁ h₂ ho hw
@@ -806,7 +808,7 @@ theorem pairSide_holds : PairSide := by
     have hdζ : (d : ℝ≥0∞) < U₂ x := by rw [← hT]; exact_mod_cast hdT
     exact hw q d hqζ hdζ (ho q d hqζ hdζ) ⟨p, q, hpq, le_rfl, hQP⟩
   · -- `θ₂ < θ₁`: reflect
-    have hord := (InteractingSLE.Seal.Final.IsFlowLine_stays_right_of_lt hκ hκ4 hc le_rfl hθ hh hη₁ hη₂).1
+    have hord := (InteractingSLE.Seal.Final.IsFlowLine_stays_right_of_lt hκ hκ4 hc le_rfl hθ hh hη₂ hη₁).1
     have hw0b := InteractingSLE.AuditFix.Cross.w0bStatement_zero_closed κ hκ hκ4 c.fn c.jumps hc 0 0 θ₂ θ₁ le_rfl hθ
       Q Hf hh γ₂ γ₁ U₂ U₁ hη₂ hη₁
     filter_upwards [hL₁, hL₂, hord, hw0b] with x h₁ h₂ ho hw
