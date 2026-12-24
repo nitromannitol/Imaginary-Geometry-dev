@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N79_1ConEnd
+import IGBlueprint.Lib.N79_1ConArcTouch
 import IGBlueprint.Lib.N79_1ConGoodFacts
 import IGBlueprint.Lib.N79_1HitFirstTransferLands
 import IGBlueprint.Lib.N79_1SndRestLine
@@ -39,7 +40,7 @@ theorem n79_1_of_leaves
     (edgeHeights : AtGood Root79Line2.EdgeHeights)
     (edgeSides : AtGood Root79Line2.EdgeSides)
     (edgeSample : AtGood Root79Line2.EdgeSample)
-    (arcTouch : AtGood Root79Line2.ArcTouch)
+    (contactNext : AtGood IGBlueprint.ArcNext.ContactNext)
     (pocketTransfer : AtGood Root79Line2.PocketTransfer)
     (pocketTransferLow : AtGood Root79Line2.PocketTransferLow)
     (lowGeom : Root79Line2.LowGeom)
@@ -74,7 +75,7 @@ theorem n79_1_of_leaves
   have hC : Root79Line2.RayCarriedRead p := Root79Line2.rayCarriedRead_of p hp hL h28.1
   have hg : Root79Transport.GrowSome p := fun I hI hs s hsm => ⟨_, (hL I hI hs).2.2.2.2.2 s hsm⟩
   have hM : IGBlueprint.StartFree.HitMoved p := Root79Line2.hitMoved_of_pieces p (Root79Transport.fiber p) hg
-    (Root79Line2.firstStart_of_open p hp hL (edgeSample p hp hL) (arcTouch p hp hL) IGBlueprint.Line2Contacts.pocketUsual (pocketTransfer p hp hL)
+    (Root79Line2.firstStart_of_open p hp hL (edgeSample p hp hL) (Root79Line2.arcTouch_of p hp (contactNext p hp hL)) IGBlueprint.Line2Contacts.pocketUsual (pocketTransfer p hp hL)
       IGBlueprint.Line2Contacts.pocketUsualLow (pocketTransferLow p hp hL) (Root79Line2.oneCutLow_of_parts p hp lowGeom (Root79Line2.lowTurn p hp) (lowLine p hp hL) (lowMerge p hp hL)) (IGBlueprint.Line2Contacts.lineOneArcT p hp) (IGBlueprint.Line2Contacts.touchOrderB p hp))
     (Root79Line2.tailOfStart_of_open p hp hL
       (Root79Line2.tailRayedStopped_of p (Root79Line2.fineRaysStopped_of p hp hQ) hC)
