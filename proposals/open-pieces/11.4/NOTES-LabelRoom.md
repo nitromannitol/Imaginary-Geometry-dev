@@ -1,5 +1,7 @@
 # `LabelRoom`: labels that have it (node 11.4), on paper
 
+**The last words of `LabelRoom` are at `46e1f9c6ecb0` of `team/c6` and contain the condition of part 4 and the clause `FarArc`; they are final.** `FarArc` follows from `farArc_of_uses` in `Lib/N11_4FarArc.lean`. Only `.redraw` is needed.
+
 Read, not compiled. It is written for the words of `Lib/N11_4LabelRoom.lean` on branch `team/c6` (commit `7f953af677c3`, called v3 below; v1 is the version for which `roomScheme` is proved), and it proposes one more condition (part 4), which the same labels have. The words of part 4 are being typed; the commit is named in issue 1. Nothing here is asked for any shape but `.redraw`.
 
 The frozen text of 11.4 leaves the labels free: for all large L and all tests there is a scheme. Order of the choices: first the closeness `rho` of `Tight` (at most margin/16; it depends on the test only); then for each single chord of the compact family its chart, its box and the two paths of part 1; then their distance `d > 0` from the chord and from the closed first patch; then the radius of the discs of the tube and the closeness of the other chords, both at most `d/4`; only then compactness. Neither the test nor an estimate changes.
