@@ -1,4 +1,5 @@
 import DL78.CxRoot
+import DL78.CxHeld
 import IGBlueprint.Lib.N78_MyvAsm
 import IGBlueprint.Lib.N78_MxuFin
 import IGBlueprint.Lib.N78_MvtFin
@@ -8,7 +9,7 @@ import IGBlueprint.Lib.N78_Mxq
 import IGBlueprint.Lib.N78_MymFlo
 
 /-! The joins of `CxInputs.lean` to the proved theorems of `leo/78-80-11-pieces` at `8796e2a7`. NOT COMPILED: it waits for group L's
-library on main. `CxHeldStep` has no line: c1's `cx_held` is over `CxWords`, and has to be moved to `N78_MufWrd` first. -/
+library on main. `cx_held` is c1's, moved to the words of `N78_MufWrd` (`DL78/CxHeld.lean`). -/
 
 set_option autoImplicit false
 noncomputable section
@@ -36,6 +37,7 @@ theorem cxMass_join (hW : Lib.N78_Myv.WorldStepM) (hSt : Lib.N78_Mxf.StopStep) (
 example : Lib.N78_Mxf.StopStep := Lib.N78_Mxu.stopStep
 example : LinesValuedOnce := Lib.N78_Mvt.linesValuedOnce
 example : TargetChange := targetChange
+example : CxHeldStep := cx_held
 example : CxTermStep := cx_term
 example : CxSplitStep := cx_split
 example : CxFlowStep := Lib.N78_Mym.cxFlow

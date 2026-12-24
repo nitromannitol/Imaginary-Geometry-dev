@@ -22,8 +22,10 @@ n	module	sha256_12	where
 21	IGBlueprint.Lib.N78_MxyTxt	aab775d6f004	leo/78-80-11-pieces:proposals/leo-78-80-11/Lib/N78_MxyTxt.lean
 22	DL78.CxEqDef	ba26e7b16bf1	HERE DL78/CxEqDef.lean
 23	DL78.CxEq	7057acdbb946	HERE DL78/CxEq.lean
-24	DL78.CxInputs	3fbed036d2d3	HERE DL78/CxInputs.lean
+24	DL78.CxInputs	bdfaaaa98678	HERE DL78/CxInputs.lean
 25	DL78.CxBefore	26500c87261e	HERE DL78/CxBefore.lean
 26	DL78.CxRest	372c18dee5f9	HERE DL78/CxRest.lean
 27	DL78.CxRoot	b3835696dd91	HERE DL78/CxRoot.lean
 28	DL78.CxRootAx	980b4bb304d8	HERE DL78/CxRootAx.lean
+29	DL78.CxHeld	24cbebb51e53	HERE DL78/CxHeld.lean
+30	DL78.CxHeldAx	348734413683	HERE DL78/CxHeldAx.lean

@@ -10,7 +10,7 @@ import DL78.CxEq
 | `CxMassStep` | below; `E3.cx_mass_ofM` (`N78_MyvAsm`) after its four steps | from `WorldStepM` (group L, proved by their word, no theorem at `8796e2a7`), `StopStep`, `ChordStepB`, `ReadStepM` |
 | `LinesValuedOnce` | `N78_MvtTxt` | proved, group L: `N78_Mvt.linesValuedOnce` (`N78_MvtFin`) |
 | `TargetChange` | `N78_MxfTgt` | proved, group L: `E3.targetChange` (`N78_MylTxt`) |
-| `CxHeldStep` | below; `E3.cx_held` | proved, c1 (`team/c1` `cec080325`, `proposals/c1-cx/P148_cxHeld.lean`), over OUR words `CxWords` |
+| `CxHeldStep` | below; `E3.cx_held` (`CxHeld.lean`) | proved, c1 (`team/c1` `cec080325`), moved to `N78_MufWrd`; join compiled (`CxHeldAx.lean`) |
 | `CxTermStep` | below; `E3.cx_term` (`N78_MxnEnd`) | proved, group L |
 | `CxSplitStep` | below; `E3.cx_split` (`N78_Mxq`) | proved, group L |
 | `CxFlowStep` | below; the text of `N78_Muf.CxFlow` (`N78_MufRoo`) | proved, group L: `N78_Mym.cxFlow` (`N78_MymFlo`) |
