@@ -975,7 +975,12 @@ the conic field started away from the singularity. The two lines are read on the
 branch of the argument: moving the first line by `m` turns changes its height offset by
 the change of the field, `-m (r - period)`; its tangent angle is not relabelled. The
 integer `j` normalizes the continuous angle of one line against the other, once for the
-pair. -/
+pair.
+
+Clause (iii) of Theorem 1.7 is stated here in its reading at the time of the hit: at a
+meeting whose height difference is positive, the second line stays on one closed side of
+the first near that time and the two run along no common arc near it. Nothing is said here
+about later times. -/
 theorem conic_off_rule_every (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
     (hu : Complex.exp u ∈ points b.U) (hu' : Complex.exp u' ∈ points b.U)
@@ -1188,7 +1193,9 @@ theorem conic_off_rule_every (b : Background) (p : Seed) (u u' : ℂ) (v v' : �
       (show (gauge p.q A δ eAn).sameIn (gauge p.q B δ eBn) s t from sameIn_tr TA TB H)
     exact back_rule (rule_tr TA TB (PR.2 h1))
 
-/-- The interaction rule of `conic_off_rule_every` at fresh meetings. -/
+/-- The interaction rule of `conic_off_rule_every` at fresh meetings. Clause (iii) of
+Theorem 1.7 is stated in its reading at the time of the hit: the lines bounce off and do not
+cross at that meeting. Nothing is said about later times. -/
 theorem conic_off_rule (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
     (hu : Complex.exp u ∈ points b.U) (hu' : Complex.exp u' ∈ points b.U)

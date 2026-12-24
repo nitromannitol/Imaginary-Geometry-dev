@@ -101,7 +101,9 @@ private theorem rule_fresh {p : Seed} {v v' : ℝ} {F G : OffRay} {j : ℤ}
   h m s t (pos_of_fresh (a := F) hfr.1) (pos_of_fresh (a := G) hfr.2.1) hm
 
 /-- **After a contact with a gap at most `π χ` the lines do not cross back with the same number of
-turns.** -/
+turns.** Clause (iii) of Theorem 1.7 at the time of the hit is the first conjunct, the local
+rule. The second conjunct concerns all later times and says more than that reading; it rests on
+the hypothesis `OffContactStays`. -/
 theorem conic_off_bounce_stays_of (hT : OffContactStays)
     (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
@@ -122,7 +124,10 @@ theorem conic_off_bounce_stays_of (hT : OffContactStays)
     hT b p u u' v v' hp hk hb h₀ hu hu' hne] with h ⟨j, hj⟩ top
   exact ⟨j, fun m => ⟨rule_fresh hj m, top j hj m⟩⟩
 
-/-- **For `α ≥ 0` there is no crossing at all after a contact with a gap at most `π χ`.** -/
+/-- **For `α ≥ 0` there is no crossing at all after a contact with a gap at most `π χ`.**
+Clause (iii) of Theorem 1.7 at the time of the hit is the first conjunct, the local rule. The
+second conjunct concerns all later times and says more than that reading; it rests on the
+hypothesis `OffContactStaysNonneg`. -/
 theorem conic_off_bounce_stays_of_nonneg_of (hT : OffContactStaysNonneg)
     (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
