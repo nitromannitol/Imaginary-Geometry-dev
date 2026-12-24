@@ -170,7 +170,8 @@ theorem bocher_log {z : ℂ} {r C : ℝ} (hr : 0 < r) {v : ℂ → ℝ}
         Real.log_nonneg (le_add_of_nonneg_right (by positivity))
       exact (hC ζ hζ').trans (mul_le_mul (le_max_left _ _) (by rw [hL]; linarith)
         (by linarith) hC₁0.le)
-    have h1 := norm_deriv_le_of_abs_re (half_pos ht0) (mul_pos hC₁0 (lt_of_lt_of_le one_pos hL1)) hF hb
+    have h1 := norm_deriv_le_of_abs_re (half_pos ht0)
+      (mul_pos hC₁0 (lt_of_lt_of_le one_pos hL1)) hF hb
     rw [← hgF] at h1
     calc ‖G w‖ = t * ‖g w‖ := by rw [hG, norm_mul]
       _ ≤ t * (8 * (C₁ * L) / (t / 2)) := mul_le_mul_of_nonneg_left h1 ht0.le
@@ -218,7 +219,8 @@ theorem bocher_log {z : ℂ} {r C : ℝ} (hr : 0 < r) {v : ℂ → ℝ}
   obtain ⟨K, hK⟩ := hk.isExactOn_ball
   set q : ℂ → ℝ := fun w => v w - (K w).re with hq
   have hqd : ∀ w ∈ ball z r \ {z}, HasFDerivAt q
-      (reCLM.comp ((ContinuousLinearMap.toSpanSingleton ℂ (c * (w - z)⁻¹)).restrictScalars ℝ)) w := by
+      (reCLM.comp
+        ((ContinuousLinearMap.toSpanSingleton ℂ (c * (w - z)⁻¹)).restrictScalars ℝ)) w := by
     intro w hw
     obtain ⟨ρ, hρ, hsub⟩ := Metric.isOpen_iff.1 hopen w hw
     obtain ⟨-, -, -, -, h1⟩ := hloc w hw ρ hρ hsub
@@ -435,9 +437,8 @@ theorem greenH_scale {z u v : ℂ} {r s : ℝ} (hr : 0 < r) (hrs : r ≤ s) (hs 
     refine ⟨by linarith, by linarith, ?_⟩
     rw [show z + t * u - (z + t * v) = t * (u - v) by ring, norm_mul, norm_real,
       Real.norm_of_nonneg ht.le]
-  obtain ⟨-, hr2, hr3⟩ := key r hr (hrs.trans hs)
+  obtain ⟨hr1, hr2, hr3⟩ := key r hr (hrs.trans hs)
   obtain ⟨hs1, -, hs3⟩ := key s hs0 hs
-  obtain ⟨hr1, -, -⟩ := key r hr (hrs.trans hs)
   unfold greenH
   rw [hr3, hs3, Real.log_mul hr.ne' hn, Real.log_mul hs0.ne' hn, Real.log_div hs0.ne' hr.ne']
   have h1 := Real.log_le_log (lt_of_lt_of_le hy hr1) hr2
@@ -569,8 +570,6 @@ theorem ae_extend_at {Ω : Type} {G mΩ : MeasurableSpace Ω} {P : Measure Ω}
     by_cases hu : bump₀ u = 0
     · simp [hu]
     have hmem : z + scale z n * u ∈ QuantumZipper.H := by
-      have h1 : z + scale z n * u = z + (scale z n : ℂ) * ((z + scale z n * u - z) / scale z n) := by
-        rw [add_sub_cancel_left, mul_div_cancel_left₀ _ (ofReal_ne_zero.2 (hr0 n).ne')]
       refine (φ n).tsupport_subset (subset_tsupport _ ?_)
       show sideBump z (scale z n) (z + scale z n * u) ≠ 0
       rw [sideBump, add_sub_cancel_left,
@@ -681,7 +680,8 @@ theorem ae_extend_at {Ω : Type} {G mΩ : MeasurableSpace Ω} {P : Measure Ω}
       rw [norm_mul, Real.norm_of_nonneg (bump₀.nonneg (x := u))]
       exact mul_le_mul_of_nonneg_right (hCH _ (hmem u hu)) bump₀.nonneg
     have e4 : α * n = |c * (n * Real.log 2) * I₀| := by
-      rw [hα, abs_mul, abs_mul, abs_of_pos hI0, abs_of_nonneg (by positivity : (0:ℝ) ≤ n * Real.log 2)]
+      rw [hα, abs_mul, abs_mul, abs_of_pos hI0,
+        abs_of_nonneg (by positivity : (0:ℝ) ≤ n * Real.log 2)]
       ring
     have e5 : c * (n * Real.log 2) * I₀ = c * Real.log (z.im / 2) * I₀ + c * L +
         (∫ u, H (z + scale z n * u) * bump₀ u) - M ω (φ n) := by

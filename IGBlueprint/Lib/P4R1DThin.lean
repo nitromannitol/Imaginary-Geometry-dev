@@ -151,7 +151,8 @@ theorem ae_ray_dim [IsProbabilityMeasure P] {k θ : ℝ} (hk : flowing k) {b : S
   have hthin := N28_4Fin.ae_thin_sample (v := z + 1) hp hq hfit hγ (by simp)
   have hfine := N28_2Fin.ae_fine N22_1Fin.n22_1_of N23_1Fin.n23_1 hp hq hfit hγ
   obtain ⟨hz, -, hs⟩ := hγ
-  have hs' : HasLawOn P (fun ω => (γ ω, moveField (around hWin z) z (θ * (Seed.flow k 0 0).σ) (h ω)))
+  have hs' : HasLawOn P
+      (fun ω => (γ ω, moveField (around hWin z) z (θ * (Seed.flow k 0 0).σ) (h ω)))
       (maximal (Seed.flow k 0 0) (around hWin z)
         fun w => b.mean (w + z) + θ * (Seed.flow k 0 0).σ) := by
     have h1 := (ite_eq_right hHt ▸ hs : HasLawOn P _ _)
@@ -210,7 +211,8 @@ theorem exists_gff_mean {Ω : Type} {G mΩ : MeasurableSpace Ω} {P : Measure Ω
   have hJ : P.map h' = b.law := by rw [← Measure.map_congr he]; exact hlaw.2
   have hgff : GFF P h' b.mean := by
     refine (N25_2.gff_iff hml).2 ⟨inferInstance, hm', ?_⟩
-    have hlawZ : LQGMetric.IsZeroBoundaryGFF hWin (fun T : HField => T - regular hWin b.mean) b.law :=
+    have hlawZ : LQGMetric.IsZeroBoundaryGFF hWin
+        (fun T : HField => T - regular hWin b.mean) b.law :=
       N25_2.isZeroBoundaryGFF_gffLaw N7_1F.hWin_adm hml
     refine InteractingSLE.WangWu.isZeroBoundaryGFF_of_map_eq hlawZ
       ((N25_2.measurable_sub_fld _).comp hm') ?_
