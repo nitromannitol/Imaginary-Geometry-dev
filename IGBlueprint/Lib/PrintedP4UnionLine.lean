@@ -135,4 +135,169 @@ theorem line_history {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbab
   obtain ⟨F, hF, hFe⟩ := exists_factor hknown
   exact ⟨ηc, F, hF, hc, hm, h0, hae, hFe⟩
 
+/-- The boundary flow line up to any time before it enters `U` is read from the field away from `U`:
+one Borel function gives the entrance time, another gives the line stopped at a time `s` not after it. -/
+theorem line_read {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (k x φ : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
+    (h : Ω → HField) (hh : InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes)
+    (η : Ω → ℝ≥0 → ℂ) (ζ : Ω → ℝ≥0∞)
+    (hη : InteractingSLE.IsFlowLine k b.value b.changes x φ P h η ζ)
+    (u₀ : ℂ → ℝ)
+    (hu₀ : InteractingSLE.IsBoundedHarmonicExtension b.value b.changes u₀)
+    (U : TopologicalSpace.Opens ℂ) (hUH : (U : Set ℂ) ⊆ QuantumZipper.H)
+    (G : HField → HField) (hGm : Measurable G)
+    (hd : InteractingSLE.GFF.IsMarkovDecomposition U InteractingSLE.upperHalfPlaneOpens
+      (InteractingSLE.WholeField.centredField h u₀)
+      (fun ω => G (InteractingSLE.WholeField.centredField h u₀ ω)) P) :
+    ∃ (T : HField → ℝ≥0∞) (R : HField × ℝ≥0∞ → ℝ≥0∞ × (ℚ≥0 → ℂ)), Measurable T ∧ Measurable R ∧
+      ∀ᵐ ω ∂P,
+        T (InteractingSLE.LocalSets.markovCompl G (InteractingSLE.WholeField.centredField h u₀ ω)) =
+          firstEntrance U (fun q : ℚ≥0 => η ω (min ((q : ℝ≥0) : ℝ≥0∞) (ζ ω)).toNNReal) ∧
+        ∀ s : ℝ≥0∞,
+          s ≤ T (InteractingSLE.LocalSets.markovCompl G (InteractingSLE.WholeField.centredField h u₀ ω)) →
+          R (InteractingSLE.LocalSets.markovCompl G (InteractingSLE.WholeField.centredField h u₀ ω), s) =
+            linePast η ζ s ω := by
+  choose ηc F hF hc hm h0 hae hFe using fun m : ℕ =>
+    line_history P k x φ hk b hb h hh η ζ hη u₀ hu₀ U hUH G hGm hd m
+  set Z : Ω → HField := fun ω =>
+    InteractingSLE.LocalSets.markovCompl G (InteractingSLE.WholeField.centredField h u₀ ω) with hZ
+  set T : HField → ℝ≥0∞ := fun y => ⨅ m : ℕ, (F m y).1.1 with hT
+  set L : HField × ℝ≥0∞ → ℝ≥0∞ := fun p =>
+    ⨅ m : ℕ, if (F m p.1).2 ≤ p.2 then (F m p.1).2 else ⊤ with hL
+  set V : HField × ℝ≥0∞ → ℚ≥0 → ℂ := fun p q =>
+    limUnder atTop fun n => (F ⌈q⌉₊ p.1).1.2 (dyad n (min ((q : ℝ≥0) : ℝ≥0∞) p.2).toNNReal) with hV
+  have hTm : Measurable T := Measurable.iInf fun m => measurable_fst.comp (measurable_fst.comp (hF m))
+  have hLm : Measurable L := Measurable.iInf fun m => by
+    have h1 : Measurable fun p : HField × ℝ≥0∞ => (F m p.1).2 :=
+      measurable_snd.comp ((hF m).comp measurable_fst)
+    exact Measurable.ite (measurableSet_le h1 measurable_snd) h1 measurable_const
+  have hVm : Measurable V := by
+    refine measurable_pi_iff.2 fun q => ?_
+    refine (StronglyMeasurable.limUnder (l := atTop) fun n => Measurable.stronglyMeasurable ?_).measurable
+    have h1 : Measurable fun p : HField × ℕ => (F ⌈q⌉₊ p.1).1.2 ((p.2 : ℚ≥0) / 2 ^ n) :=
+      measurable_from_prod_countable_left fun j => by
+        show Measurable fun y => (F ⌈q⌉₊ y).1.2 ((j : ℚ≥0) / 2 ^ n)
+        exact (measurable_pi_apply ((j : ℚ≥0) / 2 ^ n)).comp
+          (measurable_snd.comp (measurable_fst.comp (hF ⌈q⌉₊)))
+    have h2 : Measurable fun p : HField × ℝ≥0∞ =>
+        ⌊(min ((q : ℝ≥0) : ℝ≥0∞) p.2).toNNReal * 2 ^ n⌋₊ :=
+      Nat.measurable_floor.comp
+        ((ENNReal.measurable_toNNReal.comp (measurable_const.min measurable_snd)).mul_const _)
+    exact h1.comp (measurable_fst.prodMk h2)
+  refine ⟨T, fun p => (L p, V p), hTm, hLm.prodMk hVm, ?_⟩
+  filter_upwards [ae_all_iff.2 hae, ae_all_iff.2 hFe] with ω hae' hFe'
+  have hF1 : ∀ m, (F m (Z ω)).1.1 = firstEntrance U (pathCoord (ηc m ω)) := fun m => by
+    rw [← hFe' m]; rfl
+  have hF2 : ∀ (m : ℕ) (q : ℚ≥0), ((q : ℝ≥0) : ℝ≥0∞) ≤ firstEntrance U (pathCoord (ηc m ω)) →
+      (F m (Z ω)).1.2 q = ηc m ω q := fun m q hq => by
+    rw [← hFe' m]
+    exact if_pos hq
+  have hF3 : ∀ m : ℕ, (F m (Z ω)).2 =
+      lifeRec (cutLife (ζ ω) m) (firstEntrance U (pathCoord (ηc m ω))) := fun m => by
+    rw [← hFe' m]; rfl
+  -- the capped path at a time not after the cap is the path stopped at its lifetime
+  have hcap : ∀ (m : ℕ) (t : ℝ≥0), t ≤ m → ηc m ω t = η ω (min (t : ℝ≥0∞) (ζ ω)).toNNReal := by
+    intro m t ht
+    rw [hae' m t]
+    congr 1
+    have h2 : min (ζ ω) ((m : ℝ≥0) : ℝ≥0∞) ≠ ⊤ :=
+      ne_top_of_le_ne_top ENNReal.coe_ne_top (min_le_right _ _)
+    have h3 : min (t : ℝ≥0∞) (ζ ω) = min (t : ℝ≥0∞) (min (ζ ω) ((m : ℝ≥0) : ℝ≥0∞)) := by
+      rw [← min_assoc]
+      refine (min_eq_left ?_).symm
+      exact (min_le_left _ _).trans (ENNReal.coe_le_coe.2 ht)
+    show min t (min (ζ ω) ((m : ℝ≥0) : ℝ≥0∞)).toNNReal = _
+    rw [h3]
+    conv_rhs => rw [← ENNReal.coe_toNNReal h2, ← ENNReal.coe_min, ENNReal.toNNReal_coe]
+  have hceil : ∀ q : ℚ≥0, (q : ℝ≥0) ≤ (⌈q⌉₊ : ℝ≥0) := fun q => by
+    have := NNRat.cast_mono (K := ℝ≥0) (Nat.le_ceil q)
+    simpa using this
+  set γ : ℚ≥0 → ℂ := fun q => η ω (min ((q : ℝ≥0) : ℝ≥0∞) (ζ ω)).toNNReal with hγ
+  have hTγ : T (Z ω) = firstEntrance U γ := by
+    refine le_antisymm (le_iInf₂ fun q hq => ?_) (le_iInf fun m => ?_)
+    · refine (iInf_le _ ⌈q⌉₊).trans ?_
+      rw [hF1]
+      refine iInf₂_le q ?_
+      show ηc ⌈q⌉₊ ω q ∈ U
+      rw [hcap _ _ (hceil q)]
+      exact hq
+    · rw [hF1]
+      refine le_iInf₂ fun q hq => ?_
+      have h1 : ((min q (m : ℚ≥0) : ℚ≥0) : ℝ≥0) = min (q : ℝ≥0) (m : ℝ≥0) := by
+        rw [(NNRat.cast_mono (K := ℝ≥0)).map_min, NNRat.cast_natCast]
+      have h2 : γ (min q m) ∈ U := by
+        have h3 : γ (min q m) = ηc m ω q := by
+          have h4 : ηc m ω q = η ω (capTime m (ζ ω) q) := hae' m q
+          rw [h4]
+          show η ω (min (((min q (m : ℚ≥0) : ℚ≥0) : ℝ≥0) : ℝ≥0∞) (ζ ω)).toNNReal = _
+          congr 1
+          show _ = min (q : ℝ≥0) (min (ζ ω) ((m : ℝ≥0) : ℝ≥0∞)).toNNReal
+          have h5 : min (ζ ω) ((m : ℝ≥0) : ℝ≥0∞) ≠ ⊤ :=
+            ne_top_of_le_ne_top ENNReal.coe_ne_top (min_le_right _ _)
+          have h6 : min (((min q (m : ℚ≥0) : ℚ≥0) : ℝ≥0) : ℝ≥0∞) (ζ ω) =
+              min ((q : ℝ≥0) : ℝ≥0∞) (min (ζ ω) ((m : ℝ≥0) : ℝ≥0∞)) := by
+            rw [h1, ENNReal.coe_min, min_assoc, min_comm ((m : ℝ≥0) : ℝ≥0∞)]
+          rw [h6]
+          conv_lhs => rw [← ENNReal.coe_toNNReal h5, ← ENNReal.coe_min, ENNReal.toNNReal_coe]
+        rw [h3]
+        exact hq
+      refine (iInf₂_le (min q (m : ℚ≥0)) h2).trans ?_
+      exact ENNReal.coe_le_coe.2 (NNRat.cast_le.2 (min_le_left _ _))
+  refine ⟨hTγ, fun s hs => ?_⟩
+  have hsm : ∀ m, s ≤ firstEntrance U (pathCoord (ηc m ω)) := fun m => by
+    rw [← hF1]; exact hs.trans (iInf_le _ m)
+  have hL1 : L (Z ω, s) = if ζ ω ≤ s then ζ ω else ⊤ := by
+    have hterm : ∀ m : ℕ, (F m (Z ω)).2 = ⊤ ∨ (F m (Z ω)).2 = ζ ω := by
+      intro m
+      rw [hF3]
+      unfold lifeRec cutLife
+      split_ifs <;> simp
+    show (⨅ m : ℕ, if (F m (Z ω)).2 ≤ s then (F m (Z ω)).2 else ⊤) = _
+    split_ifs with hζ
+    · by_cases htop : ζ ω = ⊤
+      · rw [htop]
+        refine iInf_eq_top.2 fun m => ?_
+        split_ifs with h1
+        · rcases hterm m with h2 | h2
+          · exact h2
+          · rw [h2, htop]
+        · rfl
+      refine le_antisymm ?_ (le_iInf fun m => ?_)
+      · obtain ⟨m, hm⟩ := ENNReal.exists_nat_gt htop
+        have h1 : (F m (Z ω)).2 = ζ ω := by
+          have h2 : cutLife (ζ ω) m = ζ ω := if_pos (by simpa using hm.le)
+          rw [hF3, h2]
+          exact if_pos (hζ.trans (hsm m))
+        refine (iInf_le _ m).trans ?_
+        rw [h1, if_pos hζ]
+      · split_ifs with h1
+        · rcases hterm m with h2 | h2
+          · rw [h2]; exact le_top
+          · rw [h2]
+        · exact le_top
+    · refine iInf_eq_top.2 fun m => ?_
+      split_ifs with h1
+      · rcases hterm m with h2 | h2
+        · exact h2
+        · rw [h2] at h1
+          exact absurd h1 hζ
+      · rfl
+  have hV1 : V (Z ω, s) = fun q : ℚ≥0 => η ω (min (min ((q : ℝ≥0) : ℝ≥0∞) s) (ζ ω)).toNNReal := by
+    funext q
+    have hs' : min ((q : ℝ≥0) : ℝ≥0∞) s ≠ ⊤ := ne_top_of_le_ne_top ENNReal.coe_ne_top (min_le_left _ _)
+    set t : ℝ≥0 := (min ((q : ℝ≥0) : ℝ≥0∞) s).toNNReal with htdef
+    have htc : (t : ℝ≥0∞) = min ((q : ℝ≥0) : ℝ≥0∞) s := ENNReal.coe_toNNReal hs'
+    have htq : t ≤ (q : ℝ≥0) := ENNReal.coe_le_coe.1 (htc.le.trans (min_le_left _ _))
+    have hts : (t : ℝ≥0∞) ≤ s := htc.le.trans (min_le_right _ _)
+    have htm : t ≤ (⌈q⌉₊ : ℝ≥0) := htq.trans (hceil q)
+    have hrhs : η ω (min (min ((q : ℝ≥0) : ℝ≥0∞) s) (ζ ω)).toNNReal = ηc ⌈q⌉₊ ω t := by
+      rw [← htc, hcap _ _ htm]
+    rw [hrhs]
+    refine Tendsto.limUnder_eq ?_
+    refine (((hc ⌈q⌉₊ ω).tendsto t).comp (tendsto_dyad t)).congr fun n => ?_
+    exact (hF2 _ _ ((ENNReal.coe_le_coe.2 (dyad_le n t)).trans (hts.trans (hsm _)))).symm
+  show (L (Z ω, s), V (Z ω, s)) = linePast η ζ s ω
+  rw [hL1, hV1]
+  rfl
+
 end IGBlueprint.PrintedIV
