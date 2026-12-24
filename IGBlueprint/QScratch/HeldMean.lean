@@ -59,14 +59,17 @@ When the first path moves, the second path `A` touches the bank between the driv
 the gap and does not reach the outer edge, entered and left at two points of the bank. `right` says that the pocket is
 on the right of the held path `A`; otherwise it is on the left of `A` moved down by one turn. One side of the chart
 goes to the bank only and the other to the path only (s1: a contact of the pocket arc with the other bank cannot end
-a pocket, the word would change sign there). -/
+a pocket, the word would change sign there). The bank side is off both lifts, on its whole length: a held path may run
+along the bank, and the region between it and such a stretch is a chamber of `disks`, where the mean is that of the
+chamber word; without the clause it would be a pocket too, with another value (group L). -/
 def Pocket (I : AnnularCut) (A : Curve) (right : Bool) (D : Chamber) : Prop :=
   let E := if right then A else AnnularCut.liftShift A (-1)
   IsComp (I.strip \ E.trace) D.U ∧ D.marked ∧ D.U ⊆ pt '' I.gap A false ∧
     Disjoint (closure D.U) I.oneEdge ∧ D.enter ∈ E.trace ∩ I.base ∧ D.leave ∈ E.trace ∩ I.base ∧
     E.firstTime {D.enter} < E.firstTime {D.leave} ∧
-    ∀ ξ : ℝ, 0 < ξ → D.chart (realPt (if right then ξ else -ξ)) ∈ I.base ∧
-      D.chart (realPt (if right then -ξ else ξ)) ∈ E.trace
+    ∀ ξ : ℝ, 0 < ξ →
+      D.chart (realPt (if right then ξ else -ξ)) ∈ I.base \ (A.trace ∪ (AnnularCut.liftShift A (-1)).trace) ∧
+        D.chart (realPt (if right then -ξ else ξ)) ∈ E.trace
 
 /-- One side of a pocket is the held path, the other the bank. -/
 def pocketWord (p : PairParameters) (right : Bool) : Word :=
