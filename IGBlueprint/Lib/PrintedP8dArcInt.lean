@@ -134,8 +134,11 @@ theorem chart_values {k : ℝ} (hk : 0 < k) (hk4 : k < 4) {e : PlaneRay} (h : N2
   have hΦ' : ∀ w ∈ halfDisk 1, exp (Φ w) = deriv (fun w => F w) w := hΦ
   obtain ⟨-, c', -, -, -, hbd⟩ := chart_bdry (Seed.flow k 0 0) hk hu hF.diff hfm hP hG'd hG'
     hΦd hΦ'
-  obtain ⟨c, hc⟩ := old_value h (flow_good hk hk4) hsr hE.inj hF.diff hF.inj hF.off hF.cont
+  obtain ⟨c0, hc0⟩ := old_value h hsr hE.inj hF.diff hF.inj hF.off hF.cont
     hF.mono hs0 hs01 hs1 hτmaps hF.lim hF.logd hF.log hF.loglim hΦd hΦ
+  have hc := hc0 _ (flow_good hk hk4)
+  set c : ℝ := (if dir then -lam (Seed.flow k 0 0).q else lam (Seed.flow k 0 0).q)
+    + (Seed.flow k 0 0).σ * c0 with hcdef
   refine ⟨c - c', fun x0 hx0 b hb1 hb2 hsing hext hbad hU hV => ?_⟩
   have h1 := hc x0 hx0 b hb1 hsing hext hbad
   have h2 := hbd x0 hx0 hU hV

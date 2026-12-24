@@ -176,7 +176,7 @@ theorem arc_angle {e : PlaneRay} (h : N27_5.GoodRay e) {s r : ℝ} (hsr : s < r)
 
 /-- **The boundary value of the ray along one of its simple arcs.** The constant depends on the
 chart and the seed, not on the point and not on the time. -/
-theorem old_value {e : PlaneRay} (h : N27_5.GoodRay e) {pd : Seed} (hp : pd.good) {s r : ℝ}
+theorem old_value {e : PlaneRay} (h : N27_5.GoodRay e) {s r : ℝ}
     (hsr : s < r) (hinj : InjOn e.η (Icc s r)) {F : ℂ → ℂ}
     (hFd : DifferentiableOn ℂ F (halfDisk 1)) (hFi : InjOn F (halfDisk 1))
     (hFm : MapsTo F (halfDisk 1) (e.η '' Icc s r)ᶜ) {τ : ℝ → ℝ} {dir : Bool}
@@ -189,12 +189,14 @@ theorem old_value {e : PlaneRay} (h : N27_5.GoodRay e) {pd : Seed} (hp : pd.good
     (hG : ∀ w ∈ halfDisk 1, exp (G w) = F w)
     (hGl : ∀ x ∈ Ioo (-1 : ℝ) 1, Tendsto G (𝓝[halfDisk 1] (x : ℂ)) (𝓝 (e.tipLog (τ x))))
     (hΦd : DifferentiableOn ℂ Φ (halfDisk 1)) (hΦ : ∀ w ∈ halfDisk 1, exp (Φ w) = deriv F w) :
-    ∃ c : ℝ, ∀ x0 ∈ Ioo (-1 : ℝ) 1, ∀ q : ℝ, τ x0 < q → Single e q (τ x0) →
+    ∃ c : ℝ, ∀ pd : Seed, pd.good → ∀ x0 ∈ Ioo (-1 : ℝ) 1, ∀ q : ℝ, τ x0 < q →
+      Single e q (τ x0) →
       (∀ᶠ w in 𝓝[halfDisk 1] (x0 : ℂ), F w ∈ e.exterior q) →
       (∀ ρ ∈ insert q (range ((↑) : ℚ → ℝ)),
         e.inv ρ (cpt (-(e.V ρ))) ≠ pt (e.η (τ x0))) →
       Tendsto (fun w => e.mean pd q (F w) - pd.A * (G w).im - pd.b * (G w).re
-        - pd.σ * (Φ w).im) (𝓝[halfDisk 1] (x0 : ℂ)) (𝓝 c) := by
+        - pd.σ * (Φ w).im) (𝓝[halfDisk 1] (x0 : ℂ))
+        (𝓝 ((if dir then -lam pd.q else lam pd.q) + pd.σ * c)) := by
   have h0e : e.addIndex 0 = e := by simp [PlaneRay.addIndex]
   obtain ⟨α, K, hαc, hαa, hαK⟩ := arc_angle h hsr hinj
   -- one chord lift for the whole chart
@@ -269,8 +271,7 @@ theorem old_value {e : PlaneRay} (h : N27_5.GoodRay e) {pd : Seed} (hp : pd.good
     change (Λg w w - (Φ w).im) / (2 * π) = (Λg w1 w1 - (Φ w1).im) / (2 * π) at h1
     rw [hj, div_eq_iff Real.two_pi_pos.ne'] at h1
     linarith
-  refine ⟨(if dir then -lam pd.q else lam pd.q) + pd.σ * (j * (2 * π) + K),
-    fun x0 hx0 q htq hsing hext hbad => ?_⟩
+  refine ⟨j * (2 * π) + K, fun pd hp x0 hx0 q htq hsing hext hbad => ?_⟩
   set t := τ x0 with ht
   have htI : t ∈ Ioo s r := hsub0 (Ioo_subset_Icc_self (hτmaps hx0))
   obtain ⟨d, hd0, hdinj, hdsc⟩ := oldAngle_local h t
