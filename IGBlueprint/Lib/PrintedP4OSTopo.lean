@@ -377,15 +377,16 @@ lemma frontier_cover {F A : Set ℂ} (hF : IsCompact F) (hFc : IsPreconnected F)
 
 /-! ### Janiszewski -/
 
-/-- Near a point of `K`, the component at `z₀` of the complement of `K` is the component of the complement of both. -/
-lemma near_comp {K E V : Set ℂ} (hK : IsClosed K) (hE : IsClosed E) (hKE : Disjoint K E)
-    (hKc : IsPreconnected K) (hlow : ∀ w ∈ K ∪ E, 0 ≤ w.im) (hVc : IsPreconnected V) (hVE : Disjoint V E)
-    {z0 a w : ℂ} (hz0 : z0 ∈ V) (haK : a ∈ K) (ha : a ∈ closure V) (hw : w ∈ K) :
+/-- Near a point of `K`, the component at `z₀` of the complement of `K` is the component of the complement of both.
+`K` need not be connected: it is enough that it lies in one component of the complement of `E`. -/
+lemma near_comp_of_subset {K E V : Set ℂ} (hK : IsClosed K) (hE : IsClosed E) (hKE : Disjoint K E)
+    {a : ℂ} (hKO : K ⊆ connectedComponentIn Eᶜ a)
+    (hlow : ∀ w ∈ K ∪ E, 0 ≤ w.im) (hVc : IsPreconnected V) (hVE : Disjoint V E)
+    {z0 w : ℂ} (hz0 : z0 ∈ V) (haK : a ∈ K) (ha : a ∈ closure V) (hw : w ∈ K) :
     ∀ᶠ q in 𝓝 w, q ∈ connectedComponentIn Kᶜ z0 → q ∈ connectedComponentIn (K ∪ E)ᶜ z0 := by
   set O := connectedComponentIn Eᶜ a with hO
   have haE : a ∈ Eᶜ := fun h => disjoint_left.1 hKE haK h
   have hOo : IsOpen O := hE.isOpen_compl.connectedComponentIn
-  have hKO : K ⊆ O := hKc.subset_connectedComponentIn haK fun v hv h => disjoint_left.1 hKE hv h
   have hzO : z0 ∈ O := by
     obtain ⟨q0, hq0, hqV⟩ := mem_closure_iff.1 ha O hOo (mem_connectedComponentIn haE)
     rw [hO, connectedComponentIn_eq hq0]
@@ -475,5 +476,132 @@ lemma near_comp {K E V : Set ℂ} (hK : IsClosed K) (hE : IsClosed E) (hKE : Dis
   rintro (h | h)
   · exact hβ t (Or.inl (Or.inl (ht ▸ mem_image_of_mem _ h)))
   · exact hβ t (Or.inr (Or.inl (ht ▸ mem_image_of_mem _ h)))
+
+lemma near_comp {K E V : Set ℂ} (hK : IsClosed K) (hE : IsClosed E) (hKE : Disjoint K E)
+    (hKc : IsPreconnected K) (hlow : ∀ w ∈ K ∪ E, 0 ≤ w.im) (hVc : IsPreconnected V) (hVE : Disjoint V E)
+    {z0 a w : ℂ} (hz0 : z0 ∈ V) (haK : a ∈ K) (ha : a ∈ closure V) (hw : w ∈ K) :
+    ∀ᶠ q in 𝓝 w, q ∈ connectedComponentIn Kᶜ z0 → q ∈ connectedComponentIn (K ∪ E)ᶜ z0 :=
+  near_comp_of_subset hK hE hKE
+    (hKc.subset_connectedComponentIn haK fun _ hv h => disjoint_left.1 hKE hv h) hlow hVc hVE hz0 haK ha hw
+
+/-- Unbounded connected sets off a compact set all lie in one component of its complement. -/
+lemma subset_comp_of_unbounded {K E : Set ℂ} (hE : IsCompact E) (hKE : Disjoint K E)
+    (hK : ∀ x ∈ K, ¬IsBounded (connectedComponentIn K x)) {a : ℂ} (haK : a ∈ K) :
+    K ⊆ connectedComponentIn Eᶜ a := by
+  obtain ⟨R, hR⟩ := hE.isBounded.subset_closedBall 0
+  have hfar : IsPreconnected (closedBall (0 : ℂ) R)ᶜ := by
+    rcases lt_or_ge R 0 with h | h
+    · rw [closedBall_eq_empty.2 h, compl_empty]
+      exact isPreconnected_univ
+    have e : (closedBall (0 : ℂ) R)ᶜ = {w : ℂ | ‖w‖ ∈ Ioi R} :=
+      Set.ext fun w => by simp
+    rw [e]
+    exact preconnected_norm isPreconnected_Ioi fun t ht => h.trans_lt ht
+  have hsub : (closedBall (0 : ℂ) R)ᶜ ⊆ Eᶜ := compl_subset_compl.2 hR
+  have key : ∀ x ∈ K, ∃ y ∈ (closedBall (0 : ℂ) R)ᶜ, y ∈ connectedComponentIn Eᶜ x := fun x hx => by
+    obtain ⟨y, hy, hyR⟩ : ∃ y ∈ connectedComponentIn K x, y ∈ (closedBall (0 : ℂ) R)ᶜ := by
+      by_contra h
+      push Not at h
+      exact hK x hx (isBounded_closedBall.subset fun y hy => not_not.1 (h y hy))
+    exact ⟨y, hyR, isPreconnected_connectedComponentIn.subset_connectedComponentIn
+      (mem_connectedComponentIn hx)
+      (fun v hv h => disjoint_left.1 hKE (connectedComponentIn_subset _ _ hv) h) hy⟩
+  intro x hx
+  obtain ⟨y, hy, hxy⟩ := key x hx
+  obtain ⟨y', hy', hay⟩ := key a haK
+  have h1 : y' ∈ connectedComponentIn Eᶜ y :=
+    hfar.subset_connectedComponentIn hy hsub hy'
+  rw [connectedComponentIn_eq hay, ← connectedComponentIn_eq h1, ← connectedComponentIn_eq hxy]
+  exact mem_connectedComponentIn fun h => disjoint_left.1 hKE hx h
+
+/-! ### The components which are not compact -/
+
+/-- The components of a finite union of closed connected sets which are not compact: what is left is compact, each of
+them stays unbounded in their union, and in the coordinate at `z₀` their union has a connected closure. -/
+lemma noncompact_facts {ι : Type*} [Finite ι] (S : ι → Set ℂ) (hc : ∀ i, IsClosed (S i))
+    (hp : ∀ i, IsPreconnected (S i)) {z0 : ℂ} (hz0 : z0 ∉ ⋃ i, S i) {F K : Set ℂ} (hF : F = ⋃ i, S i)
+    (hK : K = {x ∈ F | ¬IsCompact (connectedComponentIn F x)}) :
+    IsCompact (F \ K) ∧ (∀ x ∈ K, ¬IsBounded (connectedComponentIn K x)) ∧
+      IsPreconnected (closure ((fun w => (w - z0)⁻¹) '' K)) := by
+  have hFc : IsClosed F := hF ▸ isClosed_iUnion_of_finite hc
+  have hSF : ∀ i, S i ⊆ F := fun i => hF ▸ subset_iUnion S i
+  have hclosed : ∀ x ∈ F, IsClosed (connectedComponentIn F x) := fun x hx => by
+    refine isClosed_of_closure_subset ?_
+    exact isPreconnected_connectedComponentIn.closure.subset_connectedComponentIn
+      (subset_closure (mem_connectedComponentIn hx)) (closure_minimal (connectedComponentIn_subset _ _) hFc)
+  have hunb : ∀ x ∈ K, ¬IsBounded (connectedComponentIn F x) := fun x hx h => by
+    rw [hK] at hx
+    exact hx.2 (Metric.isCompact_of_isClosed_isBounded (hclosed x hx.1) h)
+  have hsat : ∀ x ∈ K, connectedComponentIn F x ⊆ K := fun x hx y hy => by
+    rw [hK] at hx ⊢
+    refine ⟨connectedComponentIn_subset _ _ hy, ?_⟩
+    rw [← connectedComponentIn_eq hy]
+    exact hx.2
+  have hxF : ∀ x ∈ K, x ∈ F := fun x hx => by
+    rw [hK] at hx
+    exact hx.1
+  refine ⟨?_, fun x hx h => ?_, ?_⟩
+  · have e : F \ K = ⋃ i ∈ {i | S i ⊆ F \ K}, S i := by
+      refine Subset.antisymm (fun x hx => ?_) (iUnion₂_subset fun i hi => hi)
+      have hxS := hx.1
+      rw [hF] at hxS
+      obtain ⟨i, hi⟩ := mem_iUnion.1 hxS
+      refine mem_biUnion (show S i ⊆ F \ K from fun y hy => ⟨hSF i hy, fun hyK => hx.2 ?_⟩) hi
+      have h1 : S i ⊆ connectedComponentIn F y := (hp i).subset_connectedComponentIn hy (hSF i)
+      exact hsat y hyK (h1 hi)
+    rw [e]
+    refine (toFinite _).isCompact_biUnion fun i hi => ?_
+    rcases (S i).eq_empty_or_nonempty with h0 | ⟨x, hx⟩
+    · rw [h0]
+      exact isCompact_empty
+    have hxd := hi hx
+    have hco : IsCompact (connectedComponentIn F x) := by
+      by_contra h
+      exact hxd.2 (by rw [hK]; exact ⟨hxd.1, h⟩)
+    exact hco.of_isClosed_subset (hc i) ((hp i).subset_connectedComponentIn hx (hSF i))
+  · exact hunb x hx (h.subset (isPreconnected_connectedComponentIn.subset_connectedComponentIn
+      (mem_connectedComponentIn (hxF x hx)) (hsat x hx)))
+  · set M : ℂ → ℂ := fun w => (w - z0)⁻¹ with hM
+    rcases K.eq_empty_or_nonempty with h0 | ⟨x0, hx0⟩
+    · rw [h0, image_empty, closure_empty]
+      exact isPreconnected_empty
+    have h0 : ∀ x ∈ K, (0 : ℂ) ∈ closure (M '' connectedComponentIn F x) := fun x hx => by
+      refine Metric.mem_closure_iff.2 fun ε hε => ?_
+      obtain ⟨w, hw, hwR⟩ : ∃ w ∈ connectedComponentIn F x, ‖z0‖ + ε⁻¹ < ‖w‖ := by
+        by_contra h
+        push Not at h
+        exact hunb x hx ((isBounded_closedBall (x := (0 : ℂ)) (r := ‖z0‖ + ε⁻¹)).subset fun w hw =>
+          mem_closedBall_zero_iff.2 (h w hw))
+      refine ⟨M w, mem_image_of_mem _ hw, ?_⟩
+      have h1 : ε⁻¹ < ‖w - z0‖ := by
+        have := norm_sub_norm_le w z0
+        linarith
+      rw [dist_zero_left, hM]
+      simp only [norm_inv]
+      exact inv_lt_of_inv_lt₀ hε h1
+    have hpre : ∀ x ∈ K, IsPreconnected (insert 0 (M '' connectedComponentIn F x)) := fun x hx => by
+      have h1 : IsPreconnected (M '' connectedComponentIn F x) := by
+        refine isPreconnected_connectedComponentIn.image _ fun w hw => ?_
+        refine ((continuousAt_id.sub continuousAt_const).inv₀ (sub_ne_zero.2 fun e => hz0 ?_)).continuousWithinAt
+        have e' : w = z0 := e
+        exact hF ▸ e' ▸ connectedComponentIn_subset _ _ hw
+      exact h1.subset_closure (subset_insert _ _) (insert_subset (h0 x hx) subset_closure)
+    have hU : IsPreconnected (⋃₀ ((fun x => insert 0 (M '' connectedComponentIn F x)) '' K)) := by
+      refine isPreconnected_sUnion 0 _ ?_ ?_
+      · rintro _ ⟨x, -, rfl⟩
+        exact mem_insert _ _
+      · rintro _ ⟨x, hx, rfl⟩
+        exact hpre x hx
+    have e : closure (M '' K) = closure (⋃₀ ((fun x => insert 0 (M '' connectedComponentIn F x)) '' K)) := by
+      apply Subset.antisymm
+      · refine closure_mono ?_
+        rintro _ ⟨x, hx, rfl⟩
+        exact ⟨_, mem_image_of_mem _ hx, mem_insert_of_mem _ (mem_image_of_mem _ (mem_connectedComponentIn (hxF x hx)))⟩
+      · refine closure_minimal (sUnion_subset ?_) isClosed_closure
+        rintro _ ⟨x, hx, rfl⟩
+        have h1 : M '' connectedComponentIn F x ⊆ M '' K := image_mono (hsat x hx)
+        exact insert_subset (closure_mono h1 (h0 x hx)) (h1.trans subset_closure)
+    rw [e]
+    exact hU.closure
 
 end IGBlueprint.PrintedIV.OneSidedTopo

@@ -23,15 +23,27 @@ def Landing (γ : Ray) (z : ℂ) : Prop :=
   BddAbove (life γ z) → (∃ w : ℝ, Tendsto (rpos γ z) (late (life γ z)) (𝓝 (w : ℂ))) ∨
     Tendsto (rpos γ z) (late (life γ z)) (Bornology.cobounded ℂ)
 
-theorem ray_cover {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz : z ∈ H) (hland : Landing γ z) (t : ℝ) {W0 : Set ℂ}
-    (hWo : IsOpen W0) (hWc : IsPreconnected W0) (hz0 : z0 ∈ W0)
-    (hdis : Disjoint W0 (rpos γ z '' (life γ z ∩ Iic t))) :
+/-- `ray_cover` with a time in `EReal`; `t = ⊤` is the whole line. A landing is asked only when `t` is after the
+whole life of the ray. -/
+theorem ray_cover_ereal {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz : z ∈ H) (t : EReal) (ht0 : t ≠ ⊥)
+    (hland : (∀ s ∈ life γ z, (s : EReal) < t) →
+      (∃ w : ℝ, Tendsto (rpos γ z) (late (life γ z)) (𝓝 (w : ℂ))) ∨
+        Tendsto (rpos γ z) (late (life γ z)) (Bornology.cobounded ℂ))
+    {W0 : Set ℂ} (hWo : IsOpen W0) (hWc : IsPreconnected W0) (hz0 : z0 ∈ W0)
+    (hdis : Disjoint W0 (rpos γ z '' (life γ z ∩ {s : ℝ | (s : EReal) ≤ t}))) :
     ∃ a a' : ℝ → ℝ, ∃ A : Set ℝ, Clock a a' A ∧ A ⊆ life γ z ∧ (∀ r, rpos γ z (a r) ≠ z0) ∧
-      ∃ S : Set ℝ, (∀ r ∈ S, a r ≤ t) ∧ (∀ r ∈ interior S, a r < t) ∧
+      ∃ S : Set ℝ, (∀ r ∈ S, (a r : EReal) ≤ t) ∧ (∀ r ∈ interior S, (a r : EReal) < t) ∧
         ArcCover (fun r => (rpos γ z (a r) - z0)⁻¹) S
-          ((fun w => (w - z0)⁻¹) '' (closure (rpos γ z '' (life γ z ∩ Iic t)) ∩ closure W0)) := by
+          ((fun w => (w - z0)⁻¹) ''
+            (closure (rpos γ z '' (life γ z ∩ {s : ℝ | (s : EReal) ≤ t})) ∩ closure W0)) := by
+  obtain ⟨t0, ht0⟩ : ∃ t0 : ℝ, (t0 : EReal) ≤ t := by
+    induction t with
+    | bot => exact absurd rfl ht0
+    | coe u => exact ⟨u, le_rfl⟩
+    | top => exact ⟨0, le_top⟩
+  have htl : ∀ {r : ℝ}, r ≤ t0 → (r : EReal) ≤ t := fun hr => (EReal.coe_le_coe_iff.2 hr).trans ht0
   set M : ℂ → ℂ := fun w => (w - z0)⁻¹ with hM
-  set R : Set ℂ := rpos γ z '' (life γ z ∩ Iic t) with hR
+  set R : Set ℂ := rpos γ z '' (life γ z ∩ {s : ℝ | (s : EReal) ≤ t}) with hR
   have Minj : Function.Injective M := fun u v e => sub_left_injective (inv_injective e)
   have Mc : ∀ w, w ≠ z0 → ContinuousAt M w := fun w hw =>
     (continuousAt_id.sub continuousAt_const).inv₀ (sub_ne_zero.2 hw)
@@ -41,8 +53,8 @@ theorem ray_cover {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz : z ∈ H) (hland 
   have hzR : z ∈ closure R := by
     refine mem_closure_of_tendsto h.atBot ?_
     obtain ⟨s, hs⟩ := life_nonempty (γ := γ) (z := z)
-    exact Filter.eventually_of_mem (Iic_mem_atBot (min s t)) fun r hr =>
-      mem_image_of_mem _ ⟨life_lower (le_trans hr (min_le_left _ _)) hs, (le_trans hr (min_le_right s t) : r ≤ t)⟩
+    exact Filter.eventually_of_mem (Iic_mem_atBot (min s t0)) fun r hr =>
+      mem_image_of_mem _ ⟨life_lower (le_trans hr (min_le_left _ _)) hs, htl (le_trans hr (min_le_right s t0))⟩
   have hzz0 : z ≠ z0 := fun e => hz0R (e ▸ hzR)
   set A : Set ℝ := {s | s ∈ life γ z ∧ ∀ r ≤ s, rpos γ z r ≠ z0} with hA
   have hAl : A ⊆ life γ z := fun s hs => hs.1
@@ -61,8 +73,8 @@ theorem ray_cover {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz : z ∈ H) (hland 
     rw [mem_ball, Real.dist_eq] at hu ⊢
     rw [abs_lt] at hu ⊢
     exact ⟨by linarith, by linarith [hu.2]⟩
-  have hRA : life γ z ∩ Iic t ⊆ A := fun s hs => ⟨hs.1, fun r hr e => by
-    exact hz0R (subset_closure ⟨r, ⟨life_lower hr hs.1, hr.trans hs.2⟩, e⟩)⟩
+  have hRA : life γ z ∩ {s : ℝ | (s : EReal) ≤ t} ⊆ A := fun s hs => ⟨hs.1, fun r hr e => by
+    exact hz0R (subset_closure ⟨r, ⟨life_lower hr hs.1, (EReal.coe_le_coe_iff.2 hr).trans hs.2⟩, e⟩)⟩
   have hAne : A.Nonempty := by
     obtain ⟨s, hs⟩ := life_nonempty (γ := γ) (z := z)
     obtain ⟨m, hm⟩ := eventually_atBot.1 (h.atBot.eventually_ne hzz0)
@@ -88,7 +100,7 @@ theorem ray_cover {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz : z ∈ H) (hland 
     have hρ : 0 < ‖z - z0‖ / 2 := half_pos (norm_pos_iff.2 (sub_ne_zero.2 hzz0))
     obtain ⟨m, hm⟩ := eventually_atBot.1 (h.atBot.eventually (ball_mem_nhds z hρ))
     obtain ⟨s1, hs1⟩ := eventually_atBot.1
-      ((clock_atBot hc hAlow).eventually (Iic_mem_atBot (min m t)))
+      ((clock_atBot hc hAlow).eventually (Iic_mem_atBot (min m t0)))
     obtain ⟨u, hu, v, hv, e, hne⟩ : ∃ u ∈ Iic s1, ∃ v ∈ Iic s1, x u = x v ∧ u ≠ v := by
       have := hn s1
       simp only [InjOn, not_forall] at this
@@ -99,9 +111,9 @@ theorem ray_cover {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz : z ∈ H) (hland 
       · exact ⟨u, v, h', hv, e⟩
       · exact ⟨v, u, h', hu, e.symm⟩
     set K : Set ℂ := rpos γ z '' Icc (a u) (a v) with hK
-    have hav : a v ≤ min m t := hs1 v hv
+    have hav : a v ≤ min m t0 := hs1 v hv
     have hKR : K ⊆ R := image_mono fun w hw =>
-      ⟨life_lower hw.2 (halife v), hw.2.trans (hav.trans (min_le_right _ _))⟩
+      ⟨life_lower hw.2 (halife v), htl (hw.2.trans (hav.trans (min_le_right _ _)))⟩
     have hKc : IsCompact K := isCompact_Icc.image_of_continuousOn
       (h.continuousOn.mono fun w hw => life_lower hw.2 (halife v))
     have hzK : z ∉ K := by
@@ -142,22 +154,29 @@ theorem ray_cover {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz : z ∈ H) (hland 
     refine (image_mono hS).trans ?_
     rw [image_image]
   refine ⟨a, a', A, hc, hAl, ha0, ?_⟩
-  by_cases ht : t ∈ life γ z
-  · have htA : t ∈ A := hRA ⟨ht, self_mem_Iic⟩
-    have hac : a (a' t) = t := hc.right htA
-    have hle : ∀ r ∈ Iic (a' t), a r ≤ t := fun r hr => (hc.mono.monotone hr).trans_eq hac
-    refine ⟨Iic (a' t), hle, fun r hr => ?_, ?_⟩
+  by_cases ht : ∃ t1 ∈ life γ z, (t1 : EReal) = t
+  · obtain ⟨t1, ht1, rfl⟩ := ht
+    have htA : t1 ∈ A := hRA ⟨ht1, le_refl (t1 : EReal)⟩
+    have hac : a (a' t1) = t1 := hc.right htA
+    have hle : ∀ r ∈ Iic (a' t1), a r ≤ t1 := fun r hr => (hc.mono.monotone hr).trans_eq hac
+    refine ⟨Iic (a' t1), fun r hr => EReal.coe_le_coe_iff.2 (hle r hr), fun r hr => ?_, ?_⟩
     · rw [interior_Iic] at hr
-      exact (hc.mono hr).trans_eq hac
-    refine (cover_upto hxc hloc h0 hc0 hstart (a' t)).mono subset_rfl (hsub.trans ?_)
+      exact EReal.coe_lt_coe_iff.2 ((hc.mono hr).trans_eq hac)
+    refine (cover_upto hxc hloc h0 hc0 hstart (a' t1)).mono subset_rfl (hsub.trans ?_)
     refine inter_subset_inter_left _ (hcl _ ?_)
     rintro _ ⟨s, hs, rfl⟩
     have hsA : s ∈ A := hRA hs
     refine ⟨a' s, hc.mono.le_iff_le.1 ?_, congrArg _ (hc.right hsA)⟩
     rw [hac, hc.right hsA]
-    exact hs.2
-  · have hlt : ∀ s ∈ life γ z, s < t := fun s hs => lt_of_not_ge fun hle => ht (life_lower hle hs)
-    have hfull : life γ z ∩ Iic t = life γ z := inter_eq_left.2 fun s hs => (hlt s hs).le
+    exact EReal.coe_le_coe_iff.1 hs.2
+  · have hlt : ∀ s ∈ life γ z, (s : EReal) < t := fun s hs => lt_of_not_ge fun hle => by
+      refine ht ?_
+      induction t with
+      | bot => exact absurd (le_bot_iff.1 ht0) (EReal.coe_ne_bot _)
+      | coe u => exact ⟨u, life_lower (EReal.coe_le_coe_iff.1 hle) hs, rfl⟩
+      | top => exact absurd (top_le_iff.1 hle) (EReal.coe_ne_top _)
+    have hfull : life γ z ∩ {s : ℝ | (s : EReal) ≤ t} = life γ z :=
+      inter_eq_left.2 fun s hs => (hlt s hs).le
     have hAfull : A = life γ z := hAl.antisymm fun s hs => hRA (by rw [hfull]; exact hs)
     refine ⟨univ, fun r _ => (hlt _ (halife r)).le, fun r _ => hlt _ (halife r), ?_⟩
     have hlate : Tendsto a atTop (late (life γ z)) := hAfull ▸ clock_late hc
@@ -169,7 +188,7 @@ theorem ray_cover {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz : z ∈ H) (hland 
     have tail : ∀ s1, InjOn (rpos γ z) (life γ z ∩ Ici (a s1)) → InjOn x (Ici s1) := fun s1 hi u hu v hv e =>
       hc.mono.injective (hi ⟨halife u, hc.mono.monotone hu⟩ ⟨halife v, hc.mono.monotone hv⟩ (Minj e))
     obtain ⟨c1, h1, hc1, hend⟩ : ∃ c1, Tendsto x atTop (𝓝 c1) ∧ c1 ∉ range x ∧ ∃ s1, InjOn x (Ici s1) := by
-      rcases hland ⟨t, fun s hs => (hlt s hs).le⟩ with ⟨w, hw⟩ | hw
+      rcases hland hlt with ⟨w, hw⟩ | hw
       · have hr : Tendsto (fun r => rpos γ z (a r)) atTop (𝓝 (w : ℂ)) := hw.comp hlate
         have hwz0 : (w : ℂ) ≠ z0 := fun e => by
           refine hz0R (e ▸ mem_closure_of_tendsto hr (Eventually.of_forall fun r => ?_))
@@ -204,5 +223,19 @@ theorem ray_cover {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz : z ∈ H) (hland 
     refine (cover_all hxc hloc h0 hc0 h1 hc1 hstart hend).mono subset_rfl (hsub.trans ?_)
     refine inter_subset_inter_left _ ((hcl univ hRx).trans ?_)
     rw [image_univ]
+
+theorem ray_cover {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz : z ∈ H) (hland : Landing γ z) (t : ℝ) {W0 : Set ℂ}
+    (hWo : IsOpen W0) (hWc : IsPreconnected W0) (hz0 : z0 ∈ W0)
+    (hdis : Disjoint W0 (rpos γ z '' (life γ z ∩ Iic t))) :
+    ∃ a a' : ℝ → ℝ, ∃ A : Set ℝ, Clock a a' A ∧ A ⊆ life γ z ∧ (∀ r, rpos γ z (a r) ≠ z0) ∧
+      ∃ S : Set ℝ, (∀ r ∈ S, a r ≤ t) ∧ (∀ r ∈ interior S, a r < t) ∧
+        ArcCover (fun r => (rpos γ z (a r) - z0)⁻¹) S
+          ((fun w => (w - z0)⁻¹) '' (closure (rpos γ z '' (life γ z ∩ Iic t)) ∩ closure W0)) := by
+  have e : {s : ℝ | (s : EReal) ≤ (t : EReal)} = Iic t := Set.ext fun s => EReal.coe_le_coe_iff
+  obtain ⟨a, a', A, h1, h2, h3, S, h4, h5, h6⟩ := ray_cover_ereal h hz (t : EReal) (EReal.coe_ne_bot _)
+    (fun hlt => hland ⟨t, fun s hs => (EReal.coe_lt_coe_iff.1 (hlt s hs)).le⟩) hWo hWc hz0 (by rwa [e])
+  rw [e] at h6
+  exact ⟨a, a', A, h1, h2, h3, S, fun r hr => EReal.coe_le_coe_iff.1 (h4 r hr),
+    fun r hr => EReal.coe_lt_coe_iff.1 (h5 r hr), h6⟩
 
 end IGBlueprint.PrintedIV.OneSidedLife

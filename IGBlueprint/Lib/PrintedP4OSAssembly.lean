@@ -184,17 +184,21 @@ lemma real_arcs {z0 : ℂ} (hz : 0 < z0.im) :
 
 /-! ### The paths of one ray -/
 
-/-- The closure of a stopped interior line, read in the coordinate at `z₀`, is a path. -/
+/-- The closure of an interior line, stopped or whole, read in the coordinate at `z₀`, is a path. -/
 lemma ray_path {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz0 : z0 ∈ H) (hz : z ≠ z0)
     (hland : (∃ w : ℝ, Tendsto (rpos γ z) (late (life γ z)) (𝓝 (w : ℂ))) ∨
-      Tendsto (rpos γ z) (late (life γ z)) (cobounded ℂ)) (t : ℝ)
-    (hne : ∀ s ∈ life γ z ∩ Iic t, rpos γ z s ≠ z0) :
+      Tendsto (rpos γ z) (late (life γ z)) (cobounded ℂ)) (t : EReal)
+    (htne : (life γ z ∩ {s : ℝ | (s : EReal) ≤ t}).Nonempty)
+    (hne : ∀ s ∈ life γ z ∩ {s : ℝ | (s : EReal) ≤ t}, rpos γ z s ≠ z0) :
     ∃ f : ℝ → ℂ, ContinuousOn f (Icc 0 1) ∧ f '' Icc 0 1 =
-      closure ((fun w => (w - z0)⁻¹) '' (rpos γ z '' (life γ z ∩ Iic t))) := by
+      closure ((fun w => (w - z0)⁻¹) '' (rpos γ z '' (life γ z ∩ {s : ℝ | (s : EReal) ≤ t}))) := by
   have hM : Tendsto (fun w => (w - z0)⁻¹) (𝓝 z) (𝓝 (z - z0)⁻¹) :=
     (tendsto_id.sub_const z0).inv₀ (sub_ne_zero.2 hz)
-  by_cases ht : t ∈ life γ z
-  · have hmem : ∀ s, min s t ∈ life γ z ∩ Iic t := fun s =>
+  by_cases ht : ∃ t1 ∈ life γ z, (t1 : EReal) = t
+  · obtain ⟨t, ht, rfl⟩ := ht
+    have e : {s : ℝ | (s : EReal) ≤ (t : EReal)} = Iic t := Set.ext fun s => EReal.coe_le_coe_iff
+    rw [e] at hne ⊢
+    have hmem : ∀ s, min s t ∈ life γ z ∩ Iic t := fun s =>
       ⟨life_lower (min_le_right s t) ht, min_le_right s t⟩
     set y : ℝ → ℂ := fun s => (rpos γ z (min s t) - z0)⁻¹ with hy
     have hyc : Continuous y :=
@@ -217,8 +221,13 @@ lemma ray_path {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz0 : z0 ∈ H) (hz : z 
         exact ⟨s, by simp only [hy, min_eq_left (show s ≤ t from hs.2)]⟩
     rw [← hr]
     exact pathImage hyc h0 h1
-  · have hsub : life γ z ∩ Iic t = life γ z :=
-      inter_eq_left.2 fun s hs => (lt_of_not_ge fun hts => ht (life_lower hts hs)).le
+  · have hsub : life γ z ∩ {s : ℝ | (s : EReal) ≤ t} = life γ z := by
+      refine inter_eq_left.2 fun s hs => show (s : EReal) ≤ t from le_of_not_ge fun hts => ht ?_
+      obtain ⟨u, -, hut⟩ := htne
+      induction t with
+      | bot => exact absurd (le_bot_iff.1 hut) (EReal.coe_ne_bot _)
+      | coe v => exact ⟨v, life_lower (EReal.coe_le_coe_iff.1 hts) hs, rfl⟩
+      | top => exact absurd (top_le_iff.1 hts) (EReal.coe_ne_top _)
     obtain ⟨a, a', ha⟩ := exists_clock h.isOpen life_nonempty life_lower
     set y : ℝ → ℂ := fun r => (rpos γ z (a r) - z0)⁻¹ with hy
     have hyc : Continuous y :=
@@ -239,7 +248,7 @@ lemma ray_path {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz0 : z0 ∈ H) (hz : z 
         refine tendsto_atTop_mono (fun r => norm_sub_norm_le (rpos γ z (a r)) z0) ?_
         exact tendsto_atTop_add_const_right _ (-‖z0‖) h2
     obtain ⟨q, h1⟩ := h1
-    have hr : range y = (fun w => (w - z0)⁻¹) '' (rpos γ z '' (life γ z ∩ Iic t)) := by
+    have hr : range y = (fun w => (w - z0)⁻¹) '' (rpos γ z '' (life γ z ∩ {s : ℝ | (s : EReal) ≤ t})) := by
       rw [image_image, hsub, ← ha.range, ← range_comp]
       rfl
     rw [← hr]
@@ -247,8 +256,11 @@ lemma ray_path {γ : Ray} {z z0 : ℂ} (h : Good γ z) (hz0 : z0 ∈ H) (hz : z 
 
 /-! ### The statement at one sample point -/
 
-theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y : Fin p → ℝ → ℂ) (T : Fin p → Set ℂ)
-    (x : Fin p → ℝ) (γ : Fin q → Ray) (z : Fin q → ℂ) (t : Fin q → ℝ) (Jp : Finset ℝ) (A : Fin q → Passage)
+/-- The statement at one sample point, with times in `EReal` (`⊤` is a whole line), at any union `K` of components
+of the traces and the real line which holds `a`, lies in one component of the complement of the rest and whose
+image in the coordinate at `z₀` has a connected closure. -/
+theorem core_gen {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y : Fin p → ℝ → ℂ) (T : Fin p → Set ℂ)
+    (x : Fin p → ℝ) (γ : Fin q → Ray) (z : Fin q → ℂ) (t : Fin q → EReal) (Jp : Finset ℝ) (A : Fin q → Passage)
     (B : Fin p → Passage) (hLc : ∀ i, IsClosed (L i)) (hLp : ∀ i, IsPreconnected (L i))
     (hLx : ∀ i, (x i : ℂ) ∈ L i) (hLd : ∀ i, ∀ y ∈ L i, y ≠ (x i : ℂ) → y ∈ closure (L i ∩ H))
     (hTL : ∀ i, T i ⊆ L i)
@@ -268,24 +280,27 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
     (hAI : ∀ j, (A j).I = life (γ j) (z j))
     (hApos : ∀ j, EqOn (A j).pos (rpos (γ j) (z j)) (life (γ j) (z j)))
     (hBI : ∀ i, (B i).I = Ioo 0 1) (hBpos : ∀ i, (B i).pos = Y i) :
-    let U := (⋃ i, L i) ∪ ⋃ j, closure ((A j).pos '' ((A j).I ∩ Iic (t j)))
+    let U := (⋃ i, L i) ∪ ⋃ j, closure ((A j).pos '' ((A j).I ∩ {s : ℝ | (s : EReal) ≤ t j}))
     z0 ∈ H \ U →
       let V := connectedComponentIn (H \ U) z0
-      ∀ a ∈ closure V ∩ (U ∪ range Complex.ofReal),
-        CollarOneSided A (fun j => (A j).I ∩ Iio (t j)) B (fun i => {r ∈ (B i).I | (B i).pos r ∈ T i}) U Jp V
-          (connectedComponentIn (connectedComponentIn (U ∪ range Complex.ofReal) a)ᶜ z0) := by
-  intro U hz0U V a ha D hD g hg
+      ∀ a ∈ closure V ∩ (U ∪ range Complex.ofReal), ∀ K : Set ℂ, a ∈ K → K ⊆ U ∪ range Complex.ofReal →
+        (∀ y ∈ K, connectedComponentIn (U ∪ range Complex.ofReal) y ⊆ K) →
+        K ⊆ connectedComponentIn ((U ∪ range Complex.ofReal) \ K)ᶜ a →
+        IsPreconnected (closure ((fun w => (w - z0)⁻¹) '' K)) →
+        CollarOneSided A (fun j => (A j).I ∩ {s : ℝ | (s : EReal) < t j}) B
+          (fun i => {r ∈ (B i).I | (B i).pos r ∈ T i}) U Jp V (connectedComponentIn Kᶜ z0) := by
+  intro U hz0U V a ha K haK hKF hKsat hKO hFcl D hD g hg
   have hz0i : 0 < z0.im := hz0H
   -- the pieces
-  set R : Fin q → Set ℂ := fun j => closure (rpos (γ j) (z j) '' (life (γ j) (z j) ∩ Iic (t j))) with hR
-  have hRA : ∀ j, closure ((A j).pos '' ((A j).I ∩ Iic (t j))) = R j := fun j => by
+  set R : Fin q → Set ℂ := fun j => closure (rpos (γ j) (z j) '' (life (γ j) (z j) ∩ {s : ℝ | (s : EReal) ≤ t j})) with hR
+  have hRA : ∀ j, closure ((A j).pos '' ((A j).I ∩ {s : ℝ | (s : EReal) ≤ t j})) = R j := fun j => by
     rw [hR, hAI j]
     exact congrArg closure (image_congr fun s hs => hApos j hs.1)
   have hU : U = (⋃ i, L i) ∪ ⋃ j, R j := by
     simp only [U, hRA]
-  let ι := Unit ⊕ Fin p ⊕ {j : Fin q // (life (γ j) (z j) ∩ Iic (t j)).Nonempty}
+  let ι := Unit ⊕ Fin p ⊕ {j : Fin q // (life (γ j) (z j) ∩ {s : ℝ | (s : EReal) ≤ t j}).Nonempty}
   let S : ι → Set ℂ := Sum.elim (fun _ => range Complex.ofReal) (Sum.elim L fun j => R j.1)
-  have hRe : ∀ j, ¬(life (γ j) (z j) ∩ Iic (t j)).Nonempty → R j = ∅ := fun j h => by
+  have hRe : ∀ j, ¬(life (γ j) (z j) ∩ {s : ℝ | (s : EReal) ≤ t j}).Nonempty → R j = ∅ := fun j h => by
     simp only [hR, not_nonempty_iff_eq_empty.1 h, image_empty, closure_empty]
   have hS : ⋃ i, S i = U ∪ range Complex.ofReal := by
     rw [hU]
@@ -297,7 +312,7 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
       · exact (subset_iUnion R j.1).trans (subset_union_right.trans subset_union_left)
     · refine union_subset (union_subset (iUnion_subset fun i => ?_) (iUnion_subset fun j => ?_)) ?_
       · exact subset_iUnion S (.inr (.inl i))
-      · by_cases h : (life (γ j) (z j) ∩ Iic (t j)).Nonempty
+      · by_cases h : (life (γ j) (z j) ∩ {s : ℝ | (s : EReal) ≤ t j}).Nonempty
         · exact subset_iUnion S (.inr (.inr ⟨j, h⟩))
         · rw [hRe j h]
           exact empty_subset _
@@ -313,25 +328,45 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
     · exact hLp i
     · refine (IsPreconnected.image ?_ _ ((hG j.1).continuousOn.mono inter_subset_left)).closure
       refine Set.OrdConnected.isPreconnected ⟨fun u hu v hv w hw => ?_⟩
-      exact ⟨life_lower hw.2 hv.1, hw.2.trans hv.2⟩
-  obtain ⟨J, hKe, hKc, hEc, hKE, hun⟩ := comp_pieces S hSc hSp a
-  rw [hS] at hKe hun
-  set K := connectedComponentIn (U ∪ range Complex.ofReal) a with hK
-  set E := ⋃ i ∈ Jᶜ, S i with hE
-  rw [← hKe] at hKc hKE hun
-  have haU : a ∈ U ∪ range Complex.ofReal := ha.2
-  have haK : a ∈ K := mem_connectedComponentIn haU
-  have hKp : IsPreconnected K := isPreconnected_connectedComponentIn
+      exact ⟨life_lower hw.2 hv.1, (EReal.coe_le_coe_iff.2 hw.2).trans hv.2⟩
+  have hSne : ∀ i, (S i).Nonempty := by
+    rintro (_ | i | j)
+    · exact range_nonempty _
+    · exact ⟨_, hLx i⟩
+    · obtain ⟨s, hs⟩ := j.2
+      exact ⟨_, subset_closure (mem_image_of_mem _ hs)⟩
+  obtain ⟨J, hJ⟩ : ∃ J : Set ι, J = {i | S i ⊆ K} := ⟨_, rfl⟩
+  have hsat : ∀ i, (S i ∩ K).Nonempty → i ∈ J := fun i ⟨y, hy, hyK⟩ => by
+    rw [hJ]
+    exact ((hSp i).subset_connectedComponentIn hy (hS ▸ subset_iUnion S i)).trans (hKsat y hyK)
   have hSK : ∀ i ∈ J, S i ⊆ K := fun i hi => by
-    rw [hKe]
-    exact subset_biUnion_of_mem (u := S) hi
+    rw [hJ] at hi
+    exact hi
+  have hKe : K = ⋃ i ∈ J, S i := by
+    refine Subset.antisymm (fun y hy => ?_) (iUnion₂_subset hSK)
+    have hyS := hKF hy
+    rw [← hS] at hyS
+    obtain ⟨i, hi⟩ := mem_iUnion.1 hyS
+    exact mem_biUnion (hsat i ⟨y, hi, hy⟩) hi
+  set E := ⋃ i ∈ Jᶜ, S i with hE
   have hSE : ∀ i ∉ J, S i ⊆ E := fun i hi => subset_biUnion_of_mem (u := S) (show i ∈ Jᶜ from hi)
+  have hEK : E = (U ∪ range Complex.ofReal) \ K := by
+    apply Subset.antisymm
+    · refine iUnion₂_subset fun i hi y hy => ⟨hS ▸ mem_iUnion.2 ⟨i, hy⟩, fun hyK => hi (hsat i ⟨y, hy, hyK⟩)⟩
+    · rintro y ⟨hyF, hyK⟩
+      rw [← hS] at hyF
+      obtain ⟨i, hi⟩ := mem_iUnion.1 hyF
+      exact hSE i (fun h => hyK (hSK i h hi)) hi
+  have hKc : IsClosed K := hKe ▸ (toFinite J).isClosed_biUnion fun i _ => hSc i
+  have hEc : IsClosed E := (toFinite Jᶜ).isClosed_biUnion fun i _ => hSc i
+  have hKE : Disjoint K E := hEK ▸ disjoint_sdiff_right
+  have hun : K ∪ E = U ∪ range Complex.ofReal := hEK ▸ union_sdiff_cancel hKF
   have hz0S : z0 ∉ U ∪ range Complex.ofReal := by
     rintro (h | ⟨y, hy⟩)
     · exact hz0U.2 h
     · rw [← hy] at hz0i
       simp at hz0i
-  have hz0K : z0 ∉ K := fun h => hz0S (connectedComponentIn_subset _ _ h)
+  have hz0K : z0 ∉ K := fun h => hz0S (hKF h)
   have hz0L : ∀ i, z0 ∉ L i := fun i h => hz0U.2 (Or.inl (mem_iUnion.2 ⟨i, h⟩))
   -- a piece which meets the real line is in `K` together with the line
   have hJreal : ∀ i, ∀ y : ℝ, (y : ℂ) ∈ S i → (i ∈ J ↔ (.inl () : ι) ∈ J) := by
@@ -385,7 +420,7 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
       (sub_ne_zero.2 fun h => hz0K (by have e : w = z0 := h; rw [← e]; exact hw))).continuousWithinAt
   have hMi : Function.Injective fun w : ℂ => (w - z0)⁻¹ := fun u v e => sub_left_injective (inv_injective e)
   have hFk : IsCompact F := hbdd.isCompact_closure
-  have hFc : IsConnected F := (IsConnected.image ⟨⟨a, haK⟩, hKp⟩ _ hMc).closure
+  have hFc : IsConnected F := ⟨(Set.Nonempty.image _ ⟨a, haK⟩).closure, hFcl⟩
   have hKn : K.Nontrivial := by
     obtain ⟨i, hiJ, hai⟩ : ∃ i ∈ J, a ∈ S i := by
       rw [hKe] at haK
@@ -400,7 +435,7 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
       have h2 : z j.1 ∈ S (.inr (.inr j)) := by
         refine mem_closure_of_tendsto (hG j.1).atBot ?_
         filter_upwards [Iic_mem_atBot s] with u hu
-        exact mem_image_of_mem _ ⟨life_lower (show u ≤ s from hu) hs.1, (show u ≤ s from hu).trans hs.2⟩
+        exact mem_image_of_mem _ ⟨life_lower (show u ≤ s from hu) hs.1, (EReal.coe_le_coe_iff.2 (show u ≤ s from hu)).trans hs.2⟩
       exact ⟨_, hSK _ hiJ h1, _, hSK _ hiJ h2, (hG j.1).ne hs.1⟩
   have hFn : F.Nontrivial := (hKn.image hMi).mono subset_closure
   -- the paths
@@ -450,14 +485,14 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
         rw [hβ.arc.read s hs, back_eq]
         exact hTL i (hβT _ hcs)
     · have hjS : S (.inr (.inr j)) ⊆ K := hSK _ hiJ
-      have hmem : ∀ s ∈ life (γ j.1) (z j.1) ∩ Iic (t j.1), rpos (γ j.1) (z j.1) s ∈ K :=
+      have hmem : ∀ s ∈ life (γ j.1) (z j.1) ∩ {s : ℝ | (s : EReal) ≤ t j.1}, rpos (γ j.1) (z j.1) s ∈ K :=
         fun s hs => hjS (subset_closure (mem_image_of_mem _ hs))
       have hzK : z j.1 ∈ K := by
         obtain ⟨s, hs⟩ := j.2
         refine hjS (mem_closure_of_tendsto (hG j.1).atBot ?_)
         filter_upwards [Iic_mem_atBot s] with u hu
-        exact mem_image_of_mem _ ⟨life_lower (show u ≤ s from hu) hs.1, (show u ≤ s from hu).trans hs.2⟩
-      obtain ⟨f, hf, he⟩ := ray_path (hG j.1) hz0H (fun h => hz0K (h ▸ hzK)) (hland j.1) (t j.1)
+        exact mem_image_of_mem _ ⟨life_lower (show u ≤ s from hu) hs.1, (EReal.coe_le_coe_iff.2 (show u ≤ s from hu)).trans hs.2⟩
+      obtain ⟨f, hf, he⟩ := ray_path (hG j.1) hz0H (fun h => hz0K (h ▸ hzK)) (hland j.1) (t j.1) j.2
         fun s hs h => hz0K (h ▸ hmem s hs)
       refine one _ f hf (he.trans (Subset.antisymm (closure_mono (image_mono subset_closure)) ?_))
       refine closure_minimal ?_ isClosed_closure
@@ -474,7 +509,7 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
   let LineArc : (ℝ → ℂ) → Prop := fun α => ∃ i c, LineData (Y i) z0 c α ∧ ∀ u ∈ Ioo 0 c, Y i u ∈ T i ∧ Y i u ∈ K
   let RayArc : (ℝ → ℂ) → Prop := fun α => ∃ j, ∃ a a' : ℝ → ℝ, ∃ C : Set ℝ, ∃ f : ℝ → ℝ,
     Clock a a' C ∧ C ⊆ life (γ j) (z j) ∧ (∀ r, rpos (γ j) (z j) (a r) ≠ z0) ∧
-    ArcOf α (fun r => (rpos (γ j) (z j) (a r) - z0)⁻¹) f ∧ ∀ s ∈ Ioo (0 : ℝ) 1, a (f s) < t j
+    ArcOf α (fun r => (rpos (γ j) (z j) (a r) - z0)⁻¹) f ∧ ∀ s ∈ Ioo (0 : ℝ) 1, (a (f s) : EReal) < t j
   let Src : (ℝ → ℂ) → Prop := fun α => Continuous α ∧ InjOn α (Icc 0 1) ∧
     (∀ s ∈ Ioo (0 : ℝ) 1, z0 + (α s)⁻¹ ∈ K) ∧ (RealArc z0 α ∨ LineArc α ∨ RayArc α)
   have hcover : ∀ i ∈ J, ∃ 𝒜 : Set (ℝ → ℂ), 𝒜.Finite ∧ (∀ α ∈ 𝒜, Src α) ∧
@@ -509,14 +544,18 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
         · rw [biUnion_singleton]
           exact hβL (mem_image_of_mem _ hw)
     · have hjS : S (.inr (.inr j)) ⊆ K := hSK _ hiJ
-      have hdis : Disjoint W (rpos (γ j.1) (z j.1) '' (life (γ j.1) (z j.1) ∩ Iic (t j.1))) :=
+      have hdis : Disjoint W (rpos (γ j.1) (z j.1) '' (life (γ j.1) (z j.1) ∩ {s : ℝ | (s : EReal) ≤ t j.1})) :=
         disjoint_left.2 fun w hw hw' => hWK w hw (hjS (subset_closure hw'))
+      have htb : t j.1 ≠ ⊥ := fun h => by
+        obtain ⟨s, -, hs⟩ := j.2
+        rw [h] at hs
+        exact EReal.coe_ne_bot _ (le_bot_iff.1 hs)
       obtain ⟨b, b', C, hC, hCl, hne, Sj, hSt, hSi, 𝒜, hf, h1, h2⟩ :=
-        ray_cover (hG j.1) (hzH j.1) (fun _ => hland j.1) (t j.1) hWo hWc hz0W hdis
+        ray_cover_ereal (hG j.1) (hzH j.1) (t j.1) htb (fun _ => hland j.1) hWo hWc hz0W hdis
       refine ⟨Prod.fst '' 𝒜, hf.image _, ?_, fun w hw hwW => ?_⟩
       · rintro _ ⟨m, hm, rfl⟩
         obtain ⟨c1, c2, -⟩ := h1 m hm
-        have hlt : ∀ s ∈ Ioo (0 : ℝ) 1, b (m.2 s) < t j.1 := fun s hs => hSi _ (c2 hs)
+        have hlt : ∀ s ∈ Ioo (0 : ℝ) 1, (b (m.2 s) : EReal) < t j.1 := fun s hs => hSi _ (c2 hs)
         refine ⟨c1.cont, c1.inj, fun s hs => ?_, Or.inr (Or.inr ⟨j.1, b, b', C, m.2, hC, hCl, hne, c1, hlt⟩)⟩
         rw [c1.read s hs, back_eq]
         exact hjS (subset_closure (mem_image_of_mem _ ⟨hCl (hC.mem _), (hlt s hs).le⟩))
@@ -638,7 +677,7 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
     · exact (hVsub hv).2 h1
     · exact lt_irrefl (0 : ℝ) (by simpa using (show (0 : ℝ) < ((y : ℂ)).im from (hVsub hv).1))
   have hz0V : z0 ∈ V := mem_connectedComponentIn hz0U
-  have hnear := near_comp hKc hEc hKE hKp hlow isPreconnected_connectedComponentIn hVE hz0V haK ha.1 hwK
+  have hnear := near_comp_of_subset hKc hEc hKE (a := a) (by rw [hEK]; exact hKO) hlow isPreconnected_connectedComponentIn hVE hz0V haK ha.1 hwK
   rw [hun] at hnear
   set V' := connectedComponentIn (U ∪ range Complex.ofReal)ᶜ z0 with hV'
   have hV'V : V' ⊆ V := by
@@ -762,12 +801,12 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
       have hiJ : (.inr (.inl i₂) : ι) ∈ J := (hJreal (.inr (.inl i₂)) y hi₂).2 hRJ
       refine hnot (L i₂) (hSK _ hiJ) (hLd i₂ _ hi₂ fun h => hyT (Or.inl ⟨i₂, (Complex.ofReal_inj.1 h).symm⟩))
     · obtain ⟨j₂, hj₂⟩ := mem_iUnion.1 hyU
-      have hne₂ : (life (γ j₂) (z j₂) ∩ Iic (t j₂)).Nonempty := by
+      have hne₂ : (life (γ j₂) (z j₂) ∩ {s : ℝ | (s : EReal) ≤ t j₂}).Nonempty := by
         by_contra h
         rw [hRe j₂ h] at hj₂
         exact hj₂
       have hiJ : (.inr (.inr ⟨j₂, hne₂⟩) : ι) ∈ J := (hJreal (.inr (.inr ⟨j₂, hne₂⟩)) y hj₂).2 hRJ
-      refine hnot (rpos (γ j₂) (z j₂) '' (life (γ j₂) (z j₂) ∩ Iic (t j₂)))
+      refine hnot (rpos (γ j₂) (z j₂) '' (life (γ j₂) (z j₂) ∩ {s : ℝ | (s : EReal) ≤ t j₂}))
         (subset_closure.trans (hSK _ hiJ)) (closure_mono ?_ hj₂)
       rintro _ ⟨s, hs, rfl⟩
       exact ⟨mem_image_of_mem _ hs, (hG j₂).mem_H hs.1⟩
@@ -795,6 +834,56 @@ theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y
     exact ⟨j, chart (A j) _ (fun s => b (f s)) (hC.cont.comp_continuousOn Ar.clock)
       (fun u hu v hv huv => hC.mono (Ar.mono hu hv huv)) hτ
       ⟨(hτ _ (hhv 0 h0I).1).1, hlt _ (hhv 0 h0I).1⟩⟩
+
+/-- The statement at one sample point for stopped lines, at the component of `a`. -/
+theorem core {p q : ℕ} (z0 : ℂ) (hz0H : z0 ∈ H) (L : Fin p → Set ℂ) (Y : Fin p → ℝ → ℂ) (T : Fin p → Set ℂ)
+    (x : Fin p → ℝ) (γ : Fin q → Ray) (z : Fin q → ℂ) (t : Fin q → ℝ) (Jp : Finset ℝ) (A : Fin q → Passage)
+    (B : Fin p → Passage) (hLc : ∀ i, IsClosed (L i)) (hLp : ∀ i, IsPreconnected (L i))
+    (hLx : ∀ i, (x i : ℂ) ∈ L i) (hLd : ∀ i, ∀ y ∈ L i, y ≠ (x i : ℂ) → y ∈ closure (L i ∩ H))
+    (hTL : ∀ i, T i ⊆ L i)
+    (hlines : ∀ i, z0 ∉ L i → (L i).Subsingleton ∨ ∃ c β, LineData (Y i) z0 c β ∧
+      (∀ u ∈ Ioo 0 c, Y i u ∈ T i) ∧ (fun w => (w - z0)⁻¹) '' L i ⊆ β '' Icc 0 1)
+    (hll : ∀ i j, ∀ (c c' : ℝ) (β β' : ℝ → ℂ), LineData (Y i) z0 c β → LineData (Y j) z0 c' β' →
+      (∀ u ∈ Ioo 0 c, Y i u ≠ z0) → Apart β β')
+    (hrl : ∀ j i (a : ℝ → ℝ), Continuous a → StrictMono a → (∀ r, a r ∈ life (γ j) (z j)) →
+      (∀ r, rpos (γ j) (z j) (a r) ≠ z0) → ∀ (α : ℝ → ℂ) (g : ℝ → ℝ),
+      ArcOf α (fun r => (rpos (γ j) (z j) (a r) - z0)⁻¹) g →
+      ∀ (c : ℝ) (β : ℝ → ℂ), LineData (Y i) z0 c β → Apart α β)
+    (hG : ∀ j, Good (γ j) (z j)) (hzH : ∀ j, z j ∈ H)
+    (hland : ∀ j, (∃ w : ℝ, Tendsto (rpos (γ j) (z j)) (late (life (γ j) (z j))) (𝓝 (w : ℂ))) ∨
+      Tendsto (rpos (γ j) (z j)) (late (life (γ j) (z j))) (cobounded ℂ))
+    (hpair : ∀ i j (a a' c c' : ℝ → ℝ) (A C : Set ℝ), Clock a a' A → Clock c c' C → A ⊆ life (γ i) (z i) →
+      C ⊆ life (γ j) (z j) → PairRule (rpos (γ i) (z i) ∘ a) (rpos (γ j) (z j) ∘ c))
+    (hAI : ∀ j, (A j).I = life (γ j) (z j))
+    (hApos : ∀ j, EqOn (A j).pos (rpos (γ j) (z j)) (life (γ j) (z j)))
+    (hBI : ∀ i, (B i).I = Ioo 0 1) (hBpos : ∀ i, (B i).pos = Y i) :
+    let U := (⋃ i, L i) ∪ ⋃ j, closure ((A j).pos '' ((A j).I ∩ Iic (t j)))
+    z0 ∈ H \ U →
+      let V := connectedComponentIn (H \ U) z0
+      ∀ a ∈ closure V ∩ (U ∪ range Complex.ofReal),
+        CollarOneSided A (fun j => (A j).I ∩ Iio (t j)) B (fun i => {r ∈ (B i).I | (B i).pos r ∈ T i}) U Jp V
+          (connectedComponentIn (connectedComponentIn (U ∪ range Complex.ofReal) a)ᶜ z0) := by
+  intro U hz0U V a ha
+  have e1 : ∀ u : ℝ, {s : ℝ | (s : EReal) ≤ (u : EReal)} = Iic u := fun u => Set.ext fun _ => EReal.coe_le_coe_iff
+  have e2 : ∀ u : ℝ, {s : ℝ | (s : EReal) < (u : EReal)} = Iio u := fun u => Set.ext fun _ => EReal.coe_lt_coe_iff
+  have hz0i : 0 < z0.im := hz0H
+  set F := U ∪ range Complex.ofReal with hF
+  have haK : a ∈ connectedComponentIn F a := mem_connectedComponentIn ha.2
+  have h := core_gen z0 hz0H L Y T x γ z (fun j => (t j : EReal)) Jp A B hLc hLp hLx hLd hTL hlines hll hrl hG
+    hzH hland hpair hAI hApos hBI hBpos
+  simp only [e1, e2] at h
+  refine h hz0U a ha _ haK (connectedComponentIn_subset _ _) (fun y hy => ?_) ?_ ?_
+  · rw [connectedComponentIn_eq hy]
+  · exact isPreconnected_connectedComponentIn.subset_connectedComponentIn haK fun v hv h' => h'.2 hv
+  · refine (isPreconnected_connectedComponentIn.image _ fun w hw => ?_).closure
+    refine ((continuousAt_id.sub continuousAt_const).inv₀ (sub_ne_zero.2 fun e => ?_)).continuousWithinAt
+    have hw0 : z0 ∈ F := by
+      have e' : w = z0 := e
+      exact e' ▸ connectedComponentIn_subset _ _ hw
+    rcases hw0 with h0 | ⟨y, hy⟩
+    · exact hz0U.2 h0
+    · rw [← hy] at hz0i
+      simp at hz0i
 
 /-! ### The statement almost surely -/
 
