@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N29_7FinWall
 import IGBlueprint.Lib.N77_4StubLift
 import IGBlueprint.Lib.N11_1FinFinA
 import IGBlueprint.Lib.N4_5
+import IGBlueprint.Lib.N78_MxlTrn
 
 /-!
 The local chart at the point where path `j` meets line `j`, on `Base`: the lens of the auxiliary, near the real point where
@@ -214,17 +215,23 @@ lemma gap_avoids {p p' : Passage} {A : Curve} (hp : p.lifts A) (hpos : p'.pos = 
     push_cast
     ring
 
-/-- The two passages of the lens of `j`. -/
-def lensA (e : Exp) (x : DirectedPair) (j : Bool) : Passage := if e.side j then liftA x else liftB x
-def lensC (e : Exp) (x : DirectedPair) (j : Bool) : Passage :=
-  if e.side j then liftB x else (liftA x).translate 1
+/-- The two passages of the lens of `j`, at the translate `k`. -/
+def lensA (e : Exp) (x : DirectedPair) (j : Bool) (k : ℤ) : Passage :=
+  if e.side j then (liftA x).translate k else (liftB x).translate k
+def lensC (e : Exp) (x : DirectedPair) (j : Bool) (k : ℤ) : Passage :=
+  if e.side j then (liftB x).translate k else (liftA x).translate (k + 1)
 
-lemma lens_avoids {x : DirectedPair} (hord : orderedLifts (liftA x) (liftB x) x) (e : Exp) (j : Bool) {z : ℂ}
-    (ha : z ∈ (lensA e x j).above) (hc : z ∈ (lensC e x j).below) (i : Bool) :
+lemma lens_avoids {x : DirectedPair} (hord : orderedLifts (liftA x) (liftB x) x) (e : Exp) (j : Bool) {k : ℤ} {z : ℂ}
+    (ha : z ∈ (lensA e x j k).above) (hc : z ∈ (lensC e x j k).below) (i : Bool) :
     pt (Complex.exp z) ∉ (pr x i).trace := by
-  obtain ⟨hp, hq, hall⟩ := hord
-  set p := liftA x with hpdef
-  set q := liftB x with hqdef
+  obtain ⟨hp, hq, hall⟩ := Lib.N78_Mxl.ordered_translate hord k
+  have hnext : (liftA x).translate (k + 1) = ((liftA x).translate k).translate 1 := by
+    rw [Lib.N78_Mxl.translate_translate, add_comm]
+  unfold lensA at ha
+  unfold lensC at hc
+  rw [hnext] at hc
+  set p := (liftA x).translate k with hpdef
+  set q := (liftB x).translate k with hqdef
   have h0 := hall 0
   have hm := hall (-1)
   have h1 := hall 1
@@ -266,8 +273,6 @@ lemma lens_avoids {x : DirectedPair} (hord : orderedLifts (liftA x) (liftB x) x)
     have h1 : w ∈ closure p.above := pq0.2.2.2 hw
     exact closure_mono qm.2.1 h1
   have hmq : (q.translate (-1)).lifts x.2 := lifts_translate hq (-1)
-  unfold lensA lensC at *
-  rw [← hpdef, ← hqdef] at ha hc
   cases hs : e.side j
   · simp only [hs, Bool.false_eq_true, if_false] at ha hc
     cases i
@@ -468,7 +473,7 @@ theorem arrival_wrong (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e
     (hlim : Tendsto (fun t => InverseOn f disc ((pr x j).run t)) (𝓝[<] (arrive e x γ j)) (𝓝 (pt (cis θ)))) :
     ¬ (if e.side false then E4Side.Up f (line e x γ j) θ else E4Side.Down f (line e x γ j) θ) := by
   intro hwrong
-  obtain ⟨hx1, hx2, hord, hside, -, -, hj⟩ := h
+  obtain ⟨hx1, hx2, hord, hside, -, -, hj, -⟩ := h
   have hjj := hj j
   have hji := hj (!j)
   obtain ⟨hlp, -, ⟨y, ⟨hys, -⟩, hfinish⟩, hsimple, hstart, -, -, hfin, hdisj, -, -, -, hzarc, -, -, hdarc, hsingle,
@@ -546,23 +551,23 @@ theorem arrival_wrong (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e
   rw [← ha] at hL2
   -- the lens and its two lifted lines
   have hprop : lensProp e x j l := Classical.epsilon_spec hlp
-  have hinc : l.incident (lensA e x j) (lensC e x j) := by
-    have h := hprop.1
+  obtain ⟨⟨k, h⟩, hprop'⟩ := hprop
+  have hinc : l.incident (lensA e x j k) (lensC e x j k) := by
     unfold lensA lensC
     cases hs : e.side j <;> simpa [hs] using h
   obtain ⟨hv, hcomp, hw⟩ := hinc
-  have hlogdom : e.logSeed j ∈ points l.dom := hprop.2.2
+  have hlogdom : e.logSeed j ∈ points l.dom := hprop'.2
   have hR : (e.side j ≠ j) ↔ e.side false = true := by
     cases j
     · simp
     · revert hside
       cases e.side false <;> cases e.side true <;> simp
-  set pj : Passage := if e.side false then lensA e x j else lensC e x j with hpj
-  set pk : Passage := if e.side false then lensC e x j else lensA e x j with hpk
+  set pj : Passage := if e.side false then lensA e x j k else lensC e x j k with hpj
+  set pk : Passage := if e.side false then lensC e x j k else lensA e x j k with hpk
   have hlifts : pj.lifts (pr x j) ∧ pk.lifts (pr x (!j)) := by
-    have h1 := hord.1
-    have h2 := hord.2.1
-    have h3 : ((liftA x).translate 1).lifts x.1 := lifts_translate h1 1
+    have h1 := lifts_translate hord.1 k
+    have h2 := lifts_translate hord.2.1 k
+    have h3 := lifts_translate hord.1 (k + 1)
     rw [hpj, hpk]
     unfold lensA lensC
     cases j
@@ -580,7 +585,7 @@ theorem arrival_wrong (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e
           exact Bool.eq_false_iff.2 (Ne.symm hside)
         simp only [hs', if_true, if_false, Bool.false_eq_true]
         exact ⟨h2, h3⟩
-  have hliftA : (lensA e x j).line ∧ (lensC e x j).line := by
+  have hliftA : (lensA e x j k).line ∧ (lensC e x j k).line := by
     have h1 := hlifts.1.1
     have h2 := hlifts.2.1
     rw [hpj] at h1
@@ -590,7 +595,7 @@ theorem arrival_wrong (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e
       exact ⟨h2, h1⟩
     · simp only [hs, if_true] at h1 h2
       exact ⟨h1, h2⟩
-  have hAC : ∃ A C : Curve, (lensA e x j).lifts A ∧ (lensC e x j).lifts C ∧
+  have hAC : ∃ A C : Curve, (lensA e x j k).lifts A ∧ (lensC e x j k).lifts C ∧
       (A = pr x j ∧ C = pr x (!j) ∨ A = pr x (!j) ∧ C = pr x j) := by
     have h1 := hlifts.1
     have h2 := hlifts.2
@@ -604,7 +609,7 @@ theorem arrival_wrong (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e
   obtain ⟨A, C, hA, hC, hcases⟩ := hAC
   obtain ⟨hL, τ, σw, hW⟩ := exists_walls (Lib.N29_5.properLine_of_line hliftA.1)
     (Lib.N29_5.properLine_of_line hliftA.2) hv hw
-  have hDsub : points l.dom ⊆ (lensA e x j).gapRegion (lensC e x j) := by
+  have hDsub : points l.dom ⊆ (lensA e x j k).gapRegion (lensC e x j k) := by
     obtain ⟨w, -, he⟩ := hcomp
     rw [he]
     exact connectedComponentIn_subset _ _

@@ -81,7 +81,7 @@ theorem reads_of_seen {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ) {j
   obtain ⟨σ, s1, s2, s3⟩ := hs
   obtain ⟨κ, k1, k2, k3⟩ := lift_time hl
   have hb := hB
-  obtain ⟨p1, p2, -, -, -, -, hc⟩ := hb
+  obtain ⟨p1, p2, -, -, -, -, hc, -⟩ := hb
   obtain ⟨-, -, -, -, -, -, -, hfin, -, -, -, hU, ⟨t', ht', hte⟩, -⟩ := hc j
   obtain ⟨a1, a2⟩ := N17_2Step.firstTime_spec hfin
   have hend : (pr x j).run 1 = pole := by cases j; exacts [p1.2.1, p2.2.1]

@@ -2,6 +2,7 @@ import IGBlueprint.Lib.N78_SlnFinExi
 import IGBlueprint.Lib.N77_5Tips
 import IGBlueprint.Lib.N78_TrlFinLft
 import IGBlueprint.Lib.N78_1FinWrd
+import IGBlueprint.Lib.N78_MxlTrn
 
 /-!
 # 78.1, `AuxReads`: the chart of the lens of an auxiliary
@@ -74,16 +75,12 @@ theorem lensOk (ha : a.line) (hc : c.line) (hl : l.incident a c) (hi : InjOn Com
 theorem lens_ok {e : Exp} {x : DirectedPair} (ho : orderedLifts (liftA x) (liftB x) x) {j : Bool} (hl : ∃ l, lensProp e x j l) :
     LensOk (lensOf e x j) := by
   have h : lensProp e x j (lensOf e x j) := Classical.epsilon_spec hl
-  have h0 := ho.2.2 0
-  have ha := ho.1.1
-  have hb := ho.2.1.1
-  simp only [zero_add, N77_5Tips.translate_zero] at h0
-  obtain ⟨⟨o1, o2, -⟩, ⟨o3, o4, -⟩, -, -, hp⟩ := h0
-  have ha1 : ((liftA x).translate 1).line := by
-    have := N77_5Tips.translate_line (N77_5Tips.properLine_of_line ha) 1
-    exact ⟨ha.1, this.cont, this.inj, this.bot, this.top⟩
+  obtain ⟨k, h1⟩ := h.1
+  obtain ⟨⟨o1, o2, -⟩, ⟨o3, o4, -⟩, -, -, hp⟩ := ho.2.2 k
+  have ha := (N78_Mxl.lifts_translate ho.1 k).1
+  have hb := (N78_Mxl.lifts_translate ho.2.1 k).1
+  have ha1 := (N78_Mxl.lifts_translate ho.1 (k + 1)).1
   have hinj := hp.2.2.2.1.injOn
-  have h1 := h.1
   split_ifs at h1 with hs
   · refine lensOk ha hb h1 ?_
     refine hinj.mono ?_

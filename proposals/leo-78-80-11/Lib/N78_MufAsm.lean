@@ -34,7 +34,7 @@ def ln (n : ℕ) : ℕ := (Nat.unpair n).2
 def first (H : ℕ → Set (DirectedPair × (Ray × Ray))) (n : ℕ) : Set (DirectedPair × (Ray × Ray)) := H n \ ⋃ i ∈ Iio n, H i
 
 theorem steps_free (hcov : CoverStep) (htw : TwinStep) (hlaw : LawStep) (hkm : KeptMeas) (hhm : HitMeas) : FreePieces := by
-  intro p P hp hP u hu δ hm hf ht J hJ e S D htr j hU hH
+  intro p P hp hP u hu δ hm hf ht J hJ e S D htr j hH
   subst J
   have hC : StandardBorelSpace Curve := N56_3Fin.borel_curve
   have hCut : StandardBorelSpace AnnularCut := Root802.cut_standard
@@ -210,17 +210,12 @@ theorem steps_free (hcov : CoverStep) (htw : TwinStep) (hlaw : LawStep) (hkm : K
     cases n with
     | zero =>
       have h1 := hσω hheld
-      have h2 : ∀ᵐ ω ∂S.μ, ω ∈ Su → j = true → (S.trial δ u D ω).data.outer.region ⊆ pt '' Metric.ball 0 1 := by
-        by_cases hj : j = true
-        · exact (hσω (hU hj)).mono fun ω h a _ => h a
-        · exact Eventually.of_forall fun ω _ a => absurd a hj
       have h3 := hPω (hcov p P hp hP u hu δ ht e D j)
-      filter_upwards [ae_restrict_mem₀ (hEm 0), ae_restrict_of_ae h1, ae_restrict_of_ae h2, ae_restrict_of_ae h3] with ω a1 a2 a3 a4
+      filter_upwards [ae_restrict_mem₀ (hEm 0), ae_restrict_of_ae h1, ae_restrict_of_ae h3] with ω a1 a2 a4
       have hs : Succeeds e δ u D (S.X ω) (S.Γ ω) := a1.1
       obtain ⟨-, -, -, -, D₀, hD₀, hD₁⟩ := a2 hs
-      have ho : (S.trial δ u D ω).data.outer = obs e δ (S.X ω) (S.Γ ω) := (suc_facts hs _).1
       have hW0 : wOf e δ u D j (S.X ω) (S.Γ ω) = W ω := (hWq ω).symm
-      rcases a4 (S.Γ ω) hs (fun hj => ho ▸ a3 hs hj) (by rw [hW0]; exact ⟨D₀, hD₀, hD₁⟩) with h | ⟨k, m, h⟩
+      rcases a4 (S.Γ ω) hs (by rw [hW0]; exact ⟨D₀, hD₀, hD₁⟩) with h | ⟨k, m, h⟩
       · rw [hW0] at h
         have hcr := (suc_facts hs (S.U ω)).2.2.2.2.2.2.1.1.1
         have hdir : IsProbabilityMeasure (Measure.dirac (C ω)) := Measure.dirac.isProbabilityMeasure
@@ -242,13 +237,13 @@ theorem steps_free (hcov : CoverStep) (htw : TwinStep) (hlaw : LawStep) (hkm : K
       filter_upwards [ae_restrict_mem₀ (hEm (n + 1)), ae_restrict_of_ae h1, ae_restrict_of_ae h2, ae_restrict_of_ae h3, ae_restrict_of_ae (hσω hheld)]
         with ω a1 a2 a3 a4 a5
       have hh : Hit e δ u D j (lv n) (ln n) (S.X ω) (S.Γ ω) := a1.1
-      obtain ⟨hs, hk, hb, hmi, D₀, hD₀, hD₁, hD₂⟩ := hh
-      obtain ⟨f1, f2, f3, f4, f5, f6, f7, -⟩ := suc_facts hs 0
+      obtain ⟨hs, hk, hmi, D₀, hD₀, hD₁, hD₂⟩ := hh
+      obtain ⟨-, f2, f3, f4, f5, f6, f7, -⟩ := suc_facts hs 0
       rw [hk] at f2 f3
       have a6 : CutHeld p j (wq (XG ω)) := hWq ω ▸ a5 (hEqS (n + 1) a1)
       show Pieces p (W ω) (!j) ((redraw P j (u - (lv n : ℝ)) (ln n) (kept j (u - (lv n : ℝ)) (ln n) (S.X ω))).map fun y => c (W ω, y))
       rw [hWq ω]
-      refine a2 n _ (trialMap e δ u D (S.X ω) (S.Γ ω) 0).crossing f2 f3 f4 f5 f6 f7 a6 (fun hj => f1.symm ▸ hb hj) hmi D₀ hD₀ hD₁ hD₂ _ (hcm.comp measurable_prodMk_left) ?_
+      refine a2 n _ (trialMap e δ u D (S.X ω) (S.Γ ω) 0).crossing f2 f3 f4 f5 f6 f7 a6 hmi D₀ hD₀ hD₁ hD₂ _ (hcm.comp measurable_prodMk_left) ?_
       refine a4.mono fun y hy => ?_
       obtain ⟨b1, b2, -⟩ := twin n _ a3 y hy.2 hy.1.symm (S.Γ ω) a1
       have hsy : Succeeds e δ u D y (S.Γ ω) := b1.1.1

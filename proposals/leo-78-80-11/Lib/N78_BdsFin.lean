@@ -142,7 +142,7 @@ theorem reads_at (h : Fine e m) (hoff : ∀ j, Disjoint ((Datum.lineOf m j).run 
 /-- The line of a pair on `Base` is the auxiliary and the tail of the path. -/
 theorem line_trace {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ) (j : Bool) :
     (line e x γ j).trace = (aux e x γ j).trace ∪ ((pr x j).part (arrive e x γ j) 1).trace := by
-  obtain ⟨-, -, -, -, -, -, hj⟩ := hB
+  obtain ⟨-, -, -, -, -, -, hj, -⟩ := hB
   obtain ⟨-, -, -, -, -, -, -, hfin, -⟩ := hj j
   refine N42_1JoinGeometry.trace_join ?_
   rw [N1_1J.part_start]
@@ -166,7 +166,7 @@ theorem side_reads {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ)
     · exact (h1 j y ⟨q, hf⟩).1
     · exact (h2 j y ⟨q, hf⟩).1
   have hb := hB
-  obtain ⟨-, -, -, -, -, -, hc⟩ := hb
+  obtain ⟨-, -, -, -, -, -, hc, -⟩ := hb
   have hoff : ∀ i, Disjoint ((Datum.lineOf (two e x γ) i).run '' e.arc i) (Datum.lineOf (two e x γ) (!i)).trace := fun i => by
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h3, -⟩ := hc i
     rw [hl, hl]; exact h3

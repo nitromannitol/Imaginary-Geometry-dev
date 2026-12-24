@@ -168,6 +168,12 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **11.4: the labels in your last words** (`46e1f9c6`): `N11_4Lrw.roomScheme : RoomScheme`, at `.redraw` and `.free`, without hypotheses. With it `n11_4_ofGates` needs `FirstGatesF .redraw` only | `N11_4LrwTop` |
 | 11.4: the path of the middle chord is simple wherever we build `MidChord.OK` | `N11_4Tsp`, `N11_4TspRed` |
 | 11.4: the words with the clause `near` (`NearCompleted`, `NearSetup`, the six steps), and the first gates and the node from them | `N11_4TgbTxt`, `N11_4TgbNod` |
+| 78.1: the law of the moving path, `cx_flow`, with no open hypothesis (`N78_Mym.cxFlow`) | `N78_MymFlo` |
+| 78.1, the pair: the steps of the boundary values over `HeldTurn` with its third case (`coverStep`, `heldSide'`, `moveSide'`) | `N78_MykTop`, `N78_MyfEnd`, `N78_MyhEnd` |
+| 78.1, `cx_mass`: the witness with merged lines (`WitnessM`, `WorldStepM`, `ReadStepM` and its parts) and the join; `vanishStep`, one of the two last steps of `ChordStepB`; `headStep`, one of the parts of `ReadStep` | `N78_MyvTxt`, `N78_MyvAsm`, `N78_Myr`, `N78_MywTop` |
+| 78.1, `cross_exists`: `heldFree`; `cx_same` from the corrected `chamber_path` (`ChamberPathB`) and from `CxModelStep`, both open | `N78_MylHfr`, `N78_MylSam` |
+| 11.4, the gate statement with the clause `first` from its compactness step (`trimGateFirst_of_hull`) | `N11_4TgoAsm` |
+| 11.4, the order step: the order in the common lane (`laneOrder`), the regions in the window (`laneAgree`) | `N11_4TgkTop`, `N11_4Tgl` |
 
 Not changed: `F.small.beyond (alt k) (fun _ => 0) δ c` (the fronts), and every `room` of an arrival. `N11_1W`, `N11_3W`, `N11_3WR` are theorems now, so the hypotheses can be dropped.
 

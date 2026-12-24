@@ -3,6 +3,7 @@ import IGBlueprint.Lib.N77_5Tips
 import IGBlueprint.Lib.N53_2FinExp
 import IGBlueprint.Lib.N78_TrlFinLft
 import IGBlueprint.Lib.N78_1FinWrd
+import IGBlueprint.Lib.N78_MxlTrn
 import IGBlueprint.Lib.N9_3_RemoveZero
 
 /-!
@@ -75,16 +76,12 @@ theorem lens_facts (ha : a.line) (hc : c.line) (hl : l.incident a c) (hi : InjOn
 theorem lens_ok {e : Exp} {x : DirectedPair} (ho : orderedLifts (liftA x) (liftB x) x) {j : Bool} (hl : ∃ l, lensProp e x j l) :
     InjOn (lensOf e x j).project H ∧ ContinuousOn (atInfinity (lensOf e x j).project) (closure half \ {pt 0, pole}) := by
   have h : lensProp e x j (lensOf e x j) := Classical.epsilon_spec hl
-  have h0 := ho.2.2 0
-  have ha := ho.1.1
-  have hb := ho.2.1.1
-  simp only [zero_add, N77_5Tips.translate_zero] at h0
-  obtain ⟨⟨-, o2, -⟩, ⟨o3, -, -⟩, -, -, hp⟩ := h0
-  have ha1 : ((liftA x).translate 1).line := by
-    have := N77_5Tips.translate_line (N77_5Tips.properLine_of_line ha) 1
-    exact ⟨ha.1, this.cont, this.inj, this.bot, this.top⟩
-  have hinj : InjOn Complex.exp ((liftA x).above ∩ ((liftA x).translate 1).below) := hp.2.2.2.1.injOn
-  have h1 := h.1
+  obtain ⟨k, h1⟩ := h.1
+  obtain ⟨⟨-, o2, -⟩, ⟨o3, -, -⟩, -, -, hp⟩ := ho.2.2 k
+  have ha := (N78_Mxl.lifts_translate ho.1 k).1
+  have hb := (N78_Mxl.lifts_translate ho.2.1 k).1
+  have ha1 := (N78_Mxl.lifts_translate ho.1 (k + 1)).1
+  have hinj : InjOn Complex.exp (((liftA x).translate k).above ∩ ((liftA x).translate (k + 1)).below) := hp.2.2.2.1.injOn
   split_ifs at h1 with hs
   · exact lens_facts ha hb h1 (hinj.mono (inter_subset_inter_right _ o3))
   · exact lens_facts hb ha1 h1 (hinj.mono (inter_subset_inter_left _ o2))

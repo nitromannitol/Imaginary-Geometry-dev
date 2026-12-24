@@ -36,7 +36,7 @@ theorem near_tail {e : Exp} {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x 
       ∀ s ∈ Ioo (y - r) (y + r), ∃ i, Datum.edge e (two e x γ) s ∈ (pr x i).trace := by
   have hF : N78_Dec.Fine e (two e x γ) := N78_Dec.fine_of_base (q := (x, γ)) hB
   have hb := hB
-  obtain ⟨-, -, -, -, -, -, hc⟩ := hb
+  obtain ⟨-, -, -, -, -, -, hc, -⟩ := hb
   have harr : ∀ i, arrive e x γ i ∈ Icc (0 : ℝ) 1 ∧ (pr x i).run (arrive e x γ i) = (aux e x γ i).finish := fun i => by
     obtain ⟨-, -, -, -, -, -, -, hfin, -⟩ := hc i
     exact N17_2Step.firstTime_spec hfin
@@ -125,7 +125,7 @@ theorem tailReads : TailReads := by
   have hF : N78_Dec.Fine e (two e x γ) := N78_Dec.fine_of_base (q := (x, γ)) hB
   obtain ⟨hyl, r, hr, hr1, hoff, hon⟩ := near_tail hB hy
   have hb := hB
-  obtain ⟨p1, p2, hO, -, -, -, hc⟩ := hb
+  obtain ⟨p1, p2, hO, -, -, -, hc, -⟩ := hb
   set D := H ∩ ball (y : ℂ) r with hD
   have hz0 : ∀ i, pt 0 ∈ (pr x i).trace := by
     rintro (_ | _)

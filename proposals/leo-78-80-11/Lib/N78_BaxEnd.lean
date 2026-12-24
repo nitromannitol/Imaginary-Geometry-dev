@@ -114,7 +114,7 @@ theorem aux_good {e : Exp} {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x �
     (hy : Datum.edge e (two e x γ) y ∈ (aux e x γ j).trace \ {(aux e x γ j).finish}) : Good e (two e x γ) y := by
   have hF : N78_Dec.Fine e (two e x γ) := fine_of_base (q := (x, γ)) hB
   have hB' := hB
-  obtain ⟨-, -, ho, -, hdis, -, hj⟩ := hB'
+  obtain ⟨-, -, ho, -, hdis, -, hj, -⟩ := hB'
   have hlt := fun j => line_trace hB j
   have hdis' : Disjoint (aux e x γ j).trace (aux e x γ (!j)).trace := by cases j; exacts [hdis, hdis.symm]
   have htail : ∀ i, ((pr x i).part (arrive e x γ i) 1).trace ⊆ x.1.trace ∪ x.2.trace := fun i => by

@@ -4,15 +4,15 @@ import IGBlueprint.Lib.CurveMeasCore
 import IGBlueprint.Lib.N72_3FinKnd
 
 /-!
-# Node 78.1: the corrected `cx_flow`, and the assembly of `cross_exists` above it
+# Node 78.1: `cx_flow` from the open steps, and the assembly of `cross_exists` above it
 
-`CxFlow` is the text of the other group (commit 2ba2c0b715ef, `CxFlow.lean`) with ONE more hypothesis `hU`, used for `j = true` only: the region of the
-observation lies in the unit disk. Without it the text is false for `j = true`.
+`CxFlow` is the text of the other group (commit 2ba2c0b715ef, `CxFlow.lean`), all arguments bound. It is true for `j = true` only with the words `lensProp` in which
+some translate of the two lines holds the seed.
 
-* `cxFlow_of_steps`: the corrected `cx_flow` from the open steps `GlueStep`, `ChordStep` (`N78_MokGlu`) and `CoverStep`, `TwinStep`, `LawStep`,
+* `cxFlow_of_steps`: `cx_flow` from the open steps `GlueStep`, `ChordStep` (`N78_MokGlu`) and `CoverStep`, `TwinStep`, `LawStep`,
   `KeptMeas`, `HitMeas` (`N78_MufTxt`).
 * `cross_of_flow`: the proof of `cross_exists_of_parts` (`CxRoot.lean` of the same commit, by w1, unchanged from the line `unfold CxHeldOK` on), for one
-  source and one `j`, from the conclusions of `cx_held`, `cx_term`, `cx_split`, `cx_rest` and the corrected `cx_flow`.
+  source and one `j`, from the conclusions of `cx_held`, `cx_term`, `cx_split`, `cx_rest` and `cx_flow`.
 -/
 
 set_option autoImplicit false
@@ -26,11 +26,10 @@ open IGBlueprint IGBlueprint.AnnularCut IGBlueprint.Lib IGBlueprint.E3
 
 attribute [-instance] IGBlueprint.curveTopology
 
-/-- **The corrected text of `cx_flow`.** -/
+/-- **The text of `cx_flow`.** -/
 def CxFlow : Prop := ∀ (p : PairParameters) (P : Measure DirectedPair), p.good → OrderedResampling p P → ∀ u : ℝ, SingleTips P u → ∀ δ : Decor,
   (∀ e, Measurable (δ e)) → Measurable δ.field → TrueData p P δ → ∀ J : Measure DirectedPair, J = P → ∀ (e : Exp) (S : Source p J e) (D : ℝ),
     AEMeasurable (S.trial δ u D) S.μ → ∀ j : Bool,
-      (j = true → ∀ᵐ x ∂onSuccess (S.R δ u D), x.data.outer.region ⊆ pt '' Metric.ball 0 1) →
       CxHeldOK p j (onSuccess (S.R δ u D)) → CxTermOK p j (onSuccess (S.R δ u D)) → CxSplitOK p j (onSuccess (S.R δ u D)) →
     let σ := onSuccess (S.R δ u D)
     let ρs := σ.map (cxW j)
@@ -38,11 +37,11 @@ def CxFlow : Prop := ∀ (p : PairParameters) (P : Measure DirectedPair), p.good
       IsProbabilityMeasure (cxDraw p j σ w) ∧ FlowPart w.1 p w.2 (!j) (cxDraw p j σ w)
 
 theorem cxFlow_of_free (hJ : N78_Mok.JoinStep) (hF : FreePieces) : CxFlow := by
-  intro p P hp hP u hu δ hm hf ht J hJP e S D htr j hU hH hT hS
-  obtain ⟨K, hK, hL⟩ := hF p P hp hP u hu δ hm hf ht J hJP e S D htr j hU hH
+  intro p P hp hP u hu δ hm hf ht J hJP e S D htr j hH hT hS
+  obtain ⟨K, hK, hL⟩ := hF p P hp hP u hu δ hm hf ht J hJP e S D htr j hH
   exact draw_of_pieces hp hJ hH hT hS hK hL
 
-/-- **The corrected `cx_flow` from the open steps.** -/
+/-- **`cx_flow` from the open steps.** -/
 theorem cxFlow_of_steps (hG : N78_Mok.GlueStep) (hC : N78_Mok.ChordStep) (hcov : CoverStep) (htw : TwinStep) (hlaw : LawStep) (hkm : KeptMeas)
     (hhm : HitMeas) : CxFlow := cxFlow_of_free (N78_Mok.joinStep_of hG hC) (steps_free hcov htw hlaw hkm hhm)
 
@@ -52,11 +51,10 @@ namespace IGBlueprint.E3
 open IGBlueprint IGBlueprint.AnnularCut IGBlueprint.Lib IGBlueprint.Piece
 attribute [-instance] IGBlueprint.curveTopology
 
-/-- **The assembly of `cross_exists` with the corrected `cx_flow`**, for one source and one `j`. -/
+/-- **The assembly of `cross_exists` from `cx_flow`**, for one source and one `j`. -/
 theorem cross_of_flow (hflow : N78_Muf.CxFlow) (p : PairParameters) (P : Measure DirectedPair) (hp : p.good) (hP : OrderedResampling p P) (u : ℝ)
     (hu : SingleTips P u) (δ : Decor) (hm : ∀ e, Measurable (δ e)) (hf : Measurable δ.field) (ht : TrueData p P δ)
     (J : Measure DirectedPair) (hJ : J = P) (e : Exp) (S : Source p J e) (D : ℝ) (htr : AEMeasurable (S.trial δ u D) S.μ) (j : Bool)
-    (hU : j = true → ∀ᵐ x ∂onSuccess (S.R δ u D), x.data.outer.region ⊆ pt '' Metric.ball 0 1)
     (h3 : CxHeldOK p j (onSuccess (S.R δ u D))) (h1 : CxTermOK p j (onSuccess (S.R δ u D))) (h2 : CxSplitOK p j (onSuccess (S.R δ u D)))
     (h5 : ∫⁻ w, ((cxTerm p j w).2 (cxLands j w))⁻¹ ∂(onSuccess (S.R δ u D)).map (cxW j) ≠ ⊤ ∧
       ∀ (A : Set (AnnularCut × Curve)) (B1 B2 : Set Curve), MeasurableSet A → MeasurableSet B1 → MeasurableSet B2 →
@@ -69,7 +67,7 @@ theorem cross_of_flow (hflow : N78_Muf.CxFlow) (p : PairParameters) (P : Measure
         (S.R δ u D) {x | ((x.data, pr x.crossing j) ∈ A ∧ pr x.crossing (!j) ∈ B) ∧ x.test = true} =
           ∫⁻ w in A, κ w (B ∩ {B : Curve | B.finish ∈ w.1.receive (!j)}) ∂ρ0) ∧
       ∀ᵐ w ∂ρ0, CutHeld p j w ∧ FlowPart w.1 p w.2 (!j) (κ w) := by
-  have h4 := hflow p P hp hP u hu δ hm hf ht J hJ e S D htr j hU h3 h1 h2
+  have h4 := hflow p P hp hP u hu δ hm hf ht J hJ e S D htr j h3 h1 h2
   dsimp only at h4
   unfold CxHeldOK at h3
   unfold CxTermOK at h1

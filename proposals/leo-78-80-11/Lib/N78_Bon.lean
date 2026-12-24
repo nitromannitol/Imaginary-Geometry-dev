@@ -120,7 +120,7 @@ theorem part_trace {c : Curve} {σ : ℝ} (h0 : 0 ≤ σ) (h1 : σ ≤ 1) : (c.p
 theorem once_of {e : Exp} {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ)
     (hA : ∀ j, DnF {(aux e x γ j).finish} (aux e x γ j).run) : Once (two e x γ) := by
   have hl : ∀ j, Datum.lineOf (two e x γ) j = line e x γ j := by rintro (_ | _) <;> rfl
-  obtain ⟨hp1, hp2, ho, -, hd, -, hj⟩ := hB
+  obtain ⟨hp1, hp2, ho, -, hd, -, hj, -⟩ := hB
   have hdj : ∀ j, Disjoint (aux e x γ j).trace (aux e x γ (!j)).trace := by
     rintro (_ | _)
     · exact hd
@@ -228,11 +228,11 @@ theorem timesOnce : TimesOnce := by
   filter_upwards [source_fine hp hP e S false, source_fine hp hP e S true] with ω h0 h1 hB
   refine once_of hB fun j => ?_
   have hF : rayOf (S.Γ ω) j ∈ Fine := by
-    have h := (hB.2.2.2.2.2.2 j).1
+    have h := (hB.2.2.2.2.2.2.1 j).1
     cases j
     · exact h0 h
     · exact h1 h
-  obtain ⟨-, -, ho, -, -, -, hj⟩ := hB
+  obtain ⟨-, -, ho, -, -, -, hj, -⟩ := hB
   obtain ⟨hl, -, ⟨y, ⟨hy, hland⟩, -⟩, hs, -⟩ := hj j
   have hL := lens_ok ho hl
   refine aux_once hF (seed_height hl) (y := y) ?_ hland hL.1 hL.2 hs

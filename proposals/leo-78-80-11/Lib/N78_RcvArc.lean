@@ -35,7 +35,7 @@ theorem side_setting (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e 
   obtain ⟨-, -, hz, hext, -⟩ := chart_of_base e δ0 x γ h
   rw [diskChart_obs] at hz hext
   change Extended (Datum.bare e m).diskChart disc (Datum.bare e m).region at hext
-  obtain ⟨-, -, -, -, -, -, hj⟩ := h
+  obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
   obtain ⟨-, -, -, -, -, -, -, -, -, hF, htimes, -, ⟨t1, ht1, -⟩, -, hIcc, hdis, hfree, -, -⟩ := hj j
   have hab : ((e.2.2.2.2 j).1 : ℝ) < ((e.2.2.2.2 j).2 : ℝ) := ht1.1.trans ht1.2
   have h0 : pt 0 ∈ (Datum.bare e m).region := by
@@ -92,7 +92,7 @@ theorem arrival_lands (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e
   intro m
   have hline : Datum.lineOf m j = line e x γ j := by cases j <;> rfl
   have hS := side_setting e x γ h j
-  obtain ⟨hx1, hx2, -, -, -, -, hj⟩ := h
+  obtain ⟨hx1, hx2, -, -, -, -, hj, -⟩ := h
   obtain ⟨-, -, -, -, -, -, -, hfin, -, -, -, hinU, ⟨t1, ht1, ht1e⟩, -⟩ := hj j
   have hstart : (pr x j).run 0 = pt 0 := by
     cases j
@@ -151,7 +151,7 @@ theorem arrival_dir (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e x
     exact congrArg (Datum.bare e m).diskChart hθ
   have hinU : ∀ i, (pr x i).run '' Ico 0 (arrive e x γ i) ⊆ (Datum.bare e m).region := by
     intro i
-    obtain ⟨-, -, -, -, -, -, hj⟩ := h
+    obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hinU, -⟩ := hj i
     exact hinU
   simp only at hS
@@ -191,7 +191,7 @@ theorem receiver_arc (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e 
   have hstrict : b - a < 2 * π := by
     refine lt_of_le_of_ne hlen fun hfull => ?_
     have hrange : ((e.2.2.2.2 (!j)).1 : ℝ) < ((e.2.2.2.2 (!j)).2 : ℝ) := by
-      obtain ⟨-, -, -, -, -, -, hj⟩ := h
+      obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
       obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, ⟨t, ht, -⟩, -⟩ := hj (!j)
       exact ht.1.trans ht.2
     set α' := ((e.2.2.2.2 (!j)).1 : ℝ) with hα'
@@ -199,7 +199,7 @@ theorem receiver_arc (e : Exp) (x : DirectedPair) (γ : Ray × Ray) (h : Base e 
     have hfront : ∀ u ∈ Ioo α' β', (Datum.lineOf m (!j)).run u ∈ frontier (Datum.bare e m).region := by
       intro u hu
       have hline : Datum.lineOf m (!j) = line e x γ (!j) := by cases j <;> rfl
-      obtain ⟨-, -, -, -, -, -, hj⟩ := h
+      obtain ⟨-, -, -, -, -, -, hj, -⟩ := h
       obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hfr, -⟩ := hj (!j)
       rw [hline]
       exact hfr (mem_image_of_mem _ hu)

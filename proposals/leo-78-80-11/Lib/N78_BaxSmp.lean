@@ -109,6 +109,6 @@ theorem ae_rayOk {p : PairParameters} {P : Measure DirectedPair} (hp : p.good) (
     exact ⟨h2 hl, h3.1, h3.2⟩
   rw [← source_law S hκ] at h
   filter_upwards [ae_of_ae_map (S.hX.prodMk S.hΓ) h] with ω h1 hB j
-  exact h1 j (hB.2.2.2.2.2.2 j).1
+  exact h1 j (hB.2.2.2.2.2.2.1 j).1
 
 end IGBlueprint.Lib.N78_Bax
