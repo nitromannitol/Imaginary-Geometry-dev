@@ -25,8 +25,8 @@ variable {Ω : Type} [MeasurableSpace Ω]
 /-- Codes of the disk angle. -/
 abbrev Edg := C(ℝ, ℝ)
 
-instance : MeasurableSpace Edg := borel Edg
-instance : BorelSpace Edg := ⟨rfl⟩
+scoped instance : MeasurableSpace Edg := borel Edg
+scoped instance : BorelSpace Edg := ⟨rfl⟩
 
 theorem edg_std : StandardBorelSpace Edg := inferInstance
 

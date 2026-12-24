@@ -19,6 +19,7 @@ open scoped NNReal ENNReal Real Classical
 namespace IGBlueprint.Lib.N78_Mok
 open IGBlueprint IGBlueprint.AnnularCut IGBlueprint.Lib
 open IGBlueprint.Lib.N77_1Fin (Ana)
+open scoped IGBlueprint.Lib.N78_CcdFin
 open IGBlueprint.Lib.N78_CcdFin (Lk Ord lk_ex lk_meas ord_iff ord_meas)
 open IGBlueprint.Lib.N79_1Rul (indep_map indep_map_two measurable_piece measurable_rest measurable_upto measurable_edge last_law chart_cont)
 open IGBlueprint.Lib.N17_2Layout (mapK measurable_mapK)

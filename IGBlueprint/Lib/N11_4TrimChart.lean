@@ -184,7 +184,7 @@ theorem arc_dense {γ : ℝ → ℂ} (hc : ContinuousOn γ (Icc 0 1)) (hi : InjO
 
 /-! ## The sphere -/
 
-theorem dil_pt (a : ℝ) (z : ℂ) : dilation a (pt z) = pt ((a : ℂ) * z) := rfl
+theorem chart_dil_pt (a : ℝ) (z : ℂ) : dilation a (pt z) = pt ((a : ℂ) * z) := rfl
 
 theorem dil_dil (a b : ℝ) (p : Sph) : dilation a (dilation b p) = dilation (a * b) p := by
   induction p using OnePoint.rec with
@@ -194,7 +194,7 @@ theorem dil_dil (a b : ℝ) (p : Sph) : dilation a (dilation b p) = dilation (a 
     push_cast
     rw [mul_assoc]
 
-theorem dil_injective {a : ℝ} (ha : a ≠ 0) : Function.Injective (dilation a) := fun p p' e => by
+theorem chart_dil_injective {a : ℝ} (ha : a ≠ 0) : Function.Injective (dilation a) := fun p p' e => by
   have one : ∀ q : Sph, dilation 1 q = q := fun q => by
     induction q using OnePoint.rec with
     | infty => rfl
@@ -312,7 +312,7 @@ theorem chartStep : ChartStep := by
       dilation l0 p ∈ flankSet J₀ J₁ .redraw x₀ z t := by
     rintro p t ⟨q, hq, e⟩
     rw [split] at e
-    rwa [dil_injective l10.ne' e] at hq
+    rwa [chart_dil_injective l10.ne' e] at hq
   set K0 : Set Sph := halfᶜ ∪ ⋃ t, seenFlank J₀ J₁ x₀ z t with hK0
   set b0 : ℂ := midBasePoint J₁ .redraw with hb0
   -- the two heights and the three pieces
@@ -453,7 +453,7 @@ theorem chartStep : ChartStep := by
         dilation l0 (R.run s) ∈ compl J₀ .redraw R z ∩ closings J₀ J₁ .redraw x₀ z ∩ half := fun s hs h =>
       ⟨⟨mem_image_of_mem _ (Or.inl ⟨s, hs, rfl⟩), h.1⟩, h.2⟩
     have uniq : ∀ s ∈ unitInterval, dilation l0 (R.run s) ∈ closings J₀ J₁ .redraw x₀ z ∩ half → s = t0 :=
-      fun s hs h => good.simple hs ht0 (dil_injective l00.ne' (good.once (inc s hs h) (inc t0 ht0 hq)))
+      fun s hs h => good.simple hs ht0 (chart_dil_injective l00.ne' (good.once (inc s hs h) (inc t0 ht0 hq)))
     have tne : t0 ≠ 0 := fun k => startH (of_dil_half l00.le (k ▸ hq.2))
     have tpos : 0 < t0 := lt_of_le_of_ne ht0.1 tne.symm
     have t1 : t0 < 1 := by
@@ -980,7 +980,7 @@ theorem chartStep : ChartStep := by
     · have Tid : ∀ p, T p = p := fun p => by rw [hT, End.turn, if_pos b]; rfl
       refine ⟨l * x, mul_neg_of_pos_of_neg l0' x0, ?_⟩
       have : T (pt (ρ 0)) = pt ((l * x : ℝ) : ℂ) := by
-        rw [Tid, pr, ← Tid (R.run 0), e', dil_pt, ofReal_mul]
+        rw [Tid, pr, ← Tid (R.run 0), e', chart_dil_pt, ofReal_mul]
       simp only [hτ, this]
       rfl
     · have Tex : ∀ p, T p = exchange p := fun p => by rw [hT, End.turn, if_neg b]
@@ -988,7 +988,7 @@ theorem chartStep : ChartStep := by
       have R0 : R.run 0 = pt ((-x⁻¹ : ℝ) : ℂ) := by
         rw [← exchange_real x0.ne, ← Tex, ← e', hT, turn_turn]
       have : T (pt (ρ 0)) = pt ((x / l : ℝ) : ℂ) := by
-        rw [Tex, pr, R0, dil_pt, ← ofReal_mul,
+        rw [Tex, pr, R0, chart_dil_pt, ← ofReal_mul,
           exchange_real (mul_ne_zero l0'.ne' (neg_ne_zero.2 (inv_ne_zero x0.ne)))]
         congr 2
         field_simp

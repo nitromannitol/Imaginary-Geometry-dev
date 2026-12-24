@@ -18,6 +18,7 @@ open Set Filter Topology MeasureTheory
 
 namespace IGBlueprint.Lib.N78_Mzq
 open IGBlueprint IGBlueprint.AnnularCut IGBlueprint.E3 IGBlueprint.Lib
+open scoped IGBlueprint.Lib.N78_CcdFin
 open IGBlueprint.Lib.N78_CcdFin (Pth pj fr)
 open IGBlueprint.Lib.N78_CrossPath (mark)
 open IGBlueprint.Lib.N77_1Fin (Ana)

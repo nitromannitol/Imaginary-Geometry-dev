@@ -21,8 +21,8 @@ attribute [local instance] Piece.GACross.sph_borel IGBlueprint.Lib.CurveBorel.sp
 /-- Clocks on `[0,1]`. -/
 abbrev Clk := C(unitInterval, ℝ)
 
-instance : MeasurableSpace Clk := borel Clk
-instance : BorelSpace Clk := ⟨rfl⟩
+scoped instance : MeasurableSpace Clk := borel Clk
+scoped instance : BorelSpace Clk := ⟨rfl⟩
 
 /-- The point at the fraction `u` of the segment from `a` to `b`. -/
 def af (a b : ℝ) (u : unitInterval) : ℝ := a + u * (b - a)

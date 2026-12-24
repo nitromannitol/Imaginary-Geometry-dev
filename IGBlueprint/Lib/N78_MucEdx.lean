@@ -12,6 +12,7 @@ set_option autoImplicit false
 noncomputable section
 
 open MeasureTheory Set Filter Topology
+open scoped IGBlueprint.Lib.N78_Mhg
 open IGBlueprint.Lib.N78_Mhg (Edg Rdg)
 
 namespace IGBlueprint.Lib.N78_Muc

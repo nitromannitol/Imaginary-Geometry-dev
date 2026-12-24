@@ -17,12 +17,12 @@ open IGBlueprint.Piece.GADisk (Maps Ball DiskGood fval clamp)
 
 attribute [local instance] Piece.GACross.sph_borel CurveBorel.sphMetric CurveBorel.sph_secondCountable
 
-instance mapsStd : StandardBorelSpace Maps := Piece.GADisk.maps_standard
+scoped instance mapsStd : StandardBorelSpace Maps := Piece.GADisk.maps_standard
 
 /-- Paths in the plane. -/
 abbrev Pth := C(unitInterval, ℂ)
-instance pthSigma : MeasurableSpace Pth := borel _
-instance pthBorel : BorelSpace Pth := ⟨rfl⟩
+scoped instance pthSigma : MeasurableSpace Pth := borel _
+scoped instance pthBorel : BorelSpace Pth := ⟨rfl⟩
 
 /-- The path as a function on the line. -/
 def ptv (c : Pth) (s : ℝ) : ℂ := c (projIcc 0 1 zero_le_one s)

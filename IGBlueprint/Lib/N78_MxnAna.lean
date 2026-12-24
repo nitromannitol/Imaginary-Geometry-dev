@@ -17,6 +17,7 @@ open IGBlueprint.E3 (HeldPath)
 open IGBlueprint.Lib.N77_1Fin (Ana)
 open IGBlueprint.Lib.N61_1 (wdil)
 open IGBlueprint.Lib.N77_3Fin (HP Maps ext ext_cont ext_eq)
+open scoped IGBlueprint.Lib.N78_CcdFin
 open IGBlueprint.Lib.N78_CcdFin (Pth Lk lk_ex lk_meas ln_lin)
 open IGBlueprint.Lib.N78_Mhg
 
