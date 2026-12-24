@@ -1,3 +1,4 @@
+import IGBlueprint.S04Path
 import IGBlueprint.Lib.N4_7Reg
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
@@ -813,7 +814,7 @@ theorem sobolevSq_push {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : 
     (hL : IsCompact L) (hLV : L ⊆ V) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ φ ψ : ℂ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → ContDiff ℝ ∞ ψ →
       tsupport ψ ⊆ L → (∀ y ∈ V, ψ y = ‖deriv g y‖^2 * φ (g y)) →
-      sobolevSq s ψ ≤ C * sobolevSq s φ := by
+      IGBlueprint.sobolevSq s ψ ≤ C * IGBlueprint.sobolevSq s φ := by
   obtain ⟨C, hC, h⟩ := push_energy hs hs1 hV hg hi hd hL hLV
   set c := cst s with hc
   have c0 : c ≠ 0 := cst_ne_zero s
@@ -863,9 +864,9 @@ theorem sobolevSq_push {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : 
           refine (mul_le_mul' le_rfl h3).trans (le_of_eq ?_)
           rfl
   have hsob : ∀ χ : ℂ → ℝ, ContDiff ℝ ∞ χ → HasCompactSupport χ →
-      sobolevSq s χ = (sobL s χ).toReal := by
+      IGBlueprint.sobolevSq s χ = (sobL s χ).toReal := by
     intro χ hχ hχc
-    unfold sobolevSq sobL
+    unfold IGBlueprint.sobolevSq sobL
     refine integral_eq_lintegral_of_nonneg_ae
       (Eventually.of_forall fun ξ => mul_nonneg (by positivity) (sq_nonneg _)) ?_
     have e : (fun ξ : ℂ => (1 + ‖ξ‖^2)^s *
