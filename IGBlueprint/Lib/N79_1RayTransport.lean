@@ -402,6 +402,5 @@ theorem ray_transport_core {k : ℝ} (hk : flowing k)
       ((continuousOn_of_harmonic hβ).mono hEE')
   exact ae_of_ae_map (p := Q) hψm.aemeasurable ((h3.trans h4.2).ae_le hQlaw)
 
-#print axioms ray_transport_core
 
 end IGBlueprint.Lib.N79_1

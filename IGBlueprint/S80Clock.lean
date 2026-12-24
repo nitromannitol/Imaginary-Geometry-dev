@@ -1,4 +1,5 @@
 import IGBlueprint.S80ClockData
+import IGBlueprint.Lib.N80_1ZEnd
 
 set_option autoImplicit false
 noncomputable section
@@ -26,7 +27,7 @@ theorem n80_1 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.
           let J := I.unselectedGrowth p s h
           J.separated ∧ J.stub.finish ∉ I.fill ∧
             ∀ A, I.lineBefore p h false A → ((A.map (I.logPoint ∘ value)).times J.stub.finish).encard ≤ 1 := by
-  sorry
+  exact Lib.N80_1Z.node80_1 p hp M hM hm
 
 theorem n80_2 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) (hm : M.matched p)
     (a : ℝ) (ha : a ∈ Ioo 0 1) :
