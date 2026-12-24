@@ -134,12 +134,13 @@ omit hH hδ in
 /-- **Twins seen from the gate have close laws.** -/
 theorem close_rk {R η : ℝ} (hR : 0 < R) (hr : Rad Φ H R) (hn : NearAt Φ.k δ B N R η) {z z' : Pt} (hz : Ready Φ N₀ B₀ z) (hz' : Ready Φ N₀ B₀ z')
     (hq : key Φ z = key Φ z') {j : Fin 3} (hj : Act j z) (hj' : Act j z') {σ σ' : Curve} (hs : StrokeOr Φ z σ) (hs' : StrokeOr Φ z' σ')
+    (hf : Firm z.d σ) (hf' : Firm z'.d σ')
     (ht : ∀ g, Seat Φ H z j g → Seat Φ H z' j g → Twn Φ.k (g rCenter) R z.d σ z'.d σ') {t : Bool} {K K' : Measure HField}
     (h1 : Rk Φ.k δ (C j z) σ t K) (h2 : Rk Φ.k δ (C j z') σ' t K') : 1 - η ≤ af (ob Φ.k δ (C j z) t K) (ob Φ.k δ (C j z') t K') := by
   obtain ⟨e, m, he, hl⟩ := h1
   obtain ⟨e', m', he', hl'⟩ := h2
   have pl := h.place z z' hz hz' hq j hj hj'
-  have tw := h.loc z z' hz hz' hq j hj hj' σ σ' hs hs' R hR hr
+  have tw := h.loc z z' hz hz' hq j hj hj' σ σ' hs hs' hf hf' R hR hr
     (ht _ (h.seat z hz j hj) ((h.seat z' hz' j hj').congr fun q hq => (pl hq).symm)) t
   exact hn _ _ (h.valid z hz j hj) (h.valid z' hz' j hj') pl t e e' (by rw [he, he']; exact tw) _ _ _ _ hl hl'
 

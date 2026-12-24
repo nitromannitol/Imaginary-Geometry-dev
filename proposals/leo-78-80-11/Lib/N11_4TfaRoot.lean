@@ -146,8 +146,9 @@ theorem farGateStep_of {κ : Shape} (P1 : SetStep κ) (P2 : SideStep κ) (P3 : C
       rfl
 
 /-- The assembly of `N11_4TfgRoot` over the six parts. -/
-theorem trimFrames_ofA {κ : Shape} (hA : FirstGatesF κ) (P1 : SetStep κ) (P2 : SideStep κ) (P3 : ChartStep) (P4 : RoomStep) (P5 : PickStep)
+theorem trimFrames_ofA {κ : Shape} (hA : FirstGatesF κ) (hroom : ∀ J : Junction, J.OK → J.LabelRoom κ)
+    (P1 : SetStep κ) (P2 : SideStep κ) (P3 : ChartStep) (P4 : RoomStep) (P5 : PickStep)
     (P6 : ReadStep κ) (h2 : LiftStep) (h3 : CoreStep) (h4 : RailStep κ) (h5 : FrameStep κ) : TrimFrames κ :=
-  trimFrames_of hA (farGateStep_of P1 P2 P3 P4 P5 P6) h2 h3 h4 h5
+  trimFrames_of hA hroom (farGateStep_of P1 P2 P3 P4 P5 P6) h2 h3 h4 h5
 
 end IGBlueprint.Lib.N11_4Tfa

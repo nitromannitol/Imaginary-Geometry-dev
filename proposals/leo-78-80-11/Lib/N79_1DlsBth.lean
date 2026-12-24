@@ -19,20 +19,21 @@ open scoped NNReal ENNReal Real Classical
 /-- **(L3)**, with `TailNestSep` and `TailSameSep` in the place of `TailNest` and `TailSame`; the proof is the one of `Root79Line2.stepTransfer_of`. -/
 theorem stepTransfer_of_both (p : PairParameters) (L4 : TailAE BorelReader p) (hR : RestartGrow p) (hC : RestartCut p)
     (hN : IGBlueprint.Lib.N79_1Dln.TailNestSep p) (hS : TailSameSep p) (hM : StepMeas p)
+    (hp : p.good) (hL : ∀ J : AnnularCut, J.marked → J.separated → J.linesGiven p)
     (hP : ∀ I : AnnularCut, Good p I → IsProbabilityMeasure (I.gaussian p)) : StepTransfer p := by
   intro T F X Rd hBR hAg I good x x₁ hx0 hxx hx1
   have hx₁ : x₁ ∈ Ioo 0 I.modulus := ⟨hx0.trans hxx, hx1⟩
   have := hP I good
-  haveI : Nonempty AnnularCut := ⟨I⟩
+  have : Nonempty AnnularCut := ⟨I⟩
   obtain ⟨K, hK, hr⟩ := hR I good.1 good.2.1 good.2.2 x₁ hx₁ x ⟨hx0, hxx⟩
   have nm : NullMeasurableSet (Prod.snd ⁻¹' {h | StepGood p X Rd I x x₁ h} : Set (AnnularCut × Fld I.window))
       ((I.gaussian p).map fun h => (I.unselectedGrowth p x₁ h, id h)) := by
-    refine (hM X Rd hBR hAg I good x x₁ hx0 hxx hx1).preimage ⟨measurable_snd, ?_⟩
+    refine (hM hp hL X Rd hBR hAg I good x x₁ hx0 hxx hx1).preimage ⟨measurable_snd, ?_⟩
     rw [AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable (hK.1.prodMk aemeasurable_id)]
     exact (Measure.map_id (μ := I.gaussian p)).le.absolutelyContinuous
   suffices main : ∀ᵐ J₁ ∂(I.gaussian p).map (I.unselectedGrowth p x₁), ∀ᵐ h ∂K J₁, StepGood p X Rd I x x₁ h from
     IGBlueprint.Lib.N79_1GivenNull.ae_of_given_null hK nm main
-  filter_upwards [hr, fiber_given hK, ae_given hK (hC I good x x₁ hx0 hxx hx1), ae_given hK (hN I good x x₁ hx0 hxx hx1),
+  filter_upwards [hr, fiber_given hK, hC I good x x₁ hx0 hxx hx1 K hK, ae_given hK (hN I good x x₁ hx0 hxx hx1),
     ae_given hK (hS I good x x₁ hx0 hxx hx1), T I good x₁ hx₁ K hK] with J₁ hJ feq rc tn ts tos
   by_cases mem : J₁ ∈ X
   swap
@@ -86,7 +87,7 @@ theorem stepTransfer_of_two (p : PairParameters) (hp : p.good)
     (hL : ∀ J : AnnularCut, J.marked → J.separated → J.linesGiven p) (hC : RestartCut p) (hM : StepMeas p) :
     StepTransfer p :=
   stepTransfer_of_both p (tailAE_of p (tailRest_proved p hp hL)) (restartGrow_proved p hp) hC
-    (IGBlueprint.Lib.N79_1Dln.tailNestSep p hp hL) (tailSameSep p hp hL) hM
+    (IGBlueprint.Lib.N79_1Dln.tailNestSep p hp hL) (tailSameSep p hp hL) hM hp hL
     fun I good => IGBlueprint.QLines.gaussian_prob p I good.1
 
 end IGBlueprint.Lib.N79_1Dls

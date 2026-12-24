@@ -3,6 +3,7 @@ import IGBlueprint.Lib.N11_4TfaWrd
 import IGBlueprint.Lib.N11_4TfaRlw
 import IGBlueprint.Lib.N11_4TfaFfin
 import IGBlueprint.Lib.N11_4Tfb
+import IGBlueprint.Lib.N11_4LrcWrd
 
 /-! # Node 11.4, the third gate: assembly with the corrected texts
 
@@ -109,9 +110,10 @@ variable {κ : Shape}
 
 /-- **The frames from the corrected first gates and the five parts.** -/
 theorem trimFramesW_of (hA : FirstGatesF κ) (h1 : FarGateStepW κ) (h2 : LiftStep) (h3 : CoreStep) (h4 : RailStepW κ) (h5 : FrameStepW κ) :
-    TrimFrames κ := by
-  intro J₀ J₁ E a₀ a₁ r₀ r₁ hr₀ hr₁ ρ mρ N₀ B₀
-  obtain ⟨N, B, hB, alt, phys, g₀, g₁, m1, m2, m3, ⟨R, mR, hR, cR⟩, l1, l2, b1, b2, hx⟩ := hA J₀ J₁ E a₀ a₁ r₀ r₁ hr₀ hr₁ ρ mρ N₀ B₀
+    N11_4Lrc.TrimFramesL κ := by
+  intro J₀ J₁ E a₀ a₁ r₀ r₁ hr₀ hr₁ ρ mρ N₀ B₀ hL₀ hL₁
+  obtain ⟨N, B, hB, alt, phys, g₀, g₁, m1, m2, m3, ⟨R, mR, hR, cR⟩, l1, l2, b1, b2, hx⟩ :=
+    hA J₀ J₁ E a₀ a₁ r₀ r₁ hr₀ hr₁ ρ mρ N₀ B₀ hL₀ hL₁
   obtain ⟨G, pic, mp, b1', b2', hG⟩ := h1 J₀ J₁ E a₀ a₁ r₀ r₁ hr₀ hr₁ ρ mρ N₀ B₀
   obtain ⟨γ, R₂, mγ, mR₂, sR₂, cγ, hγ⟩ := h2 ((ℝ × ℝ) × Key) (fun z => (alt z).f) pic R m2 mp mR fun z hz => ⟨(cR z hz).1, (cR z hz).2.1⟩
   have m3' : ∀ i, Measurable fun p : ((ℝ × ℝ) × Key) × ℂ => trio (g₁ p.1) (γ p.1) i p.2 := by
@@ -149,7 +151,7 @@ theorem trimFramesW_of (hA : FirstGatesF κ) (h1 : FarGateStepW κ) (h2 : LiftSt
 
 /-- **What remains of the frames**: the first gates and the six parts of the third gate. -/
 theorem trimFrames_rem (hA : FirstGatesF κ) (P1 : SetStepW κ) (P2 : SideStepW κ) (P3 : ChartStep) (P4 : RoomStep) (P5 : PickStep) (P6 : ReadStepW κ) :
-    TrimFrames κ :=
+    N11_4Lrc.TrimFramesL κ :=
   trimFramesW_of hA (farGateStepW_of P1 P2 P3 P4 P5 P6) N11_4Tfb.liftStep N11_4Tfb.coreStep (N11_4TfaR.railStepW κ) (N11_4TfaF.frameStepW κ)
 
 end IGBlueprint.Lib.N11_4Tfa

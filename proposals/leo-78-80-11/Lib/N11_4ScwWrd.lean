@@ -47,7 +47,7 @@ structure CapOn (Φ : Strand A) (Q : Pt → Prop) (N : ℕ) (B δ H : ℝ) (C : 
   read : ∀ z z', Q z → Q z' → key Φ z = key Φ z' → ∀ j, Act j z → Act j z' → ∀ q ∈ withRails \ rect,
     (C j z).before.d.sameReading (C j z').before.d ((C j z).before.gate 0 q) ((C j z').before.gate 0 q)
   loc : ∀ z z', Q z → Q z' → key Φ z = key Φ z' → ∀ j, Act j z → Act j z' → ∀ σ σ', StrokeOr Φ z σ → StrokeOr Φ z' σ' →
-    ∀ r : ℝ, 0 < r → Rad Φ H r → Twn Φ.k ((C j z).before.place 0 rCenter) r z.d σ z'.d σ' →
+    Firm z.d σ → Firm z'.d σ' → ∀ r : ℝ, 0 < r → Rad Φ H r → Twn Φ.k ((C j z).before.place 0 rCenter) r z.d σ z'.d σ' →
       ∀ t, Twn Φ.k ((C j z).before.place 0 rCenter) r ((C j z).A t).d σ ((C j z').A t).d σ'
 
 theorem CapOn.capOK {Φ : Strand A} {Q : Pt → Prop} {N₀ : ℕ} {B₀ : ℝ} {N : ℕ} {B δ H : ℝ} {C : Fin 3 → Pt → Comparison 1} {T : Fin 4 → Pt → Measure Curve}

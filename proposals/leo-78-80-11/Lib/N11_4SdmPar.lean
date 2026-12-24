@@ -95,6 +95,13 @@ structure Seat (Φ : Strand A) (H : ℝ) (z : Pt) (j : Fin 3) (g : ℂ → Sph) 
 /-- A stroke, or nothing. -/
 def StrokeOr (Φ : Strand A) (z : Pt) (σ : Curve) : Prop := Stroke Φ z σ ∨ σ = Curve.const z.d.launch
 
+/-- The path `σ` touches the line of `d`, after its start, at no idle mark: at a mark where it touches the line the reading jumps. (An idle mark can be seen
+through a cusp of the path without its neighbours, and then its reading is in no clause of `Twn`.) -/
+def Firm (d : ChordData) (σ : Curve) : Prop := ∀ s : Side, ∀ u ∈ s.ray, u ∈ d.w.marks → d.f (realPt u) ∈ σ.trace → d.f (realPt u) ≠ d.launch →
+  ¬ ∀ᶠ r in 𝓝 |u|, d.w.cum s r = d.w.cum s |u|
+
+theorem firm_const (d : ChordData) : Firm d (Curve.const d.launch) := fun _ _ _ _ h h' => absurd (by rwa [DefectA06.trace_const] at h) h'
+
 /-- **The comparisons at the three gates.** `C j z` compares the domain with the gates before `j` closed and the one in which also `j` is closed; `T j z` is the
 law of the stroke with the gates before `j` closed; if all are closed it is `Rf`, which sees the records, the crossing and the path so far. -/
 structure CapOK (Φ : Strand A) (N₀ : ℕ) (B₀ : ℝ) (N : ℕ) (B δ H : ℝ) (C : Fin 3 → Pt → Comparison 1) (T : Fin 4 → Pt → Measure Curve)
@@ -122,7 +129,7 @@ structure CapOK (Φ : Strand A) (N₀ : ℕ) (B₀ : ℝ) (N : ℕ) (B δ H : �
   /-- **locality**: chords which are seen as twins from the gate `j` are seen as twins also with the gates before `j`, or up to `j`, closed,
   if no gate is cut by the edge of the band (else the place of a closed gate in the order of the boundary would not be seen) -/
   loc : ∀ z z', Ready Φ N₀ B₀ z → Ready Φ N₀ B₀ z' → key Φ z = key Φ z' → ∀ j, Act j z → Act j z' → ∀ σ σ', StrokeOr Φ z σ → StrokeOr Φ z' σ' →
-    ∀ r : ℝ, 0 < r → Rad Φ H r → Twn Φ.k ((C j z).before.place 0 rCenter) r z.d σ z'.d σ' →
+    Firm z.d σ → Firm z'.d σ' → ∀ r : ℝ, 0 < r → Rad Φ H r → Twn Φ.k ((C j z).before.place 0 rCenter) r z.d σ z'.d σ' →
       ∀ t, Twn Φ.k ((C j z).before.place 0 rCenter) r ((C j z).A t).d σ ((C j z').A t).d σ'
 
 /-- **The comparisons at the gates exist**, with constants for all copies. -/
@@ -153,6 +160,8 @@ structure ChainOK (Φ : Strand A) (N₀ : ℕ) (B₀ : ℝ) (r : Rule Ref) (b : 
   /-- the good strokes -/
   aG : Ana Gs
   arcs : ∀ q ∈ Gs, q.1 ∈ V ∧ Stroke Φ (S q.1) q.2
+  /-- a stroke touches the line at no idle mark after its start -/
+  firm : ∀ z ∈ V, ∀ σ, Stroke Φ (S z) σ → Firm (S z).d σ
   full : ∀ z ∈ V, ∀ᵐ σ ∂strokeLaw Φ (S z), (z, σ) ∈ Gs
   follow : ∀ z ∈ V, ∀ σ, Stroke Φ (S z) σ → Follow Φ (S z) σ (r.nx ((see z.1, z.2), σ))
   back : ∀ z ∈ V, ∀ σ, Stroke Φ (S z) σ → b.prv (see z.1, r.nx ((see z.1, z.2), σ)) = (z.2, σ) ∧

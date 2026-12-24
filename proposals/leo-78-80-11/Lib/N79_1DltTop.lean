@@ -23,7 +23,7 @@ open IGBlueprint IGBlueprint.Lib AnnularCut IGBlueprint.QGrow IGBlueprint.Root79
 
 /-- **The event of the step is null measurable**: node 79.1, `StepMeas`, for every good `p` for which the cuts have their lines. -/
 theorem stepMeas : ∀ p : PairParameters, p.good → (∀ J : AnnularCut, J.marked → J.separated → J.linesGiven p) → StepMeas p := by
-  intro p hp hL X rd hBR hAg I good x x₁ hx0 hxx hx1
+  intro p hp hL _ _ X rd hBR hAg I good x x₁ hx0 hxx hx1
   obtain ⟨hI, sI, -⟩ := good
   have : IsProbabilityMeasure (I.gaussian p) := QLines.gaussian_prob p I hI
   have : StandardBorelSpace (Fld I.window) := LQGMetric.standardBorelSpace_distOn _
