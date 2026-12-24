@@ -1,7 +1,9 @@
 import IGBlueprint.Lib.N76_5Core
 import IGBlueprint.Lib.N76_5Field
+import IGBlueprint.Lib.N76_5SeamNull
 
-/-! `TailAgreement` of 76.5, from the seam premise and the readings of the disk law. -/
+/-! `TailAgreement` of 76.5, from the readings of the disk law. The seam premises are
+`coneSeamPremise` of `N76_5SeamNull`. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -72,10 +74,9 @@ theorem strip_conformal {D : BeadSequence} {A : Curve} (M : Maps D A) (n : ℕ) 
       rw [← hpt _ hz, hv _ hz, Complex.exp_log hw0]
       rfl
 
-/-- **76.5, `TailAgreement`**, with the seam premise and the readings of the disk law as
-premises. -/
+/-- **76.5, `TailAgreement`**, with the readings of the disk law as premise. -/
 theorem tailAgreement_of (γ W : ℝ) (hγ : γ ∈ Ioo (0:ℝ) 2) (hW : W ∈ Ioo 0 (γ^2/2))
-    (hS : ConeSeamPremise γ W) (hd : DiskReadings γ W)
+    (hd : DiskReadings γ W)
     (P : Measure (C(ℝ, ℝ) × PlaneField)) (hP : thinCone γ W P)
     (D : (Curve × C(ℝ, ℝ) × PlaneField) → BeadSequence)
     (hD : AEMeasurable D ((zipperOrientedLaw γ W).prod P))
@@ -101,6 +102,7 @@ theorem tailAgreement_of (γ W : ℝ) (hγ : γ ∈ Ioo (0:ℝ) 2) (hW : W ∈ I
               (D x n).2.strip (pt z) ∈ closure V →
                 f ((D x n).2.strip (pt z)) = (D x' (σ n)).2.strip (pt z)) ∧
             FieldAgrees γ lam f V x.2.2 x'.2.2 := by
+  have hS : ConeSeamPremise γ W := coneSeamPremise γ W hγ hW
   refine ⟨{x | Good γ (D x) x.1 x.2.2},
     ae_good hγ hW hP hD hweld hres hwedge hS hd, ?_⟩
   intro x hx x' hx' lam hlam n₀ n₀' σ bij base mono field hbeads x₀ yL yR hov V V'

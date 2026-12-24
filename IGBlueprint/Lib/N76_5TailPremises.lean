@@ -1,4 +1,5 @@
 import IGBlueprint.S76WeldingData
+import IGBlueprint.Lib.N76_5Seam
 import QuantumZipper.Proofs.Complex.JSCharts
 import QuantumZipper.Proofs.Complex.JSTents
 
@@ -24,17 +25,6 @@ open MeasureTheory Set
 open scoped NNReal ENNReal Real
 
 namespace IGBlueprint.Lib.N76_5Tail
-
-/-- **Premise (S).** The plane set `E` is covered, away from `0`, by countably many compact sets
-each of which has finitely many charts with finite shadow sums: the hypotheses of
-`QuantumZipper.JS.removable_of_shadow`, piece by piece. -/
-def SeamShadow (E : Set ℂ) : Prop :=
-  ∃ K : ℕ → Set ℂ,
-    (∀ n, IsCompact (K n) ∧ ∃ (N : ℕ) (R : ℝ) (F : Fin N → ℂ → ℂ),
-      (∀ i, QuantumZipper.JS.IsChart (K n) R (F i)) ∧
-      (∀ i, QuantumZipper.JS.shadowSum R (F i) < ⊤) ∧
-      K n ⊆ ⋃ i, F i '' (((↑) : ℝ → ℂ) '' Icc (-R) R)) ∧
-    E \ {0} ⊆ ⋃ n, K n
 
 /-- **Premise (F).** A distribution of class `H^{-1/8}` carried by `E` is zero. -/
 def SeamFieldNull (E : Set ℂ) : Prop :=
