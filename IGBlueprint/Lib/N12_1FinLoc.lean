@@ -17,7 +17,8 @@ open scoped NNReal ENNReal Classical
 
 namespace IGBlueprint.Lib.N12_1Fin
 
-open IGBlueprint IGBlueprint.Lib.N6_3 IGBlueprint.Lib.N5_2Fin IGBlueprint.Lib.N6_3Nest
+open IGBlueprint IGBlueprint.Lib.N6_3 IGBlueprint.Lib.N6_3Nest
+open IGBlueprint.Lib.N5_2Fin hiding rad
 
 theorem mem_cl {z : ℂ} : pt z ∈ closure half ↔ 0 ≤ z.im :=
   ⟨fun h => N1_1.mem_closure_half h, fun h => N14_1.mem_closure_half_of_im h⟩

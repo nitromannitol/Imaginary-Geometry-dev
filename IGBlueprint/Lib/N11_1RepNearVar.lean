@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N11_1RepOne
 import IGBlueprint.Lib.N11_1FinCapGau
-import IGBlueprint.Lib.N11_1FinRow
+import IGBlueprint.Lib.N11_1FinGeo
+import IGBlueprint.Lib.N11_1FinLoc
 import IGBlueprint.Lib.N9_2Path
 import IGBlueprint.Lib.N9_8
 import IGBlueprint.Lib.N11_1RepNearGau

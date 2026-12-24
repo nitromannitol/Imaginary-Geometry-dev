@@ -1,5 +1,7 @@
 import IGBlueprint.S76LimitData
 import IGBlueprint.Lib.N76_11
+import IGBlueprint.Lib.N76_10Fin
+import IGBlueprint.Lib.N76_9Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -19,7 +21,7 @@ theorem n76_5 (γ W : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
     (hq : hasBeadDensities γ (((zipperOrientedLaw γ W).prod P).map D) q)
     (hK : ∀ T ℓ, T ∈ Icc 1 2 → ℓ ∈ Icc 1 2 →
       ∃ R A, bridgeBeads γ T ℓ (((zipperOrientedLaw γ W).prod P).map D) q R ∧
-        K (T,ℓ) = R.map A ∧ ∀ᵐ X ∂R, diagonalWeld γ ℓ X T (A X))
+        K (T,ℓ) = R.map A ∧ ∀ᵐ X ∂ R, diagonalWeld γ ℓ X T (A X))
     (φ : ℝ → ℝ) (hφ : ContDiff ℝ (⊤ : WithTop ℕ∞) φ ∧ (∀ x, 0 ≤ φ x) ∧
       HasCompactSupport φ ∧ tsupport φ ⊆ Ioo 0 1 ∧ ∫ x, φ x = 1) :
     let J := ((zipperOrientedLaw γ W).prod P).prod (normalize (volume.restrict (Icc 1 2)))
@@ -61,11 +63,13 @@ theorem n76_8 (K ρ μ : ℝ) (hK : 8 < K) (hρ : K/2-4 ≤ ρ) :
             (windingReadout A n-(2*n)*2*K*b/(r+2))/Real.sqrt (2*n))) N) ∧
     let p : Seed := ⟨dual K,(ρ+2)*lam K/lam (dual K)-2,-Real.sqrt K*μ⟩
     let P := wpField p.r
-    let Z := fun x : WPField p.r => wallLines p (sectorWalls p x.rep)
+    let F := sectorField p
+    let Z := fun x : WPField p.r => wallLines p (sectorWalls p (F x))
     let B := fun x => ((Z x).1.packedLine,(Z x).2.packedLine)
     let T := fun x => (logReverse (B x).2,logReverse (B x).1)
-    (P.map T = P.map B) ∧
-    Conditional P T (fun x => logReverse (highStrip K p x.rep))
+    let pr := fun c : Curve × Curve => (c.1.map expPacked,c.2.map expPacked)
+    (P.map (pr ∘ T) = P.map (pr ∘ B)) ∧
+    Conditional P T (fun x => logReverse (highStrip K p (F x)))
       (fun z J => ∃ f, occupiedBetween f z.1 z.2 ∧ J = inChart f (chordal K .bare)) := by
   sorry
 
@@ -76,14 +80,14 @@ theorem n76_9 (p : Seed) (hp : p.good) (hq : p.q < 4) :
       -(2*Real.sqrt p.q*p.b)/(p.ρ+2) = -p.b/(chi p.q+p.A)) ∧
     (p.b ≠ 0 → wpTrace p.q p.ρ p.μ ≠ wpTrace p.q p.ρ (-p.μ)) ∧
     ∀ (a : CircleWord) (z : ℝ≥0),
-      a.total = 2-p.q → 0 < z →
+      a.ordered → a.data.length = 1 → a.total = 2-p.q → 0 < z →
       let R := radial p.q 0 a
       let m := fun (X : Radial) (t : ℝ≥0) =>
         -(X.W t-X.V 0 t)/Real.sqrt p.q - chi p.q*X.V 0 t
       let f := fun X => Real.exp (-p.b*(m X z-m X 0)-p.b^2*z/2)
       HasLawOn (weight R f) (fun X => X.past z)
         ((radial p.q (p.b/Real.sqrt p.q) a).map (fun X => X.past z)) := by
-  sorry
+  exact Lib.N76_9Fin.corrected p hp hq
 
 theorem n76_10 :
     ∃ C > (0 : ℝ), ∀ X : Radial, X.valid → X.life = ⊤ →
@@ -94,7 +98,7 @@ theorem n76_10 :
         (∀ t, ContinuousOn (X.inv t) (closure D)) ∧
         ∀ r ∈ Ioo (0 : ℝ) 1, let T := X.firstRadius r
           |(⌊(θ T-θ 0)/fullTurn⌋ : ℝ) - (X.W T-X.W 0)/fullTurn| ≤ C := by
-  sorry
+  exact Lib.N76_10Fin.n76_10
 
 theorem n76_11 (d : ℝ) (hd : d ∈ Ioo 0 (1/3)) :
     let b := slitConstant d

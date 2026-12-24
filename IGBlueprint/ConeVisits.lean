@@ -55,7 +55,7 @@ def exteriorPin {r : ℝ} (h : WPField r) (B : Window) :=
   shift h.rep (exteriorIndex h B * r)
 
 def outerPatch {r : ℝ} (h : WPField r) (B : Window) : Patch :=
-  ⟨B,(h.part B).rep⟩
+  ⟨B,restrictField B (exteriorPin h B)⟩
 
 def fieldGrowth (A : Window) (M : PlaneField) :=
   HarmonicDist M (points A) ∧ (∃ t f, normalizedDisk A t f) ∧

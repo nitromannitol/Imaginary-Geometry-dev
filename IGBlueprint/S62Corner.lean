@@ -1,4 +1,9 @@
 import IGBlueprint.S62CornerData
+import IGBlueprint.S25Interior
+import IGBlueprint.Lib.N62_3Fin
+import IGBlueprint.Lib.N63_8Fin
+import IGBlueprint.Lib.N63_9Fin
+import IGBlueprint.S63Graphs
 
 set_option autoImplicit false
 noncomputable section
@@ -21,7 +26,7 @@ theorem n62_3 :
       ∀ e, (a.jump e = 0 → a.forwardWeight e = -2 ∧
           ∃ l r : ℝ, l < r ∧ realPt '' Ioo l r ⊆ (a.singleArc e).trace) ∧
         ((a.singleCompletion e).trace ⊆ X.trace → a.jump e = lam 3) := by
-  sorry
+  exact Lib.N62_3Fin.statement_of @n25_6
 
 /-- 63.8. Subtract the same period from all three heights. -/
 theorem n63_8 :
@@ -35,12 +40,12 @@ theorem n63_8 :
       (∀ e, succeeds h e ↔ a.jump e = lam 3) ∧
       b.turns = 0 ∧ b.forwardWeight b.chosen = -1 ∧
       b.completed = rootPhysical (16/3) .right Complex.I h .right) := by
-  sorry
+  exact (Lib.N63_8Fin.n63_8_of n63_7)
 
 /-- 63.9. Separate positive probabilities. The two events have
 the same underlying law, with no assertion of independence. -/
 theorem n63_9 :
     ∀ e, 0 < Side.right.rootLaw 5 {h | fiveRootTest e h} := by
-  sorry
+  exact (Lib.N63_9Fin.n63_9_of n63_7)
 
 end IGBlueprint

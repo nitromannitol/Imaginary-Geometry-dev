@@ -52,7 +52,8 @@ def point (F : BoxData) := F.endAt.turn (pt 0)
 def valid (F : BoxData) (N : ℕ) (H : ℝ) :=
   F.box.valid ∧ F.box.area ⊆ band 0 H ∧ F.outer.valid ∧ F.outer.n ≤ N ∧
   F.small.valid ∧ F.small.n ≤ N ∧ compactCurves F.K ∧
-  (∀ c ∈ F.K, F.box.across c) ∧
+  (∀ c ∈ F.K, c.Simple ∧ c.start ∈ F.box.v ∧ c.finish ∈ F.box.w ∧
+    c.trace ⊆ F.box.F '' {z ∈ EndBox.strip | z.re ∈ Icc 0 2}) ∧
   F.fixed.good ∧ F.fixed.w = Word.bare ∧ F.fixed.launch ∈ F.box.area ∧
   (∀ c, F.outer.follows c → Disjoint c.trace F.box.w) ∧
   (∀ c, F.outer.follows c → c.start ∈ F.box.v → F.box.exterior c.rev) ∧

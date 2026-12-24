@@ -1,5 +1,10 @@
 import IGBlueprint.Lib.N6_5FinFirst
-import IGBlueprint.S05
+import IGBlueprint.Boundary
+import IGBlueprint.Lib.N5_1Full
+import IGBlueprint.Lib.N5_3Complete
+import IGBlueprint.Lib.N5_2Complete
+import IGBlueprint.Lib.N5_4CorridorLaw
+import IGBlueprint.Lib.N4_1ExperimentEquivActual
 
 /-!
 # Node 6.5: the comparison step applied, and the four cases
@@ -79,7 +84,7 @@ theorem no_ray (hk : ordinary k) (hw : w.legal) (hone : (w.sites σ \ {0}).Subsi
       show w.cum σ |σ.sign * t| = _
       rw [habs t (ha2.trans ht), cum_site ha0 hs (ha2.trans ht).le,
         ite_eq_left (show |a| ≤ t from le_of_lt ht), total_site hs]
-  filter_upwards [n5_1 k w σ _ _ hk hr r1 h0, n5_1 k w σ _ _ hk hr r2 h1,
+  filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k w σ _ _ hk hr r1 h0, IGBlueprint.Lib.N5_1Full.n5_1_full k w σ _ _ hk hr r2 h1,
     N14_2.ordinary_polar hk hw ha0] with c h2 h3 h4 x hx hc
   obtain ⟨hx1, hx2⟩ := ray_eq σ hx
   rcases lt_trichotomy |x| |a| with h | h | h

@@ -1,4 +1,7 @@
 import IGBlueprint.S47HighData
+import IGBlueprint.Lib.N47_4Fin
+import IGBlueprint.S35Targets
+import IGBlueprint.S42First
 
 set_option autoImplicit false
 noncomputable section
@@ -13,6 +16,6 @@ actual restriction of this one field and the actual traversal. -/
 theorem n47_4 (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
     (hK : 8 ≤ K) (hw : w.branching K) (hu : u ∈ H) (hd : D.forProfile w u) :
     upperProper D K w u := by
-  sorry
+  exact (Lib.N47_4Fin.n47_4_of n35_3 n42_2) D K w u hK hw hu hd
 
 end IGBlueprint

@@ -1,4 +1,6 @@
 import IGBlueprint.S77OrderedData
+import IGBlueprint.Lib.N77_2FinEnd
+import IGBlueprint.Lib.N77_0FinFive
 
 set_option autoImplicit false
 noncomputable section
@@ -29,13 +31,13 @@ theorem n77_2 (p : PairParameters) (P : Measure DirectedPair) (hp : p.good)
       ∀ τ : Curve → ℝ, Measurable τ →
         let N := J.restrict {x | singleTip x.1 (τ x.1)}
         Conditional N Prod.fst Prod.snd (fun A M => prefixProduct v A (τ A) M) := by
-  sorry
+  exact Lib.N77_2Fin.corrected p P hp hP
 
 theorem n77_5 (p : PairParameters) (hp : p.good) (P : Measure DirectedPair)
     (hP : OrderedResampling p P) (F : DirectedPair → ℝ) (hf : commonVariable P F) :
     ∃ N : ℕ, ∀ s t : ℚ, s ≤ -(N : ℚ) → t ≤ -(N : ℚ) →
       let R := P.restrict {x | singleEnds x.1 s t}
-      Recovers R (fun x => retainedPair x.1 s t) F := by
-  sorry
+      Recovers R (fun x => retainedPair x.1 s t) F :=
+  Lib.N77_0Fin.n77_5_top p hp P hP F hf
 
 end IGBlueprint

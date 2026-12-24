@@ -1,4 +1,15 @@
 import IGBlueprint.S66ProperData
+import IGBlueprint.Lib.N66_3Fin
+import IGBlueprint.Lib.N50_2FinOne
+import IGBlueprint.Lib.N65_1FinTop
+import IGBlueprint.S34Inward
+import IGBlueprint.S34Cells
+import IGBlueprint.S35Targets
+import IGBlueprint.S47Radial
+import IGBlueprint.S57Rooted
+import IGBlueprint.S63Graphs
+import IGBlueprint.S65Original
+import IGBlueprint.CoverKernels
 
 set_option autoImplicit false
 noncomputable section
@@ -12,6 +23,6 @@ The conditional product includes the actual component fields. -/
 theorem n66_3 (K : ℝ) (w : Word) (u : ℂ)
     (hK : narrow K) (hw : w.branching K) (hu : u ∈ H) :
     lowerProper K w u := by
-  sorry
+  exact (Lib.N66_3Fin.n66_3_of n35_3 n47_2 (Lib.N50_2Fin.used50_2_of n34_2 n34_3 n34_4 n35_3) n63_7 (Lib.N65_1Fin.strong_fin n35_3 n47_2 n57_2 n63_7) n65_3 n66_1) K w u hK hw hu
 
 end IGBlueprint

@@ -33,11 +33,11 @@ def projectionValue (A : Curve) (u : Sph) :=
     -Real.log (Classical.epsilon fun r =>
       InteractingSLE.IsConformalRadius (pt ⁻¹' A.survivor half u 1) (value u) r)
   else
-    let B := if u = pole then A else A.map (targetMap (value u).re)
+    let B := if u = pole then A else A.map (targetMap (-(value u).re))
     B.halfCut.cap 1
 
 def oppositeBank (Z : BankPair) : BankPair :=
-  fun s => if s = .left then Z .right else (Z .left).map (coverShift 1)
+  fun s => if s = .left then (Z .right).map (coverShift 1) else Z .left
 
 def doublePeriodSeed : Seed :=
   ⟨dual 8, (4*π*chi (dual 8))/lam (dual 8)-2, 0⟩

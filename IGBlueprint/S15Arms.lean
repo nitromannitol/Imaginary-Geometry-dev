@@ -4,6 +4,7 @@ import IGBlueprint.Lib.N15_6S
 import IGBlueprint.Lib.N15_5Root
 import IGBlueprint.Lib.N15_7Root
 import IGBlueprint.Lib.N15_8Fin
+import IGBlueprint.Lib.N15_5Closed
 
 set_option autoImplicit false
 noncomputable section
@@ -22,7 +23,7 @@ theorem n15_5 (K : ℝ) (hK : narrow K) (r : ℝ) (hr : r ∈ Ioc (-2) (-dual K/
         D₀.ofChord a.2 ∧ D₀.base = Side.left.physicalRay) ∧
       (r = -k/2 → μ.map exchangeArms = μ) ∧
       ∀ r' ∈ Ioc (-2) (-k/2), PlaneArms k r' (μ.map exchangeArms) ↔ r = -k/2 ∧ r' = r := by
-  exact IGBlueprint.Lib.N15_5.n15_5_root K hK r hr
+  exact IGBlueprint.Lib.N15_5Fin.n15_5 K hK r hr
 
 /-- 15.6. The lower seed is arbitrary in the physical strip. The
 coordinate of the landing is strictly less than -1 and finite. -/

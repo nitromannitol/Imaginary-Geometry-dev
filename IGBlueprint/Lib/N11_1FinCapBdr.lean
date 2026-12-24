@@ -15,9 +15,7 @@ noncomputable section
 open Filter Topology Set Function Metric InnerProductSpace
 open IGBlueprint.Lib.N11_1FinDefs
 open IGBlueprint.Lib.N11_1FinGeo (pt_inj)
-open IGBlueprint.Lib.N11_1FinSta (common_sub common_rel gate_half right_not core_half wall_ne core_maps core_inj
-  core_cont core_zero closure_common left_mem gate_ne gate_cont gate_inj half_iff wall_iff wall_same rect_sub
-  real_mem real_not pole_mem pole_not closed_cases)
+open IGBlueprint.Lib.N11_1FinSta (common_sub common_rel gate_half right_not core_half wall_ne core_maps core_inj core_cont core_zero closure_common left_mem gate_ne gate_cont gate_inj half_iff rect_sub real_mem real_not pole_mem pole_not closed_cases)
 
 namespace IGBlueprint.Lib.N11_1FinCap
 

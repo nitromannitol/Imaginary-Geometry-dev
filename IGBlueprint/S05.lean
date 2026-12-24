@@ -4,6 +4,7 @@ import IGBlueprint.Lib.N5_3Complete
 import IGBlueprint.Lib.N5_2Complete
 import IGBlueprint.Lib.N5_4CorridorLaw
 import IGBlueprint.Lib.N4_1ExperimentEquivActual
+import IGBlueprint.Lib.N5_3Closed
 
 set_option autoImplicit false
 noncomputable section
@@ -44,7 +45,7 @@ theorem n5_3 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (hP : IsProbabili
     (hr : PathOf k wR P (fun ω => shift (h ω) (-d)) R) :
     Conditional P L (fun ω => (R ω, shift (h ω) (-d))) (ReadsSecond k .right wR (d / lam k - 2)) ∧
     Conditional P R (fun ω => (L ω, h ω)) (ReadsSecond k .left wL (d / lam k - 2)) := by
-  exact Lib.N5_3.two_angle_reads P hP k d hk hd wL wR hL hR hw h4 h L R hl hr
+  exact IGBlueprint.Lib.N5_3Fin.n5_3 P hP k d hk hd wL wR hL hR hw h4 h L R hl hr
 
 /-- 5.4. Relative neighborhoods are expressed by their ambient open sets.
 The landing may itself kill the stage. -/

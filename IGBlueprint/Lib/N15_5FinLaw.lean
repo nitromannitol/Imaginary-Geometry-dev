@@ -2,7 +2,7 @@ import IGBlueprint.Lib.N15_5FinJoin
 import IGBlueprint.Lib.N15_5FinWeight
 import IGBlueprint.Lib.N5_3FinPair
 import IGBlueprint.Arms
-import IGBlueprint.S03
+import IGBlueprint.S03Data
 import IGBlueprint.Lib.N17_2Rev
 
 /-!

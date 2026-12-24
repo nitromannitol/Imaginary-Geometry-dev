@@ -245,43 +245,4 @@ theorem joint_fst {k : ℝ} (hk : 0 < k) {n : ℕ} {P : Partition n} (hw : P.d.w
     AEMeasurable.prodMk a2 (ho.comp measurable_snd).aemeasurable
   exact (AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable h3).trans a3
 
-/-- **The exchange of the two experiments.** -/
-theorem exchange (H1 : Start) (H2 : PhaseOne) (H3 : Step) (H4 : Finish) (H5 : CapDensity) (H6 : Readout)
-    {k δ B : ℝ} {n N : ℕ} (hk : ordinary k) (hδ : 0 < δ) {C : Comparison n} (hC : C.valid N B δ) :
-    ∃ D : Row n → ℝ≥0∞, Pos D ∧
-      initial k (C.A true) = (initial k (C.A false)).withDensity D ∧
-      joint k (C.A true) C.S = (joint k (C.A false) C.S).withDensity fun p => D p.2 := by
-  obtain ⟨s, m, hs, hm⟩ := H1 k δ B n N hk hδ C hC
-  have hag := H3 H2 k s hk hs
-  have hfin := H4 k δ B n N hk hδ C hC s m hs hm
-  obtain ⟨D, hD, hDe⟩ := H5 k δ B n N hk hδ C hC s m hs hm
-  have hv := hC.2.2.2.1
-  have ho : ∀ t, Measurable (obs k (C.A t)) := fun t => measurable_obs (hv t)
-  have hr : ∀ t, Measurable (s.read k t) := measurable_read hs
-  have hw : ∀ t, (C.A t).d.w.ordered := fun t => (hv t).1.1.1
-  have hg : ∀ t, Measurable fun u : HField => (s.read k t u, obs k (C.A t) u) :=
-    fun t => (hr t).prodMk (ho t)
-  refine ⟨D, hD, snd_weight (hg true) (hg false) hD.1 hDe, ?_⟩
-  have p1 := isProb_coupled hk.1 (hw true)
-  obtain ⟨Ω, _, _, _, P, hP, X, hX, hXe⟩ := exists_std hk.1 (hw false)
-  have hTe : ∀ t, (coupled k (C.A t).d.w).map (fun p => (s.read k t p.2, obs k (C.A t) p.2)) =
-      ((C.A t).d.w.field k).map fun u => (s.read k t u, obs k (C.A t) u) := fun t => by
-    rw [← N4_1.coupled_snd' hk.1 (hw t), Measure.map_map (hg t) measurable_snd]
-    rfl
-  obtain ⟨J, hJ, j1, j2, j3⟩ := exists_join hX hXe ((hg false).comp measurable_snd)
-    ((hg true).comp measurable_snd) (d := fun p => D p.2) (hD.1.comp measurable_snd)
-    ((hTe true).trans (by rw [hDe]; exact congrArg (fun μ => Measure.withDensity μ _) (hTe false).symm))
-  have hjo : s.Joined k J := by
-    refine ⟨hJ, ?_, ?_, ?_⟩
-    · rw [j1, hm.word false]; exact withDensity_absolutelyContinuous _ _
-    · rw [j2, hm.word true]
-    · filter_upwards [j3] with p hp using congrArg Prod.fst hp
-  have k4 := hfin _ hjo (hag _ hjo)
-  obtain ⟨c0, c1, -, -⟩ := H6 k δ B n N hk hδ (C.A false) C.S (hv false) hC.1
-  obtain ⟨c0', c1', -, -⟩ := H6 k δ B n N hk hδ (C.A true) C.S (hv true) hC.1
-  obtain ⟨c0, c1, -⟩ := pull_meas hk.1 (hw false) c0 c1
-  obtain ⟨c0', c1', -⟩ := pull_meas hk.1 (hw true) c0' c1'
-  exact transfer hD.1 ((ho false).comp measurable_snd) ((ho true).comp measurable_snd) j1 j2
-    (j3.mono fun p hp => congrArg Prod.snd hp) k4 c0 c0' c1 c1'
-
 end IGBlueprint.Lib.N11_1FinDefs
