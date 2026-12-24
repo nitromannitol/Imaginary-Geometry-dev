@@ -694,6 +694,157 @@ theorem start_beyond {J : Junction} (hJ : J.OK) (t : Side) {D : ℝ} {c : Curve}
       rw [hm]
       linarith
 
+/-! ### The closings lie behind the cuts -/
+
+theorem endRay_near (e : End) {d : ℝ} {p : Sph} (hp : p ∈ e.near d) : endRay e p ⊆ e.near d := by
+  rintro _ ⟨r, rfl⟩
+  change low (-d) (e.turn (e.turn (dilation (r : ℝ) (e.turn p))))
+  rw [turn_turn_end]
+  have k : low (-d) (e.turn p) := hp
+  generalize e.turn p = q at k
+  rcases k with k | ⟨k, k'⟩
+  · rw [k]
+    exact Or.inl (by change ((((r : ℝ) : ℂ) * 0 : ℂ) : Sph) = (((0 : ℂ)) : Sph); rw [mul_zero])
+  induction q using OnePoint.rec with
+  | infty => exact absurd rfl k
+  | coe w =>
+    change low (-d) ((((r : ℝ) : ℂ) * w : ℂ) : Sph)
+    by_cases h0 : ((r : ℝ) : ℂ) * w = 0
+    · exact Or.inl (by rw [h0]; rfl)
+    refine Or.inr ⟨OnePoint.coe_ne_infty _, ?_⟩
+    have r0 : (r : ℝ) ≠ 0 := fun k0 => h0 (by rw [k0, Complex.ofReal_zero, zero_mul])
+    have w0 : w ≠ 0 := fun k0 => h0 (by rw [k0, mul_zero])
+    have rp : 0 < (r : ℝ) := lt_of_le_of_ne r.2.1 (Ne.symm r0)
+    refine lt_of_le_of_lt ?_ (show Real.log ‖w‖ < -d from k')
+    change Real.log ‖((r : ℝ) : ℂ) * w‖ ≤ Real.log ‖w‖
+    refine Real.log_le_log (norm_pos_iff.2 h0) ?_
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg rp.le]
+    exact mul_le_of_le_one_left (norm_nonneg w) r.2.2
+
+/-- A connected set with points on both sides of a level meets it. -/
+theorem meets_level (e : End) {C : Set Sph} (hC : IsPreconnected C) {d d₁ d₂ : ℝ} {p q : Sph} (hp : p ∈ C)
+    (hq : q ∈ C) (np : p ∉ e.near d₁) (nq : q ∈ e.near d₂) (h₁ : d₁ ≤ d) (h₂ : d ≤ d₂) :
+    (C ∩ extendedLevel e d).Nonempty := by
+  by_contra none
+  obtain ⟨e', he⟩ : ∃ e' : End, e' ≠ e := by
+    cases e
+    · exact ⟨.top, by decide⟩
+    · exact ⟨.bottom, by decide⟩
+  have dj : Disjoint (e.near d) (e'.near (-d)) := (near_opp he (by simp)).symm
+  have sub : C ⊆ e.near d ∪ e'.near (-d) := fun z hz => near_or_near he fun k => none ⟨z, hz, k⟩
+  have := hC.subset_left_of_subset_union (isOpen_endNear _ _) (isOpen_endNear _ _) dj sub
+    ⟨q, hq, near_mono e h₂ nq⟩
+  exact np (near_mono e h₁ (this hp))
+
+/-- A point of the middle of the `v` side of a label box, moved to the height `d`, is at the depth `d` up to half
+the length of the box. -/
+theorem vMid_shallow (e : End) {B : EndBox} (hB : B.valid) {L : ℝ} (hA : B.area ⊆ band 0 (L / 2)) {d d' : ℝ}
+    (h : d + L / 2 ≤ d') {w : Sph} (hw : w ∈ vMid B) : dilation (Real.exp (e.sign * d)) w ∉ e.near d' := by
+  have wa : w ∈ B.area := by
+    obtain ⟨z, hz, rfl⟩ := hw
+    exact ⟨z, hz.1, rfl⟩
+  intro k
+  rw [near_up] at k
+  have := (N11_4F.mem_near_iff e (d' - d) (hB.2.2 wa)).1 k
+  have := (N11_4F.depth_box e hB hA wa).2
+  linarith
+
+/-- The end point of the trimmed flank, seen from the fixed chord and moved, is on the middle of the `v` side. -/
+theorem closing_behind {J : Junction} (hJ : J.OK) {κ : Shape} {t : Side} {P : Piece} (hP : J.flank κ t = some P)
+    {c₀ c' c : Curve} {D₀ H₀ D H : ℝ} (f₀ : FlankAt J D₀ H₀ κ t c₀) (f : FlankAt J D H κ t c')
+    (hcp : cutPoint J.e c = (c'.cutTo J.e (cutOf J κ t D)).finish) :
+    closing J κ c₀ D₀ D t c ⊆ behind J κ t D ∪ closure (J.e.near (D + 8 * J.L)) := by
+  obtain ⟨-, hB, hA, -⟩ := flank_facts hJ hP
+  have pos := hJ.pos
+  have off := (((off_bounds hJ κ).2.2 t P hP).1)
+  have eZ : ∀ x : ℝ, cutOf J κ t x = P.X.gate J.e (x + P.off) := fun x => by
+    unfold cutOf
+    rw [hP]
+  have uses : Uses P.X J.e (zoomEnd J.e (D₀ + P.off) c₀) := by
+    have h := f₀.ok
+    rw [hP] at h
+    exact h.1
+  have cut₀ : ∃ w ∈ vMid P.X.B, (c₀.cutTo J.e (cutOf J κ t D₀)).finish
+      = dilation (Real.exp (J.e.sign * (D₀ + P.off))) w := by
+    obtain ⟨-, -, -, -, -, ⟨w, hw, e⟩, -⟩ := label_beyond (D := D₀) (H := H₀) hJ hP f₀.simple f₀.chord f₀.ok
+    exact ⟨w, hw, e.symm⟩
+  have cut₁ : ∃ w ∈ vMid P.X.B, cutPoint J.e c = dilation (Real.exp (J.e.sign * (D + P.off))) w := by
+    obtain ⟨-, -, -, -, -, ⟨w, hw, e⟩, -⟩ := label_beyond (D := D) (H := H) hJ hP f.simple f.chord f.ok
+    exact ⟨w, hw, hcp.trans e.symm⟩
+  have shift : ∀ w : Sph, dilation (Real.exp (J.e.sign * (D - D₀)))
+      (dilation (Real.exp (J.e.sign * (D₀ + P.off))) w) = dilation (Real.exp (J.e.sign * (D + P.off))) w := by
+    intro w
+    rw [dil_add]
+    congr 2
+    ring
+  obtain ⟨w₀, hw₀, e₀⟩ := cut₀
+  obtain ⟨w₁, hw₁, e₁⟩ := cut₁
+  set a := c₀.cutTo J.e (cutOf J κ t D₀) with ha
+  set g := farTail J κ c₀ D₀ t P with hg
+  have gsub : g.trace ⊆ a.trace := by
+    have h : g.trace = a.rev.run '' Icc 0 (a.rev.firstTime (extendedLevel J.e (D₀ + P.off + 10 * J.L))) :=
+      N15_1.trace_part a.rev le_rfl (N2_9.firstTime_nonneg _ _) (N2_9.firstTime_le_one _ _)
+    rw [h]
+    rintro _ ⟨u, hu, rfl⟩
+    have : a.rev.run u ∈ a.rev.trace :=
+      ⟨u, ⟨hu.1, hu.2.trans (N2_9.firstTime_le_one _ _)⟩, rfl⟩
+    rwa [N14_1.trace_rev_eq] at this
+  have aways : a.trace ⊆ dilation (Real.exp (J.e.sign * (D₀ + P.off))) '' closure (⋃ r ∈ {r | Way P.X J.e r}, r.trace) := by
+    rw [ha, eZ]
+    exact tail_label hB f₀.chord f₀.simple uses
+  have pre : IsPreconnected a.trace := by
+    rw [ha, trace_cutTo_simple f₀.simple]
+    exact isPreconnected_Icc.image _ ((N1_2.continuousOn_run _).mono
+      (Icc_subset_Icc (N2_9.firstTime_nonneg _ _) le_rfl))
+  have gfin : g.finish ∈ extendedLevel J.e (D₀ + P.off + 10 * J.L) := by
+    have fin : g.finish = a.rev.run (a.rev.firstTime (extendedLevel J.e (D₀ + P.off + 10 * J.L))) :=
+      N1_1J.part_finish _ _ _
+    have closed : IsClosed (extendedLevel J.e (D₀ + P.off + 10 * J.L)) := N14_1.isClosed_atLevel _
+    have far : J.e.turn (pt 0) ∈ a.trace := by
+      rw [ha, trace_cutTo_simple f₀.simple]
+      refine ⟨1, ⟨N2_9.firstTime_le_one _ _, le_rfl⟩, ?_⟩
+      have h1 : (J.e.outward c₀).rev.run 1 = (J.e.outward c₀).start := rev_finish' (J.e.outward c₀)
+      rw [h1]
+      exact (outward_ends J.e f₀.chord).1
+    have afin : a.finish ∈ a.trace := ⟨1, unitInterval.one_mem, rfl⟩
+    have m := meets_level J.e pre afin far (d := D₀ + P.off + 10 * J.L) (d₁ := D₀ + P.off + J.L)
+      (d₂ := D₀ + P.off + 20 * J.L) (by rw [e₀]; exact vMid_shallow J.e hB hA (by linarith) hw₀)
+      (start_near J.e _) (by linarith) (by linarith)
+    rw [fin]
+    refine run_firstTime_closed closed ?_
+    rwa [N14_1.trace_rev_eq]
+  set m := Real.exp (J.e.sign * (D - D₀)) with hm
+  have cl : closing J κ c₀ D₀ D t c = dilation m '' (g.trace ∪ endRay J.e g.finish) ∪
+      link P.X.B J.e (D + P.off) (dilation m a.finish) (cutPoint J.e c) := by
+    unfold closing
+    rw [hP]
+    rfl
+  rw [cl, image_union]
+  have bh : behind J κ t D = dilation (Real.exp (J.e.sign * (D + P.off))) ''
+      (vMid P.X.B ∪ closure (⋃ r ∈ {r | Way P.X J.e r}, r.trace)) := by
+    unfold behind
+    rw [hP]
+    rfl
+  rw [bh]
+  refine union_subset (union_subset ?_ ?_) ?_
+  · rintro _ ⟨y, hy, rfl⟩
+    obtain ⟨z, hz, rfl⟩ := aways (gsub hy)
+    exact Or.inl ⟨z, Or.inr hz, (shift z).symm⟩
+  · rintro _ ⟨y, hy, rfl⟩
+    refine Or.inr (subset_closure ?_)
+    have gn : g.finish ∈ J.e.near (D₀ + P.off + 9 * J.L) := level_near J.e (by linarith) gfin
+    have yn := endRay_near J.e gn hy
+    rw [hm, near_up]
+    exact near_mono J.e (by linarith) yn
+  · rintro _ ⟨u, hu, rfl⟩
+    refine Or.inl ⟨vPoint P.X.B (vHeight P.X.B w₀) (vHeight P.X.B w₁) u, Or.inl ?_, ?_⟩
+    · exact vSeg_mid hB hw₀ hw₁ ⟨u, hu, rfl⟩
+    have back : ∀ (x : ℝ) (w : Sph), dilation (Real.exp (-x)) (dilation (Real.exp x) w) = w := fun x w => by
+      have := undil (-x) w
+      rwa [neg_neg] at this
+    unfold linkPoint gateHeight
+    rw [e₀, hm, shift, e₁, back, back]
+
 end Choice
 
 end IGBlueprint.Lib.N11_4
