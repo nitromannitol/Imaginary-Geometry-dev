@@ -1444,7 +1444,7 @@ theorem join_end (A : E.Arms α τ θ) {m r : Sph} (hm : m ∈ mbox J E.D) (hr :
     refine (far_joined J.e (E.D + 2 * J.L) hmh hr (by linarith) (by linarith)).mono ?_
     exact fun w hw => hw.1
   obtain ⟨s, hs⟩ := hs
-  obtain ⟨-, τ₀, -, hγ⟩ := E.room
+  obtain ⟨-, ⟨τ₀, -, hγ⟩, -⟩ := E.room
   obtain ⟨γ, t₀, ht₀, γc, γh, γ0, γt, γd, γ1, γnear, -⟩ := hγ s
   obtain ⟨hbox, hB, hA⟩ := mbox_facts hJ
   set g : ℝ → Sph := fun u => dilation (Real.exp (J.e.sign * E.D)) (γ u) with hg
