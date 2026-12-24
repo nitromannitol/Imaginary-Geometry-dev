@@ -135,6 +135,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **79.1: `EdgeHeights`, `EdgeSides`** in your words: `edgeHeights`, `edgeSides` (`N79_1DlwTop`); as leaves of the root `edgeHeights_good`, `edgeSides_good` | `N79_1DluEnd` |
 | **79.1: `PocketTransfer`, `PocketTransferLow`** in your words: `pocketTransfer`, `pocketTransferLow` | `N79_1DlpTop` |
 | **79.1: `MeetOn2Line`** in your words, for good `p`: `IGBlueprint.Line2Meet.meetOn2Line` | `N79_1DlmEnd` |
+| **79.1: `LowGeom`, `LowLine`, `LowMerge`** in your words (`N79_1Dmb.lowGeom`, `N79_1Dmc.lowLine`, `N79_1Dmd.lowMerge`), and with your `lowTurn` the leaf `OneCutLow`: `N79_1Dmb.oneCutLow` | `N79_1DmbEnd` |
 | **78.1: `flowPart_unique`** in your words, and the change of target `terminal_law` | `N78_MtoFin` |
 | **78.1: `flowGraph_analytic`** in your words | `N78_MhgFin` |
 | **11.4: the strokes**, without open hypotheses: `chainPart : ordinary k → p.valid → p.one = none → ChainPart AdmUsedK i k p` | `N11_4ShbEnd` |
