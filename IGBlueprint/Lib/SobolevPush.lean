@@ -15,7 +15,7 @@ open scoped NNReal ENNReal Real FourierTransform ContDiff
 
 namespace IGBlueprint.Lib.SobolevPush
 
-open IGBlueprint IGBlueprint.Lib.N4_7 IGBlueprint.Lib.N4_7Reg
+open IGBlueprint IGBlueprint.Lib.N4_7 IGBlueprint.Lib.N4_7Reg InteractingSLE.Sobolev LQGMetric
 
 def l2 (φ : ℂ → ℝ) : ℝ≥0∞ := ∫⁻ x, ENNReal.ofReal (φ x ^ 2)
 def ker (s : ℝ) (h : ℂ) : ℝ≥0∞ := ENNReal.ofReal (‖h‖ ^ (-(2 + 2*s)))
@@ -86,7 +86,7 @@ theorem far_fin {s r : ℝ} (hs : 0 < s) (hr : 0 < r) :
   rw [setLIntegral_congr_fun measurableSet_Ioi e2, setLIntegral_indicator measurableSet_Ici,
     inter_eq_left.2 (show Ici r ⊆ Ioi 0 from fun x hx => lt_of_lt_of_le hr hx)]
   have : IntegrableOn (fun ρ : ℝ => ρ ^ (-1 - 2*s)) (Ici r) :=
-    integrableOn_Ici_iff_integrableOn_Ioi.2 (integrableOn_Ioi_rpow_of_lt (by linarith) hr)
+    (integrableOn_Ici_iff_integrableOn_Ioi (hb := enorm_ne_top)).2 (integrableOn_Ioi_rpow_of_lt (by linarith) hr)
   exact this.lintegral_lt_top
 
 theorem sq_ker (s : ℝ) (hs : 0 < s) (h : ℂ) :
@@ -194,7 +194,8 @@ theorem lintegral_conf {V : Set ℂ} (hV : IsOpen V) {g : ℂ → ℂ} (hg : Dif
     rw [LinearMap.det_restrictScalars, Algebra.norm_complex_apply]
     change Complex.normSq (ContinuousLinearMap.det
       (ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) (deriv g x))) = _
-    rw [ContinuousLinearMap.det_one_smulRight, Complex.normSq_eq_norm_sq]
+    rw [ContinuousLinearMap.det_smulRight]
+    simp [Complex.normSq_eq_norm_sq]
   rw [e, abs_of_nonneg (sq_nonneg _)]
 
 /-! ### The difference form is the weighted Fourier integral -/
@@ -248,7 +249,7 @@ theorem inner_int {s : ℝ} (hs : 0 < s) (ξ : ℂ) :
       push_cast
       ring
     rw [h1, h2, ← mul_assoc, h5, mul_assoc]
-  rw [setLIntegral_univ, lintegral_congr e, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+  rw [lintegral_congr e, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     mul_comm]
   rfl
 
@@ -270,9 +271,11 @@ theorem gag_eq {s : ℝ} (hs : 0 < s) {φ : ℂ → ℝ} (hφ : ContDiff ℝ ∞
   refine lintegral_congr fun ξ => ?_
   have e : ∀ h : ℂ, ker s h * (mult (inner ℝ h ξ) * fsq φ ξ) =
       (ker s h * mult (inner ℝ h ξ)) * fsq φ ξ := fun h => (mul_assoc _ _ _).symm
-  rw [lintegral_congr e, lintegral_mul_const (fsq φ ξ)
-    ((measurable_ker s).fun_mul (measurable_mult.comp (measurable_id.inner measurable_const))),
-    inner_int hs, mul_assoc]
+  have hk : Measurable fun h : ℂ => ker s h * mult (inner ℝ h ξ) := by
+    have hin : Measurable fun h : ℂ => inner ℝ h ξ :=
+      (continuous_id.inner continuous_const).measurable
+    exact (measurable_ker s).mul (measurable_mult.comp hin)
+  rw [lintegral_congr e, lintegral_mul_const (fsq φ ξ) hk, inner_int hs, mul_assoc]
 
 theorem cst_ne_zero (s : ℝ) : cst s ≠ 0 := by
   unfold cst
@@ -524,7 +527,7 @@ theorem push_energy {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : IsO
     have h1 : l2 ψ = ∫⁻ x in L, ENNReal.ofReal (ψ x ^ 2) := by
       refine (setLIntegral_eq_of_support_subset fun x hx => ?_).symm
       by_contra c
-      exact hx (by rw [ψ0 x c]; simp)
+      exact hx (show ENNReal.ofReal (ψ x ^ 2) = 0 by rw [ψ0 x c]; simp)
     have h2 : ∫⁻ x in L, ENNReal.ofReal (ψ x ^ 2) ≤
         ∫⁻ x in L, a3 * (ENNReal.ofReal (J x) * ENNReal.ofReal (φ (G x) ^ 2)) := by
       refine setLIntegral_mono' hL.measurableSet fun x hx => ?_
@@ -554,7 +557,7 @@ theorem push_energy {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : IsO
         ∫⁻ x in N, ENNReal.ofReal δ⁻¹ * (ENNReal.ofReal (J x) * E2 x) := by
       refine setLIntegral_mono' hNm fun x hx => ?_
       rw [← mul_assoc, ← ENNReal.ofReal_mul (inv_nonneg.2 hδ.le)]
-      refine le_mul_of_one_le_left (zero_le _) (ENNReal.one_le_ofReal.2 ?_)
+      refine le_mul_of_one_le_left zero_le (ENNReal.one_le_ofReal.2 ?_)
       rw [inv_mul_eq_div, one_le_div hδ]
       exact hδJ x (hNM hx)
     refine h1.trans ?_
@@ -574,11 +577,12 @@ theorem push_energy {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : IsO
       have c1 : x ∉ L := fun k => c (self_subset_cthickening L k)
       have c2 : x + h ∉ L := fun k => c (mem_cthickening_of_dist_le x (x+h) r L k (by
         rw [dist_self_add_right]; exact hh.le))
-      exact hx (by rw [ψ0 _ c1, ψ0 _ c2]; simp)
+      exact hx (show ENNReal.ofReal ((ψ (x+h) - ψ x)^2) = 0 by rw [ψ0 _ c1, ψ0 _ c2]; simp)
     rw [h1, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
       ← lintegral_const_mul' (ENNReal.ofReal (‖h‖^2)) _ ENNReal.ofReal_ne_top,
       ← lintegral_const_mul' (ENNReal.ofReal (2 * B2^2)) _ ENNReal.ofReal_ne_top,
-      ← lintegral_add_left ((hD2m.comp (measurable_id.prodMk measurable_const)).const_mul _)]
+      ← lintegral_add_left (show Measurable fun a => ENNReal.ofReal (2 * (B^2)^2) * D2 a h from
+        (hD2m.comp (measurable_id.prodMk measurable_const)).const_mul _)]
     refine setLIntegral_mono' hNm fun x hx => ?_
     have hseg : segment ℝ x (x+h) ⊆ M := by
       intro z hz
@@ -707,7 +711,7 @@ theorem push_energy {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : IsO
             unfold ker
             rw [sub_self, norm_zero, Real.zero_rpow (by linarith : -(2+2*s) ≠ 0),
               ENNReal.ofReal_zero]
-            exact zero_le _
+            exact zero_le
           have hxy : 0 < ‖y - x‖ := norm_pos_iff.2 (sub_ne_zero.2 c)
           have hgg : 0 < ‖g y - g x‖ := norm_pos_iff.2 (sub_ne_zero.2 fun k =>
             c (hi (hMV hyM) (hMV hxM) k))
@@ -750,7 +754,7 @@ theorem push_energy {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : IsO
     refine (setLIntegral_mono' hNm s2).trans ?_
     rw [lintegral_const_mul' _ _
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top), ← hgag]
-    gcongr
+    refine mul_le_mul' le_rfl ?_
     refine le_trans (setLIntegral_mono' hNm fun x _ => ?_)
       (hgV N hNm (hNM.trans hMV) fun u => ∫⁻ v, Φ u v)
     gcongr
@@ -785,7 +789,7 @@ theorem push_energy {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : IsO
         lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_const_mul' _ _ hfin]
       refine add_le_add ?_ ?_
       · rw [ha1, mul_assoc]
-        gcongr
+        exact mul_le_mul' le_rfl T1
       · rw [ha2]
         calc ENNReal.ofReal (2 * B2^2) * (∫⁻ x in N, E2 x) * cn
             ≤ ENNReal.ofReal (2 * B2^2) * (ENNReal.ofReal δ⁻¹ * l2 φ) * cn := by gcongr
@@ -800,9 +804,7 @@ theorem push_energy {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {V : Set ℂ} (hV : IsO
     _ ≤ a3 * l2 φ + (a1 * gag s φ + a2 * l2 φ + a4 * (a3 * l2 φ)) := by gcongr
     _ = (a3 + a4 * a3 + a2) * l2 φ + a1 * gag s φ := by ring
     _ ≤ (a3 + a4 * a3 + a2 + a1) * l2 φ + (a3 + a4 * a3 + a2 + a1) * gag s φ := by
-        gcongr
-        · exact le_self_add
-        · exact le_add_self
+        exact add_le_add (mul_le_mul' le_self_add le_rfl) (mul_le_mul' le_add_self le_rfl)
     _ = _ := by ring
 
 /-- **The push of tests by a conformal map is bounded in `H^s`, `0 < s < 1`.** -/

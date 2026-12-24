@@ -49,8 +49,8 @@ theorem meet_of_overlap (C : Chain γ D A) (M : Maps D A) (h : OverlapAt γ D n�
     exact le_antisymm ((measure_union_le _ _).trans (by rw [length_singleton C M, add_zero]))
       (measure_mono subset_union_left)
   refine ⟨fun s => ?_⟩
-  have hb : ∀ s, (beadTotals γ D (Ioo 0 (D n₀).1)) =
-      ((before γ D n₀ .left).toReal, (before γ D n₀ .right).toReal) := fun _ => by
+  have hb : (beadTotals γ D (Ioo 0 (D n₀).1)) =
+      ((before γ D n₀ .left).toReal, (before γ D n₀ .right).toReal) := by
     unfold beadTotals
     rw [sideMass_Ioo C, sideMass_Ioo C]
   cases s with
@@ -60,14 +60,14 @@ theorem meet_of_overlap (C : Chain γ D A) (M : Maps D A) (h : OverlapAt γ D n�
       ext y
       change -y ≤ -yL ↔ y ∈ Ioi yL ∪ {yL}
       rw [neg_le_neg_iff, union_singleton, Set.Ioi_insert, mem_Ici]
-    rw [e, h.1, hb .left]
+    rw [e, h.1, hb]
   | right =>
     have e : upto γ D n₀ .right (ends yL yR .right) = (D n₀).2.length γ .right (Iio yR) := by
       refine split .right _ _ yR ?_
       ext y
       change y ≤ yR ↔ y ∈ Iio yR ∪ {yR}
       rw [union_singleton, Set.Iio_insert, mem_Iic]
-    rw [e, h.2, hb .right]
+    rw [e, h.2, hb]
 
 theorem overlapLoop_eq (M : Maps D A) :
     overlapLoop (D n₀).2 yL yR = loopPt M n₀ (ends yL yR) '' Icc 0 π := by
