@@ -26,7 +26,9 @@ the earlier ones (`CxHeldOK`, `CxTermOK`, `CxSplitOK`) as hypotheses. Each state
 | `cx_term` | `DL78/CxTerm.lean:17` | e6aaab8b2744 | Penn P128 |
 | `cx_split` | `DL78/CxSplit.lean:17` | c8834a84401b | Penn P129 |
 | `cx_rest` | `DL78/CxRest.lean:22` | 603e172b535a | **proved from `cx_before`** |
-| `cx_before` | `DL78/CxBefore.lean:20` | 4e800d2dfd55 | w1, open |
+| `cx_before` | `DL78/CxBefore.lean:23` | 97f36c541b85 | **proved from `cx_cond` and `cx_mass`** |
+| `cx_cond` | `DL78/CxCond.lean:22` | 4452c6e031b4 | open: local Markov step |
+| `cx_mass` | `DL78/CxMass.lean:21` | d555be63ad53 | open: the experiment before the landing test |
 | `TargetChange (def)` | `DL78/CxTargetW.lean:18` | 75e33e5d2fec | group L proves it |
 | `terminal_same` | `DL78/CxTerminalSame.lean:17` | 96a065d68b91 | free; for flowPart_unique only |
 

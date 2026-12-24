@@ -528,5 +528,7 @@ n	module	sha256_12	where
 527	DL78.CxFlow	d5280d40532e	HERE DL78/CxFlow.lean
 528	DL78.CxRest	603e172b535a	HERE DL78/CxRest.lean
 529	DL78.CxRoot	1066fc9239e4	HERE DL78/CxRoot.lean
-530	DL78.CxBefore	4e800d2dfd55	HERE DL78/CxBefore.lean
+530	DL78.CxBefore	97f36c541b85	HERE DL78/CxBefore.lean
 531	DL78.CxHc	382ba8dcab4a	HERE DL78/CxHc.lean
+532	DL78.CxCond	4452c6e031b4	HERE DL78/CxCond.lean
+533	DL78.CxMass	d555be63ad53	HERE DL78/CxMass.lean
