@@ -44,6 +44,10 @@ structure Room (J₀ J₁ : Junction) (x₀ : MidChord) (z : MidRec) : Prop wher
   /-- a flank without a label at one of the two ends reaches the boundary -/
   flankWall : ∀ t, J₀.flank .redraw t = none ∨ J₁.flank .redraw t = none →
     ((z.2.1 t).trace ∩ halfᶜ).Nonempty
+  /-- near the launch, the domain does not touch the negative boundary ray behind a labelled side -/
+  flankNeg : ∀ t : Side, J₀.e.turn '' t.physicalRay = realPt '' Iio 0 → J₀.flank .redraw t ≠ none →
+    Disjoint (closure (bare J₀ J₁ x₀ z)) (dilation (Real.exp (midT J₀ J₁ .redraw z)) ''
+      (J₀.e.near (-(5 * J₀.L)) ∩ J₀.e.turn '' (realPt '' Iio 0)))
   /-- flanks and closings miss the crossed box -/
   boxOff : ∀ t, Disjoint (seenFlank J₀ J₁ x₀ z t) (seenBox J₀ J₁ z)
   /-- the base point is off the flanks, off the crossed box and beyond the reach of the alternative chord -/
