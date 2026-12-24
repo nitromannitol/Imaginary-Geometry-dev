@@ -7,7 +7,12 @@ import IGBlueprint.Lib.N14_1RecordRead
 import IGBlueprint.Lib.N31_6
 import IGBlueprint.Lib.N22_1CurveParts
 import IGBlueprint.Lib.N6_2Germ
-import IGBlueprint.S05
+import IGBlueprint.Boundary
+import IGBlueprint.Lib.N5_1Full
+import IGBlueprint.Lib.N5_3PairPatchKernel
+import IGBlueprint.Lib.N5_2Complete
+import IGBlueprint.Lib.N5_4CorridorLaw
+import IGBlueprint.Lib.N4_1ExperimentEquivActual
 
 /-!
 # Node 6.5, part 11: end-visit dichotomy, full-holder coupling, and stub-constancy of `g`
@@ -529,7 +534,7 @@ theorem ae_goodX_mixture {k : ℝ} (hk : flowing k) {w : Word} (hw : w.legal) (h
           · simp [hm0, hx.1.le]
           · have hgt := hδ_no m hm hm0
             rw [if_neg (by linarith [hx.2]), if_neg (by linarith [abs_pos.2 hm0])]
-        filter_upwards [IGBlueprint.n5_1 k w.check .right (Ioo 0 δ) (w.check.cum .right 0) hk'
+        filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k w.check .right (Ioo 0 δ) (w.check.cum .right 0) hk'
             (N5_2.ready_of_legal hchk_leg) hopen hge] with x hx
         exact ⟨fun h => (hc0 h).elim, fun _ => ⟨δ, hδ, hx⟩⟩
     have hCinf : ∀ᵐ x ∂chordal k w.check,
@@ -553,7 +558,7 @@ theorem ae_goodX_mixture {k : ℝ} (hk : flowing k) {w : Word} (hw : w.legal) (h
             (fun x hx => by obtain ⟨m', -, rfl⟩ := List.mem_map.1 hx; exact abs_nonneg _)
             |m.1| (List.mem_map.2 ⟨m, hm, rfl⟩)
           linarith [hx.out]
-        filter_upwards [IGBlueprint.n5_1 k w.check .right (Ioi M) (w.check.total .right) hk'
+        filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k w.check .right (Ioi M) (w.check.total .right) hk'
             (N5_2.ready_of_legal hchk_leg) hopen hge] with x hx
         exact ⟨fun h => (hci h).elim, fun _ => ⟨M, hM, hx⟩⟩
     have hNone : ∀ᵐ x ∂chordal k w.check,
@@ -574,7 +579,7 @@ theorem ae_goodX_mixture {k : ℝ} (hk : flowing k) {w : Word} (hw : w.legal) (h
                 by_contra hne
                 exact Set.eq_empty_iff_forall_notMem.1 (sepMark_eq_none_iff.1 hsep) m.1 ⟨⟨m.2, hm⟩, hne⟩
               simp [hm0, hx.out.le]
-            filter_upwards [IGBlueprint.n5_1 k w.check .right (Ioi 0) (w.check.cum .right 0) hk'
+            filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k w.check .right (Ioi 0) (w.check.cum .right 0) hk'
                 (N5_2.ready_of_legal hchk_leg) hopen (not_lt.1 hc0)] with x hx _ _
             rw [Set.disjoint_left]; rintro _ hz ⟨t, ht, rfl⟩
             exact Set.disjoint_left.1 hx hz (show (0 : ℝ) < t by change 0 < (1 : ℝ) * t at ht; linarith)
@@ -597,9 +602,9 @@ theorem ae_goodX_mixture {k : ℝ} (hk : flowing k) {w : Word} (hw : w.legal) (h
               · rw [if_pos (by rw [hm0, abs_zero]; linarith [hx0_pos.trans hx.out])]
               · have hme : m.1 = x0 := hchk_at .right ⟨⟨m.2, hm⟩, hm0⟩ hx0
                 rw [if_pos (by rw [hme, abs_of_pos hx0_pos]; exact hx.out.le)]
-            filter_upwards [IGBlueprint.n5_1 k w.check .right (Ioo 0 x0) (w.check.cum .right 0) hk'
+            filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k w.check .right (Ioo 0 x0) (w.check.cum .right 0) hk'
                 (N5_2.ready_of_legal hchk_leg) hopen1 (not_lt.1 hc0),
-              IGBlueprint.n5_1 k w.check .right (Ioi x0) (w.check.total .right) hk'
+              IGBlueprint.Lib.N5_1Full.n5_1_full k w.check .right (Ioi x0) (w.check.total .right) hk'
                 (N5_2.ready_of_legal hchk_leg) hopen2 (not_lt.1 hci),
               hhold] with x hx1 hx2 hxh _ _
             rw [Set.disjoint_left]; rintro _ hz ⟨t, ht, rfl⟩
@@ -675,7 +680,7 @@ theorem ae_goodX_mixture {k : ℝ} (hk : flowing k) {w : Word} (hw : w.legal) (h
             (fun x hx => by obtain ⟨m', -, rfl⟩ := List.mem_map.1 hx; exact abs_nonneg _)
             |m.1| (List.mem_map.2 ⟨m, hm, rfl⟩)
           linarith [hx.out]
-        filter_upwards [IGBlueprint.n5_1 k w .left (Iio (-M)) (w.total .left) hk'
+        filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k w .left (Iio (-M)) (w.total .left) hk'
             (N5_2.ready_of_legal hw) hopen (not_lt.1 hc)] with y hy _
         exact ⟨M, hM, hy⟩
     have hy_prot_0 : ∀ᵐ y ∂chordal k w, ¬ w.cum .left 0 < avoid k →
@@ -701,7 +706,7 @@ theorem ae_goodX_mixture {k : ℝ} (hk : flowing k) {w : Word} (hw : w.legal) (h
           · simp [hm0, show 0 ≤ -x by linarith [hx.2]]
           · have hgt := hδ_no m hm hm0
             rw [if_neg (by linarith [hx.1]), if_neg (by linarith [abs_pos.2 hm0])]
-        filter_upwards [IGBlueprint.n5_1 k w .left (Ioo (-δ) 0) (w.cum .left 0) hk'
+        filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k w .left (Ioo (-δ) 0) (w.cum .left 0) hk'
             (N5_2.ready_of_legal hw) hopen (not_lt.1 hc)] with y hy _
         exact ⟨δ, hδ, hy⟩
     have hy_none : ∀ᵐ y ∂chordal k w, ¬ w.total .left < avoid k → ¬ w.cum .left 0 < avoid k →
@@ -720,7 +725,7 @@ theorem ae_goodX_mixture {k : ℝ} (hk : flowing k) {w : Word} (hw : w.legal) (h
                 by_contra hne
                 exact Set.eq_empty_iff_forall_notMem.1 (sepMark_eq_none_iff.1 hsep) m.1 ⟨⟨m.2, hm⟩, hne⟩
               simp [hm0, show 0 ≤ -x by linarith [hx.out]]
-            filter_upwards [IGBlueprint.n5_1 k w .left (Iio 0) (w.cum .left 0) hk'
+            filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k w .left (Iio 0) (w.cum .left 0) hk'
                 (N5_2.ready_of_legal hw) hopen (not_lt.1 hc2)] with y hy _ _
             rw [Set.disjoint_left]; rintro _ hz ⟨t, ht, rfl⟩
             exact Set.disjoint_left.1 hy hz (show t < (0 : ℝ) by change 0 < (-1 : ℝ) * t at ht; linarith)
@@ -743,9 +748,9 @@ theorem ae_goodX_mixture {k : ℝ} (hk : flowing k) {w : Word} (hw : w.legal) (h
               · rw [if_pos (by rw [hm0, abs_zero]; linarith [hx.out.trans hx0_neg])]
               · have hme : m.1 = x0 := hat .left ⟨⟨m.2, hm⟩, hm0⟩ hx0
                 rw [if_pos (by rw [hme, abs_of_neg hx0_neg]; linarith [hx.out])]
-            filter_upwards [IGBlueprint.n5_1 k w .left (Ioo x0 0) (w.cum .left 0) hk'
+            filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k w .left (Ioo x0 0) (w.cum .left 0) hk'
                 (N5_2.ready_of_legal hw) hopen1 (not_lt.1 hc2),
-              IGBlueprint.n5_1 k w .left (Iio x0) (w.total .left) hk'
+              IGBlueprint.Lib.N5_1Full.n5_1_full k w .left (Iio x0) (w.total .left) hk'
                 (N5_2.ready_of_legal hw) hopen2 (not_lt.1 hc1),
               hhold_y] with y hy1 hy2 hyh _ _
             rw [Set.disjoint_left]; rintro _ hz ⟨t, ht, rfl⟩

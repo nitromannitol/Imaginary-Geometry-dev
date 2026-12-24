@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N5_1Full
 import IGBlueprint.Lib.N7_2FinMeas
 import IGBlueprint.Lib.N6_4FinMiss
 
@@ -64,7 +65,7 @@ theorem ae_avoid (S : Shp) {σ : Vals S} (hko : ordinary k) (hu : (S.word σ).le
             simp only [mem_Ioo, not_and_or, not_lt] at hmi
             cases s <;> simp only [Side.sign] <;> rcases hmi with h | h <;> constructor <;>
               intro h' <;> linarith [hx.1, hx.2, ht.1, ht.2]
-          filter_upwards [n5_1 k (S.word σ) s _ _ hko (N5_2.ready_of_legal hu) hJ
+          filter_upwards [IGBlueprint.Lib.N5_1Full.n5_1_full k (S.word σ) s _ _ hko (N5_2.ready_of_legal hu) hJ
             (hcum _ (abs_nonneg _))] with c hc _ _ using hc
       · exact ae_of_all _ fun c _ h => absurd h hm
     · exact ae_of_all _ fun c h => absurd h hs

@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N16_1FinJoint
 import IGBlueprint.Lib.N16_1FinMob
 import IGBlueprint.Lib.StrongMarkovVisit
+import IGBlueprint.S73ChangesData
 
 /-!
 # Node 16.1: the resampled chord meets the free axis

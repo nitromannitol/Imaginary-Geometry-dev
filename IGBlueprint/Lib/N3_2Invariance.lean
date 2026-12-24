@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N3_2Mark
 import IGBlueprint.Lib.N3_2Coupling
+import IGBlueprint.Lib.N3_2Joint
 
 /-! The invariant two-line law gives the reversed branch in the left
 component at minus one. The existence input here is solely a forward paste. -/

@@ -7,7 +7,7 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-theorem n80_1 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) :
+theorem n80_1 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) (hm : M.matched p) :
     (∃ c s₀, 0 < c ∧ ∀ I : AnnularCut, I.marked → I.outer = M → s₀ ≤ I.modulus →
       let K := pt ⁻¹' I.fill
       let U := win (pt ⁻¹' M.region)
@@ -24,11 +24,11 @@ theorem n80_1 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.
       ∀ᵐ s ∂(volume.restrict (Ioo 0 I.modulus)),
         ∀ᵐ h ∂I.gaussian p,
           let J := I.unselectedGrowth p s h
-          let B := (I.experiment p h).1.map (I.logPoint ∘ value)
-          J.separated ∧ J.stub.finish ∉ I.fill ∧ (B.times J.stub.finish).encard = 1 := by
+          J.separated ∧ J.stub.finish ∉ I.fill ∧
+            ∀ A, I.lineBefore p h false A → ((A.map (I.logPoint ∘ value)).times J.stub.finish).encard ≤ 1 := by
   sorry
 
-theorem n80_2 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good)
+theorem n80_2 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) (hm : M.matched p)
     (a : ℝ) (ha : a ∈ Ioo 0 1) :
     let L := Real.log a⁻¹
     ∃ s₀ > L, ∀ I : AnnularCut, I.marked → I.separated → I.outer = M →
@@ -40,7 +40,7 @@ theorem n80_2 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.
         NormalAt ((I.growthLaw p s).map (fun J => J.slope p-I.slope p)) 0
           (s⁻¹-I.modulus⁻¹)) ∧
       ∀ F : Fld I.window → AnnularCut, AEMeasurable F (I.gaussian p) →
-        (∀ᵐ h ∂I.gaussian p, I.growthCut (I.experiment p h).1 (F h).modulus (F h) ∧
+        (∀ᵐ h ∂I.gaussian p, I.grownIn p h (F h).modulus (F h) ∧
           (F h).modulus ∈ Icc (I.modulus-2) I.modulus ∧ testCircle (F h) a) →
         Conditional (I.gaussian p) F id
           (fun J R => HasLawOn R (restrictField J.window) (J.gaussian p)) →
@@ -49,7 +49,7 @@ theorem n80_2 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.
           (I.modulus-2)⁻¹-I.modulus⁻¹ := by
   sorry
 
-theorem n80_3 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) :
+theorem n80_3 (p : PairParameters) (hp : p.good) (M : OuterObservation) (hM : M.good) (hm : M.matched p) :
     ∃ s₀, ∀ a b C : ℝ, s₀ ≤ a → a ≤ b → 0 ≤ C →
       ∃ ε > (0 : ℝ≥0∞), ∀ I : AnnularCut,
         I.marked → I.separated → I.outer = M → I.modulus ∈ Icc a b →

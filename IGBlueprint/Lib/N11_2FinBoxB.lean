@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N11_2FinBoxA
 import IGBlueprint.Lib.N17_2Close
 import IGBlueprint.Lib.N5_2FinL
-import IGBlueprint.Rectangles
+import IGBlueprint.Lib.N11_1WidDefs
 
 /-!
 # Node 11.2: one gate around a real point is a valid partition
@@ -222,7 +222,7 @@ theorem part1_valid {N : ℕ} {B σ : ℝ} {w : Word} {s : Side} {t : ℝ} (hρ 
   have hct : |s.sign * t| = t := by
     rw [abs_mul, abs_of_pos (hρ.trans hρt)]; cases s <;> norm_num [Side.sign]
   have hrd : w.ready := N5_2Fin.ready_of_cum hw.ord fun s => by rw [hw.zero]; norm_num
-  refine ⟨⟨hrd, ?_, ?_⟩, fun s => ⟨hw.len s, hw.bd s⟩, fun _ => ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, comp_common hρ w, ?_⟩
+  refine ⟨⟨hrd, ?_, ?_⟩, fun s => ⟨hw.len s, hw.bd s⟩, fun _ => N11_1Wid.clear_of ?_ ?_ ?_ ?_ ?_ ?_, ?_, ?_, comp_common hρ w, ?_⟩
   · show Extended id half (id '' half)
     rw [image_id]
     exact N17_2Close.stripChart_id.1.1

@@ -129,7 +129,7 @@ def gf (P : Partition n) (i : Fin n) (z : ℂ) : ℂ := value (P.place i z)
 
 theorem gate_rail (h : P.valid N B δ) (i : Fin n) {z : ℂ} (hz : z.re ∈ J) (hr : z.im = 0 ∨ z.im = 1) :
     ∃ s : Side, ∃ x ∈ s.ray, P.gate i z = realPt x ∧ x ∉ P.d.w.marks := by
-  refine (h.2.2.1 i).2.2.2.2.1 z ⟨?_, ?_⟩
+  refine (h.2.2.1 i).2.2.2.1 z ⟨?_, ?_⟩
   · rw [withRails_eq]
     exact ⟨hz, by rcases hr with h | h <;> rw [h] <;> norm_num⟩
   · rw [rect_eq]
@@ -157,26 +157,6 @@ theorem gp_up (h : P.valid N B δ) (i : Fin n) {z : ℂ} (hz : z ∈ box J 0 1) 
   obtain ⟨w, hw, e⟩ := h1
   rwa [← pt_inj e]
 
-theorem gp_rail (h : P.valid N B δ) (i : Fin n) : Rail (gp P i) where
-  cont z hz := by
-    have h1 := (h.2.2.1 i).1 z (withRails_eq ▸ hz)
-    rw [withRails_eq] at h1
-    refine (N4_5.continuousAt_value ?_).comp_continuousWithinAt h1
-    rw [gate_pt h i hz]
-    exact OnePoint.coe_ne_infty _
-  diff := by
-    have := (h.2.2.1 i).2.2.2.1
-    rwa [rect_eq] at this
-  inj z hz w hw e := by
-    refine (h.2.2.1 i).2.1 (withRails_eq ▸ hz) (withRails_eq ▸ hw) ?_
-    rw [gate_pt h i hz, gate_pt h i hw, e]
-  up z hz := gp_up h i hz
-  real z hz hr := by
-    obtain ⟨s, x, -, e, -⟩ := gate_rail h i hz hr
-    show (value (P.gate i z)).im = 0
-    rw [e]
-    exact Complex.ofReal_im x
-
 theorem gf_eq (h : P.valid N B δ) (i : Fin n) {z : ℂ} (hz : z ∈ tall) :
     gf P i z = fc P.d (gp P i z) := by
   show value (P.d.f (P.gate i z)) = _
@@ -191,17 +171,6 @@ theorem nc_gf (h : P.valid N B δ) (i : Fin n) {z : ℂ} (hz : z ∈ box J 0 1) 
     nc P.d (gf P i z) = gp P i z := by
   rw [gf_eq h i (box_tall hz), nc_fc h.1 (gp_up h i hz)]
 
-theorem gf_diff (h : P.valid N B δ) (i : Fin n) : DifferentiableOn ℂ (gf P i) (box J 0 1) :=
-  ((fc_diff h.1).comp (gp_rail h i).diff fun _ hz => gp_up h i hz).congr
-    fun _ hz => gf_eq h i (box_tall hz)
-
-theorem gate_gt (h : P.valid N B δ) (i : Fin n) : Gt (dm P.d) (nc P.d) (gf P i) (gp P i) where
-  ch := nc_cht h.1
-  maps _ hz := gf_mem h i hz
-  Fd := gf_diff h i
-  eq _ hz := (nc_gf h i hz).symm
-  rail := gp_rail h i
-
 theorem place_eq (h : P.valid N B δ) (i : Fin n) {z : ℂ} (hz : z ∈ box J 0 1) :
     P.place i z = pt (gf P i z) := by
   show P.d.f (P.gate i z) = _
@@ -213,9 +182,6 @@ theorem center_box : rCenter ∈ box J 0 1 := by
 
 theorem ct_center : N11_1FinRail.ct = rCenter := by
   apply Complex.ext <;> simp [N11_1FinRail.ct, N11_1FinCov.cpt, rCenter]
-
-theorem gate_size (h : P.valid N B δ) (i : Fin n) :
-    δ ≤ ‖deriv (gf P i) rCenter‖ / ‖gf P i rCenter‖ := (h.2.2.1 i).2.2.2.2.2
 
 /-- The union of the levels of the gates. -/
 def zn (P : Partition n) (R : ℝ) : Set ℂ :=

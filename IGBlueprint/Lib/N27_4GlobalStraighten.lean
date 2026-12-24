@@ -767,14 +767,14 @@ theorem exists_global_chord_straightening {c : Curve} {p_L p_R : Pocket}
   have hρ_nn : ∀ r ≥ 0, 0 ≤ ρ r := fun r hr => (hchord_im_axis _ (hHR0_im_chord r hr)).2.1
   have hρinv_nn : ∀ s ≥ 0, 0 ≤ ρ_inv s := fun s hs => (hchord_im_axis _ (hHL_im_chord s hs)).2.2.2
   have hρ0 : ρ 0 = 0 := by
-    have hH0 : H_R0 0 = 0 := by simp [H_R0, hchart_0.2]; rfl
+    have hH0 : H_R0 0 = 0 := by simp [H_R0, hchart_0.2] <;> rfl
     have hG0 : G_L 0 = 0 := by
       show sqrtL (value (InverseOn p_L.chart (closure half) (pt 0))) = 0
       rw [← hchart_0.1, N6_6Branch.inverse_at hpL N6_6.pt_zero_mem_closure_half]
       exact sqrtL_zero
     simp [ρ, hH0, hG0]
   have hρinv0 : ρ_inv 0 = 0 := by
-    have hH0 : H_L 0 = 0 := by simp [H_L, hchart_0.1]; rfl
+    have hH0 : H_L 0 = 0 := by simp [H_L, hchart_0.1] <;> rfl
     have hG0 : G_R0 0 = 0 := by
       show sqrtR (value (InverseOn p_R.chart (closure half) (pt 0))) = 0
       rw [← hchart_0.2, N6_6Branch.inverse_at hpR N6_6.pt_zero_mem_closure_half]
@@ -981,7 +981,7 @@ theorem exists_global_chord_straightening {c : Curve} {p_L p_R : Pocket}
           have hc := hchord_im_axis _ htr
           refine lt_of_le_of_ne hc.2.1 fun h0 => hne0 ?_
           have hG0 : G_L (H_H (x : ℂ)) = 0 := Complex.ext hc.1 h0.symm
-          rw [← hHL_GL _ hL, hG0]; simp [H_L, hchart_0.1]; rfl
+          rw [← hHL_GL _ hL, hG0]; simp [H_L, hchart_0.1] <;> rfl
         · rcases hunion.subset (show H_H (x : ℂ) ∈ H \ c.finiteTrace from ⟨him_pos, htr⟩) with hzL | hzR
           · rw [show G_H (H_H (x : ℂ)) = G_L (H_H (x : ℂ)) from if_pos (subset_closure hzL)]
             have hinvH : value (InverseOn p_L.chart (closure half) (pt (H_H (x : ℂ)))) ∈ H := by
@@ -1148,7 +1148,7 @@ theorem exists_global_chord_straightening {c : Curve} {p_L p_R : Pocket}
       have hc := hchord_im_axis z htr
       refine lt_of_le_of_ne hc.2.1 fun h0 => hne0 ?_
       have hG0 : G_L z = 0 := Complex.ext hc.1 h0.symm
-      rw [← hHL_GL z hL, hG0]; simp [H_L, hchart_0.1]; rfl
+      rw [← hHL_GL z hL, hG0]; simp [H_L, hchart_0.1] <;> rfl
     · rcases hunion.subset (show z ∈ H \ c.finiteTrace from ⟨hz, htr⟩) with hzL | hzR
       · exact (hG_pL z hzL).2
       · exact (hG_pR z hzR).2

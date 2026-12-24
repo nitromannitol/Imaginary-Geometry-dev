@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N14_2Conjugate
-import IGBlueprint.S03
+import IGBlueprint.S03Data
 
 /-! Pushforward of a chord in its physical chart. The right-hand chart
 is continuous only on the closed half-plane, so the measure composition

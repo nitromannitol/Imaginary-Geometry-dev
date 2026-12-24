@@ -1,13 +1,12 @@
 import IGBlueprint.Lib.N14_1Law
 
 /-!
-# Node 14.1: the left conditional law of the pair
+# Node 14.1: kernel tools for the left conditional law of the pair
 
 * `given_kernel_congr`, `given_fst`, `given_map`: a kernel may be changed on a null set of the
   conditioning law, reduced to a first coordinate, and the space may be pushed forward.
-* **`pair_given_left`**: for `κ < 4` (and for `κ = 4` under the `Raywise` hypothesis of 5.3), the
-  pair law of the two flow lines has the left clause of `Bichord`: given the right path `R`, the
-  left path has law `shoreLaw k w (alongRay .left) R true false`.
+
+The clause itself, `pair_given_left`, is in `Lib/N14_1PairReads`.
 -/
 
 set_option autoImplicit false
@@ -70,24 +69,5 @@ theorem given_map {P : Measure Ω} {Φ : Ω → Ω'} (hΦ : Measurable Φ) {A : 
   exact h5 S T hS hT
 
 end Generic
-
-/-- **The left clause of `Bichord` for the pair of flow lines.** -/
-theorem pair_given_left {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
-    (h4 : k = 4 → Raywise (w.more 0 2) ∧ Raywise (w.more 2 0)) :
-    Given (pairLaw k w) Prod.snd Prod.fst
-      (fun y => shoreLaw k w (alongRay .left) y true false) := by
-  obtain ⟨K2, hK2, hR2⟩ := (pair_reads hk hw h4).2
-  have hL := measurable_pathL hk.1 hw.1
-  have hR := measurable_pathR hk.1 hw.1
-  have hlawR : ((w.more 0 2).field k).map (pathR k w) = chordal k (w.more 2 0) := by
-    rw [← (pair_marginals hk.1 hw.1).2, pairLaw, Measure.map_map measurable_snd (hL.prodMk hR)]
-    rfl
-  have h1 := given_fst hK2
-  have h2 := given_kernel_congr h1
-    (K' := fun y => shoreLaw k w (alongRay .left) y true false) (by
-      rw [hlawR] at hR2 ⊢
-      filter_upwards [hR2, ae_right_path hk hw] with R hRR hgood
-      exact holder_eq_shoreLaw hk.1 hw.1 hgood.1 hgood.2.1 hRR.1)
-  exact given_map (hL.prodMk hR) measurable_snd measurable_fst h2
 
 end IGBlueprint.Lib.N14_1

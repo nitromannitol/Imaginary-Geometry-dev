@@ -1,6 +1,7 @@
 import IGBlueprint.S72ThresholdData
 import IGBlueprint.Lib.N72_10DriftLaw
 import IGBlueprint.Lib.N72_10Scalar
+import IGBlueprint.Lib.N72_11Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -9,23 +10,24 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
+/-- First half: the source ray of real angle `-π/2` has points arbitrarily near the target which are
+off the physical image of the whole band of the two banks. Second half: the two banks start on one
+physical path up to the first visit of the circle, at a point `e` which is not the opening; from there
+they run along the two complementary arcs to the opening. -/
 theorem n72_9 :
-    (∀ᵐ x ∂upperConeExample.law,
+    (∀ᵐ x ∂upperConeExample.markedLaw,
       let p := upperConeExample
-      let Z := p.banks x
-      let field := coordField hWin (localCoord (coverDisk Complex.I))
-        coverArgument (chi (dual p.K)) (-p.signed x)
-      let A := (Outward.result (dual 8) ⟨fun _ => 0,{0}⟩
-        [foreverTurn (-π/2) .right] field).state.past
-      ∀ ε > 0, ∃ y ∈ A.trace, 0 < ‖value (coverDisk Complex.I y)‖ ∧
-        ‖value (coverDisk Complex.I y)‖ < ε ∧ y ∉ Z.closed) ∧
-    (∀ᵐ x ∂boundaryConeExample.law,
+      let L := p.sourceLine (-(π/2)) x
+      ∀ ε > 0, ∃ t ∈ L.I, ‖Complex.exp (L.pos t)‖ < ε ∧
+        pt (Complex.exp (L.pos t)) ∉ coneProjection '' (p.banks x).closed) ∧
+    ∀ᵐ x ∂boundaryConeExample.markedLaw,
       let Z := boundaryConeExample.banks x
-      let F := coverDisk Complex.I
-      ∃ t ∈ Ioo (0 : ℝ) 1,
-        ((Z .left).part 0 t).map F = ((Z .right).part 0 t).map F ∧
-        F ((Z .left).run t) ∈ frontier disc \ {pt 1} ∧
-        ((Z .left).map F).trace ≠ ((Z .right).map F).trace) := by
+      let F := coneProjection
+      ∃ t ∈ Ioo (0 : ℝ) 1, ∃ v ∈ Ioo (0 : ℝ) 1, ∃ e ∈ Ioo (0 : ℝ) fullTurn,
+        ((Z .left).part 0 t).map F = ((Z .right).part 0 v).map F ∧
+        F ((Z .left).run t) = cpt e ∧ (∀ s ∈ Ico (0 : ℝ) t, F ((Z .left).run s) ∈ disc) ∧
+        F '' ((Z .left).part t 1).trace = cpt '' Icc 0 e ∧
+        F '' ((Z .right).part v 1).trace = cpt '' Icc e fullTurn := by
   sorry
 
 theorem n72_10 (K α β : ℝ) (hK : 4 < K) (ha : α < chi (dual K)) :
@@ -81,14 +83,15 @@ theorem n72_10 (K α β : ℝ) (hK : 4 < K) (ha : α < chi (dual K)) :
     · exact ne_of_lt ((div_neg_of_neg_of_pos (by norm_num) (Real.sqrt_pos.2 (by norm_num : 0<(8:ℝ)))).trans (by norm_num))
 
 theorem n72_11 (p : ConeProfile) (hp : p.good) (hc : -2 < p.c) :
-    ∀ᵐ x ∂p.law, ∀ (t : ℝ≥0) (B : ConeComparison p x t) (s : Side) (a b : ℝ),
-      B.valid → p.bankPass x t B s a b →
+    ∀ᵐ x ∂p.markedLaw, ∀ (t : ℝ≥0) (B : ConeComparison p x t) (s : Side) (a b : ℝ),
+      B.valid → B.Framed → B.OuterPass s a b →
       let S := B.chart '' (realPt '' Ioo a b)
       let A := x.1.path.trace
-      (p.c ≤ crit p.K → S ⊆ A) ∧
-      (crit p.K < p.c → ∀ u v, a ≤ u → u < v → v ≤ b →
+      let swallowed := ∀ y ∈ S, y ∉ closure (pt '' x.1.dom t)
+      (swallowed → p.c ≤ crit p.K → S ⊆ A) ∧
+      (swallowed → crit p.K < p.c → ∀ u v, a ≤ u → u < v → v ≤ b →
         ¬ B.chart '' (realPt '' Ioo u v) ⊆ A) ∧
-      (avoid p.K ≤ p.c → Disjoint S A) := by
-  sorry
+      (avoid p.K ≤ p.c → Disjoint S (x.1.arc t).trace ∧ (swallowed → Disjoint S A)) := by
+  exact Lib.N72_11Fin.n72_11 p hp hc
 
 end IGBlueprint

@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N3_2Product
 import IGBlueprint.Lib.N3_2Disintegrate
+import IGBlueprint.Lib.N3_2OrdersYu
 
 /-! Construct the ordered pair from independent inputs. The other conditional
 law is determined by the rectangle identity and the existence of a paste. -/

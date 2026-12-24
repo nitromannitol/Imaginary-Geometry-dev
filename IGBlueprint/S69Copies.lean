@@ -1,4 +1,8 @@
 import IGBlueprint.S69CopiesData
+import IGBlueprint.Lib.N69_1Fin
+import IGBlueprint.S35Targets
+import IGBlueprint.S42First
+import IGBlueprint.S66Proper
 
 set_option autoImplicit false
 noncomputable section
@@ -13,7 +17,7 @@ theorem n69_1 (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
     (hK : narrow K) (hw : w.branching K) (hu : u ∈ H) (hD : D.forProfile w u) :
     ∀ᵐ g ∂w.field K, ∃ W, reachCommon D K w u g W ∧
       ∀ x ∈ commonInterior (geometricBanks K w u g), precedingRead D K w u g W x := by
-  sorry
+  exact (Lib.N69_1Fin.n69_1_of n66_3 n42_2 n35_3) D K w u hK hw hu hD
 
 /-- 69.2. The fields are transports of one sample using
 the indicated lift in each copy. -/

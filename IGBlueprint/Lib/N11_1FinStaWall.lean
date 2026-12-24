@@ -20,7 +20,7 @@ namespace IGBlueprint.Lib.N11_1FinSta
 
 open IGBlueprint IGBlueprint.Lib
 open IGBlueprint.Lib.N10_8Fin (mem_closed pt_inj)
-open IGBlueprint.Lib.N11_1FinGeo (withRails_eq rect_eq gate_pt gp gp_rail fc fc_pt fc_diff fc_inj)
+open IGBlueprint.Lib.N11_1FinGeo (withRails_eq rect_eq gate_pt gp fc fc_pt fc_diff fc_inj)
 
 theorem half_pre : IsPreconnected half :=
   (convex_halfSpace_im_gt 0).isPreconnected.image pt OnePoint.continuous_coe.continuousOn
@@ -116,7 +116,7 @@ theorem gate_ne (h : P.valid N B δ) (i : Fin n) {z : ℂ} (hz : z ∈ withRails
     refine ⟨subset_closure h2, fun e => pole_not (e ▸ h2), fun e => ?_⟩
     rw [e, ← N7_3Fin.realPt_zero] at h2
     exact real_not 0 h2
-  · obtain ⟨s, x, hx, h2, -⟩ := (h.2.2.1 i).2.2.2.2.1 z ⟨hz, h1⟩
+  · obtain ⟨s, x, hx, h2, -⟩ := (h.2.2.1 i).2.2.2.1 z ⟨hz, h1⟩
     rw [h2]
     refine ⟨real_mem x, OnePoint.coe_ne_infty _, fun e => N7_2Fin.ray_ne hx ?_⟩
     exact Complex.ofReal_injective ((pt_inj e).trans Complex.ofReal_zero.symm)

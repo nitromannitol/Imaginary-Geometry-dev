@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N6_3Null
-import IGBlueprint.S03
+import IGBlueprint.S03Data
 
 noncomputable section
 
