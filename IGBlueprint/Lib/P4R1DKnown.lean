@@ -10,7 +10,7 @@ import IGBlueprint.Lib.N59_2MapSimple
 /-!
 # The mean off the traces is known to the record, on a standard Borel space
 
-Proof of `UnionMeanKnownStd`. Three statements are taken as hypotheses: the law of the union
+Proof of `UnionMeanKnownStd`, and from it the law of the union given the pieces alone. Three statements are taken as hypotheses: the law of the union
 (`UnionLawMany`), the values of the mean on every side chart (`UnionValuesMany`) and the ends of the
 components of the complement of the traces (`OneSidedEndsMany`, the type of `one_sided_ends_many`).
 Nothing here proves them, and the statement for every probability space, `UnionMeanKnown`, is not
@@ -451,5 +451,35 @@ theorem union_mean_known_std_of (hLaw : UnionLawMany) (hVal : UnionValuesMany)
     · simp only [heq (hψ hw)]
     · simp only [image_eq_zero_of_notMem_tsupport hw, mul_zero]
   rw [hMM]
+
+/-- **Law of the union of several stopped flow lines, given the pieces alone**, on a standard Borel
+space. -/
+theorem union_law_record_std_of (hLaw : UnionLawMany) (hVal : UnionValuesMany)
+    (hCol : OneSidedEndsMany) {Ω : Type} [MeasurableSpace Ω] [StandardBorelSpace Ω] {p q N : ℕ}
+    (P : Measure Ω) [IsProbabilityMeasure P]
+    (k : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
+    (h : Ω → HField) (hh : InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes)
+    (hlaw : HasLawOn P h b.law)
+    (x φ : Fin p → ℝ) (z : Fin q → ℂ) (θ : Fin q → ℝ)
+    (η : Fin p → Ω → ℝ≥0 → ℂ) (ζ : Fin p → Ω → ℝ≥0∞) (γ : Fin q → Ω → Ray)
+    (hη : ∀ i, InteractingSLE.IsFlowLine k b.value b.changes (x i) (φ i) P h (η i) (ζ i))
+    (hγ : ∀ i, RaySample (.proper hWin b.mean) (.flow k 0 0) P (z i) (θ i) h (γ i))
+    (ξ : Fin N → Fin p ⊕ Fin q) (σ : Fin N → Ω → ℝ≥0∞) (ρ : Fin N → Ω → ℝ)
+    (hσ : ∀ j, AEMeasurable (σ j) P) (hρ : ∀ j, AEMeasurable (ρ j) P)
+    (hσζ : ∀ j i, ξ j = .inl i → ∀ᵐ ω ∂P, σ j ω ≤ ζ i ω)
+    (hord : AdaptedStops P η ζ z γ k θ ξ σ ρ) (hnar : BoundaryNarrow x φ) :
+    AEMeasurable (fun ω j => stopRec η ζ z γ k θ ξ σ ρ j ω) P ∧
+      ∃ M : Ω → HField, AEMeasurable M P ∧
+        (∀ χ : HTest, ∃ F : StopRecord N → ℝ, Measurable F ∧
+          ∀ᵐ ω ∂P, M ω χ = F (fun j => stopRec η ζ z γ k θ ξ σ ρ j ω)) ∧
+        (∀ᵐ ω ∂P, HarmonicDist (M ω) (manyRest η z γ k θ ξ σ ρ ω)) ∧
+        GreenGiven P (readSigma P (fun ω j => stopRec η ζ z γ k θ ξ σ ρ j ω)) h M
+          (manyRest η z γ k θ ξ σ ρ) := by
+  obtain ⟨hR, M, hM, hharm, hgreen⟩ := hLaw P k hk b hb h hh hlaw x φ z θ η ζ γ hη hγ
+    ξ σ ρ hσ hρ hσζ hord
+  have hF := union_mean_known_std_of hLaw hVal hCol P k hk b hb h hh hlaw x φ z θ η ζ γ hη hγ
+    ξ σ ρ hσ hρ hσζ hord M hM hharm hgreen hnar
+  refine ⟨hR, M, hM, hF, hharm, ?_⟩
+  rwa [readSigma_record_pair P (fun ω j => stopRec η ζ z γ k θ ξ σ ρ j ω) M hF] at hgreen
 
 end IGBlueprint.Lib.P4R1D
