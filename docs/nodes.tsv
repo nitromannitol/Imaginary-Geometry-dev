@@ -332,10 +332,10 @@ node	declaration	title	file	state	external_theorems
 72.10	IGBlueprint.n72_10	Total half-plane prescription in IV 4.8	IGBlueprint/S72Threshold.lean	strict	
 72.11	IGBlueprint.n72_11	Threshold on an old outer bank	IGBlueprint/S72Threshold.lean	strict	
 73.1	IGBlueprint.n73_1	Changing parameters on a finite interval	IGBlueprint/S73Changes.lean	strict	
-74.0	IGBlueprint.n74_0	Inversion and exchange of two ordinary whole-plane rays	IGBlueprint/S77Ordered.lean	open	
+74.0	IGBlueprint.n74_0	Inversion and exchange of two ordinary whole-plane rays	IGBlueprint/S77Ordered.lean	strict	
 74.1	IGBlueprint.n74_1	Comparing the four accesses with the seed derivative	IGBlueprint/S74Reversal.lean	strict	
-74.2	IGBlueprint.n74_2	Ordinary reversal in the upper range	IGBlueprint/S74Reversal.lean	open	
-74.3	IGBlueprint.n74_3	Reversal from the two source banks	IGBlueprint/S74Reversal.lean	open	
+74.2	IGBlueprint.n74_2	Ordinary reversal in the upper range	IGBlueprint/S74Reversal.lean	strict	
+74.3	IGBlueprint.n74_3	Reversal from the two source banks	IGBlueprint/S74Reversal.lean	strict	
 75.0	IGBlueprint.n75_0	First visits and the reciprocal driver	IGBlueprint/S75Winding.lean	strict	
 75.1	IGBlueprint.n75_1	Changing drift in a colliding ordinary law	IGBlueprint/S75Winding.lean	strict	
 76.1	IGBlueprint.n76_1	Local quantum area and boundary length	IGBlueprint/S76Quantum.lean	strict	
@@ -343,19 +343,19 @@ node	declaration	title	file	state	external_theorems
 76.3	IGBlueprint.n76_3	Cutting a thin cone	IGBlueprint/S76Welding.lean	open	
 76.4	IGBlueprint.n76_4	Welding a diagonal bridge	IGBlueprint/S76Welding.lean	open	
 76.5	IGBlueprint.n76_5	Conditioning on a small bead	IGBlueprint/S76Limit.lean	open	
-76.6	IGBlueprint.n76_6	Corrected whole-plane reversal	IGBlueprint/S76Limit.lean	open	
-76.7	IGBlueprint.n76_7	Corrected winding number	IGBlueprint/S76Limit.lean	open	
-76.8	IGBlueprint.n76_8	Failure of whole-plane reversal above eight	IGBlueprint/S76Limit.lean	open	
+76.6	IGBlueprint.n76_6	Corrected whole-plane reversal	IGBlueprint/S76Limit.lean	strict	
+76.7	IGBlueprint.n76_7	Corrected winding number	IGBlueprint/S76Limit.lean	strict	
+76.8	IGBlueprint.n76_8	Failure of whole-plane reversal above eight	IGBlueprint/S76Limit.lean	strict	
 76.9	IGBlueprint.n76_9	Sign of the logarithmic singularity	IGBlueprint/S76Limit.lean	strict	
 76.10	IGBlueprint.n76_10	Radial winding with bounded error	IGBlueprint/S76Limit.lean	strict	
 76.11	IGBlueprint.n76_11	A slit with unequal driver angles	IGBlueprint/S76Limit.lean	strict	
-77.0	IGBlueprint.n77_0	Uniqueness at fixed winding statistics	IGBlueprint/S81Ends.lean	open	
-77.1	IGBlueprint.n77_1	Ordered classification for IV 5.1	IGBlueprint/S77Ordered.lean	open	
+77.0	IGBlueprint.n77_0	Uniqueness at fixed winding statistics	IGBlueprint/S81Ends.lean	strict	
+77.1	IGBlueprint.n77_1	Ordered classification for IV 5.1	IGBlueprint/S77Ordered.lean	strict	
 77.2	IGBlueprint.n77_2	Exterior of a singly visited cut	IGBlueprint/S77Ordered.lean	strict	
 77.3	IGBlueprint.n77_3	Support and equivalence of chordal traversals	IGBlueprint/S77Support.lean	strict	
 77.4	IGBlueprint.n77_4	Constancy with fixed stubs and sector	IGBlueprint/S77Support.lean	strict	
 77.5	IGBlueprint.n77_5	Two retained ends suffice for common functions	IGBlueprint/S77Ordered.lean	strict	
-78.1	IGBlueprint.n78_1	Two observed outer continuations	IGBlueprint/S78Annulus.lean	open	
+78.1	IGBlueprint.n78_1	Two observed outer continuations	IGBlueprint/S78Annulus.lean	strict	
 78.2	IGBlueprint.n78_2	Uniqueness of the annular crossing law	IGBlueprint/S78Annulus.lean	strict	
 79.1	IGBlueprint.n79_1	The Gaussian annulus experiment	IGBlueprint/S79Gaussian.lean	strict	
 80.1	IGBlueprint.n80_1	Annular clock and regular cuts	IGBlueprint/S80Clock.lean	strict	
@@ -363,6 +363,6 @@ node	declaration	title	file	state	external_theorems
 80.3	IGBlueprint.n80_3	Uniform probability of matching	IGBlueprint/S80Clock.lean	strict	
 80.4	IGBlueprint.n80_4	Removing the matching condition	IGBlueprint/S80Entrance.lean	strict	
 80.5	IGBlueprint.n80_5	Initial domination at a fixed outer observation	IGBlueprint/S80Entrance.lean	strict	
-81.1	IGBlueprint.n81_1	Two common winding statistics	IGBlueprint/S81Ends.lean	open	
-81.2	IGBlueprint.n81_2	Domination on two ends	IGBlueprint/S81Ends.lean	open	
+81.1	IGBlueprint.n81_1	Two common winding statistics	IGBlueprint/S81Ends.lean	strict	
+81.2	IGBlueprint.n81_2	Domination on two ends	IGBlueprint/S81Ends.lean	strict	
 81.3	IGBlueprint.n81_3	The completed tail with a winding integer	IGBlueprint/S81Ends.lean	strict	

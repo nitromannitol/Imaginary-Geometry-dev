@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 20:14 US Eastern, by group L.
+Last change: 2026-12-24, 00:10 US Eastern, by group L.
 
 ## Rules
 
@@ -23,11 +23,6 @@ Last change: 2026-12-23, 20:14 US Eastern, by group L.
 | Node | Waits for |
 |---|---|
 | 12.2, 13.5 | 11.4 |
-| 77.0 | 81.1 and 81.2 |
-| 74.0 | 77.0 |
-| 74.3, 76.6, 76.7, 76.8 | 74.0 |
-| 77.1 | 77.0 and 81.1 |
-| 81.1, 81.2 | 78.1 at generic levels |
 
 ## Group L is working on
 
@@ -36,8 +31,7 @@ Statements of group A that it handed over on 23 December (issue 1, the four list
 | Node | State |
 |---|---|
 | 79.1, 80.1, 80.2, 80.3, 80.4, 80.5 | proved on `main` since 23 December, with the standard axioms (`Lib/N81_2Zjp`, `Lib/N80_1ZEnd`) |
-| 78.1 (A): `N78_Xone.step`, `LiftShift`, `CutUnique`, `CutCoding`, `OuterSuffix`, `SecondFromStub`, `mark_access`, `first_lift_ae`, `second_exists_ae`, `order_of_lifts`, `crossing_select`, `mean_integrable`, `mean_identity`, `cuts` of the observation, `trial_measurable`, `base_measurable`, `trial_factor`, `thin_through`, `off_mean`, `off_mean_stopped`, `aux_kernel`, `source_exists` | proved |
-| 78.1 (A): the Markov step (on paper), the join | in work |
+| 78.1, 77.0, 77.1, 81.1, 81.2, 74.0, 74.2, 74.3, 76.6, 76.7, 76.8 | proved on `main` since 24 December, with the standard axioms (`Lib/N78_MzkUnc`) |
 | 11.4 (A): `ReadingsDown`, `past_ok`, `wall_change` | proved |
 | 11.4 (A): the departure without the walk | proved with one clause changed (`beyondU`, issue 1) |
 | 11.4 (A): node 11.3 and the single transition with that clause; `density_record`; the words of `Admissible` (proposed in issue 1), `geom_labels`, then `RedrawDensity` | in work |
@@ -124,3 +118,4 @@ Rows corrected by group A on 22 December. Group A takes group L's proofs of 10.7
 | 2026-12-23 | A and L | `OuterObservation.diskMean`, `AnnularCut.diskField`, `OuterObservation.diskFieldAtZero`, `markedHistory` | The boundary values of the mean are asked at one turn of the circle; no function met the old condition for a step function. The field in the disk had one term with the argument too much. The history has the field on the region without 0, as in the paper (proposed by group L). |
 | 2026-12-23 | A and L | 80.4 (`gaussianSteps`, `unselectedEntrance`) | New hypothesis `(hm : M.matched p)`, and the first level is large, as in the paper. The Brownian motion lives on some probability space; as written it was chosen by a condition that nothing meets. The second clause of `unselectedEntrance` relates the cuts of one history and not only their laws (proposed by group L). |
 | 2026-12-23 | A and L | 80.5 | New hypotheses `(hm : M.matched p)` and `(hs : selectedTransitions p M s μ)`; without the second nothing says that the cuts belong to the observation `M`. The law of the field is compared on the disk without 0; at 0 a point mass could be added to the field, so the old clause was false. New clause `AEMeasurable L ζ`: without it the mixture of the laws `L` over `ζ` says nothing. |
+| 2026-12-24 | A and L | `E3.lensProp` in `Lib/N78_1FinWrd` (used in the proof of 78.1 only) | The lens may lie between any translate of the two lines (`∃ k`): the branch of `heldLift` depends on the first path, and the lens must not see that choice. No text of a node changes. |

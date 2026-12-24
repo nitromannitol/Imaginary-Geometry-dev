@@ -1,5 +1,6 @@
 import IGBlueprint.S81EndsData
 import IGBlueprint.Lib.N81_3Fin
+import IGBlueprint.Lib.N78_MzkUnc
 
 set_option autoImplicit false
 noncomputable section
@@ -18,7 +19,7 @@ theorem n81_1 (p : PairParameters) (hp : p.good) (P : Measure DirectedPair)
     Conditional P (windingStats p ∘ Prod.fst) id (fun _ J => OrderedResampling p J) ∧
     (∀ β, ∀ᵐ x ∂canonicalPair p β, (windingStats p x.1).1 = β) ∧
     OrderedResampling p.swap (P.map directedReverse) := by
-  sorry
+  exact Lib.N78_Mzk.allNodes.1 p hp P hP
 
 theorem n81_2 (p : PairParameters) (hp : p.good) (j : ℝ × ℝ) (P : Measure DirectedPair)
     (hP : fixedEnds p j P) :
@@ -27,7 +28,7 @@ theorem n81_2 (p : PairParameters) (hp : p.good) (j : ℝ × ℝ) (P : Measure D
       ∀ n ≥ N, ∀ m ≥ n,
         ((P.restrict (E n)).map (tailStubObservation m ∘ Prod.fst)) ≪
           stubReference p j (-(m : ℝ)) (-(m : ℝ)) := by
-  sorry
+  exact Lib.N78_Mzk.allNodes.2.1 p hp j P hP
 
 theorem n81_3 (p : PairParameters) (hp : p.good) (j : ℝ × ℝ) :
     let R := twoCanonicalEnds p j
@@ -59,6 +60,6 @@ theorem n77_0 (p : PairParameters) (hp : p.good) :
       (∀ a > 0, P.map (fun x => (x.1.map (dilation a),x.2.map (dilation a))) = P) ∧
       ∀ F, commonVariable P F → ∃ c, ∀ᵐ x ∂P, F x = c) ∧
     (∀ β, fixedEnds p (β,β) (canonicalPair p β)) := by
-  sorry
+  exact Lib.N78_Mzk.allNodes.2.2.1 p hp
 
 end IGBlueprint
