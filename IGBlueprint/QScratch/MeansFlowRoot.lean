@@ -129,11 +129,15 @@ theorem flowPart_misses (hp : p.good) (I : AnnularCut) (hI : I.marked) (second :
   sorry
 
 /-- The moving crossing passes through a fixed point of the bank, other than its start, only where the held
-crossing and its shift meet. -/
-theorem flowPart_misses_bank (hp : p.good) (I : AnnularCut) (hI : I.marked) (second : Bool) (A : Curve)
+crossing and its shift meet, or, under the second path between the driver and a turn above it, where one of the two
+passes. (Without the second case this is false: `flowPart_misses_bank_fails`. Proved by group L in
+`Lib.N78_MhsBnk`, not yet on main.) -/
+theorem flowPart_misses_bank' (hp : p.good) (I : AnnularCut) (hI : I.marked) (second : Bool) (A : Curve)
     (hA : HeldPath I A second) (ν : Measure Curve) [IsProbabilityMeasure ν] (h : FlowPart I p A second ν) :
-    ∀ ζ : ℂ, ζ.re = 0 → pt ζ ≠ I.start second → ∀ᵐ B ∂ν, pt ζ ∈ B.trace → pt ζ ∈ A.trace ∧
-      pt (ζ - (if second then 1 else -1) * (fullTurn * Complex.I)) ∈ A.trace := by
+    ∀ ζ : ℂ, ζ.re = 0 → pt ζ ≠ I.start second → ∀ᵐ B ∂ν, pt ζ ∈ B.trace →
+      (pt ζ ∈ A.trace ∧ pt (ζ - (if second then 1 else -1) * (fullTurn * Complex.I)) ∈ A.trace) ∨
+      (second = true ∧ ζ.im ∈ Ioo I.driver (I.driver + fullTurn) ∧
+        (pt ζ ∈ A.trace ∨ pt (ζ - (if second then 1 else -1) * (fullTurn * Complex.I)) ∈ A.trace)) := by
   sorry
 
 theorem pair_harmonic (hp : p.good) (I : AnnularCut) (hI : I.marked) (X : DirectedPair) (hX : I.ordered X)
@@ -1337,16 +1341,105 @@ theorem moving_exists (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu :
   · have e1 : g x = x := if_neg h
     rw [mem_preimage, e1]
 
-/-- The moving crossing passes through a fixed point of the strip or of the bank, other than its start, only where
-the held crossing and its shift meet. -/
+/-- Where the moving line may pass through a fixed point `ζ` (`A` the held line). -/
+def Meets (I : AnnularCut) (A : Curve) (second : Bool) (ζ : ℂ) : Prop :=
+  (pt ζ ∈ A.trace ∧ pt (ζ - (if second then 1 else -1) * (fullTurn * Complex.I)) ∈ A.trace) ∨
+    (ζ.re = 0 ∧ second = true ∧ ζ.im ∈ Ioo I.driver (I.driver + fullTurn) ∧
+      (pt ζ ∈ A.trace ∨ pt (ζ - (if second then 1 else -1) * (fullTurn * Complex.I)) ∈ A.trace))
+
 theorem misses_at (hp : p.good) (I : AnnularCut) (hI : I.marked) (second : Bool) (A : Curve)
     (hA : HeldPath I A second) (ν : Measure Curve) [IsProbabilityMeasure ν] (h : FlowPart I p A second ν)
     (ζ : ℂ) (h0 : ζ.re ∈ Ico 0 I.modulus) (hs : pt ζ ≠ I.start second) :
-    ∀ᵐ B ∂ν, pt ζ ∈ B.trace → pt ζ ∈ A.trace ∧
-      pt (ζ - (if second then 1 else -1) * (fullTurn * Complex.I)) ∈ A.trace := by
+    ∀ᵐ B ∂ν, pt ζ ∈ B.trace → Meets I A second ζ := by
   rcases h0.1.lt_or_eq with h1 | h1
-  · exact (flowPart_misses p hp I hI second A hA ν h).1 ζ ⟨h1, h0.2⟩
-  · exact flowPart_misses_bank p hp I hI second A hA ν h ζ h1.symm hs
+  · exact ((flowPart_misses p hp I hI second A hA ν h).1 ζ ⟨h1, h0.2⟩).mono fun B h2 h3 => Or.inl (h2 h3)
+  · refine (flowPart_misses_bank' p hp I hI second A hA ν h ζ h1.symm hs).mono fun B h2 h3 => ?_
+    exact (h2 h3).imp id fun h4 => ⟨h1.symm, h4⟩
+
+/-- **No lift for ever.** A point whose lifts the two lines visit only under `Meets` has no lift on the first line:
+above `force` one gets the next lift for ever, below `force - 2π` the lift before for ever, and between these two
+heights the first line keeps off the bank. -/
+theorem no_lift (I : AnnularCut) (hsep : I.separated) (X : DirectedPair) (o : I.ordered X) (hpl : pole ∉ X.1.trace)
+    (w : ℂ) (hw : ∀ n : ℤ, pt (deck n w) ≠ I.start false)
+    (h1 : ∀ n : ℤ, pt (deck n w) ∈ X.1.trace → Meets I X.2 false (deck n w))
+    (h2 : ∀ n : ℤ, pt (deck n w) ∈ X.2.trace → Meets I X.1 true (deck n w)) (k : ℤ) : pt (deck k w) ∉ X.1.trace := by
+  intro hk
+  have tp : 0 < fullTurn := by unfold fullTurn; positivity
+  have hsep' : I.force - I.driver ∈ Ioo 0 fullTurn := hsep
+  have up : ∀ n : ℤ, deck n w - (if false = true then 1 else -1) * (fullTurn * Complex.I) = deck (n + 1) w :=
+    fun n => by
+      simp only [deck, Bool.false_eq_true, ite_false]; push_cast; ring
+  have dn : ∀ n : ℤ, deck n w - (if true = true then 1 else -1) * (fullTurn * Complex.I) = deck (n - 1) w :=
+    fun n => by
+      simp only [deck, ite_true]; push_cast; ring
+  have im : ∀ n : ℤ, (deck n w).im = w.im + fullTurn * n := fun n => by simp [deck]
+  have re : ∀ n : ℤ, (deck n w).re = w.re := fun n => by simp [deck]
+  have a1 : ∀ n : ℤ, pt (deck n w) ∈ X.1.trace → pt (deck n w) ∈ X.2.trace ∧ pt (deck (n + 1) w) ∈ X.2.trace := by
+    intro n h
+    rcases h1 n h with h | h
+    · rwa [up] at h
+    · exact absurd h.2.1 (by simp)
+  have a2 : ∀ n : ℤ, pt (deck n w) ∈ X.2.trace → ¬ (w.re = 0 ∧ (deck n w).im ∈ Ioo I.driver (I.driver + fullTurn)) →
+      pt (deck n w) ∈ X.1.trace ∧ pt (deck (n - 1) w) ∈ X.1.trace := by
+    intro n h h'
+    rcases h2 n h with h | h
+    · rwa [dn] at h
+    · exact absurd ⟨(re n).symm.trans h.1, h.2.2.1⟩ h'
+  have hK : IsCompact (pt ⁻¹' X.1.trace) := by
+    have h3 : IsCompact X.1.trace := isCompact_Icc.image (IGBlueprint.Lib.N17_2Window.continuous_run _)
+    refine OnePoint.isOpenEmbedding_coe.isInducing.isCompact_preimage' h3 fun y hy => ?_
+    induction y using OnePoint.rec with
+    | infty => exact absurd hy hpl
+    | coe z => exact ⟨z, rfl⟩
+  obtain ⟨R, hR⟩ := hK.isBounded.exists_norm_le
+  have bdd : ∀ n : ℤ, pt (deck n w) ∈ X.1.trace → |w.im + fullTurn * n| ≤ R := fun n h => by
+    rw [← im]; exact (Complex.abs_im_le_norm _).trans (hR _ h)
+  have far : ∀ c : ℝ, ∃ m : ℕ, R < fullTurn * m + c := fun c => by
+    obtain ⟨m, hm⟩ := exists_nat_gt ((R - c) / fullTurn)
+    refine ⟨m, ?_⟩
+    rw [div_lt_iff₀ tp] at hm; linarith
+  by_cases hc : w.re = 0 ∧ (deck k w).im < I.force
+  · have h0 : (deck k w).im < I.force - fullTurn := by
+      by_contra h3
+      have h4 : deck k w = ((deck k w).im : ℂ) * Complex.I := Complex.ext (by simp [re, hc.1]) (by simp)
+      refine Set.disjoint_left.1 o.2.1 ⟨hk, fun h' => hw k ?_⟩
+        ⟨_, ⟨(deck k w).im, ⟨not_lt.1 h3, hc.2.le⟩, rfl⟩, congrArg pt h4.symm⟩
+      exact (mem_singleton_iff.1 h').trans (o.1 false).2.1
+    have all : ∀ m : ℕ, pt (deck (k - m) w) ∈ X.1.trace := by
+      intro m
+      induction m with
+      | zero => simpa using hk
+      | succ m ih =>
+        have h3 := (a2 _ (a1 _ ih).1 fun h => by
+          have h4 := h.2.1
+          rw [im] at h4 h0
+          push_cast at h4
+          have : 0 ≤ fullTurn * (m : ℝ) := by positivity
+          linarith [hsep'.2]).2
+        rwa [show k - ((m + 1 : ℕ) : ℤ) = k - m - 1 by push_cast; ring]
+    obtain ⟨m, hm⟩ := far (-(w.im + fullTurn * k))
+    have h3 := bdd _ (all m)
+    have h4 := neg_abs_le (w.im + fullTurn * ((k - m : ℤ) : ℝ))
+    push_cast at h3 h4
+    linarith
+  · have all : ∀ m : ℕ, pt (deck (k + m) w) ∈ X.1.trace := by
+      intro m
+      induction m with
+      | zero => simpa using hk
+      | succ m ih =>
+        have h3 := (a2 _ (a1 _ ih).2 fun h => by
+          refine hc ⟨h.1, ?_⟩
+          have h4 := h.2.2
+          rw [im] at h4 ⊢
+          push_cast at h4
+          have : 0 ≤ fullTurn * (m : ℝ) := by positivity
+          linarith [hsep'.1]).1
+        rwa [show k + ((m + 1 : ℕ) : ℤ) = k + m + 1 by push_cast; ring]
+    obtain ⟨m, hm⟩ := far (w.im + fullTurn * k)
+    have h3 := bdd _ (all m)
+    have h4 := le_abs_self (w.im + fullTurn * ((k + m : ℤ) : ℝ))
+    push_cast at h3 h4
+    linarith
 
 /-- A property of the two crossings which the moving law gives almost surely holds on success. -/
 theorem ae_of_moving (R : Measure OuterTrial) [IsFiniteMeasure R] (j : Bool) (ρ : Measure Seen)
@@ -1445,26 +1538,36 @@ theorem held_locallyIntegrable (hp : p.good) (hP : OrderedResampling p P) (u : �
     exact h1.inter h2
   set N : Bool → Set ((AnnularCut × Curve) × Curve) := fun i =>
     {q | q.1 ∈ b i ∧ q.1 ∈ c i ∧ ∃ n : ℤ, pt (deck n (s i q.1)) ∈ q.2.trace ∧
-      ¬ (pt (deck n (s i q.1)) ∈ q.1.2.trace ∧
-        pt (deck n (s i q.1) - (if (!i) then 1 else -1) * (fullTurn * Complex.I)) ∈ q.1.2.trace)} with hN
+      ¬ Meets q.1.1 q.1.2 (!i) (deck n (s i q.1))} with hN
   have hNm : ∀ i, MeasurableSet (N i) := by
     intro i
+    have htup : Measurable fun I : AnnularCut => (I.outer, I.stub, I.time, I.modulus, I.driver, I.force) :=
+      comap_measurable _
+    have hdr : Measurable fun w : AnnularCut × Curve => w.1.driver := htup.snd.snd.snd.snd.fst.comp measurable_fst
     have h1 : ∀ n : ℤ, MeasurableSet {q : (AnnularCut × Curve) × Curve | pt (deck n (s i q.1)) ∈ q.2.trace} :=
       fun n => (measurable_id.prodMk measurable_snd) (IGBlueprint.Lib.N15_3.measurableSet_mem_trace
         (X := (AnnularCut × Curve) × Curve) (g := fun q => pt (deck n (s i q.1)))
         (OnePoint.continuous_coe.measurable.comp ((hdeck i n).comp measurable_fst)))
     have h2 : ∀ t : AnnularCut × Curve → ℂ, Measurable t →
-        MeasurableSet {q : (AnnularCut × Curve) × Curve | pt (t q.1) ∈ q.1.2.trace} :=
-      fun t ht => (measurable_id.prodMk (measurable_snd.comp measurable_fst))
-        (IGBlueprint.Lib.N15_3.measurableSet_mem_trace (X := (AnnularCut × Curve) × Curve)
-          (g := fun q => pt (t q.1)) (OnePoint.continuous_coe.measurable.comp (ht.comp measurable_fst)))
-    have h3 : MeasurableSet {q : (AnnularCut × Curve) × Curve | ∃ n : ℤ, pt (deck n (s i q.1)) ∈ q.2.trace ∧
-        ¬ (pt (deck n (s i q.1)) ∈ q.1.2.trace ∧
-          pt (deck n (s i q.1) - (if (!i) then 1 else -1) * (fullTurn * Complex.I)) ∈ q.1.2.trace)} := by
+        MeasurableSet {w : AnnularCut × Curve | pt (t w) ∈ w.2.trace} :=
+      fun t ht => (measurable_id.prodMk measurable_snd)
+        (IGBlueprint.Lib.N15_3.measurableSet_mem_trace (X := AnnularCut × Curve) (g := fun w => pt (t w))
+          (OnePoint.continuous_coe.measurable.comp ht))
+    have h3 : ∀ n : ℤ, MeasurableSet {w : AnnularCut × Curve | Meets w.1 w.2 (!i) (deck n (s i w))} := fun n => by
+      have a := h2 _ (hdeck i n)
+      have b := h2 _ ((hdeck i n).sub_const ((if (!i) then 1 else -1) * (fullTurn * Complex.I)))
+      have c : MeasurableSet {w : AnnularCut × Curve | (deck n (s i w)).re = 0} :=
+        measurableSet_eq_fun (Complex.measurable_re.comp (hdeck i n)) measurable_const
+      have d : MeasurableSet {w : AnnularCut × Curve |
+          (deck n (s i w)).im ∈ Ioo w.1.driver (w.1.driver + fullTurn)} :=
+        (measurableSet_lt hdr (Complex.measurable_im.comp (hdeck i n))).inter
+          (measurableSet_lt (Complex.measurable_im.comp (hdeck i n)) (hdr.add_const _))
+      exact (a.inter b).union (c.inter ((MeasurableSet.const _).inter (d.inter (a.union b))))
+    have h4 : MeasurableSet {q : (AnnularCut × Curve) × Curve | ∃ n : ℤ, pt (deck n (s i q.1)) ∈ q.2.trace ∧
+        ¬ Meets q.1.1 q.1.2 (!i) (deck n (s i q.1))} := by
       simp only [setOf_exists]
-      refine MeasurableSet.iUnion fun n => (h1 n).inter ?_
-      exact ((h2 _ (hdeck i n)).inter (h2 _ ((hdeck i n).sub_const _))).compl
-    exact (measurable_fst (hb i)).inter ((measurable_fst (hcm i)).inter h3)
+      exact MeasurableSet.iUnion fun n => (h1 n).inter (measurable_fst (h3 n)).compl
+    exact (measurable_fst (hb i)).inter ((measurable_fst (hcm i)).inter h4)
   have key : ∀ i : Bool, ∀ᵐ x ∂onSuccess (S.R δ u D), x.data.marked ∧ HeldPath x.data (pr x.crossing i) (!i) ∧
       (((x.data, pr x.crossing i) ∈ b i ↔
           ¬ LocallyIntegrable (heldValue p x.data (pr x.crossing i) (!i))) ∧
@@ -1501,9 +1604,7 @@ theorem held_locallyIntegrable (hp : p.good) (hP : OrderedResampling p P) (u : �
       refine ae_restrict_of_ae ?_
       by_cases hwc : (z.1, z.2.2) ∈ c i
       · have hmiss : ∀ n : ℤ, ∀ᵐ B ∂κ i (z.1, z.2.2), pt (deck n (s i (z.1, z.2.2))) ∈ B.trace →
-            pt (deck n (s i (z.1, z.2.2))) ∈ z.2.2.trace ∧
-              pt (deck n (s i (z.1, z.2.2)) - (if (!i) then 1 else -1) * (fullTurn * Complex.I)) ∈
-                z.2.2.trace := fun n =>
+            Meets z.1 z.2.2 (!i) (deck n (s i (z.1, z.2.2))) := fun n =>
           misses_at p hp z.1 hI (!i) z.2.2 hA _ hF _ (by simpa [deck] using hwc.1) (hwc.2 n (!i))
         filter_upwards [ae_all_iff.2 hmiss] with B hB h
         obtain ⟨-, -, n, h3, h4⟩ := h
@@ -1568,8 +1669,7 @@ theorem held_locallyIntegrable (hp : p.good) (hP : OrderedResampling p P) (u : �
     · rw [Bool.not_not]
       exact ⟨he.symm, h'⟩
   have step : ∀ (i : Bool) (n : ℤ), pt (deck n w) ∈ (pr x.crossing (!i)).trace →
-      pt (deck n w) ∈ (pr x.crossing i).trace ∧
-        pt (deck n w - (if (!i) then 1 else -1) * (fullTurn * Complex.I)) ∈ (pr x.crossing i).trace := by
+      Meets x.data (pr x.crossing i) (!i) (deck n w) := by
     intro i n hn
     obtain ⟨-, -, ⟨hbw, hsw⟩, hNx⟩ := hQ i
     have hsi : s i (x.data, pr x.crossing i) = w :=
@@ -1583,37 +1683,8 @@ theorem held_locallyIntegrable (hp : p.good) (hP : OrderedResampling p P) (u : �
     by_contra hcon
     exact hNx ⟨hbw.2 (both i).2, hcx, n, by rw [hsi]; exact hn, by rw [hsi]; exact hcon⟩
   obtain ⟨k, hk⟩ := hmem false
-  have all : ∀ m : ℕ, pt (deck (k + m) w) ∈ x.crossing.1.trace := by
-    intro m
-    induction m with
-    | zero => simpa [pr] using hk
-    | succ m ih =>
-      have h2 : pt (deck (k + (m + 1 : ℕ)) w) ∈ x.crossing.2.trace := by
-        have h := (step true (k + m) ih).2
-        have e : deck (k + m) w - (if (!true) then 1 else -1) * (fullTurn * Complex.I) =
-            deck (k + (m + 1 : ℕ)) w := by
-          simp only [deck, Bool.not_true, Bool.false_eq_true, if_false]
-          push_cast
-          ring
-        rwa [e] at h
-      exact (step false (k + (m + 1 : ℕ)) h2).1
-  have hK : IsCompact (pt ⁻¹' x.crossing.1.trace) := by
-    have h1 : IsCompact x.crossing.1.trace :=
-      isCompact_Icc.image (IGBlueprint.Lib.N17_2Window.continuous_run _)
-    refine OnePoint.isOpenEmbedding_coe.isInducing.isCompact_preimage' h1 fun y hy => ?_
-    induction y using OnePoint.rec with
-    | infty => exact absurd hy hpole.1
-    | coe z => exact ⟨z, rfl⟩
-  obtain ⟨R, hR⟩ := hK.isBounded.exists_norm_le
-  have hpos : 0 < fullTurn := by unfold fullTurn; positivity
-  obtain ⟨m, hm'⟩ := exists_nat_gt ((R - w.im) / fullTurn - k)
-  have h1 := (Complex.abs_im_le_norm _).trans (hR _ (all m))
-  have h2 : (deck (k + m) w).im = w.im + fullTurn * (k + m) := by
-    simp [deck]
-  have h3 : R - w.im < (k + m) * fullTurn := (div_lt_iff₀ hpos).1 (by linarith)
-  rw [h2] at h1
-  have h4 := (le_abs_self _).trans h1
-  linarith [mul_comm fullTurn ((k : ℝ) + m)]
+  exact no_lift x.data hsucc.2.2.1 x.crossing hsucc.2.2.2.2.2.2.1.1 hpole.1 w (fun m => hall.2.2.2.1 m false)
+    (step true) (step false) k hk
 
 /-- The held data of a success. -/
 theorem held_success (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
