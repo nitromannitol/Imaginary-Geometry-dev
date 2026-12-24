@@ -3,6 +3,9 @@ import IGBlueprint.Lib.P6bMarked
 import IGBlueprint.Lib.P6bCouple
 import IGBlueprint.Lib.P6bExits
 import IGBlueprint.Lib.P6bDiv
+import IGBlueprint.Lib.P6bGrowth
+import IGBlueprint.Lib.P6bStay
+import IGBlueprint.Lib.P6bCircle
 import IGBlueprint.Lib.P6bMerge
 import IGBlueprint.Lib.N35_1Local
 
@@ -72,19 +75,18 @@ theorem local_eq (U : Window) (a : ℂ) (w : ℕ → ℂ) (A B : TreeSample U Ω
   exact sub_eq_zero.1 (hD φ)
 
 /-- The two fields of a pair agree. -/
-theorem diagonal (h6 : StayStmt) (h7 : SameStmt) (h8 : ZeroStmt)
-    {U : Window} {a : ℂ} {m : ℂ → ℝ} {θ : ℝ} {P : Measure Ω} {z w : ℕ → ℂ}
+theorem diagonal (h7 : SameStmt) {U : Window} {a : ℂ} {m : ℂ → ℝ} {θ : ℝ} {P : Measure Ω} {z w : ℕ → ℂ}
     {A B : View U a Ω} (d : Pair P m θ z w A B) :
     A.sample.field =ᵐ[P] B.sample.field := by
   have heights := (IGBlueprint.n31_3 P m 2 θ z w A.sample d.l.1).2
     d.labels B.sample d.r.1 d.same
-  filter_upwards [heights, joined exitsStmt (mergeStmt domainStmt) d, h8 d,
-    swept h6 h7 (divStmt domainStmt) d] with x hh hj hc hs
+  filter_upwards [heights, joined exitsStmt (mergeStmt domainStmt) d, zero_of_exits exitsStmt d,
+    swept (stayStmt domainStmt (growthStmt domainStmt)) h7 (divStmt domainStmt) d] with x hh hj hc hs
   exact local_eq U a w A.sample B.sample x hh hj hc hs
 
 /-- IG IV Theorem 1.10 at `kappa = 2`, compact complement, from the statements of the other
 parts. -/
-theorem p6b_of (h6 : StayStmt) (h7 : SameStmt) (h8 : ZeroStmt) {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
+theorem p6b_of (h7 : SameStmt) {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
     (U : Window) (m : ℂ → ℝ) (θ : ℝ) (h : Ω → Fld U)
     (hu : properMean U m)
     (hK : ∃ R : ℝ, ∀ v : ℂ, R < ‖v‖ → v ∈ points U)
@@ -98,6 +100,6 @@ theorem p6b_of (h6 : StayStmt) (h7 : SameStmt) (h8 : ZeroStmt) {Ω : Type} [Meas
     push Not at hcon
     exact hu.2.1 (top_unique fun v _ => hcon v)
   exact recovers_of_diagonal (a := a) ⟨hu, hK, hc, hm, ha⟩ h γ hd
-    fun _ _ _ _ d => diagonal h6 h7 h8 d
+    fun _ _ _ _ d => diagonal h7 d
 
 end IGBlueprint.Lib.P6b
