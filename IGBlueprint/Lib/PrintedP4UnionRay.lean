@@ -474,4 +474,49 @@ theorem ray_read {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilit
     rw [e]
     exact hcW
 
+/-- **The recorded past of the interior line** is a function of the field away from `W`, at every
+time up to which the line has not met the closure of `W`. -/
+theorem ray_past_read {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (k θ : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
+    (h : Ω → HField) (hlaw : HasLawOn P h b.law) (u₀ : ℂ → ℝ) (z : ℂ) (γ : Ω → Ray)
+    (hγ : RaySample (.proper hWin b.mean) (.flow k 0 0) P z θ h γ)
+    (W : TopologicalSpace.Opens ℂ) (hz : z ∈ QuantumZipper.H) (hzW : z ∉ closure (W : Set ℂ))
+    (G : HField → HField)
+    (hd : InteractingSLE.GFF.IsMarkovDecomposition W InteractingSLE.upperHalfPlaneOpens
+      (InteractingSLE.WholeField.centredField h u₀)
+      (fun ω => G (InteractingSLE.WholeField.centredField h u₀ ω)) P) :
+    ∃ (T : HField → EReal) (R : HField × ℝ → (ℚ → ℂ)), Measurable T ∧ Measurable R ∧
+      ∀ᵐ ω ∂P, ∀ t : ℝ,
+        (∀ s ≤ t, Ray.live (around hWin z) (γ ω) s →
+          Complex.exp (Ray.logPath (around hWin z) (γ ω) s) + z ∉ closure (W : Set ℂ)) →
+        R (InteractingSLE.LocalSets.markovCompl G
+            (InteractingSLE.WholeField.centredField h u₀ ω), t) = rayPast z γ k θ t ω ∧
+        (Ray.live (around hWin z) (γ ω) t → (t : EReal) < T (InteractingSLE.LocalSets.markovCompl G
+            (InteractingSLE.WholeField.centredField h u₀ ω))) := by
+  obtain ⟨T, L, hT, hL, H⟩ := ray_read P k θ hk b hb h hlaw u₀ z γ hγ W hz hzW G hd
+  refine ⟨T, fun x q => if ((min (q : ℝ) x.2 : ℝ) : EReal) < T x.1 then L x.1 (min (q : ℝ) x.2) else 0,
+    hT, ?_, ?_⟩
+  · refine measurable_pi_iff.2 fun q => ?_
+    have hm : Measurable fun x : HField × ℝ => min (q : ℝ) x.2 := measurable_const.min measurable_snd
+    exact Measurable.ite (measurableSet_lt (measurable_coe_real_ereal.comp hm) (hT.comp measurable_fst))
+      (hL.comp (measurable_fst.prodMk hm)) measurable_const
+  · filter_upwards [H] with ω hω t ht
+    set Y := InteractingSLE.LocalSets.markovCompl G
+      (InteractingSLE.WholeField.centredField h u₀ ω) with hY
+    have before : ∀ s ≤ t, Ray.live (around hWin z) (γ ω) s → (s : EReal) < T Y := by
+      intro s hs hlv
+      by_contra hc
+      obtain ⟨τ, hτ, hτl, hτW⟩ := hω.2 s (not_lt.1 hc) hlv
+      have : τ ≤ s := EReal.coe_le_coe_iff.1 (hτ ▸ not_lt.1 hc)
+      exact ht τ (this.trans hs) hτl hτW
+    refine ⟨funext fun q => ?_, before t le_rfl⟩
+    have hmin : min (q : ℝ) t ≤ t := min_le_right _ _
+    change (if ((min (q : ℝ) t : ℝ) : EReal) < T Y then L Y (min (q : ℝ) t) else 0) =
+      if Ray.live (around hWin z) (γ ω) (min (q : ℝ) t) then
+        Ray.logPath (around hWin z) (γ ω) (min (q : ℝ) t) else 0
+    by_cases hlv : Ray.live (around hWin z) (γ ω) (min (q : ℝ) t)
+    · have h1 := before _ hmin hlv
+      rw [if_pos h1, if_pos hlv, (hω.1 _ h1).2]
+    · rw [if_neg hlv, if_neg fun h1 => hlv (hω.1 _ h1).1]
+
 end IGBlueprint.PrintedIV
