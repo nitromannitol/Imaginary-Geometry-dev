@@ -133,10 +133,12 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **79.1: `StepMeas`, `TailNest`, `TailSame`**: `stepMeas` in your words; `tailNestSep`, `tailSameSep` with the clause `J₁.separated →` (`J.separated →` too for the second) after `Easy J₁ J Ψ →`, which holds at the only use; `stepTransfer_of_two`: `StepTransfer` from `RestartCut` (old words) and `StepMeas` | `N79_1DltTop`, `N79_1DlnTop`, `N79_1DlsBth` |
 | **79.1: `StepTransfer`** for good `p` with `linesGiven`, without further hypotheses: `stepTransfer`; in it `restartCut` in the words of `6146ac15` and `stepMeas` | `N79_1DluEnd` |
 | **79.1: `EdgeHeights`, `EdgeSides`** in your words: `edgeHeights`, `edgeSides` (`N79_1DlwTop`); as leaves of the root `edgeHeights_good`, `edgeSides_good` | `N79_1DluEnd` |
+| **79.1: `PocketTransfer`, `PocketTransferLow`** in your words: `pocketTransfer`, `pocketTransferLow` | `N79_1DlpTop` |
 | **78.1: `flowPart_unique`** in your words, and the change of target `terminal_law` | `N78_MtoFin` |
 | **78.1: `flowGraph_analytic`** in your words | `N78_MhgFin` |
 | **11.4: the strokes**, without open hypotheses: `chainPart : ordinary k → p.valid → p.one = none → ChainPart AdmUsedK i k p` | `N11_4ShbEnd` |
 | **11.4 with the room clause**: `n11_4_ofG` from `WalkFor AdmUsedK`, `RoomScheme` (the labels have the clause) and `FirstGatesF .redraw` in the words of `ab1dbda7`; replaces `middleTrimAtS_redraw` | `N11_4Lrc` |
+| **11.4: the labels have the room clause**: `roomScheme : RoomScheme`, with `LabelRoom` in the words of `ab1dbda7`, both ends, `.redraw` and `.free` | `N11_4LrsTop` |
 | **11.4: what is seen from the gates**, without hypotheses: `seenPart : SeenPart AdmUsedK i k p` | `N11_4SrjEnd` |
 
 Not changed: `F.small.beyond (alt k) (fun _ => 0) δ c` (the fronts), and every `room` of an arrival. `N11_1W`, `N11_3W`, `N11_3WR` are theorems now, so the hypotheses can be dropped.
