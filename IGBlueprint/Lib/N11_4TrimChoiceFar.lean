@@ -845,6 +845,115 @@ theorem closing_behind {J : Junction} (hJ : J.OK) {κ : Shape} {t : Side} {P : P
     unfold linkPoint gateHeight
     rw [e₀, hm, shift, e₁, back, back]
 
+/-! ### The start of the path is off the hull -/
+
+theorem follows_sub (T : Tube) {c : Curve} (h : T.follows c) : c.trace ⊆ ⋃ k ∈ Iio T.n, T.patch k := by
+  obtain ⟨a, ⟨a0, an, mono⟩, hp⟩ := h
+  have le : ∀ i j, i ≤ j → j ≤ T.n → a i ≤ a j := by
+    intro i j ij
+    induction ij with
+    | refl => exact fun _ => le_rfl
+    | step _ ih => exact fun hj => (ih (Nat.le_of_succ_le hj)).trans (mono _ hj)
+  have npos : 0 < T.n := by
+    rcases Nat.eq_zero_or_pos T.n with k | k
+    · rw [k, a0] at an
+      exact absurd an zero_ne_one
+    · exact k
+  rintro _ ⟨u, hu, rfl⟩
+  have ex : ∃ m, u ≤ a m := ⟨T.n, an.symm ▸ hu.2⟩
+  obtain ⟨i, hi, h1, h2⟩ : ∃ i < T.n, a i ≤ u ∧ u ≤ a (i + 1) := by
+    have mn : Nat.find ex ≤ T.n := Nat.find_min' ex (an.symm ▸ hu.2)
+    have hm := Nat.find_spec ex
+    cases k : Nat.find ex with
+    | zero =>
+      rw [k, a0] at hm
+      exact ⟨0, npos, a0.symm ▸ hu.1, hm.trans (a0 ▸ mono 0 npos)⟩
+    | succ j =>
+      rw [k] at hm mn
+      have lt : ¬ u ≤ a j := Nat.find_min ex (by rw [k]; exact Nat.lt_succ_self j)
+      exact ⟨j, mn, (not_le.1 lt).le, hm⟩
+  refine mem_iUnion₂.2 ⟨i, hi, hp i hi ?_⟩
+  have i0 : 0 ≤ a i := a0 ▸ le 0 i (Nat.zero_le _) hi.le
+  have i1 : a (i + 1) ≤ 1 := an ▸ le (i + 1) T.n hi le_rfl
+  rw [N15_1.trace_part c i0 (mono i hi) i1]
+  exact ⟨u, ⟨h1, h2⟩, rfl⟩
+
+theorem tubeAt_eq (e : End) (s : ℝ) (T : Tube) :
+    tubeAt e s T = dilation (Real.exp (e.sign * s)) '' ⋃ k ∈ Iio T.n, T.patch k := by
+  unfold tubeAt
+  rw [image_iUnion₂]
+
+theorem start_hull {J : Junction} (hJ : J.OK) (D : ℝ) {w : Sph} (hw : w ∈ vMid (J.box .redraw).F.box)
+    (hq : dilation (Real.exp (J.e.sign * (D + (J.box .redraw).off))) w ∈ half) :
+    dilation (Real.exp (J.e.sign * (D + (J.box .redraw).off))) w ∉ hull J .redraw D := by
+  obtain ⟨-, -, eB, -, hA, -⟩ := box_facts hJ (κ := .redraw) trivial
+  have hB : (J.box .redraw).X.B.valid := eB ▸ (box_valid hJ (κ := .redraw) trivial).1
+  rw [eB] at hw
+  have wa : w ∈ (J.box .redraw).X.B.area := by
+    obtain ⟨z, hz, rfl⟩ := hw
+    exact ⟨z, hz.1, rfl⟩
+  have pos := hJ.pos
+  have off : (J.box .redraw).off = (J.a : ℝ) * J.L := rfl
+  have off0 : 0 ≤ (J.box .redraw).off := (off_bounds hJ .redraw).1.1
+  have off1 : (J.box .redraw).off ≤ J.L := (off_bounds hJ .redraw).1.2
+  set q₀ := dilation (Real.exp (J.e.sign * (D + (J.box .redraw).off))) w with hq₀
+  rintro (k | k)
+  · obtain ⟨e', he⟩ : ∃ e' : End, e' ≠ J.e := by
+      cases J.e
+      · exact ⟨.top, by decide⟩
+      · exact ⟨.bottom, by decide⟩
+    have shallow : q₀ ∉ J.e.near (D + 6 * J.L) := vMid_shallow J.e hB hA (by linarith) hw
+    have other : q₀ ∈ e'.near (-(D + 7 * J.L)) := by
+      have off7 : q₀ ∉ extendedLevel J.e (D + 7 * J.L) := fun h =>
+        shallow (level_near J.e (by linarith) h)
+      rcases near_or_near he off7 with h | h
+      · exact absurd (near_mono J.e (by linarith) h) shallow
+      · exact h
+    have dj : Disjoint (e'.near (-(D + 7 * J.L))) (J.e.near (D + 8 * J.L)) := near_opp he (by linarith)
+    exact (dj.closure_right (isOpen_endNear _ _)).notMem_of_mem_left other k
+  obtain ⟨t, k⟩ := mem_iUnion.1 k
+  unfold behind at k
+  cases hP : J.flank .redraw t with
+  | none =>
+    rw [hP] at k
+    exact not_half_closure_ray t hq k.1
+  | some P =>
+    have wall : J.e.wallValue (J.p.wall t) ≠ 0 ∧ P = J.edgePiece t := by
+      simp only [Junction.flank] at hP
+      split at hP
+      · exact ⟨by assumption, (Option.some.inj hP).symm⟩
+      · exact absurd hP (by simp)
+    obtain ⟨hwall, rfl⟩ := wall
+    rw [hP] at k
+    change q₀ ∈ dilation (Real.exp (J.e.sign * (D + (J.edgePiece t).off))) ''
+      (vMid (J.edgePiece t).X.B ∪ closure (⋃ r ∈ {r | Way (J.edgePiece t).X J.e r}, r.trace)) at k
+    obtain ⟨z, hz, e⟩ := k
+    have apart := (hJ.models.apart J.i J.h J.j J.a J.b hJ.fits t hwall).1
+    set m₁ : ℝ := ((max J.a J.b : ℕ) : ℝ) * J.L with hm₁
+    have same : dilation (Real.exp (J.e.sign * m₁)) z = dilation (Real.exp (J.e.sign * ((J.a : ℝ) * J.L))) w := by
+      have h := congrArg (dilation (Real.exp (-(J.e.sign * D)))) e
+      rw [hq₀, dil_add, dil_add, off] at h
+      convert h using 3
+      · change J.e.sign * m₁ = -(J.e.sign * D) + J.e.sign * (D + m₁)
+        ring
+      · ring_nf
+    have inbox : dilation (Real.exp (J.e.sign * ((J.a : ℝ) * J.L))) w
+        ∈ boxAt J.e ((J.a : ℝ) * J.L) (J.A.mid J.i).B := ⟨w, wa, rfl⟩
+    rcases hz with hz | hz
+    · have za : z ∈ (J.A.edge J.h t).B.area := by
+        obtain ⟨v, hv, rfl⟩ := hz
+        exact ⟨v, hv.1, rfl⟩
+      exact disjoint_left.1 apart.boxes inbox ⟨z, za, same⟩
+    · have sub : closure (⋃ r ∈ {r | Way (J.edgePiece t).X J.e r}, r.trace)
+          ⊆ closure (⋃ k ∈ Iio (J.A.edge J.h t).broad.n, (J.A.edge J.h t).broad.patch k) := by
+        refine closure_mono (iUnion₂_subset fun r hr => ?_)
+        exact follows_sub _ hr.2.2.2.1
+      have inc : dilation (Real.exp (J.e.sign * m₁)) z ∈ closure (tubeAt J.e m₁ (J.A.edge J.h t).broad) := by
+        rw [tubeAt_eq]
+        exact image_closure_subset_closure_image (N17_2Rev.continuous_dilation (Real.exp_pos _))
+          ⟨z, sub hz, rfl⟩
+      exact disjoint_left.1 apart.right inbox (same ▸ inc)
+
 end Choice
 
 end IGBlueprint.Lib.N11_4
