@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N4_1CorrA
 import IGBlueprint.Lib.N42_1JoinGeometry
 import IGBlueprint.Lib.N27_1PrefixState
 import IGBlueprint.Lib.N30_2Trace
+import IGBlueprint.QScratch.PinchLeaf
 import IGBlueprint.Lib.N79_1Standard
 import IGBlueprint.Lib.N15_3Up
 import InteractingSLE.Spec.Exist.Param12LimitGiry
@@ -374,8 +375,8 @@ theorem finish_map_logPoint (J : AnnularCut) (hJ : J.marked) (c : Curve) (h1 : p
   rw [IGBlueprint.Lib.N4_3Rep.finish_ofRaw]
   exact IGBlueprint.Lib.N1_2.ofFun_spec (continuousOn_map_logPoint J hJ c h1 h2) 1
 
-/-- A self-touching stub (force point off the base): up to its first visit of the force point the second path enters the
-region only along the held crossing. Topological: the path does not cross the first one. Empty if the stub is simple. -/
+/-- A self-touching stub (force point off the base): up to its first visit of the force point the second path does not
+enter the region (`pinch_confines`). The crossing on the right is only spare. -/
 theorem held_pinch (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
     (hm : ∀ e, Measurable (δ e)) (ht : TrueData p P δ) (J : Measure DirectedPair) (hJ : J = P) (e : Exp)
     (S : Source p J e) (D : ℝ) :
@@ -384,7 +385,63 @@ theorem held_pinch (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Si
       x.data.logPoint (x.data.force * Complex.I) ≠ pt 0 →
         (x.full.2.through {x.data.logPoint (x.data.force * Complex.I)}).trace ∩ x.data.region ⊆
           (x.crossing.2.map (x.data.logPoint ∘ value)).trace := by
-  sorry
+  have hgeo : ∀ᵐ ω ∂S.μ, stubGeometry (S.X ω).1 := by
+    refine ae_of_ae_map (p := fun x : DirectedPair => stubGeometry x.1) S.hX ?_
+    rw [S.law, hJ]
+    exact (geometry_ae p P hp hP u hu).mono fun x hx => hx.2.1
+  filter_upwards [goodOn_of_trueData p P hp hP δ ht J hJ e S, hgeo] with ω hG hsg htst
+  dsimp only
+  intro hq0
+  have hS : Succeeds e δ u D (S.X ω) (S.Γ ω) := (trial_test _ _ _ _ _ _).1 htst
+  have hsucc : (S.trial δ u D ω).success :=
+    (trial_success_spec δ u D _ _ (S.U ω) (hG hS.1).1 hS).1
+  obtain ⟨-, -, hsep, hstub, -⟩ := hsucc
+  set x := S.X ω with hx
+  set γ := S.Γ ω with hγ
+  set k := cutLevel u D (obs e δ x γ) with hk
+  have hT : S.trial δ u D ω = goodTrial e δ (cut (obs e δ x γ) x (u - (k : ℝ))) x γ (S.U ω) := by
+    change trialMap e δ u D x γ (S.U ω) = _
+    unfold trialMap; rw [dif_pos hS]
+  obtain ⟨-, ⟨hs, -, hex, -⟩, -⟩ := (hS.2 : DeepCut u D (obs e δ x γ) x k)
+  set I := cut (obs e δ x γ) x (u - (k : ℝ)) with hI
+  obtain ⟨-, hIs, -⟩ : cutProp (obs e δ x γ) x (u - (k : ℝ)) I := Classical.epsilon_spec hex
+  have hfull : (S.trial δ u D ω).full = x := by rw [hT]; rfl
+  have hdata : (S.trial δ u D ω).data = I := by rw [hT]; rfl
+  rw [hdata] at hq0 hsep hstub
+  rw [hfull, hdata]
+  have hg : (coordinateRay x.1).generated := hsg.2.1
+  have htip := through_tip hsg hs
+  rw [← hIs] at htip
+  set q := I.logPoint (I.force * Complex.I) with hq
+  obtain ⟨m₁, m₂, ⟨-, -, -, h1⟩, ⟨-, -, -, h2⟩, hne⟩ := hstub
+  have hsep' : I.force - I.driver ∈ Ioo 0 fullTurn := hsep
+  have hdf : I.driver ≤ I.force := by linarith [hsep'.1]
+  have hfd : I.force ≤ I.driver + fullTurn := by linarith [hsep'.2]
+  obtain ⟨hm1, e1⟩ := h1 I.force ⟨hdf, le_rfl⟩
+  obtain ⟨hm2, e2⟩ := h2 I.force ⟨le_rfl, hfd⟩
+  have hne' : m₁ I.force ≠ m₂ I.force := by
+    rcases hne with h | ⟨h0, -⟩
+    · exact h
+    refine fun _ => hq0 ?_
+    have hst : I.stub.start = pt 0 := by
+      rw [hIs]
+      exact IGBlueprint.Lib.N27_1.PrefixState.start_prefixTo hg _
+    calc q = I.stub.run (m₁ I.force) := e1
+      _ = I.stub.run 0 := by rw [h0]
+      _ = pt 0 := hst
+  have hF : x.1.firstTime {I.stub.finish} ∈ Icc (0 : ℝ) 1 := by
+    refine ⟨le_csInf (insert_nonempty _ _) ?_, csInf_le ⟨0, ?_⟩ (mem_insert _ _)⟩
+    · rintro v (rfl | hv)
+      exacts [zero_le_one, hv.1.1]
+    · rintro v (rfl | hv)
+      exacts [zero_le_one, hv.1.1]
+  have key := pinch_confines x (liftA x) (liftB x) hS.1.2.2.1 I.stub _ hF htip.symm q hq0 _ _ hm1 hm2 hne' e1.symm
+    e2.symm
+  intro y hy
+  have h3 : y ∈ connectedComponentIn I.stub.traceᶜ pole := by
+    by_contra h
+    exact hy.2.2 h
+  exact ((eq_empty_iff_forall_notMem.1 key) y ⟨hy.1, h3⟩).elim
 
 /-- Before the crossing the full path does not enter the region (for the first path this is the stub, for the second
 the crossing starts at the base of the stub). -/
