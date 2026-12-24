@@ -1,4 +1,3 @@
-import IGBlueprint.S76Welding
 import IGBlueprint.Lib.N76_4Totals
 import IGBlueprint.Lib.N76_5Facts
 
@@ -6,7 +5,8 @@ import IGBlueprint.Lib.N76_5Facts
 continuous in total variation in the end point. The densities convolve at every point
 (`Wedge.chapman`), so the prefix density has integral one for every positive end point; it is
 continuous in the end point for each sample, and Scheffé's argument gives the limit. The only
-input not proved here is that the disk height law is σ-finite, a clause of 76.3. -/
+input not proved here is that the disk height law is σ-finite, a clause of 76.3, taken as a
+premise. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -112,14 +112,5 @@ theorem prefixContinuity_of_sigmaFinite
   rw [hI b₀ hT0] at hlim
   norm_num at hlim
   exact hlim.congr' (habs.mono fun b hb => hb.symm)
-
-/-- With 76.3, whose readings contain the σ-finiteness, and a cone sample to apply it to. -/
-theorem prefixContinuity_of_cone (h763 : type_of% @IGBlueprint.n76_3)
-    (hcone : ∀ γ W : ℝ, γ ∈ Ioo 0 2 → W ∈ Ioo 0 (γ^2/2) →
-      ∃ P0 : Measure (C(ℝ, ℝ) × PlaneField), thinCone γ W P0) :
-    PrefixContinuity :=
-  prefixContinuity_of_sigmaFinite fun γ W hγ hW N hN => by
-    obtain ⟨P0, hP0⟩ := hcone γ W hγ hW
-    exact ((h763 γ W hγ hW P0 hP0).1.2.2.2 N hN).1
 
 end IGBlueprint.N765
