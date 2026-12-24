@@ -184,6 +184,7 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | **74.0, 74.2, 74.3, 76.6, 76.7, 76.8: proved.** They follow from 77.0 by files which are here now: `N74_0Fin.n74_0_of`, `N74_2.n74_2_of`, `N74_3Fin.n74_3_of`, `N76_6Fin.n76_6_of`, `N76_7Fin.n76_7_of`, `N76_8Fin.n76_8_of` | `N74_0Fin`, `N74_2Of`, `N74_3Fin`, `N76_6Fin`, `N76_7Fin`, `N76_8Fin` |
 | **11.4: four clauses installed.** `path_simple`, `path_half` in `MidChord.OK` (after `bounded`); `low`, `early` in `TrimGateAt` (after `far₀`) | `N11_4Frames`, `N11_4TrimGateStmt`, `N11_4Tgr` |
 | **11.4: three more clauses installed.** `simple`, `joint` as the last fields of `TrimCompleted`; `foot` with both ends of the gate as the last field of `TrimGateAt` (and of `Shut`); `(J.box κ).F.K.Nonempty` as the last conjunct of `LabelRoom κ`, with `N11_4Lrw.crossing_of_uses` | `N11_4TrimAltParts`, `N11_4TrimGateStmt`, `N11_4TgaSeat`, `N11_4LabelRoom`, `N11_4LrwTri`, `N11_4Tgs`, `N11_4TgsRed` |
+| **12.2 and 13.5 from the three open steps of 11.4**: `N11_4Tgp.n12_2_ofThree`, `N11_4Tgp.n13_5_ofThree` (12.2 from 11.4: `N12_2Fin.n12_2_of`; 13.5 from 12.2: `N13_5Fin.n13_5_of`) | `N11_4TgpLast`, `N12_2Fin`, `N13_5Fin` |
 
 Not changed: `F.small.beyond (alt k) (fun _ => 0) δ c` (the fronts), and every `room` of an arrival. `N11_1W`, `N11_3W`, `N11_3WR` are theorems now, so the hypotheses can be dropped.
 
