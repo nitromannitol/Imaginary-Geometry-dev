@@ -9,7 +9,7 @@ and a bridge between them.  A way from `p` to `q` beside each flank alone, and o
 what of the flanks the bridge meets, give one which misses all of them. -/
 
 set_option autoImplicit false
-open Set Filter Topology
+open Set Filter Topology Bornology
 open scoped unitInterval
 
 noncomputable section
@@ -214,21 +214,30 @@ theorem isClosed_compl_half : IsClosed (halfᶜ : Set Sph) :=
   (OnePoint.isOpenEmbedding_coe.isOpenMap _ (isOpen_lt continuous_const Complex.continuous_im)).isClosed_compl
 
 /-- **The way around the closed-up flanks.**  `T₁`, `T₂` are the flanks with all their closings, `U₁`, `U₂`
-the parts of them which the bridge `b` may meet. -/
-theorem joinedIn_compl_flanks {T₁ T₂ U₁ U₂ b : Set Sph} (hT₁ : IsClosed T₁) (hT₂ : IsClosed T₂)
+the parts of them which the bridge `b` may meet, `W` what they have in common. -/
+theorem joinedIn_compl_flanks {T₁ T₂ U₁ U₂ W b : Set Sph} (hT₁ : IsClosed T₁) (hT₂ : IsClosed T₂)
     (hU₁ : IsClosed U₁) (hU₂ : IsClosed U₂) (hb : IsClosed b) (s₁ : U₁ ⊆ T₁) (s₂ : U₂ ⊆ T₂)
     (c₁ : IsPreconnected U₁) (c₂ : IsPreconnected U₂) (u₁ : U₁ ⊆ upper) (u₂ : U₂ ⊆ upper)
-    (m₁ : (U₁ ∩ halfᶜ).Nonempty) (m₂ : (U₂ ∩ halfᶜ).Nonempty) (apart : T₁ ∩ T₂ ⊆ halfᶜ)
+    (m₁ : (U₁ ∩ halfᶜ).Nonempty) (m₂ : (U₂ ∩ halfᶜ).Nonempty) (cW : IsPreconnected W)
+    (uW : W ⊆ upper) (mW : (W ∩ halfᶜ).Nonempty) (sW : W ⊆ T₁ ∩ T₂) (apart : T₁ ∩ T₂ ⊆ W ∪ halfᶜ)
     (meet : (T₁ ∪ T₂) ∩ b ⊆ U₁ ∪ U₂ ∪ halfᶜ) {p q : Sph}
     (j₁ : JoinedIn (halfᶜ ∪ T₁)ᶜ p q) (j₂ : JoinedIn (halfᶜ ∪ T₂)ᶜ p q)
     (j : JoinedIn (halfᶜ ∪ b ∪ U₁ ∪ U₂)ᶜ p q) : JoinedIn (halfᶜ ∪ T₁ ∪ T₂ ∪ b)ᶜ p q := by
   have hH := isClosed_compl_half
   have k : JoinedIn ((halfᶜ ∪ T₁) ∪ (halfᶜ ∪ T₂))ᶜ p q := by
     refine half_janiszewski (hH.union hT₁) (hH.union hT₂) subset_union_left subset_union_left ?_ j₁ j₂
-    have e : (halfᶜ ∪ T₁) ∩ (halfᶜ ∪ T₂) ∩ upper = upper ∩ halfᶜ := by
-      rw [← union_inter_distrib_left, union_eq_self_of_subset_right apart, inter_comm]
+    have e : (halfᶜ ∪ T₁) ∩ (halfᶜ ∪ T₂) ∩ upper = upper ∩ halfᶜ ∪ W := by
+      rw [← union_inter_distrib_left]
+      ext x
+      constructor
+      · rintro ⟨h | h, xu⟩
+        · exact Or.inl ⟨xu, h⟩
+        · exact (apart h).elim Or.inr fun k => Or.inl ⟨xu, k⟩
+      · rintro (⟨xu, h⟩ | h)
+        · exact ⟨Or.inl h, xu⟩
+        · exact ⟨Or.inr (sW h), uW h⟩
     rw [e]
-    exact isPreconnected_boundary
+    exact isPreconnected_boundary_union cW uW mW
   have k' : JoinedIn ((halfᶜ ∪ T₁ ∪ T₂) ∪ (halfᶜ ∪ b ∪ U₁ ∪ U₂))ᶜ p q := by
     refine half_janiszewski ((hH.union hT₁).union hT₂) (((hH.union hb).union hU₁).union hU₂)
       (subset_union_left.trans subset_union_left)
@@ -270,5 +279,138 @@ theorem joinedIn_compl_flanks {T₁ T₂ U₁ U₂ b : Set Sph} (hT₁ : IsClose
   · exact Or.inl (Or.inl (Or.inr h))
   · exact Or.inl (Or.inr h)
   · exact Or.inr (Or.inl (Or.inl (Or.inr h)))
+
+/-- The chart `z ↦ w + z⁻¹` of the sphere. -/
+private def unw (w : ℂ) (z : ℂ) : Sph := open Classical in if z = 0 then pole else pt (w + z⁻¹)
+
+private def wch (w : ℂ) : Sph → ℂ := fun p => OnePoint.rec 0 (fun z => (z - w)⁻¹) p
+
+private theorem continuous_unw (w : ℂ) : Continuous (unw w) := by
+  refine continuous_iff_continuousAt.2 fun z => ?_
+  by_cases hz : z = 0
+  · subst hz
+    rw [← continuousWithinAt_compl_self]
+    have e0 : unw w 0 = pole := if_pos rfl
+    have t : Tendsto (fun y : ℂ => pt (w + y⁻¹)) (𝓝[≠] 0) (𝓝 pole) := by
+      have h1 : Tendsto (fun y : ℂ => w + y⁻¹) (𝓝[≠] 0) (cocompact ℂ) := by
+        rw [← Metric.cobounded_eq_cocompact]
+        exact (tendsto_const_add_cobounded w).comp tendsto_inv₀_nhdsNE_zero
+      have h2 : Tendsto ((↑) : ℂ → OnePoint ℂ) (cocompact ℂ) (𝓝 OnePoint.infty) := by
+        rw [← coclosedCompact_eq_cocompact]
+        exact OnePoint.tendsto_coe_infty
+      exact h2.comp h1
+    refine (t.congr' ?_).trans (le_of_eq (by rw [e0]))
+    filter_upwards [self_mem_nhdsWithin] with y hy
+    exact (if_neg hy).symm
+  · have h : ContinuousAt (fun y : ℂ => pt (w + y⁻¹)) z :=
+      OnePoint.continuous_coe.continuousAt.comp (continuousAt_const.add (continuousAt_inv₀ hz))
+    refine h.congr ?_
+    filter_upwards [isOpen_ne.mem_nhds hz] with y hy
+    exact (if_neg hy).symm
+
+private theorem continuousOn_wch (w : ℂ) : ContinuousOn (wch w) {pt w}ᶜ := by
+  intro p hp
+  refine ContinuousAt.continuousWithinAt ?_
+  induction p using OnePoint.rec with
+  | infty =>
+    rw [OnePoint.continuousAt_infty', coclosedCompact_eq_cocompact]
+    show Tendsto (fun z : ℂ => (z - w)⁻¹) (cocompact ℂ) (𝓝 0)
+    refine tendsto_inv₀_cobounded.comp ?_
+    rw [← Metric.cobounded_eq_cocompact]
+    exact tendsto_sub_const_cobounded w
+  | coe z =>
+    have hz : z - w ≠ 0 := fun h => hp (by rw [sub_eq_zero.1 h]; rfl)
+    rw [OnePoint.continuousAt_coe]
+    exact (continuousAt_id.sub continuousAt_const).inv₀ hz
+
+private theorem unw_wch {w : ℂ} {p : Sph} (hp : p ≠ pt w) : unw w (wch w p) = p := by
+  induction p using OnePoint.rec with
+  | infty => exact if_pos rfl
+  | coe z =>
+    have hz : z - w ≠ 0 := fun h => hp (by rw [sub_eq_zero.1 h]; rfl)
+    change unw w (z - w)⁻¹ = pt z
+    rw [unw, if_neg (inv_ne_zero hz), inv_inv, add_sub_cancel]
+
+private theorem wch_unw (w z : ℂ) : wch w (unw w z) = z := by
+  unfold unw
+  split_ifs with h
+  · exact h.symm
+  · change (w + z⁻¹ - w)⁻¹ = z
+    rw [add_sub_cancel_left, inv_inv]
+
+private theorem unw_ne (w z : ℂ) : unw w z ≠ pt w := by
+  unfold unw
+  split_ifs with h
+  · exact (OnePoint.coe_ne_infty w).symm
+  · intro e
+    have : w + z⁻¹ = w := OnePoint.coe_injective e
+    exact inv_ne_zero h (by simpa using this)
+
+private theorem isCompact_unw {w : ℂ} {A : Set Sph} (hA : IsClosed A) (hw : pt w ∉ A) :
+    IsCompact (unw w ⁻¹' A) := by
+  refine Metric.isCompact_of_isClosed_isBounded (hA.preimage (continuous_unw w)) ?_
+  have t : Tendsto (fun z : ℂ => pt (w + z⁻¹)) (cobounded ℂ) (𝓝 (pt w)) := by
+    have h : Tendsto (fun z : ℂ => w + z⁻¹) (cobounded ℂ) (𝓝 (w + 0)) :=
+      tendsto_const_nhds.add tendsto_inv₀_cobounded
+    rw [add_zero] at h
+    exact (OnePoint.continuous_coe.tendsto w).comp h
+  have h1 : ∀ᶠ z in cobounded ℂ, pt (w + z⁻¹) ∈ Aᶜ := t (hA.isOpen_compl.mem_nhds hw)
+  have h2 : ∀ᶠ z in cobounded ℂ, z ∈ (unw w ⁻¹' A)ᶜ := by
+    filter_upwards [h1, eventually_ne_cobounded (0:ℂ)] with z hz hz0
+    change unw w z ∉ A
+    rw [unw, if_neg hz0]
+    exact hz
+  exact isBounded_def.2 h2
+
+/-- **Janiszewski's theorem on the sphere**, for two ways which also miss a point outside both sets. -/
+theorem sph_janiszewski {A B : Set Sph} {w : ℂ} (hA : IsClosed A) (hB : IsClosed B) (hwA : pt w ∉ A)
+    (hwB : pt w ∉ B) (hc : IsPreconnected (A ∩ B)) {p q : Sph} (h1 : JoinedIn (A ∪ {pt w})ᶜ p q)
+    (h2 : JoinedIn (B ∪ {pt w})ᶜ p q) : JoinedIn (A ∪ B)ᶜ p q := by
+  have hpw : p ≠ pt w := fun e => h1.source_mem (Or.inr e)
+  have hqw : q ≠ pt w := fun e => h1.target_mem (Or.inr e)
+  have mc : ∀ C : Set Sph, JoinedIn (C ∪ {pt w})ᶜ p q →
+      wch w q ∈ connectedComponentIn (unw w ⁻¹' C)ᶜ (wch w p) := by
+    intro C h
+    obtain ⟨γ, hγ⟩ := h
+    have hne : ∀ t, γ t ≠ pt w := fun t e => hγ t (Or.inr e)
+    have hcont : Continuous fun t => wch w (γ t) :=
+      (continuousOn_wch w).comp_continuous γ.continuous hne
+    refine (isPreconnected_range hcont).subset_connectedComponentIn ⟨0, by simp⟩ ?_ ⟨1, by simp⟩
+    rintro _ ⟨t, rfl⟩ k
+    exact hγ t (Or.inl (unw_wch (hne t) ▸ k))
+  have m1 := mc A h1
+  have m2 := mc B h2
+  have hint : unw w ⁻¹' A ∩ unw w ⁻¹' B = wch w '' (A ∩ B) := by
+    ext u
+    constructor
+    · intro h
+      exact ⟨unw w u, h, wch_unw w u⟩
+    · rintro ⟨v, hv, rfl⟩
+      have hvw : v ≠ pt w := fun e => hwA (e ▸ hv.1)
+      exact ⟨show unw w (wch w v) ∈ A by rw [unw_wch hvw]; exact hv.1,
+        show unw w (wch w v) ∈ B by rw [unw_wch hvw]; exact hv.2⟩
+  have ha0 : wch w p ∉ unw w ⁻¹' A ∪ unw w ⁻¹' B := by
+    rintro (h | h)
+    · exact connectedComponentIn_nonempty_iff.1 ⟨_, m1⟩ h
+    · exact connectedComponentIn_nonempty_iff.1 ⟨_, m2⟩ h
+  have hb0 : wch w q ∉ unw w ⁻¹' A ∪ unw w ⁻¹' B := by
+    rintro (h | h)
+    · exact connectedComponentIn_subset _ _ m1 h
+    · exact connectedComponentIn_subset _ _ m2 h
+  have kA := isCompact_unw hA hwA
+  have kB := isCompact_unw hB hwB
+  have key := QuantumZipper.CA.Topo.janiszewski kA kB
+    (by rw [hint]; exact hc.image _ ((continuousOn_wch w).mono fun v hv e => hwA (e ▸ hv.1)))
+    ha0 hb0 m1 m2
+  have ha' := connectedComponentIn_nonempty_iff.1 ⟨_, key⟩
+  have hopen : IsOpen (connectedComponentIn (unw w ⁻¹' A ∪ unw w ⁻¹' B)ᶜ (wch w p)) :=
+    (kA.union kB).isClosed.isOpen_compl.connectedComponentIn
+  have hconn : IsPathConnected (connectedComponentIn (unw w ⁻¹' A ∪ unw w ⁻¹' B)ᶜ (wch w p)) :=
+    hopen.isConnected_iff_isPathConnected.1
+      ⟨⟨_, mem_connectedComponentIn ha'⟩, isPreconnected_connectedComponentIn⟩
+  obtain ⟨γ, hγ⟩ := hconn.joinedIn _ (mem_connectedComponentIn ha') _ key
+  have hγ' : ∀ t, γ t ∉ unw w ⁻¹' A ∪ unw w ⁻¹' B := fun t => connectedComponentIn_subset _ _ (hγ t)
+  refine ⟨⟨⟨fun t => unw w (γ t), (continuous_unw w).comp γ.continuous⟩, by simp [γ.source, unw_wch hpw],
+    by simp [γ.target, unw_wch hqw]⟩, fun t h => hγ' t h⟩
 
 end IGBlueprint.Lib.N11_4Path
