@@ -693,6 +693,46 @@ private theorem arc_swap {P Q : ℝ≥0 → ℂ} {ζ ζQ : ℝ≥0∞} (hP : Goo
   obtain ⟨s, hs, e⟩ := htJ.2
   exact ⟨s, ⟨zero_le, hs.2.trans hbb.le⟩, e⟩
 
+/-- An arc of one simple line, before its visit to the end point of the other one and inside the trace of the other,
+lies before the end of the other one. -/
+private theorem arc_before {P Q : ℝ≥0 → ℂ} {ζ ζQ : ℝ≥0∞} (hP : GoodLine P ζ 0) (hQ : GoodLine Q ζQ 0)
+    {T : ℝ≥0} (hT : (T : ℝ≥0∞) = ζ) {u : ℝ≥0} (hu : (u : ℝ≥0∞) < ζQ) (heq : Q u = P T)
+    {a b : ℝ≥0} (hab : a < b) (hbu : b ≤ u) (hsub : Q '' Ioo a b ⊆ P '' {t : ℝ≥0 | (t : ℝ≥0∞) ≤ ζ}) :
+    ∃ p q c : ℝ≥0, p < q ∧ q < u ∧ c < T ∧ Q '' Ioo p q ⊆ P '' Icc 0 c := by
+  have hset : {t : ℝ≥0 | (t : ℝ≥0∞) ≤ ζ} = Icc 0 T := by
+    ext t
+    simp [← hT]
+  have hPc : ContinuousOn P (Icc 0 T) := hset ▸ hP.cont
+  rw [hset] at hsub
+  obtain ⟨a', haa, hab'⟩ := exists_between hab
+  obtain ⟨b', hab'', hbb⟩ := exists_between hab'
+  have hKsub : Icc a' b' ⊆ Ioo a b := fun s hs => ⟨haa.trans_le hs.1, hs.2.trans_lt hbb⟩
+  have hbu' : b' < u := hbb.trans_le hbu
+  have hKζ : Icc a' b' ⊆ {t : ℝ≥0 | (t : ℝ≥0∞) ≤ ζQ} := fun s hs =>
+    (ENNReal.coe_le_coe.2 (hs.2.trans hbu'.le)).trans hu.le
+  set X : Set ℂ := Q '' Icc a' b' with hX
+  have hXc : IsCompact X := isCompact_Icc.image_of_continuousOn (hQ.cont.mono hKζ)
+  set J : Set ℝ≥0 := Icc 0 T ∩ P ⁻¹' X with hJ
+  have hJc : IsCompact J :=
+    isCompact_Icc.of_isClosed_subset (hPc.preimage_isClosed_of_isClosed isClosed_Icc hXc.isClosed) inter_subset_left
+  have hXJ : X ⊆ P '' J := by
+    intro x hx
+    obtain ⟨s, hs, rfl⟩ := (image_mono hKsub).trans hsub hx
+    exact ⟨s, ⟨hs, hx⟩, rfl⟩
+  have hJne : J.Nonempty := by
+    obtain ⟨s, hs, -⟩ := hXJ (mem_image_of_mem Q (left_mem_Icc.2 hab''.le))
+    exact ⟨s, hs⟩
+  have hc := hJc.sSup_mem hJne
+  have hcT : sSup J < T := by
+    refine lt_of_le_of_ne hc.1.2 fun h => ?_
+    have h1 : P T ∈ X := h ▸ hc.2
+    obtain ⟨s, hs, e⟩ := h1
+    have : s = u := hQ.inj (hKζ hs) hu.le (e.trans heq.symm)
+    exact absurd (this ▸ hs.2) (not_le.2 hbu')
+  refine ⟨a', b', sSup J, hab'', hbu', hcT, fun x hx => ?_⟩
+  obtain ⟨s, hs, e⟩ := hXJ (image_mono Ioo_subset_Icc_self hx)
+  exact ⟨s, ⟨zero_le, le_csSup hJc.bddAbove hs⟩, e⟩
+
 private theorem offLine_reflect (η : ℝ≥0 → ℂ) (ζ : ℝ≥0∞) (N : ℕ) :
     offLine (reflectCurve η) ζ (((N : ℂ) + 1) * I) = refl '' offLine η ζ (((N : ℂ) + 1) * I) := by
   have hfix : reflHomeo (((N : ℂ) + 1) * I) = ((N : ℂ) + 1) * I := by
@@ -757,16 +797,38 @@ theorem pairSide_holds : PairSide := by
     have g₁ := goodLine h₁ hζ₁
     have g₂ := goodLine h₂ hζ₂
     refine near_of_miss g₂ g₁ hT hneg ho hu0 hu heq fun a a' haa ha' hsub => ?_
-    have ha'ζ : (a' : ℝ≥0∞) < U₁ x := (ENNReal.coe_le_coe.2 ha').trans_lt hu
-    -- an arc of the first line in the second one, cut before the end
-    obtain ⟨p, q, hpq, hqT, hPQ⟩ := arc_swap g₂ g₁ hT haa ha'ζ.le hsub
+    obtain ⟨p, q, d, hpq, hqu, hdT, hQP⟩ := arc_before g₂ g₁ hT hu heq haa ha' hsub
+    have hqζ : (q : ℝ≥0∞) < U₁ x := (ENNReal.coe_le_coe.2 hqu.le).trans_lt hu
+    have hdζ : (d : ℝ≥0∞) < U₂ x := by rw [← hT]; exact_mod_cast hdT
+    exact hw q d hqζ hdζ (ho q d hqζ hdζ) ⟨p, q, hpq, le_rfl, hQP⟩
+  · -- `θ₂ < θ₁`: reflect
+    have hord := (InteractingSLE.Seal.Final.IsFlowLine_stays_right_of_lt hκ hκ4 hc le_rfl hθ hh hη₁ hη₂).1
+    have hw0b := InteractingSLE.AuditFix.Cross.w0bStatement_zero_closed κ hκ hκ4 c.fn c.jumps hc 0 0 θ₂ θ₁ le_rfl hθ
+      Q Hf hh γ₂ γ₁ U₂ U₁ hη₂ hη₁
+    filter_upwards [hL₁, hL₂, hord, hw0b] with x h₁ h₂ ho hw
+    intro T hT0 hT hside u hu0 hu heq
+    rcases hside with ⟨-, hpos⟩ | ⟨h, -⟩
+    swap
+    · exact absurd h hθ.not_gt
+    have hζ₁ : 0 < U₁ x := lt_of_le_of_lt zero_le hu
+    have hζ₂ : 0 < U₂ x := by rw [← hT]; exact_mod_cast hT0
+    have g₁ := goodLine h₁ hζ₁
+    have g₂ := goodLine h₂ hζ₂
+    have r₁ : GoodLine (reflectCurve (γ₁ x)) (U₁ x) 0 := by simpa using goodLine_reflect g₁
+    have r₂ : GoodLine (reflectCurve (γ₂ x)) (U₂ x) 0 := by simpa using goodLine_reflect g₂
+    refine near_reflect (near_of_miss r₂ r₁ hT ?_ ?_ hu0 hu (congrArg InteractingSLE.Supp9B.refl heq) ?_)
+    · simpa [reflectCurve, InteractingSLE.Supp9B.refl] using hpos
+    · exact fun a c ha hc' => InteractingSLE.Supp9B.hasOrderedProperCompletions_reflect (ho c a hc' ha)
+    intro a a' haa ha' hsub
+    have ha'ζ : (a' : ℝ≥0∞) ≤ U₁ x := (ENNReal.coe_le_coe.2 ha').trans hu.le
+    have hsub' : γ₁ x '' Ioo a a' ⊆ γ₂ x '' {t : ℝ≥0 | (t : ℝ≥0∞) ≤ U₂ x} := by
+      rintro _ ⟨s, hs, rfl⟩
+      obtain ⟨t, ht, e⟩ := hsub ⟨s, hs, rfl⟩
+      exact ⟨t, ht, InteractingSLE.Supp9B.refl_injective e⟩
+    obtain ⟨p, q, hpq, hqT, hPQ⟩ := arc_swap g₂ g₁ hT haa ha'ζ hsub'
     have hqζ : (q : ℝ≥0∞) < U₂ x := by rw [← hT]; exact_mod_cast hqT
-    obtain ⟨p', q', hpq', hq'a, hQP⟩ := arc_swap g₁ g₂ (T := U₁ x |>.toNNReal) (ζQ := U₂ x) (a := p) (b := q)
-      (ENNReal.coe_toNNReal (ne_top_of_lt hu)) hpq hqζ.le (by
-        refine hPQ.trans (image_mono fun s hs => ?_)
-        exact (ENNReal.coe_le_coe.2 hs.2).trans ha'ζ.le) |>.imp fun p' h => h
-    sorry
-  · sorry
+    have ha'ζ' : (a' : ℝ≥0∞) < U₁ x := (ENNReal.coe_le_coe.2 ha').trans_lt hu
+    exact hw q a' hqζ ha'ζ' (ho q a' hqζ ha'ζ') ⟨p, q, hpq, le_rfl, hPQ⟩
 
 end IGBlueprint.PrintedIV.P8a
 
