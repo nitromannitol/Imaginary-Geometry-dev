@@ -14,19 +14,20 @@ These are the only declarations that the root uses with `sorry` (`AxW.lean` list
 the stubs of those names are gone from OneCut.lean and PiecesChambers.lean, and the unused `flow_kernel` from OneCut.lean.
 
 ## `cross_exists` from five statements (second root)
-`DL78/CxRoot.lean:24` `cross_exists_of_parts (L : LinesValuedOnce)` has the conclusion of `cross_exists`, word for word.
-`L` is the statement of group L's `linesValuedOnce` (`N78_MvtTxt`), taken as a hypothesis: its proof is not imported here.
-The words are in `DL78/CxWords.lean`. Each statement is alone in its file, imports only the words, and is open (`sorry`).
+`DL78/CxRoot.lean:24` `cross_exists_of_parts (L : LinesValuedOnce) (hc : TargetChange)` has the conclusion of
+`cross_exists`, word for word. `L` is the statement of group L's `linesValuedOnce` (`N78_MvtTxt`) and `hc` the change of
+target (`CxTargetW`): both are hypotheses. The words are in `DL78/CxWords.lean`; a later piece takes the conclusions of
+the earlier ones (`CxHeldOK`, `CxTermOK`, `CxSplitOK`) as hypotheses. Each statement is open (`sorry`) in its own file.
 
-| statement | file:line | file sha256 |
-|---|---|---|
-| `cx_term` | `DL78/CxTerm.lean:18` | f19a00eec9eb |
-| `cx_split` | `DL78/CxSplit.lean:18` | 9be333e3bfd3 |
-| `cx_held` | `DL78/CxHeld.lean:17` | 25734e5354ef |
-| `cx_flow` | `DL78/CxFlow.lean:19` | dab8950d490a |
-| `cx_rest` | `DL78/CxRest.lean:20` | 42228e00798c |
-
-`cx_rest` is w1's. The other four are free.
+| statement | file:line | file sha256 | who |
+|---|---|---|---|
+| `cx_held` | `DL78/CxHeld.lean:17` | 17b5338634e9 | Penn P126 |
+| `cx_flow` | `DL78/CxFlow.lean:17` | d5280d40532e | Penn P127 |
+| `cx_term` | `DL78/CxTerm.lean:17` | e6aaab8b2744 | Penn P128 |
+| `cx_split` | `DL78/CxSplit.lean:17` | c8834a84401b | Penn P129 |
+| `cx_rest` | `DL78/CxRest.lean:20` | e36de71e906c | w1 |
+| `TargetChange (def)` | `DL78/CxTargetW.lean:18` | 75e33e5d2fec | group L proves it |
+| `terminal_same` | `DL78/CxTerminalSame.lean:17` | 96a065d68b91 | free; for flowPart_unique only |
 
 ## Files
 `MANIFEST.tsv` lists the 515 modules of the root that do not come from the main build, in build order.

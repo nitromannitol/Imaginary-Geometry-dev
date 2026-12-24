@@ -7,7 +7,7 @@ import IGBlueprint.Lib.CurveMeasCore
 import IGBlueprint.Lib.N72_3FinKnd
 
 /-! `cross_exists` from the five pieces, over `LinesValuedOnce`. By w1.
-`κ` is `cxDraw`; `ρ0` is the law of (data, held) on success, weighted by `1 / mass of landing`. -/
+`hc` (change of target) and `L` are proved elsewhere (group L). `κ` is `cxDraw`; `ρ0` is the law of (data, held) on success, weighted by `1 / mass of landing`. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -21,7 +21,7 @@ attribute [-instance] IGBlueprint.curveTopology
 
 variable (p : PairParameters) (P : Measure DirectedPair)
 
-theorem cross_exists_of_parts (L : LinesValuedOnce) (hp : p.good) (hP : OrderedResampling p P) (u : ℝ)
+theorem cross_exists_of_parts (L : LinesValuedOnce) (hc : TargetChange) (hp : p.good) (hP : OrderedResampling p P) (u : ℝ)
     (hu : SingleTips P u) (δ : Decor) (hm : ∀ e, Measurable (δ e)) (hf : Measurable δ.field) (ht : TrueData p P δ) :
     ∀ (J : Measure DirectedPair), (J = P) → ∀ (e : Exp) (S : Source p J e) (D : ℝ),
         AEMeasurable (S.trial δ u D) S.μ → ∀ j : Bool,
@@ -32,12 +32,15 @@ theorem cross_exists_of_parts (L : LinesValuedOnce) (hp : p.good) (hP : OrderedR
                 ∫⁻ w in A, κ w (B ∩ {B : Curve | B.finish ∈ w.1.receive (!j)}) ∂ρ0) ∧
             ∀ᵐ w ∂ρ0, CutHeld p j w ∧ FlowPart w.1 p w.2 (!j) (κ w) := by
   intro J hJ e S D htr j
-  have h1 := cx_term p P hp hP u hu δ hm hf ht J hJ e S D htr j
-  have h2 := cx_split p P hp hP u hu δ hm hf ht J hJ e S D htr j
   have h3 := cx_held p P hp hP u hu δ hm hf ht J hJ e S D htr j
-  have h4 := cx_flow p P hp hP u hu δ hm hf ht J hJ e S D htr j
-  have h5 := cx_rest p P L hp hP u hu δ hm hf ht J hJ e S D htr j
-  dsimp only at h1 h2 h3 h4 h5
+  have h1 := cx_term p P hp hP u hu δ hm hf ht J hJ e S D htr j hc h3
+  have h2 := cx_split p P hp hP u hu δ hm hf ht J hJ e S D htr j h3 h1
+  have h4 := cx_flow p P hp hP u hu δ hm hf ht J hJ e S D htr j h3 h1 h2
+  have h5 := cx_rest p P L hp hP u hu δ hm hf ht J hJ e S D htr j hc h3 h1 h2
+  unfold CxHeldOK at h3
+  unfold CxTermOK at h1
+  unfold CxSplitOK at h2
+  dsimp only at h4 h5
   set σ := onSuccess (S.R δ u D) with hσ
   set ρs := σ.map (cxW j) with hρs
   obtain ⟨-, hFm, hT⟩ := h1

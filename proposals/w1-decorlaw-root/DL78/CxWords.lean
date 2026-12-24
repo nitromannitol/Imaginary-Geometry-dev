@@ -1,4 +1,5 @@
 import DL78.OneCut
+import DL78.CxTargetW
 import IGBlueprint.Lib.N78_1FinWrdB
 import IGBlueprint.Lib.N78_2Support
 import IGBlueprint.Lib.CurveBorel
@@ -53,5 +54,24 @@ def cxDraw (σ : Measure OuterTrial) [IsFiniteMeasure σ] (w : AnnularCut × Cur
 instance {p : PairParameters} {J : Measure DirectedPair} {e : Exp} (S : Source p J e) (δ : Decor) (u D : ℝ) :
     IsFiniteMeasure (onSuccess (S.R δ u D)) := by
   unfold onSuccess Source.R; infer_instance
+
+variable (σ : Measure OuterTrial)
+
+/-- The conclusion of `cx_held`. -/
+def CxHeldOK : Prop := ∀ᵐ w ∂σ.map (cxW j), CutHeld p j w ∧ MeasurableSet (cxLands j w)
+
+/-- The conclusion of `cx_term`. -/
+def CxTermOK : Prop :=
+  AEMeasurable (fun w => (cxTerm p j w).1) (σ.map (cxW j)) ∧
+  AEMeasurable (fun w => (cxTerm p j w).2) (σ.map (cxW j)) ∧
+  ∀ᵐ w ∂σ.map (cxW j), TermDraw p j w (cxTerm p j w) ∧ IsProbabilityMeasure (cxTerm p j w).2 ∧
+    ∀ᵐ b ∂(cxTerm p j w).2, b.start = (cxTerm p j w).1
+
+/-- The conclusion of `cx_split`. -/
+def CxSplitOK : Prop :=
+  AEMeasurable (cxPref p j) σ ∧ AEMeasurable (cxRest p j) σ ∧
+  ∀ᵐ x ∂σ, cxC j x = (cxPref p j x).join (cxRest p j x) ∧
+    (cxPref p j x).finish = (cxTerm p j (cxW j x)).1 ∧ (cxRest p j x).start = (cxTerm p j (cxW j x)).1 ∧
+    cxC j x ∈ cxLands j (cxW j x)
 
 end IGBlueprint.E3

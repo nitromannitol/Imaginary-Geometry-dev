@@ -18,9 +18,7 @@ theorem cx_held (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : Singl
     (hm : ∀ e, Measurable (δ e)) (hf : Measurable δ.field) (ht : TrueData p P δ)
     (J : Measure DirectedPair) (hJ : J = P) (e : Exp) (S : Source p J e) (D : ℝ)
     (htr : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) :
-    let σ := onSuccess (S.R δ u D)
-    let ρs := σ.map (cxW j)
-    ∀ᵐ w ∂ρs, CutHeld p j w ∧ MeasurableSet (cxLands j w) := by
+    CxHeldOK p j (onSuccess (S.R δ u D)) := by
   sorry
 
 end IGBlueprint.E3

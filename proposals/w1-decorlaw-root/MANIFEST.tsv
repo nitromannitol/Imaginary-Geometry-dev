@@ -519,10 +519,12 @@ n	module	sha256_12	where
 518	IGBlueprint.Lib.N78_MwkTxt	dfbcf5bc2f12	leo/78-80-11-pieces@33c3a2680f28:proposals/leo-78-80-11/Lib/N78_MwkTxt.lean
 519	IGBlueprint.Lib.N78_MvaBnk	f8cd8639e811	leo/78-80-11-pieces@33c3a2680f28:proposals/leo-78-80-11/Lib/N78_MvaBnk.lean
 520	IGBlueprint.Lib.N78_MvtTxt	edd25574b76f	leo/78-80-11-pieces@33c3a2680f28:proposals/leo-78-80-11/Lib/N78_MvtTxt.lean
-521	DL78.CxWords	4a44f0be9e7a	HERE DL78/CxWords.lean
-522	DL78.CxTerm	f19a00eec9eb	HERE DL78/CxTerm.lean
-523	DL78.CxSplit	9be333e3bfd3	HERE DL78/CxSplit.lean
-524	DL78.CxHeld	25734e5354ef	HERE DL78/CxHeld.lean
-525	DL78.CxFlow	dab8950d490a	HERE DL78/CxFlow.lean
-526	DL78.CxRest	42228e00798c	HERE DL78/CxRest.lean
-527	DL78.CxRoot	114ae7525048	HERE DL78/CxRoot.lean
+521	DL78.CxTargetW	75e33e5d2fec	HERE DL78/CxTargetW.lean
+522	DL78.CxTerminalSame	96a065d68b91	HERE DL78/CxTerminalSame.lean
+523	DL78.CxWords	18c87743a6d7	HERE DL78/CxWords.lean
+524	DL78.CxTerm	e6aaab8b2744	HERE DL78/CxTerm.lean
+525	DL78.CxSplit	c8834a84401b	HERE DL78/CxSplit.lean
+526	DL78.CxHeld	17b5338634e9	HERE DL78/CxHeld.lean
+527	DL78.CxFlow	d5280d40532e	HERE DL78/CxFlow.lean
+528	DL78.CxRest	e36de71e906c	HERE DL78/CxRest.lean
+529	DL78.CxRoot	1066fc9239e4	HERE DL78/CxRoot.lean

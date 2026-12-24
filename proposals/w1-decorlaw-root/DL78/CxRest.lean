@@ -20,7 +20,8 @@ variable (p : PairParameters) (P : Measure DirectedPair)
 theorem cx_rest (L : LinesValuedOnce) (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
     (hm : ∀ e, Measurable (δ e)) (hf : Measurable δ.field) (ht : TrueData p P δ)
     (J : Measure DirectedPair) (hJ : J = P) (e : Exp) (S : Source p J e) (D : ℝ)
-    (htr : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) :
+    (htr : AEMeasurable (S.trial δ u D) S.μ) (j : Bool)
+    (hc : TargetChange) (hH : CxHeldOK p j (onSuccess (S.R δ u D))) (hT : CxTermOK p j (onSuccess (S.R δ u D))) (hS : CxSplitOK p j (onSuccess (S.R δ u D))) :
     let σ := onSuccess (S.R δ u D)
     let ρs := σ.map (cxW j)
     let F := fun w => (cxTerm p j w).2
