@@ -393,10 +393,13 @@ theorem sideMass_Ioc (C : Chain γ D A) (n : ℕ) (s : Side) :
     · have hk : k ≠ n := fun e => by rw [e] at h; exact lt_irrefl _ h
       rw [if_neg (show (D k).1 ∉ Ioc 0 (D n).1 from fun hk => absurd hk.2 (not_le.2 h)),
         if_neg (not_lt.2 h.le), if_neg hk, add_zero]
-  unfold sideMass
-  refine (tsum_congr key).trans ?_
-  rw [ENNReal.tsum_add, tsum_ite_eq]
-  rfl
+  have h2 : sideMass γ D s (Ioc 0 (D n).1) =
+      ∑' k, ((if (D k).1 < (D n).1 then whole γ D k s else 0) +
+        (if k = n then whole γ D n s else 0)) := by
+    unfold sideMass
+    exact tsum_congr fun k => by convert key k
+  rw [h2, ENNReal.tsum_add, tsum_ite_eq]
+  congr 1
 
 /-- The pinch of the seam before and after the bead `k`. -/
 def pinches (γ : ℝ) (D : BeadSequence) : Set (ℝ × ℝ) :=
