@@ -8,6 +8,7 @@ import IGBlueprint.Lib.ChartChoice
 import IGBlueprint.Lib.PrintedP8aHarmEnds
 import IGBlueprint.Lib.PrintedP8aReadDim
 import IGBlueprint.Lib.PrintedP8aLocal
+import IGBlueprint.Lib.PrintedP8aOff
 import InteractingSLE.Spec.Supplement.SB2FinCompP38
 import IGBlueprint.Lib.N5_2
 import IGBlueprint.Lib.N5_2T
@@ -210,21 +211,6 @@ def EndsBetween (A B : Set ℂ) : Prop :=
               ∃ r > 0, A ∩ closure (connectedComponentIn (QuantumZipper.H \ (A ∪ B)) z₀) ∩ ball p r ⊆ B) ∨
             (p ∈ A ∪ {z : ℂ | z.im = 0} ∧
               ∃ r > 0, B ∩ closure (connectedComponentIn (QuantumZipper.H \ (A ∪ B)) z₀) ∩ ball p r ⊆ A))
-
-/-- One boundary flow line: for a test which misses the line, the mean of the zero-boundary part given the line is a
-measurable function of the line. -/
-theorem line_off_readable (P : Measure Ω) [IsProbabilityMeasure P]
-    (k x θ : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
-    (h : Ω → HField) (hh : InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes)
-    (X : Ω → Curve) (hX : BoundaryLine k b x θ P h X)
-    (F : ℂ → ℝ) (hF : InteractingSLE.IsBoundedHarmonicExtension b.value b.changes F)
-    (h₀ : Ω → HField) (hh₀ : LQGMetric.IsZeroBoundaryGFF upperHalfPlaneOpens h₀ P)
-    (hsplit : ∀ ω (ψ : HTest), h ω ψ = h₀ ω ψ + ∫ z, F z * ψ z)
-    (AX : Ω → Set ℂ) (hAX : Measurable[mΩ, hittingSigma] AX)
-    (hAXX : ∀ᵐ ω ∂P, AX ω = (X ω).finiteTrace ∩ QuantumZipper.H)
-    (g : Ω → HField) (hg : IsLocalSetMean AX h₀ P g) (ψ : HTest) :
-    ∃ Ψ : Curve → ℝ, Measurable Ψ ∧ ∀ᵐ ω ∂P, Disjoint (tsupport ψ) (AX ω) → g ω ψ = Ψ (X ω) := by
-  sorry
 
 /-- On every component off the two lines, the union mean minus the mean given the first line has boundary value zero
 on the first line and on the real line, away from the second line.  No assumption on the angles. -/
