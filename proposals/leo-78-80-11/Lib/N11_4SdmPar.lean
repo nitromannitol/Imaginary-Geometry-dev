@@ -29,9 +29,9 @@ open Strand (Based)
 
 /-! ### The parts of 11.1 -/
 
-/-- **Seen twins have close laws in the gate.** -/
+/-- **Seen twins have close laws in the gate**, for every large radius. -/
 def SeenNear : Prop := ∀ [Wid.Tall] (k δ B : ℝ) (N : ℕ), ordinary k → 0 < δ → 0 < B → ∀ ε : ℝ, 0 < ε →
-  ∃ R : ℝ, 0 < R ∧ ∀ P P' : Wid.Partition 1, P.valid N B δ → P'.valid N B δ → EqOn (P.place 0) (P'.place 0) Wid.withRails →
+  ∃ R₀ : ℝ, 0 < R₀ ∧ ∀ R : ℝ, R₀ ≤ R → ∀ P P' : Wid.Partition 1, P.valid N B δ → P'.valid N B δ → EqOn (P.place 0) (P'.place 0) Wid.withRails →
     ∀ e e' : Curve, Twn k (P.place 0 Wid.rCenter) R P.d (P.physical e) P'.d (P'.physical e') →
       ∀ K K' m m', Wid.N11_1Rep.Law k P e K m → Wid.N11_1Rep.Law k P' e' K' m' →
         1 - ε ≤ af (K.map (Wid.N11_1FinDefs.obs k P)) (K'.map (Wid.N11_1FinDefs.obs k P'))
@@ -69,10 +69,18 @@ def Act (j : Fin 3) (z : Pt) : Prop := j = 0 → z.μ = .fresh
 /-- The end at which the gate `j` lies. -/
 def gEnd (Φ : Strand A) (j : Fin 3) : End := if j = 2 then Φ.b else Φ.a
 
+/-- The radii `r` for which the band round the centre of a gate contains each of the other gates, or misses it: the gates lie within `H` of the heights of
+their ends, and the two ends have opposite signs. -/
+def Rad (Φ : Strand A) (H r : ℝ) : Prop := 2 * H < r ∧ (r + 2 * H < Φ.h Φ.a + Φ.h Φ.b ∨ |Φ.h Φ.a + Φ.h Φ.b| + 2 * H < r)
+
 /-- The two banks which the gate `j` joins. -/
 def bk₁ (Φ : Strand A) (j : Fin 3) (z : Pt) : Set Sph := if j = 0 then wal Φ z.y \ z.P.trace else z.x.openTrace
 def bk₂ (Φ : Strand A) (j : Fin 3) (z : Pt) : Set Sph :=
   if j = 2 then wal Φ z.y \ z.P.trace else if Boxed Φ.i Φ.a Φ.u then z.u.1.trace else z.P.trace ∩ wal Φ z.y
+
+/-- The gate `g` does not lie around the tip: launch and goal are joined off it. -/
+def Past (z : Pt) (g : ℂ → Sph) : Prop :=
+  ∃ K : Set Sph, IsPreconnected K ∧ K ⊆ z.d.region ∧ Disjoint K (g '' transverse) ∧ z.d.launch ∈ closure K ∧ z.d.goal ∈ closure K
 
 /-- **Where the gate `j` lies**: within `H` of the height of its end, in the domain, from one bank to the other, off all strokes. -/
 structure Seat (Φ : Strand A) (H : ℝ) (z : Pt) (j : Fin 3) (g : ℂ → Sph) : Prop where
@@ -82,6 +90,7 @@ structure Seat (Φ : Strand A) (H : ℝ) (z : Pt) (j : Fin 3) (g : ℂ → Sph) 
   rails : (∀ p ∈ withRails, p.im = 0 → g p ∈ bk₁ Φ j z) ∧ (∀ p ∈ withRails, p.im = 1 → g p ∈ bk₂ Φ j z) ∨
     (∀ p ∈ withRails, p.im = 1 → g p ∈ bk₁ Φ j z) ∧ ∀ p ∈ withRails, p.im = 0 → g p ∈ bk₂ Φ j z
   off : ∀ σ, Stroke Φ z σ → Disjoint σ.trace (g '' withRails)
+  past : j = 0 → Past z g
 
 /-- A stroke, or nothing. -/
 def StrokeOr (Φ : Strand A) (z : Pt) (σ : Curve) : Prop := Stroke Φ z σ ∨ σ = Curve.const z.d.launch
@@ -110,9 +119,10 @@ structure CapOK (Φ : Strand A) (N₀ : ℕ) (B₀ : ℝ) (N : ℕ) (B δ H : �
     EqOn ((C j z).before.place 0) ((C j z').before.place 0) withRails
   read : ∀ z z', Ready Φ N₀ B₀ z → Ready Φ N₀ B₀ z' → key Φ z = key Φ z' → ∀ j, Act j z → Act j z' → ∀ q ∈ withRails \ rect,
     (C j z).before.d.sameReading (C j z').before.d ((C j z).before.gate 0 q) ((C j z').before.gate 0 q)
-  /-- **locality**: chords which are seen as twins from the gate `j` are seen as twins also with the gates before `j`, or up to `j`, closed -/
+  /-- **locality**: chords which are seen as twins from the gate `j` are seen as twins also with the gates before `j`, or up to `j`, closed,
+  if no gate is cut by the edge of the band (else the place of a closed gate in the order of the boundary would not be seen) -/
   loc : ∀ z z', Ready Φ N₀ B₀ z → Ready Φ N₀ B₀ z' → key Φ z = key Φ z' → ∀ j, Act j z → Act j z' → ∀ σ σ', StrokeOr Φ z σ → StrokeOr Φ z' σ' →
-    ∀ r : ℝ, 0 < r → Twn Φ.k ((C j z).before.place 0 rCenter) r z.d σ z'.d σ' →
+    ∀ r : ℝ, 0 < r → Rad Φ H r → Twn Φ.k ((C j z).before.place 0 rCenter) r z.d σ z'.d σ' →
       ∀ t, Twn Φ.k ((C j z).before.place 0 rCenter) r ((C j z).A t).d σ ((C j z').A t).d σ'
 
 /-- **The comparisons at the gates exist**, with constants for all copies. -/
@@ -173,6 +183,10 @@ def FirstOf (Φ : Strand A) (z : Pt) : Prop := z.μ = .fresh ∨ ¬Boxed Φ.i Φ
 def LastOf (Φ : Strand A) (z : Pt) (σ m : Curve) : Prop :=
   (Stroke Φ z σ ∧ z.μ ≠ .idle ∧ Follow Φ z σ m) ∨ (z.μ = .idle ∧ σ = Curve.const z.d.launch ∧ m = z.m)
 
+/-- The arc `m` of the walk of the state `z` has been drawn: it has a last state and a last stroke. -/
+def Ended (Φ : Strand A) (N₀ : ℕ) (B₀ : ℝ) (z : Pt) (m : Curve) : Prop :=
+  ∃ w σ, Ready Φ N₀ B₀ w ∧ w.x = z.x ∧ w.y = z.y ∧ w.u = z.u ∧ LastOf Φ w σ m
+
 /-- **The way along the flank changes nothing which is seen from the gates `1` and `2`.** -/
 def Carried (Φ : Strand A) (N₀ : ℕ) (B₀ H : ℝ) : Prop :=
   ∀ z z' σ, Ready Φ N₀ B₀ z → Ready Φ N₀ B₀ z' → z.μ ≠ .idle → z'.μ = .launch → z.x = z'.x → z.y = z'.y → z.u = z'.u → Stroke Φ z σ → Follow Φ z σ z'.m →
@@ -181,7 +195,8 @@ def Carried (Φ : Strand A) (N₀ : ℕ) (B₀ H : ℝ) : Prop :=
 /-- **Two walks with the same missing ends whose records match**: the same key; from the gates the first domains are seen as twins, after the
 first strokes for the gate `0`, and after the last strokes for the gates `1` and `2`. -/
 def Matched (Φ : Strand A) (N₀ : ℕ) (B₀ H R r : ℝ) : Prop :=
-  ∀ z z' m m', Ready Φ N₀ B₀ z → Ready Φ N₀ B₀ z' → Over Φ z.y z.u m → Over Φ z'.y z'.u m' → z.m.Prefix m → z'.m.Prefix m' → z.u = z'.u →
+  ∀ z z' m m', Ready Φ N₀ B₀ z → Ready Φ N₀ B₀ z' → Over Φ z.y z.u m → Over Φ z'.y z'.u m' → Ended Φ N₀ B₀ z m → Ended Φ N₀ B₀ z' m' →
+    z.m.Prefix m → z'.m.Prefix m' → z.u = z'.u →
     (Φ.view z.x z.y).2 = (Φ.view z'.x z'.y).2 → Φ.Match R (Φ.view z.x z.y).1 (Φ.view z'.x z'.y).1 (z.u.1.join m) (z.u.1.join m') →
     key Φ z = key Φ z' ∧
     (FirstOf Φ z → FirstOf Φ z' → ∀ j, Act j z → Act j z' → ∀ g, Seat Φ H z j g → Seat Φ H z' j g →

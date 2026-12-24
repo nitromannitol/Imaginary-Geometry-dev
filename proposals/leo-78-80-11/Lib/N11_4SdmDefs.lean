@@ -57,9 +57,14 @@ variable (Φ : Strand A)
 /-- The flank on the side of the walk. -/
 def wal (y : Curve) : Set Sph := (flk Φ default y Φ.s).trace
 
-/-- The reading of the walk at the point `q` of the flank on its side. -/
+/-- The reading of the walk at the point `q` of the flank on its side. For the second walk it is the REMAINING wall: where the first walk has touched a ray
+with a positive weight nothing is left. -/
 def rdg (q : Sph) : ℝ :=
-  if Φ.i then -2 + Φ.u.val ‖value q‖ else if q ∈ closure Φ.s.physicalRay then -2 - Φ.u.val ‖value q‖ else -2
+  if Φ.i then -2 + Φ.u.val ‖value q‖ else if q ∈ closure Φ.s.physicalRay then -2 + max 0 (-Φ.u.val ‖value q‖) else -2
+
+/-- The points of the flank where a stroke stops: just after them the wall has nothing left. For the second walk "after" is towards the point `0`. -/
+def ded (y : Curve) : Set Sph := {q | if Φ.i then rdg Φ q ≤ -2 else
+  q ∈ closure Φ.s.physicalRay → ∀ᶠ r : ℝ in 𝓝[<] ‖value q‖, realPt (Φ.s.sign * r) ∈ wal Φ y → rdg Φ (realPt (Φ.s.sign * r)) ≤ -2}
 
 /-- The window of an end, without jumps of the wall. -/
 def wnd (e : End) : Set Sph := e.near (Φ.h e - 40 * Φ.L)
@@ -76,7 +81,7 @@ structure Around (x y : Curve) : Prop where
 /-- What `Strand.Mid` asks near the first end, for a path `m` from the box. -/
 structure Sofar (y : Curve) (u : Curve × Curve) (m : Curve) : Prop where
   boxed : Boxed Φ.i Φ.a Φ.u →
-    startIn Φ.F₀.K Φ.a (20 * Φ.L) (15 * Φ.L) ((zoomEnd Φ.a (Φ.h Φ.a) u.1).join (zoomEnd Φ.a (Φ.h Φ.a) m)) ∧
+    startIn {c | ∃ c' ∈ Φ.F₀.K, c.Prefix c'} Φ.a (20 * Φ.L) (15 * Φ.L) ((zoomEnd Φ.a (Φ.h Φ.a) u.1).join (zoomEnd Φ.a (Φ.h Φ.a) m)) ∧
       Disjoint (zoomEnd Φ.a (Φ.h Φ.a) m).trace (interior (Φ.F₀.F.box.F '' {z ∈ EndBox.frame | z.re ≤ 3/2 ∧ |z.im| ≤ 2}))
   free : ¬Boxed Φ.i Φ.a Φ.u → ∃ d, d.Prefix m ∧ Disjoint (m.after d).trace (wnd Φ Φ.a) ∧
     (Flat Φ.i Φ.a Φ.u → d.trace ⊆ closure Φ.s.physicalRay) ∧
@@ -111,10 +116,13 @@ structure Ready (N₀ : ℕ) (B₀ : ℝ) (z : Pt) : Prop where
   goal : z.d.goal = Φ.b.turn (pt 0)
   region : IsComp (half \ ((⋃ t, (flk Φ z.x z.y t).trace) ∪ z.P.trace)) z.d.region
   banks : ∀ t, bank z.d.f t ⊆ (flk Φ z.x z.y (departSide Φ.a t)).trace ∪ z.P.trace
-  readings : Readings Φ (if z.μ = .idle then wnd Φ Φ.a ∪ wnd Φ Φ.b else univ) z
-  /-- marks near the ends: only where the path has touched the flank, and at the end point -/
+  /-- an idle walk is read down to half of the way, since the gates see down to any fixed depth -/
+  readings : Readings Φ (if z.μ = .idle then Φ.a.near (Φ.D / 2) ∪ Φ.b.near (Φ.D / 2) else univ) z
+  /-- marks near the ends: only at the end point, and at a boxed end where the path has touched the flank -/
   clean : ∀ v ∈ z.d.w.marks, v ≠ 0 → (z.d.f (realPt v) ∈ wnd Φ Φ.a → z.d.f (realPt v) = Φ.a.turn (pt 0) ∨
-    z.d.f (realPt v) ∈ z.P.trace ∩ wal Φ z.y) ∧ z.d.f (realPt v) ∉ core Φ Φ.b
+    (Boxed Φ.i Φ.a Φ.u ∧ z.d.f (realPt v) ∈ z.P.trace ∩ wal Φ z.y)) ∧ z.d.f (realPt v) ∉ core Φ Φ.b
+  /-- the path so far begins where the crossing ends -/
+  link : z.m.start = z.u.1.finish
   /-- a stroke does not run along the flank -/
   thin : Boxed Φ.i Φ.a Φ.u → ∀ v w : ℝ, v < w → (∀ r ∈ Ioo v w, z.d.f (realPt r) ∈ wnd Φ Φ.a) →
     ∃ r ∈ Ioo v w, z.d.f (realPt r) ∉ z.P.trace ∩ wal Φ z.y
@@ -134,19 +142,24 @@ structure Stroke (z : Pt) (σ : Curve) : Prop where
   inside : σ.openTrace ⊆ z.d.region ∪ wal Φ z.y
   mid : Disjoint σ.trace z.x.openTrace
   meet : σ.trace ∩ z.P.trace ⊆ {σ.start}
-  first : σ.trace ∩ (Φ.V Φ.b ∪ (wal Φ z.y ∩ ({q | rdg Φ q ≤ -2} \ {σ.start}))) ⊆ {σ.finish}
+  first : σ.trace ∩ (Φ.V Φ.b ∪ (wal Φ z.y ∩ (ded Φ z.y \ {σ.start}))) ⊆ {σ.finish}
   sofar : Sofar Φ z.y z.u (z.m.join σ)
   /-- it ends at the first gate of the other box, or at the flank -/
   stop : (Boxed Φ.i Φ.b Φ.u ∧ σ.finish ∈ Φ.V Φ.b ∧ Φ.Mid z.y (way z.u (z.m.join σ)) ∧ Φ.arc (way z.u (z.m.join σ)) = z.m.join σ) ∨
-    (σ.finish ∈ wal Φ z.y ∧ rdg Φ σ.finish ≤ -2 ∧ σ.finish ∉ wnd Φ Φ.a ∪ wnd Φ Φ.b ∧ Disjoint σ.trace (core Φ Φ.b))
+    (σ.finish ∈ wal Φ z.y ∧ σ.finish ∈ ded Φ z.y ∧ σ.finish ∉ wnd Φ Φ.a ∪ wnd Φ Φ.b ∧ Disjoint σ.trace (core Φ Φ.b))
 
-/-- The path after a stroke: where the stroke has stopped at the flank the walk follows it. -/
+/-- The way `w` along the flank does not go back towards the first end: on the clock of the flank no point of it comes before its start. -/
+def Onward (y w : Curve) : Prop :=
+  ∀ t₀ ∈ unitInterval, ∀ t ∈ unitInterval, (Φ.a.outward (flk Φ default y Φ.s)).run t₀ = w.start →
+    (Φ.a.outward (flk Φ default y Φ.s)).run t ∈ w.trace → t₀ ≤ t
+
+/-- The path after a stroke: where the stroke has stopped at the flank the walk follows it, onward. -/
 def Follow (z : Pt) (σ m' : Curve) : Prop :=
   (σ.finish ∈ Φ.V Φ.b ∧ m' = z.m.join σ) ∨
-    ∃ w : Curve, w.start = σ.finish ∧ w.trace ⊆ wal Φ z.y ∧ σ.finish ∉ Φ.V Φ.b ∧ m' = (z.m.join σ).join w
+    ∃ w : Curve, w.start = σ.finish ∧ (w.trace ⊆ wal Φ z.y ∧ Onward Φ z.y w) ∧ σ.finish ∉ Φ.V Φ.b ∧ m' = (z.m.join σ).join w
 
-/-- The arc is over: it has come to the other end as `Strand.Mid` asks. -/
-def Over (y : Curve) (u : Curve × Curve) (m : Curve) : Prop := Φ.Mid y (way u m) ∧ Φ.front (way u m) = u ∧ Φ.arc (way u m) = m
+/-- The arc is over: it has come to the other end as `Strand.Mid` asks, and the whole path is simple. -/
+def Over (y : Curve) (u : Curve × Curve) (m : Curve) : Prop := (way u m).Simple ∧ Φ.Mid y (way u m) ∧ Φ.front (way u m) = u ∧ Φ.arc (way u m) = m
 
 /-- The stroke with which a chord begins. -/
 def pick (z : Pt) (c : Curve) : Curve := if h : ∃ σ, Stroke Φ z σ ∧ σ.Prefix c then h.choose else c

@@ -130,6 +130,8 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `N11_4FrameRoot`, `N11_4FrameSplit`, `N11_4DepartureDesign` | `DepartureGeometry`, `DeparturePieces`, `DepartureDesign` | `(J.box κ).X.longer.beyond (alt k).reverse …` becomes `Lib.N14_1FinTrcRom.beyondU (J.box κ).X.longer (alt k).reverse …` |
 | `N11_4TransitionW` | `Stroke.Supported`; then `front_boundsW`, `single_transitionW` | `openRoute` becomes `openRouteU`, `departuresW` becomes `N11_3Rmu.departuresWU`, the hypothesis `N11_3W` becomes `N11_3Rmu.N11_3WU` |
 | `WallChangeB` | `N11_3WR` | `departuresW` becomes `N11_3Rmu.departuresWU` |
+| **79.1: `StepMeas`, `TailNest`, `TailSame`**: `stepMeas` in your words; `tailNestSep`, `tailSameSep` with the clause `J₁.separated →` (`J.separated →` too for the second) after `Easy J₁ J Ψ →`, which holds at the only use; `stepTransfer_of_two`: `StepTransfer` from `RestartCut` (old words) and `StepMeas` | `N79_1DltTop`, `N79_1DlnTop`, `N79_1DlsBth` |
+| **11.4: what is seen from the gates**, without hypotheses: `seenPart : SeenPart AdmUsedK i k p` | `N11_4SrjEnd` |
 
 Not changed: `F.small.beyond (alt k) (fun _ => 0) δ c` (the fronts), and every `room` of an arrival. `N11_1W`, `N11_3W`, `N11_3WR` are theorems now, so the hypotheses can be dropped.
 
