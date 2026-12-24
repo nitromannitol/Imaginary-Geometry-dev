@@ -102,24 +102,36 @@ def OffB (κ : Shape) : Prop := Every κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ _ 
   ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x → ∀ (b : Bridge J₀ κ x) (p q : Sph),
     AtPast J₀ κ x p → AtDeep J₀ κ x₀ x q → q ∈ connectedComponentIn (setB J₀ J₁ κ x₀ x b)ᶜ p
 
+/-- **The order of the two closing rays at the first end.**  Seen from the end point, the ray of the side which
+lies on the negative side of the launch has the larger angle, so from a point between the two rays one reaches the
+negative real line by crossing that ray only.  No clause on the labels orders the two sides: this has to come from
+the orientation of `d.f` and the banks of the chord. -/
+def SideOrder (κ : Shape) : Prop := Every κ fun J₀ J₁ _ _ _ _ _ _ _ _ x₀ =>
+  ∀ (D : ℝ) (t : Side), J₀.e.turn '' t.physicalRay = realPt '' Iio 0 →
+    dirOf J₀ κ x₀ D t.opp < dirOf J₀ κ x₀ D t
+
 /-- From the two joins to the path. -/
 def Finish (κ : Shape) : Prop := Every κ fun J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W _ x₀ =>
   ∀ x : MidChord, x.OK J₀ J₁ κ r₀ r₁ ρ N₀ B₀ → HalfFlanks x →
+    (∀ (D : ℝ) (t : Side), J₀.e.turn '' t.physicalRay = realPt '' Iio 0 →
+      dirOf J₀ κ x₀ D t.opp < dirOf J₀ κ x₀ D t) →
     (∀ (b : Bridge J₀ κ x) (p q : Sph), AtPast J₀ κ x p → AtDeep J₀ κ x₀ x q →
       q ∈ connectedComponentIn (setA J₀ J₁ κ phys x b)ᶜ p) →
     (∀ (b : Bridge J₀ κ x) (p q : Sph), AtPast J₀ κ x p → AtDeep J₀ κ x₀ x q →
       q ∈ connectedComponentIn (setB J₀ J₁ κ x₀ x b)ᶜ p) →
     RoughPath J₀ J₁ κ x₀ W (trim J₀ J₁ κ x)
 
-theorem pathStep_of (κ : Shape) (a : OffA κ) (b : OffB κ) (f : Finish κ) : PathStep κ := by
+theorem pathStep_of (κ : Shape) (o : SideOrder κ) (a : OffA κ) (b : OffB κ) (f : Finish κ) : PathStep κ := by
   intro J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs
   exact f J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs
+    (o J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ)
     (a J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs)
     (b J₀ J₁ r₀ r₁ ρ N₀ B₀ phys W S x₀ St hr₀ hr₁ hρ x ok hs)
 
-/-- `ExistsStep` for `.redraw` from the three statements. -/
-theorem existsStep_redraw (a : OffA .redraw) (b : OffB .redraw) (f : Finish .redraw) : ExistsStep .redraw :=
-  existsStep_of_path _ (pathStep_of _ a b f)
+/-- `ExistsStep` for `.redraw` from the four statements. -/
+theorem existsStep_redraw (o : SideOrder .redraw) (a : OffA .redraw) (b : OffB .redraw) (f : Finish .redraw) :
+    ExistsStep .redraw :=
+  existsStep_of_path _ (pathStep_of _ o a b f)
 
 end Choice
 
