@@ -357,7 +357,7 @@ theorem measurableSet_vanish {α : Type*} [MeasurableSpace α] {A B : α → Set
     ext a
     simp only [Vanish, mem_setOf_eq, mem_iInter, mem_union, mem_compl_iff, mem_iUnion]
     refine forall_congr' fun p => forall_congr' fun j => ?_
-    simp only [← imp_iff_not_or]
+    simp only [imp_iff_not_or, not_not]
   rw [e]
   refine MeasurableSet.iInter fun p => MeasurableSet.iInter fun j =>
     (measurableSet_discIn hA hB p).compl.union ((measurableSet_escapes hA hB p j).union
@@ -461,7 +461,7 @@ theorem boundaryZero_of_vanish {A B : Set ℂ} (hA : IsOpen (uhp \ A)) (hB : IsO
     rw [not_le] at hlt
     have hwz : ContinuousAt w z := hw.continuousAt (hD.mem_nhds hzD)
     have h3 : ∀ᶠ y in 𝓝 z, 2 * (1 / ((n : ℝ) + 1)) < |w y| := hwz.abs.eventually (lt_mem_nhds hlt)
-    obtain ⟨W, hW, hWo, hzW⟩ := mem_nhds_iff.1 h3
+    obtain ⟨W, hW, hWo, hzW⟩ := _root_.mem_nhds_iff.1 h3
     obtain ⟨i, -, hi⟩ := exists_disc (hOo.inter hWo) ⟨hzO, hzW⟩
     have hci := hi (mem_closedBall_self (rad_pos i).le)
     have hiD : closedBall (ctr i) (rad i) ⊆ uhp \ (A ∪ B) :=
