@@ -2,6 +2,7 @@
 Copyright (c) 2026 InteractingSLE contributors. All rights reserved.
 -/
 import IGBlueprint.Lib.PrintedP8aLine
+import InteractingSLE.Frozen.Spec.AgreeAsCurvesAfter
 
 /-!
 # Of two lines which do not cross, each misses one side of the other
@@ -551,5 +552,96 @@ theorem misses_of_ordered (hM : GoodLine M ζM xM) (hN : GoodLine N ζN xN) (hx 
     · exact hsub ⟨hv.1, hvt.le⟩ (hWl ▸ h2.1)
 
 end Ordered
+
+/-! ## Lines which merge when they meet -/
+
+/-- **Merging lines.** One misses a side of the other. -/
+theorem misses_of_merge {M N : ℝ≥0 → ℂ} {ζM ζN : ℝ≥0∞} {xM xN : ℝ} (hM : GoodLine M ζM xM)
+    (hN : GoodLine N ζN xN)
+    (hmerge : ∀ s t : ℝ≥0, (s : ℝ≥0∞) ≤ ζN → (t : ℝ≥0∞) ≤ ζM → N s = M t →
+      AgreeAsCurvesAfter N ζN s M ζM t)
+    (hend : ∀ t s : ℝ≥0, (t : ℝ≥0∞) < ζN → (s : ℝ≥0∞) = ζM → N t ≠ M s) :
+    Misses (trace M ζM) (trace N ζN) := by
+  obtain ⟨E, hE, hEM, hEr, -⟩ := hM.exists_proper
+  have hSides := sides_of_proper hM hE hEM fun s hs => (hEr s hs).choose_spec.2.1
+  set L : Set ℂ := leftSide E ∩ H with hL
+  set R : Set ℂ := rightSide E ∩ H with hR
+  set A : Set ℂ := trace M ζM with hA
+  -- once on `M`, always on `M`
+  have hstay : ∀ u s : ℝ≥0, u ≤ s → (s : ℝ≥0∞) ≤ ζN → N u ∈ A → N s ∈ A := by
+    intro u s hus hs ⟨t, ht, e⟩
+    obtain ⟨a, c, hua, haζ, -, hcζ, hend', f, hf⟩ :=
+      hmerge u t (le_life hus hs) ht e.symm
+    by_cases hsa : (s : ℝ≥0∞) ≤ a
+    · exact ⟨(f ⟨s, hus, hsa⟩).1, (f ⟨s, hus, hsa⟩).2.2.trans hcζ, hf ⟨s, hus, hsa⟩⟩
+    rw [not_le] at hsa
+    have haN : a < ζN := hsa.trans_le hs
+    have hc : c = ζM := hend'.resolve_left haN.ne
+    obtain ⟨a', ha'⟩ := WithTop.ne_top_iff_exists.1 (ne_top_of_lt hsa)
+    have ha : (a' : ℝ≥0∞) = a := ha'
+    have hua' : u ≤ a' := by rw [← ha] at hua; exact_mod_cast hua
+    set top : {s : ℝ≥0 // u ≤ s ∧ (s : ℝ≥0∞) ≤ a} := ⟨a', hua', ha.le⟩ with htop
+    have hv : ((f top).1 : ℝ≥0∞) = c := by
+      refine le_antisymm (f top).2.2 (le_of_not_gt fun h => ?_)
+      obtain ⟨w, hvw, hwc⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 h
+      rw [ENNReal.coe_lt_coe] at hvw
+      set w' : {s : ℝ≥0 // t ≤ s ∧ (s : ℝ≥0∞) ≤ c} :=
+        ⟨w, (f top).2.1.trans hvw.le, hwc.le⟩ with hw'
+      have h1 : f.symm w' ≤ top := by
+        exact ENNReal.coe_le_coe.1 ((f.symm w').2.2.trans ha.ge)
+      have h3 := f.monotone h1
+      rw [f.apply_symm_apply] at h3
+      exact absurd (show w ≤ (f top).1 from h3) (not_le.2 hvw)
+    exact absurd (hf top).symm (hend a' (f top).1 (ha ▸ haN) (hv.trans hc))
+  -- the part of `N` before it meets `M`
+  set I0 : Set ℝ≥0 := {s | (s : ℝ≥0∞) ≤ ζN ∧ N s ∉ A} with hI0
+  have hI0c : I0.OrdConnected := by
+    refine ⟨fun a _ b hb s hs => ⟨le_life hs.2 hb.1, fun h => hb.2 (hstay s b hs.2 hb.1 h)⟩⟩
+  set S0 : Set ℂ := N '' I0 with hS0
+  have hS0pc : IsPreconnected S0 :=
+    hI0c.isPreconnected.image N (hN.cont.mono fun s hs => hs.1)
+  set G : Set ℂ → Set ℂ := fun U => {y | ∃ ρ > 0, ball y ρ ∩ H ⊆ U} with hG
+  have hGo : ∀ U, IsOpen (G U) := by
+    intro U
+    refine Metric.isOpen_iff.2 fun y ⟨ρ, hρ, h⟩ => ⟨ρ / 2, half_pos hρ, fun y' hy' => ?_⟩
+    refine ⟨ρ / 2, half_pos hρ, fun z hz => h ⟨?_, hz.2⟩⟩
+    have h1 := dist_triangle z y' y
+    rw [mem_ball] at hy'
+    have h2 := mem_ball.1 hz.1
+    rw [mem_ball]
+    linarith
+  have hcov : S0 ⊆ G L ∪ G R := by
+    rintro _ ⟨s, hs, rfl⟩
+    obtain ⟨ρ, hρ, hball⟩ := Metric.isOpen_iff.1 hM.isClosed_trace.isOpen_compl _ hs.2
+    have hpc : IsPreconnected (ball (N s) ρ ∩ H) :=
+      ((convex_ball _ _).inter (convex_halfSpace_im_gt 0)).isPreconnected
+    rcases hSides.subset_or_subset hpc fun z hz => ⟨hz.2, hball hz.1⟩ with h | h
+    · exact Or.inl ⟨ρ, hρ, h⟩
+    · exact Or.inr ⟨ρ, hρ, h⟩
+  have hdisj : ¬ (S0 ∩ (G L ∩ G R)).Nonempty := by
+    rintro ⟨_, ⟨s, hs, rfl⟩, ⟨ρ, hρ, h1⟩, ⟨ρ', hρ', h2⟩⟩
+    set r : ℝ := min ρ ρ' with hr
+    have hr0 : 0 < r := lt_min hρ hρ'
+    set q : ℂ := N s + ((r / 2 : ℝ) : ℂ) * I with hq
+    have hqd : dist q (N s) < r := by
+      rw [dist_eq_norm, hq, add_sub_cancel_left, norm_mul, Complex.norm_I, mul_one,
+        Complex.norm_real, Real.norm_eq_abs, abs_of_pos (half_pos hr0)]
+      exact half_lt_self hr0
+    have hqH : q ∈ H := by
+      show 0 < q.im
+      rw [hq, add_im, mul_I_im, ofReal_re]
+      exact add_pos_of_nonneg_of_pos (hN.im_nonneg hs.1) (half_pos hr0)
+    exact hSides.disj.notMem_of_mem_left (h1 ⟨hqd.trans_le (min_le_left _ _), hqH⟩)
+      (h2 ⟨hqd.trans_le (min_le_right _ _), hqH⟩)
+  have key : ∀ U V : Set ℂ, Sides A U V → ¬ (S0 ∩ G U).Nonempty → Misses A (trace N ζN) := by
+    refine fun U V h h0 => ⟨U, V, h, Set.disjoint_left.2 ?_⟩
+    rintro z ⟨s, hs, rfl⟩ hzU
+    have hz : N s ∈ H \ A := h.union ▸ Or.inl hzU
+    obtain ⟨ρ, hρ, hball⟩ := Metric.isOpen_iff.1 h.openL _ hzU
+    exact h0 ⟨N s, ⟨s, ⟨hs, hz.2⟩, rfl⟩, ρ, hρ, inter_subset_left.trans hball⟩
+  by_cases h : (S0 ∩ G L).Nonempty
+  · refine key R L hSides.symm fun h' => hdisj ?_
+    exact hS0pc _ _ (hGo L) (hGo R) hcov h h'
+  · exact key L R hSides h
 
 end IGBlueprint.PrintedIV.P8a
