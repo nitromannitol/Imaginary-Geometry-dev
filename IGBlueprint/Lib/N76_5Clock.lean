@@ -23,13 +23,13 @@ attribute [local instance] IGBlueprint.Lib.CurveBorel.sphMetric
 /-- `N76_4Rigid.beadData` with the strip of the bead added. -/
 theorem beadData' {A : Curve} (hA : A.start = pt 0) {B : QuantumBead} (hB : B.geometry A) :
     ∃ (F : SphereMap) (a b : Side → ℝ) (u : Side → ℝ → ℝ),
-      (∀ s, 0 < a s ∧ a s < b s ∧ b s < 1) ∧ ContinuousOn (disc F) (closure half) ∧ InjOn (disc F) half ∧
-      disc F '' half = B.openDisk ∧ B.openDisk ∈ componentsOf A.traceᶜ ∧
+      (∀ s, 0 < a s ∧ a s < b s ∧ b s < 1) ∧ ContinuousOn (N76_4Rigid.disc F) (closure half) ∧ InjOn (N76_4Rigid.disc F) half ∧
+      N76_4Rigid.disc F '' half = B.openDisk ∧ B.openDisk ∈ componentsOf A.traceᶜ ∧
       (∀ s, Continuous (u s)) ∧ (∀ s, StrictMono (u s)) ∧ (∀ s, range (u s) = Ioo (a s) (b s)) ∧
-      (∀ s y, B.bank s y = u s (sgn s y)) ∧ (∀ s x, disc F (pt (edge s x)) = A.run (u s x)) ∧
-      (∀ s, disc F (pt 0) = A.run (a s)) ∧ disc F pole = A.run (b .right) ∧
+      (∀ s y, B.bank s y = u s (sgn s y)) ∧ (∀ s x, N76_4Rigid.disc F (pt (edge s x)) = A.run (u s x)) ∧
+      (∀ s, N76_4Rigid.disc F (pt 0) = A.run (a s)) ∧ N76_4Rigid.disc F pole = A.run (b .right) ∧
       DifferentiableOn ℂ (fun w => Complex.exp (value (F (pt w)))) QuantumZipper.H ∧
-      ∀ z ∈ closure stripArea, B.strip (pt z) = disc F (pt (Complex.exp z)) := by
+      ∀ z ∈ closure stripArea, B.strip (pt z) = N76_4Rigid.disc F (pt (Complex.exp z)) := by
   obtain ⟨_, p, a, b, U, F, _, _, hp, hab, hR⟩ := hB
   obtain ⟨hL, hL', _, hchart, hbij, hcomp, hstrip, hwall⟩ := hR
   obtain ⟨⟨⟨⟨_, _, hFbij, _, hFd⟩, hFc⟩, h0, hinf⟩, hFinj⟩ := hchart
@@ -69,9 +69,9 @@ theorem beadData' {A : Curve} (hA : A.start = pt 0) {B : QuantumBead} (hB : B.ge
       · push_cast
         simp
     rwa [e] at h
-  have hwall' : ∀ s x, disc F (pt (edge s x)) = A.run (u s x) := by
+  have hwall' : ∀ s x, N76_4Rigid.disc F (pt (edge s x)) = A.run (u s x) := by
     intro s x
-    unfold disc
+    unfold N76_4Rigid.disc
     rw [hedge, value_pt]
     exact hwp s _ (h01 s x)
   have ha01 : ∀ s, a s ∈ Ioo (0 : ℝ) 1 := fun s => ⟨(hab s).1, (hab s).2.1.trans (hab s).2.2⟩
@@ -95,11 +95,11 @@ theorem beadData' {A : Curve} (hA : A.start = pt 0) {B : QuantumBead} (hB : B.ge
         unfold edge sgn
         rw [if_neg (by decide), Real.exp_log hx]
       rw [← hedge, e]
-  have hdisc_half : ∀ q ∈ half, ∃ w ∈ U, F q = pt w ∧ disc F q = beadProjection A w := by
+  have hdisc_half : ∀ q ∈ half, ∃ w ∈ U, F q = pt w ∧ N76_4Rigid.disc F q = beadProjection A w := by
     intro q hq
     obtain ⟨w, hw, e⟩ := hFbij.mapsTo hq
     refine ⟨w, hw, e.symm, ?_⟩
-    unfold disc
+    unfold N76_4Rigid.disc
     rw [← e, value_pt, hproj]
   refine ⟨F, a, b, u, hab, ?_, ?_, ?_, hcomp, huc, hum, hur, hub, hwall', ?_, ?_, ?_, ?_⟩
   · have hv : ContinuousOn value (range (pt : ℂ → Sph)) := by
@@ -128,16 +128,16 @@ theorem beadData' {A : Curve} (hA : A.start = pt 0) {B : QuantumBead} (hB : B.ge
       obtain ⟨w, hw, rfl⟩ := hbij.surjOn hz
       obtain ⟨q, hq, e⟩ := hFbij.surjOn (mem_image_of_mem pt hw)
       refine ⟨q, hq, ?_⟩
-      unfold disc
+      unfold N76_4Rigid.disc
       rw [e, value_pt, hproj]
   · intro s
-    unfold disc
+    unfold N76_4Rigid.disc
     rw [h0, value_pt]
     cases s
     · rw [hL]
       exact hwp _ _ (ha01 _)
     · exact hwp _ _ (ha01 _)
-  · unfold disc
+  · unfold N76_4Rigid.disc
     rw [hinf, value_pt]
     exact hwp _ _ ⟨(hab _).1.trans (hab _).2.1, (hab _).2.2⟩
   · intro w hw
@@ -165,19 +165,19 @@ structure Maps (D : BeadSequence) (A : Curve) where
   b : ℕ → Side → ℝ
   u : ℕ → Side → ℝ → ℝ
   lt : ∀ n s, 0 < a n s ∧ a n s < b n s ∧ b n s < 1
-  cont : ∀ n, ContinuousOn (disc (F n)) (closure half)
-  inj : ∀ n, InjOn (disc (F n)) half
-  image : ∀ n, disc (F n) '' half = (D n).2.openDisk
+  cont : ∀ n, ContinuousOn (N76_4Rigid.disc (F n)) (closure half)
+  inj : ∀ n, InjOn (N76_4Rigid.disc (F n)) half
+  image : ∀ n, N76_4Rigid.disc (F n) '' half = (D n).2.openDisk
   comp : ∀ n, (D n).2.openDisk ∈ componentsOf A.traceᶜ
   ucont : ∀ n s, Continuous (u n s)
   umono : ∀ n s, StrictMono (u n s)
   urange : ∀ n s, range (u n s) = Ioo (a n s) (b n s)
   bank : ∀ n s y, (D n).2.bank s y = u n s (sgn s y)
-  edge : ∀ n s x, disc (F n) (pt (N76_4Rigid.edge s x)) = A.run (u n s x)
-  atZero : ∀ n s, disc (F n) (pt 0) = A.run (a n s)
-  atPole : ∀ n, disc (F n) pole = A.run (b n .right)
+  edge : ∀ n s x, N76_4Rigid.disc (F n) (pt (N76_4Rigid.edge s x)) = A.run (u n s x)
+  atZero : ∀ n s, N76_4Rigid.disc (F n) (pt 0) = A.run (a n s)
+  atPole : ∀ n, N76_4Rigid.disc (F n) pole = A.run (b n .right)
   holo : ∀ n, DifferentiableOn ℂ (fun w => Complex.exp (value (F n (pt w)))) QuantumZipper.H
-  strip : ∀ n, ∀ z ∈ closure stripArea, (D n).2.strip (pt z) = disc (F n) (pt (Complex.exp z))
+  strip : ∀ n, ∀ z ∈ closure stripArea, (D n).2.strip (pt z) = N76_4Rigid.disc (F n) (pt (Complex.exp z))
 
 theorem maps_exist {γ : ℝ} {D : BeadSequence} {A : Curve} (C : Chain γ D A) :
     Nonempty (Maps D A) := by
@@ -327,12 +327,13 @@ theorem length_singleton (C : Chain γ D A) (M : Maps D A) (n : ℕ) (s : Side) 
     intro x' hx'
     have h1 : (D n).2.length γ s {y} ≤ upto γ D n s x - upto γ D n s x' := by
       refine (measure_mono (hsub x' hx')).trans_eq ?_
-      rw [measure_sdiff (fun y' (h : sgn s y' ≤ x') => h.trans hx'.le) (hm x').nullMeasurableSet
-        (upto_ne_top C M n s x')]
-      rfl
+      exact measure_sdiff (μ := (D n).2.length γ s) (s₁ := {y' | sgn s y' ≤ x})
+        (s₂ := {y' | sgn s y' ≤ x'}) (fun y' (h : sgn s y' ≤ x') => h.trans hx'.le)
+        (hm x').nullMeasurableSet (upto_ne_top C M n s x')
     have h2 := ENNReal.toReal_mono (ENNReal.sub_ne_top (upto_ne_top C M n s x)) h1
-    rwa [ENNReal.toReal_sub_of_le (measure_mono fun y' (h : sgn s y' ≤ x') => h.trans hx'.le)
-      (upto_ne_top C M n s x)] at h2
+    have h3 : upto γ D n s x' ≤ upto γ D n s x :=
+      measure_mono fun y' (h : sgn s y' ≤ x') => h.trans hx'.le
+    rwa [ENNReal.toReal_sub_of_le h3 (upto_ne_top C M n s x)] at h2
   have h0 : ((D n).2.length γ s {y}).toReal ≤ 0 := by
     have ht : Tendsto (fun x' => (upto γ D n s x).toReal - (upto γ D n s x').toReal) (𝓝[<] x)
         (𝓝 ((upto γ D n s x).toReal - (upto γ D n s x).toReal)) :=
@@ -392,7 +393,10 @@ theorem sideMass_Ioc (C : Chain γ D A) (n : ℕ) (s : Side) :
     · have hk : k ≠ n := fun e => by rw [e] at h; exact lt_irrefl _ h
       rw [if_neg (show (D k).1 ∉ Ioc 0 (D n).1 from fun hk => absurd hk.2 (not_le.2 h)),
         if_neg (not_lt.2 h.le), if_neg hk, add_zero]
-  rw [sideMass, tsum_congr key, ENNReal.tsum_add, tsum_ite_eq, before]
+  unfold sideMass
+  refine (tsum_congr key).trans ?_
+  rw [ENNReal.tsum_add, tsum_ite_eq]
+  rfl
 
 /-- The pinch of the seam before and after the bead `k`. -/
 def pinches (γ : ℝ) (D : BeadSequence) : Set (ℝ × ℝ) :=
@@ -416,7 +420,7 @@ theorem before_mono {k n : ℕ} (h : (D k).1 ≤ (D n).1) (s : Side) :
   refine ENNReal.tsum_le_tsum fun j => ?_
   by_cases hj : (D j).1 < (D k).1
   · rw [if_pos hj, if_pos (hj.trans_le h)]
-  · rw [if_neg hj]; exact zero_le _
+  · rw [if_neg hj]; exact zero_le
 
 theorem before_add_whole_le (C : Chain γ D A) {k n : ℕ} (h : (D k).1 < (D n).1) (s : Side) :
     before γ D k s + whole γ D k s ≤ before γ D n s := by
@@ -424,7 +428,7 @@ theorem before_add_whole_le (C : Chain γ D A) {k n : ℕ} (h : (D k).1 < (D n).
   refine ENNReal.tsum_le_tsum fun j => ?_
   by_cases hj : (D j).1 ∈ Ioc 0 (D k).1
   · rw [if_pos hj, if_pos (show (D j).1 ∈ Ioo 0 (D n).1 from ⟨hj.1, hj.2.trans_lt h⟩)]
-  · rw [if_neg hj]; exact zero_le _
+  · rw [if_neg hj]; exact zero_le
 
 /-- The pinches from the bead `n` on. -/
 def latePinches (γ : ℝ) (D : BeadSequence) (n : ℕ) : Set (ℝ × ℝ) :=
@@ -474,7 +478,9 @@ theorem pinch_split (C : Chain γ D A) (M : Maps D A) {n : ℕ} {x₀ : ℝ} {xs
       · have : n = k := C.inj hk
         subst this
         rw [post_eq C M]
-        exact ⟨min_le_left _ _, min_le_right _ _⟩
+        refine ⟨mem_Ici.2 ?_, mem_Ici.2 ?_⟩
+        · rw [hhi]; exact min_le_left _ _
+        · rw [hhi]; exact min_le_right _ _
     rcases hz with rfl | rfl
     · rcases le_or_gt (D k).1 (D n).1 with hk | hk
       · exact Or.inl (hpre hk)
@@ -510,7 +516,10 @@ theorem eqvGen_transport {D' : BeadSequence} (C : Chain γ D A) (M : Maps D A) {
       have h1 : (g x, g y) ∈ closure ((fun z : ℝ × ℝ => (g z.1, g z.2)) '' latePinches γ D n) :=
         image_closure_subset_closure_image
           ((hg.comp continuous_fst).prodMk (hg.comp continuous_snd)) ⟨(x, y), hc, rfl⟩
-      exact closure_mono (image_subset_iff.2 hmap) h1
+      have h2 : (fun z : ℝ × ℝ => (g z.1, g z.2)) '' latePinches γ D n ⊆ pinches γ D' := by
+        rintro _ ⟨z, hz, rfl⟩
+        exact hmap z hz
+      exact closure_mono h2 h1
   | refl x => exact ⟨Iff.rfl, Iff.rfl, fun _ => Relation.EqvGen.refl _⟩
   | symm x y _ ih => exact ⟨ih.1.symm, ih.2.1.symm, fun hy => (ih.2.2 (ih.2.1.2 hy)).symm _ _⟩
   | trans x y z _ _ ih1 ih2 =>
