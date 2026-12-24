@@ -31,4 +31,34 @@ theorem poisson_stein (r : ℝ≥0) (g : ℕ → ℝ≥0∞) :
     ring
   rw [mul_right_comm, key, mul_assoc, mul_comm (poissonMeasure r {n})]
 
+/-- The same beside an independent variable `y`. -/
+theorem poisson_stein_prod {Y : Type*} [MeasurableSpace Y] (r : ℝ≥0) (ν : Measure Y) [SFinite ν]
+    {g : ℕ × Y → ℝ≥0∞} (hg : Measurable g) :
+    ∫⁻ p, p.1 * g p ∂(poissonMeasure r).prod ν =
+      r * ∫⁻ p, g (p.1+1, p.2) ∂(poissonMeasure r).prod ν := by
+  have h1 : Measurable fun p : ℕ × Y => (p.1 : ℝ≥0∞) * g p :=
+    ((measurable_of_countable (fun n : ℕ => (n : ℝ≥0∞))).comp measurable_fst).mul hg
+  have h2 : Measurable fun p : ℕ × Y => g (p.1+1, p.2) :=
+    hg.comp (((measurable_of_countable (fun n : ℕ => n+1)).comp measurable_fst).prodMk measurable_snd)
+  rw [lintegral_prod_symm _ h1.aemeasurable, lintegral_prod_symm _ h2.aemeasurable,
+    ← lintegral_const_mul r h2.lintegral_prod_left']
+  exact lintegral_congr fun y => poisson_stein r fun n => g (n, y)
+
+/-- `E[N g(N,Y)] = r E[g(N+1,Y)]` for a Poisson `N` independent of `Y`. -/
+theorem poisson_stein_indep {Ω Y : Type*} [MeasurableSpace Ω] [MeasurableSpace Y]
+    {P : Measure Ω} [IsProbabilityMeasure P] {N : Ω → ℕ} {Z : Ω → Y} {r : ℝ≥0}
+    (hN : AEMeasurable N P) (hZ : AEMeasurable Z P) (hlaw : P.map N = poissonMeasure r)
+    (h : IndepFun N Z P) {g : ℕ × Y → ℝ≥0∞} (hg : Measurable g) :
+    ∫⁻ ω, N ω * g (N ω, Z ω) ∂P = r * ∫⁻ ω, g (N ω + 1, Z ω) ∂P := by
+  have hm : P.map (fun ω => (N ω, Z ω)) = (poissonMeasure r).prod (P.map Z) := by
+    rw [← hlaw]; exact (indepFun_iff_map_prod_eq_prod_map_map hN hZ).1 h
+  have h1 : Measurable fun p : ℕ × Y => (p.1 : ℝ≥0∞) * g p :=
+    ((measurable_of_countable (fun n : ℕ => (n : ℝ≥0∞))).comp measurable_fst).mul hg
+  have h2 : Measurable fun p : ℕ × Y => g (p.1+1, p.2) :=
+    hg.comp (((measurable_of_countable (fun n : ℕ => n+1)).comp measurable_fst).prodMk measurable_snd)
+  have key := poisson_stein_prod r (P.map Z) hg
+  rw [← hm, lintegral_map' h1.aemeasurable (hN.prodMk hZ),
+    lintegral_map' h2.aemeasurable (hN.prodMk hZ)] at key
+  exact key
+
 end IGBlueprint.N765
