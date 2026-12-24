@@ -163,17 +163,27 @@ theorem dense_ext (hU' : points U' = points U ∪ {a}) {z : ℕ → ℂ} (hz : d
   rw [hU']
   exact union_subset hz.2 (singleton_subset_iff.2 h1)
 
-/-- The plane with one point removed is not admissible. -/
-theorem not_adm_punct (V : Window) (b : ℂ) (hV : points V = univ \ {b}) : ¬ ZBAdmissible V := by
+/-- The plane with finitely many points removed is not admissible. -/
+theorem not_adm_compl (V : Window) (F : Finset ℂ) (hV : points V = univ \ ↑F) :
+    ¬ ZBAdmissible V := by
   intro hA
   refine N25_3Fin.not_adm_top (N25_3Fin.adm_of_anch ?_)
-  let β : ContDiffBump (b + 1) := ⟨1/4, 1/2, by norm_num, by norm_num⟩
-  have hfar : ∀ x ∈ ball b (1/4), β.normed volume x = 0 := by
-    intro x hx
-    have h1 : x ∉ closedBall (b + 1) (1/2) := by
+  obtain ⟨R, hR⟩ := F.finite_toSet.isBounded.subset_closedBall (0:ℂ)
+  set c : ℂ := ((|R| + 2 : ℝ) : ℂ) with hc
+  have hfarF : ∀ b ∈ F, 1 ≤ dist c b := by
+    intro b hb
+    have h1 := mem_closedBall_zero_iff.1 (hR hb)
+    have h2 : ‖c‖ = |R| + 2 := by
+      rw [hc, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+    rw [dist_eq_norm]
+    linarith [norm_sub_norm_le c b, le_abs_self R]
+  let β : ContDiffBump c := ⟨1/4, 1/2, by norm_num, by norm_num⟩
+  have hfar : ∀ b ∈ F, ∀ x ∈ ball b (1/4), β.normed volume x = 0 := by
+    intro b hb x hx
+    have h1 : x ∉ closedBall c (1/2) := by
       rw [mem_closedBall, not_le]
-      have h2 := dist_triangle (b + 1) x b
-      have h3 : dist (b + 1) b = 1 := by simp [dist_eq_norm]
+      have h2 := dist_triangle c x b
+      have h3 := hfarF b hb
       rw [mem_ball] at hx
       rw [dist_comm x]
       linarith
@@ -184,20 +194,36 @@ theorem not_adm_punct (V : Window) (b : ℂ) (hV : points V = univ \ {b}) : ¬ Z
     change x ∈ points V
     rw [hV]
     refine ⟨mem_univ _, fun h => ?_⟩
-    rw [β.tsupport_normed_eq, h, mem_closedBall] at hx
-    have : dist b (b + 1) = 1 := by simp [dist_eq_norm]
-    change dist b (b + 1) ≤ 1/2 at hx
-    linarith
+    rw [β.tsupport_normed_eq, mem_closedBall] at hx
+    change dist x c ≤ 1/2 at hx
+    rw [dist_comm] at hx
+    linarith [hfarF x h]
   let ζ : TestOn V := ⟨β.normed volume, β.contDiff_normed, β.hasCompactSupport_normed, hsupp⟩
   have hfin := (hA ζ).1.2.2
   set μ := testMeasPos ζ with hμ
-  have hμ0 : μ (ball b (1/4)) = 0 := by
+  have hμ0 : ∀ b ∈ F, μ (ball b (1/4)) = 0 := by
+    intro b hb
     rw [hμ, testMeasPos, withDensity_apply _ measurableSet_ball]
     refine setLIntegral_eq_zero measurableSet_ball fun x hx => ?_
     change ENNReal.ofReal (β.normed volume x) = 0
-    rw [hfar x hx, ENNReal.ofReal_zero]
-  have hVs : (V : Set ℂ) = univ \ {b} := hV
-  rw [hVs, N21_2Fin.dualNormSq_puncture isOpen_univ b (by norm_num : (0:ℝ) < 1/4) hμ0] at hfin
+    rw [hfar b hb x hx, ENNReal.ofReal_zero]
+  have hred : ∀ G : Finset ℂ, G ⊆ F → dualNormSq (univ \ ↑G) (zeroSpace (univ \ ↑G)) μ
+      = dualNormSq univ (zeroSpace univ) μ := by
+    intro G
+    induction G using Finset.induction_on with
+    | empty => intro _; rw [Finset.coe_empty, sdiff_empty]
+    | insert b G _ ih =>
+      intro hG
+      have e : (univ : Set ℂ) \ ↑(insert b G) = (univ \ ↑G) \ {b} := by
+        ext v
+        simp only [Finset.coe_insert, Set.mem_sdiff, Set.mem_univ, true_and, Set.mem_insert_iff,
+          Set.mem_singleton_iff, not_or]
+        exact and_comm
+      rw [e, N21_2Fin.dualNormSq_puncture (isOpen_univ.sdiff G.finite_toSet.isClosed) b
+        (by norm_num : (0:ℝ) < 1/4) (hμ0 b (hG (Finset.mem_insert_self _ _))),
+        ih ((Finset.subset_insert _ _).trans hG)]
+  have hVs : (V : Set ℂ) = univ \ ↑F := hV
+  rw [hVs, hred F subset_rfl] at hfin
   refine ⟨⟨β.normed volume, β.contDiff_normed, β.hasCompactSupport_normed, subset_univ _⟩,
     (dualNormSq univ (zeroSpace univ) μ).toReal, ENNReal.toReal_nonneg, ?_, fun f hf => ?_⟩
   · exact β.integral_normed
@@ -247,19 +273,11 @@ theorem not_adm_punct (V : Window) (b : ℂ) (hV : points V = univ \ {b}) : ¬ Z
     rw [hf0]
     simp [dirichletEnergyOn]
 
-/-- A continuum in the complement of the larger domain, from the hypotheses of the theorem. -/
-theorem continuum_of (ha : a ∉ points U) (hU' : points U' = points U ∪ {a}) (hG : Greenian U)
+/-- A continuum in the complement of a larger domain which is not the plane. -/
+theorem continuum_of_sub (hsub : points U ⊆ points U') (h : ∃ x, x ∉ points U')
     (hK : ∃ R : ℝ, ∀ v : ℂ, R < ‖v‖ → v ∈ points U)
     (hc : ∀ A, IsComp (onSphere U')ᶜ A → pole ∉ A → A.Nontrivial) :
     ∃ K : Set ℂ, K ⊆ (points U')ᶜ ∧ IsConnected K ∧ K.Nontrivial := by
-  by_cases h : ∃ x, x ∉ points U'
-  swap
-  · push Not at h
-    refine absurd hG.2 (not_adm_punct U a ?_)
-    ext v
-    refine ⟨fun hv => ⟨mem_univ _, fun h0 => ha ?_⟩, fun hv => mem_of_ne hU' (h v) hv.2⟩
-    rw [mem_singleton_iff] at h0
-    exact h0 ▸ hv
   obtain ⟨x, hx⟩ := h
   have hptinj : Function.Injective pt := OnePoint.coe_injective
   have hmem : ∀ y, pt y ∈ (onSphere U')ᶜ ↔ y ∉ points U' := fun y =>
@@ -273,7 +291,7 @@ theorem continuum_of (ha : a ∉ points U) (hU' : points U' = points U ∪ {a}) 
     refine (isCompact_closedBall (0:ℂ) R).of_isClosed_subset U'.isOpen.isClosed_compl fun v hv => ?_
     rw [mem_closedBall_zero_iff]
     by_contra h1
-    exact hv (sub_points hU' (hR v (not_le.1 h1)))
+    exact hv (hsub (hR v (not_le.1 h1)))
   have hT : IsClosed (pt '' (points U')ᶜ) :=
     (hcomp.image OnePoint.continuous_coe).isClosed
   have hcover : A ⊆ pt '' (points U')ᶜ ∪ {pole} := by
@@ -306,6 +324,21 @@ theorem continuum_of (ha : a ∉ points U) (hU' : points U' = points U ∪ {a}) 
 
 /-! ### The field -/
 
+
+/-- A continuum in the complement of the larger domain, from the hypotheses of the theorem. -/
+theorem continuum_of (ha : a ∉ points U) (hU' : points U' = points U ∪ {a}) (hG : Greenian U)
+    (hK : ∃ R : ℝ, ∀ v : ℂ, R < ‖v‖ → v ∈ points U)
+    (hc : ∀ A, IsComp (onSphere U')ᶜ A → pole ∉ A → A.Nontrivial) :
+    ∃ K : Set ℂ, K ⊆ (points U')ᶜ ∧ IsConnected K ∧ K.Nontrivial := by
+  refine continuum_of_sub (sub_points hU') ?_ hK hc
+  by_contra h
+  push Not at h
+  refine not_adm_compl U {a} ?_ hG.2
+  rw [Finset.coe_singleton]
+  ext v
+  refine ⟨fun hv => ⟨mem_univ _, fun h0 => ha ?_⟩, fun hv => mem_of_ne hU' (h v) hv.2⟩
+  rw [mem_singleton_iff] at h0
+  exact h0 ▸ hv
 variable {V V' : Window} {b : ℂ}
 
 /-- `V'` is `V` with the point `b` put back. -/
