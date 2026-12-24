@@ -2,7 +2,7 @@ import IGBlueprint.WallArrival
 
 /-! IG IV, P4, Theorem 1.7, the clause with a boundary arc in place of the second line, for a line from an interior
 point.  It is stated at the germ of node 27.6: at a landing on the wall, in the sector on a side `e` chosen by the
-caller.  Statement only.
+caller.  A consequence of node 27.6.
 
 With `Δ = e.sign * d` for the wall gap `d`: the landing forces `Δ` into the range of the theorem; if the line would
 cross (`Δ < 0`) or merge (`Δ = 0`) it stops there; if it bounces (`Δ > 0`) a continuation germ exists in that sector,
@@ -38,6 +38,7 @@ def ClauseAt (W : WallCollar) (p : Seed) (e : Side) {U : Window} (γ : Ray) (ν 
 theorem boundary_clause (p : Seed) (U : Window) (m : ℂ → ℝ) (W : WallCollar) (e : Side)
     (hp : p.good) (hk : p.q < 4) (hu : properData U m) (hw : W.good p U m) :
     Conditional (maximal p U m) Prod.fst Prod.snd (ClauseAt W p e) := by
-  sorry
+  obtain ⟨K, hK, h⟩ := IGBlueprint.n27_6 p U m W hp hk hu hw
+  exact ⟨K, hK, h.mono fun _ hγ j x hl => hγ j x hl e⟩
 
 end IGBlueprint.Lib.P4Bdy
