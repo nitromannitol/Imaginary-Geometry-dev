@@ -73,7 +73,7 @@ theorem exit_point {e : Exp} {δ : Decor} {x : DirectedPair} {γ : Ray × Ray} (
     (hM : (obs e δ x γ).good) :
     x.1.run (x.1.firstTime (frontier (obs e δ x γ).region)) ∈ (obs e δ x γ).paths.1.trace ∧
       x.1.run (x.1.firstTime (frontier (obs e δ x γ).region)) ≠ pole := by
-  obtain ⟨hp1, -, -, -, -, -, hj⟩ := hB
+  obtain ⟨hp1, -, -, -, -, -, hj, -⟩ := hB
   obtain ⟨-, -, ⟨y, -, hfin⟩, -, -, -, -, htr, -, -, -, hU, -⟩ := hj false
   set a := aux e x γ false with ha
   set z := a.finish with hz

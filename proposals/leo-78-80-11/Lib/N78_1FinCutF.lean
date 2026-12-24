@@ -19,7 +19,7 @@ theorem exit_facts {e : Exp} {δ : Decor} {x : DirectedPair} {γ : Ray × Ray} (
     x.1.run (arrive e x γ false) = (aux e x γ false).finish ∧ x.1.run (arrive e x γ false) ∉ (obs e δ x γ).region ∧
       arrive e x γ false = x.1.firstTime (frontier (obs e δ x γ).region) ∧ arrive e x γ false ∈ Ioo (0:ℝ) 1 ∧
       (∀ t ∈ Ico 0 (arrive e x γ false), x.1.run t ∈ (obs e δ x γ).region) := by
-  obtain ⟨hp1, -, -, -, -, -, hj⟩ := hB
+  obtain ⟨hp1, -, -, -, -, -, hj, -⟩ := hB
   obtain ⟨-, -, ⟨y, -, hfin⟩, -, -, -, -, htr, -, -, -, hU, -⟩ := hj false
   set z := (aux e x γ false).finish with hz
   set τ := arrive e x γ false with hτ
@@ -83,7 +83,7 @@ theorem exit_facts {e : Exp} {δ : Decor} {x : DirectedPair} {γ : Ray × Ray} (
 theorem tail_line {e : Exp} {δ : Decor} {x : DirectedPair} {γ : Ray × Ray} (hB : Base e x γ) (hM : (obs e δ x γ).good) :
     x.1.part (arrive e x γ false) 1 = (obs e δ x γ).paths.1.between (x.1.run (arrive e x γ false)) pole := by
   obtain ⟨h1, -, -, -, -⟩ := exit_facts hB hM
-  obtain ⟨hp1, -, -, -, -, -, hj⟩ := hB
+  obtain ⟨hp1, -, -, -, -, -, hj, -⟩ := hB
   obtain ⟨-, -, ⟨y, -, hfin⟩, ⟨σ, hσ, hinj, -⟩, -, -, -, -, -, -, hpole, -, harc, -, -, -, honce, -⟩ := hj false
   obtain ⟨θ, hθ, e1⟩ := harc
   have h2 : (line e x γ false).times (x.1.run (arrive e x γ false)) = {θ} := by

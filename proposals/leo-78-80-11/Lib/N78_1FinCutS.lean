@@ -29,7 +29,7 @@ theorem exit_second (hB : Base e x γ) (hM : (obs e δ x γ).good) :
     0 < τ ∧ τ < 1 ∧ x.2.run τ = (aux e x γ true).finish ∧ x.2.run τ ∉ (obs e δ x γ).region ∧ x.2.run τ ≠ pole ∧
       x.2.run '' Ico 0 τ ⊆ (obs e δ x γ).region ∧ x.2.firstTime (frontier (obs e δ x γ).region) = τ := by
   intro τ
-  obtain ⟨-, hp2, -, -, -, -, hj⟩ := hB
+  obtain ⟨-, hp2, -, -, -, -, hj, -⟩ := hB
   obtain ⟨-, -, ⟨y, -, hfin⟩, -, -, -, -, htr, -, -, -, hU, -⟩ := hj true
   set z := (aux e x γ true).finish with hz
   have hpr : pr x true = x.2 := rfl
@@ -76,7 +76,7 @@ theorem exit_second (hB : Base e x γ) (hM : (obs e δ x γ).good) :
 theorem tail_second (hB : Base e x γ) (hM : (obs e δ x γ).good) :
     x.2.part (arrive e x γ true) 1 = (obs e δ x γ).paths.2.between (x.2.run (arrive e x γ true)) pole := by
   obtain ⟨-, -, hrτ, -, hzp, -⟩ := exit_second hB hM
-  obtain ⟨-, hp2, -, -, -, -, hj⟩ := hB
+  obtain ⟨-, hp2, -, -, -, -, hj, -⟩ := hB
   obtain ⟨-, -, -, ⟨ρ, hρ, hinj, hdis⟩, -, -, -, -, -, -, htp, -, hfa, -, -, -, honce, -⟩ := hj true
   have hline : line e x γ true = (aux e x γ true).join (x.2.part (arrive e x γ true) 1) := rfl
   obtain ⟨θ, hθ, hθz⟩ := hfa

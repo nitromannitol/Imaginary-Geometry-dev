@@ -49,6 +49,11 @@ Everything named below is proved; `#print axioms` reports only `propext`, `Class
 | `CutLocal`, `CutMeasurable`, `Markov` from `DiscMarkov` (`cutLocal`, `cutMeasurable`, `markov`) | `N79_1DkfMkv` |
 | `smallAt_first`, `smallAt_second`: the edge clause in half discs of every radius, for both lines, without hypotheses | `N79_1DkfSma` |
 | **Nodes 79.1, 80.2, 80.3, 80.4, 80.5, in the words of the node files, without hypotheses**: `N81_2Zjp.node79_1`, `node80_2` to `node80_5`; and `allNodes`: 81.1, 81.2, 77.0, 77.1, 78.1 from `ExperimentsEndWell` alone. 79.1 comes from `secondRemainder` (`N79_1DmfNod`): `sideStep`, `diskStep`, `chordStep`, `towerStep` | `N81_2Zjp` |
+| 78.1, `cx_flow`: `glueStep`, `chordStep` proved; `twinStep_of` from three plane statements; `keptMeas`, `hitMeas` | `N78_MwaTop`, `N78_MwbTop`, `N78_MwdEnd`, `N78_MweKep`, `N78_MweHit` |
+| 78.1, in your words, nothing assumed: `E3.chamberWord_cum_bound`, `E3.held_bounded`, `E3.exists_lowest_bad` | `N78_MxcCum`, `N78_MxcEnd`, `N78_Mxe` |
+| 78.1, nothing assumed: `pair_harmonic_end`, `pair_harmonic_second_end`; `pair_aemeasurable_all` | `N78_MuaEnd`, `N78_MucEnd` |
+| 78.1, in your words, nothing assumed: `E3.side_lower`, `heldTurn_unique`, `heldValue_unique`, `held_harmonic`, `held_measurable`, `held_aemeasurable`, `held_version` | `N78_MxsEnd` |
+| 78.1: `pair_agree_off` in your words; `seen_success_of`; `held_diff_laws` (one conditional law gives `held_diff` from its parts) | `N78_MudOff`, `N78_MucSee`, `N78_MudDif` |
 | 78.1, one value of the held mean at each point, and harmonic: `heldValue_unique_low`, `held_harmonic_low`, from `SideLowerStep` (your `side_lower`) and the new clause of `Pocket` | `N78_MuaLst` |
 | 78.1, `cx_flow`: the corrected text `N78_Muf.CxFlow` (the observed region lies in the unit disk) from seven open steps, `cxFlow_of_steps`; the assembly above it, `E3.cross_of_flow` | `N78_MufRoo` |
 | 78.1, measurable families: `N78_Mug.flowScale` (the mean does not see a dilation), `N78_Mug.corrAna` (the correction off the held path) | `N78_Mug`, `N78_MugScl` |

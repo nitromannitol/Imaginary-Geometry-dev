@@ -81,7 +81,7 @@ theorem suc_facts {x : DirectedPair} {γ : Ray × Ray} (h : Succeeds e δ u D x 
 
 /-- What a hit asks of the observation, the data with the held crossing, and the held path. -/
 def HitAt (u D : ℝ) (j : Bool) (k m : ℕ) (o : OuterObservation) (w : AnnularCut × Curve) (A : Curve) : Prop :=
-  cutLevel u D o = k ∧ (j = true → o.region ⊆ pt '' Metric.ball 0 1) ∧ m ∈ lensIdx A ∧
+  cutLevel u D o = k ∧ m ∈ lensIdx A ∧
     ∃ D₀ ∈ w.1.disks w.2 (!j), (closure D₀.U ∩ w.1.oneEdge).Nonempty ∧ w.1.logPoint (value D₀.enter) = lensGate A m
 
 theorem hit_iff {j : Bool} {k m : ℕ} {x : DirectedPair} {γ : Ray × Ray} :
