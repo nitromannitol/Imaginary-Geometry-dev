@@ -9,12 +9,16 @@ import IGBlueprint.DiskMean
 import IGBlueprint.Lib.PrintedP11Apex
 import IGBlueprint.Lib.PrintedCrossSwap
 import IGBlueprint.Lib.PrintedIV19Same
+import IGBlueprint.Lib.PrintedP4K5Mixed
 
 /-!
 # Theorem 1.9 of Imaginary Geometry IV: assembly
 
 The clauses for starts inside the domain and for the field with a conical singularity are
-proved.  The two clauses with a start on the real line are hypotheses of `theorem_1_9_of`.
+proved.  The clause with one start on the real line is proved from `CoverShared`.  The clause
+with both starts on the real line is the hypothesis `BoundaryCrossOnce` of `theorem_1_9_of`; it
+is stated for (angle at the right start) < (angle at the left start) + π only.  A difference of
+exactly π is a separate statement, and larger differences are not covered.
 -/
 
 set_option autoImplicit false
@@ -138,17 +142,32 @@ def MixedCrossOnce (k : ℝ) : Prop :=
     let B := boundaryPassage k φ (X ω)
     (A.crossPairs B).encard ≤ 1 ∧ (B.crossPairs A).encard ≤ 1
 
-/-- Two lines from the real line cross at most once. -/
+/-- Lines from the points `x`, `y` of the real line with angles `θ`, `φ`: the angle of the line
+from the right start minus the angle of the line from the left start is less than π.  Equal
+starts carry no condition. -/
+def NarrowGap (x y θ φ : ℝ) : Prop :=
+  (y < x → θ < φ + Real.pi) ∧ (x < y → φ < θ + Real.pi)
+
+/-- Two lines from the real line cross at most once, in the case (angle at the right start) <
+(angle at the left start) + π.  The difference π is a separate statement; larger differences
+are not covered.  Equal starts carry no condition. -/
 def BoundaryCrossOnce (k : ℝ) : Prop :=
   ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (x y θ φ : ℝ) (b : Steps), b.valid →
   ∀ (h : Ω → HField), InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes →
+  NarrowGap x y θ φ →
   ∀ (X Y : Ω → Curve), BoundaryLine k b x θ P h X → BoundaryLine k b y φ P h Y →
   ∀ᵐ ω ∂P, ((boundaryPassage k θ (X ω)).crossPairs
     (boundaryPassage k φ (Y ω))).encard ≤ 1
 
-/-- **Theorem 1.9**, from the two clauses with a start on the real line. -/
-theorem theorem_1_9_of (k : ℝ) (hk : flowing k) (hmixed : MixedCrossOnce k)
+/-- The clause with one start inside and one on the real line, from the covering of a line from
+the real line by rays. -/
+theorem mixedCrossOnce_of (k : ℝ) (hk : flowing k) (hcov : CoverShared) : MixedCrossOnce k := by
+  intro Ω _ P _ x θ φ z b hb h hh hlaw γ hγ X hX
+  exact mixed_cross_once hcov P k x θ φ z hk b hb h hh hlaw γ hγ X hX
+
+/-- **Theorem 1.9**, from `CoverShared` and the clause with both starts on the real line. -/
+theorem theorem_1_9_of (k : ℝ) (hk : flowing k) (hcov : CoverShared)
     (hboundary : BoundaryCrossOnce k) :
     -- (1) ordinary field, both starts inside D
     (∀ (b : Background) {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
@@ -176,6 +195,7 @@ theorem theorem_1_9_of (k : ℝ) (hk : flowing k) (hmixed : MixedCrossOnce k)
     (∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
         (x y θ φ : ℝ) (b : Steps), b.valid →
       ∀ (h : Ω → HField), InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes →
+      NarrowGap x y θ φ →
       ∀ (X Y : Ω → Curve), BoundaryLine k b x θ P h X → BoundaryLine k b y φ P h Y →
       ∀ᵐ ω ∂P, ((boundaryPassage k θ (X ω)).crossPairs
         (boundaryPassage k φ (Y ω))).encard ≤ 1) ∧
@@ -203,6 +223,6 @@ theorem theorem_1_9_of (k : ℝ) (hk : flowing k) (hmixed : MixedCrossOnce k)
             a.selfCrossings = ∅ ∧ c.selfCrossings = ∅ ∧
             (a.crossPairs c).encard ≤ (C : ℕ∞))) :=
   ⟨fun b {_} _ P z θ h γ hf => theorem_1_9_inside k b P z θ h γ hf,
-    hmixed, hboundary, theorem_1_9_cone k hk⟩
+    mixedCrossOnce_of k hk hcov, hboundary, theorem_1_9_cone k hk⟩
 
 end IGBlueprint.PrintedIV
