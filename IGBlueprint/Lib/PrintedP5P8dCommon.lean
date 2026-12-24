@@ -2,6 +2,7 @@ import IGBlueprint.Lib.PrintedP5LineDefs
 import IGBlueprint.Lib.N25_3
 import IGBlueprint.Lib.N30_2FinBank
 import IGBlueprint.Lib.PrintedP5P8dBorel
+import IGBlueprint.Lib.PrintedP5P8dGreen
 
 /-!
 # IG IV, Theorem 1.7: three lemmas about two lines
@@ -232,6 +233,7 @@ theorem greenCov_domains_tendsto (D : Window) (hD : Greenian D ∨ D = ⊤) (V :
     (hC : D = ⊤ → ∃ C : Set ℂ, IsClosed C ∧ IsConnected C ∧ C.Nontrivial ∧ Disjoint (⋃ n, V n) C)
     (φ : Test D) :
     Tendsto (fun n => greenCov (V n) φ φ) atTop (𝓝 (greenCov (⋃ n, V n) φ φ)) := by
-  sorry
+  have h := dualNormSq_test_lt_top (W := ⟨⋃ n, V n, isOpen_iUnion ho⟩) hD (iUnion_subset hs) hC φ
+  exact greenCov_tendsto_of_increasing V ho hm φ h.1 h.2
 
 end IGBlueprint.PrintedIV
