@@ -43,7 +43,8 @@ theorem ae_growth_marked {n m : ℕ} {Ω : Type} [MeasurableSpace Ω] {mb : ℂ 
   have hlaw' : HasLawOn P r.h (Background.plane p.r).law := by
     have hb : (⟨⊤, mb, gb⟩ : Background) = Background.plane p.r := by
       rw [hplane.1, hgb]; rfl
-    exact hb ▸ hlaw
+    rw [← hb]
+    exact hlaw
   refine ae_growth hMm fun ρ h0 => ?_
   set P₁ := P.restrict r.positive with hP₁
   have hF : readSigma P₁ r.R ≤ (inferInstance : MeasurableSpace Ω) :=
@@ -60,11 +61,11 @@ theorem ae_growth_marked {n m : ℕ} {Ω : Type} [MeasurableSpace Ω] {mb : ℂ 
   set Y : Ω → ℝ := fun x => r.h x ρ with hY
   have hYm : AEMeasurable Y P :=
     (LQGMetric.measurable_distOn_apply ρ).comp_aemeasurable hlaw'.1
-  have hgauss : P.map Y = gaussianReal 0 (logCov ρ ρ).toNNReal :=
+  have hgauss : P.map Y = gaussianReal 0 (LQGMetric.logCov ρ ρ).toNNReal :=
     law_zero_mass hr0 hlaw' ρ h0
   have hexpm : Measurable fun y : ℝ => ENNReal.ofReal (Real.exp |y|) := by fun_prop
   have hbound : ∫⁻ x, ENNReal.ofReal (Real.exp |Y x|) ∂P₁ ≤
-      ENNReal.ofReal (2 * Real.exp ((logCov ρ ρ).toNNReal / 2)) := by
+      ENNReal.ofReal (2 * Real.exp ((LQGMetric.logCov ρ ρ).toNNReal / 2)) := by
     refine (setLIntegral_le_lintegral _ _).trans ?_
     rw [← lintegral_map' hexpm.aemeasurable hYm, hgauss]
     exact lintegral_exp_abs_gaussian _

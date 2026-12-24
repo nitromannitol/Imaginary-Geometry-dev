@@ -168,7 +168,7 @@ theorem bdd_near_countable {v : ℂ → ℝ} (hv : HarmonicOnNhd v 𝕌) {a r C 
     have hVo : IsOpen V := isOpen_lt continuous_const Complex.continuous_im
     have hzV : z ∈ V := by show z.im / 2 < z.im; linarith
     have h1 : DifferentiableOn ℂ Φ V := by
-      refine differentiableOn_tsum_of_summable_norm (u := fun n => β n / (z.im / 2)) (hβs.div_const _)
+      refine Complex.differentiableOn_tsum_of_summable_norm (u := fun n => β n / (z.im / 2)) (hβs.div_const _)
         (fun n y hy => ?_) hVo (fun n y hy => ?_)
       · have hy0 : 0 < y.im := lt_trans (by positivity) hy
         exact (hfd n y hy0).differentiableWithinAt

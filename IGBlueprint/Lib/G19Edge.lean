@@ -323,7 +323,8 @@ theorem edge_ext {O : Set ℂ} (hO : circularDomain O) {g : ℂ → ℂ} {R : �
       haveI : (𝓝[halfDisk r] (t:ℂ)).NeBot := mem_closure_iff_nhdsWithin_neBot.1 htc
       refine mem_closure_of_tendsto (b := 𝓝[halfDisk r] (t:ℂ)) (hcont.mono_left nhdsWithin_le_nhds) ?_
       filter_upwards [self_mem_nhdsWithin] with w hw
-      rw [heq hw]
+      have e : N (q w) = g w := heq hw
+      rw [e]
       exact hm ⟨hw.1, ball_subset_ball (hrr1.trans (hr1le.trans (min_le_right _ _))) hw.2⟩
     · have h1 := interior_subset h
       cases hj' : j with

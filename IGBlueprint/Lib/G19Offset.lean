@@ -519,7 +519,7 @@ theorem height_close {g Φx Φy : ℂ → ℂ} {x y : ℝ} (hg : DifferentiableO
         have := neBot_upper x
         have h := tendsto_nhds_unique hx.tendsto hy.tendsto
         simpa using congrArg Complex.im h
-      rw [e]; simp; exact hpi.ne
+      rw [e]; simp
     · have h1 := height_ne hinj hre hx hy hxy 1
       have h2 := height_ne hinj hre hy hx (Ne.symm hxy) 1
       simp only [Int.cast_one, one_mul] at h1 h2
