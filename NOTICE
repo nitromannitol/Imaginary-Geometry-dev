@@ -1,0 +1,41 @@
+Imaginary Geometry II-IV in Lean 4
+Copyright (c) 2026 the contributors of this repository
+
+This repository is licensed under the Apache License, Version 2.0 (file LICENSE).
+
+The parts below are not written for this repository. All of them may be distributed together with Apache-2.0 code.
+
+1. Libraries which the build uses: https://github.com/leobon12/lean-formalizations at
+   23c02d638310bc8c2c53764eb3f7d89e0e101410. Its file LICENSE is the Apache License, Version 2.0.
+
+   InteractingSLE, QuantumZipper, LQGMetric, SupercriticalConformalCovariance, GaussianLQG, SmallGammaGeodesics,
+   LQGDimension: by the contributors of that repository.
+   MathFin, BrownianMotion: third party, see 2.
+
+2. Third-party code inside those libraries (all Apache-2.0)
+
+   - MathFin: https://github.com/formal-applied-math/formal-mathfin, revision db26174. Copyright Raphael
+     Coelho and the other authors named in the file headers. Ported to Lean v4.34.0-rc2; changes marked.
+   - BrownianMotion: https://github.com/RemyDegenne/brownian-motion, revision
+     497e5e2a60450796f75ab920e6c33addae4d644d. Copyright Remy Degenne, Etienne Marion and the other authors
+     named in the file headers. Ported; changes marked.
+   - InteractingSLE/Foundations/Topology/Jordan/ (14 files): port of R. Kirov's formalisation of Maehara's proof
+     of the Jordan curve theorem, https://github.com/rkirov/jordan_pick, commit
+     b3c9b7cf7358bf81a077d78ad67e6e8247869ddd.
+
+3. Files of this repository which are copied, adapted, or marked as the work of others
+
+   - IGBlueprint/Lib/N4_3Budget.lean, N4_3Estimate.lean, N4_3Excursion.lean, N4_3Martingale.lean,
+     N4_3Observable.lean, N4_3Probe.lean: adapted from the files InteractingSLE/Spec/Supplement/G12Low*.lean.
+     Apache-2.0, as InteractingSLE.
+   - IGBlueprint/Lib/PrintedP8aLine.lean, PrintedP8aCross.lean, PrintedP8aDisc.lean, PrintedP8aEnds.lean: their
+     headers name the InteractingSLE contributors. Apache-2.0, as InteractingSLE.
+   - IGBlueprintAudit/*/Challenge.lean (when added): word-for-word copies of the definitions which a statement
+     uses, from IGBlueprint and from the libraries of 1. Apache-2.0, as their sources.
+
+   The files IGBlueprint/Lib/Ext*.lean state theorems of other authors and prove them here. They copy no code.
+
+4. Fetched by Lake, not contained in this repository (all may be distributed with Apache-2.0 code)
+
+   mathlib, aesop, batteries, Qq, proofwidgets, importGraph, LeanSearchClient, plausible: Apache-2.0.
+   Cli: MIT.

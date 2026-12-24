@@ -1,34 +1,221 @@
 # Imaginary Geometry II–IV in Lean 4
 
-This is a formalization in Lean 4 of statements from Jason Miller and Scott Sheffield's papers
-*Imaginary Geometry* II, III and IV. The work is divided into 367 statements, called nodes and
-numbered like `71.1`. Node 71.1 is the declaration `IGBlueprint.n71_1`. The formalization is not
-complete: the table below says what is proved.
+Take a Gaussian free field `h` on a planar domain: a random "height", too rough to have values at points. Read it as a
+field of compass needles, where the needle at a point has the direction `e^{i(h/χ + θ)}`. A *flow line* of `h` is a path
+which follows the needles. Although `h` is not a function, these paths can be constructed, and they are the random
+curves called SLE. Jason Miller and Scott Sheffield developed this in four papers. This repository checks the results of
+the last three in the proof assistant Lean 4:
 
-## Where things are
+- *Imaginary geometry II: reversibility of SLE_κ(ρ₁;ρ₂) for κ ∈ (0,4)* ([arXiv:1201.1497](https://arxiv.org/abs/1201.1497)).
+  An SLE curve for κ below 4, run backwards, is again a curve of the same family.
+- *Imaginary geometry III: reversibility of SLE_κ for κ ∈ (4,8)* ([arXiv:1201.1498](https://arxiv.org/abs/1201.1498)).
+  The same for κ′ between 4 and 8.
+- *Imaginary geometry IV: interior rays, whole-plane reversibility, and space-filling trees*
+  ([arXiv:1302.4738](https://arxiv.org/abs/1302.4738)). Flow lines started inside the domain: they exist, the field
+  determines them, they meet by simple rules, and together they form a tree whose contour is a space-filling curve.
+  From this follow the reversibility of whole-plane SLE and the local finiteness of the conformal loop ensembles.
 
-- `IGBlueprint.lean` imports all 367 statements.
-- The statements are in the files `IGBlueprint/SxxName.lean`.
-- Definitions used by the statements are in `IGBlueprint/SxxNameData.lean` and in the other files
-  directly under `IGBlueprint/`.
-- Proofs are in `IGBlueprint/Lib/`.
-- Theorems of other authors which the proofs use are proved here too, in the files `IGBlueprint/Lib/Ext*.lean`.
-- [`docs/nodes.tsv`](docs/nodes.tsv) lists for every node its declaration, title, file and
-  state.
-  The states are `strict`, `written` and `open`; they are explained in the next section
-  (`written`: the proof is there, but it uses nodes that are not yet proved).
+**Where it stands.** All numbered theorems of Parts II and III are proved. Of Part IV, Theorems 1.2, 1.11 to 1.20, 4.12
+and 5.1 are proved. Theorems 1.1, 1.4, 1.6 to 1.10, 4.1 and 4.6 are proved in part; each row below says which part, and
+[*What is not proved*](#what-is-not-proved) says what is missing. Where a Lean statement is not word for word the printed
+one, the row says "stated in this form", and
+[*Where the Lean form differs from the print*](#where-the-lean-form-differs-from-the-print) gives the difference.
 
-A node without a proof has the body `by sorry`.
+## The theorems
 
-## Two groups work here
+Every name is a declaration in the namespace `IGBlueprint` (`n3_2` stands for `IGBlueprint.n3_2`). Its proof uses no axiom
+beyond `propext`, `Classical.choice` and `Quot.sound`.
 
-Before starting a node, read [`docs/WHO-DOES-WHAT.md`](docs/WHO-DOES-WHAT.md): it says which nodes are
-taken, and which are proved elsewhere and are being transferred.
+### Imaginary Geometry II
 
-## What is proved
+| Theorem | What it says | Lean |
+|---|---|---|
+| 1.1 | SLE_κ(ρ₁;ρ₂), ρ₁, ρ₂ > −2, is reversible | [`n3_2`](IGBlueprint/S03.lean) (0 < κ < 4); [`n7_1`](IGBlueprint/S07.lean) (κ = 4) |
+| 1.4 | a conformally invariant family with one mark, the domain Markov property and a trace of no boundary length is SLE_κ(ρ) (stated in this form) | [`n1_1`](IGBlueprint/S01.lean), [`n1_2`](IGBlueprint/S01.lean), [`n1_3`](IGBlueprint/S01.lean) |
+| 1.5 | SLE_κ(ρ_L;ρ_R) with many force points is reversible | [`n9_4`](IGBlueprint/S09.lean); uniqueness [`n13_5`](IGBlueprint/S13.lean) |
+| 4.1 | a unique pair of paths with the two conditional laws | [`n14_1`](IGBlueprint/S14.lean) |
+| 6.1, 6.2, 7.2 | reversibility of SLE_κ and of SLE_κ(ρ); the whole-plane pair | [`n14_2`](IGBlueprint/S14.lean) |
 
-A node is **proved strictly** when `#print axioms` reports only `propext`, `Classical.choice` and
-`Quot.sound`.
+### Imaginary Geometry III
+
+| Theorem | What it says | Lean |
+|---|---|---|
+| 1.1 | SLE_κ′, κ′ ∈ (4,8), is reversible | [`n17_3`](IGBlueprint/S17Reversal.lean) |
+| 1.2 | SLE_κ′(ρ₁;ρ₂) is reversible (stated in this form) | [`n17_3`](IGBlueprint/S17Reversal.lean); [`n16_2`](IGBlueprint/S16.lean) |
+| 1.3 | below the threshold the reversal is no SLE_κ′(ρ) | [`n16_1`](IGBlueprint/S16.lean) |
+
+### Imaginary Geometry IV
+
+"In part" means: what the row says is proved, and the printed theorem says more.
+
+| Theorem | What is proved | Lean |
+|---|---|---|
+| 1.1 *in part* | The flow line from an interior point exists, and it is unique in law together with the field, in the plane and in a proper domain; in the domain it is simple or touches itself according to κ. In a proper domain the line is followed up to its exit from a compact window | [`PrintedIV.flowLine_plane`](IGBlueprint/Lib/PrintedIVPlane.lean), [`PrintedIV.flowLine_domain`](IGBlueprint/Lib/PrintedIV1_1Domain.lean), [`PrintedIV.printed_domain`](IGBlueprint/Lib/PrintedP1Closed.lean); nodes [`n21_2`](IGBlueprint/S21Entrance.lean), [`n21_3`](IGBlueprint/S21Entrance.lean), [`n22_1`](IGBlueprint/S22.lean), [`n23_1`](IGBlueprint/S23.lean) |
+| 1.2 | the path is a function of the field | [`n28_3`](IGBlueprint/S28Graph.lean) |
+| 1.4 *in part* | the same as 1.1 for a field with an argument singularity, with the same limit | the three theorems of row 1.1 |
+| 1.6 *in part* | The counterflow line, κ′ > 4, in the plane and in a proper domain. The two angles ±π/2: beside the tip, and in the plane along the whole outer boundary. In a proper domain the mean differs from the plane mean by a function which vanishes on the curve | [`PrintedIV.counter_plane`](IGBlueprint/Lib/PrintedIVPlane.lean), [`PrintedIV.counter_domain`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.counter_plane_angles`](IGBlueprint/Lib/PrintedP2b.lean), [`PrintedIV.counter_domain_angles`](IGBlueprint/Lib/PrintedP2b.lean), [`PrintedIV.counter_outer`](IGBlueprint/Lib/PrintedP2cLink.lean), [`PrintedIV.curve_values_of_grounded`](IGBlueprint/Lib/PrintedP2dCurve.lean) |
+| 1.7 *in part* | How two flow lines meet (cross, merge or bounce, by the height difference): for starts inside the domain; for starts on the real line or inside, in ℍ; the same in a simply connected domain. Lines which have merged stay together. Which segments of the boundary stop a line. The field given complete lines has the flow line values on both sides | interior [`PrintedIV.interaction_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.two_ray_rule`](IGBlueprint/Lib/PrintedP4K5Rule.lean); in ℍ [`PrintedIV.Assembly.flow_line_interaction_halfPlane`](IGBlueprint/Lib/PrintedIV17Holds.lean); domain [`PrintedIV.Domain.flow_line_interaction_domain`](IGBlueprint/Lib/PrintedP4Domain.lean), which takes the theorem in ℍ as its argument; staying together [`PrintedIV.merged_stay_plane`](IGBlueprint/Lib/PrintedP11Stay.lean), [`PrintedIV.Assembly.boundary_lines_no_separate_every`](IGBlueprint/Lib/PrintedIV17Holds.lean); boundary segments [`PrintedIV.wall_rule_interior`](IGBlueprint/Lib/PrintedWall.lean), [`PrintedIV.wall_rule_boundary`](IGBlueprint/Lib/PrintedWall.lean), [`n27_6`](IGBlueprint/WallArrival.lean) |
+| 1.8 *in part* | Several flow lines from interior points, stopped one after another: the field off them, the boundary values, going on after a stop, and the continuation from a free tip. Complete lines: the values on both sides; in the plane the field given the paths alone is one Gaussian field. Starts on the boundary: **reduced to** one named statement | [`PrintedIV.commutationInterior`](IGBlueprint/Lib/PrintedP4Theorem18.lean), [`PrintedIV.commutation_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.free_tip_print`](IGBlueprint/Lib/PrintedIV1_8Tip.lean), [`PrintedIV.complete_lines`](IGBlueprint/Lib/PrintedP7.lean), [`PrintedIV.complete_lines_outer`](IGBlueprint/Lib/PrintedP7Outer.lean), [`PrintedIV.complete_lines_paths`](IGBlueprint/Lib/PrintedP7Paths.lean), [`n31_2`](IGBlueprint/S31Nets.lean); reduced [`PrintedIV.theorem_1_8_of`](IGBlueprint/Lib/PrintedP4Theorem18.lean) |
+| 1.9 *in part* | Two flow lines cross at most once: starts inside, or on the real line with an angle gap below π, in ℍ and in a simply connected domain. For the field with a singularity: the bound on the number of crossings for starts inside; at most one crossing when the singularity is on the real line | [`PrintedIV.crossing_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.theorem_1_9`](IGBlueprint/Lib/PrintedIV19.lean), [`PrintedIV.Domain.theorem_1_9_domain`](IGBlueprint/Lib/PrintedIV19Domain.lean) (takes the statement in ℍ as its argument); singularity [`PrintedIV.crossing_cone`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.crossing_cone_apex`](IGBlueprint/Lib/PrintedP11Apex.lean), [`PrintedIV.theorem_1_9_apex_boundary`](IGBlueprint/Lib/PrintedIV19ConeApexClosed.lean), [`PrintedIV.conic_no_cross_back`](IGBlueprint/Lib/PrintedP8bBack.lean) |
+| 1.10 *in part* | The flow lines form a tree; lines and field determine each other. At κ = 2 for the domains listed [below](#where-the-lean-form-differs-from-the-print) | [`PrintedIV.tree_determines_plane`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.tree_determines_domain`](IGBlueprint/Lib/PrintedP11.lean); κ = 2 [`p6a`](IGBlueprint/Lib/PrintedIV1_10Punct.lean), [`p6a_thick`](IGBlueprint/Lib/PrintedIV1_10.lean), [`p6a_lines`](IGBlueprint/Lib/PrintedIV1_10Lines.lean), [`Lib.P6b.p6b`](IGBlueprint/Lib/P6bTheorem.lean), [`Lib.P6b.p6b_point`](IGBlueprint/Lib/P6bPoint.lean), [`PrintedIV.p6c_notThin`](IGBlueprint/Lib/PrintedP6c.lean) |
+| 1.11 | one flow line given another from the same point (stated in this form) | [`n29_5`](IGBlueprint/S29Banks.lean), [`n29_8`](IGBlueprint/S29Cones.lean), [`n29_10`](IGBlueprint/S29Three.lean) |
+| 1.12 | whole-plane and radial SLE(ρ) reach their target | [`n20_1`](IGBlueprint/S20.lean) |
+| 1.13, 1.14, 1.15 | boundaries and range of the counterflow line at a point; its law given the boundaries, also in the plane (stated in this form) | [`n71_1`](IGBlueprint/S71Summary.lean), [`n71_3`](IGBlueprint/S71Summary.lean), [`n71_4`](IGBlueprint/S71Summary.lean) |
+| 1.16, 1.19 | space-filling SLE exists, it and the field determine each other; time reversal | [`n71_1`](IGBlueprint/S71Summary.lean), [`n68_3`](IGBlueprint/S68Order.lean), [`n36_2`](IGBlueprint/S36Jordan.lean) |
+| 1.17 | CLE is locally finite | [`n36_3`](IGBlueprint/S36CLE.lean) |
+| 1.18 | reversibility above 8 | [`n19_4`](IGBlueprint/S19.lean) |
+| 1.20 | whole-plane reversibility | [`n76_6`](IGBlueprint/S76Limit.lean) |
+| 4.1, 4.6 *in part* | The two sides of the counterflow line are flow lines, of angles π/2 and −π/2, up to the first hit of the circle; in a Jordan domain, up to the exit from a compact window. The law of the counterflow line between its two sides | [`PrintedIV.p10a`](IGBlueprint/Lib/PrintedP10a.lean), [`PrintedIV.p10b_jordan`](IGBlueprint/Lib/PrintedP10bClosed.lean), [`PrintedIV.p10b_determined`](IGBlueprint/Lib/PrintedP10b.lean), [`PrintedIV.p10c`](IGBlueprint/Lib/PrintedP10c.lean), [`PrintedIV.p10d_given`](IGBlueprint/Lib/PrintedP10d.lean), [`n72_1`](IGBlueprint/S72Cone.lean) |
+| 4.12 | space-filling SLE with two weights | [`n71_1`](IGBlueprint/S71Summary.lean) |
+| 5.1 | the whole-plane pairs with the two conditional laws (stated in this form) | [`n77_1`](IGBlueprint/S77Ordered.lean) |
+
+## What is not proved
+
+### Parts of printed theorems of Part IV
+
+"Reduced to" means: there is a complete Lean proof from a named statement, and that statement is not proved here. Such a row is open work, not an end state: the goal is that nothing is assumed beyond Mathlib. All
+other points have no complete proof here.
+
+- **1.1, 1.4.** The line in a proper domain up to the first hit of the boundary.
+- **1.6.** In a proper domain, the law of the field given the line after its exit from a compact window. The values on
+  the boundaries of the components which the line has cut off.
+- **1.7**
+  - Contacts on the boundary itself; two lines from the boundary with an angle gap of π or more; a line from the
+    boundary up to the continuation threshold itself.
+  - Contacts at a point where one of the lines touches itself at that time (possible for κ > 8/3).
+  - The law of the field given a line up to a stopping time and a second line. For two interior lines of the field
+    without a singularity it is reduced to the statements `PairLawStmt` and `PlaneModPLawStmt`
+    ([`PrintedP8fLaw`](IGBlueprint/Lib/PrintedP8fLaw.lean)); for the field with a singularity to `OffPairCore`
+    ([`PrintedP5Core`](IGBlueprint/Lib/PrintedP5Core.lean)); for a boundary segment in place of the second line it is open.
+  - Two lines of the field with a singularity, both started away from it: the contact rule is reduced to `OffContactStays` and `OffContactStaysNonneg`
+    ([`PrintedP8bStay`](IGBlueprint/Lib/PrintedP8bStay.lean)).
+  - A line of the field with a singularity in the domain, started on the boundary.
+- **1.8.** That the continuation of a stopped line is, as one curve up to its next hit, the flow line of the conditional
+  field; proved is this near the tip, and piece by piece along flow lines from a dense set of points. Lines started on
+  the boundary: reduced to `UnionMeanKnown`
+  ([`PrintedP4Parts`](IGBlueprint/Lib/PrintedP4Parts.lean)), which says that the stopped lines determine the mean of the
+  field given them. (The theorem `PrintedIV.theorem_1_8_of` has three more premises; they are proved, as
+  `union_values_many`, `union_follows_ray_many` and `union_follows_line_many_of`.) Several lines with starts on the
+  boundary, stopped on their whole length. In a proper domain, complete lines given the paths alone.
+- **1.9.** Two lines from the boundary with an angle gap of π or more. The field with a singularity inside the domain and
+  a line started on the boundary.
+- **1.10, κ = 2.** The domains and boundary values which are not in the list below.
+- **4.1, 4.6.** That the two sides are flow lines after the first hit of the boundary.
+- **Domains.** Nothing is stated for starts on the boundary of a domain which is not simply connected, or for boundary
+  data which are not piecewise constant there.
+
+### Four open nodes
+
+The work is divided into 367 statements, called *nodes* (see [*The 367 nodes*](#the-367-nodes)). Four of them are open,
+in work by both groups which write this repository:
+
+| Node | Title | Where |
+|---|---|---|
+| 76.2 | Equal lengths at repeated visits | [`S76Quantum`](IGBlueprint/S76Quantum.lean) |
+| 76.3 | Cutting a thin cone | [`S76Welding`](IGBlueprint/S76Welding.lean) |
+| 76.4 | Welding a diagonal bridge | [`S76Welding`](IGBlueprint/S76Welding.lean) |
+| 76.5 | Conditioning on a small bead | [`S76Limit`](IGBlueprint/S76Limit.lean) |
+
+The goal is all 367 nodes, these four included. No theorem in the tables above rests on one of them: they belong to a
+second proof of Theorem 1.20, and none of them is a numbered theorem of the papers. The Lean statement of 76.5 is to be
+repaired: it asks for an analytic function with compact support where a smooth one is meant, so as it stands it says
+nothing.
+
+Of the nodes proved, 69.2, 69.3, 69.4 and 70.1 are statements on an event (`lowerFirstGenuine`). That it has positive
+probability is not proved here yet.
+
+## Where the Lean form differs from the print
+
+### Where the print seems to need a correction
+
+- **1.6, 1.7, 1.8, the law of the field given an interior line.** The print says that it is a Gaussian free field. It is
+  Gaussian given one or more integers (numbers of windings), and a mixture over them given the line alone, as the print
+  itself says in Theorem 1.1 with its random harmonic function. *Proved in Lean:* by `n26_4`
+  ([`S26Counterexample`](IGBlueprint/S26Counterexample.lean)) the mixture is a real one; by `n26_5`, for κ′ = 6, α = −2χ,
+  β = 0, a pairing of the field is not normal given the counterflow line of 1.6. Our theorems state the mixture.
+- **1.7 (i), the field with a singularity, α < 0.** The print says that the lines do not cross back. Two readers find this
+  false when neither line starts at the singular point. The reason: each turn of one line around that point, relative to
+  the other line, changes the height difference by 2πα, so at meetings with different numbers of turns both directions of
+  crossing can be allowed. For α ≥ 0 only one number of turns allows a crossing, and the printed clause is proved here
+  ([`PrintedIV.conic_off_one_side_of_nonneg`](IGBlueprint/Lib/PrintedP8bTwo.lean)). For α < 0: *by reading
+  only*, by AI agents; no person has checked it. For α < 0 we state the clause among meetings with the same number of turns.
+- **1.7, last sentence.** The print says that η₂ ends on hitting the boundary. There η₂ is the boundary segment, and it is
+  η₁ that ends. *By reading only.*
+
+### What the print does not define
+
+- **1.7 and 1.8, a line started on the boundary.** The print lets the lines start anywhere in the closure of a domain
+  D ⊆ ℂ. We found no definition of a line from the boundary when D is not simply connected: Part I (Section 1, after
+  Theorem 1.1) defines it in ℍ and, by a conformal map, for "a simply connected domain homeomorphic to the disk", with
+  piecewise constant boundary data. For other data Part I (Section 3, after Proposition 3.4) says only this: the data must
+  be piecewise constant near the start, and the line "will only be defined up until it hits a
+  boundary segment which does not have piecewise constant boundary data". Our theorems have boundary starts in ℍ and in
+  simply connected domains, with piecewise constant data. This last case is open work. *By reading only.*
+
+### Theorem by theorem
+
+**Imaginary Geometry II**
+
+- **1.4.** The conclusion is SLE_κ(ρ) with κ ≥ 0; κ = 0 is the hyperbolic geodesic (`n1_2`).
+- **1.5.** "Conditioned not to hit the boundary" is given a precise meaning.
+
+**Imaginary Geometry III**
+
+- **1.2.** Stated for ρ₁, ρ₂ ≥ κ′/2 − 4, the bound given in the sentence before the theorem (see `n16_2`).
+
+**Imaginary Geometry IV**
+
+- **Several theorems**
+  - *Starts on the boundary.* Stated in ℍ and, through a conformal map, in simply connected domains with piecewise constant
+    boundary data. Two lines from the boundary have an angle gap below π.
+  - *Stopping times in a proper domain.* The paths are described up to their exits from compact sets. A limit point on the
+    boundary is not part of the statement.
+- **1.1, 1.4.** Uniqueness is among couplings in which the path is a capacity-parametrized trace with coherent marks, and
+  stopping and conditioning are with respect to the path together with its side mark. In a proper domain it is uniqueness
+  up to the exit from one window; the couplings of different windows are not said to fit together. The start is the
+  point 0; other starts follow by translation, which is not part of the statement.
+- **1.6**
+  - The angles are read in the chart of the exterior of the curve, not at points of the curve. The conditioning is on the
+    stopped path together with its mark.
+- **1.7**
+  - The height difference is defined from the windings of the two lines, not as the jump of the conditional field.
+  - The rule holds at common points at which each line is a simple arc for a short time. Points at which a line touches
+    itself at that time (possible for κ > 8/3) are left out.
+  - In ℍ the line from the real line stops before the continuation threshold, and the contacts are in ℍ, not on its
+    boundary.
+  - For two lines from the real line with an angle gap of exactly π, a contact on the real line can have height difference
+    −πχ, the excluded end of the printed range: with zero boundary data and angles π/2 and −π/2 the right line first meets
+    the left one at a real point, from its right side. *By reading only.* The print makes this exception itself (Part IV,
+    Section 2.3): the one line "cannot hit the right side of" the other "except in ∂ℍ".
+- **1.8.** The continuation of a line is stated as a germ at its tip together with local agreement with flow lines from
+  rational points, not as one identity of curves up to the next hit.
+- **1.9.** A crossing is a change of side at one time; passing through a shared stretch is not counted. With the
+  singularity on the real line β is 0.
+- **1.10, κ = 2.** In a proper domain the statement is proved when every component of the complement in the sphere has
+  more than one point (any harmonic mean), and when the component of ∞ has more than one point, or the complement is not
+  thin at ∞, and the mean is bounded near the one-point components. When the complement is a compact subset of the plane
+  whose components all have more than one point, also with one isolated point added, and the mean is bounded near that
+  point and near ∞, it is proved that the lines determine the field; the other direction is not part of that theorem.
+- **1.11.** The force points are at the access where a component is opened and closed (`n29_10`).
+- **1.13 to 1.15.** The ranges and the two walls are given by the angles stated in `n71_1`; `n71_3` and `n71_4` show
+  the role of these choices at κ′ = 6 and κ′ = 8.
+- **4.1, 4.6.** Stated in the unit disk with z at the centre, and carried to Jordan domains by a conformal map. After the
+  first hit of the boundary the sides are walks of the given angle near each time at which they are inside. The law
+  between the sides is given the sides as curves, and for the chambers whose boundary does not run along the boundary of
+  the domain.
+
+## The 367 nodes
+
+The proofs follow a written proof of the three papers, divided into 367 statements, numbered like `71.1`: node 71.1 is
+the declaration `IGBlueprint.n71_1`. **The nodes are not theorems of the papers.** Most of them are lemmas and
+intermediate steps; one node can carry several printed theorems (71.1 is used for 1.13, 1.16, 1.19 and 4.12), and one
+printed theorem can need several nodes. So "363 of 367" counts steps of this proof, and says nothing about how many
+printed theorems are done; that is what the tables above are for. Several theorems of Part IV are stated as printed only
+in the files `IGBlueprint/Lib/Printed*.lean`, which are joined from the nodes and are not counted in the 367.
+
+A node is **proved strictly** when `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`. An open
+node has the body `by sorry`.
+
 <!-- counts:start -->
 | State | Nodes |
 |---|---|
@@ -36,20 +223,22 @@ A node is **proved strictly** when `#print axioms` reports only `propext`, `Clas
 | Proved modulo the named theorems | 0 |
 | Open | 4 |
 | Total | 367 |
-
-**Strict (363):** 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.1, 3.2, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 8.3, 8.4, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 11.1, 11.2, 11.3, 11.4, 12.1, 12.2, 13.1, 13.2, 13.3, 13.4, 13.5, 14.1, 14.2, 14.3, 14.4, 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 15.8, 16.1, 16.2, 17.1, 17.2, 17.3, 18.1, 19.1, 19.2, 19.3, 19.4, 19.5, 20.0, 20.1, 20.2, 21.1, 21.2, 21.3, 22.1, 23.1, 24.1, 24.2, 24.3, 24.4, 24.5, 25.1, 25.2, 25.3, 25.4, 25.5, 25.6, 25.7, 26.1, 26.2, 26.3, 26.4, 26.5, 26.6, 27.1, 27.2, 27.3, 27.4, 27.5, 27.6, 28.1, 28.2, 28.3, 28.4, 29.1, 29.2, 29.3, 29.4, 29.5, 29.6, 29.7, 29.8, 29.9, 29.10, 29.11, 29.12, 29.13, 29.14, 29.15, 29.16, 30.1, 30.2, 30.3, 30.4, 30.5, 31.1, 31.2, 31.3, 31.4, 31.5, 31.6, 31.7, 31.8, 31.9, 32.1, 32.2, 32.3, 33.1, 33.2, 34.1, 34.2, 34.3, 34.4, 34.5, 35.1, 35.2, 35.3, 35.4, 36.1, 36.2, 36.3, 37.1, 37.2, 37.3, 37.4, 38.1, 38.2, 38.3, 38.4, 38.5, 38.6, 39.1, 39.2, 39.3, 39.4, 40.1, 40.2, 40.3, 40.4, 41.1, 42.1, 42.2, 42.3, 42.4, 43.1, 43.2, 43.3, 43.4, 43.5, 43.6, 44.1, 44.2, 44.3, 45.1, 46.1, 46.2, 46.3, 47.1, 47.2, 47.3, 47.4, 48.1, 48.2, 48.3, 48.4, 48.5, 48.6, 49.1, 49.2, 49.3, 49.4, 49.5, 50.1, 50.2, 51.1, 51.2, 51.3, 51.4, 52.1, 53.1, 53.2, 53.3, 53.4, 53.5, 54.1, 54.2, 54.3, 55.1, 56.1, 56.2, 56.3, 56.4, 56.5, 56.6, 56.7, 56.8, 56.9, 56.10, 56.11, 56.12, 56.13, 56.14, 57.1, 57.2, 58.1, 59.1, 59.2, 60.1, 60.2, 60.3, 60.4, 61.1, 61.2, 61.3, 61.4, 62.1, 62.2, 62.3, 62.4, 62.5, 62.6, 62.7, 62.8, 63.1, 63.2, 63.3, 63.4, 63.5, 63.6, 63.7, 63.8, 63.9, 64.1, 64.2, 64.3, 64.4, 64.5, 64.6, 64.7, 64.8, 65.1, 65.2, 65.3, 65.4, 66.1, 66.2, 66.3, 67.1, 67.2, 68.1, 68.2, 68.3, 68.4, 69.1, 69.2, 69.3, 69.4, 70.1, 70.2, 71.1, 71.2, 71.3, 71.4, 71.5, 71.6, 71.7, 72.0, 72.1, 72.2, 72.3, 72.4, 72.5, 72.6, 72.7, 72.8, 72.9, 72.10, 72.11, 73.1, 74.0, 74.1, 74.2, 74.3, 75.0, 75.1, 76.1, 76.6, 76.7, 76.8, 76.9, 76.10, 76.11, 77.0, 77.1, 77.2, 77.3, 77.4, 77.5, 78.1, 78.2, 79.1, 80.1, 80.2, 80.3, 80.4, 80.5, 81.1, 81.2, 81.3.
-
-**Modulo (0):** none.
 <!-- counts:end -->
 
-The four open nodes, 76.2, 76.3, 76.4 and 76.5, are not needed for *Imaginary Geometry* II to IV: no other
-node needs them. They are in work, see [`docs/WHO-DOES-WHAT.md`](docs/WHO-DOES-WHAT.md).
+[`docs/nodes.tsv`](docs/nodes.tsv) lists for every node its declaration, title, file and state (`strict` or `open`).
+[`docs/WHO-DOES-WHAT.md`](docs/WHO-DOES-WHAT.md) says which group works on what, and which statements were changed from
+their first form and why.
 
-## Theorems of other authors
+## What is assumed
 
-Five theorems of other authors were at first quoted without a proof. No node counted above rests on an
-unproved theorem from the literature any more. Four of the five are proved here in the form in which
-they were quoted; the documentation comment at each declaration quotes the source.
+- The Lean kernel and the three standard axioms `propext`, `Classical.choice`, `Quot.sound`. There is no other axiom.
+- Mathlib, and the library named under [*Building*](#building), which contains the Lean form of *Imaginary Geometry* I and
+  of Sheffield's quantum zipper. Their definitions, and those of this repository, are part of what a reader has to check.
+- No theorem of the tables rests on an open node, or on a theorem from the literature without a Lean proof. The exception
+  is what is marked **reduced to**: there the open statement is a visible hypothesis of the Lean theorem, so
+  `#print axioms` does not show it.
+
+Five theorems of other authors were at first quoted without a proof. Four are proved here in the quoted form:
 
 | Declaration | Source |
 |---|---|
@@ -58,57 +247,51 @@ they were quoted; the documentation comment at each declaration quotes the sourc
 | `IGBlueprint.Lib.ExtWangWuLevel.level_line_reversal` | M. Wang and H. Wu, arXiv 1412.3839v3, Theorem 1.1.6 |
 | `IGBlueprint.Lib.ExtZhan.reversal_one_force` | D. Zhan, *Reversibility of some chordal SLE(κ; ρ) traces*, arXiv 0807.3265v2, Theorem 1.1 |
 
-The fifth, the one-sided reversal of P. Yu (arXiv 2211.04581v2, Theorem B, case κ ∈ (0, 4]), is not proved
-in general. Only node 6.5 used it, and only for words with one mark; that case is proved, as
-`IGBlueprint.Lib.ExtYuOne.wY_rev_one`.
-
-## Open nodes and statements that need repair
-
-Open nodes have state `open` in [`docs/nodes.tsv`](docs/nodes.tsv). Some statements were found to
-be false, empty or too strong as written. The changes made are listed with the reason in
-[`docs/WHO-DOES-WHAT.md`](docs/WHO-DOES-WHAT.md); what still needs repair would stand in
-[`docs/statements-to-repair.md`](docs/statements-to-repair.md).
-
-<!-- repair:start -->
-At present 0 statements are marked REPAIR and 0 CHECK_SCOPE.
-<!-- repair:end -->
+The fifth (P. Yu, Theorem B, case κ ∈ (0, 4]) is not proved in general. Only node 6.5 used it, for words with one mark,
+and that case is proved as `IGBlueprint.Lib.ExtYuOne.wY_rev_one`.
 
 ## Building
 
-The project uses Lean 4.34.0-rc2 (see `lean-toolchain`), Mathlib at the revision in
-`lakefile.lean`, and the library in `formalizations/` of
-[`leobon12/lean-research`](https://github.com/leobon12/lean-research) at commit
-`0ffd58f86b0b856a455afb227d0d551721456bed`. That repository is private, so you need access to it.
-
-At present the upstream library has to be put in place by hand. The entry `ig` in this repository is
-a symbolic link that does not resolve in a fresh clone. Replace it by a link to the upstream
-`formalizations` directory:
+The project uses Lean 4.34.0-rc2 (see `lean-toolchain`), Mathlib, and the Lean library
+[`leobon12/lean-formalizations`](https://github.com/leobon12/lean-formalizations) (*Imaginary Geometry* I, the quantum
+zipper and others), both at the commits named in `lakefile.lean`. Lake fetches them:
 
 ```sh
-git clone https://github.com/leobon12/lean-research
-git -C lean-research checkout 0ffd58f86b0b856a455afb227d0d551721456bed
-# from the root of this repository:
-rm ig
-ln -s /path/to/lean-research/formalizations ig
 lake exe cache get
 lake build
 ```
 
-The build is large and takes a long time.
+`lake exe cache get` downloads compiled files for Mathlib only; the library and this project are compiled on your
+machine. The build is large and takes a long time.
 
-## Checking a node
+## How to check a theorem
 
-After building, put the following in a file `Check.lean` at the root of the repository
+After building, put the following in a file `Check.lean` at the root of the repository:
 
 ```lean
 import IGBlueprint
-#print axioms IGBlueprint.n1_1
+#check @IGBlueprint.n17_3
+#print axioms IGBlueprint.n17_3
 ```
 
-and run
+and run `lake env lean Check.lean`. The answer names only `propext`, `Classical.choice` and `Quot.sound`, and `#check`
+shows whether the theorem has a named hypothesis. This shows that the proof is complete. That the statement says what the
+paper says has to be checked by reading the statement and the definitions it uses.
 
-```sh
-lake env lean Check.lean
-```
+## Where things are
 
-For a node proved strictly the answer names only `propext`, `Classical.choice` and `Quot.sound`.
+- `IGBlueprint.lean` imports all 367 nodes and the theorems of Part IV as printed.
+- The nodes are in the files `IGBlueprint/SxxName.lean`. The definitions they use are in `IGBlueprint/SxxNameData.lean`
+  and in the other files directly under `IGBlueprint/`.
+- The proofs are in `IGBlueprint/Lib/`. The theorems of Part IV as printed are in `IGBlueprint/Lib/Printed*.lean` and
+  `IGBlueprint/Lib/P6b*.lean`; the theorems of other authors in `IGBlueprint/Lib/Ext*.lean`.
+
+## How this was made
+
+The Lean code was written by AI agents, using models from Anthropic (Claude) and OpenAI (GPT), in two groups directed by
+the people who run the project. Every proof counted as proved is checked by the Lean kernel. The kernel does not check
+that a Lean statement says what the paper says; that was compared by reading, by AI agents too.
+
+## Licence
+
+Apache License 2.0, see [`LICENSE`](LICENSE). Code by others and its licences are listed in [`NOTICE`](NOTICE).
