@@ -7,6 +7,7 @@ import IGBlueprint.Lib.N42_1JoinGeometry
 import IGBlueprint.Lib.N27_1PrefixState
 import IGBlueprint.Lib.N30_2Trace
 import IGBlueprint.QScratch.PinchLeaf
+import IGBlueprint.QScratch.MoveLaw
 import IGBlueprint.Lib.N79_1Standard
 import IGBlueprint.Lib.N15_3Up
 import InteractingSLE.Spec.Exist.Param12LimitGiry
@@ -1287,15 +1288,6 @@ theorem bad_measurable (hp : p.good) (second : Bool) (τ : Measure (AnnularCut �
         (w ∈ b ↔ ¬ LocallyIntegrable (heldValue p w.1 w.2 second)) ∧
           ((∃ η > 0, ∀ z ∈ badStrip w.1 (heldValue p w.1 w.2 second), z.re ≤ w.1.modulus - η) →
             s w = lowest (badStrip w.1 (heldValue p w.1 w.2 second))) := by
-  sorry
-
-/-- The moving law for a true decoration with a measurable field. This is the moving path of `moving_law`, read for every
-true decoration: in the lane of the decoration it is `movingLaw_of_cross` applied to `cross_law` and `held_free`
-(78.1/PiecesMove.lean). -/
-theorem moving_of_true (hp : p.good) (hP : OrderedResampling p P) (u : ℝ) (hu : SingleTips P u) (δ : Decor)
-    (hm : ∀ e, Measurable (δ e)) (hf : Measurable δ.field) (ht : TrueData p P δ) (J : Measure DirectedPair)
-    (hJ : J = P) (e : Exp) (S : Source p J e) (D : ℝ) (hae : AEMeasurable (S.trial δ u D) S.μ) (j : Bool) :
-    ∃ ρ κ, MovingLaw p (S.R δ u D) j ρ κ := by
   sorry
 
 /-- The success laws of a true decoration have moving laws. The field of the decoration does not enter a moving law, so
