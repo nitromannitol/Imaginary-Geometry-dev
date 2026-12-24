@@ -53,6 +53,9 @@ structure TrimCompleted (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ)
   free : ∀ i, Disjoint (phys (x.key J₀ J₁ κ) i '' withRails) (completionSet J₀ J₁ κ R x)
   /-- and it stays away from the first part, which it would otherwise cut -/
   off : Disjoint (closure (firstPart J₀ J₁ κ phys x)) (completionSet J₀ J₁ κ R x)
+  /-- the curve from which it is made stays near the first end: far out it could touch the flank of one chord and not that of another with
+  the same key -/
+  near : (R (trim J₀ J₁ κ x)).trace ⊆ J₀.e.near (-(5 * J₀.L))
   /-- in the half plane it lies in the window of the first end -/
   inWin : completionSet J₀ J₁ κ R x ∩ half ⊆ nearWin J₀ κ (trim J₀ J₁ κ x)
   /-- and does not meet the trimmed flanks -/
