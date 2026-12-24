@@ -51,6 +51,13 @@ structure Good (J₀ J₁ : Junction) (κ : Shape) (x₀ : MidChord) (W : (ℝ �
   /-- it meets the piece of the gate side only where they are joined -/
   joint : R.trace ∩ vSeg (J₀.box κ).F.box (vHeight (J₀.box κ).F.box R.finish)
     (vHeight (J₀.box κ).F.box z.2.2.start) ⊆ {R.finish}
+  /-- it reaches the boundary of the half plane only where it starts -/
+  bdry : R.trace ∩ halfᶜ ⊆ {R.start}
+  /-- a closing ray which is crossed is one of the flank that runs along the negative side -/
+  negRay : compl J₀ κ R z ∩ closings J₀ J₁ κ x₀ z ∩ half ⊆
+    ⋃ t ∈ {t : Side | J₀.e.turn '' t.physicalRay = realPt '' Iio 0}, ⋃ P ∈ J₀.flank κ t,
+      dilation (Real.exp (J₀.e.sign * (z.1.1 - x₀.D₀))) ''
+        endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish
 
 /-- The data of `TrimAltChoiceStep`, with a Borel set of records on which the pictures are continuous. -/
 structure Setting (J₀ J₁ : Junction) (κ : Shape) (r₀ r₁ : Side → ℝ) (ρ : Side → Sph → ℝ) (N₀ : ℕ) (B₀ : ℝ)

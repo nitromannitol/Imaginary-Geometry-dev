@@ -577,9 +577,16 @@ theorem keyStep (κ : Shape) : KeyStep κ := by
   have rays : closingRays J₀ κ x₀ z' = closingRays J₀ κ x₀ z := by
     unfold closingRays
     rw [z1]
+  have negs : (⋃ t ∈ {t : Side | J₀.e.turn '' t.physicalRay = realPt '' Iio 0}, ⋃ P ∈ J₀.flank κ t,
+      dilation (Real.exp (J₀.e.sign * (z'.1.1 - x₀.D₀))) ''
+        endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish) =
+      ⋃ t ∈ {t : Side | J₀.e.turn '' t.physicalRay = realPt '' Iio 0}, ⋃ P ∈ J₀.flank κ t,
+      dilation (Real.exp (J₀.e.sign * (z.1.1 - x₀.D₀))) ''
+        endRay J₀.e (farTail J₀ κ (x₀.c t) x₀.D₀ t P).finish := by
+    rw [z1]
   have cn := compl_near (z := z) E.ok₀ a₀ G.near
   have hD : z.1.1 + (J₀.box κ).off = x.height₀ J₀ κ := rfl
-  refine ⟨G.near, G.first, G.joinR, ?_, ?_, ?_, ?_, ?_, ?_, G.side, G.simple, ?_⟩
+  refine ⟨G.near, G.first, G.joinR, ?_, ?_, ?_, ?_, ?_, ?_, G.side, G.simple, ?_, G.bdry, ?_⟩
   · intro i
     have ex : EqOn (W z i) (phys (x.key J₀ J₁ κ) i) withRails := (St.gates x okx hx).same i
     have ey : EqOn (W z' i) (phys (y.key J₀ J₁ κ) i) withRails := (St.gates y oky hy).same i
@@ -608,6 +615,8 @@ theorem keyStep (κ : Shape) : KeyStep κ := by
     exact G.edge
   · rw [z2]
     exact G.joint
+  · rw [hc, cl, negs]
+    exact G.negRay
 
 end Choice
 
