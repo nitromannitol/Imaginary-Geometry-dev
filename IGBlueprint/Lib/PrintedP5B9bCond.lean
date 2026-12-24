@@ -116,14 +116,15 @@ theorem offOuter_of_splitMean_cond {U : Window} {m : ℂ → ℝ} (hU : Greenian
             exact this.elim
           subst h0
           simp
+          try exact map_zero (M' x)
     · refine ⟨aemeasurable_const, fun B hB => ⟨(fun _ : Ω => (0 : Fld U)) ⁻¹' B,
         ⟨measurable_const hB, _, @measurable_const (Fld U) Ω _ (readSigma P S) 0 B hB,
           ae_of_all _ fun _ _ => Iff.rfl⟩, ae_of_all _ fun _ => Iff.rfl⟩, fun φ => ?_⟩
-      have hGle : readSigma P S ≤ mΩ := N42_1Fin.readSigma_le S
+      have hGle : readSigma P S ≤ mΩ := MeasurableSpace.generateFrom_le fun s hs => hs.1
       have hle : agreeOn (readSigma P S) P E ≤ mΩ := fun s hs => hs.1
       let f : Ω → ℂ := fun x => cis ((h₁ x - M' x) φ)
       have hsub : Measurable fun x => (h₁ x - M' x) φ :=
-        ((measurable_distOn_apply φ).comp hh₁m).sub ((measurable_distOn_apply φ).comp hM'm)
+        ((LQGMetric.measurable_distOn_apply φ).comp hh₁m).sub ((LQGMetric.measurable_distOn_apply φ).comp hM'm)
       have hfm : Measurable f :=
         Complex.continuous_exp.measurable.comp ((Complex.measurable_ofReal.comp hsub).mul_const Complex.I)
       have hf1 : ∀ x, ‖f x‖ ≤ 1 := fun x => le_of_eq (Complex.norm_exp_ofReal_mul_I _)
@@ -134,7 +135,7 @@ theorem offOuter_of_splitMean_cond {U : Window} {m : ℂ → ℝ} (hU : Greenian
       let g : Ω → ℂ := E.piecewise g₀ fun _ => 1
       have hg₀m : StronglyMeasurable[readSigma P S] g₀ := stronglyMeasurable_condExp
       have hgm : StronglyMeasurable[agreeOn (readSigma P S) P E] g := by
-        refine @Measurable.stronglyMeasurable Ω ℂ (agreeOn (readSigma P S) P E) _ _ _ _ _ g fun B hB => ?_
+        refine (show @Measurable Ω ℂ (agreeOn (readSigma P S) P E) _ g from fun B hB => ?_).stronglyMeasurable
         refine ⟨((hg₀m.mono hGle).measurable.piecewise hE measurable_const) hB, g₀ ⁻¹' B,
           hg₀m.measurable hB, ae_of_all _ fun x hx => ?_⟩
         show g x ∈ B ↔ g₀ x ∈ B
@@ -190,7 +191,7 @@ theorem offOuter_of_splitMean_cond {U : Window} {m : ℂ → ℝ} (hU : Greenian
           rw [show A' x = ⊥ from E.piecewise_eq_of_notMem _ _ hx]
           rfl
         show (1 : ℂ) = charGaussian 0 (greenCov (points (A' x)) φ φ)
-        rw [e, N29_8Plane.greenCov_empty]
+        rw [e, IGBlueprint.Lib.N29_8Plane.greenCov_empty]
         simp [charGaussian]
   let K' : Ω → Set ℂ := fun x => if x ∈ E then K x else points U
   have hK' : ∀ᵐ x ∂P, points (A' x) = points U \ K' x := by
@@ -199,7 +200,7 @@ theorem offOuter_of_splitMean_cond {U : Window} {m : ℂ → ℝ} (hU : Greenian
     · rw [b hx, a hx]
       simp [K', hx]
     · rw [show A' x = ⊥ from E.piecewise_eq_of_notMem _ _ hx]
-      simp only [K', if_neg hx, sdiff_self]
+      simp only [K', if_neg hx, Set.sdiff_self]
       rfl
   have hh' : HasLawOn P h₁ (gffLaw U m) := ⟨hh₁m.aemeasurable, (Measure.map_congr hae.symm).trans hh.2⟩
   have res := @offOuter_of_splitMean_whole U m hU hUt hm Ω mΩ P _ h₁ M' hh' Ω (agreeOn (readSigma P S) P E) id
