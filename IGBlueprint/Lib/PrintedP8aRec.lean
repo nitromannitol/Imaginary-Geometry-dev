@@ -4,6 +4,7 @@ import IGBlueprint.Lib.PrintedP8aLineEnds
 import IGBlueprint.Lib.N25_5BankProbe
 import LQGMetric.Field.MarkovAsmA
 import LQGMetric.Field.HarmLocA
+import QuantumZipper.Proofs.GFF.K3.HalfDiscTV
 
 /-!
 # The record which determines the union mean off two flow lines
@@ -21,7 +22,7 @@ open MeasureTheory ProbabilityTheory Set Filter Topology Metric
 open InteractingSLE InteractingSLE.LocalSets
 open SupercriticalConformalCovariance (IsConformalBijection)
 open QuantumZipper renaming H → uhp
-open scoped NNReal ENNReal Laplacian
+open scoped NNReal ENNReal Real Classical Laplacian
 
 namespace IGBlueprint.PrintedIV
 
@@ -434,11 +435,11 @@ theorem line_side_ends (P : Measure Ω) [IsProbabilityMeasure P]
   have hs := InteractingSLE.Theorem14.SB.IsFlowLine.ae_seed_continuousOn hfl
   filter_upwards [IGBlueprint.PrintedIV.P8a.ae_line P k x θ hk.1 hk.2 b hb h hh η ζ hfl, htr, hs, hXe]
     with ω hl htr hs hXe z₀ hz₀ f hf
-  have eX : (X ω).finiteTrace ∩ uhp = IGBlueprint.PrintedIV.ArcPocket.trace (η ω) (ζ ω) ∩ uhp := by
+  have eX : (X ω).finiteTrace ∩ uhp = IGBlueprint.PrintedIV.P8a.trace (η ω) (ζ ω) ∩ uhp := by
     rw [hXe, IGBlueprint.Lib.N5_2.finiteTrace_completed (show IGBlueprint.Lib.N5_2.Regular (η ω) (ζ ω) from
       ⟨hs.2, htr⟩)]
     rfl
-  have eD : uhp \ ((X ω).finiteTrace ∩ uhp) = uhp \ IGBlueprint.PrintedIV.ArcPocket.trace (η ω) (ζ ω) := by
+  have eD : uhp \ ((X ω).finiteTrace ∩ uhp) = uhp \ IGBlueprint.PrintedIV.P8a.trace (η ω) (ζ ω) := by
     rw [eX, sdiff_inter_self_eq_sdiff]
   rw [eD] at hz₀ hf
   obtain ⟨E, hE, h2⟩ := IGBlueprint.PrintedIV.line_ends hl hz₀ hf
