@@ -3,11 +3,13 @@ import IGBlueprint.Lib.N73_1FinSym
 import IGBlueprint.Lib.N76_4BridgeLaw
 import IGBlueprint.Lib.N76_4Reverse
 import IGBlueprint.Lib.N76_4Rigid
+import IGBlueprint.Lib.N76_4BridgeMain
 
 /-! Node 76.4 proved from named pieces. `root` has the frozen statement of `n76_4`, with 76.3 as
 a hypothesis in its frozen words. `config_measurable`, `bridge_config`, `marks_good` and
 `weld_reverses` are proved in `IGBlueprint.Lib.N76_4*`; the statements with `sorry` here are
-open; `weld_rigid` is proved in `N76_4Rigid`. -/
+open; `weld_rigid` is proved in `N76_4Rigid` and
+`bridge_exists` in `N76_4BridgeMain`. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -28,8 +30,9 @@ theorem bridge_exists (γ W T ℓ : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 
     (P : Measure BeadSequence) (q : ℝ → ℝ × ℝ → ℝ)
     (hdisk : DiskReadings γ W)
     (hP : quantumWedge γ W P) (hq : hasBeadDensities γ P q) :
-    ∃ R, bridgeBeads γ T ℓ P q R := by
-  sorry
+    ∃ R, bridgeBeads γ T ℓ P q R :=
+  IGBlueprint.Lib.N76_4Poisson.bridge_exists γ W T ℓ (lt_of_lt_of_le one_pos hT.1)
+    (lt_of_lt_of_le one_pos hℓ.1) P q hdisk hP hq
 
 /-- The reversed bridge is a bridge. -/
 theorem bridge_reverses (γ W T ℓ : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
