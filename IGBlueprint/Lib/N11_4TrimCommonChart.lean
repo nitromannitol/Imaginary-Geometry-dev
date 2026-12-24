@@ -4,7 +4,7 @@ import IGBlueprint.Lib.N11_4TrimOrder
 /-!
 # Node 11.4: the sides of the alternative chord from a chart of the first part
 
-`TrimCommonChartStep` asks for a chart `c` of the capped part (`cappedPart`), which lies in the domains of both chords, and for the stretches of each side of the
+`TrimCommonChartStep` asks for a chart `c` of the capped part (`capPart`), which lies in the domains of both chords, and for the stretches of each side of the
 alternative chord: the crossing, the near stretch, a stretch at which the points are points of both chords, seen through `c`, and then points of
 the far window.  It is not proved here; `trimCommonChart_of_parts`
 derives it from three parts: the chart (`TrimFirstChartStep`), the near side (`TrimNearSideStep`) and the far side (`TrimFarSideStep`).
@@ -28,8 +28,8 @@ def Seen (c b : SphereMap) (t y : ℝ) : Prop :=
 /-- The part of the chord's domain which is seen from the base point off the gates and off a closed cap at the far end.
 The first part itself need not have a chart with continuous boundary values: the hull of the far end is cut out of it, and the tubes of
 that hull may be arbitrary open sets. -/
-def cappedPart (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (x : MidChord) : Set Sph :=
-  connectedComponentIn (x.d.region \ ((⋃ i, phys (x.key J₀ J₁ κ) i '' transverse) ∪ closure (J₁.e.near (x.D₁ - 6 * J₁.L))))
+def capPart (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (x : MidChord) : Set Sph :=
+  connectedComponentIn (x.d.region \ ((⋃ i, phys (x.key J₀ J₁ κ) i '' transverse) ∪ closure (J₁.e.near (x.D₁ - 9 / 2 * J₁.L))))
     (basePt J₀ J₁ κ phys x)
 
 /-- **The stretches of one side of the alternative chord**, with a chart `c` of the capped part.  `rc` is where the side leaves the crossing, `rg`
@@ -42,7 +42,7 @@ def CommonChartAt (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Ke
   let p := fun r : ℝ => a (realPt (s.sign * r))
   ∃ (c : SphereMap) (V : Region) (rc rg re U : ℝ) (F : Finset ℝ),
     -- the two charts
-    Extended c half (cappedPart J₀ J₁ κ phys x) ∧ Extended a half V ∧ V ⊆ half ∧ cappedPart J₀ J₁ κ phys x ⊆ V ∧
+    Extended c half (capPart J₀ J₁ κ phys x) ∧ Extended a half V ∧ V ⊆ half ∧ capPart J₀ J₁ κ phys x ⊆ V ∧
     0 < rc ∧ rc ≤ rg ∧ rg ≤ re ∧
     -- the crossing and the near stretch
     p rc = dilation (Real.exp (J₀.e.sign * (z.1.1 + (J₀.box κ).off))) z.2.2.start ∧
@@ -73,8 +73,8 @@ def TrimCommonChartStep (κ : Shape) : Prop := MidSetupAt κ fun J₀ J₁ r₀ 
 def FirstChartAt (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key × Key → Fin 2 → ℂ → Sph) (Φ : MidRec → SphereMap) (x : MidChord)
     (s : Side) (c : SphereMap) (V : Region) : Prop :=
   let a := midF J₁ κ Φ (trim J₀ J₁ κ x)
-  Extended c half (cappedPart J₀ J₁ κ phys x) ∧ c pole ∈ closure (J₁.e.near (x.D₁ - 6 * J₁.L)) ∧
-    Extended a half V ∧ V ⊆ half ∧ cappedPart J₀ J₁ κ phys x ⊆ V ∧ Seen c a 0 0 ∧ Seen c x.d.f 0 0 ∧
+  Extended c half (capPart J₀ J₁ κ phys x) ∧ c pole ∈ closure (J₁.e.near (x.D₁ - 9 / 2 * J₁.L)) ∧
+    Extended a half V ∧ V ⊆ half ∧ capPart J₀ J₁ κ phys x ⊆ V ∧ Seen c a 0 0 ∧ Seen c x.d.f 0 0 ∧
     ∃ t' y' w' : ℝ, 0 < t' ∧ 0 < y' ∧ 0 < w' ∧ Seen c a (-(s.sign * t')) (-(s.sign * y')) ∧
       Seen c x.d.f (-(s.sign * t')) (-(s.sign * w'))
 
@@ -90,8 +90,8 @@ def NearSideAt (J₀ J₁ : Junction) (κ : Shape) (phys : (ℝ × ℝ) × Key �
       p r ∈ movedCross J₀ κ z ∧ p r ∈ nearWin J₀ κ z ∧ p r ∉ farWin J₁ z ∧ p r ∉ ⋃ t, (z.2.1 t).trace) ∧
     (∀ r, rc < r → r < rg → r ∉ F → p r ∈ nearWin J₀ κ z ∧ p r ∉ farWin J₁ z ∧
       (p r ∈ movedCross J₀ κ z → p r ∈ ⋃ t, (z.2.1 t).trace) ∧ p r ∈ J₀.e.near (z.1.1 + (J₀.box κ).off - 10 * J₀.L)) ∧
-    (∀ r, rc < r → r < rg → r ∉ F → p r ∉ closure (cappedPart J₀ J₁ κ phys x)) ∧
-    ∀ᶠ r in 𝓝[>] rg, p r ∈ closure (cappedPart J₀ J₁ κ phys x)
+    (∀ r, rc < r → r < rg → r ∉ F → p r ∉ closure (capPart J₀ J₁ κ phys x)) ∧
+    ∀ᶠ r in 𝓝[>] rg, p r ∈ closure (capPart J₀ J₁ κ phys x)
 
 /-- **(C)** The common stretch, seen through `c`, and the far end. -/
 def FarSideAt (J₀ J₁ : Junction) (κ : Shape) (Φ : MidRec → SphereMap) (x : MidChord) (s : Side) (c : SphereMap) (rg re U : ℝ)
@@ -238,7 +238,7 @@ theorem trimAltSides_of_commonChart {κ : Shape} (h : TrimCommonChartStep κ) : 
     t', y', w', t'0, y'0, w'0, ha', hd'⟩ := H1
   classical
   have dgood := ok.good
-  have dreg : cappedPart J₀ J₁ κ phys x ⊆ x.d.region := (connectedComponentIn_subset _ _).trans sdiff_subset
+  have dreg : capPart J₀ J₁ κ phys x ⊆ x.d.region := (connectedComponentIn_subset _ _).trans sdiff_subset
   obtain ⟨G, Gc, Gi, Gm, hG⟩ := seen_change hcV haV Vh fV
   obtain ⟨K, Kc, Ki, Km, hK⟩ := seen_change hcV dgood.2.1 dgood.2.2 dreg
   -- the point of the line of `c` and the radius on the path's chord
