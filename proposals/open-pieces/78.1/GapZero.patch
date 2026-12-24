@@ -1,0 +1,326 @@
+--- a/proposals/leo-78-80-11/Lib/N78_1FinCutA.lean
++++ b/proposals/leo-78-80-11/Lib/N78_1FinCutA.lean
+@@ -74,7 +74,7 @@
+     x.1.run (x.1.firstTime (frontier (obs e δ x γ).region)) ∈ (obs e δ x γ).paths.1.trace ∧
+       x.1.run (x.1.firstTime (frontier (obs e δ x γ).region)) ≠ pole := by
+   obtain ⟨hp1, -, -, -, -, -, hj⟩ := hB
+-  obtain ⟨-, -, ⟨y, -, hfin⟩, -, -, -, -, htr, -, -, -, hU, -⟩ := hj false
++  obtain ⟨-, -, ⟨y, -, hfin⟩, -, -, -, -, htr, -, -, -, hU, -⟩ := hj.1 false
+   set a := aux e x γ false with ha
+   set z := a.finish with hz
+   set τ := x.1.firstTime {z} with hτ
+--- a/proposals/leo-78-80-11/Lib/N78_1FinCutF.lean
++++ b/proposals/leo-78-80-11/Lib/N78_1FinCutF.lean
+@@ -20,7 +20,7 @@
+       arrive e x γ false = x.1.firstTime (frontier (obs e δ x γ).region) ∧ arrive e x γ false ∈ Ioo (0:ℝ) 1 ∧
+       (∀ t ∈ Ico 0 (arrive e x γ false), x.1.run t ∈ (obs e δ x γ).region) := by
+   obtain ⟨hp1, -, -, -, -, -, hj⟩ := hB
+-  obtain ⟨-, -, ⟨y, -, hfin⟩, -, -, -, -, htr, -, -, -, hU, -⟩ := hj false
++  obtain ⟨-, -, ⟨y, -, hfin⟩, -, -, -, -, htr, -, -, -, hU, -⟩ := hj.1 false
+   set z := (aux e x γ false).finish with hz
+   set τ := arrive e x γ false with hτ
+   have hcont := N17_2Window.continuous_run x.1
+@@ -84,7 +84,7 @@
+     x.1.part (arrive e x γ false) 1 = (obs e δ x γ).paths.1.between (x.1.run (arrive e x γ false)) pole := by
+   obtain ⟨h1, -, -, -, -⟩ := exit_facts hB hM
+   obtain ⟨hp1, -, -, -, -, -, hj⟩ := hB
+-  obtain ⟨-, -, ⟨y, -, hfin⟩, ⟨σ, hσ, hinj, -⟩, -, -, -, -, -, -, hpole, -, harc, -, -, -, honce, -⟩ := hj false
++  obtain ⟨-, -, ⟨y, -, hfin⟩, ⟨σ, hσ, hinj, -⟩, -, -, -, -, -, -, hpole, -, harc, -, -, -, honce, -⟩ := hj.1 false
+   obtain ⟨θ, hθ, e1⟩ := harc
+   have h2 : (line e x γ false).times (x.1.run (arrive e x γ false)) = {θ} := by
+     rw [h1, ← e1]; exact honce θ hθ
+--- a/proposals/leo-78-80-11/Lib/N78_1FinCutS.lean
++++ b/proposals/leo-78-80-11/Lib/N78_1FinCutS.lean
+@@ -30,7 +30,7 @@
+       x.2.run '' Ico 0 τ ⊆ (obs e δ x γ).region ∧ x.2.firstTime (frontier (obs e δ x γ).region) = τ := by
+   intro τ
+   obtain ⟨-, hp2, -, -, -, -, hj⟩ := hB
+-  obtain ⟨-, -, ⟨y, -, hfin⟩, -, -, -, -, htr, -, -, -, hU, -⟩ := hj true
++  obtain ⟨-, -, ⟨y, -, hfin⟩, -, -, -, -, htr, -, -, -, hU, -⟩ := hj.1 true
+   set z := (aux e x γ true).finish with hz
+   have hpr : pr x true = x.2 := rfl
+   rw [hpr] at hU htr
+@@ -77,7 +77,7 @@
+     x.2.part (arrive e x γ true) 1 = (obs e δ x γ).paths.2.between (x.2.run (arrive e x γ true)) pole := by
+   obtain ⟨-, -, hrτ, -, hzp, -⟩ := exit_second hB hM
+   obtain ⟨-, hp2, -, -, -, -, hj⟩ := hB
+-  obtain ⟨-, -, -, ⟨ρ, hρ, hinj, hdis⟩, -, -, -, -, -, -, htp, -, hfa, -, -, -, honce, -⟩ := hj true
++  obtain ⟨-, -, -, ⟨ρ, hρ, hinj, hdis⟩, -, -, -, -, -, -, htp, -, hfa, -, -, -, honce, -⟩ := hj.1 true
+   have hline : line e x γ true = (aux e x γ true).join (x.2.part (arrive e x γ true) 1) := rfl
+   obtain ⟨θ, hθ, hθz⟩ := hfa
+   have ht := honce θ hθ
+--- a/proposals/leo-78-80-11/Lib/N78_BaxEnd.lean
++++ b/proposals/leo-78-80-11/Lib/N78_BaxEnd.lean
+@@ -118,14 +118,14 @@
+   have hlt := fun j => line_trace hB j
+   have hdis' : Disjoint (aux e x γ j).trace (aux e x γ (!j)).trace := by cases j; exacts [hdis, hdis.symm]
+   have htail : ∀ i, ((pr x i).part (arrive e x γ i) 1).trace ⊆ x.1.trace ∪ x.2.trace := fun i => by
+-    obtain ⟨-, -, -, -, -, -, -, hfin, -⟩ := hj i
++    obtain ⟨-, -, -, -, -, -, -, hfin, -⟩ := hj.1 i
+     have h0 : arrive e x γ i ∈ Icc (0:ℝ) 1 := (N17_2Step.firstTime_spec hfin).1
+     rw [N60_4Fin.part_tr _ h0.1 h0.2 le_rfl]
+     refine (show _ ⊆ (pr x i).trace from image_mono (Icc_subset_Icc h0.1 le_rfl)).trans ?_
+     cases i
+     · exact subset_union_left
+     · exact subset_union_right
+-  obtain ⟨hl, -, ⟨yL, hland, hfinL⟩, hse, hst, -, -, hfin, hoffx, -⟩ := hj j
++  obtain ⟨hl, -, ⟨yL, hland, hfinL⟩, hse, hst, -, -, hfin, hoffx, -⟩ := hj.1 j
+   have hLen := lens_ok ho hl
+   set l := lensOf e x j with hldef
+   set u := chartSeed e x j with hu
+--- a/proposals/leo-78-80-11/Lib/N78_BaxSmp.lean
++++ b/proposals/leo-78-80-11/Lib/N78_BaxSmp.lean
+@@ -109,6 +109,6 @@
+     exact ⟨h2 hl, h3.1, h3.2⟩
+   rw [← source_law S hκ] at h
+   filter_upwards [ae_of_ae_map (S.hX.prodMk S.hΓ) h] with ω h1 hB j
+-  exact h1 j (hB.2.2.2.2.2.2 j).1
++  exact h1 j (hB.2.2.2.2.2.2.1 j).1
+ 
+ end IGBlueprint.Lib.N78_Bax
+--- a/proposals/leo-78-80-11/Lib/N78_BdsFin.lean
++++ b/proposals/leo-78-80-11/Lib/N78_BdsFin.lean
+@@ -168,9 +168,9 @@
+   have hb := hB
+   obtain ⟨-, -, -, -, -, -, hc⟩ := hb
+   have hoff : ∀ i, Disjoint ((Datum.lineOf (two e x γ) i).run '' e.arc i) (Datum.lineOf (two e x γ) (!i)).trace := fun i => by
+-    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h3, -⟩ := hc i
++    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h3, -⟩ := hc.1 i
+     rw [hl, hl]; exact h3
+-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, ⟨t, ht, hte⟩, -⟩ := hc j
++  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, ⟨t, ht, hte⟩, -⟩ := hc.1 j
+   refine reads_at hF hoff ht (by rw [hf, hl]; exact hte.symm) fun z hz hzy => ?_
+   have hz' : Datum.edge e (two e x γ) z ∈ (line e x γ j).trace := by
+     obtain ⟨s, hs, he⟩ := hz
+--- a/proposals/leo-78-80-11/Lib/N78_Bon.lean
++++ b/proposals/leo-78-80-11/Lib/N78_Bon.lean
+@@ -135,8 +135,8 @@
+     rintro (_ | _)
+     · exact subset_union_left
+     · exact subset_union_right
+-  have hfin : ∀ j, (aux e x γ j).finish ∈ (pr x j).trace := fun j => (hj j).2.2.2.2.2.2.2.1
+-  have hoff : ∀ j, Disjoint ((aux e x γ j).trace \ {(aux e x γ j).finish}) (x.1.trace ∪ x.2.trace) := fun j => (hj j).2.2.2.2.2.2.2.2.1
++  have hfin : ∀ j, (aux e x γ j).finish ∈ (pr x j).trace := fun j => (hj.1 j).2.2.2.2.2.2.2.1
++  have hoff : ∀ j, Disjoint ((aux e x γ j).trace \ {(aux e x γ j).finish}) (x.1.trace ∪ x.2.trace) := fun j => (hj.1 j).2.2.2.2.2.2.2.2.1
+   have hσ : ∀ j, arrive e x γ j ∈ I ∧ (pr x j).run (arrive e x γ j) = (aux e x γ j).finish := fun j => N17_2Step.firstTime_spec (hfin j)
+   have hstart : ∀ j, (aux e x γ j).finish = ((pr x j).part (arrive e x γ j) 1).start := fun j => by
+     rw [N1_1J.part_start]; exact (hσ j).2.symm
+@@ -147,7 +147,7 @@
+   have hlt : ∀ j, arrive e x γ j < 1 := fun j => by
+     refine lt_of_le_of_ne (hσ j).1.2 fun h1 => ?_
+     have h2 := (hσ j).2
+-    obtain ⟨y, -, h3⟩ := (hj j).2.2.1
++    obtain ⟨y, -, h3⟩ := (hj.1 j).2.2.1
+     have h4 : (pr x j).run 1 = pole := by
+       cases j
+       · exact hp1.2.1
+@@ -228,12 +228,12 @@
+   filter_upwards [source_fine hp hP e S false, source_fine hp hP e S true] with ω h0 h1 hB
+   refine once_of hB fun j => ?_
+   have hF : rayOf (S.Γ ω) j ∈ Fine := by
+-    have h := (hB.2.2.2.2.2.2 j).1
++    have h := (hB.2.2.2.2.2.2.1 j).1
+     cases j
+     · exact h0 h
+     · exact h1 h
+   obtain ⟨-, -, ho, -, -, -, hj⟩ := hB
+-  obtain ⟨hl, -, ⟨y, ⟨hy, hland⟩, -⟩, hs, -⟩ := hj j
++  obtain ⟨hl, -, ⟨y, ⟨hy, hland⟩, -⟩, hs, -⟩ := hj.1 j
+   have hL := lens_ok ho hl
+   refine aux_once hF (seed_height hl) (y := y) ?_ hland hL.1 hL.2 hs
+   split_ifs at hy
+--- a/proposals/leo-78-80-11/Lib/N78_BtlEnd.lean
++++ b/proposals/leo-78-80-11/Lib/N78_BtlEnd.lean
+@@ -38,10 +38,10 @@
+   have hb := hB
+   obtain ⟨-, -, -, -, -, -, hc⟩ := hb
+   have harr : ∀ i, arrive e x γ i ∈ Icc (0 : ℝ) 1 ∧ (pr x i).run (arrive e x γ i) = (aux e x γ i).finish := fun i => by
+-    obtain ⟨-, -, -, -, -, -, -, hfin, -⟩ := hc i
++    obtain ⟨-, -, -, -, -, -, -, hfin, -⟩ := hc.1 i
+     exact N17_2Step.firstTime_spec hfin
+   have hU : ∀ i, (pr x i).run '' Ico 0 (arrive e x γ i) ⊆ Rg (two e x γ) := fun i => by
+-    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hU, -⟩ := hc i
++    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hU, -⟩ := hc.1 i
+     exact hU
+   have htl : ∀ i, ((pr x i).part (arrive e x γ i) 1).trace = (pr x i).run '' Icc (arrive e x γ i) 1 := fun i =>
+     N15_1.trace_part _ (harr i).1.1 (harr i).1.2 le_rfl
+@@ -59,7 +59,7 @@
+     by_cases hij : i = j
+     · subst hij; exact hy.2 he
+     · obtain rfl : j = !i := by cases i <;> cases j <;> simp_all
+-      obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hfa, -, -, hd, -⟩ := hc i
++      obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hfa, -, -, hd, -⟩ := hc.1 i
+       refine Set.disjoint_left.1 hd (he ▸ hfa) ?_
+       rw [line_trace hB]; exact Or.inr hy.1
+   have hK : ∀ i, Datum.edge e (two e x γ) y ∉ (pr x i).run '' Icc 0 (arrive e x γ i) := by
+@@ -69,7 +69,7 @@
+     · exact edge_off hF y (he ▸ hU i (mem_image_of_mem _ ⟨ht.1, h⟩))
+   have hL : ∀ i, Datum.edge e (two e x γ) y ∉ (aux e x γ i).trace := by
+     intro i h1
+-    obtain ⟨-, -, -, -, -, -, -, -, hd, -⟩ := hc i
++    obtain ⟨-, -, -, -, -, -, -, -, hd, -⟩ := hc.1 i
+     exact Set.disjoint_left.1 hd ⟨h1, hfi i⟩ (hpx j hyj)
+   have hsplit : ∀ i, ∀ w ∈ (pr x i).trace, w ∉ (pr x i).run '' Icc 0 (arrive e x γ i) → w ∈ (line e x γ i).trace := by
+     rintro i _ ⟨t, ht, rfl⟩ h1
+@@ -186,7 +186,7 @@
+       have m3 : ∀ l, Datum.edge e (two e x γ) y ∈ (line e x γ l).trace := fun l => by
+         rcases hi' l with rfl | rfl
+         exacts [hyl _ m1, hyl _ m2]
+-      obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hd, -⟩ := hc k
++      obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hd, -⟩ := hc.1 k
+       rw [line_of] at he
+       exact Set.disjoint_left.1 hd ⟨t, ht, he⟩ (m3 (!k))
+   -- the gap
+--- a/proposals/leo-78-80-11/Lib/N78_BtlTim.lean
++++ b/proposals/leo-78-80-11/Lib/N78_BtlTim.lean
+@@ -82,7 +82,7 @@
+   obtain ⟨κ, k1, k2, k3⟩ := lift_time hl
+   have hb := hB
+   obtain ⟨p1, p2, -, -, -, -, hc⟩ := hb
+-  obtain ⟨-, -, -, -, -, -, -, hfin, -, -, -, hU, ⟨t', ht', hte⟩, -⟩ := hc j
++  obtain ⟨-, -, -, -, -, -, -, hfin, -, -, -, hU, ⟨t', ht', hte⟩, -⟩ := hc.1 j
+   obtain ⟨a1, a2⟩ := N17_2Step.firstTime_spec hfin
+   have hend : (pr x j).run 1 = pole := by cases j; exacts [p1.2.1, p2.2.1]
+   have a3 : arrive e x γ j < 1 := by
+--- a/proposals/leo-78-80-11/Lib/N78_DecWrd.lean
++++ b/proposals/leo-78-80-11/Lib/N78_DecWrd.lean
+@@ -56,29 +56,29 @@
+   have hl : ∀ j, lineOf (linesOf e q) j = line e q.1 q.2 j := by rintro (_ | _) <;> rfl
+   have hne : ∀ j, ((e.2.2.2.2 j).1 : ℝ) < ((e.2.2.2.2 j).2 : ℝ) := by
+     intro j
+-    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, ⟨t, ht, -⟩, -⟩ := hj j
++    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, ⟨t, ht, -⟩, -⟩ := hj.1 j
+     exact ht.1.trans ht.2
+   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+   · intro h0
+-    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hfin, -, -, -, -, hfront, -⟩ := hj false
++    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hfin, -, -, -, -, hfront, -⟩ := hj.1 false
+     have h1 := hfront hfin
+     rw [connectedComponentIn_eq_empty (show pt 0 ∉ ((line e q.1 q.2 false).trace ∪ (line e q.1 q.2 true).trace)ᶜ from
+       fun hc => hc h0), frontier_empty] at h1
+     exact h1
+   · intro j
+-    obtain ⟨-, -, -, -, -, -, -, -, -, hf, -⟩ := hj j
++    obtain ⟨-, -, -, -, -, -, -, -, -, hf, -⟩ := hj.1 j
+     rw [hl]; exact hf
+   · intro j
+-    obtain ⟨-, -, -, -, -, -, -, -, -, -, hf, -⟩ := hj j
++    obtain ⟨-, -, -, -, -, -, -, -, -, -, hf, -⟩ := hj.1 j
+     rw [hl]; exact hf
+   · intro j
+     have := hne j
+     constructor <;> unfold midTime <;> linarith
+   · intro j
+-    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hf, -⟩ := hj j
++    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hf, -⟩ := hj.1 j
+     exact Ioo_subset_Icc_self.trans hf
+   · intro j
+-    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hf, -⟩ := hj j
++    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hf, -⟩ := hj.1 j
+     intro τ hτ
+     rw [hl]; exact hf τ hτ
+ 
+--- a/proposals/leo-78-80-11/Lib/N78_RcvArc.lean
++++ b/proposals/leo-78-80-11/Lib/N78_RcvArc.lean
+@@ -36,7 +36,7 @@
+   rw [diskChart_obs] at hz hext
+   change Extended (Datum.bare e m).diskChart disc (Datum.bare e m).region at hext
+   obtain ⟨-, -, -, -, -, -, hj⟩ := h
+-  obtain ⟨-, -, -, -, -, -, -, -, -, hF, htimes, -, ⟨t1, ht1, -⟩, -, hIcc, hdis, hfree, -, -⟩ := hj j
++  obtain ⟨-, -, -, -, -, -, -, -, -, hF, htimes, -, ⟨t1, ht1, -⟩, -, hIcc, hdis, hfree, -, -⟩ := hj.1 j
+   have hab : ((e.2.2.2.2 j).1 : ℝ) < ((e.2.2.2.2 j).2 : ℝ) := ht1.1.trans ht1.2
+   have h0 : pt 0 ∈ (Datum.bare e m).region := by
+     have := hext.1.2.2.1.mapsTo (show pt 0 ∈ disc from mem_image_of_mem pt (Metric.mem_ball_self one_pos))
+@@ -93,7 +93,7 @@
+   have hline : Datum.lineOf m j = line e x γ j := by cases j <;> rfl
+   have hS := side_setting e x γ h j
+   obtain ⟨hx1, hx2, -, -, -, -, hj⟩ := h
+-  obtain ⟨-, -, -, -, -, -, -, hfin, -, -, -, hinU, ⟨t1, ht1, ht1e⟩, -⟩ := hj j
++  obtain ⟨-, -, -, -, -, -, -, hfin, -, -, -, hinU, ⟨t1, ht1, ht1e⟩, -⟩ := hj.1 j
+   have hstart : (pr x j).run 0 = pt 0 := by
+     cases j
+     · exact hx1.1
+@@ -152,7 +152,7 @@
+   have hinU : ∀ i, (pr x i).run '' Ico 0 (arrive e x γ i) ⊆ (Datum.bare e m).region := by
+     intro i
+     obtain ⟨-, -, -, -, -, -, hj⟩ := h
+-    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hinU, -⟩ := hj i
++    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hinU, -⟩ := hj.1 i
+     exact hinU
+   simp only at hS
+   rw [hline] at hS h0
+@@ -192,7 +192,7 @@
+     refine lt_of_le_of_ne hlen fun hfull => ?_
+     have hrange : ((e.2.2.2.2 (!j)).1 : ℝ) < ((e.2.2.2.2 (!j)).2 : ℝ) := by
+       obtain ⟨-, -, -, -, -, -, hj⟩ := h
+-      obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, ⟨t, ht, -⟩, -⟩ := hj (!j)
++      obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, ⟨t, ht, -⟩, -⟩ := hj.1 (!j)
+       exact ht.1.trans ht.2
+     set α' := ((e.2.2.2.2 (!j)).1 : ℝ) with hα'
+     set β' := ((e.2.2.2.2 (!j)).2 : ℝ) with hβ'
+@@ -200,7 +200,7 @@
+       intro u hu
+       have hline : Datum.lineOf m (!j) = line e x γ (!j) := by cases j <;> rfl
+       obtain ⟨-, -, -, -, -, -, hj⟩ := h
+-      obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hfr, -⟩ := hj (!j)
++      obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hfr, -⟩ := hj.1 (!j)
+       rw [hline]
+       exact hfr (mem_image_of_mem _ hu)
+     have hangle : ∀ u ∈ Ioo α' β', E4Side.cm (Datum.bare e m).diskChart a = (Datum.lineOf m (!j)).run u := by
+--- a/proposals/leo-78-80-11/Lib/N78_RcvArr.lean
++++ b/proposals/leo-78-80-11/Lib/N78_RcvArr.lean
+@@ -469,8 +469,8 @@
+     ¬ (if e.side false then E4Side.Up f (line e x γ j) θ else E4Side.Down f (line e x γ j) θ) := by
+   intro hwrong
+   obtain ⟨hx1, hx2, hord, hside, -, -, hj⟩ := h
+-  have hjj := hj j
+-  have hji := hj (!j)
++  have hjj := hj.1 j
++  have hji := hj.1 (!j)
+   obtain ⟨hlp, -, ⟨y, ⟨hys, -⟩, hfinish⟩, hsimple, hstart, -, -, hfin, hdisj, -, -, -, hzarc, -, -, hdarc, hsingle,
+     -⟩ := hjj
+   have hfin' := hji.2.2.2.2.2.2.2.1
+--- a/proposals/leo-78-80-11/Lib/N78_RcvGood.lean
++++ b/proposals/leo-78-80-11/Lib/N78_RcvGood.lean
+@@ -19,7 +19,7 @@
+     (line e x γ false).start ≠ pole ∧
+       pt 0 ∉ (line e x γ false).trace ∪ (line e x γ true).trace := by
+   obtain ⟨-, -, -, -, -, -, hj⟩ := h
+-  obtain ⟨-, -, -, -, -, -, -, -, -, -, htimes, -, hfin, -, -, -, -, hfront, -⟩ := hj false
++  obtain ⟨-, -, -, -, -, -, -, -, -, -, htimes, -, hfin, -, -, -, -, hfront, -⟩ := hj.1 false
+   constructor
+   · intro hs
+     have h0 : (0 : ℝ) ∈ (line e x γ false).times pole := ⟨⟨le_rfl, zero_le_one⟩, hs⟩
+@@ -44,17 +44,17 @@
+   obtain ⟨hs, h0⟩ := base_off e x γ h
+   obtain ⟨-, -, -, -, -, hdis, hj⟩ := h
+   have hF : (line e x γ false).finish = pole := by
+-    obtain ⟨-, -, -, -, -, -, -, -, -, hf, -⟩ := hj false
++    obtain ⟨-, -, -, -, -, -, -, -, -, hf, -⟩ := hj.1 false
+     exact hf
+   have hT : (line e x γ true).finish = pole := by
+-    obtain ⟨-, -, -, -, -, -, -, -, -, hf, -⟩ := hj true
++    obtain ⟨-, -, -, -, -, -, -, -, -, hf, -⟩ := hj.1 true
+     exact hf
+   have hchart := Classical.epsilon_spec (p := fun f : SphereMap => f (pt 0) = pt 0 ∧ Extended f disc M.region ∧
+     0 < (deriv (localCoord f) 0).re ∧ (deriv (localCoord f) 0).im = 0 ∧ ∀ z ∉ closure disc, f z = pole)
+     (Lib.N78_ObsChart.exists_obs_chart _ _ hF hT hs h0)
+   obtain ⟨h1, h2, h3, h4, h5⟩ := hchart
+   refine ⟨hF, hT, h1, h2, h3, h4, h5, fun j => ?_, hdis⟩
+-  obtain ⟨-, -, -, -, -, -, hseed, -⟩ := hj j
++  obtain ⟨-, -, -, -, -, -, hseed, -⟩ := hj.1 j
+   exact hseed
+ 
+ namespace Datum
+@@ -153,9 +153,9 @@
+   rw [hE]
+   obtain ⟨-, -, -, -, -, -, hj⟩ := h
+   refine Datum.receivers_disjoint e _ (fun j => ?_) ?_
+-  · obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, harc, -⟩ := hj j
++  · obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, harc, -⟩ := hj.1 j
+     exact Ioo_subset_Icc_self.trans (harc.trans Ioo_subset_Icc_self)
+-  · obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hoff, -⟩ := hj false
++  · obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hoff, -⟩ := hj.1 false
+     exact hoff
+ 
+ #print axioms base_off
