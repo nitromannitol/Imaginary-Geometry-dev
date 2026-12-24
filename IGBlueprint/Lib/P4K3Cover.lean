@@ -12,7 +12,7 @@ open scoped Real unitInterval NNReal ENNReal
 
 namespace IGBlueprint.Lib.P4K3
 
-open IGBlueprint.Lib.N27_3Fin (startField)
+open IGBlueprint.Lib.N27_3 (startField)
 
 /-- P4, statement (1): almost surely, before each stretch of the boundary line from `x`
 inside the half plane, one ray from a dense start comes from near the beginning of the
