@@ -1,7 +1,6 @@
-import IGBlueprint.Boundary
-import IGBlueprint.SurveyKernels
-import InteractingSLE.GFF.LocalSets.Prop38
-import InteractingSLE.GFF.LocalSets.SubdomainLaw
+import IGBlueprint.Lib.PrintedP8aItem4
+import IGBlueprint.Lib.N4_5M
+import InteractingSLE.GFF.LocalSets.Unions
 
 /-!
 # The union mean of two boundary flow lines is a measurable function of the two lines
@@ -36,6 +35,41 @@ theorem union_mean_of_lines (P : Measure Ω) [IsProbabilityMeasure P]
     (g : Ω → HField) (hg : IsLocalSetMean (fun ω => AX ω ∪ AY ω) h₀ P g)
     (ψ : HTest) :
     ∃ Ψ : Curve × Curve → ℝ, Measurable Ψ ∧ ∀ᵐ ω ∂P, g ω ψ = Ψ (X ω, Y ω) := by
-  sorry
+  have hA : Measurable[mΩ, hittingSigma] fun ω => AX ω ∪ AY ω := measurable_union_hitting hAX hAY
+  -- the union of the two traces, as a function of the two lines
+  have hAZ : Measurable[_, hittingSigma] fun c : Curve × Curve =>
+      (c.1.finiteTrace ∪ c.2.finiteTrace) ∩ QuantumZipper.H := by
+    have h1 : Measurable[_, hittingSigma] fun c : Curve × Curve => c.1.finiteTrace ∪ c.2.finiteTrace := by
+      exact measurable_union_hitting (IGBlueprint.Lib.N4_5M.measurable_finiteTrace.comp measurable_fst)
+        (IGBlueprint.Lib.N4_5M.measurable_finiteTrace.comp measurable_snd)
+    have h2 : Measurable[hittingSigma, hittingSigma] fun S : Set ℂ => S ∩ QuantumZipper.H := by
+      refine @measurable_generateFrom (Set ℂ) (Set ℂ) hittingSigma _ _ ?_
+      rintro _ ⟨U, hU, hUH, rfl⟩
+      have e : (fun S : Set ℂ => S ∩ QuantumZipper.H) ⁻¹' {A | (A ∩ U).Nonempty}
+          = {A | (A ∩ U).Nonempty} := by
+        ext S
+        show ((S ∩ QuantumZipper.H) ∩ U).Nonempty ↔ (S ∩ U).Nonempty
+        rw [inter_assoc, inter_eq_right.2 hUH]
+      rw [e]
+      exact MeasurableSpace.measurableSet_generateFrom ⟨U, hU, hUH, rfl⟩
+    exact h2.comp h1
+  have hAAZ : ∀ᵐ ω ∂P, AX ω ∪ AY ω
+      = ((X ω).finiteTrace ∪ (Y ω).finiteTrace) ∩ QuantumZipper.H := by
+    filter_upwards [hAXX, hAYY] with ω h1 h2
+    rw [h1, h2, union_inter_distrib_right]
+  have hthin : ∀ᵐ ω ∂P, ∀ K : Set ℂ, IsCompact K → K ⊆ QuantumZipper.H →
+      IGBlueprint.Lib.N78_1Small.ThinSet ((AX ω ∪ AY ω) ∩ K) := by
+    filter_upwards [hAXX, hAYY, line_thin P k x θ hk b hb h hh X hX,
+      line_thin P k y φ hk b hb h hh Y hY] with ω h1 h2 h3 h4 K hK hKH
+    rw [union_inter_distrib_right]
+    refine IGBlueprint.Lib.N78_1Small.small_union ?_ ?_
+    · rw [h1]
+      exact IGBlueprint.Lib.N78_1Small.small_mono (inter_subset_inter_left _ inter_subset_left) (h3 K hK hKH)
+    · rw [h2]
+      exact IGBlueprint.Lib.N78_1Small.small_mono (inter_subset_inter_left _ inter_subset_left) (h4 K hK hKH)
+  exact readable_of_off P h₀ hh₀ _ hA g hg (fun ω => (X ω, Y ω)) (hX.1.prodMk hY.1)
+    (fun c => (c.1.finiteTrace ∪ c.2.finiteTrace) ∩ QuantumZipper.H) hAZ hAAZ hthin
+    (fun ψ' => union_off_readable P k x y θ φ hk b hb h hh X Y hX hY F hF h₀ hh₀ hsplit AX AY hAX hAY
+      hAXX hAYY g hg ψ') ψ
 
 end IGBlueprint.PrintedIV
