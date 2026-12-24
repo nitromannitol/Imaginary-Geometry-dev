@@ -8,6 +8,7 @@ import IGBlueprint.Arrivals
 import IGBlueprint.DiskMean
 import IGBlueprint.Lib.PrintedP11Apex
 import IGBlueprint.Lib.PrintedCrossSwap
+import IGBlueprint.Lib.PrintedIV19Same
 
 /-!
 # Theorem 1.9 of Imaginary Geometry IV: assembly
@@ -23,8 +24,8 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 namespace IGBlueprint.PrintedIV
 open scoped Classical
 
-/-- Ordinary field, both starts inside the domain: at most one crossing, and merging in the
-plane for equal angles and different starts. -/
+/-- Ordinary field, both starts inside the domain: at most one crossing, and in the plane, for
+equal angles, merging for different starts and equality for equal starts. -/
 theorem theorem_1_9_inside (k : ℝ)
     (b : Background) {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
     (z : Fin 2 → ℂ) (θ : Fin 2 → ℝ) (h : Ω → Fld b.U) (γ : Ω → Fin 2 → Ray)
@@ -34,7 +35,13 @@ theorem theorem_1_9_inside (k : ℝ)
       let B := Passage.ray b.U (z 1) (γ x 1) k (θ 1)
       (A.crossPairs B).encard ≤ 1 ∧
       (b.U = ⊤ → θ 0 = θ 1 → z 0 ≠ z 1 →
-        coalesce k (θ 0) (z 0) (z 1) (γ x 0) (γ x 1)) := by
+        coalesce k (θ 0) (z 0) (z 1) (γ x 0) (γ x 1)) ∧
+      (b.U = ⊤ → θ 0 = θ 1 → z 0 = z 1 → γ x 0 = γ x 1) := by
+  have hsame : ∀ᵐ x ∂P, b.U = ⊤ → θ 0 = θ 1 → z 0 = z 1 → γ x 0 = γ x 1 := by
+    by_cases hc : b.U = ⊤ ∧ θ 0 = θ 1 ∧ z 0 = z 1
+    · filter_upwards [theorem_1_9_same_start b k P z θ h γ hf hc.1 hc.2.1 hc.2.2] with x hx _ _ _
+      exact hx
+    · exact Eventually.of_forall fun x h1 h2 h3 => (hc ⟨h1, h2, h3⟩).elim
   have hmerge : ∀ᵐ x ∂P, b.U = ⊤ → θ 0 = θ 1 → z 0 ≠ z 1 →
       coalesce k (θ 0) (z 0) (z 1) (γ x 0) (γ x 1) := by
     by_cases hc : b.U = ⊤ ∧ θ 0 = θ 1
@@ -47,8 +54,8 @@ theorem theorem_1_9_inside (k : ℝ)
       filter_upwards [((n28_4 k (θ 0) b P z h γ hf').2 hc.1).1] with x hx _ _ hz
       exact hx 0 1 hz
     · exact Eventually.of_forall fun x h1 h2 => (hc ⟨h1, h2⟩).elim
-  filter_upwards [n29_11 b k P z θ h γ hf, hmerge] with x h1 h2
-  exact ⟨h1, h2⟩
+  filter_upwards [n29_11 b k P z θ h γ hf, hmerge, hsame] with x h1 h2 h3
+  exact ⟨h1, h2, h3⟩
 
 /-- The field with a conical singularity: the first line starts at the singularity, the second
 inside the domain or at the singularity as well.  The constant depends on `k` and `α` only. -/
@@ -152,7 +159,8 @@ theorem theorem_1_9_of (k : ℝ) (hk : flowing k) (hmixed : MixedCrossOnce k)
         let B := Passage.ray b.U (z 1) (γ x 1) k (θ 1)
         (A.crossPairs B).encard ≤ 1 ∧
         (b.U = ⊤ → θ 0 = θ 1 → z 0 ≠ z 1 →
-          coalesce k (θ 0) (z 0) (z 1) (γ x 0) (γ x 1))) ∧
+          coalesce k (θ 0) (z 0) (z 1) (γ x 0) (γ x 1)) ∧
+        (b.U = ⊤ → θ 0 = θ 1 → z 0 = z 1 → γ x 0 = γ x 1)) ∧
     -- (2) D = H, one start inside, one on R
     (∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
         (x θ φ : ℝ) (z : ℂ) (b : Steps), b.valid →
