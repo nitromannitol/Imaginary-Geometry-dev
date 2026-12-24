@@ -58,10 +58,10 @@ theorem offLine_of (hS : CommonArc) (hC : ArcCanon) {p : Seed} (hp : p.good) (hk
     (hUne : (points U).Nonempty) (hU : ZBAdmissible U) (hAU : A ≤ U)
     (hA : points A = points U \ e.trace t) {m : ℂ → ℝ} (hm : Harmonic (points U) m)
     (hK : IsCompact (e.trace t)) (hKU : e.trace t ⊆ points U) {M0 : Fld U}
-    (hgr : e.grounded p m t M0) (a : OffRay) (J : Set ℝ) (hJ : J ⊆ Iic t)
+    (j : ℤ) (hgr : (e.addIndex j).grounded p m t M0) (a : OffRay) (J : Set ℝ) (hJ : J ⊆ Iic t)
     (hpos : ∀ u ≤ t, a.pos u = e.η u) (hu : ∀ u ≤ t, a.u u = e.tipLog u) (c : ℝ) (M : Fld U)
     (hM : ∀ z ∈ points A, hvalue M z = hvalue M0 z - c) :
-    offLine p a J c 0 (e.trace t) M := by
+    offLine p a J (c - j * p.r) 0 (e.trace t) M := by
   intro s r hsr hsub hinj
   have hrt : r ≤ t := hJ (hsub ⟨hsr.le, le_rfl⟩)
   have hinj' : InjOn e.η (Icc s r) := by
@@ -94,6 +94,19 @@ theorem offLine_of (hS : CommonArc) (hC : ArcCanon) {p : Seed} (hp : p.good) (hk
   refine ⟨E, T, n, hcanE, hbanks p.q hp.1, by rw [hapiece, has, ← hbs]; exact hpre, ?_⟩
   intro f G R hR hfc hfi hfd hfm hGc hG hbd ρ0 hρ0
   obtain ⟨hbank, hgr'⟩ := hgr
+  have hee : (e.addIndex j).addIndex (-j) = e := by
+    unfold PlaneRay.addIndex
+    rcases e with ⟨eU, eX, eη⟩
+    congr 1
+    funext v
+    push_cast
+    ring
+  have hbt : e.hasBanks p t := by
+    have h1 := (N26_1.addIndex_hasBanks_and_mean hp (-j) (e := e.addIndex j) (s := t) hK.isClosed
+      hbank).1
+    rwa [hee] at h1
+  have hmean : ∀ z ∈ e.outside t, (e.addIndex j).mean p t z = e.mean p t z + j * p.r :=
+    (N26_1.addIndex_hasBanks_and_mean hp j hK.isClosed hbt).2
   have hfm' : ∀ z ∈ halfDisk R, f z ∈ points U ∧ f z ∉ e.trace t := fun z hz => hfm hz
   have hfA : ∀ z ∈ halfDisk R, f z ∈ points A := fun z hz => by rw [hA]; exact hfm' z hz
   have htrace : ∀ u ≤ t, e.η u ∈ e.trace t := fun u hu' => mem_insert_of_mem _ ⟨u, hu', rfl⟩
@@ -152,8 +165,8 @@ theorem offLine_of (hS : CommonArc) (hC : ArcCanon) {p : Seed} (hp : p.good) (hk
   have hgrφ := hgr' ψ hψ
   obtain ⟨V, hVo, hKV, hψV⟩ := hψ.2.2.2
   set g : ℂ → ℝ := fun z => hvalue M (f z) - (E.mean (Seed.flow p.q 0 0) T (f z - a.pos s)
-    + p.A * (G z).im + p.b * (G z).re + (0 + n * period p.q - c)) with hg
-  obtain ⟨g0, hg0, hrep0⟩ := Lib.N22_1.grounded_represents_harmonic p t hU hAU hA hm hK hKU
+    + p.A * (G z).im + p.b * (G z).re + (0 + n * period p.q - (c - j * p.r))) with hg
+  obtain ⟨g0, hg0, hrep0⟩ := Lib.N22_1.grounded_represents_harmonic (e := e.addIndex j) p t hU hAU hA hm hK hKU
     ⟨hbank, hgr'⟩
   have hv0 : ∀ z ∈ points A, hvalue M0 z = g0 z := fun z hz =>
     N26_2.hvalue_eq A.isOpen hAU hg0 hrep0 hz
@@ -180,7 +193,7 @@ theorem offLine_of (hS : CommonArc) (hC : ArcCanon) {p : Seed} (hp : p.good) (hk
     have h5 := (((h1 z hz).sub (InnerProductSpace.harmonicAt_const c)).sub
       (((h2 z hz).add ((hGa.harmonicAt_im).const_smul (c := p.A))).add
         ((hGa.harmonicAt_re).const_smul (c := p.b)))).sub
-      (InnerProductSpace.harmonicAt_const (0 + n * period p.q - c))
+      (InnerProductSpace.harmonicAt_const (0 + n * period p.q - (c - j * p.r)))
     refine (InnerProductSpace.harmonicAt_congr_nhds ?_).1 h5
     filter_upwards [hopen.mem_nhds hz] with w hw
     simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Function.comp_apply, hg,
@@ -286,7 +299,7 @@ theorem offLine_of (hS : CommonArc) (hC : ArcCanon) {p : Seed} (hp : p.good) (hk
         rw [h3]
         exact (hGc _ (hrealO _ hv)).tendsto.comp (hBw x hx)
     have h00 : (0:ℝ) ∈ Ioo (-1 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-    have L1 := hn _ _ _ _ SF t hrt hbank
+    have L1 := hn _ _ _ _ SF t hrt hbt
       (fun w hw => (hfm' _ (hBm hw)).2) 0 h00
     have hBA : BankChartHyp[points A, (1:ℝ), fun w => f (B w)] := by
       refine ⟨one_pos, SF.diff, SF.inj, fun w hw => hfA _ (hBm hw), fun x hx L hL hLc => ?_⟩
@@ -300,7 +313,7 @@ theorem offLine_of (hS : CommonArc) (hC : ArcCanon) {p : Seed} (hp : p.good) (hk
       rintro _ ⟨w, hw, rfl⟩
       refine hψV (k2 ?_ (subset_closure (hBm hw)))
       exact (hBn w hw).trans_le (by linarith)
-    obtain ⟨g1, hg1, hrep1, hodd⟩ := N27_5GroundedBank.grounded_bank_oddAcross p t hUne hU hAU
+    obtain ⟨g1, hg1, hrep1, hodd⟩ := N27_5GroundedBank.grounded_bank_oddAcross (e := e.addIndex j) p t hUne hU hAU
       hA hm hK hKU hψ ⟨hbank, hgr'⟩ hBA hOne
     have hv1 : ∀ z ∈ points A, hvalue M0 z = g1 z := fun z hz =>
       N26_2.hvalue_eq A.isOpen hAU hg1 hrep1 hz
@@ -347,7 +360,8 @@ theorem offLine_of (hS : CommonArc) (hC : ArcCanon) {p : Seed} (hp : p.good) (hk
       linarith
     have h4 := hfA z hzR
     have h5 : hvalue M0 (f z) = g1 (f z) := hv1 _ h4
-    simp only [Function.comp_apply, Pi.sub_apply, h3, hg, hM _ h4, h5, has]
+    have h6 := hmean (f z) (hfm' z hzR).2
+    simp only [Function.comp_apply, Pi.sub_apply, h3, hg, hM _ h4, h5, has, h6]
     ring
   exact N30_4Fin.odd_of_tendsto hharm h0 hρ0
 
