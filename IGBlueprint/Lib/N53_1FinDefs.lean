@@ -29,6 +29,8 @@ open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint.Lib.N53_1Fin
 
+open scoped IGBlueprint.Lib.N46_2Fin
+
 open IGBlueprint IGBlueprint.Lib
 open IGBlueprint.Lib.N34_5Fin (Open34_4)
 open IGBlueprint.Lib.N48_1Fin (pairG)

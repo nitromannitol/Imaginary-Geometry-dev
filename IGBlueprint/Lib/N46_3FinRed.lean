@@ -17,6 +17,8 @@ open scoped NNReal Real Classical
 
 namespace IGBlueprint.Lib.N46_3Fin
 
+open scoped IGBlueprint.Lib.N46_2Fin
+
 open IGBlueprint IGBlueprint.Lib.N2_3
 open IGBlueprint.Lib.N46_2Fin (Sight out outer Rec pinned pinTest pinIx pinInt)
 open IGBlueprint.Lib.N34_5Fin (rec_ac rec_map rec_congr)

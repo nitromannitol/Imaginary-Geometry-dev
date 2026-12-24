@@ -16,6 +16,8 @@ open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint.Lib.N53_3Fin
 
+open scoped IGBlueprint.Lib.N46_2Fin
+
 open IGBlueprint IGBlueprint.Lib
 
 /-- The mean `M`, seen in the disk, minus the harmonic function of the marks. -/

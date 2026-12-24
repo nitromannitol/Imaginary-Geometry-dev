@@ -32,6 +32,8 @@ open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint.Lib.N53_4Fin
 
+open scoped IGBlueprint.Lib.N46_2Fin
+
 open IGBlueprint IGBlueprint.Lib
 -- `export`, not `open`: the frozen names of the same spelling would win otherwise.
 export IGBlueprint.Lib.N53_1Fin (Labels lowVisits atField)

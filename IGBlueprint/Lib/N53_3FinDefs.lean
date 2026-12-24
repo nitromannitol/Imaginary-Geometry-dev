@@ -27,6 +27,8 @@ open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint.Lib.N53_3Fin
 
+open scoped IGBlueprint.Lib.N46_2Fin
+
 open IGBlueprint IGBlueprint.Lib
 export IGBlueprint.ThinCut (driver feet)
 export IGBlueprint.OuterView (fresh circleAt)

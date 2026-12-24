@@ -23,6 +23,8 @@ open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint.Lib.N53_3Fin.Me
 
+open scoped IGBlueprint.Lib.N46_2Fin
+
 open IGBlueprint IGBlueprint.Lib
 open IGBlueprint.Lib.N30_4Fin (Recovers.trans Recovers.pair)
 open IGBlueprint.Lib.N29_5Fin (pk)

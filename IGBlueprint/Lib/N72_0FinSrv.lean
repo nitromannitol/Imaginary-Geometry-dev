@@ -17,6 +17,8 @@ open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint.Lib.N72_0Fin.Vis
 
+open scoped IGBlueprint.Lib.N46_2Fin
+
 open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N22_1Fin IGBlueprint.Lib.N25_1Fin
 open IGBlueprint.Lib.N56_4Fin (Dr)
 open IGBlueprint.Lib.N72_0Fin.Loc

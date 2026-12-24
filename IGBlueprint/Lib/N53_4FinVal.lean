@@ -14,6 +14,8 @@ open Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped Real NNReal Classical
 
 namespace IGBlueprint.Lib.N53_4Fin
+
+open scoped IGBlueprint.Lib.N46_2Fin
 open IGBlueprint IGBlueprint.Lib
 open IGBlueprint.Lib.N46_2Fin (out outer)
 open IGBlueprint.Lib.N34_5Fin (rec_ac rec_map rec_congr meas_none meas_opt meas_some)

@@ -30,8 +30,8 @@ namespace IGBlueprint.Lib.N46_2Fin
 
 open IGBlueprint
 
-instance markSigma : MeasurableSpace RegularMark := inferInstance
-instance pairSigma : MeasurableSpace RegularPair := inferInstance
+scoped instance markSigma : MeasurableSpace RegularMark := inferInstance
+scoped instance pairSigma : MeasurableSpace RegularPair := inferInstance
 
 /-! ### The corrected statement -/
 

@@ -18,6 +18,8 @@ open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint.Lib.N53_3Fin
 
+open scoped IGBlueprint.Lib.N46_2Fin
+
 open IGBlueprint IGBlueprint.Lib
 open IGBlueprint.Lib.N46_3Fin (cy cy_bij)
 open SupercriticalConformalCovariance (IsConformalBijection)

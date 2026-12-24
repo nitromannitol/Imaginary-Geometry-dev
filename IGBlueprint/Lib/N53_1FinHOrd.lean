@@ -18,6 +18,8 @@ open scoped Real
 
 namespace IGBlueprint.Lib.N53_1Fin
 
+open scoped IGBlueprint.Lib.N46_2Fin
+
 open IGBlueprint IGBlueprint.Lib
 open IGBlueprint.Lib.N46_2Fin (Arcy)
 open IGBlueprint.Lib.N29_1 (ProperLine)

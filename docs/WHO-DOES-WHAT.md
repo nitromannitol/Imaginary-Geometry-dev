@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-23, 20:14 US Eastern, by group L.
+Last change: 2026-12-23, 21:07 US Eastern, by group A.
 
 ## Rules
 
@@ -58,16 +58,16 @@ have the files if it wants them.
 | 35.1 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
 | 36.3 | proved on `main` since 23 December, with the standard axioms |
 | 46.1 | proved on `main` since 23 December, with the standard axioms |
-| 11.4 | in work since 22 December; with the wider gates of 11.1 and 11.3 as hypotheses until they are on `main` |
+| 11.4 | in work by both groups since 23 December; reduced in Lean to the gate statement `TrimGateStmt`, the steps `TrimAlt…` on the alternative chords and the rooms of the labels. Who has which step: issue 1 |
 | 14.1 | the existence at `κ = 4` is on `main` since 23 December (`exists_bichord_at_four`); the node is on `main` |
 | 70.2 | with group L, who proved it from 66.3 and 42.2; our work on it has ended |
-| 74.2 | proved from 74.0 in the wording of `main`; comes with our next round |
-| 77.0 | reduced in Lean to 77.5 and 81.2; comes after these |
-| 78.1, 79.1, 80.2, 80.4, 80.5, 81.1, 81.2 | in work since 23 December. The corrected texts of sections 77 to 81 are on `main`, still without proofs; each node is reduced in Lean to named pieces |
+| 74.2 | proved from 74.0 in the wording of `main`; comes when 74.0 is on `main` |
+| 77.0 | with group L, from 81.1 and 81.2 |
+| 78.1 | in work by both groups since 23 December; reduced in Lean to `ExperimentsEndWell`, that is to `cross_exists` and `means_exist`. Who has which step: issue 1. 79.1 and 80.2 to 80.5 are proved on `main` by group L; 81.1 and 81.2 follow from 78.1 |
 | 77.4 | proved on `main` since 23 December, with the standard axioms |
 | 78.2 | proved on `main` since 23 December, with the standard axioms |
 | 80.1 | proved on `main` since 23 December, with the standard axioms (`Lib/N80_1ZEnd`) |
-| 77.5 | rests on 77.4 alone; `support_first` and `support_product` are proved by group L |
+| 77.5 | proved on `main`, with the standard axioms |
 | 29.10 | group L since 23 December |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |
 

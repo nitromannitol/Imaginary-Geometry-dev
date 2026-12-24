@@ -18,6 +18,8 @@ open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint.Lib.N46_3Fin.RdX
 
+open scoped IGBlueprint.Lib.N46_2Fin
+
 open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N46_3Fin
 open IGBlueprint.Lib.N46_2Fin (Sight Mean Grows)
 open IGBlueprint.Lib.N34_5Fin (rec_ac rec_map rec_congr)
