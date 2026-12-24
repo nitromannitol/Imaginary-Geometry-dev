@@ -2,11 +2,12 @@ import IGBlueprint.S76Welding
 import IGBlueprint.Lib.N73_1FinSym
 import IGBlueprint.Lib.N76_4BridgeLaw
 import IGBlueprint.Lib.N76_4Reverse
+import IGBlueprint.Lib.N76_4Rigid
 
 /-! Node 76.4 proved from named pieces. `root` has the frozen statement of `n76_4`, with 76.3 as
 a hypothesis in its frozen words. `config_measurable`, `bridge_config`, `marks_good` and
-`weld_reverses` are proved in `IGBlueprint.Lib.N76_4*`; the six statements with `sorry` here are
-open. -/
+`weld_reverses` are proved in `IGBlueprint.Lib.N76_4*`; the statements with `sorry` here are
+open; `weld_rigid` is proved in `N76_4Rigid`. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -55,8 +56,8 @@ theorem weld_exists (h763 : type_of% @IGBlueprint.n76_3)
 theorem weld_rigid (γ ℓ T : ℝ) (D : BeadSequence) (A A' : Curve)
     (hinj : InjOn (fun n => (D n).1) {n | (D n).1 ∈ Ioo 0 T})
     (h : diagonalWeld γ ℓ D T A) (h' : diagonalWeld γ ℓ D T A')
-    (hrem : SeamRemovable A.trace) : A = A' := by
-  sorry
+    (hrem : SeamRemovable A.trace) : A = A' :=
+  IGBlueprint.Lib.N76_4Rigid.weld_rigid γ ℓ T D A A' hinj h h' hrem
 
 /-- A welding can be chosen as a measurable function of the configuration. -/
 theorem weld_select (γ W T ℓ : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
