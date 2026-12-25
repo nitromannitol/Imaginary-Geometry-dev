@@ -2,15 +2,15 @@ name: "build: the library from source"
 
 # Builds the library of this repository (every module which IGBlueprint.lean imports, directly or not) from source on
 # GitHub's machines, together with the modules of lean-formalizations which it imports, and checks the axioms of the
-# declarations which the README names. The compiled files of Mathlib come from Mathlib's own cache.
+# declarations which the README and its detail files in docs/ name. The compiled files of Mathlib come from Mathlib's own cache.
 # One job cannot do it in its six hours: each part builds as far as it gets and hands on what it compiled, the next
 # part goes on from there, and the parts which are not needed are skipped.
 # The last job compiles the files of IGBlueprint/Lib which IGBlueprint.lean does not reach (scripts/ci/outside.txt), and
 # fails if a Lean file of the library or of companion/ then has no compiled file.
 on:
-  push:
-    branches: [main]
-    paths: ['**.lean', 'lake-manifest.json', 'lean-toolchain', '.github/workflows/build.yml', '.github/actions/**', 'scripts/ci/**']
+  # Started by hand. A complete build takes longer than the time between two pushes, and GitHub keeps only one waiting
+  # run: with a start at every push the newer run cancelled the waiting one, and the badge then said "failing" although
+  # nothing had failed.
   workflow_dispatch:
 
 permissions:
