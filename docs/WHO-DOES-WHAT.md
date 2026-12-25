@@ -58,7 +58,7 @@ have the files if it wants them.
 | 77.4 | proved on `main` since 23 December, with the standard axioms |
 | 78.2 | proved on `main` since 23 December, with the standard axioms |
 | 80.1 | proved on `main` since 23 December, with the standard axioms (`Lib/N80_1ZEnd`) |
-| 76.4, 76.5 | in work since 24 December. The statement of 76.5 is to be repaired first, see [`statements-to-repair.md`](statements-to-repair.md) |
+| 76.4, 76.5 | 76.4 is proved, from 76.3. The statement of 76.5 is repaired, see [`statements-to-repair.md`](statements-to-repair.md); its proof is open |
 | 77.5 | proved on `main`, with the standard axioms |
 | 29.10 | group L since 23 December |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |
