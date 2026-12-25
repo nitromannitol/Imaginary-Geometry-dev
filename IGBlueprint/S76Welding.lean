@@ -10,7 +10,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-attribute [-instance] IGBlueprint.Lib.N78_Mhg.instMeasurableSpaceEdg in
 theorem n76_3 (γ W : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
     (P : Measure (C(ℝ, ℝ) × PlaneField)) (hP : thinCone γ W P) :
     DiskReadings γ W ∧
