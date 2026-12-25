@@ -35,7 +35,7 @@ theorem bank_value_subsingleton {G : ℂ → ℂ} (hi : InjOn G U) (c : ℂ) :
       simpa using h
     have hn : ∀ w ∈ halfDisk r, ‖w‖ < r := fun w hw => mem_ball_zero_iff.1 hw.2
     refine ⟨?_, hu, fun w hw => ?_, fun t ht => ?_, ?_⟩
-    · refine hd.comp (differentiableOn_const.add differentiableOn_id) fun w hw => ?_
+    · refine hd.comp ((differentiableOn_const _).add differentiableOn_id) fun w hw => ?_
       exact hm w (mem_ball_zero_iff.1 hw)
     · rw [one_mul]
       exact hG _ ⟨hm w (hn w hw), hu w hw⟩

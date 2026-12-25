@@ -38,8 +38,7 @@ theorem openTrace_part_subset (c : Curve) {s t : ℝ} (hs : 0 ≤ s) (hst : s < 
       show c.run u.1 = c.rep u
       unfold Curve.run
       rw [dif_pos u.2]
-    rw [e]
-    exact c.rep.continuous
+    exact c.rep.continuous.congr fun u => (congrFun e u).symm
   have hmap : MapsTo (fun u : ℝ => s + (t - s) * u) unitInterval unitInterval := by
     intro u hu
     have h1 : 0 ≤ (t - s) * u := mul_nonneg (by linarith) hu.1
@@ -139,7 +138,7 @@ theorem bank_core (hc : ∀ i, Continuous (η i)) (h0 : ∀ i, Tendsto (η i) at
       refine mem_iUnion.2 ⟨i, q, ?_, rfl⟩
       rcases mem_insert_iff.1 hq with h | ⟨s, rfl⟩
       · exact mem_insert_iff.2 (Or.inl h)
-      refine mem_insert_of_mem _ ⟨s, not_lt.1 fun hs => ?_, rfl⟩
+      refine mem_insert_of_mem _ ⟨s, show s ≤ (T i : ℝ) from not_lt.1 fun hs => ?_, rfl⟩
       exact absurd (hT i s hs) (not_lt.2 hpn)
     obtain ⟨M, hM⟩ := hKc.isBounded.subset_ball 0
     obtain ⟨N, hN⟩ := exists_nat_gt (max M ((ρ:ℝ) + 1))
@@ -462,7 +461,7 @@ theorem bank_core (hc : ∀ i, Continuous (η i)) (h0 : ∀ i, Tendsto (η i) at
         rw [hgbe h2]
         exact subset_closure (hgO (hrsub h2))
       · have h2 : w - (u:ℂ) = ((w.re - u : ℝ) : ℂ) := Complex.ext (by simp) (by simp [← h])
-        have h3 := h1 hw
+        have h3 : w - (u:ℂ) ∈ ball (0:ℂ) r := h1 hw
         rw [h2, mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs] at h3
         rw [h2]
         exact frontier_subset_closure (hgbf _ h3)
