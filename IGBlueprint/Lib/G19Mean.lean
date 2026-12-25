@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.G19Bank
 import IGBlueprint.Lib.G19Offset
 import IGBlueprint.Lib.N79_1RingUnique
+import IGBlueprint.Lib.N21_2FinKoebe
 
 /-!
 # G19: the boundary values of the mean at two boundary points differ by a bounded amount
@@ -130,7 +131,7 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
   have hTe : ∀ w ∈ U, Complex.exp (T w) = I / Real.exp s := by
     intro w hw
     have hx := hm w hw
-    have hzw : f w - z ≠ 0 := fun h => zero_notMem_exterior e s (h ▸ hx)
+    have hzw : f w - z ≠ 0 := fun h => Lib.N21_2Fin.zero_notMem_exterior e s (h ▸ hx)
     have hD : HasDerivAt G (deriv (e.jCoord s) (f w - z) * deriv f w) w := by
       have h3 := (hasDerivAt_jCoord hf hx).differentiableAt.hasDerivAt
       exact h3.comp w ((hfd.differentiableAt (isOpen_upper.mem_nhds hw)).hasDerivAt.sub_const z)
@@ -147,7 +148,6 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
       Complex.exp_add, hQ.2.2 _ hx, hL.2.2 _ hx, hge w hw, hLe w hw, hgder w hw, hI2, hβe w hw, hj, hjw]
     field_simp
     rw [I_sq]
-    ring
   have hTconst : ∀ w ∈ U, T w = T I := by
     obtain ⟨n, hn⟩ := log_unique convex_upper.isPreconnected ⟨I, hI⟩ hTc
       (continuousOn_const (c := T I)) (fun w hw => (hTe w hw).trans (hTe I hI).symm)
@@ -176,7 +176,7 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
     have h4 : (e.lifted p.ρ s).harmonic p.q p.C (G w) = p.C - (-e.U s + p.ρ * -e.V s / 2) / Real.sqrt p.q
         - 2 / Real.sqrt p.q * (1 - G w * cis (-(-e.U s))).arg
         - p.ρ / Real.sqrt p.q * (1 - G w * cis (-(-e.V s))).arg :=
-      N21_3.harmonic_recip _ _ _ _ _ _
+      Lib.N21_2Fin.harmonic_recip _ _ _ _ _ _
     rw [h3, h4, ha, hK, hW]
     simp only [hTim]
     ring

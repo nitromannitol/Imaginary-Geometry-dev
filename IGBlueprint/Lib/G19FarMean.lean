@@ -97,7 +97,7 @@ theorem mean_growth (P : Measure Ω) (r : SurveyRun d m Ω) (hr : r.legal P) (hU
   filter_upwards [h1, h2] with x hx hH
   obtain ⟨g, hg, hrep⟩ := hH
   have hS : IsOpen (points (r.complement x)) := (r.complement x).isOpen
-  obtain ⟨hharm, hrep', -⟩ := Lib.N27_1.Q025.Items.hvalue_of_rep hS subset_rfl hg hrep
+  obtain ⟨hharm, hrep', -⟩ := Lib.N27_1.Q025.Items.hvalue_of_rep (U := (⊤ : Window)) hS (fun _ _ => trivial) hg hrep
   set S := points (r.complement x) with hSdef
   have sub : ∀ A : Set ℂ, IsOpen A → A ⊆ S → Lib.N29_7.Growth A (hvalue (M x)) := fun A hA hAS =>
     hx A hA (hvalue (M x)) (fun w hw => hharm w (hAS hw)) fun ψ hψ => hrep' ψ (hψ.trans hAS)
