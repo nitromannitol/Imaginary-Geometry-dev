@@ -1,0 +1,7 @@
+{
+  "challenge_module": "IGBlueprintAudit.IV1_16_19.Challenge",
+  "solution_module": "IGBlueprintAudit.IV1_16_19.Solution",
+  "theorem_names": ["IGBlueprintAudit.iv_1_16_19_forms", "IGBlueprintAudit.iv_1_16_19_reversal", "IGBlueprintAudit.iv_1_16_19_graph"],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "enable_nanoda": true
+}

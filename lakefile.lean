@@ -24,3 +24,6 @@ lean_lib MoT where
 lean_lib MoTWeld where
   srcDir := "companion"
   globs := #[.submodules `MoTWeld]
+
+-- the comparator pairs (statements restated over Mathlib, and their proofs from the library); not built by default
+lean_lib IGBlueprintAudit

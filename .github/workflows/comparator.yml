@@ -1,0 +1,241 @@
+name: "comparator: statements restated over Mathlib against their proofs"
+
+# Each folder of IGBlueprintAudit/ with a comparator.json is a pair: Challenge.lean states theorems with `sorry`, over
+# definitions copied from the library (those which several pairs share are in IGBlueprintAudit/Common), and
+# Solution.lean proves the same statements from the library. leanprover/comparator checks, with
+# two kernels, that the statements and every constant they use agree and that the proofs use the three standard axioms.
+# IGBlueprintAudit/Wrong is a copy with one definition changed on purpose: each job compares it first, and it must be
+# refused. There is one job for each pair, so that one which runs out of memory or time does not hide the others; the
+# summary of a job gives its times, memory and disk. The last job succeeds only if every pair did.
+# The compiled library is taken from the parts of a run of the build workflow (they are kept for three days).
+on:
+  workflow_run:
+    workflows: ["build: the library from source"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Number of the run of the build workflow whose compiled files are used
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: comparator
+  cancel-in-progress: false
+
+jobs:
+  list:
+    name: List the pairs
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pairs: ${{ steps.list.outputs.pairs }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - id: list
+        shell: bash
+        run: |
+          python3 -I - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, pathlib, sys
+          folder = pathlib.Path('IGBlueprintAudit')
+          pairs = sorted(p.parent.name for p in folder.glob('*/comparator.json') if p.parent.name != 'Wrong')
+          if not pairs or not (folder / 'Wrong' / 'comparator.json').is_file():
+              sys.exit('the wrong copy and at least one pair are needed')
+          print('pairs=' + json.dumps(pairs))
+          EOF
+
+  pair:
+    name: ${{ matrix.pair }}
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: ${{ fromJSON(needs.list.outputs.pairs) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Make room, and add swap
+        shell: bash
+        run: |
+          # changes the machine: only on a machine which GitHub itself provides for one run
+          if [ "${GITHUB_ACTIONS:-}" = true ] && [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then
+            sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+            sudo fallocate -l 24G /swap.lean && sudo chmod 600 /swap.lean && sudo mkswap -q /swap.lean && sudo swapon /swap.lean
+          fi
+          df -h /; free -g
+      - name: Install elan and the toolchain named in lean-toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/58e8d545e33641f66dbcbd22c4283109e71757be/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          bash "$RUNNER_TEMP/elan-init.sh" -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the packages and the compiled files of Mathlib
+        shell: bash
+        run: lake exe cache get
+      - name: Fetch what the parts of the build compiled
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: part-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/parts
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Unpack it, and build what is left
+        shell: bash
+        run: |
+          set -euo pipefail
+          n=0
+          for f in "$RUNNER_TEMP"/parts/*.tar.zst; do
+            [ -e "$f" ] || continue
+            tar -I zstd -xf "$f"
+            rm "$f"
+            n=$((n + 1))
+          done
+          test "$n" -gt 0 || { echo "::error::That run has no saved parts."; exit 1; }
+          lake build
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Build the checking tools at fixed commits
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch() {
+            git init -q "$3"
+            git -C "$3" fetch -q --depth 1 "https://github.com/$1.git" "$2"
+            git -C "$3" checkout -q FETCH_HEAD
+          }
+          T="$RUNNER_TEMP/tools"
+          fetch leanprover/comparator 19e111e2141cf333c7daff0f64c5f24acc91dd2e "$T/comparator"
+          fetch Zouuup/landrun 69e763080fda1da648f19f3c427fa9321f532e7b "$T/landrun"
+          fetch ammkrn/nanoda_lib 7aa17cf6d5aca6a298db935f5a317076db2d1e25 "$T/nanoda"
+          (cd "$T/comparator" && lake build lean4export comparator)
+          (cd "$T/landrun" && go build -o "$T/landrun/landrun" ./cmd/landrun)
+          (cd "$T/nanoda" && cargo build --release)
+          {
+            echo "COMPARATOR_BIN=$T/comparator/.lake/build/bin/comparator"
+            echo "COMPARATOR_LEAN4EXPORT=$T/comparator/.lake/packages/lean4export/.lake/build/bin/lean4export"
+            echo "COMPARATOR_LANDRUN=$T/landrun/landrun"
+            echo "COMPARATOR_NANODA=$T/nanoda/target/release/nanoda_bin"
+          } >> "$GITHUB_ENV"
+      - name: The sandbox runs and refuses a write outside it
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$COMPARATOR_LANDRUN" --best-effort --ro / --rw /dev -ldd -add-exec -- /bin/true
+          probe="$RUNNER_TEMP/escape"
+          "$COMPARATOR_LANDRUN" --best-effort --ro / --rw /dev -ldd -add-exec \
+            -- /bin/sh -c 'printf escaped > "$1"' sh "$probe" || true
+          test ! -e "$probe"
+      - name: Compare, the wrong copy first
+        shell: bash
+        env:
+          PAIR: ${{ matrix.pair }}
+        run: |
+          set -euo pipefail
+          test "${GITHUB_ACTIONS:-}" = true && test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+          out="$RUNNER_TEMP/audit"; mkdir -p "$out"
+          python3 -I - IGBlueprintAudit "$out" "$PAIR" <<'EOF'
+          import json, pathlib, sys
+          folder, out, pair = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
+          standard = {'propext', 'Classical.choice', 'Quot.sound'}
+          for name in ('Wrong', pair):
+              path = folder / name / 'comparator.json'
+              config = json.loads(path.read_text())
+              if sorted(config['permitted_axioms']) != sorted(standard):
+                  sys.exit(f'{path}: permitted_axioms must be the three standard axioms')
+              if not config['theorem_names'] or config.get('definition_names'):
+                  sys.exit(f'{path}: needs theorem_names and no definition_names')
+              config['enable_nanoda'] = True
+              config.pop('external_kernels', None)
+              (out / (name + '.json')).write_text(json.dumps(config, indent=2))
+          EOF
+          # in a unit without network and unix sockets, as the README of comparator asks
+          compare() {
+            sudo systemd-run --pipe --wait --collect --uid="$(id -u)" --gid="$(id -g)" \
+              --property="RestrictAddressFamilies=~AF_UNIX AF_INET AF_INET6" --working-directory="$PWD" \
+              -E PATH="$PATH" -E HOME="$HOME" \
+              -E COMPARATOR_LANDRUN="$COMPARATOR_LANDRUN" \
+              -E COMPARATOR_LEAN4EXPORT="$COMPARATOR_LEAN4EXPORT" \
+              -E COMPARATOR_NANODA="$COMPARATOR_NANODA" \
+              -- "$(command -v lake)" env "$COMPARATOR_BIN" "$1" 2>&1 | tee "$2"
+          }
+          # memory and swap in use, every ten seconds, for the summary
+          while true; do free -m | awk '/^Mem:/ { m = $3 } /^Swap:/ { s = $3 } END { print m, s }'; sleep 10; done > "$out/memory.txt" &
+          sampler=$!
+          trap 'kill "$sampler"' EXIT
+          echo "wrong copy: started $(date -u +%H:%MZ)" >> "$out/times.txt"
+          start=$SECONDS
+          if compare "$out/Wrong.json" "$out/Wrong.log"; then
+            echo "::error::The wrong copy was accepted."; exit 1
+          fi
+          if ! grep -qE "does not match between challenge and target|statement do not match" "$out/Wrong.log"; then
+            echo "::error::The wrong copy failed, but not because of the difference."; exit 1
+          fi
+          echo "wrong copy: refused, as it has to be, in $((SECONDS - start)) s" | tee -a "$out/times.txt"
+          echo "$PAIR: started $(date -u +%H:%MZ)" >> "$out/times.txt"
+          start=$SECONDS
+          if compare "$out/$PAIR.json" "$out/$PAIR.log" && grep -Fxq 'Your solution is okay!' "$out/$PAIR.log"; then
+            echo "$PAIR: OK in $((SECONDS - start)) s" | tee -a "$out/times.txt"
+          else
+            echo "$PAIR: FAILED after $((SECONDS - start)) s" | tee -a "$out/times.txt"
+            exit 1
+          fi
+      - name: Times, memory and disk, into the job summary
+        if: always()
+        shell: bash
+        env:
+          PAIR: ${{ matrix.pair }}
+        run: |
+          out="$RUNNER_TEMP/audit"
+          {
+            echo "### $PAIR"
+            echo '```'
+            cat "$out/times.txt" 2>/dev/null || echo "the comparison was not reached"
+            awk '$1 + $2 > a { a = $1 + $2; m = $1; s = $2 } END { if (NR) print "peak while comparing: " m " MB of memory, " s " MB of swap" }' "$out/memory.txt" 2>/dev/null || true
+            free -g
+            df -h /
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: comparator-logs-${{ matrix.pair }}
+          path: ${{ runner.temp }}/audit/
+          if-no-files-found: warn
+
+  all-pairs:
+    name: All pairs compared
+    needs: [list, pair]
+    if: always() && needs.list.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every pair succeeded
+        shell: bash
+        env:
+          LIST: ${{ needs.list.result }}
+          PAIRS: ${{ needs.pair.result }}
+        run: |
+          echo "list: $LIST; pairs: $PAIRS"
+          test "$LIST" = success && test "$PAIRS" = success

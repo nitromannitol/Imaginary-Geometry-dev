@@ -1,0 +1,7 @@
+{
+  "challenge_module": "IGBlueprintAudit.III1_3.Challenge",
+  "solution_module": "IGBlueprintAudit.III1_3.Solution",
+  "theorem_names": ["IGBlueprintAudit.iii_1_3"],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "enable_nanoda": true
+}

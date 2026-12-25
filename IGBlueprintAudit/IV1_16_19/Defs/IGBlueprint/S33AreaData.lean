@@ -1,0 +1,54 @@
+import IGBlueprintAudit.IV1_16_19.Defs.IGBlueprint.Targets
+import IGBlueprintAudit.IV1_16_19.Defs.IGBlueprint.S23
+
+/-! Copies from `IGBlueprint/S33AreaData.lean`: the declarations which the statement uses. -/
+
+set_option autoImplicit false
+
+section
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint
+def areaLength (U : Window) := (volume (points U)).toReal
+
+def areaClock (U : Window) (c : Curve) (a : ℝ → Sph) :=
+  let T := areaLength U
+  Continuous a ∧ (∀ t ≤ 0, a t = c.start) ∧ (∀ t ≥ T, a t = c.finish) ∧
+  Curve.ofFun (fun u => a (T*u)) = c ∧
+  ∀ s t, 0 ≤ s → s ≤ t → t ≤ T →
+    volume (points U ∩ pt ⁻¹' (a '' Icc s t)) = ENNReal.ofReal (t-s)
+
+def areaPath (U : Window) (c : Curve) := Classical.epsilon (areaClock U c)
+
+def Curve.fillsByArea (c : Curve) (U : Window) :=
+  c.trace = closure (onSphere U) ∧ (∃! a, areaClock U c a) ∧
+    volume (points U ∩ pt ⁻¹' c.multiple) = 0
+
+def Curve.noHoles (c : Curve) :=
+  ∀ s ∈ Ico (0 : ℝ) 1, IsConnected (half \ (c.part 0 s).trace)
+
+def fieldIn (U : Window) (f : SphereMap) (a : ℂ → ℝ) (K : ℝ) (h : HField) :=
+  coordField U (localCoord (InverseOn f half)) a (chi K) h
+
+def filledTargets (K : ℝ) (w : Word) :=
+  let P := paired K w
+  FieldGraph K w (graphPath K w) ∧
+  (∀ᵐ x ∂P, x.1.noHoles ∧ x.1.times pole = {1}) ∧
+  (∀ e : ℝ, e ≠ 0 →
+    (w.retarget K e).legal ∧
+    HasLawOn P (fun x => ((x.1.through {realPt e}).map (targetMap (-e)),
+      targetField K e x.2)) (paired K (w.retarget K e)) ∧
+    ∀ᵐ x ∂P, x.1.through {realPt e} = boundaryTarget K w e x.2) ∧
+  ∀ u ∈ H, interiorGraph K w u ∧
+    ∀ᵐ x ∂P, x.1.through {pt u} = interiorTarget K w u x.2
+
+end IGBlueprint
+
+end
+
+end

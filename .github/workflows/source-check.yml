@@ -1,7 +1,8 @@
 name: "source check: no unlisted sorry or axiom"
 
 # Reads the Lean files of this repository and compiles nothing: it does not say that they build.
-# The only `sorry`s allowed are in the declarations that docs/nodes.tsv lists as open.
+# The only `sorry`s allowed are in the declarations that docs/nodes.tsv lists as open, and in the theorems which the
+# comparator compares, as stated in the Challenge.lean of their folder of IGBlueprintAudit (nothing may import it).
 # The dependencies named in lakefile.lean are not read.
 on:
   push:
@@ -25,7 +26,7 @@ jobs:
         shell: bash
         run: |
           python3 -I - <<'PY'
-          import csv, re, subprocess, sys
+          import csv, json, os, re, subprocess, sys
 
           # The text with comments blanked. Strings stay, so that code inside them is seen too.
           def strip_comments(s):
@@ -66,10 +67,19 @@ jobs:
 
           files = subprocess.run(['git', 'ls-files', '-z', '*.lean'], capture_output=True, text=True, check=True).stdout.split('\0')
           files = [p for p in files if p]
+          challenge = set()
+          for config in subprocess.run(['git', 'ls-files', '-z', 'IGBlueprintAudit/*/comparator.json'], capture_output=True,
+                                       text=True, check=True).stdout.split('\0'):
+              if config:
+                  with open(config, encoding='utf-8') as f:
+                      names = json.load(f)['theorem_names']
+                  challenge |= {(os.path.dirname(config) + '/Challenge.lean', n.split('.')[-1]) for n in names}
           found = set()
           for path in files:
               with open(path, encoding='utf-8') as f:
                   text = strip_comments(f.read())
+              if re.search(r'^\s*(?:(?:public|meta|private)\s+)*import\s+(?:all\s+)?IGBlueprintAudit\.\S*Challenge\b', text, re.M):
+                  errors.append(f'{path}: imports a Challenge file')
               decl = None
               for number, line in enumerate(text.split('\n'), 1):
                   d = DECL.match(line)
@@ -77,7 +87,9 @@ jobs:
                       decl = d.group(1).split('.')[-1]
                   for m in BAD.finditer(line):
                       word = m.group(1) or '+native'
-                      if word == 'sorry' and (path, decl) in listed:
+                      if word == 'sorry' and (path, decl) in challenge:
+                          pass
+                      elif word == 'sorry' and (path, decl) in listed:
                           found.add((path, decl))
                       else:
                           errors.append(f'{path}:{number}: {word} (in {decl})')

@@ -429,7 +429,12 @@ they need: `lake build IGBlueprint.S76QuantumWeld IGBlueprint.S76LimitRoot`.
 
 **Checks so far.** The proofs were compiled on the machines of the two groups. The badge at the top belongs
 to a check of the source text on GitHub's machines: every Lean file is read, and the check fails if one contains an
-axiom or a `sorry`. It compiles nothing. A build of the library from source on GitHub's
+axiom or a `sorry`. The one exception is the statements which the comparator is to compare:
+each pair in [`IGBlueprintAudit/`](IGBlueprintAudit/) states them with `sorry` in its `Challenge.lean`, and proves them
+from the library in its `Solution.lean`. One folder, `Wrong/`, is a deliberately false copy of the statement of `Trial/`,
+which the comparator must reject; it has no proof. Nothing imports a `Challenge.lean`, and `lake build` does not compile
+`IGBlueprintAudit/`.
+The check compiles nothing. A build of the library from source on GitHub's
 machines, in several jobs one after another because one job may run six hours only, is under way; it gets its badge when it
 has passed. No comparator run has been made for this repository yet.
 
