@@ -18,8 +18,9 @@ of a random path.
 
 The path is stored from `0`; the path from `z` is `η + z`. No crossing is part of `ordinaryTo`.
 
-Theorem 1.6 is covered **in part**: the whole plane only. In a proper domain the sentence "given the
-path the field is a free field" is false for one Gaussian (`n26_5`) and it is not stated here.
+This file states Theorem 1.6 **in part**: the whole plane only. For a proper domain see `counter_domain`:
+there the law of the field given the path is stated as a mixture and not as one Gaussian law. For `κ′ = 6`,
+`α = -2χ`, `β = 0` in the disk a pairing of the field is not normal given the path (`n26_5`).
 -/
 
 set_option autoImplicit false
@@ -468,8 +469,7 @@ private theorem counter_good {K α β : ℝ} (hK : 4 < K) (ha : α < chi K) :
   rw [h3]
   linarith
 
-/-- Theorem 1.6, **in part**: the whole plane only, the proper domain is not stated. There the
-sentence "given the path the field is a free field" is false for one Gaussian (`n26_5`). Uniqueness
+/-- Theorem 1.6, **in part**: the whole plane only; for a proper domain see `counter_domain`. Uniqueness
 is narrowed as in `flowLine_plane`. For `β ≠ 0` the law clause says more than print. -/
 theorem counter_plane (K α β : ℝ) (hK : 4 < K) (ha : α < chi K) (z : ℂ) :
     let p := Seed.counter K α β
