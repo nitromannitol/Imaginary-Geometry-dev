@@ -14,7 +14,8 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N28_2Fin IGBlueprint.Lib.N28_4F
 
 namespace IGBlueprint.PrintedIV
 
-/-- The path in the plane runs forwards along its past almost never: the premise, for every seed. -/
+/-- The path in the plane runs forwards along its past almost never, for every seed. Proved in
+`Lib/PrintedP4OffNoRetraceHolds`. -/
 def NoForwardArcs : Prop :=
   ∀ (p : Seed) (hk : flowing p.q) (hG : PlaneGraph (sd p.q)) (F : WPField (sd p.q).r → PlaneRay) (φ : ℝ) (w : ℂ),
     p.good → PlaneVersion (sd p.q) F →

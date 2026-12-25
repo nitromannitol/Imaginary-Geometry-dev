@@ -18,8 +18,8 @@ namespace IGBlueprint.PrintedIV
 
 open IGBlueprint
 
-/-- **Named input, a property of the drive**: along the scales `2 ^ (-n)`, `n` times the area of
-the neighbourhood of an initial piece of the line tends to zero. -/
+/-- **A property of the drive**, proved in `Lib/PrintedP4AreaRateEnd` for `α > -χ`: along the scales
+`2 ^ (-n)`, `n` times the area of the neighbourhood of an initial piece of the line tends to zero. -/
 def AreaRate (κ α β x θ : ℝ) (z : ℂ) (b : Steps) : Prop :=
   ∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (h : Ω → HField)
     (η : Ω → ℝ≥0 → ℂ) (ζ : Ω → ℝ≥0∞) (W : ℝ≥0 → Ω → ℝ)
