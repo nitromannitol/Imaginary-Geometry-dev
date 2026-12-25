@@ -133,11 +133,11 @@ The points below have no complete proof here.
   not only in one, near each of its stretches off the real line it is a line of a field without the singularity, from
   which the covering by lines started inside follows; and that a line started inside, away from the singularity, ends
   at the singularity, at a point of the real line or at infinity, from which it follows, in one coupling, how the line
-  from the boundary goes on after it has cut the singularity off from infinity. The planned proofs of the second one
-  and of the number of crossings use two facts about the line started at the singularity which the library does not
-  prove yet: for the second one, that away from the singularity its winding around it stays bounded; for the number of
-  crossings, that it has a limit other than the singularity, possibly infinity. Other steps of both proofs are open
-  too.
+  from the boundary goes on after it has cut the singularity off from infinity. The second one follows from one fact
+  about the line started at the singularity, that away from the singularity its winding around it stays bounded
+  ([`R4AOff.offLineEnds_of`](IGBlueprint/Lib/PrintedR4AOffLines.lean)); the library does not prove this fact yet. The
+  planned proof of the number of crossings uses that the line started at the singularity has a limit other than the
+  singularity, possibly infinity, which is not proved yet either; other steps of that proof are open too.
 - **1.10, κ = 2.** The domains and boundary values which are not in the list below.
 - **4.1, 4.6.** That the two sides are flow lines after the first hit of the boundary.
 - **Domains.** Nothing is stated for starts on the boundary of a domain which is not simply connected. For starts on the
