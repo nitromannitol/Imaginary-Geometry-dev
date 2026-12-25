@@ -1,4 +1,5 @@
 import IGBlueprint.S76WeldingData
+import MoTWeld.Nodes76
 import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 import Mathlib.Probability.Distributions.Poisson.Basic
 
@@ -22,7 +23,7 @@ theorem n76_3 (γ W : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
         (∀ n k, (D x n).1 < (D x k).1 →
           ∀ s y z, y ∈ (D x n).2.interval s → z ∈ (D x k).2.interval s →
             (D x n).2.bank s y < (D x k).2.bank s z) := by
-  sorry
+  exact MoT.Weld.n76_3 γ W hγ hW P hP
 
 theorem n76_4 (γ W T ℓ : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
     (hT : T ∈ Icc 1 2) (hℓ : ℓ ∈ Icc 1 2)
