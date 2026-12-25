@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.PrintedP1Exhaust
 import IGBlueprint.Lib.PrintedP1BesideDefs
+import IGBlueprint.Lib.PrintedP1StopLifts
 import IGBlueprint.Lib.PrintedP1MeanField
 import IGBlueprint.Lib.PrintedP1Comap
 import IGBlueprint.Lib.PrintedP1SameGeom
@@ -202,8 +203,46 @@ theorem greenGiven_congr {Ω : Type} {G : MeasurableSpace Ω} {mΩ : MeasurableS
 
 /-! ## The theorem -/
 
-theorem printed_upTo : PrintedUpToStmt := by
-  intro p hp hq U m hU W hW J hJ σ hσ
+/-- At every window the stop and lift of `F` is a lift of the path at its exit from that window:
+for each `i` there is a turn number `N` which is a lift in the sense of `LiftAt` at that exit and
+for which `(F x i).2` is the lifted path. -/
+def ExitLifts (p : Seed) (m : ℂ → ℝ) (W : ℕ → Window) (J : Measure (MaxPair U))
+    (F : MaxPair U → ℕ → ℝ × PlaneRay) : Prop :=
+  ∀ i, ∃ N : ExitPair U → ℤ,
+    LiftAt p m (J.map fun x => (x.1 i, x.2)) (fun e => e.exitTime (W i)) N ∧
+    ∀ᵐ x ∂J, (F x i).2 = liftRay ((x.1 i).noLift ((x.1 i).exitTime (W i))) (N (x.1 i, x.2))
+
+lemma absolute_liftRay_noLift (e : PlaneRay) (t : ℝ) (n : ℤ) :
+    (liftRay (e.noLift t) n).absolute t = liftRay (e.noLift t) n := by
+  have h : ∀ s, min t (min t s) = min t s := fun s => min_eq_right (min_le_left _ _)
+  have h1 : ∀ s, min (min t s) t = min s t := fun s => by
+    rw [min_eq_left (min_le_left t s), min_comm]
+  show (⟨_, _, _⟩ : PlaneRay) = ⟨_, _, _⟩
+  congr 1
+  · funext s
+    show fracTurn (e.U t) + (e.U (min (min t s) t) - e.U t) + (n : ℝ) * fullTurn
+      = fracTurn (e.U t) + (e.U (min s t) - e.U t) + (n : ℝ) * fullTurn
+    rw [h1]
+  · funext s
+    show e.X (min t (min t s)) = e.X (min t s)
+    rw [h]
+  · funext s
+    show e.η (min t (min t s)) = e.η (min t s)
+    rw [h]
+
+lemma exitLifts_of_end {p : Seed} {m : ℂ → ℝ} {W : ℕ → Window} {J : Measure (MaxPair U)}
+    {σ : Ray → WithTop ℝ} {F : MaxPair U → ℕ → ℝ × PlaneRay} (h : ExitLiftsEnd p m W J σ F)
+    (hσ : σ = fun _ => ⊤) : ExitLifts p m W J F := fun i =>
+  let ⟨N, h1, h2⟩ := h i
+  ⟨N, h1, h2.mono fun x hx => hx fun _ => le_top.trans_eq (congrFun hσ x.1).symm⟩
+
+/-- The field given the path up to any stopping time, with the fact that on the event that the
+stopping time is past every exit time the lifts are the lifts at the exits of the windows. -/
+theorem printed_upTo_lifted_end (p : Seed) (hp : p.good) (_hq : flowing p.q) (U : Window)
+    (m : ℂ → ℝ) (hU : properData U m) (W : ℕ → Window) (hW : Exhausts U W) (J : Measure (MaxPair U))
+    (hJ : PrintedMaximal p m W J) (σ : Ray → WithTop ℝ) (hσ : UpToBoundary W J σ) :
+    ∃ (F : MaxPair U → ℕ → ℝ × PlaneRay) (Mi : ℕ → MaxPair U → Fld U) (M : MaxPair U → Fld U),
+      LawUpTo p m W J σ F Mi M ∧ ExitLiftsEnd p m W J σ F := by
   haveI := hJ.1
   have hadm := maximal_adm hJ
   choose τ hτrec hτeq using hσ
@@ -604,8 +643,19 @@ theorem printed_upTo : PrintedUpToStmt := by
       ae_all_iff.2 fun i => hmean i φ, hMe] with x h1 h2 h3
     rw [h3]
     exact h1.congr h2
-  refine ⟨F, Mi, M, hF.aemeasurable, ?_, hlim, (hMm.mono hsupm le_rfl).aemeasurable,
-    fun B hB => ?_, fun φ => ?_⟩
+  refine ⟨F, Mi, M, ⟨hF.aemeasurable, ?_, hlim, (hMm.mono hsupm le_rfl).aemeasurable,
+    fun B hB => ?_, fun φ => ?_⟩, fun i => ⟨NT i, hNT i, ?lifts⟩⟩
+  case lifts =>
+    filter_upwards [ae_all_iff.2 hFae, hτx, ae_of_ae_map (hpr i).aemeasurable (hsame i)]
+      with x hf ht hs hσT
+    have e1 : F x i = Fi0 i (pr i x) := hf i
+    have hτ : τ i (x.1 i) = (x.1 i).exitTime (W i) := by
+      have h := ht i
+      rw [min_eq_right (hσT i)] at h
+      exact_mod_cast h
+    have hs' : (Fi0 i (pr i x)).2 = (E i (pr i x)).absolute (τ i (x.1 i)) := hs
+    rw [e1, hs', hτ]
+    exact absolute_liftRay_noLift _ _ _
   · have hgr' : ∀ᵐ x ∂J, ∀ i, (Fi0 i (pr i x)).2.grounded p m (τ i (x.1 i)) (Mi i x) :=
       ae_all_iff.2 fun i => ae_of_ae_map (hpr i).aemeasurable (hgr i)
     filter_upwards [ae_all_iff.2 hFae, hτx, hab, hgr'] with x hf ht hb hg i
@@ -678,5 +728,20 @@ theorem printed_upTo : PrintedUpToStmt := by
     unfold charGaussian
     fun_prop
   exact tendsto_nhds_unique (h1.congr h2) ((hc.tendsto _).comp (h3.prodMk_nhds h4))
+
+/-- The field given the path up to any stopping time, with the fact that at the end time the lifts
+are the lifts at the exits of the windows. -/
+theorem printed_upTo_lifted (p : Seed) (hp : p.good) (hq : flowing p.q) (U : Window) (m : ℂ → ℝ)
+    (hU : properData U m) (W : ℕ → Window) (hW : Exhausts U W) (J : Measure (MaxPair U))
+    (hJ : PrintedMaximal p m W J) (σ : Ray → WithTop ℝ) (hσ : UpToBoundary W J σ) :
+    ∃ (F : MaxPair U → ℕ → ℝ × PlaneRay) (Mi : ℕ → MaxPair U → Fld U) (M : MaxPair U → Fld U),
+      LawUpTo p m W J σ F Mi M ∧ (σ = (fun _ => ⊤) → ExitLifts p m W J F) :=
+  let ⟨F, Mi, M, h1, h2⟩ := printed_upTo_lifted_end p hp hq U m hU W hW J hJ σ hσ
+  ⟨F, Mi, M, h1, exitLifts_of_end h2⟩
+
+theorem printed_upTo : PrintedUpToStmt := by
+  intro p hp hq U m hU W hW J hJ σ hσ
+  obtain ⟨F, Mi, M, h, -⟩ := printed_upTo_lifted p hp hq U m hU W hW J hJ σ hσ
+  exact ⟨F, Mi, M, h⟩
 
 end IGBlueprint.PrintedIV.UpTo
