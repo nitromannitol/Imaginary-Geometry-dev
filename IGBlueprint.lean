@@ -888,3 +888,4 @@ import IGBlueprint.Lib.PrintedP4HelperPairs
 import IGBlueprint.Lib.PrintedP4LineContact
 import IGBlueprint.Lib.PrintedP4LineGoesOn
 import IGBlueprint.Lib.PrintedP4RayContact
+import IGBlueprint.Lib.PrintedP4LineAssembly
