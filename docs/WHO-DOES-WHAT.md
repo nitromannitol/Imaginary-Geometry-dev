@@ -32,7 +32,7 @@ Statements of group A that it handed over on 23 December (issue 1, the four list
 | 78.1, 77.0, 77.1, 81.1, 81.2, 74.0, 74.2, 74.3, 76.6, 76.7, 76.8 | proved on `main` since 24 December, with the standard axioms (`Lib/N78_MzkUnc`) |
 | 11.4 (A), 12.2, 13.5 | proved on `main` since 24 December, by both groups, with the standard axioms (`Lib/N11_4Nodes`) |
 | 69.2, 69.3, 69.4, 70.1 | proved on `main` since 24 December, with the standard axioms (`Lib/N69Top`) |
-| 76.3, 76.2 | in work since 24 December; the proofs are to be in `mating-of-trees-lean`, next to `MoT/`. 76.4 and 76.5 are group A's |
+| 76.3, 76.2 | proved on `main` since 25 December, with the standard axioms (`companion/`) |
 
 Stopped by group L because group A had them: 25.6, 33.2, 62.4. All three are proved on `main`.
 
@@ -58,7 +58,7 @@ have the files if it wants them.
 | 77.4 | proved on `main` since 23 December, with the standard axioms |
 | 78.2 | proved on `main` since 23 December, with the standard axioms |
 | 80.1 | proved on `main` since 23 December, with the standard axioms (`Lib/N80_1ZEnd`) |
-| 76.4, 76.5 | 76.4 is proved, from 76.3. The statement of 76.5 is repaired, see [`statements-to-repair.md`](statements-to-repair.md); its proof is open |
+| 76.4, 76.5 | proved on `main` since 25 December, with the standard axioms. The statement of 76.5 was repaired first, see the changes below |
 | 77.5 | proved on `main`, with the standard axioms |
 | 29.10 | group L since 23 December |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |

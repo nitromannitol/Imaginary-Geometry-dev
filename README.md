@@ -18,9 +18,9 @@ the last three in the proof assistant Lean 4:
   From this follow the reversibility of whole-plane SLE and the local finiteness of the conformal loop ensembles.
 
 **Where it stands.** This is work in progress, finished in public. The proofs follow a written proof of the three papers,
-divided into 367 pieces. **366 of the 367 are proved. One is open: 76.5.** Two of them, 76.2 and 76.3, are proved by
+divided into 367 pieces. **All 367 are proved.** Two of them, 76.2 and 76.3, are proved by
 theorems on the mating of trees which the leobon12 group wrote; they are in [`companion/`](companion/README.md), published
-here with its permission. None of the theorems in the tables below rests on 76.5.
+here with its permission.
 The pieces are steps of a proof; how many printed theorems are done is a different question, and this is the answer to it:
 
 All numbered theorems of Parts II and III are proved. Of Part IV, Theorems 1.2, 1.11 to 1.20, 4.12
@@ -118,21 +118,22 @@ other points have no complete proof here.
 - **Domains.** Nothing is stated for starts on the boundary of a domain which is not simply connected, or for boundary
   data which are not piecewise constant there.
 
-### One open node
+### Nodes 76.2 to 76.5
 
-The work is divided into 367 statements, called *nodes* (see [*The 367 nodes*](#the-367-nodes)). One of them, 76.5, has
-no proof yet. The three before it, 76.2 to 76.4, use the mating of trees:
+The work is divided into 367 statements, called *nodes* (see [*The 367 nodes*](#the-367-nodes)). All have proofs. The
+last four to be proved use the mating of trees:
 
 | Node | Title | Where | State |
 |---|---|---|---|
 | 76.2 | Equal lengths at repeated visits | [`n76_2`](IGBlueprint/S76QuantumWeld.lean) | proved, by the theorem in `companion/` |
 | 76.3 | Cutting a thin cone | [`n76_3`](IGBlueprint/S76Welding.lean) | proved, by the theorem in `companion/` |
 | 76.4 | Welding a diagonal bridge | [`n76_4`](IGBlueprint/S76WeldingRoot.lean) | proved, from 76.3 |
-| 76.5 | Conditioning on a small bead | [`S76Limit`](IGBlueprint/S76Limit.lean) | **open**, in work |
+| 76.5 | Conditioning on a small bead | [`n76_5`](IGBlueprint/S76LimitRoot.lean) | proved, from 76.3 and 76.4 |
 
 The theorems behind 76.2 and 76.3 are those of the leobon12 group in [`companion/`](companion/README.md), published here
-with its permission. Node 76.5 still has the body `by sorry`. The goal is all 367 nodes. No theorem in the tables above
-rests on 76.5: it belongs to a second proof of Theorem 1.20, and it is not a numbered theorem of the papers.
+with its permission. Node 76.5 belongs to a second proof of Theorem 1.20, and it is not a numbered theorem of the
+papers. Its Lean statement was changed once: it asked for an analytic function with compact support where a smooth one
+is meant ([`docs/WHO-DOES-WHAT.md`](docs/WHO-DOES-WHAT.md)).
 
 Of the nodes proved, 69.2, 69.3, 69.4 and 70.1 are statements on an event (`lowerFirstGenuine`). That it has positive
 probability is not proved here yet.
@@ -261,23 +262,23 @@ probability is not proved here yet.
 The proofs follow a written proof of the three papers, divided into 367 statements, numbered like `71.1`: node 71.1 is
 the declaration `IGBlueprint.n71_1`. **The nodes are not theorems of the papers.** Most of them are lemmas and
 intermediate steps; one node can carry several printed theorems (71.1 is used for 1.13, 1.16, 1.19 and 4.12), and one
-printed theorem can need several nodes. So "366 of 367" counts steps of this proof, and says nothing about how many
+printed theorem can need several nodes. So "367 of 367" counts steps of this proof, and says nothing about how many
 printed theorems are done; that is what the tables above are for. Several theorems of Part IV are stated as printed only
 in the files `IGBlueprint/Lib/Printed*.lean`, which are joined from the nodes and are not counted in the 367.
 
 A node is **proved strictly** when `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`. An open
-node has the body `by sorry`.
+node has the body `by sorry`; there is none now.
 
 <!-- counts:start -->
 | State | Nodes |
 |---|---|
-| Proved, strictly | 366 |
+| Proved, strictly | 367 |
 | Proved modulo the named theorems | 0 |
-| Without a proof | 1 |
+| Without a proof | 0 |
 | Total | 367 |
 <!-- counts:end -->
 
-The table counts the nodes of this library; the proofs of 76.2 and 76.3 use the files in `companion/`.
+The table counts the nodes of this library; the proofs of 76.2 to 76.5 use the files in `companion/`.
 
 [`docs/nodes.tsv`](docs/nodes.tsv) lists for every node its declaration, title, file and its state in this repository
 (`strict` or `open`).
@@ -289,8 +290,8 @@ their first form and why.
 - The Lean kernel and the three standard axioms `propext`, `Classical.choice`, `Quot.sound`. There is no other axiom.
 - Mathlib, and the library named under [*Building*](#building), which contains the Lean form of *Imaginary Geometry* I and
   of Sheffield's quantum zipper. Their definitions, and those of this repository, are part of what a reader has to check.
-- No theorem of the tables rests on an open node, or on a theorem from the literature without a Lean proof. The exception
-  is what is marked **reduced to**: there the open statement is a visible hypothesis of the Lean theorem, so
+- No theorem of the tables rests on a theorem from the literature without a Lean proof. The exception is what is marked
+  **reduced to**: there the open statement is a visible hypothesis of the Lean theorem, so
   `#print axioms` does not show it.
 
 Five theorems of other authors were at first quoted without a proof. Four are proved here in the quoted form:
@@ -320,12 +321,12 @@ lake build
 machine. The build is large and takes a long time.
 
 `lake build` also compiles the folder [`companion/`](companion/README.md), as the libraries `MoT` and `MoTWeld` of
-`lakefile.lean`. Nodes 76.2 to 76.4 need it, and there is no further step. To compile only these three nodes and what
-they need: `lake build IGBlueprint.S76QuantumWeld IGBlueprint.S76WeldingRoot`.
+`lakefile.lean`. Nodes 76.2 to 76.5 need it, and there is no further step. To compile only these four nodes and what
+they need: `lake build IGBlueprint.S76QuantumWeld IGBlueprint.S76LimitRoot`.
 
 **Checks so far.** The proofs were compiled on the machines of the two groups. The badge at the top belongs
 to a check of the source text on GitHub's machines: every Lean file is read, and the check fails if one contains an
-axiom, or a `sorry` outside node 76.5. It compiles nothing. A build of the library from source on GitHub's
+axiom or a `sorry`. It compiles nothing. A build of the library from source on GitHub's
 machines, in several jobs one after another because one job may run six hours only, is under way; it gets its badge when it
 has passed. No comparator run has been made for this repository yet.
 
