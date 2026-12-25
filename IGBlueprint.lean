@@ -551,3 +551,4 @@ import IGBlueprint.Lib.PrintedP5TruncWeights
 import IGBlueprint.Lib.PrintedP5WholeSeen
 import IGBlueprint.Lib.S6bCut
 import IGBlueprint.Lib.PrintedP5Law
+import IGBlueprint.Lib.PrintedP5LawWords
