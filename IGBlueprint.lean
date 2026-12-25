@@ -936,3 +936,17 @@ import IGBlueprint.Lib.PrintedP16U1MarkOf
 import IGBlueprint.Lib.PrintedP16U1Reduce
 import IGBlueprint.Lib.PrintedP16U1Unique
 import IGBlueprint.Lib.PrintedP16U1ZeroWeight
+import IGBlueprint.Lib.IGBLiftSegments
+import IGBlueprint.Lib.NoCrossDefs
+import IGBlueprint.Lib.NoCrossGrid
+import IGBlueprint.Lib.NoCrossLocalGrid
+import IGBlueprint.Lib.NoCrossLocalForm
+import IGBlueprint.Lib.NoCrossLocal
+import IGBlueprint.Lib.NoCrossPatch
+import IGBlueprint.Lib.NoCrossRow
+import IGBlueprint.Lib.NoCrossThree
+import IGBlueprint.Lib.NoCrossSelf
+import IGBlueprint.Lib.NoCrossEvent
+import IGBlueprint.Lib.NoCrossEnd
+import IGBlueprint.Lib.NoCrossTrans
+import IGBlueprint.Lib.NoCrossRoot

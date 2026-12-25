@@ -108,7 +108,10 @@ The points below have no complete proof here.
   - Two lines of the field with a singularity, both started away from it: the rule is proved at every single contact
     ([`PrintedIV.conic_off_rule_every`](IGBlueprint/Lib/PrintedP8bRule.lean)). Open is what follows later: that lines which have
     met with a height difference in (0, πχ] do not cross afterwards (`OffContactStays` and `OffContactStaysNonneg` in
-    [`PrintedP8bStay`](IGBlueprint/Lib/PrintedP8bStay.lean)).
+    [`PrintedP8bStay`](IGBlueprint/Lib/PrintedP8bStay.lean)). The topological step is proved for two whole paths around
+    the origin which go to infinity ([`NoCross.noCrossLifts`](IGBlueprint/Lib/NoCrossRoot.lean)). That the lines of the
+    field have the properties which it asks for, among them the rule at every meeting of a line with its own turns, is not
+    joined to it here.
   - Two lines started at the same interior point.
   - A line of the field with a singularity in the domain, started on the boundary.
 - **1.8.** Two lines from different points of ℝ where the angle of the right one exceeds the angle of the left one by π
