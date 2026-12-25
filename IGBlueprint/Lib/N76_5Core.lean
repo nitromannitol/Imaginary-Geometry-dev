@@ -41,14 +41,14 @@ theorem ae_good {γ W : ℝ} (hγ : γ ∈ Ioo (0:ℝ) 2) (hW : W ∈ Ioo 0 (γ^
     have h1 : P univ = (P.map Prod.fst) univ := by
       rw [Measure.map_apply measurable_fst MeasurableSet.univ, preimage_univ]
     rw [h1, hmap]
-    haveI : IsProbabilityMeasure B := hB.isProbabilityMeasure
-    haveI : IsProbabilityMeasure X := hX.isProbabilityMeasure
+    haveI : IsProbabilityMeasure B := hB.isGaussianProcess.isProbabilityMeasure
+    haveI : IsProbabilityMeasure X := hX.1
     by_cases hm : AEMeasurable (fun b : C(ℝ≥0, ℝ) × C(ℝ≥0, ℝ) =>
         coneAxis b.1 b.2 (W/(2*γ))) (B.prod X)
     · rw [Measure.map_apply_of_aemeasurable hm MeasurableSet.univ]
       exact measure_lt_top _ _
-    · rw [Measure.map_of_not_aemeasurable hm]
-      simp
+    · rw [Measure.map_of_not_aemeasurable_of_ne_zero hm (IsProbabilityMeasure.ne_zero _)]
+      exact measure_lt_top _ _
   have hA : ∀ {p : Curve → Prop}, (∀ᵐ A ∂zipperOrientedLaw γ W, p A) →
       ∀ᵐ x ∂(zipperOrientedLaw γ W).prod P, p x.1 := fun h =>
     Measure.quasiMeasurePreserving_fst.ae h
