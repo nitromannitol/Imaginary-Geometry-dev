@@ -18,10 +18,10 @@ given all of them, that is given the whole line before the hit,
   line, plus a mean `-N`;
 * on `A` this mean is a harmonic function `g`;
 * on a bounded component which the line has cut off before the hit, and which lies in the domain,
-  `g` is the mean of the plane, whose values on the two sides of the line are in `SidesAt`.
+  `g` is the mean which the seed gives in the whole plane for the same stopped line.
 
-What is not said: that the line has a limit at the hit; and the values which `g` has at the line and
-at the boundary of the domain on the other components of `A`.
+What is not said: that the line has a limit at the hit; the values which `g` has at the line, on
+any component; and its values at the boundary of the domain.
 -/
 
 set_option autoImplicit false
