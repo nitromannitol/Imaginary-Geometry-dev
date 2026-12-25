@@ -24,8 +24,3 @@ lean_lib MoT where
 lean_lib MoTWeld where
   srcDir := "companion"
   globs := #[.submodules `MoTWeld]
-
-/-- Files which join the companion's theorems to the statements of this library. -/
-@[default_target]
-lean_lib IGWeld where
-  globs := #[.submodules `IGWeld]

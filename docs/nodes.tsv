@@ -341,7 +341,7 @@ node	declaration	title	file	state	external_theorems
 76.1	IGBlueprint.n76_1	Local quantum area and boundary length	IGBlueprint/S76Quantum.lean	strict	
 76.2	IGBlueprint.n76_2	Equal lengths at repeated visits	IGBlueprint/S76QuantumWeld.lean	strict	
 76.3	IGBlueprint.n76_3	Cutting a thin cone	IGBlueprint/S76Welding.lean	strict	
-76.4	IGBlueprint.n76_4	Welding a diagonal bridge	IGBlueprint/S76Welding.lean	open	
+76.4	IGBlueprint.n76_4	Welding a diagonal bridge	IGBlueprint/S76WeldingRoot.lean	strict	
 76.5	IGBlueprint.n76_5	Conditioning on a small bead	IGBlueprint/S76Limit.lean	open	
 76.6	IGBlueprint.n76_6	Corrected whole-plane reversal	IGBlueprint/S76Limit.lean	strict	
 76.7	IGBlueprint.n76_7	Corrected winding number	IGBlueprint/S76Limit.lean	strict	

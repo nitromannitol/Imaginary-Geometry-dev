@@ -253,6 +253,7 @@ import IGBlueprint.S76Limit
 import IGBlueprint.S76Quantum
 import IGBlueprint.S76QuantumWeld
 import IGBlueprint.S76Welding
+import IGBlueprint.S76WeldingRoot
 import IGBlueprint.S77Ordered
 import IGBlueprint.S77Support
 import IGBlueprint.S78Annulus
