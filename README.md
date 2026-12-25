@@ -18,13 +18,16 @@ the last three in the proof assistant Lean 4:
   From this follow the reversibility of whole-plane SLE and the local finiteness of the conformal loop ensembles.
 
 **Where it stands.** This is work in progress, finished in public. The proofs follow a written proof of the three papers,
-divided into 367 pieces. **All 367 are proved.** Two of them, 76.2 and 76.3, are proved by
+divided into 367 pieces. **367 of the 367 are proved.** Two of them, 76.2 and 76.3, are proved by
 theorems on the mating of trees which the leobon12 group wrote; they are in [`companion/`](companion/README.md), published
 here with its permission.
-The pieces are steps of a proof; how many printed theorems are done is a different question, and this is the answer to it:
+This counts steps of the written proof, not printed theorems. How many printed theorems are done is a different
+question, and this is the answer to it:
 
 All numbered theorems of Parts II and III are proved. Of Part IV, Theorems 1.2, 1.11 to 1.20, 4.12
-and 5.1 are proved. Theorems 1.1, 1.4, 1.6 to 1.10, 4.1 and 4.6 are proved in part; each row below says which part, and
+and 5.1 are proved. Theorems 1.1, 1.4, 1.6 to 1.10, 4.1 and 4.6 are still proved only in part, 1.6 to 1.8 in their
+corrected form ([*Where the print seems to need a correction*](#where-the-print-seems-to-need-a-correction)); each row
+below says which part, and
 [*What is not proved*](#what-is-not-proved) says what is missing. Where a Lean statement is not word for word the printed
 one, the row says "stated in this form", and
 [*Where the Lean form differs from the print*](#where-the-lean-form-differs-from-the-print) gives the difference.

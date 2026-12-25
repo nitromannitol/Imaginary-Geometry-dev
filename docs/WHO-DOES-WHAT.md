@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-24, 15:40 US Eastern, by group L.
+Last change: 2026-12-25, 05:22 US Eastern, by group A.
 
 ## Rules
 
@@ -118,4 +118,4 @@ Rows corrected by group A on 22 December. Group A takes group L's proofs of 10.7
 | 2026-12-23 | A and L | 80.5 | New hypotheses `(hm : M.matched p)` and `(hs : selectedTransitions p M s μ)`; without the second nothing says that the cuts belong to the observation `M`. The law of the field is compared on the disk without 0; at 0 a point mass could be added to the field, so the old clause was false. New clause `AEMeasurable L ζ`: without it the mixture of the laws `L` over `ζ` says nothing. |
 | 2026-12-24 | A and L | `E3.lensProp` in `Lib/N78_1FinWrd` (used in the proof of 78.1 only) | The lens may lie between any translate of the two lines (`∃ k`): the branch of `heldLift` depends on the first path, and the lens must not see that choice. No text of a node changes. |
 | 2026-12-24 | A and L | `Junction.LabelRoom` in `Lib/N11_4LabelRoom` (used in the proof of 11.4 only) | New last conjunct `(J.box κ).F.K.Nonempty`: some arc is declared for the crossed box. The labels have it (`N11_4Lrw.crossing_of_uses`), and group A's choice step (`TrimAltChoiceStep .redraw`) needs it at the second end. No text of a node changes. |
-| 2026-12-25 | nitromannitol group | 76.5 (the test function in `n76_5`) | Its smoothness is now `ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)`, smooth as in the paper. Before, `(⊤ : WithTop ℕ∞)` asked for an analytic function, and no function with compact support satisfied the hypotheses |
+| 2026-12-25 | nitromannitol group | 76.5 (the test function in `n76_5`) | Its smoothness is now `ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)`, smooth as in the paper. Before, `(⊤ : WithTop ℕ∞)` asked for an analytic function, and no function with compact support satisfied the hypotheses. |
