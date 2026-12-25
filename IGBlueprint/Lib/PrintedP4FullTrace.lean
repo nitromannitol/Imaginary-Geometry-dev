@@ -56,7 +56,7 @@ theorem measurable_greenCov_cloud {G ι : Type} [MeasurableSpace G] [Countable �
     (measurableSet_le measurable_const ((continuous_infDist_pt K).measurable.comp (hp i)))
 
 /-- The closed trace of a boundary line up to a time is read from its record. -/
-private theorem closure_linePast (η : ℝ≥0 → ℂ) (ζ t : ℝ≥0∞) (ht : t ≤ ζ)
+theorem closure_linePast_trace (η : ℝ≥0 → ℂ) (ζ t : ℝ≥0∞) (ht : t ≤ ζ)
     (hc : ContinuousOn η {s : ℝ≥0 | (s : ℝ≥0∞) ≤ ζ}) :
     closure (η '' {s : ℝ≥0 | (s : ℝ≥0∞) ≤ t}) =
       closure (range fun q : ℚ≥0 => η (min (min ((q : ℝ≥0) : ℝ≥0∞) t) ζ).toNNReal) := by
@@ -203,7 +203,7 @@ theorem halfPlane_mixture {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsP
             Sum.elim_inr, mem_range, Sum.inl.injEq, exists_eq, true_and, mem_image,
             reduceCtorEq, and_false, exists_false, false_and, or_false]
         rw [eS, es]
-        exact (closure_linePast (η i ω) (ζ i ω) (σ j ω) (hs j i hj) (hco i)).symm
+        exact (closure_linePast_trace (η i ω) (ζ i ω) (σ j ω) (hs j i hj) (hco i)).symm
       · set b : ℝ × (ℚ → ℂ) := if w j then (0, rayWhole (z i) (γ i) k (θ i) ω)
           else (ρ j ω, rayPast (z i) (γ i) k (θ i) (ρ j ω) ω) with hb
         have er : record ω j = .inr b := by

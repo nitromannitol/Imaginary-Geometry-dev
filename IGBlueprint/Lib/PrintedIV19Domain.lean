@@ -8,15 +8,15 @@ import IGBlueprint.Lib.PrintedP4Domain
 pulled back field, and starting points, times and crossings are read in the chart.
 
 **Excluded case.** Two different starts on the boundary with
-(angle at the right start) - (angle at the left start) ≥ π (`NarrowPair` fails). Above `π` "at most one
+(angle at the right start) - (angle at the left start) ≥ π (`NarrowGap` fails). Above `π` "at most one
 crossing" looks false; at `π` itself no claim is made either. No condition for the other pairs of starts.
 
 Where this says less than the print besides:
 * a crossing is counted only when one line passes from one side of the other to the other side at a single
   time: a passage through a shared stretch is not counted;
 * the field with a conical singularity is not treated here. `theorem_1_9_cone` covers a first start at the
-  singularity inside the domain and a second start inside it; no statement covers the second start on the
-  boundary of the domain, or the singularity on the boundary;
+  singularity inside the domain and a second start inside it; for a general domain no statement covers the
+  second start on the boundary, or the singularity on the boundary;
 * boundary data is piecewise constant in the chart, the lines aim at the point which goes with infinity, and
   that point is not a start;
 * crossings are those of the lines in the chart; that their images under the chart cross the same number of
@@ -26,8 +26,8 @@ Where this says less than the print besides:
 For two starts inside the domain no chart is needed: `theorem_1_9_inside` speaks about the field on the domain
 itself. The lines here are images of lines in the half-plane.
 
-The half-plane clauses with a start on the real line, `MixedCrossOnce` and `BoundaryCrossOnceNarrow`, are
-hypotheses.
+`CoverShared`, from which the half-plane clause with one start on the real line follows, is a hypothesis.
+The clause with both starts on the real line is proved (`boundaryCrossOnce`).
 -/
 
 set_option autoImplicit false
@@ -37,21 +37,11 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 
 namespace IGBlueprint.PrintedIV.Domain
 
-/-- For two starts on the real line: the angle of the line from the right start exceeds the angle of the line
-from the left start by less than `π`. No condition for the other pairs. -/
+/-- `NarrowGap` for two starts on the real line; no condition for the other pairs. -/
 def NarrowPair (s₁ s₂ : Start) (θ₁ θ₂ : ℝ) : Prop :=
   match s₁, s₂ with
-  | .bdry x, .bdry y => (y < x → θ₁ < θ₂ + Real.pi) ∧ (x < y → θ₂ < θ₁ + Real.pi)
+  | .bdry x, .bdry y => NarrowGap x y θ₁ θ₂
   | _, _ => True
-
-/-- Two lines from the real line cross at most once, outside the excluded case. -/
-def BoundaryCrossOnceNarrow (k : ℝ) : Prop :=
-  ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    (x y θ φ : ℝ) (b : Steps), b.valid → NarrowPair (.bdry x) (.bdry y) θ φ →
-  ∀ (h : Ω → HField), InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes →
-  ∀ (X Y : Ω → Curve), BoundaryLine k b x θ P h X → BoundaryLine k b y φ P h Y →
-  ∀ᵐ ω ∂P, ((boundaryPassage k θ (X ω)).crossPairs
-    (boundaryPassage k φ (Y ω))).encard ≤ 1
 
 /-- Theorem 1.9, at most one crossing, in the half-plane: two flow lines of one field, each from a point of
 `H` or of `R`, outside the excluded case. -/
@@ -63,10 +53,9 @@ def CrossingHalfPlane : Prop :=
     IsLine k b P h s₁ θ₁ A → IsLine k b P h s₂ θ₂ B →
     ∀ᵐ ω ∂P, ((A ω).crossPairs (B ω)).encard ≤ 1
 
-/-- The half-plane statement follows from the two clauses with a start on the real line; the case of two
-starts inside is proved. -/
-theorem crossingHalfPlane_of (hmixed : ∀ k, flowing k → MixedCrossOnce k)
-    (hboundary : ∀ k, flowing k → BoundaryCrossOnceNarrow k) : CrossingHalfPlane := by
+/-- The half-plane statement follows from `CoverShared`, which is used only when exactly one start is on the
+real line. -/
+theorem crossingHalfPlane_of (hcov : CoverShared) : CrossingHalfPlane := by
   intro Ω _ P _ k hk b hb h hgff hlaw s₁ s₂ θ₁ θ₂ A B hw hA hB
   cases s₁ with
   | inner z =>
@@ -92,18 +81,18 @@ theorem crossingHalfPlane_of (hmixed : ∀ k, flowing k → MixedCrossOnce k)
       exact hω
     | bdry y =>
       obtain ⟨-, Y, hY, rfl⟩ := hB
-      filter_upwards [hmixed k hk P y θ₁ θ₂ z b hb h hgff hlaw γ hγ Y hY] with ω hω
+      filter_upwards [mixedCrossOnce_of k hk hcov P y θ₁ θ₂ z b hb h hgff hlaw γ hγ Y hY] with ω hω
       exact hω.1
   | bdry x =>
     obtain ⟨-, X, hX, rfl⟩ := hA
     cases s₂ with
     | inner w =>
       obtain ⟨δ, hδ, rfl⟩ := hB
-      filter_upwards [hmixed k hk P x θ₂ θ₁ w b hb h hgff hlaw δ hδ X hX] with ω hω
+      filter_upwards [mixedCrossOnce_of k hk hcov P x θ₂ θ₁ w b hb h hgff hlaw δ hδ X hX] with ω hω
       exact hω.2
     | bdry y =>
       obtain ⟨-, Y, hY, rfl⟩ := hB
-      exact hboundary k hk P x y θ₁ θ₂ b hb hw h hgff X Y hX hY
+      exact boundaryCrossOnce k hk P x y θ₁ θ₂ b hb h hgff hw X Y hX hY
 
 /-- **Theorem 1.9, at most one crossing, in a simply connected domain**, outside the excluded case. It follows
 from the statement in the half-plane, taken as a hypothesis. -/

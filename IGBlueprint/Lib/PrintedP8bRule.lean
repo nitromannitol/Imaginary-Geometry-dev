@@ -6,7 +6,8 @@ import IGBlueprint.Lib.N29_12Fin
 # Off-singularity lines: the interaction rule
 
 Theorem 1.7 (ii) for two flow lines of the conic field started away from the singularity:
-`conic_off_rule_every`, at every meeting, with one integer for all meetings and all turns, and its
+`conic_off_rule_every_any`, at every meeting, with one integer for all meetings and all turns (the two
+starting points may coincide), its form `conic_off_rule_every` for two different points, and its
 corollary `conic_off_rule` at fresh meetings.
 
 Each line is followed, near each time, by an ordinary ray of a plane field which agrees with the
@@ -981,10 +982,9 @@ Clause (iii) of Theorem 1.7 is stated here in its reading at the time of the hit
 meeting whose height difference is positive, the second line stays on one closed side of
 the first near that time and the two run along no common arc near it. Nothing is said here
 about later times. -/
-theorem conic_off_rule_every (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
+theorem conic_off_rule_every_any (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
-    (hu : Complex.exp u ∈ points b.U) (hu' : Complex.exp u' ∈ points b.U)
-    (hne : Complex.exp u ≠ Complex.exp u') :
+    (hu : Complex.exp u ∈ points b.U) (hu' : Complex.exp u' ∈ points b.U) :
     ∀ᵐ h ∂b.law, ∃ j : ℤ, ∀ m : ℤ,
       let F := offGraph b p u v h
       let G := offGraph b p u' v' h
@@ -1192,6 +1192,21 @@ theorem conic_off_rule_every (b : Background) (p : Seed) (u u' : ℂ) (v v' : �
   · have h1 : ¬ cA.sameIn cB vA vB := fun H => hout
       (show (gauge p.q A δ eAn).sameIn (gauge p.q B δ eBn) s t from sameIn_tr TA TB H)
     exact back_rule (rule_tr TA TB (PR.2 h1))
+
+/-- `conic_off_rule_every_any` for two different starting points. -/
+theorem conic_off_rule_every (b : Background) (p : Seed) (u u' : ℂ) (v v' : ℝ)
+    (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
+    (hu : Complex.exp u ∈ points b.U) (hu' : Complex.exp u' ∈ points b.U)
+    (_hne : Complex.exp u ≠ Complex.exp u') :
+    ∀ᵐ h ∂b.law, ∃ j : ℤ, ∀ m : ℤ,
+      let F := offGraph b p u v h
+      let G := offGraph b p u' v' h
+      let A : Passage := { F.passage with offset := -v - m * (p.r - period p.q) + j * period p.q }
+      let B : Passage := { G.passage with offset := -v' }
+      ∀ s t, 0 < s → 0 < t → deck m (F.u s) = G.u t →
+        (A.sameIn B s t → A.matchedIn B p.q s t ∧ A.matchedOut B p.q s t) ∧
+        (¬ A.sameIn B s t → A.rule B p.q s t) :=
+  conic_off_rule_every_any b p u u' v v' hp hk hb h₀ hu hu'
 
 /-- The interaction rule of `conic_off_rule_every` at fresh meetings. Clause (iii) of
 Theorem 1.7 is stated in its reading at the time of the hit: the lines bounce off and do not

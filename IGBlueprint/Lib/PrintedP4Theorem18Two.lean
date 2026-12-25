@@ -19,7 +19,7 @@ The second case is `CommutationHalfPlaneNarrow`: for two or more boundary lines 
 is less than π for every pair. Nothing is claimed for wider gaps.
 
 `PrintedP4OneSided` and `PrintedP4OneSidedMany` are imported for the definitions in the statement
-`OneSidedEndsMany`; the theorems there which are still typed with `sorry` are not used.
+`OneSidedEndsMany`.
 -/
 
 set_option autoImplicit false

@@ -135,10 +135,15 @@ theorem neBot_cocompact_compl_fwdHull (hW : Continuous W) (hW0 : W 0 = 0) (ht : 
     rw [mem_compl_iff, mem_closedBall_zero_iff, not_le]
     linarith [le_abs_self R, le_abs_self C]
 
-/-- `quotLog` is minus the integral of `2 / (f_s w f_s z)`. -/
-theorem quotLog_eq (hW : Continuous W) (hW0 : W 0 = 0) (ht : 0 ≤ t) (hz : z ∈ H \ fwdHull W t)
-    (hw : w ∈ H \ fwdHull W t) :
-    quotLog W t z w = -∫ s in (0 : ℝ)..t, 2 / (fwdMap W s w * fwdMap W s z) := by
+/-- The choice in `quotLog` is the logarithm with its three properties, and it is minus the
+integral of `2 / (f_s w f_s z)`. -/
+theorem quotLog_prop (hW : Continuous W) (hW0 : W 0 = 0) (ht : 0 ≤ t) (hz : z ∈ H \ fwdHull W t) :
+    (DifferentiableOn ℂ (quotLog W t z) (H \ fwdHull W t) ∧
+      Tendsto (quotLog W t z) (cocompact ℂ ⊓ 𝓟 (H \ fwdHull W t)) (𝓝 0) ∧
+      ∀ v ∈ H \ fwdHull W t, v ≠ z →
+        Complex.exp (quotLog W t z v) = (fwdMap W t v - fwdMap W t z) / (v - z)) ∧
+    ∀ w ∈ H \ fwdHull W t,
+      quotLog W t z w = -∫ s in (0 : ℝ)..t, 2 / (fwdMap W s w * fwdMap W s z) := by
   set D := H \ fwdHull W t with hD
   have hDo : IsOpen D := FwdHolo.isOpen_compl_fwdHull hW ht
   set L : ℂ → ℂ := fun v => -∫ s in (0 : ℝ)..t, 2 / (fwdMap W s v * fwdMap W s z) with hL
@@ -270,11 +275,18 @@ theorem quotLog_eq (hW : Continuous W) (hW0 : W 0 = 0) (ht : 0 ≤ t) (hz : z �
   have hlim : Tendsto d (cocompact ℂ ⊓ 𝓟 D) (𝓝 0) := by
     simpa using hQ.2.1.sub hLt
   have hne := neBot_cocompact_compl_fwdHull hW hW0 ht
+  refine ⟨hQ, fun w hw => ?_⟩
   have h0 : d w = 0 := by
     refine tendsto_nhds_unique (tendsto_const_nhds.congr' ?_) hlim
     filter_upwards [mem_inf_of_right (mem_principal_self D)] with v hv
     exact hconst w hw v hv
   exact sub_eq_zero.1 h0
+
+/-- `quotLog` is minus the integral of `2 / (f_s w f_s z)`. -/
+theorem quotLog_eq (hW : Continuous W) (hW0 : W 0 = 0) (ht : 0 ≤ t) (hz : z ∈ H \ fwdHull W t)
+    (hw : w ∈ H \ fwdHull W t) :
+    quotLog W t z w = -∫ s in (0 : ℝ)..t, 2 / (fwdMap W s w * fwdMap W s z) :=
+  (quotLog_prop hW hW0 ht hz).2 w hw
 
 /-- The drift which the singularity adds to the driving function. -/
 def singularDrift (κ α β : ℝ) (W : ℝ → ℝ) (s : ℝ) (z : ℂ) : ℝ :=

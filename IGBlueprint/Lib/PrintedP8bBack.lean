@@ -8,6 +8,7 @@ import IGBlueprint.Lib.N29_12Fin
 * `conic_one_side`: almost surely all crossings of the line from the singularity and a line started
   away from it have one side.
 * `conic_no_cross_back`: in the plane, no later crossing goes in the opposite direction.
+* `conic_no_cross_back_domain`: the same in every domain `b.U` which holds both starting points.
 
 The lifts of the line from the singularity are ordered by height. A lift at a height which agrees
 with that of the other line modulo the period is not crossed at all. At every other lift the
@@ -270,6 +271,26 @@ theorem conic_no_cross_back (b : Background) (p : Seed) (u : ℂ) (v : ℝ)
   have h₀ : (0 : ℂ) ∈ points b.U := by rw [hU]; exact trivial
   have hw : Complex.exp u ∈ points b.U := by rw [hU]; exact trivial
   filter_upwards [IGBlueprint.Lib.N29_12Fin.conic_one_side b p u v hp hk hb h₀ hw P h θ γ hl hr]
+    with x hx
+  intro a F s t s' t' e h1 _ h2
+  obtain ⟨c, hc⟩ := hx
+  have h3 := (hc _ _ _ h2).trans (hc _ _ _ h1).symm
+  cases e <;> exact Side.noConfusion h3
+
+/-- In every domain that holds both starting points, a line which crosses the line from the
+singularity never crosses it back: no later crossing goes in the opposite direction. -/
+theorem conic_no_cross_back_domain (b : Background) (p : Seed) (u : ℂ) (v : ℝ)
+    (hp : p.good) (hk : p.q < 4) (hb : b.fits p)
+    (h₀ : 0 ∈ points b.U) (hu : Complex.exp u ∈ points b.U)
+    {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (h : Ω → Fld b.U) (θ : ℝ) (γ : Ω → Ray)
+    (hl : HasLawOn P h b.law) (hr : RaySample b p P 0 θ h γ) :
+    ∀ᵐ x ∂P,
+      let a := Passage.fromRay b.U 0 (γ x) p θ
+      let F := (offGraph b p u v (h x)).passage
+      ∀ s t s' t' : ℝ, ∀ e : Side, a.crossesAt F s t e → t < t' →
+        ¬ a.crossesAt F s' t' e.opp := by
+  filter_upwards [IGBlueprint.Lib.N29_12Fin.conic_one_side b p u v hp hk hb h₀ hu P h θ γ hl hr]
     with x hx
   intro a F s t s' t' e h1 _ h2
   obtain ⟨c, hc⟩ := hx

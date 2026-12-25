@@ -118,7 +118,7 @@ theorem exists_stageChain_s {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty
   have hR0 : ∀ T, MeasurableSet[𝒜 0] {ω | stageSet τ 0 ω = T} := fun T => hconst 0 T
   have hbot : ∀ {A : Set Ω}, MeasurableSet[𝒜 0] A → A = ∅ ∨ A = univ := fun hA =>
     MeasurableSpace.measurableSet_bot_iff.1 hA
-  -- (1.8) between consecutive stages
+  -- the martingale property between consecutive stages
   have hmart : ∀ k T, RectAgree (𝒜 k) P {ω | stageSet τ (k + 1) ω = T} (Q (k + 1) T) (Q k T) := by
     intro k T A hA hAE B hB
     have := hQM k T
@@ -217,7 +217,7 @@ theorem exists_stageChain_s {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty
   · obtain ⟨k', rfl⟩ := Nat.exists_eq_add_of_le' hk
     exact hinv (k' + 1) hkN T
 
-/-- **Finite families of protected pairs: one coupling** (Astra §1, (1.10), the protected-kernel constraint). For
+/-- **Finite families of protected pairs: one coupling** (the protected-kernel constraint). For
 finitely many open `U i ⊆ ℍ` and stopping times `τ i` of the usual augmentation with `τ i < ζ` and
 `U i ∩ K_{τ i} = ∅` almost surely, there is a Markov kernel `η : Ω → 𝒟'(ℍ)` (the field given the driving history)
 whose field marginal is `fieldLaw0 u₀` (the law of `𝔥₀ + h⁰`) and which satisfies, for every pair, every test

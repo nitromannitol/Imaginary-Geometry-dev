@@ -41,7 +41,7 @@ theorem aemeasurable_mean_energy_of_stoppingTime_s {s : Ω → ℝ≥0}
   aemeasurable_of_aestronglyMeasurable_cexp fun θ =>
     hF.meas ψ hs hsψ θ
 
-/-- **The protected Gaussian kernel `Q_s^V`** (Astra §1, after (1.7)). For a stopping time `s` of the usual
+/-- **The protected Gaussian kernel `Q_s^V`**. For a stopping time `s` of the usual
 augmentation and an open `V ⊆ ℍ` with `s < ζ` and `V ∩ K_s = ∅` almost surely, there is a Markov kernel
 `Q : Ω → 𝒟'(V)` whose characteristic functional is, almost surely, `ψ ↦ exp(i (𝔥_s, ψ) − E_s(ψ)/2)` for every
 test function `ψ` on `V`: the law of `(𝔥_s + h̃⁰ ∘ f_s)|_V` given the history. -/
@@ -130,7 +130,7 @@ theorem exists_protectedKernel_s {s : Ω → ℝ≥0}
   push_cast
   ring
 
-/-- **(1.8) for the protected kernels** (Astra (1.8): `E[Q_T^U | 𝓕_S] = Q_S^U` for protected stops `S ≤ T`). For
+/-- **The martingale property of the protected kernels** (`E[Q_T^U | 𝓕_S] = Q_S^U` for protected stops `S ≤ T`). For
 stopping times `σ ≤ τ` of the usual augmentation with `V` protected through `τ`, and Markov kernels `Q_σ`, `Q_τ` with
 the protected characteristic functionals at `σ` and `τ`, the joint laws `P ⊗ Q_τ` and `P ⊗ Q_σ` agree on every
 rectangle `A × B` with `A ∈ 𝓖_σ`. -/
@@ -163,7 +163,7 @@ theorem compProd_prod_eq_of_protected_s {σ τ : Ω → ℝ≥0}
 
 end Main
 
-/-- **The constraint at every stopping time** (Astra §1, "Arbitrary stopping times"). Let `(U_i, s_i)`, `i ∈ ι`
+/-- **The constraint at every stopping time**. Let `(U_i, s_i)`, `i ∈ ι`
 countable, be stops of the usual augmentation with `s_i < ζ` and `U_i ∩ K_{s_i} = ∅` almost surely, at each of which
 the field satisfies `IsSampledAt`, and which exhaust avoidance: almost surely, for every `t < ζ` and compact
 `K ⊆ ℍ ∖ K_t` there is `i` with `K ⊆ U_i` and `t ≤ s_i`. Then for every stopping time `τ < ζ` of the usual

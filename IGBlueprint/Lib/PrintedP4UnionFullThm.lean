@@ -135,7 +135,7 @@ variable {Ω : Type} [MeasurableSpace Ω] {p q N : ℕ}
 
 /-! ### Reading all the pieces off an open set -/
 
-private theorem full_records_read (P : Measure Ω) [IsProbabilityMeasure P]
+theorem full_records_read (P : Measure Ω) [IsProbabilityMeasure P]
     (k : ℝ) (hk : flowing k) (b : Steps) (hb : b.valid)
     (h : Ω → HField) (hh : InteractingSLE.IsGFFWithBoundaryData P h b.value b.changes)
     (hlaw : HasLawOn P h b.law)

@@ -73,5 +73,3 @@ theorem dimH_offLine {b : Background} {p : Seed} (hb : offCoreFits b p) (hp : p.
 
 end IGBlueprint.PrintedP5
 
-#print axioms IGBlueprint.PrintedP5.dimH_continuation
-#print axioms IGBlueprint.PrintedP5.dimH_offLine

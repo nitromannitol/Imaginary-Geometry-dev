@@ -155,7 +155,7 @@ section StageChain
 variable (hF : CfFacts κ P 𝓕 W ζ u u₀) (hκ : 0 < κ)
 include hF hκ
 
-/-- **The stage chain with resampling**: PROVE-T11-KER's `exists_stageChain_s` (the protected stage kernels and one
+/-- **The stage chain with resampling**: `exists_stageChain_s` (the protected stage kernels and one
 field kernel with the field marginal `fieldLaw0 u₀` and the stage restriction laws), run through `exists_chainProj`, so
 that the field kernel is in addition projection-independent at every stage region on every event of the stage
 σ-algebra inside that region. -/
@@ -251,7 +251,7 @@ theorem exists_stageChainProj_s {ι : Type*} [Fintype ι] [DecidableEq ι] [None
   have hR0 : ∀ T, MeasurableSet[𝒜 0] {ω | stageSet τ 0 ω = T} := fun T => hconst 0 T
   have hbot : ∀ {A : Set Ω}, MeasurableSet[𝒜 0] A → A = ∅ ∨ A = univ := fun hA =>
     MeasurableSpace.measurableSet_bot_iff.1 hA
-  -- (1.8) between consecutive stages
+  -- the martingale property between consecutive stages
   have hmart : ∀ k T, RectAgree (𝒜 k) P {ω | stageSet τ (k + 1) ω = T} (Q (k + 1) T) (Q k T) := by
     intro k T A hA hAE B hB
     have := hQM k T
@@ -357,8 +357,8 @@ theorem exists_stageChainProj_s {ι : Type*} [Fintype ι] [DecidableEq ι] [None
   · obtain ⟨k', rfl⟩ := Nat.exists_eq_add_of_le' hk
     exact hproj (k' + 1) hkN T A hA hAT
 
-/-- **Finite families of protected pairs: one coupling with projection independence** (Astra §1, (1.10), both
-halves). As PROVE-T11-KER's `exists_finiteFamilyKernel_s`, and in addition, for every pair, the field law integrated over
+/-- **Finite families of protected pairs: one coupling with projection independence** (both
+halves). As `exists_finiteFamilyKernel_s`, and in addition, for every pair, the field law integrated over
 every event of `𝓖_{τ i}` is projection-independent at `U i` (`P_{U_i} h ⫫ (h − P_{U_i} h, 𝓖_{τ_i})`). For
 finitely many open `U i ⊆ ℍ` and stopping times `τ i` of the usual augmentation with `τ i < ζ` and
 `U i ∩ K_{τ i} = ∅` almost surely, there is a Markov kernel `η : Ω → 𝒟'(ℍ)` (the field given the driving history)

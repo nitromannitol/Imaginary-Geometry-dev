@@ -8,7 +8,8 @@ import IGBlueprint.S29Off
 /-!
 # The line of `h - α arg(· - z) - β log |· - z|` from a point of the real line
 
-The definitions and the two inputs of the covering; the theorems are in `Lib`. `κ < 4`.
+The definitions, the inputs, and two facts used by the covering; the theorems are in `Lib`.
+`κ < 4`.
 
 **The class of data.** `h` is the regular field, with mean `mirrorMean b α β z`: the harmonic
 extension of the step data `b` plus `-α arg(· - conj z) + β log |· - conj z|`. So the full field
@@ -16,8 +17,9 @@ extension of the step data `b` plus `-α arg(· - conj z) + β log |· - conj z|
 equal to zero there.
 
 **Named gap: the other fixed boundary data.** The print allows any fixed boundary data. When the full
-field does not have piecewise constant data near the start (in particular when the regular field has
-step data, the class of the earlier rows for this field) the line from the real point is **not** here.
+field does not have piecewise constant data with finitely many jumps on the whole real line (in
+particular when the regular field has step data, the class of the earlier rows for this field) the
+line from the real point is **not** here.
 
 **Named gap: the times where the line touches the real line.** Covering and crossing bounds are
 stated only on compact time intervals on which the line is off the real line. Nothing is said about an
@@ -26,7 +28,10 @@ passages lie on different stretches off the real line) is not counted, and the c
 from `z` are bounded on each stretch, not in total.
 
 **How the line goes on.** `SingularLine` follows it until `ζ`, when `z` is cut off from infinity (in
-particular when it reaches `z`). Before `ζ` it does not cross itself. It can close a loop around `z`
+particular when it reaches `z`) or the line reaches its continuation threshold. A line which starts at
+the threshold has `ζ = 0`; then the two existence theorems hold with `T = 0` and say nothing. The next
+three sentences are the print's picture and are not clauses of any statement here. Before `ζ` it does
+not cross itself. It can close a loop around `z`
 off the real line only for `-χ < α < -χ/2`. It then crosses its own path at the closing point and goes
 on outside the loop; it does not go on towards `z` inside it. The continued line is typed without
 naming a domain (`GoesOn`): each compact stretch off the real line is a piece of a line from a regular
@@ -34,21 +39,40 @@ point off `z`. It ends at `z` or on the real line, or goes to infinity, and the 
 stated for it. (The figure of the print for the line of `h + α arg(· - z)` towards `z` has the other
 sign of the singularity from the field here.)
 
+**After `ζ` the continued line stays off the real line.** `singular_line_goes_on` gives a `ξ` with
+`0 < im (ξ t)` for `ζ ≤ t < T`. So it has no real times after `ζ`: before `ζ` it is `η`, and after
+`ζ` it is one stretch off the real line, read by the lines off `z`. This clause is in the existence
+theorem and not in `GoesOn`: `GoesOn` alone says nothing of `ξ` while `ξ` is on the real line, and
+the crossing bounds hold for every `ξ` with `GoesOn`.
+
 **Named gap: ends on the real line.** A finite end of the continued line is at `z` or on the real
-line. Whether a line which reaches the real line there could go on is not said.
+line. A line which reaches the real line at or after `ζ` ends there; whether it could go on is not
+said. The case at `ζ` is the larger one: if the line cuts `z` off by touching the real line, then
+`T = ζ`, while the print's line from a boundary point goes on to infinity outside the bubble.
 
 **Existence is a coupling.** As the print states its existence theorem, `singular_line_exists` and
 `singular_line_goes_on` say that some probability space carries a field of the given law and a line
 with the coupling. They do not say this for every space carrying such a field, and `goes_on` speaks of
-the line it builds, not of every singular line. The crossing bounds are stated for every singular line
-of every such field.
+the line it builds, not of every singular line. The crossing bounds are stated for every singular line of
+every such field which has a continuation satisfying `GoesOn`. Only `singular_line_goes_on` gives such
+a continuation, for the line it builds and under the two named inputs; `singular_line_exists` alone
+claims no crossing bound.
 
 **Open, typed and not proved here.** `SingularLineUnique`: the law of the line is the same in every
 coupling. `SingularLineDetermined`: the line is a function of the field.
 
-**Named input.** `SingularLineToInfinity`: if `z` is never cut off, the line goes to infinity.
-`singular_line_goes_on` assumes it. The print has this for whole-plane and radial lines and quotes it
-for ordinary boundary lines; for a boundary line with an interior singularity we found no statement.
+**Named inputs, both open.** `singular_line_goes_on` assumes them and neither is proved here.
+`SingularLineToInfinity`: if `ζ = ⊤` (`z` is never cut off and the line never reaches its
+continuation threshold), the line goes to infinity. The print has this for
+whole-plane and radial lines and quotes it for ordinary boundary lines; for a boundary line with an
+interior singularity we found no statement. `SingularLineEndLimit`: if the lifetime `ζ` is finite,
+the line has a limit at `ζ`. We have no proof of it for a finite time at which `z` is cut off.
+`SingularLine` asks the line to be continuous and generated by its driving function before `ζ` only,
+so `singular_line_exists` claims nothing of the limit at `ζ`.
+
+Both inputs ask their property of every singular line of every space; a proof would probably use that
+the coupling fixes the law of the line. `singular_line_goes_on` needs them only for the line which it builds: a
+proof for that line would let the input be dropped from the theorem without proving it as typed.
 -/
 
 set_option autoImplicit false
@@ -116,9 +140,10 @@ def SingularPath {nL nR : ℕ} (xL : Fin nL → ℝ) (xR : Fin nR → ℝ) (ρL 
       InteractingSLE.ForceWord.ThresholdCondition ρL ρR w₀ vL₀ vR₀
 
 /-- `η`, with lifetime `ζ`, is the line of angle `θ` from the real point `x` of the field with
-regular part `h`: it is generated by a driving function, and at every stopping time before `ζ` the
-field given the line has the mean `singularMean` and the covariance of the zero boundary field off
-the hull. -/
+regular part `h`: before `ζ` it is continuous and generated by a driving function, and at every
+stopping time before `ζ` the field given the line has the mean `singularMean` and the covariance of
+the zero boundary field off the hull. Apart from `η 0 = x`, nothing is asked of `η` at
+`ζ` or after it. -/
 def SingularLine (κ α β : ℝ) (b : Steps) (x θ : ℝ) (z : ℂ) {Ω : Type} [mΩ : MeasurableSpace Ω]
     (P : Measure Ω) (h : Ω → HField) (η : Ω → ℝ≥0 → ℂ) (ζ : Ω → ℝ≥0∞) : Prop :=
   let xL := InteractingSLE.flowLineXL b.value b.changes x
@@ -133,7 +158,10 @@ def SingularLine (κ α β : ℝ) (b : Steps) (x θ : ℝ) (z : ℂ) {Ω : Type}
     (∀ᵐ ω ∂P,
       SingularPath xL xR ρL ρR (z - x) (fun t => W t ω) (fun i t => VL i t ω)
         (fun i t => VR i t ω) (ζ ω) ∧
-      InteractingSLE.IsGeneratingTrace (fun t => W t ω) (ζ ω) (fun t => η ω t - x)) ∧
+      η ω 0 = x ∧ ContinuousOn (η ω) {t : ℝ≥0 | (t : ℝ≥0∞) < ζ ω} ∧
+      ∀ t : ℝ≥0, (t : ℝ≥0∞) < ζ ω →
+        InteractingSLE.IsFilling (QuantumZipper.fwdHull (fun s : ℝ => W s.toNNReal ω) t)
+          ((fun s => η ω s - x) '' Icc 0 t)) ∧
     ∃ hX : InteractingSLE.IsMeasurableKilledDriving W VL VR ζ,
       ∀ (τ : Ω → WithTop ℝ≥0) (hτ : IsStoppingTime (InteractingSLE.drivingFiltration P hX) τ),
         (∀ᵐ ω ∂P, (τ ω : ℝ≥0∞) < ζ ω) →
@@ -183,13 +211,21 @@ def SingularLineDetermined (k α β x θ : ℝ) (z : ℂ) (b : Steps) : Prop :=
       SingularLine k α β b x θ z P h η ζ →
       ∀ᵐ ω ∂P, ζ ω = (F (h ω)).2 ∧ ∀ t : ℝ≥0, (t : ℝ≥0∞) < ζ ω → η ω t = (F (h ω)).1 t
 
-/-- **Named input**: a singular line which never cuts off `z` goes to infinity. -/
+/-- **Named input**: a singular line which lives for all time goes to infinity. -/
 def SingularLineToInfinity (k α β x θ : ℝ) (z : ℂ) (b : Steps) : Prop :=
   ∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (h : Ω → HField)
     (η : Ω → ℝ≥0 → ℂ) (ζ : Ω → ℝ≥0∞),
     Measurable h → HasLawOn P h (gffLaw hWin (mirrorMean b α β z)) →
     SingularLine k α β b x θ z P h η ζ →
     ∀ᵐ ω ∂P, ζ ω = ⊤ → Tendsto (fun t => ‖η ω t‖) atTop atTop
+
+/-- **Named input, open**: a singular line has a limit at a finite lifetime. -/
+def SingularLineEndLimit (k α β x θ : ℝ) (z : ℂ) (b : Steps) : Prop :=
+  ∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (h : Ω → HField)
+    (η : Ω → ℝ≥0 → ℂ) (ζ : Ω → ℝ≥0∞),
+    Measurable h → HasLawOn P h (gffLaw hWin (mirrorMean b α β z)) →
+    SingularLine k α β b x θ z P h η ζ →
+    ∀ᵐ ω ∂P, ∀ S : ℝ≥0, 0 < S → (S : ℝ≥0∞) = ζ ω → ∃ y : ℂ, Tendsto (η ω) (𝓝[<] S) (𝓝 y)
 
 /-- `ξ`, with lifetime `T`, is the line `η` of lifetime `ζ` continued. It equals `η` before `ζ`, it
 is continuous, stays in the closed half plane and off `z`. A finite end is at `z` or on the real
