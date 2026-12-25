@@ -269,6 +269,7 @@ theorem exists_conformal (hE : LocRem (pt ⁻¹' A.trace)) :
     · rw [h4 τ (Ioc_subset_Icc_self hτ)]
       exact Or.inl ⟨_, gmem τ hτ, rfl⟩
     obtain ⟨n, hn, q, hq, rfl⟩ := mem_iUnion₂.1 hp
+    change Φ (famG P.M n₀ xs n q) ∈ S'.side
     rw [h3 n hn q (hIH n hn hq)]
     exact Or.inr (mem_iUnion₂.2 ⟨σ n, hσ n hn, q, (hI n hn).symm ▸ hq, rfl⟩)
   have linv : LeftInvOn Ψ Φ S.side := by
@@ -277,12 +278,11 @@ theorem exists_conformal (hE : LocRem (pt ⁻¹' A.trace)) :
       rw [h4 τ hτ', k4 _ (P.g_ge hτ'), P.g_back hτ']
     obtain ⟨n, hn, q, hq, rfl⟩ := mem_iUnion₂.1 hp
     have hq' : q ∈ famH n₀' (σ n) := by
-      unfold famH
-      rw [show famH n₀ n = _ from rfl] at hIH
       have := hIH n hn hq
-      unfold famH at this
+      unfold famH at this ⊢
       rwa [if_congr (hbase n hn) rfl rfl]
-    rw [h3 n hn q (hIH n hn hq), k3 _ (hσ n hn) q hq', P.inv_on.1 hn]
+    exact (congrArg Ψ (h3 n hn q (hIH n hn hq))).trans
+      ((k3 _ (hσ n hn) q hq').trans (congrArg (fun m => famG P.M n₀ xs m q) (P.inv_on.1 hn)))
   have surj : SurjOn Φ S.side S'.side := by
     rintro p (⟨τ', hτ', rfl⟩ | hp)
     · obtain ⟨τ, hτ, e⟩ := P.g_surj (Ioc_subset_Icc_self hτ')

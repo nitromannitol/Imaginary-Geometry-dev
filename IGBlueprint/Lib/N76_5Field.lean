@@ -139,7 +139,7 @@ theorem sheet_eq {γ c : ℝ} {g s s' : ℂ → ℂ} {O : Window} (hgd : Differe
     exact ⟨rfl, hz⟩
   have htd : DifferentiableOn ℂ t (points R) := by
     rw [hRp]
-    exact differentiableOn_leftInv hS hs hsi hts
+    exact SmallGammaGeodesics.CC.differentiableOn_leftInv hS hs hsi hts
   have hti : InjOn t (points R) := by
     rw [hRp]
     exact fun a ha b hb e => by rw [← (hst a ha).1, ← (hst b hb).1, e]
@@ -288,6 +288,7 @@ theorem sheet_eq {γ c : ℝ} {g s s' : ℂ → ℂ} {O : Window} (hgd : Differe
     have hK : IsCompact (t '' tsupport φ) :=
       φ.hasCompactSupport.isCompact.image_of_continuousOn (htd.continuousOn.mono hOR)
     obtain ⟨x, hx, rfl⟩ := closure_minimal hsub hK.isClosed hz
+    change s (t x) ∈ points O
     rw [(hst x (hφ hx)).1]
     exact φ.tsupport_subset hx
   have split : ∫ z, quantumQ γ*Real.log ‖deriv s' z‖ * χ z =
@@ -411,7 +412,8 @@ theorem field_agrees {γ lam : ℝ} {f : SphereMap} {V V' : Region} (hf : IsUnif
     obtain ⟨C2, hC2, b2⟩ := sob' (g '' K) (hgKW.trans hWZ) hgK
     set r : ℂ → ℂ := invFunOn g (points O) with hr
     have hrg : ∀ z ∈ points O, r (g z) = z := fun _ hz => hgi.leftInvOn_invFunOn hz
-    have hrd : DifferentiableOn ℂ r (points W) := differentiableOn_leftInv O.isOpen hgd hgi hrg
+    have hrd : DifferentiableOn ℂ r (points W) :=
+      SmallGammaGeodesics.CC.differentiableOn_leftInv O.isOpen hgd hgi hrg
     have hri : InjOn r (points W) := by
       intro p hp q hq e
       obtain ⟨x, hx, rfl⟩ := hp
@@ -460,7 +462,7 @@ theorem field_agrees {γ lam : ℝ} {f : SphereMap} {V V' : Region} (hf : IsUnif
         rw [coe_testIncl le_top, coe_testIncl hWZ, coe_testIncl le_top]
       rw [e] at h1
       refine h1.trans (mul_le_mul_of_nonneg_left ?_ hC2.le)
-      refine b3 φ ψ φ.contDiff φ.hasCompactSupport ψ.contDiff ψ.hasCompactSupport hψK
+      refine b3 φ ψ φ.contDiff φ.hasCompactSupport ψ.contDiff hψK
         fun y hy => ?_
       change ((W : Set ℂ)).indicator (fun y => ‖deriv r y‖ ^ 2 * φ (r y)) y = _
       exact indicator_of_mem hy _
