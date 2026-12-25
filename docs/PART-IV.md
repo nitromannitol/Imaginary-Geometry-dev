@@ -243,7 +243,8 @@ The points below have no complete proof here.
 - **1.1, 1.4.** The line in a proper domain up to the first hit of the boundary. Proved for every coupling of such a
   line with the field: the mean given the whole line and at stopping times, from the start 0 (see
   [here](DIFFERENCES.md#theorem-by-theorem)).
-- **1.6.** In a proper domain, at the time at which the line first hits the boundary: the values which the mean of the
+- **1.6.** The law of the line in a proper domain.
+  Also there, at the time at which the line first hits the boundary: the values which the mean of the
   field given the line has at the line and at the boundary of the domain. They are proved at every stopping time before
   the hit. At the hit only the mean inside each bounded component is proved which the line has cut off before and which
   lies in the domain. That the line has a limit at the hit is not proved either.

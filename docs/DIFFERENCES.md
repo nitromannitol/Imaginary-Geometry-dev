@@ -55,7 +55,8 @@ sections of [PART-IV.md](PART-IV.md), which also lists what is not proved.
     Gaussian law given the lines alone, the sentence would say more than holds. *Proved in Lean, in the disk:* for one flow line
     stopped inside, the mixture is a real one (`n26_4` in [`S26Counterexample`](../IGBlueprint/S26Counterexample.lean));
     for κ′ = 6, α = −2χ, β = 0, a pairing of the field is not normal given the counterflow line of 1.6 (`n26_5`, same
-    file). Our theorems state the mixture (`counterProper_of`, `commutationInterior`). In the whole plane the field is
+    file). Our theorems state the mixture (`counterProper_of`, `commutationInterior`), in 1.8 also for lines drawn
+    completely in a proper domain; whether one Gaussian law holds for these is open. In the whole plane the field is
     known only up to that multiple, and there the printed law given the lines is proved: for 1.6 `counter_END`, with
     uniqueness narrowed as for 1.1 and 1.4; for 1.8 with lines drawn completely `complete_lines_paths`, for the plain
     field (α = β = 0) and on the event that some line is not empty.
@@ -248,3 +249,10 @@ sections of [PART-IV.md](PART-IV.md), which also lists what is not proved.
   first hit of the boundary the sides are walks of the given angle near each time at which they are inside. The law
   between the sides is given the sides as curves, and for the chambers whose boundary does not run along the boundary of
   the domain. The range for α ≠ 0 in `p10e_cone` is ours; the print gives none (after its proof).
+- **5.1.** The conditions (i) to (iii) on a pair of paths are written for their lifts to logarithmic coordinates
+  (`OrderedResampling` in [`S77OrderedData`](../IGBlueprint/S77OrderedData.lean)). The lifts are simple, each lift of the
+  second path lies between two successive lifts of the first one, and they share no stretch. The Lean conditions also say
+  that each component between two successive lifts of the first path is bounded by one arc of each of them, with common
+  ends, and that the second path passes these components in the order in which the first one does. The print does not
+  mention this. It is no further restriction: it follows from the order of the lifts
+  ([`Lib.N29_5Fin.logPartition_of`](../IGBlueprint/Lib/N29_5FinPart.lean)). The same is asked with the two paths exchanged.

@@ -25,11 +25,12 @@ This is work in progress, finished in public.
 
 - **Parts II and III:** all numbered theorems are proved.
 - **Part IV:** Theorems 1.2, 1.11 to 1.20, 4.12 and 5.1 are proved. Theorems 1.1, 1.4, 1.6 to 1.10, 4.1 and 4.6 are
-  proved only in part, 1.6 to 1.8 in a corrected form. The [table](#imaginary-geometry-iv) says what is missing.
+  proved only in part, and their Lean form [differs from the print](#where-the-lean-form-differs-from-the-print).
+  The [table](#imaginary-geometry-iv) names the main gaps.
 - **The steps of the proof:** the work follows a written proof, divided into 367 steps ("nodes"). All 367 are proved. This counts
   steps and not printed theorems ([more](docs/NODES.md)).
-- **Two steps from another group:** 76.2 and 76.3 are proved by theorems on the mating of trees which the leobon12 group
-  wrote. They are in [`companion/`](companion/README.md), published here with its permission.
+- **Two steps are proved by theorems of another group:** 76.2 and 76.3, by theorems on the mating of trees which the
+  leobon12 group wrote. These are in [`companion/`](companion/README.md), published here with its permission.
 
 The Lean code was written by AI agents. Lean checks the proofs. Whether a Lean statement says what the paper says was
 compared by AI agents only.
@@ -40,8 +41,8 @@ Three files have the details: [what is proved and what is open in Part IV](docs/
 ## The theorems
 
 Every name is a declaration in the namespace `IGBlueprint` (`n3_2` stands for `IGBlueprint.n3_2`). Its proof uses no axiom
-beyond `propext`, `Classical.choice` and `Quot.sound`. A star means that the Lean statement is not word for word the
-printed one; the difference is [below](#where-the-lean-form-differs-from-the-print).
+beyond `propext`, `Classical.choice` and `Quot.sound`. A star means that the Lean statement differs from the
+printed one in a way which is named [below](#where-the-lean-form-differs-from-the-print).
 
 ### Imaginary Geometry II
 
@@ -70,7 +71,7 @@ printed one; the difference is [below](#where-the-lean-form-differs-from-the-pri
 | 1.2 | the path is a function of the field | [`n28_3`](IGBlueprint/S28Graph.lean) |
 | 1.11* | one flow line given another from the same point | [`n29_5`](IGBlueprint/S29Banks.lean), [`n29_8`](IGBlueprint/S29Cones.lean), [`n29_10`](IGBlueprint/S29Three.lean) |
 | 1.12 | whole-plane and radial SLE(ρ) reach their target | [`n20_1`](IGBlueprint/S20.lean) |
-| 1.13, 1.14, 1.15* | boundaries and range of the counterflow line at a point; its law given the boundaries, also in the plane | [`n71_1`](IGBlueprint/S71Summary.lean), [`n71_3`](IGBlueprint/S71Summary.lean), [`n71_4`](IGBlueprint/S71Summary.lean) |
+| 1.13*, 1.14*, 1.15* | boundaries and range of the counterflow line at a point; its law given the boundaries, also in the plane | [`n71_1`](IGBlueprint/S71Summary.lean), [`n71_3`](IGBlueprint/S71Summary.lean), [`n71_4`](IGBlueprint/S71Summary.lean) |
 | 1.16, 1.19 | space-filling SLE exists, it and the field determine each other; time reversal | [`n71_1`](IGBlueprint/S71Summary.lean), [`n68_3`](IGBlueprint/S68Order.lean), [`n36_2`](IGBlueprint/S36Jordan.lean) |
 | 1.17 | CLE is locally finite | [`n36_3`](IGBlueprint/S36CLE.lean) |
 | 1.18 | reversibility above 8 | [`n19_4`](IGBlueprint/S19.lean) |
@@ -87,23 +88,24 @@ of these theorems also differs from the print, as said [below](#where-the-lean-f
 |---|---|---|---|
 | [1.1](docs/PART-IV.md#11) | a flow line from an interior point: it exists, and its law with the field is unique | in a domain, the line up to its first hit of the boundary | [`PrintedIV.flowLine_plane`](IGBlueprint/Lib/PrintedIVPlane.lean), [`PrintedIV.flowLine_domain`](IGBlueprint/Lib/PrintedIV1_1Domain.lean) |
 | [1.4](docs/PART-IV.md#14) | the same for a field with a singularity | as for 1.1 | as for 1.1 |
-| [1.6](docs/PART-IV.md#16) | the counterflow line, and the field given this line | in a domain, the moment when the line first hits the boundary | [`PrintedIV.counter_END`](IGBlueprint/Lib/PrintedP16RootEnd.lean), [`PrintedIV.counterProper_of`](IGBlueprint/Lib/PrintedP16RootProper.lean) |
-| [1.7](docs/PART-IV.md#17) | two flow lines cross, merge or bounce, by their height difference | contacts on the boundary; a line after it has landed there; boundary starts with an angle gap of π or more; some cases with a singularity; part of the law of the field | [`PrintedIV.Domain.flow_line_interaction_holds`](IGBlueprint/Lib/PrintedP17EndHolds.lean), [`PrintedIV.conic_off_rule_every_any`](IGBlueprint/Lib/PrintedP8bRule.lean) |
-| [1.8](docs/PART-IV.md#18) | several flow lines, stopped one after another, and how each goes on | some boundary starts; at some tips, that the continuation is the only one | [`PrintedIV.P18.theorem18Narrow`](IGBlueprint/Lib/PrintedP18NarrowB.lean) |
+| [1.6](docs/PART-IV.md#16) | the counterflow line, and the field given this line | in a domain: the law of the line, and the moment when it first hits the boundary | [`PrintedIV.counter_END`](IGBlueprint/Lib/PrintedP16RootEnd.lean), [`PrintedIV.counterProper_of`](IGBlueprint/Lib/PrintedP16RootProper.lean) |
+| [1.7](docs/PART-IV.md#17) | two flow lines cross, merge or bounce, by their height difference | contacts on the boundary; some hits of a boundary segment; a line after its landing; boundary starts with gap ≥ π in part; some cases with a singularity; part of the law of the field | [`PrintedIV.Domain.flow_line_interaction_holds`](IGBlueprint/Lib/PrintedP17EndHolds.lean), [`PrintedIV.conic_off_rule_every_any`](IGBlueprint/Lib/PrintedP8bRule.lean) |
+| [1.8](docs/PART-IV.md#18) | several flow lines, stopped one after another, and how each goes on | some boundary starts; parts of the law of the field; at some tips, that the continuation is the only one | [`PrintedIV.P18.theorem18Narrow`](IGBlueprint/Lib/PrintedP18NarrowB.lean) |
 | [1.9](docs/PART-IV.md#19) | two flow lines cross at most once; with a singularity, a bound on the number of crossings | boundary starts with an angle gap of π or more, or with a singularity inside | [`PrintedIV.crossing_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.theorem_1_9`](IGBlueprint/Lib/PrintedIV19.lean), [`PrintedIV.crossing_cone`](IGBlueprint/Lib/PrintedP11.lean) |
-| [1.10](docs/PART-IV.md#110) | the flow lines form a tree; lines and field determine each other | κ = 2 in some domains | [`PrintedIV.tree_determines_plane`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.tree_determines_domain`](IGBlueprint/Lib/PrintedP11.lean) |
+| [1.10](docs/PART-IV.md#110) | the flow lines form a tree; lines and field determine each other | κ = 2 in some domains and for some boundary values | [`PrintedIV.tree_determines_plane`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.tree_determines_domain`](IGBlueprint/Lib/PrintedP11.lean) |
 | [4.1, 4.6](docs/PART-IV.md#41-46) | the two sides of the counterflow line are flow lines | the sides after the first hit of the boundary | [`PrintedIV.p10a`](IGBlueprint/Lib/PrintedP10a.lean), [`PrintedIV.p10b_jordan`](IGBlueprint/Lib/PrintedP10bClosed.lean) |
 
 The full list of what is missing is under [*What is not proved*](docs/PART-IV.md#what-is-not-proved).
 
 ## Where the Lean form differs from the print
 
-One line for each difference; [`docs/DIFFERENCES.md`](docs/DIFFERENCES.md) has the exact wording and the reasons.
+One line for each main difference; [`docs/DIFFERENCES.md`](docs/DIFFERENCES.md) has the exact wording and the reasons.
 
 **One clause seems to need a correction.** Theorem 1.7 (i) of Part IV says that two lines which have crossed do not cross
 back. For the field with a singularity, −χ < α < 0 and two lines started away from it, a later crossing back seems
-possible. Three AI readers came to this result; no person has checked it, and it is not proved in Lean. Proved instead:
-all crossings with the same number of turns around the singularity have one direction.
+possible. Three AI readings came to this result, with one step which is not in the print; no person has checked it, and it
+is not proved in Lean. Proved instead: all crossings with the same number of turns around the singularity have one
+direction.
 
 **Part II**
 - 1.4: the conclusion is stated for κ ≥ 0, where κ = 0 is the hyperbolic geodesic.
@@ -113,20 +115,25 @@ all crossings with the same number of turns around the singularity have one dire
 - 1.2: stated for ρ₁, ρ₂ ≥ κ′/2 − 4, the bound in the sentence before the theorem.
 
 **Part IV**
-- 1.1, 1.4: uniqueness is among curves which are traces in the sense of Loewner, with their side marks.
-- 1.6, 1.8: for a line stopped inside a domain, the law of the field given the lines is a mixture over the multiples of a
-  constant. Read as one Gaussian law, the printed sentence would say more than holds.
-- 1.7: the law of the field given the lines is proved only as such a mixture, which is weaker than the print.
+- 1.1, 1.4, 1.6: uniqueness is among curves which are traces in the sense of Loewner, with their side marks. In a domain
+  the curve is followed up to its exit from a compact window.
+- 1.6, 1.8: in a proper domain the law of the field given the lines is proved as a mixture of Gaussian laws, in 1.6 over the
+  multiples of a constant. For a stopped line, the printed sentence read as one Gaussian law would say more than holds.
+- 1.7: given one stopped line, or a stopped line and the whole of a second one, the law of the field is proved as such a
+  mixture, which is weaker than the print. In the plane, for the field modulo 2πχ, one stopped line gives one Gaussian law.
 - 1.7: the height difference is read from the windings of the lines. That it is the jump in the field is proved only
   at isolated contacts, with a premise.
 - 1.7 (iii): "does not cross" is read as a statement about the meeting at that time.
-- 1.7, 1.8: lines from the boundary are treated only in the half plane and in simply connected domains.
+- 1.7 to 1.9: lines from the boundary are treated only in the half plane and in simply connected domains, mostly with
+  piecewise constant boundary data.
 - 1.8: two lines from different boundary points have an angle gap below π. For some tips the continuation is unique only
   among curves with extra conditions.
 - 1.9: a crossing is a change of side at one time; passing through a shared stretch is not counted.
-- 1.10: for κ = 2 the domains are listed.
+- 1.10: for κ = 2 the domains and boundary values are listed.
 - 1.11, 1.13 to 1.15: the marked points and the angles are given explicitly.
-- 4.1, 4.6: stated in the disk and carried to Jordan domains.
+- 4.1, 4.6: stated in the disk and carried to Jordan domains; the law between the two sides only for some chambers.
+- 5.1: the conditions on the pair are written for the lifts of the two paths: each lift of the second path lies between two
+  successive lifts of the first one.
 - Four slips in 1.7 and 1.8, such as an exchanged index, are corrected without a change of content.
 
 ## What is assumed
@@ -135,8 +142,8 @@ all crossings with the same number of turns around the singularity have one dire
 - Mathlib, and the library [`leobon12/lean-formalizations`](https://github.com/leobon12/lean-formalizations), which
   contains the Lean form of *Imaginary Geometry* I and of Sheffield's quantum zipper. Their definitions, and those of
   this repository, are part of what a reader has to check.
-- No theorem of the tables rests on a theorem from the literature without a Lean proof. Four theorems of other authors
-  which the proof needs are [proved here too](docs/NODES.md#theorems-of-other-authors).
+- No theorem of the tables rests on a theorem from the literature without a Lean proof. Five theorems of other authors
+  which the proof needs are [proved here](docs/NODES.md#theorems-of-other-authors), one of them only in the case used.
 
 ## What has been checked
 
