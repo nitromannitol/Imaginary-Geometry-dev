@@ -14,8 +14,11 @@ runs:
     - name: Make room, and add swap
       shell: bash
       run: |
-        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
-        sudo fallocate -l 24G /swap.lean && sudo chmod 600 /swap.lean && sudo mkswap -q /swap.lean && sudo swapon /swap.lean
+        # changes the machine: only on a machine which GitHub itself provides for one run
+        if [ "${GITHUB_ACTIONS:-}" = true ] && [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 24G /swap.lean && sudo chmod 600 /swap.lean && sudo mkswap -q /swap.lean && sudo swapon /swap.lean
+        fi
         df -h /; free -g
     - name: Install elan and the toolchain named in lean-toolchain
       shell: bash
