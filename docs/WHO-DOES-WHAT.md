@@ -45,11 +45,11 @@ have the files if it wants them.
 | Node | State |
 |---|---|
 | 34.3 | on `main` since 22 December, proved from its inputs in the wording of `main` |
-| 34.4 | on `main` since 23 December; rests on three of the named external theorems |
-| 35.1 | proved on `main` since 23 December from its cited nodes; it still uses named theorems, see `docs/nodes.tsv` |
+| 34.4 | proved on `main`, with the standard axioms |
+| 35.1 | proved on `main`, with the standard axioms |
 | 36.3 | proved on `main` since 23 December, with the standard axioms |
 | 46.1 | proved on `main` since 23 December, with the standard axioms |
-| 11.4 | in work by both groups since 23 December; only the shape `.redraw` is needed (`N11_4Tgp.n11_4_ofThree`). Open: the step of the words on the alternative chords, and the join of all parts over the common words. Who has which step: issue 1 |
+| 11.4 | proved on `main` since 24 December, by both groups, with the standard axioms (`Lib/N11_4Nodes`) |
 | 14.1 | the existence at `κ = 4` is on `main` since 23 December (`exists_bichord_at_four`); the node is on `main` |
 | 70.2 | with group L, who proved it from 66.3 and 42.2; our work on it has ended |
 | 74.2 | proved on `main` since 24 December, with the standard axioms |
@@ -58,6 +58,7 @@ have the files if it wants them.
 | 77.4 | proved on `main` since 23 December, with the standard axioms |
 | 78.2 | proved on `main` since 23 December, with the standard axioms |
 | 80.1 | proved on `main` since 23 December, with the standard axioms (`Lib/N80_1ZEnd`) |
+| 76.4, 76.5 | in work since 24 December. The statement of 76.5 is to be repaired first, see [`statements-to-repair.md`](statements-to-repair.md) |
 | 77.5 | proved on `main`, with the standard axioms |
 | 29.10 | group L since 23 December |
 | 35.3, 42.2 | handed over to group L on 22 December, branch `handover-35.3-42.2`; group A works on neither any more |
