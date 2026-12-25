@@ -94,7 +94,7 @@ other points have no complete proof here.
     ([`PrintedP8fLaw`](IGBlueprint/Lib/PrintedP8fLaw.lean)); for the field with a singularity to `OffPairCore`
     ([`PrintedP5Core`](IGBlueprint/Lib/PrintedP5Core.lean)); for a boundary segment in place of the second line it is open.
   - Two lines of the field with a singularity, both started away from it: the rule is proved at every single contact
-    ([`conic_off_rule_every`](IGBlueprint/Lib/PrintedP8bRule.lean)). Open is what follows later: that lines which have
+    ([`PrintedIV.conic_off_rule_every`](IGBlueprint/Lib/PrintedP8bRule.lean)). Open is what follows later: that lines which have
     met with a height difference in (0, πχ] do not cross afterwards (`OffContactStays` and `OffContactStaysNonneg` in
     [`PrintedP8bStay`](IGBlueprint/Lib/PrintedP8bStay.lean)).
   - Two lines started at the same interior point.
@@ -158,9 +158,9 @@ probability is not proved here yet.
   difference by 2πα, so meetings with different numbers of turns can allow crossings in both directions. *By reading only:*
   two AI readers agree; there is no Lean proof that the printed clause fails, and no person has checked it. Proved instead:
   all crossings with the same number of turns have one direction
-  ([`conic_off_one_side`](IGBlueprint/Lib/PrintedP8bOff.lean)). For α ≥ 0 all crossings have one direction
-  ([`conic_off_one_side_of_nonneg`](IGBlueprint/Lib/PrintedP8bTwo.lean)), and for every α this holds when one of the lines
-  starts at the singular point ([`conic_one_side`](IGBlueprint/Lib/PrintedP8bBack.lean)).
+  ([`PrintedIV.conic_off_one_side`](IGBlueprint/Lib/PrintedP8bOff.lean)). For α ≥ 0 all crossings have one direction
+  ([`PrintedIV.conic_off_one_side_of_nonneg`](IGBlueprint/Lib/PrintedP8bTwo.lean)), and for every α this holds when one of the lines
+  starts at the singular point ([`Lib.N29_12Fin.conic_one_side`](IGBlueprint/Lib/PrintedP8bBack.lean)).
 - **1.7, last sentence.** There η₂ is replaced by a boundary segment, and the print says that η₂ ends on hitting the
   boundary. It is η₁ that ends; this is proved (`wall_rule_boundary`, `wall_range_interior`, `wall_rule_interior` in
   [`PrintedWall`](IGBlueprint/Lib/PrintedWall.lean)). That the print means η₁ is *by reading only.*
