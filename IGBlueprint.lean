@@ -896,3 +896,4 @@ import IGBlueprint.Lib.BoundaryPointHit
 import IGBlueprint.Lib.CornerOrderStop
 import IGBlueprint.Lib.PrintedR4AStrandsClosed
 import IGBlueprint.Lib.PrintedP17ConeBoundaryLine
+import IGBlueprint.Lib.PrintedP18NarrowB

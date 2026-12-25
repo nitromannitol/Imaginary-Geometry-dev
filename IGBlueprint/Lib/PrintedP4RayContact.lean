@@ -35,7 +35,14 @@ theorem continuousOn_rayPos {k θ : ℝ} {z : ℂ} {γ : Ray} {s u : ℝ}
 
 /-- The comparison when neither ray is back at `z` before its contact. -/
 theorem sameToContact_of_ne (k θ : ℝ) (z : ℂ) (h : HField) (A : ℕ → Passage) (T Z : Set ℂ)
-    (γ : Ray) (s : ℝ) (ho : OnlyRay k θ z h A T Z γ s) (Y : Ray) (τ τ' : ℝ) (w w' : ℂ)
+    (γ : Ray) (s : ℝ) (Y : Ray) (τ τ' : ℝ) (w w' : ℂ)
+    (h1 : ∀ t, s < t →
+      (∀ v ∈ Icc s t, v ∈ (Passage.ray hWin z γ k θ).I ∧ (Passage.ray hWin z γ k θ).pos v ∉ T) →
+      FromTipRay k θ z h A T Z γ γ s t)
+    (h2 : ∀ t t₁ : ℝ, FromTipRay k θ z h A T Z γ Y s t → s < t₁ →
+      (∀ v ∈ Icc s t₁, v ∈ (Passage.ray hWin z γ k θ).I ∧ (Passage.ray hWin z γ k θ).pos v ∉ T) →
+      SameUpTo (fun u => (Passage.ray hWin z γ k θ).piece s u)
+        (fun u => (Passage.ray hWin z Y k θ).piece s u) s t₁ t)
     (hB : Contacts (Passage.ray hWin z γ k θ) T s τ w)
     (hY : Contacts (Passage.ray hWin z Y k θ) T s τ' w')
     (hall : ∀ t ∈ Ioo s τ', FromTipRay k θ z h A T Z γ Y s t)
@@ -52,13 +59,11 @@ theorem sameToContact_of_ne (k θ : ℝ) (z : ℂ) (h : HField) (A : ℕ → Pas
     exact ⟨this.1, this.2.2⟩
   have contB : ∀ u : ℝ, s < u → u < τ → ContinuousOn B.pos (Icc s u) := by
     intro u hsu hu
-    have h1 := ho.1 u hsu (freeB u hsu hu)
-    exact continuousOn_rayPos h1.regular (fun v hv => (freeB u hsu hu v hv).1)
+    exact continuousOn_rayPos (h1 u hsu (freeB u hsu hu)).regular (fun v hv => (freeB u hsu hu v hv).1)
       (fun v hv => hγ0 v ⟨hv.1, hv.2.trans_lt hu⟩)
   have contC : ∀ u : ℝ, s < u → u < τ' → ContinuousOn C.pos (Icc s u) := by
     intro u hsu hu
-    have h1 := hall u ⟨hsu, hu⟩
-    exact continuousOn_rayPos h1.regular (fun v hv => (hCin v ⟨hv.1, hv.2.trans_lt hu⟩).1)
+    exact continuousOn_rayPos (hall u ⟨hsu, hu⟩).regular (fun v hv => (hCin v ⟨hv.1, hv.2.trans_lt hu⟩).1)
       (fun v hv => hY0 v ⟨hv.1, hv.2.trans_lt hu⟩)
   -- equal pieces end at the same point
   have ends : ∀ a b : ℝ, s < a → a < τ → s < b → b < τ' →
@@ -85,8 +90,7 @@ theorem sameToContact_of_ne (k θ : ℝ) (z : ℂ) (h : HField) (A : ℕ → Pas
       (∃ c ∈ Ioc s a, B.piece s c = C.piece s b) ∨
         ∃ c ∈ Ioc s b, C.piece s c = B.piece s a := by
     intro a b ha ha' hb hb'
-    have h1 := hall b ⟨hb, hb'⟩
-    exact ho.2 Y b a h1 ha (freeB a ha ha')
+    exact h2 b a (hall b ⟨hb, hb'⟩) ha (freeB a ha ha')
   have nbrC : ∀ᶠ t in 𝓝[<] τ', t ∈ Ioo s τ' := Ioo_mem_nhdsLT hsτ'
   have nbrB : ∀ᶠ t in 𝓝[<] τ, t ∈ Ioo s τ := Ioo_mem_nhdsLT hsτ
   have left : ∀ u ∈ Ioo s τ, ∃ u' ∈ Ioo s τ', B.piece s u = C.piece s u' := by
@@ -152,9 +156,23 @@ def RayToContactAway : Prop :=
     w ≠ z →
     w = w' ∧ SameToContact (Passage.ray hWin z γ k θ) (Passage.ray hWin z Y k θ) s τ τ'
 
-theorem rayToContactAway : RayToContactAway := by
-  intro k θ z h A T Z γ s _ ho Y τ τ' w w' hB hY hall hγ0 hwz
-  refine sameToContact_of_ne k θ z h A T Z γ s ho Y τ τ' w w' hB hY hall hγ0 ?_
+/-- `rayToContactAway` with the two facts which it takes from `OnlyRay`, the second for the one
+ray `Y` only. -/
+theorem rayContact_of_facts (k θ : ℝ) (z : ℂ) (h : HField) (A : ℕ → Passage) (T Z : Set ℂ)
+    (γ : Ray) (s : ℝ) (Y : Ray) (τ τ' : ℝ) (w w' : ℂ)
+    (h1 : ∀ t, s < t →
+      (∀ v ∈ Icc s t, v ∈ (Passage.ray hWin z γ k θ).I ∧ (Passage.ray hWin z γ k θ).pos v ∉ T) →
+      FromTipRay k θ z h A T Z γ γ s t)
+    (h2 : ∀ t t₁ : ℝ, FromTipRay k θ z h A T Z γ Y s t → s < t₁ →
+      (∀ v ∈ Icc s t₁, v ∈ (Passage.ray hWin z γ k θ).I ∧ (Passage.ray hWin z γ k θ).pos v ∉ T) →
+      SameUpTo (fun u => (Passage.ray hWin z γ k θ).piece s u)
+        (fun u => (Passage.ray hWin z Y k θ).piece s u) s t₁ t)
+    (hB : Contacts (Passage.ray hWin z γ k θ) T s τ w)
+    (hY : Contacts (Passage.ray hWin z Y k θ) T s τ' w')
+    (hall : ∀ t ∈ Ioo s τ', FromTipRay k θ z h A T Z γ Y s t)
+    (hγ0 : ∀ v ∈ Ico s τ, (Ray.atClock (around hWin z) γ v).η v ≠ 0) (hwz : w ≠ z) :
+    w = w' ∧ SameToContact (Passage.ray hWin z γ k θ) (Passage.ray hWin z Y k θ) s τ τ' := by
+  refine sameToContact_of_ne k θ z h A T Z γ s Y τ τ' w w' h1 h2 hB hY hall hγ0 ?_
   intro v₁ hv₁ h0
   set B := Passage.ray hWin z γ k θ with hBdef
   set C := Passage.ray hWin z Y k θ with hCdef
@@ -192,7 +210,7 @@ theorem rayToContactAway : RayToContactAway := by
     exact ⟨this.1, this.2.2⟩
   have contB : ∀ u : ℝ, s < u → u < τ → ContinuousOn B.pos (Icc s u) := by
     intro u hsu hu
-    exact continuousOn_rayPos (ho.1 u hsu (freeB u hsu hu)).regular
+    exact continuousOn_rayPos (h1 u hsu (freeB u hsu hu)).regular
       (fun v hv => (freeB u hsu hu v hv).1) (fun v hv => hγ0 v ⟨hv.1, hv.2.trans_lt hu⟩)
   have hCz : Tendsto C.pos (𝓝[<] v₀) (𝓝 z) := by
     have h1 : Tendsto (IGBlueprint.Lib.N25_6Fin.posAt (around hWin z) Y) (𝓝[<] v₀) (𝓝 0) := by
@@ -231,10 +249,9 @@ theorem rayToContactAway : RayToContactAway := by
   have htτ' : t < τ' := ht.2.trans hv₀τ
   have hL : IsClosed (C.pos '' Icc s t) :=
     (isCompact_Icc.image_of_continuousOn (contC t ht.1 ht.2)).isClosed
-  have h1 : ∀ᶠ t₁ in 𝓝[<] τ, B.pos t₁ ∈ C.pos '' Icc s t := by
+  have hin : ∀ᶠ t₁ in 𝓝[<] τ, B.pos t₁ ∈ C.pos '' Icc s t := by
     filter_upwards [Ioo_mem_nhdsLT hsτ] with t₁ ht₁
-    have h2 := ho.2 Y t t₁ (hall t ⟨ht.1, htτ'⟩) ht₁.1 (freeB t₁ ht₁.1 ht₁.2)
-    rcases h2 with ⟨u, hu, e⟩ | ⟨u, hu, e⟩
+    rcases h2 t t₁ (hall t ⟨ht.1, htτ'⟩) ht₁.1 (freeB t₁ ht₁.1 ht₁.2) with ⟨u, hu, e⟩ | ⟨u, hu, e⟩
     · have huτ : u < τ := hu.2.trans_lt ht₁.2
       have e' := congrArg Curve.finish e
       rw [piece_finish_of_continuousOn B hu.1.le (contB u hu.1 huτ),
@@ -250,9 +267,13 @@ theorem rayToContactAway : RayToContactAway := by
       rw [piece_finish_of_continuousOn C hu.1.le (contC u hu.1 huv),
         piece_finish_of_continuousOn B ht₁.1.le (contB t₁ ht₁.1 ht₁.2)] at e'
       exact ⟨u, ⟨hu.1.le, hu.2⟩, OnePoint.coe_injective e'⟩
-  obtain ⟨u, hu, e⟩ := hL.mem_of_tendsto hBlim h1
-  have h2 := (hCin u ⟨hu.1, hu.2.trans_lt htτ'⟩).2
-  rw [e] at h2
-  exact hBend.elim h2.2 fun h => h h2.1
+  obtain ⟨u, hu, e⟩ := hL.mem_of_tendsto hBlim hin
+  have hoff := (hCin u ⟨hu.1, hu.2.trans_lt htτ'⟩).2
+  rw [e] at hoff
+  exact hBend.elim hoff.2 fun h => h hoff.1
+
+theorem rayToContactAway : RayToContactAway := by
+  intro k θ z h A T Z γ s _ ho Y τ τ' w w' hB hY hall hγ0 hwz
+  exact rayContact_of_facts k θ z h A T Z γ s Y τ τ' w w' ho.1 (ho.2 Y) hB hY hall hγ0 hwz
 
 end IGBlueprint.PrintedIV

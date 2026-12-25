@@ -67,7 +67,7 @@ beyond `propext`, `Classical.choice` and `Quot.sound`.
 | 1.4 *in part* | the same as 1.1 for a field with an argument singularity, with the same limit | the three theorems of row 1.1 |
 | 1.6 *in part* | The counterflow line, κ′ > 4, in the plane and in a proper domain. The two angles ±π/2: beside the tip, and in the plane along the whole outer boundary. In a proper domain the mean differs from the plane mean by a function which vanishes on the curve. In the plane, at a stopping time, the mean on each component which the line has cut off | [`PrintedIV.counter_plane`](IGBlueprint/Lib/PrintedIVPlane.lean), [`PrintedIV.counter_domain`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.counter_plane_angles`](IGBlueprint/Lib/PrintedP2b.lean), [`PrintedIV.counter_domain_angles`](IGBlueprint/Lib/PrintedP2b.lean), [`PrintedIV.counter_outer`](IGBlueprint/Lib/PrintedP2cLink.lean), [`PrintedIV.curve_values_of_grounded`](IGBlueprint/Lib/PrintedP2dCurve.lean); cut off [`PrintedIV.Cutoff.exists_cutoffLaw`](IGBlueprint/Lib/PrintedP16Cutoff.lean) |
 | 1.7 *in part* | How two flow lines meet (cross, merge or bounce, by the height difference): for starts inside the domain; for starts on the real line or inside, in ℍ; the same in a simply connected domain. For the field with a singularity in the domain, the same rule at every contact of two lines started away from it. Lines which have merged stay together. Which segments of the boundary stop a line. The field given complete lines has the flow line values on both sides. The law of the field given one line stopped at a positive time, and given a stopped line and a whole second line, for starts inside (in the form described [below](#theorem-by-theorem)). The meeting rule for two lines from the boundary in ℍ also holds for boundary data which are piecewise constant only near the start, up to the exit from that region. The height difference is read from the windings of the two lines; that it is the jump of the mean in the caption is proved only at isolated contacts of a line with a line, with the heights of the mean on the lines as a premise | interior [`PrintedIV.interaction_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.two_ray_rule`](IGBlueprint/Lib/PrintedP4K5Rule.lean); singularity [`PrintedIV.conic_off_rule_every`](IGBlueprint/Lib/PrintedP8bRule.lean); in ℍ [`PrintedIV.Assembly.flow_line_interaction_halfPlane`](IGBlueprint/Lib/PrintedIV17Holds.lean); domain [`PrintedIV.Domain.flow_line_interaction_domain`](IGBlueprint/Lib/PrintedP4Domain.lean), which takes the theorem in ℍ as its argument; staying together [`PrintedIV.merged_stay_plane`](IGBlueprint/Lib/PrintedP11Stay.lean), [`PrintedIV.Assembly.boundary_lines_no_separate_every`](IGBlueprint/Lib/PrintedIV17Holds.lean); boundary segments [`PrintedIV.wall_rule_interior`](IGBlueprint/Lib/PrintedWall.lean), [`PrintedIV.wall_rule_boundary`](IGBlueprint/Lib/PrintedWall.lean), [`n27_6`](IGBlueprint/WallArrival.lean); law [`printed_flowLine_stop`](IGBlueprint/Lib/PrintedP5Law.lean), [`printed_flowLines_pair`](IGBlueprint/Lib/PrintedP5Law.lean), for two interior lines of the field without a singularity in a proper domain [`PrintedIV.interior_law_domain`](IGBlueprint/Lib/PrintedP8fLaw.lean) with [`PrintedIV.pairLawStmt_holds`](IGBlueprint/Lib/PrintedP5LawWords.lean); general data [`PrintedIV.General.Root.lineUpTo_exists_unique`](IGBlueprint/Lib/PrintedP4GeneralRoot.lean), [`PrintedIV.General.Root.interaction_general`](IGBlueprint/Lib/PrintedP4GeneralRoot.lean); jump [`PrintedHeightJump.gapIsJumpPlane`](IGBlueprint/Lib/PrintedHeightJumpSolve.lean) |
-| 1.8 *in part* | Several flow lines, stopped one after another, with starts inside the domain (in the plane and in a proper domain), or inside and on the boundary (ℍ and, through a conformal map, simply connected domains; piecewise constant data; a condition on the angles of the boundary lines): the field off them, the boundary values, going on after a stop for starts inside, and the continuation of each line near its tip. The last sentence as equality of curves: at the current tip of a line, when all lines start inside, none has a singularity and none is drawn completely, while the tip stays off the other lines. Complete lines: the values on both sides; in the plane, for α = β = 0, the field given the paths alone is one Gaussian field. For boundary data which are piecewise constant only near the start, in ℍ, a transfer only. The last sentence for lines from inside, other lines stopped or drawn completely; in ℍ, for a line from the boundary, that from its tip it goes on as a flow line of the conditional field | [`PrintedIV.commutationInterior`](IGBlueprint/Lib/PrintedP4Theorem18.lean), [`PrintedIV.commutationHalfPlaneAnyStopsNarrow_holds`](IGBlueprint/Lib/PrintedP4AnyRoot.lean), [`PrintedIV.commutationHalfPlaneFull2Narrow_holds`](IGBlueprint/Lib/PrintedP4Full3Root.lean), [`PrintedIV.Domain.commutationDomainFull2Narrow_holds`](IGBlueprint/Lib/PrintedP18Domain.lean), [`PrintedIV.commutationPlane`](IGBlueprint/Lib/PrintedP18Plane.lean), [`PrintedIV.lastSentenceInterior`](IGBlueprint/Lib/PrintedP4DiskExist.lean), [`PrintedIV.commutation_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.free_tip_print`](IGBlueprint/Lib/PrintedIV1_8Tip.lean), [`PrintedIV.complete_lines`](IGBlueprint/Lib/PrintedP7.lean), [`PrintedIV.complete_lines_outer`](IGBlueprint/Lib/PrintedP7Outer.lean), [`PrintedIV.complete_lines_paths`](IGBlueprint/Lib/PrintedP7Paths.lean), [`n31_2`](IGBlueprint/S31Nets.lean); transfer [`PrintedIV.General.Root.conditional_law_general`](IGBlueprint/Lib/PrintedP4GeneralRoot.lean); last sentence [`PrintedIV.P18.lastSentenceInteriorWhole`](IGBlueprint/Lib/PrintedP18Whole.lean), [`PrintedIV.P18.lineGoesOn_narrow`](IGBlueprint/Lib/PrintedP4LineGoesOn.lean) |
+| 1.8 *in part* | Several flow lines, stopped one after another, with starts inside the domain (in the plane and in a proper domain), or inside and on the boundary (ℍ and, through a conformal map, simply connected domains; piecewise constant data; a condition on the angles of the boundary lines): the field off them, the boundary values, going on after a stop for starts inside, and the continuation of each line near its tip. The last sentence as equality of curves: at the current tip of a line, when all lines start inside, none has a singularity and none is drawn completely, while the tip stays off the other lines. Complete lines: the values on both sides; in the plane, for α = β = 0, the field given the paths alone is one Gaussian field. For boundary data which are piecewise constant only near the start, in ℍ, a transfer only. The last sentence: from its tip each line goes on as a flow line of the conditional field and is the only one, up to its first contact, for lines from inside without a singularity and, in ℍ and simply connected domains, also with lines from the boundary; in some cases only among curves with the conditions listed [below](#where-the-lean-form-differs-from-the-print) | [`PrintedIV.P18.theorem18Narrow`](IGBlueprint/Lib/PrintedP18NarrowB.lean), [`PrintedIV.commutationInterior`](IGBlueprint/Lib/PrintedP4Theorem18.lean), [`PrintedIV.commutationHalfPlaneAnyStopsNarrow_holds`](IGBlueprint/Lib/PrintedP4AnyRoot.lean), [`PrintedIV.commutationHalfPlaneFull2Narrow_holds`](IGBlueprint/Lib/PrintedP4Full3Root.lean), [`PrintedIV.Domain.commutationDomainFull2Narrow_holds`](IGBlueprint/Lib/PrintedP18Domain.lean), [`PrintedIV.commutationPlane`](IGBlueprint/Lib/PrintedP18Plane.lean), [`PrintedIV.lastSentenceInterior`](IGBlueprint/Lib/PrintedP4DiskExist.lean), [`PrintedIV.commutation_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.free_tip_print`](IGBlueprint/Lib/PrintedIV1_8Tip.lean), [`PrintedIV.complete_lines`](IGBlueprint/Lib/PrintedP7.lean), [`PrintedIV.complete_lines_outer`](IGBlueprint/Lib/PrintedP7Outer.lean), [`PrintedIV.complete_lines_paths`](IGBlueprint/Lib/PrintedP7Paths.lean), [`n31_2`](IGBlueprint/S31Nets.lean); transfer [`PrintedIV.General.Root.conditional_law_general`](IGBlueprint/Lib/PrintedP4GeneralRoot.lean); last sentence [`PrintedIV.P18.lastSentenceInteriorWhole`](IGBlueprint/Lib/PrintedP18Whole.lean), [`PrintedIV.P18.lineGoesOn_narrow`](IGBlueprint/Lib/PrintedP4LineGoesOn.lean) |
 | 1.9 *in part* | Two flow lines cross at most once: starts inside, or on the real line with an angle gap below π, in ℍ and in a simply connected domain. For the field with a singularity: the bound on the number of crossings for starts inside; at most one crossing when the singularity is on the real line, in ℍ only | [`PrintedIV.crossing_interior`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.theorem_1_9`](IGBlueprint/Lib/PrintedIV19.lean), [`PrintedIV.Domain.theorem_1_9_domain`](IGBlueprint/Lib/PrintedIV19Domain.lean) (takes the statement in ℍ as its argument); singularity [`PrintedIV.crossing_cone`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.crossing_cone_apex`](IGBlueprint/Lib/PrintedP11Apex.lean), [`PrintedIV.theorem_1_9_apex_boundary`](IGBlueprint/Lib/PrintedIV19ConeApexClosed.lean), [`PrintedIV.conic_no_cross_back`](IGBlueprint/Lib/PrintedP8bBack.lean) |
 | 1.10 *in part* | The flow lines form a tree; lines and field determine each other. At κ = 2 for the domains listed [below](#where-the-lean-form-differs-from-the-print) | [`PrintedIV.tree_determines_plane`](IGBlueprint/Lib/PrintedP11.lean), [`PrintedIV.tree_determines_domain`](IGBlueprint/Lib/PrintedP11.lean); κ = 2 [`p6a`](IGBlueprint/Lib/PrintedIV1_10Punct.lean), [`p6a_thick`](IGBlueprint/Lib/PrintedIV1_10.lean), [`p6a_lines`](IGBlueprint/Lib/PrintedIV1_10Lines.lean), [`Lib.P6b.p6b`](IGBlueprint/Lib/P6bTheorem.lean), [`Lib.P6b.p6b_point`](IGBlueprint/Lib/P6bPoint.lean), [`PrintedIV.p6c_notThin`](IGBlueprint/Lib/PrintedP6c.lean) |
 | 1.11 | one flow line given another from the same point (stated in this form) | [`n29_5`](IGBlueprint/S29Banks.lean), [`n29_8`](IGBlueprint/S29Cones.lean), [`n29_10`](IGBlueprint/S29Three.lean) |
@@ -112,15 +112,16 @@ The points below have no complete proof here.
   - Two lines started at the same interior point.
   - A line of the field with a singularity in the domain, started on the boundary.
 - **1.8.** Two lines from different points of ℝ where the angle of the right one exceeds the angle of the left one by π
-  or more: the law of the field and the last sentence. The last sentence: for a line from the boundary, that there is only
-  one flow line of the conditional field from its tip, and outside ℍ that the line is one; for every line, the statement
-  at the hit itself; for a line from inside, the case where a line from the boundary is also drawn, and a tip which lies
-  on another line and also on the past of its own line. With starts on
-  the boundary: data which are not piecewise constant; in a simply connected domain other than ℍ, stops of one line
-  which do not come in time order. For all starts, that the means in the mixture given the paths alone differ by
-  multiples of 2πχ. In a proper domain, one Gaussian field for complete lines given the paths alone (proved is a
-  mixture). That the mean of the field given the lines has no harmonic part beyond its boundary values. One theorem for
-  all domains: the cases above are separate theorems.
+  or more: the law of the field and the last sentence. The last sentence at a tip which lies on another line, at a point
+  of the line's own past: that every flow line of the conditional field from the tip is the line (proved only with
+  conditions on the second curve, listed below), and that the continuation is a function of the pieces and the field
+  in the rest. In ℍ and in simply connected domains, for a line from inside: that no flow line of the conditional
+  field from the tip returns to the starting point of the line (a condition on the second curve now). If nothing of a
+  line from inside is drawn: the last sentence from the starting point itself. With starts on the boundary: data which
+  are not piecewise constant. In a proper domain, when all lines start inside: that the means in the mixture given the
+  paths alone differ by multiples of 2πχ, and one Gaussian field for complete lines given the paths alone (proved is a
+  mixture). That the mean of the field given the lines has no harmonic part beyond its boundary values. One statement
+  for all domains: the parts of the theorem do not all say the same.
 - **1.9.** Two lines from the boundary with an angle gap of π or more. The field with a singularity inside the domain and
   a line started on the boundary.
 - **1.10, κ = 2.** The domains and boundary values which are not in the list below.
@@ -300,7 +301,9 @@ together with a regular landing in any given interval of the line (`pos_in`).
     ([`PrintedIV.General.Root.lineUpTo_exists_unique`](IGBlueprint/Lib/PrintedP4GeneralRoot.lean),
     [`PrintedIV.General.Root.interaction_general`](IGBlueprint/Lib/PrintedP4GeneralRoot.lean)). Not covered for such data: a line after it has left V,
     contacts on the boundary itself, lines started inside the domain, domains other than ℍ.
-- **1.8.** Lean has the theorem in separate cases, which do not all say the same.
+- **1.8.** Lean has one theorem, [`PrintedIV.P18.theorem18Narrow`](IGBlueprint/Lib/PrintedP18NarrowB.lean),
+  with the condition on the angles of the boundary lines given below. Its parts for the different domains, most of them
+  also stated on their own, do not all say the same.
   - *Starts inside only*, in the plane and in a proper domain with a Green function, with any harmonic boundary data
     ([`PrintedIV.commutationInterior`](IGBlueprint/Lib/PrintedP4Theorem18.lean); the plane case, with the field known
     modulo 2πχ, is also stated on its own: [`PrintedIV.commutationPlane`](IGBlueprint/Lib/PrintedP18Plane.lean)). The
@@ -315,29 +318,47 @@ together with a regular landing in any given interval of the line (`pos_in`).
     and, from every rational time, when nothing of the line is drawn; and a flow line of the conditional field from the
     tip which is followed up to its first contact makes that contact at the same point as the line, after the same
     curve ([`PrintedIV.P18.lastSentenceInteriorWhole`](IGBlueprint/Lib/PrintedP18Whole.lean)). All lines start inside, and the tip is off the other
-    lines.
+    lines; tips on another line are treated at the end.
   - *Starts inside and on the boundary in ℍ*, with piecewise constant data
     ([`PrintedIV.commutationHalfPlaneAnyStopsNarrow_holds`](IGBlueprint/Lib/PrintedP4AnyRoot.lean), stops in any order;
     [`PrintedIV.commutationHalfPlaneFull2Narrow_holds`](IGBlueprint/Lib/PrintedP4Full3Root.lean) is the form with the
     stops of one line in time order). For a line from inside a stop may also be the whole line or nothing; a line from
     the boundary may be stopped at the end of its lifetime.
   - *The same in a simply connected domain*, read through a conformal map from ℍ
-    ([`PrintedIV.Domain.commutationDomainFull2Narrow_holds`](IGBlueprint/Lib/PrintedP18Domain.lean)), with the stops of
-    one line in time order.
+    ([`PrintedIV.Domain.commutationDomainFull2Narrow_holds`](IGBlueprint/Lib/PrintedP18Domain.lean)) with the stops of
+    one line in time order; in `theorem18Narrow` in any order.
   - With starts on the boundary these theorems differ from the print as follows.
     - Two lines from different points of ℝ: the angle of the right one minus the angle of the left one is below π. There
       is no condition for two lines from one point, or for lines from inside. No line starts at ∞.
     - The law of the field is one Gaussian given the paths together with the whole numbers which count their windings.
-      Given the positions alone it is a mixture over these numbers.
-    - The continuation of a line from inside is stated as a germ at its tip together with local agreement with flow
-      lines from a dense set of points; for a line from the boundary only the local agreement. There is no equality of
-      curves up to the next hit.
-    - For a line from the boundary, with the gaps above: from its tip it goes on as a flow line of the conditional
-      field ([`PrintedIV.P18.lineGoesOn_narrow`](IGBlueprint/Lib/PrintedP4LineGoesOn.lean)). That it is the only one is not proved. Given that it is, as a
-      premise, the line and any other such flow line make their first contact at the same point, after the same curve
+      Given the positions alone it is a mixture over these numbers. Its means have the heights of the drawn pieces up
+      to a multiple of 2πχ, one multiple for each line from inside.
+    - "Flow line of the conditional field from the tip" is read as above, for both kinds of lines: a regular curve with
+      the same past, which starts at the tip as the germ of a flow line of that field and is followed locally by flow
+      lines from a dense set of points.
+    - The last sentence for a line from the boundary, at a tip off the rest of the boundary: it goes on as a flow line
+      of the conditional field ([`PrintedIV.P18.lineGoesOn_narrow`](IGBlueprint/Lib/PrintedP4LineGoesOn.lean)), every
+      such flow line is the same curve up to the first contact of either with the rest of the boundary
+      ([`PrintedIV.P18.lineOnly_narrow`](IGBlueprint/Lib/PrintedP4LineOnly.lean)), and one which is followed up to its
+      first contact makes it at the same point as the line, after the same curve
       ([`PrintedIV.lineToContact`](IGBlueprint/Lib/PrintedP4LineContact.lean)).
+    - The last sentence for a line from inside, at a tip off the other lines: the same, among curves which never return
+      to the starting point of the line. The line itself is such a curve. The print does not have this condition on the
+      second curve. If nothing of the line is drawn, this is said from every rational time before its first contact, not
+      from the starting point itself.
     - The boundary values are stated on the sides of the lines and on ℝ away from them; nothing is said about the mean
       at tips and at contact points.
+  - *The last sentence at a tip on another line, at a point of the line's own past* (lines from inside, without a
+    singularity). The continuation, up to its first point on another line outside its past, is a flow line from the tip
+    in this sense: a regular curve with the same past, followed locally by flow lines from a dense set of points. Up
+    to there it is the only one among those with three further properties: one of these flow lines links the curve to it
+    arbitrarily close to the tip; the curve turns to its side at the tip and at every later time up to which the two
+    agree; and in every time interval the curve has a point off the drawn pieces. In the plane and in proper domains
+    with all lines started inside there is no condition on the angles; in ℍ and in simply connected domains, with
+    lines from the boundary, the condition on their angles above applies, and the curves compared never return to the
+    starting point of the line. The print says more: the continuation is the flow line of the conditional field from
+    the tip, with none of these conditions on the second curve. That it is a function of the pieces and the field in
+    the rest is not stated in Lean.
   - For lines drawn completely in the plane, for the plain field (α = β = 0) and on the event that some line is not
     empty, the field given the paths alone is one Gaussian field
     ([`PrintedIV.complete_lines_paths`](IGBlueprint/Lib/PrintedP7Paths.lean)).
