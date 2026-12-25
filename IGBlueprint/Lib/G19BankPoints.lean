@@ -28,7 +28,7 @@ theorem isCompact_line {η : ℝ → ℂ} (hc : Continuous η) (h0 : Tendsto η 
     IsCompact (insert 0 (η '' Iic T)) := by
   have h1 : Tendsto (fun s : ℝ => T - |s|) (cocompact ℝ) atBot := by
     have h2 : Tendsto (fun s : ℝ => |s|) (cocompact ℝ) atTop := by
-      simpa only [Real.norm_eq_abs] using tendsto_norm_cocompact_atTop (E := ℝ)
+      exact (tendsto_norm_cocompact_atTop (E := ℝ)).congr fun s => Real.norm_eq_abs s
     simpa only [sub_eq_add_neg, Function.comp_def] using
       tendsto_atBot_add_const_left _ T (tendsto_neg_atTop_atBot.comp h2)
   have h3 := (h0.comp h1).isCompact_insert_range_of_cocompact
@@ -39,6 +39,7 @@ theorem isCompact_line {η : ℝ → ℂ} (hc : Continuous η) (h0 : Tendsto η 
     ext u
     constructor
     · rintro ⟨s, rfl⟩
+      show T - |s| ≤ T
       exact sub_le_self _ (abs_nonneg _)
     · intro hu
       refine ⟨T - u, ?_⟩
@@ -110,7 +111,8 @@ theorem bank_points_of_finite_limits
     have h2 := ae_of_ae_map hlaw.1 (show ∀ᵐ q ∂P.map _, Continuous q.1.X ∧
         q.1.U 0 = fracTurn (q.1.U 0) ∧ (∀ t : ℚ, q.1.hasBanks d.p t) ∧ ∀ t : ℚ, q.1.freshTip t by
       rw [hlaw.2]; exact N79_1Fsp.ae_line hr.1.1)
-    filter_upwards [hae, h1, h2] with x ⟨k, -, hk⟩ hT hl
+    filter_upwards [hae, h1, h2] with x hk0 hT hl
+    obtain ⟨k, -, hk⟩ := hk0
     exact ⟨e x, k, hT.2, hl.2.2.2, hk⟩
   filter_upwards [ae_all_iff.2 hsample, n30_1 d P r.h r.γ hr.1,
     (N30_2FinG.ae_rays hr.1).2, ha] with x hx hacc hrg hfull
