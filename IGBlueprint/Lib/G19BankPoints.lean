@@ -212,7 +212,8 @@ theorem bank_points_of_finite_limits
       filter_upwards [Ioi_mem_nhds h] with u hu
       exact (if_pos (show 0 < u from hu)).symm
     · subst h
-      rw [← continuousWithinAt_diff_self, Ici_diff_left]
+      rw [← continuousWithinAt_diff_self, show Ici (0:ℝ) \ {0} = Ioi 0 from Set.ext fun x =>
+        ⟨fun h => lt_of_le_of_ne h.1 (Ne.symm h.2), fun h => ⟨show x ∈ Ici (0:ℝ) from le_of_lt (show (0:ℝ) < x from h), show x ∉ ({0} : Set ℝ) from ne_of_gt (show (0:ℝ) < x from h)⟩⟩]
       show Tendsto _ (𝓝[Ioi (0:ℝ)] 0) (𝓝 (if 0 < (0:ℝ) then (e i).η (Real.log 0) else 0))
       rw [if_neg (lt_irrefl _)]
       have h1 : Tendsto Real.log (𝓝[Ioi (0:ℝ)] 0) atBot :=
@@ -234,9 +235,9 @@ theorem bank_points_of_finite_limits
   obtain ⟨z0, hz0, hfim⟩ := hf
   obtain ⟨E0, hE0, hlim⟩ := hFL η' hηc hηt f hfd hfi ⟨z0, by rw [hUn]; exact hz0,
     by rw [hUn]; exact hfim⟩
-  have hMc : ∀ (i : Fin n) (T : ℚ), IsCompact ((· + d.z i) '' insert 0 ((e i).η '' Iic (T : ℝ))) := by
+  have hMc : ∀ (i : Fin n) (T : ℝ), IsCompact ((· + d.z i) '' insert 0 ((e i).η '' Iic (T : ℝ))) := by
     intro i T
-    exact (isCompact_line (hT i).cont (hT i).zero T).image (continuous_add_const _)
+    exact (isCompact_line (hT i).cont (hT i).zero _).image (continuous_add_const _)
   obtain ⟨E, hE, hgood⟩ := bank_core (z := d.z) (η := fun i => (e i).η)
     (c := fun i (T : ℚ) => Ray.front d.b.U (d.z i) (r.γ x i) T) (f := f) (z0 := z0)
     (fun i => (hT i).cont) (fun i => (hT i).zero) (fun i => (hT i).infty) hL hLc
