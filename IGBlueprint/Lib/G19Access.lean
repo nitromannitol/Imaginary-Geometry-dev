@@ -14,6 +14,7 @@ open Set Filter Topology Metric Complex
 
 namespace IGBlueprint.Lib.G19
 
+set_option quotPrecheck false in
 local notation "U" => {z : ℂ | 0 < z.im}
 
 /-- A holomorphic function of a half disc which tends to zero at the diameter vanishes near it. -/

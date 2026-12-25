@@ -15,6 +15,7 @@ open scoped ComplexConjugate
 
 namespace IGBlueprint.Lib.G19
 
+set_option quotPrecheck false in
 local notation "U" => {z : ℂ | 0 < z.im}
 
 /-- The plane reading of an extended uniformization of a bounded domain. -/

@@ -13,6 +13,7 @@ open Set Filter Topology Metric Complex
 
 namespace IGBlueprint.Lib.G19
 
+set_option quotPrecheck false in
 local notation "U" => {z : ℂ | 0 < z.im}
 
 lemma punctured_preconnected (p : ℂ) (δ : ℝ) : IsPreconnected (ball p δ \ {p}) := by

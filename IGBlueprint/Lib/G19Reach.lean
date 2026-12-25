@@ -16,6 +16,7 @@ namespace IGBlueprint.Lib.G19
 
 open IGBlueprint
 
+set_option quotPrecheck false in
 local notation "U" => {z : ℂ | 0 < z.im}
 
 theorem reach {F : SphereMap} {O A : Set ℂ} {R : ℝ} (hO : circularDomain O)

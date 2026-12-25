@@ -41,9 +41,8 @@ theorem ae_growth_marked {n m : ℕ} {Ω : Type} [MeasurableSpace Ω] {mb : ℂ 
     rw [hgb] at h
     exact h
   have hlaw' : HasLawOn P r.h (Background.plane p.r).law := by
-    have hb : (⟨⊤, mb, gb⟩ : Background) = Background.plane p.r := by
-      rw [hplane.1, hgb]; rfl
-    rw [← hb]
+    obtain ⟨e1, -⟩ := hplane
+    subst e1 hgb
     exact hlaw
   refine ae_growth hMm fun ρ h0 => ?_
   set P₁ := P.restrict r.positive with hP₁

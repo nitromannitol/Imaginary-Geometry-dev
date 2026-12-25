@@ -17,6 +17,7 @@ namespace IGBlueprint.Lib.G19
 
 open IGBlueprint IGBlueprint.Lib.N21_3
 
+set_option quotPrecheck false in
 local notation "U" => {z : ℂ | 0 < z.im}
 
 theorem arc_near {η : ℝ → ℂ} (hc : Continuous η) {q : ℂ} {T : ℝ} (hq : η T ≠ q) :

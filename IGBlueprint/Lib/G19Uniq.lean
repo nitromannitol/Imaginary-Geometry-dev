@@ -12,6 +12,7 @@ open Set Filter Topology Metric Complex
 
 namespace IGBlueprint.Lib.G19
 
+set_option quotPrecheck false in
 local notation "U" => {z : ℂ | 0 < z.im}
 
 theorem bank_value_subsingleton {G : ℂ → ℂ} (hi : InjOn G U) (c : ℂ) :

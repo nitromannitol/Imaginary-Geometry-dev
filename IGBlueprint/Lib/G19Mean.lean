@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.G19Bank
 import IGBlueprint.Lib.G19Offset
+import IGBlueprint.Lib.N79_1RingUnique
 
 /-!
 # G19: the boundary values of the mean at two boundary points differ by a bounded amount
@@ -18,6 +19,7 @@ open scoped Real
 namespace IGBlueprint.Lib.G19
 open IGBlueprint IGBlueprint.Lib.N21_3
 
+set_option quotPrecheck false in
 local notation "U" => {z : ℂ | 0 < z.im}
 
 /-- The disc coordinate `G` continues across the boundary near `x` as `exp Φ`, with `Φ` imaginary on the line. -/
@@ -90,7 +92,7 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
   obtain ⟨hgd, hgder⟩ := log_diff hgc hGd hge
   have hg' : ∀ w ∈ U, deriv g w ≠ 0 := fun w hw => by
     rw [hgder w hw]
-    exact div_ne_zero (Lib.N79_1.deriv_ne_zero_of_injOn isOpen_upper hGd hGi hw) (hG0 w hw)
+    exact div_ne_zero (Lib.N79_1Ring.deriv_ne_zero_of_injOn isOpen_upper hGd hGi hw) (hG0 w hw)
   obtain ⟨Lg, hLc, hLe⟩ := exists_log isOpen_upper convex_upper ⟨I, hI⟩
     (hgd.deriv isOpen_upper).continuousOn hg'
   have hre : ∀ w ∈ U, (g w).re < 0 := fun w hw => by
@@ -107,7 +109,7 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
   set Q := e.extLog s (fun x => x * e.jCoord s x / Real.exp s) with hQd
   set L := e.extLog s (fun x => -x ^ 2 * deriv (e.jCoord s) x / Real.exp s) with hLd
   set β : ℂ → ℂ := fun w => (Real.log ‖deriv f w‖ : ℂ) + a w * I with hβ
-  have hf0 : ∀ w ∈ U, deriv f w ≠ 0 := fun w hw => Lib.N79_1.deriv_ne_zero_of_injOn isOpen_upper hfd hfi hw
+  have hf0 : ∀ w ∈ U, deriv f w ≠ 0 := fun w hw => Lib.N79_1Ring.deriv_ne_zero_of_injOn isOpen_upper hfd hfi hw
   have hβe : ∀ w ∈ U, Complex.exp (β w) = deriv f w := by
     intro w hw
     have h3 : 0 < ‖deriv f w‖ := norm_pos_iff.2 (hf0 w hw)
@@ -134,7 +136,7 @@ theorem bank_close {e : PlaneRay} {s : ℝ} (hf : reciprocalDisk (e.trace s) s (
       exact h3.comp w ((hfd.differentiableAt (isOpen_upper.mem_nhds hw)).hasDerivAt.sub_const z)
     have hj : deriv (e.jCoord s) (f w - z) = deriv G w / deriv f w := by
       rw [hD.deriv, mul_div_cancel_right₀ _ (hf0 w hw)]
-    have hGd0 : deriv G w ≠ 0 := Lib.N79_1.deriv_ne_zero_of_injOn isOpen_upper hGd hGi hw
+    have hGd0 : deriv G w ≠ 0 := Lib.N79_1Ring.deriv_ne_zero_of_injOn isOpen_upper hGd hGi hw
     have hes : (Real.exp s : ℂ) ≠ 0 := by exact_mod_cast (Real.exp_pos s).ne'
     have hf0w := hf0 w hw
     have hGw := hG0 w hw

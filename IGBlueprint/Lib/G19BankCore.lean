@@ -21,6 +21,7 @@ namespace IGBlueprint.Lib.G19
 
 open IGBlueprint
 
+set_option quotPrecheck false in
 local notation "U" => {z : ℂ | 0 < z.im}
 
 theorem isOpen_circular {O : Set ℂ} (hO : circularDomain O) : IsOpen O := by
