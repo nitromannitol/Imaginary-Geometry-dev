@@ -3,7 +3,7 @@ import IGBlueprint.Lib.PrintedR4AGlue
 import IGBlueprint.Lib.PrintedP4AreaDrive
 
 /-!
-The rate for the area of the hull of the line from the real point, from the equation of its driving function.
+Along the scales 2^(-n), n times the area of the 2^(-n)-neighbourhood of an initial piece of the line tends to zero.
 -/
 
 set_option autoImplicit false
@@ -15,7 +15,7 @@ open IGBlueprint.PrintedIV.Domain
 open scoped Classical NNReal ENNReal Real
 
 open IGBlueprint.PrintedIV.R4A in
-/-- The rate for the area of the hull of the line from the real point. -/
+/-- Along the scales 2^(-n), n times the area of the 2^(-n)-neighbourhood of an initial piece of the line tends to zero. -/
 theorem area_rate : ∀ (k α β x θ : ℝ) (z : ℂ) (b : Steps), flowing k → -chi k < α →
     0 < z.im → b.valid → AreaRate k α β x θ z b := by
   intro k α β x θ z b hk _ hz hb Ω _ P _ h η ζ W VL VR hm hlaw hd
