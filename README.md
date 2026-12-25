@@ -135,8 +135,8 @@ last four to be proved use the mating of trees:
 
 The theorems behind 76.2 and 76.3 are those of the leobon12 group in [`companion/`](companion/README.md), published here
 with its permission. Node 76.5 belongs to a second proof of Theorem 1.20, and it is not a numbered theorem of the
-papers. Its Lean statement was changed once: it asked for an analytic function with compact support where a smooth one
-is meant ([`docs/WHO-DOES-WHAT.md`](docs/WHO-DOES-WHAT.md)).
+papers. Its Lean statement has been corrected. The last correction: it asked for an analytic function with compact
+support where a smooth one is meant ([`docs/WHO-DOES-WHAT.md`](docs/WHO-DOES-WHAT.md)).
 
 Of the nodes proved, 69.2, 69.3, 69.4 and 70.1 are statements on an event (`lowerFirstGenuine`). That it has positive
 probability is not proved here yet.
