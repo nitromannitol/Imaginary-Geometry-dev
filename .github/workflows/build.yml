@@ -1,0 +1,174 @@
+name: "build: the library from source"
+
+# Builds the library of this repository (every module which IGBlueprint.lean imports, directly or not) from source on
+# GitHub's machines, together with the modules of lean-formalizations which it imports, and checks the axioms of the
+# declarations which the README names. The compiled files of Mathlib come from Mathlib's own cache.
+# One job cannot do it in its six hours: each part builds as far as it gets and hands on what it compiled, the next
+# part goes on from there, and the parts which are not needed are skipped.
+on:
+  push:
+    branches: [main]
+    paths: ['**.lean', 'lake-manifest.json', 'lean-toolchain', '.github/workflows/build.yml', '.github/actions/**', 'scripts/ci/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  part1:
+    name: Part 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      done: ${{ steps.part.outputs.done }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/part
+        with:
+          name: '1'
+
+  part2:
+    name: Part 2
+    needs: part1
+    if: needs.part1.outputs.done == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      done: ${{ steps.part.outputs.done }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/part
+        with:
+          name: '2'
+
+  part3:
+    name: Part 3
+    needs: part2
+    if: needs.part2.outputs.done == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      done: ${{ steps.part.outputs.done }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/part
+        with:
+          name: '3'
+
+  part4:
+    name: Part 4
+    needs: part3
+    if: needs.part3.outputs.done == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      done: ${{ steps.part.outputs.done }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/part
+        with:
+          name: '4'
+
+  part5:
+    name: Part 5
+    needs: part4
+    if: needs.part4.outputs.done == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      done: ${{ steps.part.outputs.done }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/part
+        with:
+          name: '5'
+
+  part6:
+    name: Part 6
+    needs: part5
+    if: needs.part5.outputs.done == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      done: ${{ steps.part.outputs.done }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/part
+        with:
+          name: '6'
+
+  part7:
+    name: Part 7
+    needs: part6
+    if: needs.part6.outputs.done == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      done: ${{ steps.part.outputs.done }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/part
+        with:
+          name: '7'
+
+  axioms:
+    name: Whole project and axioms of the README's declarations
+    needs: [part1, part2, part3, part4, part5, part6, part7]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Fail unless a part finished the build
+        shell: bash
+        env:
+          FINISHED: ${{ contains(needs.*.outputs.done, 'true') }}
+        run: |
+          test "$FINISHED" = true || { echo "::error::The parts ran out before the build was finished."; exit 1; }
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/part
+        with:
+          name: check
+      - name: The build is complete
+        shell: bash
+        env:
+          DONE: ${{ steps.part.outputs.done }}
+        run: test "$DONE" = true
+      - name: Axioms
+        shell: bash
+        run: python3 -I scripts/ci/axioms.py

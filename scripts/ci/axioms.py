@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""After the build: prints the axioms of every declaration which the README names with a link to its file, and fails
+unless each rests on the three standard axioms of Lean alone."""
+import re, subprocess, sys
+
+STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
+
+with open('README.md', encoding='utf-8') as f:
+    readme = f.read()
+modules, names = set(), []
+for name, path in re.findall(r"\[`([A-Za-z_][A-Za-z0-9_'.]*)`\]\((IGBlueprint/[A-Za-z0-9_/]+)\.lean\)", readme):
+    modules.add(path.replace('/', '.'))
+    # a link whose text is the file's name names the file and no declaration
+    if name != path.split('/')[-1]:
+        full = name if name.startswith('IGBlueprint.') else 'IGBlueprint.' + name
+        if full not in names:
+            names.append(full)
+if not names:
+    sys.exit('the README names no declaration')
+with open('AxiomsOfReadme.lean', 'w', encoding='utf-8') as f:
+    f.write(''.join(f'import {m}\n' for m in sorted(modules)) + ''.join(f'#print axioms {n}\n' for n in names))
+run = subprocess.run(['lake', 'env', 'lean', 'AxiomsOfReadme.lean'], capture_output=True, text=True)
+out = run.stdout + run.stderr
+print(out)
+seen, bad = set(), []
+for m in re.finditer(r"^'(.+?)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", out, re.M):
+    seen.add(m.group(1))
+    extra = {a.strip() for a in (m.group(2) or '').split(',') if a.strip()} - STANDARD
+    if extra:
+        bad.append(f'{m.group(1)}: {", ".join(sorted(extra))}')
+bad += [f'{n}: no answer' for n in names if n not in seen]
+if run.returncode != 0 or bad:
+    sys.exit('axiom check failed\n' + '\n'.join(bad))
+print(f'{len(names)} declarations named in the README use only {", ".join(sorted(STANDARD))}.')
