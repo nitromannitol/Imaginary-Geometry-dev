@@ -1,0 +1,108 @@
+name: "source check: no unlisted sorry or axiom"
+
+# Reads the Lean files of this repository and compiles nothing: it does not say that they build.
+# The only `sorry`s allowed are in the declarations that docs/nodes.tsv lists as open.
+# The dependencies named in lakefile.lean are not read.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-check:
+    name: Source check (compiles nothing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: No sorry outside the open nodes, and no axiom
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          import csv, re, subprocess, sys
+
+          # The text with comments blanked. Strings stay, so that code inside them is seen too.
+          def strip_comments(s):
+              token = re.compile(r'--[^\n]*|/-|r(#*)".*?"\1|"(?:\\.|[^"\\])*"|(?<![\w\'])\'(?:\\[^\n]+?|[^\\\n])\'|«[^»\n]*»', re.S)
+              out, i = [], 0
+              while i < len(s):
+                  m = token.search(s, i)
+                  if not m:
+                      out.append(s[i:])
+                      break
+                  out.append(s[i:m.start()])
+                  if m.group().startswith('--'):
+                      i = m.end()
+                  elif m.group() == '/-':
+                      depth, j = 1, m.end()
+                      while depth:
+                          n = re.compile(r'/-|-/').search(s, j)
+                          if not n:
+                              sys.exit('a comment is not closed')
+                          depth += 1 if n.group() == '/-' else -1
+                          j = n.end()
+                      out.append(' ' + '\n' * s.count('\n', m.start(), j))
+                      i = j
+                  else:
+                      out.append(m.group())
+                      i = m.end()
+              return ''.join(out)
+
+          BAD = re.compile(r"(?<![\w'])(sorry|admit|sorryAx|axiom|axiomDecl|native_decide|bv_decide|ofReduceBool|skipKernelTC)(?![\w'])|\+\s*native\b")
+          DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|nonrec|unsafe|partial)\s+)*(?:theorem|lemma|def|abbrev|instance|example|structure|class|inductive|opaque)\b\s*([^\s({\[:]*)")
+
+          with open('docs/nodes.tsv', encoding='utf-8', newline='') as f:
+              rows = list(csv.DictReader(f, delimiter='\t'))
+          errors = []
+          if not rows or any(r['state'] not in ('strict', 'open') for r in rows):
+              errors.append('docs/nodes.tsv: empty, or a state that is neither strict nor open')
+          listed = {(r['file'], r['declaration'].split('.')[-1]): r['node'] for r in rows if r['state'] == 'open'}
+
+          files = subprocess.run(['git', 'ls-files', '-z', '*.lean'], capture_output=True, text=True, check=True).stdout.split('\0')
+          files = [p for p in files if p]
+          found = set()
+          for path in files:
+              with open(path, encoding='utf-8') as f:
+                  text = strip_comments(f.read())
+              decl = None
+              for number, line in enumerate(text.split('\n'), 1):
+                  d = DECL.match(line)
+                  if d:
+                      decl = d.group(1).split('.')[-1]
+                  for m in BAD.finditer(line):
+                      word = m.group(1) or '+native'
+                      if word == 'sorry' and (path, decl) in listed:
+                          found.add((path, decl))
+                      else:
+                          errors.append(f'{path}:{number}: {word} (in {decl})')
+          for key, node in listed.items():
+              if key not in found:
+                  errors.append(f'docs/nodes.tsv lists node {node} as open, but {key[0]} has no sorry in {key[1]}')
+
+          print(f'{len(files)} Lean files read; {len(rows)} nodes listed, {len(listed)} of them open: '
+                + (', '.join(sorted(listed.values())) or 'none'))
+          for e in errors:
+              print('ERROR ' + e)
+          sys.exit(1 if errors or not files else 0)
+          PY
+
+  machine:
+    name: One-minute test of the hosted machine
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Disk, processors, memory
+        run: |
+          df -h
+          nproc
+          free -g
+      - name: Disk after removing preinstalled software which a Lean build does not use
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
