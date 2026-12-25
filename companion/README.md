@@ -11,4 +11,6 @@ They prove two statements of Imaginary Geometry which this library states:
 - `MoT.Weld.n76_2` (equal lengths at repeated visits), the statement of `IGBlueprint.n76_2`;
 - `MoT.Weld.n76_3` (cutting a thin cone), the statement of `IGBlueprint.n76_3`.
 
-Both are in `MoTWeld/Nodes76.lean`. `lake build` compiles them with the rest.
+Both are in `MoTWeld/Nodes76.lean`. `lake build` compiles them with the rest. This folder is on by default; a repository
+which has its own copy of these files turns it off where it requires this library, with
+``require ig_blueprint from git "..." @ "..." with Lean.NameMap.insert {} `companion "off"``.

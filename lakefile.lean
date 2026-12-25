@@ -13,17 +13,19 @@ require «lean-formalizations» from git
 
 @[default_target] lean_lib IGBlueprint
 
-/-- Written by the group of the mating of trees repository (companion/README.md). -/
-@[default_target]
-lean_lib MoT where
-  srcDir := "companion"
-  globs := #[.submodules `MoT]
-
-/-- Statements 76.2 and 76.3, proved with the help of `MoT`; from the same repository. -/
-@[default_target]
-lean_lib MoTWeld where
-  srcDir := "companion"
-  globs := #[.submodules `MoTWeld]
+/- Written by the group of the mating of trees repository (companion/README.md). A project which has these files itself
+turns this copy off: `require ig_blueprint from git "..." @ "..." with Lean.NameMap.insert {} `companion "off"`. -/
+meta if get_config? companion != some "off" then do
+  @[default_target]
+  lean_lib MoT where
+    srcDir := "companion"
+    globs := #[.submodules `MoT]
+  -- Statements 76.2 and 76.3, proved with the help of `MoT`; from the same repository.
+  @[default_target]
+  lean_lib MoTWeld where
+    srcDir := "companion"
+    globs := #[.submodules `MoTWeld]
 
 -- the comparator pairs (statements restated over Mathlib, and their proofs from the library); not built by default
-lean_lib IGBlueprintAudit
+lean_lib IGBlueprintAudit where
+  globs := #[.submodules `IGBlueprintAudit]
