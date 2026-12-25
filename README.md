@@ -90,8 +90,8 @@ The points below have no complete proof here.
 - **1.1, 1.4.** The line in a proper domain up to the first hit of the boundary. Proved for every coupling of such a
   line with the field: the mean given the whole line and at stopping times, from the start 0 (see
   [below](#theorem-by-theorem)).
-- **1.6.** In a proper domain, the law of the field given the line after its exit from a compact window. The values on
-  the boundaries of the components which the line has cut off. One coupling which serves all windows of a domain at once.
+- **1.6.** In a proper domain, the law of the field given the line after its exit from a compact window, and the values
+  on the boundaries of the components which the line has cut off. One coupling which serves all windows of a domain at once.
 - **1.7**
   - Contacts on the boundary itself; two lines from the boundary with an angle gap of π or more; a line from the
     boundary up to the continuation threshold itself.
