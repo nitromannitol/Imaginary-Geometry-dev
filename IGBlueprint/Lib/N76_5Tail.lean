@@ -72,7 +72,6 @@ theorem strip_conformal {D : BeadSequence} {A : Curve} (M : Maps D A) (n : ℕ) 
             exact hw'.ne' this
       refine ⟨_, mem_image_of_mem _ hz, ?_⟩
       rw [← hpt _ hz, hv _ hz, Complex.exp_log hw0]
-      rfl
 
 /-- **76.5, `TailAgreement`**, with the readings of the disk law as premise. -/
 theorem tailAgreement_of (γ W : ℝ) (hγ : γ ∈ Ioo (0:ℝ) 2) (hW : W ∈ Ioo 0 (γ^2/2))
@@ -157,7 +156,8 @@ theorem tailAgreement_of (γ W : ℝ) (hγ : γ ∈ Ioo (0:ℝ) 2) (hW : W ∈ I
     · exact Or.inr h
     obtain ⟨w, hi, hj⟩ := not_disjoint_iff.1 h
     exact Or.inl (Subset.antisymm (key i j w hi hj) (key j i w hj hi))
-  · rw [hV] at hw
+  · change pt w ∈ V at hw
+    rw [hV] at hw
     rcases hw with ⟨τ, hτ, e⟩ | hw
     · exact absurd ⟨τ, ⟨(S.t_mem.1.trans hτ.1).le, hτ.2⟩, e⟩ hwE
     obtain ⟨n, hn, hw⟩ := mem_iUnion₂.1 hw
