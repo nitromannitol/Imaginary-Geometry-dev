@@ -32,6 +32,8 @@ The parts below are not written for this repository. All of them may be distribu
      headers name the InteractingSLE contributors. Apache-2.0, as InteractingSLE.
    - IGBlueprintAudit/*/Challenge.lean (when added): word-for-word copies of the definitions which a statement
      uses, from IGBlueprint and from the libraries of 1. Apache-2.0, as their sources.
+   - companion/MoT/, companion/MoTWeld/: written by the group of the mating of trees repository of leobon12,
+     which allowed their publication here. Apache-2.0; see companion/README.md.
 
    The files IGBlueprint/Lib/Ext*.lean state theorems of other authors and prove them here. They copy no code.
 
