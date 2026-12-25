@@ -154,13 +154,13 @@ together with a regular landing in any given interval of the line (`pos_in`).
 
 - **1.7 (i), the field with a singularity, α < 0, both lines started away from the singular point.** The print says that
   the lines do not cross back. Three readings by AI
-  agents, the last one made without knowledge of the others, find this false for every α in (−χ, 0) when neither line
-  starts at the singular point. Example: κ = 2, α = −χ/2, and the lines cross with height difference −πχ/2. If η₁ then
+  agents, the last one made without knowledge of the others, come to the same result: for α in (−χ, 0), when neither line
+  starts at the singular point, this seems to need a restriction, since a later crossing back is possible. Example: κ = 2, α = −χ/2, and the lines cross with height difference −πχ/2. If η₁ then
   goes once clockwise round the singular point and meets η₂ again, now from the other side, the difference is +πχ/2, and by
   the rule of the theorem itself η₁ crosses back. Such a return needs a difference 𝒟 at the first crossing in the interval
   (max(−πχ, 2πα), min(0, πχ + 2πα)), which is not empty exactly for −χ < α < 0. One step of this argument is not in the
   print: the conditional law of the rest of a line of h_αβ at a time after it has met the other line. *By reading only*;
-  there is no Lean proof that the clause fails, and no person has checked it.
+  there is no Lean proof that the clause needs this restriction, and no person has checked it.
   Proved instead:
   all crossings with the same number of turns have one direction
   ([`PrintedIV.conic_off_one_side`](IGBlueprint/Lib/PrintedP8bOff.lean)). For α ≥ 0 all crossings have one direction
@@ -199,7 +199,7 @@ together with a regular landing in any given interval of the line (`pos_in`).
 - **1.6 to 1.8, the law of the field given lines**
   - **1.6, 1.8.** We read "a GFF with flow line boundary conditions" as Theorem 1.1 of the print does: the multiple of
     2πχ (in 1.6 of 2π(χ+α)) on a line which is stopped inside a proper domain can be random given the lines. Read as one
-    Gaussian law given the lines alone, the sentence would be false. *Proved in Lean, in the disk:* for one flow line
+    Gaussian law given the lines alone, the sentence would say more than holds. *Proved in Lean, in the disk:* for one flow line
     stopped inside, the mixture is a real one (`n26_4` in [`S26Counterexample`](IGBlueprint/S26Counterexample.lean));
     for κ′ = 6, α = −2χ, β = 0, a pairing of the field is not normal given the counterflow line of 1.6 (`n26_5`, same
     file). Our theorems state the mixture (`counter_domain`, `commutationInterior`). In the whole plane the field is
