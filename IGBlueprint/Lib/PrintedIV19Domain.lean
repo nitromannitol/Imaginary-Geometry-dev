@@ -8,8 +8,8 @@ import IGBlueprint.Lib.PrintedP4Domain
 pulled back field, and starting points, times and crossings are read in the chart.
 
 **Excluded case.** Two different starts on the boundary with
-(angle at the right start) - (angle at the left start) ≥ π (`NarrowGap` fails). Above `π` "at most one
-crossing" looks false; at `π` itself no claim is made either. No condition for the other pairs of starts.
+(angle at the right start) - (angle at the left start) ≥ π (`NarrowGap` fails). For them no claim is made here.
+No condition for the other pairs of starts.
 
 Where this says less than the print besides:
 * a crossing is counted only when one line passes from one side of the other to the other side at a single
