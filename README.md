@@ -131,9 +131,7 @@ no proof yet. The three before it, 76.2 to 76.4, use the mating of trees:
 
 The theorems behind 76.2 and 76.3 are those of the leobon12 group in [`companion/`](companion/README.md), published here
 with its permission. Node 76.5 still has the body `by sorry`. The goal is all 367 nodes. No theorem in the tables above
-rests on 76.5: it belongs to a second proof of Theorem 1.20, and it is not a numbered theorem of the papers. The Lean
-statement of 76.5 is to be repaired: it asks for an analytic function with compact support where a smooth one is meant, so
-as it stands it says nothing.
+rests on 76.5: it belongs to a second proof of Theorem 1.20, and it is not a numbered theorem of the papers.
 
 Of the nodes proved, 69.2, 69.3, 69.4 and 70.1 are statements on an event (`lowerFirstGenuine`). That it has positive
 probability is not proved here yet.
