@@ -1,6 +1,7 @@
 # Companion files: two statements proved with mating of trees
 
-The files in `MoT/` and `MoTWeld/` come from the mating of trees repository of the leobon12 group, at its commit
+The files in `MoT/` and `MoTWeld/` come from the
+[mating of trees repository of the leobon12 group](https://github.com/leobon12/mating-of-trees-lean), at its commit
 25b405ec92ab. That group wrote them and allowed their publication here under the Apache License, Version 2.0 (file
 `LICENSE` of this repository). They are copied byte for byte, and they are the files which `MoTWeld/Nodes76.lean`
 imports, with that file; nothing else of that repository is here. Comments in them may mention files and scripts of

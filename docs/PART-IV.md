@@ -92,6 +92,14 @@ Every name is a declaration in the namespace `IGBlueprint`. Its proof uses no ax
 - The field given complete lines has the flow line values on both sides.
 - The law of the field given one line stopped at a positive time, and given a stopped line and a whole second line,
   for starts inside (in the form described [here](DIFFERENCES.md#theorem-by-theorem)).
+- In ℍ, for the field with a singularity z in the domain, 0 < κ < 4, α > −χ and piecewise constant boundary data b:
+  the law of the field given a stopping time, at which the line started at z has not yet left some compact subset of ℍ
+  (so before its first landing), and given that line with its lift and its side mark up to this time. The field
+  without its two singular terms is then a zero boundary free field in ℍ off the closure of this part of the line plus
+  a mean. This mean is harmonic off this part of the line. On the real line, off the jumps of b, it has the values b +
+  α arg(· − z) + β log |· − z| with arg between −π and 0. Along every simple arc of this part it has the flow line
+  values for the angle of the line plus α arg(· − z) + β log |· − z|, with the branch of arg which the line carries,
+  up to an additive multiple of 2πχ, one for each arc.
 - The meeting rule for two lines from the boundary in ℍ also holds for boundary data which are piecewise constant only
   near the start, up to the exit from that region.
 - The height difference is read from the windings of the two lines; that it is the jump of the mean in the caption is
@@ -114,7 +122,11 @@ Every name is a declaration in the namespace `IGBlueprint`. Its proof uses no ax
   [`PrintedIV.merged_stay_conic_zero_off`](../IGBlueprint/Lib/PrintedP11StayConic.lean),
   [`PrintedIV.Assembly.boundary_lines_no_separate_every`](../IGBlueprint/Lib/PrintedIV17Holds.lean)
 - boundary segments [`PrintedIV.wall_rule_interior`](../IGBlueprint/Lib/PrintedWall.lean),
-  [`PrintedIV.wall_rule_boundary`](../IGBlueprint/Lib/PrintedWall.lean), [`n27_6`](../IGBlueprint/WallArrival.lean)
+  [`PrintedIV.wall_rule_boundary`](../IGBlueprint/Lib/PrintedWall.lean), [`n27_6`](../IGBlueprint/WallArrival.lean),
+  for the line started at the singularity in ℍ
+  [`PrintedIV.AfterLanding.wall_rule_interior_ab`](../IGBlueprint/Lib/PrintedRayLawStopped.lean)
+- law given the stopped line from the singularity
+  [`PrintedIV.AfterLanding.ray_law_stopped`](../IGBlueprint/Lib/PrintedRayLawStopped.lean)
 - law [`printed_flowLine_stop`](../IGBlueprint/Lib/PrintedP5Law.lean),
   [`printed_flowLines_pair`](../IGBlueprint/Lib/PrintedP5Law.lean), for two interior lines of the field without a
   singularity in a proper domain [`PrintedIV.interior_law_domain`](../IGBlueprint/Lib/PrintedP8fLaw.lean) with
