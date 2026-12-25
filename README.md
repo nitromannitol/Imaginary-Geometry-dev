@@ -1,5 +1,7 @@
 # Imaginary Geometry II–IV in Lean 4
 
+[![source check: no unlisted sorry or axiom](https://github.com/nitromannitol/Imaginary-Geometry-dev/actions/workflows/source-check.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Imaginary-Geometry-dev/actions/workflows/source-check.yml)
+
 Take a Gaussian free field `h` on a planar domain: a random "height", too rough to have values at points. Read it as a
 field of compass needles, where the needle at a point has the direction `e^{i(h/χ + θ)}`. A *flow line* of `h` is a path
 which follows the needles. Although `h` is not a function, these paths can be constructed, and they are the random
@@ -298,9 +300,14 @@ lake build
 `lake exe cache get` downloads compiled files for Mathlib only; the library and this project are compiled on your
 machine. The build is large and takes a long time.
 
-**Checks so far.** The proofs were compiled on the machines of the two groups. A build on GitHub's own machines is being set
-up, in parts because the whole does not fit on them; until it has run there is no badge here. No comparator run has been
-made for this repository yet.
+**Checks so far.** The proofs were compiled on the machines of the two groups. The badge at the top belongs
+to a check of the source text on GitHub's machines: every Lean file is read, and the check fails if one contains an
+axiom, or a `sorry` outside the four nodes listed above. It compiles nothing. A build of the library from source on GitHub's
+machines, in several jobs one after another because one job may run six hours only, is under way; it gets its badge when it
+has passed. No comparator run has been made for this repository yet.
+
+343 files in `IGBlueprint/Lib` are imported by nothing that `IGBlueprint.lean` imports, so `lake build` does not compile
+them. No node and no theorem named in this README is in one of them or uses one.
 
 ## How to check a theorem
 
