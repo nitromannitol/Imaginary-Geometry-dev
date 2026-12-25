@@ -154,7 +154,7 @@ together with a regular landing in any given interval of the line (`pos_in`).
 
 - **1.7 (i), the field with a singularity, α < 0, both lines started away from the singular point.** The print says that
   the lines do not cross back. Three readings by AI
-  agents, the last one made without knowledge of the others, come to the same result: for α in (−χ, 0), when neither line
+  agents, the last one made without knowledge of the others, come to the same result: for every α in (−χ, 0), when neither line
   starts at the singular point, this seems to need a restriction, since a later crossing back is possible. Example: κ = 2, α = −χ/2, and the lines cross with height difference −πχ/2. If η₁ then
   goes once clockwise round the singular point and meets η₂ again, now from the other side, the difference is +πχ/2, and by
   the rule of the theorem itself η₁ crosses back. Such a return needs a difference 𝒟 at the first crossing in the interval
@@ -389,8 +389,10 @@ axiom or a `sorry`. It compiles nothing. A build of the library from source on G
 machines, in several jobs one after another because one job may run six hours only, is under way; it gets its badge when it
 has passed. No comparator run has been made for this repository yet.
 
-343 files in `IGBlueprint/Lib` are imported by nothing that `IGBlueprint.lean` imports, so `lake build` does not compile
-them. No node and no theorem named in this README is in one of them or uses one.
+325 files in `IGBlueprint/Lib` are imported by nothing that `IGBlueprint.lean` imports, so `lake build` does not compile
+them. No node and no theorem named in this README is in one of them or uses one. The last job of the build on GitHub's
+machines compiles them, by the list [`scripts/ci/outside.txt`](scripts/ci/outside.txt), and fails if a Lean file of the
+library or of `companion/` is then left without a compiled file.
 
 ## How to check a theorem
 

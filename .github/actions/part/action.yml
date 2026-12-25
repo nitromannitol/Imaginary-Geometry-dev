@@ -4,6 +4,10 @@ inputs:
   name:
     description: Name of the part; the saved files are the artifact part-NAME
     required: true
+  list:
+    description: A file which names modules to build, one to a line, in place of the default targets of lakefile.lean
+    required: false
+    default: ''
 outputs:
   done:
     description: "true if the whole project is built, false if time ran out"
@@ -50,14 +54,18 @@ runs:
     - name: Build
       id: build
       shell: bash
+      env:
+        LIST: ${{ inputs.list }}
       run: |
         set +e
         set -uo pipefail
         # lake writes a large *.setup.json for each module and does not need it afterwards
         ( while sleep 60; do find .lake -name '*.setup.json' -mmin +3 -delete 2>/dev/null; done ) &
         cleaner=$!
+        targets=()
+        if [ -n "$LIST" ]; then mapfile -t targets < "$LIST"; fi
         start=$SECONDS
-        timeout -k 2m 285m lake build > "$RUNNER_TEMP/build.log" 2>&1
+        timeout -k 2m 285m lake build "${targets[@]}" > "$RUNNER_TEMP/build.log" 2>&1
         rc=$?
         kill $cleaner
         grep -E "^(error|✖)|Build completed|^Some required" "$RUNNER_TEMP/build.log" | head -100

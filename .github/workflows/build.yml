@@ -5,6 +5,8 @@ name: "build: the library from source"
 # declarations which the README names. The compiled files of Mathlib come from Mathlib's own cache.
 # One job cannot do it in its six hours: each part builds as far as it gets and hands on what it compiled, the next
 # part goes on from there, and the parts which are not needed are skipped.
+# The last job compiles the files of IGBlueprint/Lib which IGBlueprint.lean does not reach (scripts/ci/outside.txt), and
+# fails if a Lean file of the library or of companion/ then has no compiled file.
 on:
   push:
     branches: [main]
@@ -172,3 +174,35 @@ jobs:
       - name: Axioms
         shell: bash
         run: python3 -I scripts/ci/axioms.py
+
+  outside:
+    name: Files which the root does not reach
+    needs: axioms
+    if: ${{ !cancelled() && needs.axioms.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/part
+        with:
+          name: outside
+          list: scripts/ci/outside.txt
+      - name: The build is complete
+        shell: bash
+        env:
+          DONE: ${{ steps.part.outputs.done }}
+        run: test "$DONE" = true
+      - name: Every Lean file is compiled
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=0
+          while IFS= read -r f; do
+            m=${f#companion/}
+            [ -e ".lake/build/lib/lean/${m%.lean}.olean" ] || { echo "::error file=$f::not compiled"; missing=1; }
+          done < <(git ls-files 'IGBlueprint.lean' 'IGBlueprint/*.lean' 'companion/*.lean')
+          test "$missing" = 0
