@@ -15,7 +15,13 @@ the last three in the proof assistant Lean 4:
   determines them, they meet by simple rules, and together they form a tree whose contour is a space-filling curve.
   From this follow the reversibility of whole-plane SLE and the local finiteness of the conformal loop ensembles.
 
-**Where it stands.** All numbered theorems of Parts II and III are proved. Of Part IV, Theorems 1.2, 1.11 to 1.20, 4.12
+**Where it stands.** This is work in progress, finished in public. The proofs follow a written proof of the three papers,
+divided into 367 pieces. **365 of the 367 are proved. Two are open: 76.4 and 76.5.** Of the 365, 363 are proved in this
+repository. The other two, 76.2 and 76.3, are proved in a companion repository on the mating of trees, which is not public
+yet, so a reader cannot check them today. None of the theorems in the tables below rests on these four.
+The pieces are steps of a proof; how many printed theorems are done is a different question, and this is the answer to it:
+
+All numbered theorems of Parts II and III are proved. Of Part IV, Theorems 1.2, 1.11 to 1.20, 4.12
 and 5.1 are proved. Theorems 1.1, 1.4, 1.6 to 1.10, 4.1 and 4.6 are proved in part; each row below says which part, and
 [*What is not proved*](#what-is-not-proved) says what is missing. Where a Lean statement is not word for word the printed
 one, the row says "stated in this form", and
@@ -109,19 +115,20 @@ other points have no complete proof here.
 - **Domains.** Nothing is stated for starts on the boundary of a domain which is not simply connected, or for boundary
   data which are not piecewise constant there.
 
-### Four open nodes
+### Two open nodes, and two proved elsewhere
 
-The work is divided into 367 statements, called *nodes* (see [*The 367 nodes*](#the-367-nodes)). Four of them are open,
-in work by both groups which write this repository:
+The work is divided into 367 statements, called *nodes* (see [*The 367 nodes*](#the-367-nodes)). Four of them have no proof
+in this repository:
 
-| Node | Title | Where |
-|---|---|---|
-| 76.2 | Equal lengths at repeated visits | [`S76Quantum`](IGBlueprint/S76Quantum.lean) |
-| 76.3 | Cutting a thin cone | [`S76Welding`](IGBlueprint/S76Welding.lean) |
-| 76.4 | Welding a diagonal bridge | [`S76Welding`](IGBlueprint/S76Welding.lean) |
-| 76.5 | Conditioning on a small bead | [`S76Limit`](IGBlueprint/S76Limit.lean) |
+| Node | Title | Where | State |
+|---|---|---|---|
+| 76.2 | Equal lengths at repeated visits | [`S76Quantum`](IGBlueprint/S76Quantum.lean) | proved in the companion repository, not public yet |
+| 76.3 | Cutting a thin cone | [`S76Welding`](IGBlueprint/S76Welding.lean) | proved in the companion repository, not public yet |
+| 76.4 | Welding a diagonal bridge | [`S76Welding`](IGBlueprint/S76Welding.lean) | **open**, in work |
+| 76.5 | Conditioning on a small bead | [`S76Limit`](IGBlueprint/S76Limit.lean) | **open**, in work |
 
-The goal is all 367 nodes, these four included. No theorem in the tables above rests on one of them: they belong to a
+In this repository all four still have the body `by sorry`. Their proofs use the mating of trees; that is why they are written
+in the companion repository, which builds on this one. The goal is all 367 nodes, these four included. No theorem in the tables above rests on one of them: they belong to a
 second proof of Theorem 1.20, and none of them is a numbered theorem of the papers. The Lean statement of 76.5 is to be
 repaired: it asks for an analytic function with compact support where a smooth one is meant, so as it stands it says
 nothing.
@@ -142,9 +149,10 @@ probability is not proved here yet.
   theorems state the mixture (`counter_domain`, `commutationInterior`). In the whole plane the field is known only up to
   that multiple, and there the print is right: for 1.6 `counter_plane`, for 1.8 with lines drawn completely
   `complete_lines_paths`.
-  - *Not decided: the same sentence in 1.7.* There the second line is given completely, and the first line has met it. Both
-    numbers may then be determined by the lines, and the printed sentence may be right for the field without a singularity.
-    The two examples above are about stopped lines and do not settle this.
+  - *In 1.7 the printed sentence is right* for the field without a singularity, in a simply connected proper domain, and in
+    the plane up to a multiple of 2πχ. There the second line is given completely and the first line has met it, and the two
+    lines determine both numbers. This is *on paper only* (two AI readers); it is not proved in Lean yet. For other domains
+    we claim nothing.
 - **1.7 (i), the field with a singularity, α < 0, both lines started away from the singular point.** The print says that
   the lines do not cross back. Each turn of one line around that point, relative to the other line, changes the height
   difference by 2πα, so meetings with different numbers of turns can allow crossings in both directions. *By reading only:*
@@ -199,7 +207,7 @@ probability is not proved here yet.
 - **1.7**
   - The height difference is defined from the windings of the two lines, not as the jump of the conditional field.
   - (iii), "bounces off at time τ₁ but does not cross", is read at the time of the hit. This is a reading, not a correction.
-    For all later times it is in doubt for κ > 2: after a height difference above πχ, a meeting with one winding less has a
+    For all later times it is in doubt for κ > 2: after a height difference between πχ and 2πχ, a meeting with one winding less has a
     difference below 0, which is a crossing. *By reading only.*
   - The rule holds at common points at which each line is a simple arc for a short time. Points at which a line touches
     itself at that time (possible for κ > 8/3) are left out.
@@ -231,7 +239,7 @@ probability is not proved here yet.
 The proofs follow a written proof of the three papers, divided into 367 statements, numbered like `71.1`: node 71.1 is
 the declaration `IGBlueprint.n71_1`. **The nodes are not theorems of the papers.** Most of them are lemmas and
 intermediate steps; one node can carry several printed theorems (71.1 is used for 1.13, 1.16, 1.19 and 4.12), and one
-printed theorem can need several nodes. So "363 of 367" counts steps of this proof, and says nothing about how many
+printed theorem can need several nodes. So "365 of 367" counts steps of this proof, and says nothing about how many
 printed theorems are done; that is what the tables above are for. Several theorems of Part IV are stated as printed only
 in the files `IGBlueprint/Lib/Printed*.lean`, which are joined from the nodes and are not counted in the 367.
 
@@ -243,11 +251,15 @@ node has the body `by sorry`.
 |---|---|
 | Proved, strictly | 363 |
 | Proved modulo the named theorems | 0 |
-| Open | 4 |
+| Without a proof in this repository | 4 |
 | Total | 367 |
 <!-- counts:end -->
 
-[`docs/nodes.tsv`](docs/nodes.tsv) lists for every node its declaration, title, file and state (`strict` or `open`).
+The table counts this repository alone. With 76.2 and 76.3, proved in the companion repository, 365 are proved and two are
+open.
+
+[`docs/nodes.tsv`](docs/nodes.tsv) lists for every node its declaration, title, file and its state in this repository
+(`strict` or `open`).
 [`docs/WHO-DOES-WHAT.md`](docs/WHO-DOES-WHAT.md) says which group works on what, and which statements were changed from
 their first form and why.
 
@@ -285,6 +297,10 @@ lake build
 
 `lake exe cache get` downloads compiled files for Mathlib only; the library and this project are compiled on your
 machine. The build is large and takes a long time.
+
+**Checks so far.** The proofs were compiled on the machines of the two groups. A build on GitHub's own machines is being set
+up, in parts because the whole does not fit on them; until it has run there is no badge here. No comparator run has been
+made for this repository yet.
 
 ## How to check a theorem
 
