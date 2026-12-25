@@ -76,8 +76,8 @@ Every name is a declaration in the namespace `IGBlueprint`. Its proof uses no ax
   the first line which meets the second one there); these two do not cross.
 - For one line started at the singularity and one started away from it, the rule at every contact at which both lines
   are simple arcs near their times.
-- Lines which have merged stay together, for the field with a singularity too (for two lines both started at it see
-  1.9).
+- Lines which have merged stay together as long as they stay inside the domain, for the field with a singularity too
+  (for two lines both started at it see 1.9).
 - Which segments of the boundary stop a line.
 - For the field without a singularity one theorem without a premise joins this, for two starts inside or on the real
   line in ℍ, the same in a simply connected domain, read in ℍ through a conformal map, and for two starts inside any
@@ -238,8 +238,9 @@ The points below have no complete proof here.
 - **1.7**
   - Contacts of two lines on the boundary itself; a line from the boundary up to the continuation threshold itself.
   - Two lines from the real line where the angle of the right one exceeds the angle of the left one by π or more: that
-    they cross at most once. The rule at each common point in ℍ, and that lines which have merged stay together, are
-    proved for all angles.
+    they cross at most once, and that lines which have merged stay together also where they return to the real line. The
+    rule at each common point in ℍ, and that merged lines stay together as long as they stay in ℍ, are proved for all
+    angles.
   - A line started inside the domain, after its first landing on the boundary.
   - A segment of the boundary in place of the second line: a hit at a jump of the boundary data, and, for a line from
     the real line, the height difference on the side of the hit which faces its start.
