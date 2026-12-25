@@ -4,8 +4,8 @@ import IGBlueprint.Lib.N46_1ArmSimple
 /-!
 # A plane flow line started away from the singularity escapes, `κ ≤ 2`, `α ≥ 0`
 
-`PlaneLineEscapeStmt` is part A of the page `P8b-offline-escapes`: a named premise, **not proved**.
-The two theorems below it are proved and show what it gives.
+`PlaneLineEscapeStmt` is a named premise in this file. Its proof is `planeLineEscapeLow` in `PrintedEscapeAll`,
+a case of `planeLineEscapeAll` for `κ < 4` and `α > -χ`. The two theorems below show what it gives.
 -/
 
 set_option autoImplicit false

@@ -4,10 +4,10 @@ import IGBlueprint.Lib.PrintedP8bRule
 /-!
 # Theorem 1.7, two travel-disc lines of a conic setting stay together
 
-`merged_stay_conic_off_off`: two travel-disc lines of one conic setting from distinct starts do not
-separate after a common piece.  The contact rule at every meeting of the two lines
-(`conic_off_rule_every`) gives that a common past has a common future; `follow` carries the common
-piece to every later time.
+`merged_stay_conic_off_off_any`: two travel-disc lines of one conic setting do not separate after a
+common piece; the two starts may be the same point.  The contact rule at every meeting of the two lines
+(`conic_off_rule_every_any`) gives that a common past has a common future; `follow` carries the common
+piece to every later time.  `merged_stay_conic_off_off` is the case of distinct starts.
 -/
 
 set_option autoImplicit false
@@ -139,11 +139,11 @@ private theorem stay_of_rules {V : Set ℂ} {a b : Passage} (ha : Long V a) (hb 
 
 variable {Ω : Type} [MeasurableSpace Ω]
 
-/-- Two travel-disc lines of a conic setting stay together. -/
-theorem merged_stay_conic_off_off (b : Background) (p : Seed) (u₁ u₂ : ℂ) (v₁ v₂ : ℝ)
+/-- Two travel-disc lines of a conic setting stay together. The two starts may be the same point. -/
+theorem merged_stay_conic_off_off_any (b : Background) (p : Seed) (u₁ u₂ : ℂ) (v₁ v₂ : ℝ)
     (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
     (hu₁ : Complex.exp u₁ ∈ points b.U) (hu₂ : Complex.exp u₂ ∈ points b.U)
-    (hne : Complex.exp u₁ ≠ Complex.exp u₂) (P : Measure Ω) [IsProbabilityMeasure P]
+    (P : Measure Ω) [IsProbabilityMeasure P]
     (h : Ω → Fld b.U) (hl : HasLawOn P h b.law) :
     ∀ᵐ x ∂P, StayTogether (offGraph b p u₁ v₁ (h x)).passage
       (offGraph b p u₂ v₂ (h x)).passage := by
@@ -157,13 +157,12 @@ theorem merged_stay_conic_off_off (b : Background) (p : Seed) (u₁ u₂ : ℂ) 
     filter_upwards [ae_of_ae_map hl.1 h2] with x hx
     exact hx.1
   have hrule : ∀ (w w' : ℂ) (v v' : ℝ), Complex.exp w ∈ points b.U → Complex.exp w' ∈ points b.U →
-      Complex.exp w ≠ Complex.exp w' →
       ∀ᵐ x ∂P, ∀ s t : ℝ, 0 < s → 0 < t →
         (offGraph b p w v (h x)).pos s = (offGraph b p w' v' (h x)).pos t →
         (offGraph b p w v (h x)).passage.sameIn (offGraph b p w' v' (h x)).passage s t →
         (offGraph b p w v (h x)).passage.sameOut (offGraph b p w' v' (h x)).passage s t := by
-    intro w w' v v' hw hw' hww
-    have h1 := conic_off_rule_every b p w w' v v' hp hk hb h₀ hw hw' hww
+    intro w w' v v' hw hw'
+    have h1 := conic_off_rule_every_any b p w w' v v' hp hk hb h₀ hw hw'
     rw [← hl.2] at h1
     filter_upwards [ae_of_ae_map hl.1 h1] with x hx s t hs ht heq hin
     obtain ⟨j, hj⟩ := hx
@@ -172,8 +171,8 @@ theorem merged_stay_conic_off_off (b : Background) (p : Seed) (u₁ u₂ : ℂ) 
       rw [hn]; simp only [deck, fullTurn]; push_cast; ring
     obtain ⟨u, hu, v₃, hv₃, hsu, htv, hag⟩ := ((hj n s t hs ht hdk).1 hin).2
     exact ⟨u, hu, v₃, hv₃, hsu, htv, hag.1⟩
-  filter_upwards [hoff u₁ v₁ hu₁, hoff u₂ v₂ hu₂, hrule u₁ u₂ v₁ v₂ hu₁ hu₂ hne,
-    hrule u₂ u₁ v₂ v₁ hu₂ hu₁ hne.symm] with x h1 h2 r12 r21
+  filter_upwards [hoff u₁ v₁ hu₁, hoff u₂ v₂ hu₂, hrule u₁ u₂ v₁ v₂ hu₁ hu₂,
+    hrule u₂ u₁ v₂ v₁ hu₂ hu₁] with x h1 h2 r12 r21
   set F := offGraph b p u₁ v₁ (h x) with hF
   set G := offGraph b p u₂ v₂ (h x) with hG
   have long : ∀ (H : OffRay) (u : ℂ), H.maximal b.U u → Long (points b.U \ {0}) H.passage := by
@@ -196,5 +195,15 @@ theorem merged_stay_conic_off_off (b : Background) (p : Seed) (u₁ u₂ : ℂ) 
     exact (IGBlueprint.Lib.N28_2Fin.sameOut_iff la.path lc.path hsI htI).1
       (hr s t hs ht heq ((IGBlueprint.Lib.N28_2Fin.sameIn_iff la.path lc.path hsI htI).2 hback))
   exact stay_of_rules lF lG (rule lF lG r12) (rule lG lF r21)
+
+/-- Two travel-disc lines of a conic setting from distinct starts stay together. -/
+theorem merged_stay_conic_off_off (b : Background) (p : Seed) (u₁ u₂ : ℂ) (v₁ v₂ : ℝ)
+    (hp : p.good) (hk : p.q < 4) (hb : b.fits p) (h₀ : 0 ∈ points b.U)
+    (hu₁ : Complex.exp u₁ ∈ points b.U) (hu₂ : Complex.exp u₂ ∈ points b.U)
+    (_hne : Complex.exp u₁ ≠ Complex.exp u₂) (P : Measure Ω) [IsProbabilityMeasure P]
+    (h : Ω → Fld b.U) (hl : HasLawOn P h b.law) :
+    ∀ᵐ x ∂P, StayTogether (offGraph b p u₁ v₁ (h x)).passage
+      (offGraph b p u₂ v₂ (h x)).passage :=
+  merged_stay_conic_off_off_any b p u₁ u₂ v₁ v₂ hp hk hb h₀ hu₁ hu₂ P h hl
 
 end IGBlueprint.PrintedIV

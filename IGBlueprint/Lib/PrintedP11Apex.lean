@@ -5,8 +5,8 @@ import IGBlueprint.S28Returns
 /-!
 # Theorem 1.9 (arXiv 1302.4738) for two flow lines which both start at the singularity
 
-`crossing_cone_apex`: two flow lines from `0` of one field, at any two angles and coupled in any
-way, have no crossing.
+`cone_apex_no_crossing`: two flow lines from `0` of one field, at any two angles and coupled in any
+way, have no crossing. `crossing_cone_apex` is the bound of the printed theorem.
 
 In the plane this is the ordering of the lifts of node 29.2: the two lines are two lines of one
 grid, ordered by height. In a general window the two stopped lines are read from one local field
@@ -98,19 +98,15 @@ private theorem germ_ray {p : Seed} {θ : ℝ} {U : Window} {γ : Ray} (hrg : Rg
   show e.η (g r) + 0 = _
   rw [hg r]
 
-/-- Theorem 1.9 for two flow lines which both start at the singularity, with any two angles: the
-number of crossings is bounded by a constant which depends on `κ` and `α` only, as printed. No node
-states this case, and no value of the constant is claimed. -/
-theorem crossing_cone_apex (k α : ℝ) (hk : flowing k) (ha : -chi k < α) :
-    ∃ C : ℕ, ∀ (β : ℝ) (b : Background),
-      let p := Seed.flow k α β
-      b.fits p → 0 ∈ points b.U →
-        ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (h : Ω → Fld b.U)
-          (θ θ' : ℝ) (γ γ' : Ω → Ray), IsProbabilityMeasure P → HasLawOn P h b.law →
-          RaySample b p P 0 θ h γ → RaySample b p P 0 θ' h γ' →
-            ∀ᵐ x ∂P, ((Passage.fromRay b.U 0 (γ x) p θ).crossPairs
-              (Passage.fromRay b.U 0 (γ' x) p θ')).encard ≤ (C : ℕ∞) := by
-  refine ⟨0, fun β b => ?_⟩
+/-- **Two flow lines which both start at the singularity, with any two angles, do not cross.** -/
+theorem cone_apex_no_crossing (k α : ℝ) (hk : flowing k) (ha : -chi k < α) (β : ℝ) (b : Background) :
+    let p := Seed.flow k α β
+    b.fits p → 0 ∈ points b.U →
+      ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (h : Ω → Fld b.U)
+        (θ θ' : ℝ) (γ γ' : Ω → Ray), IsProbabilityMeasure P → HasLawOn P h b.law →
+        RaySample b p P 0 θ h γ → RaySample b p P 0 θ' h γ' →
+          ∀ᵐ x ∂P, (Passage.fromRay b.U 0 (γ x) p θ).crossPairs
+            (Passage.fromRay b.U 0 (γ' x) p θ') = ∅ := by
   intro p hb h₀ Ω _ P h θ θ' γ γ' _ hh hs hs'
   obtain ⟨hp, -, hgraph, ⟨Φ, hΦ⟩, -⟩ := IGBlueprint.n28_3 k α β hk ha
   have hp : p.good := hp
@@ -159,9 +155,7 @@ theorem crossing_cone_apex (k α : ℝ) (hk : flowing k) (ha : -chi k < α) :
     ae_rg_one hp hb hs, ae_rg_one hp hb hs',
     ae_fine Lib.N22_1Fin.n22_1_of Lib.N23_1Fin.n23_1 hp hq hb hs,
     ae_fine Lib.N22_1Fin.n22_1_of Lib.N23_1Fin.n23_1 hp hq hb hs'] with x N1 N2 hrg hrg' hfi hfi'
-  have hempty : (Passage.fromRay b.U 0 (γ x) p θ).crossPairs
-      (Passage.fromRay b.U 0 (γ' x) p θ') = ∅ := by
-    refine eq_empty_of_forall_notMem ?_
+  · refine eq_empty_of_forall_notMem ?_
     rintro ⟨s, t⟩ hcr
     have hs₀ : s ∈ Lib.N25_6Fin.Alive (around b.U 0) (γ x) := by
       obtain ⟨-, ⟨⟨d, hd, hI, -⟩, -, -⟩, -⟩ := hcr
@@ -209,7 +203,23 @@ theorem crossing_cone_apex (k α : ℝ) (hk : flowing k) (ha : -chi k < α) :
     obtain ⟨s', G1⟩ := g1 _ hH.2.1 hpath
     obtain ⟨t', G2⟩ := g2 _ hH.2.2.1 hsame
     exact hH.1 s' t' ((XP.of_cross hcr).germ G1 G2)
-  rw [hempty]
+
+/-- Theorem 1.9 for two flow lines which both start at the singularity, with any two angles: the
+number of crossings is bounded by a constant which depends on `κ` and `α` only, as printed. No node
+states this case, and no value of the constant is claimed. -/
+theorem crossing_cone_apex (k α : ℝ) (hk : flowing k) (ha : -chi k < α) :
+    ∃ C : ℕ, ∀ (β : ℝ) (b : Background),
+      let p := Seed.flow k α β
+      b.fits p → 0 ∈ points b.U →
+        ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (h : Ω → Fld b.U)
+          (θ θ' : ℝ) (γ γ' : Ω → Ray), IsProbabilityMeasure P → HasLawOn P h b.law →
+          RaySample b p P 0 θ h γ → RaySample b p P 0 θ' h γ' →
+            ∀ᵐ x ∂P, ((Passage.fromRay b.U 0 (γ x) p θ).crossPairs
+              (Passage.fromRay b.U 0 (γ' x) p θ')).encard ≤ (C : ℕ∞) := by
+  refine ⟨0, fun β b => ?_⟩
+  intro p hb h₀ Ω _ P h θ θ' γ γ' hP hh hs hs'
+  filter_upwards [cone_apex_no_crossing k α hk ha β b hb h₀ P h θ θ' γ γ' hP hh hs hs'] with x hx
+  rw [hx]
   simp
 
 end IGBlueprint.PrintedIV
