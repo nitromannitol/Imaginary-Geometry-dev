@@ -8,11 +8,15 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 with open('README.md', encoding='utf-8') as f:
     readme = f.read()
 modules, names = set(), []
-for name, path in re.findall(r"\[`([A-Za-z_][A-Za-z0-9_'.]*)`\]\((IGBlueprint/[A-Za-z0-9_/]+)\.lean\)", readme):
-    modules.add(path.replace('/', '.'))
+link = r"\[`([A-Za-z_][A-Za-z0-9_'.]*)`\]\(((?:IGBlueprint|companion|IGWeld)/[A-Za-z0-9_/]+)\.lean\)"
+for name, path in re.findall(link, readme):
+    # the folder companion/ is a source root, so it is no part of the module name
+    modules.add(re.sub(r'^companion/', '', path).replace('/', '.'))
     # a link whose text is the file's name names the file and no declaration
     if name != path.split('/')[-1]:
-        full = name if name.startswith('IGBlueprint.') else 'IGBlueprint.' + name
+        # names of this library are written without their namespace IGBlueprint; other names are written in full
+        in_library = path.startswith('IGBlueprint/') and not name.startswith('IGBlueprint.')
+        full = 'IGBlueprint.' + name if in_library else name
         if full not in names:
             names.append(full)
 if not names:
